@@ -1,12 +1,14 @@
 import * as T from './three.module.min.js'
 
+import {crowd,decodeWalks} from './walkers.js?v=1'
+
 const {abs,cos,sin,hypot,min,max,floor,ceil,PI}=Math
 const clamp=(x,a,b)=>max(a,min(b,x))
 const hash=i=>{const f=Math.sin(i*127.13+31.79)*43758.55;return f-floor(f)}
 const coats=[0xb04236,0x1d6571,0x425b84,0xe8b144,0x783756,0xe3d5ba,0x336853,0x495052,0x168d97,0xd37143]
 const pants=[0x323a49,0x4a5051,0x405c7b,0x6b5950,0x282835,0x9e9076]
 const hair=[0x372827,0x785340,0xb7875b,0x312424,0x55443b,0xb6afa6]
-const skin=[0xe6a985,0xc28d6d,0xedc09f,0xae7859,0xd6a382]
+const skin=[0xe6ac88,0xf0bda1,0xf1c6ab,0xe2a783,0xeac0a2]
 
 // Split long polylines into local sections. On roads, offset vertices to
 // the pavement using the bisector so the route follows the bends.
@@ -111,6 +113,12 @@ function shape(){
  return new T.LatheGeometry(profile.map(([x,y])=>new T.Vector2(x,y)),8)
 }
 export function pedestrians(scene,map,obstacles,touchDevice=false,entrance){
+ let closePeople
+ // The map remains usable on slow connections or a failed model request.
+ const ready=typeof window==='undefined'?null:fetch(new URL('./walk.bin?v=1',import.meta.url))
+  .then(response=>{if(!response.ok)throw Error(response.status);return response.arrayBuffer()})
+  .then(bytes=>{closePeople=crowd(scene,touchDevice,decodeWalks(bytes))})
+  .catch(error=>console.warn('Упрощённые модели пешеходов',error))
  const grid=routeIndex(map,entrance),limit=touchDevice?68:148,radius=touchDevice?225:345
  const material=new T.MeshLambertMaterial()
  const bodies=new T.InstancedMesh(shape(),material,limit*32)
@@ -127,7 +135,7 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance){
   mesh.count=0;mesh.frustumCulled=false;mesh.receiveShadow=mesh===bodies
   scene.add(mesh)
  }
- function draw(w,t){
+ function draw(w,t,cold){
   const {x,y,z,yaw,speed,seed,range,walk}=w
   const dx=sin(yaw),dz=cos(yaw),size=.89+hash(seed+1)*.17
   const pick=(a,i)=>a[floor(hash(seed+i)*a.length)]
@@ -153,6 +161,27 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance){
    part(0,1.64,.04,.25,.31,.24,cap?top:head)
    for(const side of [-1,1])part(side*.106,.47,0,.17,.94,.18,legs,side*.33*sin(2*PI*phase))
    return
+  }
+  const sx=walk.deck!=null?0:(obstacles.ground(x+.32,z)-obstacles.ground(x-.32,z))/.64
+  const sz=walk.deck!=null?0:(obstacles.ground(x,z+.32)-obstacles.ground(x,z-.32))/.64
+  matrix.set(.32,0,0,x,.32*sx,1,.32*sz,y+.022,0,0,.32,z,0,0,0,1)
+  shadows.setMatrixAt(shadows.count++,matrix)
+  if(closePeople&&!trekking&&range<(touchDevice?54:83)){
+   // Alternate models at the entrance. Summer outfits stay on the warm map.
+   let type=walk.deck!=null?[1,7,0,8,3][seed%5]:floor(hash(seed+27)*10)
+   if(walk.park&&type===4)type=8
+   if(cold)type=type<4?1:type===4?4:7
+   if(closePeople.draw(w,type,top,legs,face,head,shoe,size,phase,sx,sz)){
+    if(pack&&walk.park&&type!==3){
+     const level=(type<4?1.19:1.28)/size**.6+bob
+     const fabric=pick([0x2d4d60,0x774636,0x455541,0x374153],13)
+     part(0,level,-.174,.316,.43,.184,fabric,-.074)
+     part(0,level-.073,-.253,.254,.185,.076,0x26323b)
+     part(0,level+.109,-.25,.252,.032,.03,0xd1aa78)
+     for(const side of [-1,1])part(side*.114,level+.17,-.075,.051,.065,.19,fabric)
+    }
+    return
+   }
   }
   const close=range<53
   part(0,hip,0,.36,.24,.235,legs)
@@ -207,12 +236,9 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance){
     if(pack)part(side*.142,hip+.397,.117,.043,.425,.043,0x3c464b)
    }
   }
-  const sx=walk.deck!=null?0:(obstacles.ground(x+.32,z)-obstacles.ground(x-.32,z))/.64
-  const sz=walk.deck!=null?0:(obstacles.ground(x,z+.32)-obstacles.ground(x,z-.32))/.64
-  matrix.set(.32,0,0,x,.32*sx,1,.32*sz,y+.022,0,0,.32,z,0,0,0,1)
-  shadows.setMatrixAt(shadows.count++,matrix)
+
  }
- function update(t,camera,hour=13){
+ function update(t,camera,hour=13,cold=false){
   visible.length=0
   const eye=camera.position
   if(this.enabled&&eye.y-obstacles.ground(eye.x,eye.z)<radius){
@@ -261,9 +287,9 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance){
     }
    }
   }
-  if(visible.length>limit)visible.sort((a,b)=>a.range-b.range)
+  if(closePeople||visible.length>limit)visible.sort((a,b)=>a.range-b.range)
   bodies.count=shadows.count=0
-  for(let i=0;i<min(limit,visible.length);i++)draw(visible[i],t)
+  for(let i=0;i<min(limit,visible.length);i++)draw(visible[i],t,cold)
   for(const mesh of [bodies,shadows]){
    mesh.visible=mesh.count>0
    if(!mesh.visible)continue
@@ -271,7 +297,7 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance){
     a.clearUpdateRanges();a.addUpdateRange(0,mesh.count*a.itemSize);a.needsUpdate=true
    }
   }
-  this.active=bodies.visible
+  this.active=closePeople?.finish()||bodies.visible
  }
- return {update,enabled:true,active:false}
+ return {update,ready,enabled:true,active:false}
 }

@@ -4,7 +4,7 @@ import {walk} from './walk.js?v=110'
 import {clearance} from './clearance.js?v=111'
 import {landscape} from './landscape.js?v=46'
 import {setupSettings} from './settings.js?v=111'
-import {pedestrians} from './pedestrians.js?v=1'
+import {pedestrians} from './pedestrians.js?v=2'
 let obstacles,walkers
 import {orbitPath} from './orbit.js?v=12'
 import {atmosphere,seasonMaterials,lightPins} from './atmosphere.js?v=51'
@@ -1397,7 +1397,7 @@ function frame(t){
  dirty=false
  trains(t*.001)
  complex.detailView(cam,t*.001)
- walkers.update(t*.001,cam,time)
+ walkers.update(t*.001,cam,time,winter)
  if(on.cars)drive(t*.001)
  if(needsShadow){gl.shadowMap.needsUpdate=true;needsShadow=false}
  updateEarth.tick(t,exposure.solar,night);waters.update(t*.001,night,exposure.snow);gl.render(scene,cam);last=t;countFrame(t)
