@@ -1,7 +1,8 @@
+import {spacing} from './check-footprints.js'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import * as T from '../docs/three.module.min.js'
-import {trafficPlan,phase,spacing,signalLights} from '../docs/junctions.js'
+import {trafficPlan,phase,signalLights} from '../docs/junctions.js'
 import {postOfficeJunction} from '../docs/bridges.js'
 
 function route(a,road={w:6},one=false){
@@ -69,3 +70,46 @@ for(const mobile of [true,false]){
  assert.ok(parent.children.at(-1).count>0)
 }
 console.log('Simulated junctions:',nodes.size,'signals:',simulation.signals.length,'stop, restart, queue spacing and conflicts passed')
+
+// A left turn shares the green phase with oncoming through traffic.
+// Reverse the insertion order as well, so priority cannot depend on it.
+for(const swap of [true,false]){
+ const lanes=[route([-70,0,0,0,0,-70]),route([70,0,0,0,-70,0])]
+ const sim=trafficPlan(lanes)
+ const turn=car(1,48),straight=car(2,43)
+ const queue=new Map(swap?[[1,straight],[2,turn]]:[[1,turn],[2,straight]])
+ sim.arrange(queue,0)
+ assert.equal(turn.stops[0].left,true)
+ let yielded=false,cleared=false
+ for(let frame=0;frame<210;frame++){
+  sim.advance(queue,frame*.05)
+  if(straight.travel<=77){
+   assert.ok(turn.travel<=62)
+   if(turn.velocity===0)yielded=true
+  }else if(turn.travel>80)cleared=true
+ }
+ assert.ok(yielded&&cleared)
+}
+
+// Six vehicles approach a red light, queue bumper to bumper, then leave
+// in order with no teleport, overtaking or simultaneous launch.
+{
+ const sim=trafficPlan([route([-70,0,0,0,70,0]),route([0,-70,0,0,0,180])])
+ const cars=Array.from({length:6},(_,i)=>({...car(2,55-i*9),len:250}))
+ const queue=new Map(cars.map((c,i)=>[i,c]))
+ sim.arrange(queue,0)
+ const started=[]
+ for(let i=0;i<640;i++){
+  const t=i*.05
+  sim.advance(queue,t)
+  for(const [k,c] of cars.entries()){
+   assert.ok(c.active)
+   if(k)assert.ok(cars[k-1].travel-c.travel>=6.879)
+   if(t===14)assert.ok(c.velocity===0&&c.braking)
+   if(t>=17&&c.velocity>0&&!started.includes(k))started.push(k)
+  }
+ }
+ assert.deepEqual(started,[0,1,2,3,4,5])
+ assert.ok(cars[5].travel>70)
+}
+console.log('Oncoming priority, queue of six, full stop and ordered restart passed')

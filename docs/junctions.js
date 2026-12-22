@@ -1,3 +1,4 @@
+import {roadPose} from './vehicles.js?v=4'
 // Signals here represent a simulated traffic plan, not surveyed light positions.
 const {min,max,hypot,abs,round,sqrt,floor,atan2}=Math
 const red=0,amber=1,green=2
@@ -40,6 +41,7 @@ export function junctions(routes){
    a.group=i
   }
   if(axes.length<2)continue
+  junction.entries=[]
   junction.groups=axes.length
   junction.lit=!circle&&(width>=7.5||width>=6&&arms.length>=4)&&arms.filter(a=>a.width>=4.8).length>=3
   junction.seconds=junction.lit?17:10
@@ -47,10 +49,11 @@ export function junctions(routes){
   for(const a of arms){
    const {route,reverse,dx,dz,s}=a
    const travel=reverse?1:0
-   const gap=min(route.len*.34,width/2+2.5)
-   const stop={s,group:a.group,junction,gap}
+   const gap=min(route.len*.34,width/2+4.9)
+   const stop={s,group:a.group,junction,gap,dx,dz,left:classify(route,reverse,s,dx,dz)}
    if(!reverse||!route.one){
     route.controls[travel].push(stop)
+    junction.entries.push(stop)
     if(junction.lit){
      const lateral=a.width/2+.75
      const px=x-dx*gap-dz*lateral,pz=z-dz*gap+dx*lateral
@@ -60,119 +63,294 @@ export function junctions(routes){
    // A route can start on a junction. Keep the spawning car invisible
    // until the same axis has right of way.
    if(abs(s-route.len)<.001&&(reverse||!route.one))
-    route.controls[1-travel].push({...stop,s:0})
+    route.controls[1-travel].push({...stop,s:0,dx:-dx,dz:-dz,left:false})
   }
  }
  for(const route of routes)for(const controls of route.controls)controls.sort((a,b)=>a.s-b.s)
  return signals
 }
 
-// Minor streets yield to the first approaching stream. An approach can
-// hold the intersection only for the time needed to cross it. This does
-// not put an invisible red light on every side street.
-function allowed(stop,time,gap,speed,length){
- const {junction:j,group}=stop
- if(j.lit)return phase(stop,time)===green
- if(gap>15)return true
- if(j.release>time)return j.owner===group
- j.owner=group
- j.release=time+min(6,max(2.5,(gap+j.width+length)/speed))
+// Spatial hash of occupied rectangles. A move replaces the old rectangle
+// only after it clears both earlier moves and cars still waiting for a turn.
+function occupancy(){
+ const heads=new Array(131072).fill(null)
+ const cell=(x,z)=>floor(x/10)*4099+floor(z/10)
+ function add(a){
+  const k=cell(a.x,a.z)&131071
+  a.prev=null;a.link=heads[k]
+  if(a.link)a.link.prev=a
+  heads[k]=a
+ }
+ function remove(a){
+  if(a.prev)a.prev.link=a.link
+  else heads[cell(a.x,a.z)&131071]=a.link
+  if(a.link)a.link.prev=a.prev
+ }
+ function blocked(a,except){
+  const key=cell(a.x,a.z),{x,z,dx,dz,half,w}=a
+  for(let i=-4099;i<=4099;i+=4099)for(let j=-1;j<=1;j++){
+   for(let b=heads[(key+i+j)&131071];b;b=b.link){
+    if(b===except)continue
+    const u=x-b.x,v=z-b.z
+    if(u*u+v*v>64)continue
+    const dot=abs(dx*b.dx+dz*b.dz),cross=abs(dx*b.dz-dz*b.dx)
+    if(abs(u*dx+v*dz)>half+dot*b.half+cross*b.w)continue
+    if(abs(u*dz-v*dx)>w+cross*b.half+dot*b.w)continue
+    if(abs(u*b.dx+v*b.dz)>b.half+dot*half+cross*w)continue
+    if(abs(u*b.dz-v*b.dx)>b.w+cross*half+dot*w)continue
+    return true
+   }
+  }
+  return false
+ }
+ return {add,remove,blocked,clear:()=>heads.fill(null)}
+}
+
+// The x,z plane points east and south. A negative cross product is a left turn.
+function classify(route,reverse,s,dx,dz){
+ const after=reverse?route.len-s-4:s+4
+ const g=route.segments.find(seg=>seg.start<=after&&seg.end>=after)
+ if(!g)return false
+ return (dx*g.dz-dz*g.dx)*(reverse?-1:1)<-.31
+}
+
+function canEnter(c,stop,time,gap,room){
+ const j=stop.junction
+ if(j.lit&&phase(stop,time)!==green){
+  if(phase(stop,time)!==amber||gap>=c.velocity*c.velocity/8)return false
+ }
+ // Leave the box clear when a stationary queue extends past its exit.
+ if(room<gap+2*stop.gap+c.required&&c.leader?.velocity<1)return false
+ if(gap>14)return true
+ for(const other of j.entries){
+  const b=other.first
+  if(!b||b===c||other===stop)continue
+  const distance=other.s-b.travel
+  const opposite=stop.dx*other.dx+stop.dz*other.dz<-.72
+  if(distance<=-b.required/2-1)continue
+  const inside=distance<other.gap+b.required/2-.01
+  if(inside){
+   if(other.group!==stop.group||opposite&&(stop.left||other.left))return false
+  }else if(stop.left&&opposite&&!other.left&&distance<=other.gap+3+max(4,b.velocity*3.5)){
+   if(!j.lit||phase(other,time)===green)return false
+  }
+ }
+ if(j.lit||gap>3)return true
+ if(!(j.release>time)&&j.entries.some(a=>a.group!==stop.group&&!a.left&&a.first?.wait>max(4,c.wait||0)&&a.s-a.first.travel<a.gap+4&&a.s-a.first.travel>a.gap+2))return false
+ if(j.release>time&&j.owner!==stop.group)return false
+ if(j.release==null||j.release<=time){
+  j.owner=stop.group;j.release=time+3
+ }
  return true
 }
 
-// Per-lane circular queues are rebuilt only when the time or density changes.
-// Positions are always measured in the direction of travel.
-export function trafficPlan(routes){
- const signals=junctions(routes)
- let last
- function arrange(fleet,t){
-  const lanes=new Map()
-  for(const car of fleet.values()){
-   car.leader=null
-   if(!car.to)continue
-   const key=car.seed+':'+car.reverse+':'+car.lane
-   if(!lanes.has(key))lanes.set(key,[])
-   lanes.get(key).push(car)
-   car.stops=routes[car.seed-1].controls[car.reverse?1:0]
-   car.travel??=(t*car.speed+car.offset)%car.len
-   car.velocity??=car.speed
-   car.required=car.bus||car.truck?car.length:Math.max(car.length,5.65)
-   car.next=0
-  }
-  for(const q of lanes.values()){
-   if(q.length<2)continue
-   q.sort((a,b)=>a.travel-b.travel)
-   for(let i=0;i<q.length;i++)q[i].leader=q[(i+1)%q.length]
+// Each pair names two incompatible intervals of lane arclength.
+// Hold a passage until the last vehicle has actually cleared it.
+function passages(rows){
+ const byLane=new Map()
+ function arm(key,start,end){
+  if(!byLane.has(key))byLane.set(key,[])
+  const a={start,end,count:0}
+  byLane.get(key).push(a)
+  return a
+ }
+ for(const [a,x,y,b,u,v] of rows){
+  const left=arm(a,x,y),right=arm(b,u,v)
+  left.other=right;right.other=left
+ }
+ for(const list of byLane.values())list.sort((a,b)=>a.start-b.start)
+ return byLane
+}
+function freePath(c,s){
+ const list=c.zones
+ for(let i=c.zone;i<list.length&&list[i].start<=s;i++){
+  if(list[i].end<s)continue
+  if(list[i].other.count)return false
+  if(!c.active||list[i].start>c.travel){
+   for(let j=i+1;j<list.length&&list[j].start<=list[i].end+2;j++){
+    if(list[j].end>=s&&list[j].other.count)return false
+   }
   }
  }
- function advance(fleet,t){
-  const dt=last===undefined?0:min(.18,max(0,t-last))
-  last=t
-  // A pass for speed followed by a pass for distance avoids evaluation-order bias.
+ return true
+}
+function occupy(c,s){
+ const list=c.zones
+ while(c.zone<list.length&&list[c.zone].end<s)c.zone++
+ for(let i=c.zone;i<list.length&&list[i].start<=s;i++){
+  const a=list[i]
+  if(a.end>=s&&(c.travel<a.start||!c.active))a.count++
+ }
+}
+function release(c,s){
+ const list=c.zones
+ for(let i=c.zone;i<list.length&&list[i].start<=c.travel;i++){
+  const a=list[i]
+  if(a.end>=c.travel&&a.end<s)a.count--
+ }
+}
+export function trafficPlan(routes,rows=[]){
+ const zones=passages(rows)
+ const signals=junctions(routes),grid=occupancy()
+ // Stop upstream of a shared section, so a waiting car never owns
+ // the entry it is supposed to leave clear for cross traffic.
+ for(const [key,list] of zones){
+  const [id,reverse]=key.split(':')
+  for(const stop of routes[id-1].controls[reverse==='true'?1:0]){
+   if(stop.s<20)continue
+   const line=stop.s-stop.gap-2.8
+   for(const a of list){
+    if(a.start<=line+.5&&a.end>=line-1&&a.end>stop.s-6&&stop.s-a.start<19){
+     const extra=line-a.start+.7
+     stop.gap+=extra
+     const head=signals.find(h=>h.stop===stop)
+     if(head){head.x-=head.dx*extra;head.z-=head.dz*extra}
+     break
+    }
+   }
+  }
+ }
+ const stops=routes.flatMap(r=>r.controls.flat())
+ const lanes=new Map(),next={}
+ let last,serial=0
+ function locate(c,s,p){
+  return roadPose(c.segments,c.reverse?c.len-s:s,c.lane,c.reverse,p)
+ }
+ function admit(c){
+  const p=locate(c,c.travel,c.pose)
+  if(!freePath(c,c.travel)||grid.blocked(p))return false
+  occupy(c,c.travel)
+  grid.add(p);c.active=true
+  return true
+ }
+ function arrange(fleet,t){
+  grid.clear();lanes.clear()
   for(const c of fleet.values()){
-   if(!c.to)continue
-   const {travel,stops,leader,len,required}=c
-   const half=required*.5
-   const free=max(2.6,c.speed)
-   let room=Infinity
-   if(leader){
-    let lead=leader.travel-travel
-    if(lead<0)lead+=len
-    room=lead-half-leader.required*.5-1.23
-   }
-   while(c.next<stops.length&&stops[c.next].s<travel-half-1)c.next++
-   const gate=stops[0]
-   const spawning=travel<.001&&gate?.s===0&&!allowed(gate,t,0,free,required)
-   if(spawning)room=0
-   for(let k=c.next;k<stops.length;k++){
-    const stop=stops[k],gap=stop.s-travel-half-stop.gap
-    if(gap>32)break
-    if(gap<-.01||allowed(stop,t,gap,free,required))continue
-    // Once inside the decision distance at amber, finish crossing.
-    if(stop.junction.lit&&phase(stop,t)===amber&&gap<c.velocity*c.velocity/8)continue
-    room=min(room,gap)
-   }
-   const target=room<1e-5?0:min(free,sqrt(6*max(0,room)))
-   const v=min(target,c.velocity+dt*2.4)
-   c.braking=v<.35||v<c.velocity-.01
-   c.velocity=v
-   c.step=min(max(0,room),v*dt)
+   if(!c.to&&!c.active)continue
+   const route=routes[c.seed-1]
+   c.segments=route.segments
+   c.stops=route.controls[c.reverse?1:0]
+   c.travel??=(t*c.speed+c.offset)%c.len
+   c.velocity??=c.speed
+   c.required=max(c.length,c.bus||c.truck?0:5.65)
+   c.pose??={half:c.required/2+.14,w:1.18}
+   c.entry=min(c.len*.3,c.stops[0]?.s===0?c.stops[0].gap+3:c.stops[0]?.s<20?0:7)
+   c.next=0
+   const key=c.seed+':'+c.reverse+':'+c.lane
+   if(!lanes.has(key))lanes.set(key,[])
+   c.queue=lanes.get(key)
+   c.zones=zones.get(key)||[]
+   c.zone=0
+   if(c.active)while(c.zone<c.zones.length&&c.zones[c.zone].end<c.travel)c.zone++
+   if(c.active){grid.add(c.pose);c.queue.push(c)}
   }
   for(const c of fleet.values()){
-   if(!c.to)continue
-   c.travel+=c.step
-   if(c.travel>=c.len){c.travel=0;c.next=0;c.velocity=0}
+   if(!c.to||c.active)continue
+   // Wait off the road for a free entry instead of popping into a jam.
+   if(c.travel>c.entry&&!c.stops.some(s=>abs(s.s-c.travel)<s.gap+c.required/2)&&admit(c))c.queue.push(c)
+   else{c.travel=c.entry;c.velocity=0;c.active=false}
+  }
+  for(const q of lanes.values())q.sort((a,b)=>b.travel-a.travel)
+ }
+ function move(c,step){
+  const p=c.pose
+  if(!freePath(c,c.travel+step))return false
+  next.half=p.half;next.w=p.w
+  locate(c,c.travel+step,next)
+  // Check intermediate orientations as well on tight bends and slow frames.
+  const sweep=hypot(next.x-p.x,next.z-p.z)+3.6*hypot(next.dx-p.dx,next.dz-p.dz)
+  if(sweep>1.3){
+   const n=Math.ceil(sweep/.65)
+   for(let i=1;i<n;i++){
+    locate(c,c.travel+step*i/n,next)
+    if(grid.blocked(next,p))return false
+   }
+   locate(c,c.travel+step,next)
+  }
+  if(grid.blocked(next,p))return false
+  release(c,c.travel+step)
+  occupy(c,c.travel+step)
+  grid.remove(p)
+  p.x=next.x;p.z=next.z;p.dx=next.dx;p.dz=next.dz
+  grid.add(p)
+  c.travel+=step
+  return true
+ }
+ function advance(fleet,t){
+  const dt=last===undefined?0:min(.15,max(0,t-last))
+  last=t;serial++
+  for(const s of stops)s.first=null
+  for(const c of fleet.values()){
+   if(!c.active){
+    if(!c.to||c.retry>serial)continue
+    c.retry=serial+6
+    const gate=c.stops[0]
+    if(gate?.s===0){
+     const j=gate.junction
+     if(j.lit&&phase(gate,t)!==green)continue
+    }
+    const tail=c.queue.at(-1)
+    if(tail&&tail.travel<c.entry+(tail.required+c.required)*.5+1.25)continue
+    const first=c.queue[0]
+    if(first&&first.travel>c.len+c.entry-(first.required+c.required)*.5-1.25)continue
+    if(!admit(c))continue
+    c.queue.push(c)
+   }
+   const list=c.stops
+   while(c.next<list.length&&list[c.next].s+list[c.next].gap+c.required/2<c.travel)c.next++
+   for(let i=c.next;i<list.length;i++){
+    const stop=list[i]
+    if(stop.s-c.travel>55)break
+    if(!stop.first||stop.first.travel<c.travel)stop.first=c
+   }
+  }
+  for(const q of lanes.values()){
+   let leader=null
+   for(const c of q){
+    c.leader=leader
+    const free=max(2.6,c.speed),half=c.required*.5
+    const ahead=leader||(q.length>1?q.at(-1):null)
+    let room=ahead?ahead.travel+(leader?0:c.len)-c.travel-half-ahead.required*.5-1.23:Infinity
+    leader=c
+    for(let i=c.next;i<c.stops.length;i++){
+     const stop=c.stops[i],gap=stop.s-c.travel-half-stop.gap
+     if(gap>32)break
+     if(gap>=-.001&&!canEnter(c,stop,t,gap,room))room=min(room,gap)
+    }
+    // Brake toward an occupied passage before attempting the final
+    // displacement. The commit check below covers simultaneous arrivals.
+    for(let k=c.zone;k<c.zones.length;k++){
+     const zone=c.zones[k],distance=zone.start-c.travel
+     if(distance>min(24,room+.25))break
+     if(distance>0&&zone.other.count)room=min(room,distance-.25)
+    }
+    const target=room<.0001?0:min(free,sqrt(6*room))
+    const v=min(target,c.velocity+dt*2.4)
+    c.braking=v<.35||v<c.velocity-.01
+    c.velocity=v
+    c.step=min(max(0,room),v*dt)
+   }
+  }
+  for(const q of lanes.values()){
+   let kept=0
+   for(const c of q){
+    const leaving=!c.to&&t-c.start>=3
+    if(leaving||c.travel+c.step>=c.len){
+     release(c,Infinity);c.zone=0
+     grid.remove(c.pose)
+     c.active=false;c.next=0;c.wait=0;c.velocity=0;c.travel=c.entry
+     continue
+    }
+    if(c.step&&!move(c,c.step)){
+     c.velocity=0;c.braking=true
+    }
+    c.wait=c.velocity<.1?(c.wait||0)+dt:0
+    q[kept++]=c
+   }
+   q.length=kept
   }
  }
  return {signals,arrange,advance}
-}
-
-// Resolve residual overlaps at spawns, acute bends and merges. Use oriented
-// footprints rather than centre distance so adjacent lanes stay populated.
-export function spacing(){
- const cells=new Map(),pool=[]
- let count=0
- function reset(){cells.clear();count=0}
- function reserve(x,z,dx,dz,car){
-  const a=pool[count]??={}
-  a.x=x;a.z=z;a.dx=dx;a.dz=dz;a.half=car.required*.5+.1;a.w=car.truck||car.bus?1.12:1.04
-  const key=floor(x/8)*4000+floor(z/8)
-  for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
-   for(let b=cells.get(key+i*4000+j);b;b=b.prev){
-    const u=x-b.x,v=z-b.z
-    if(u*u+v*v>55)continue
-    const dot=abs(dx*b.dx+dz*b.dz),cross=abs(dx*b.dz-dz*b.dx)
-    if(abs(u*dx+v*dz)>a.half+dot*b.half+cross*b.w)continue
-    if(abs(u*dz-v*dx)>a.w+cross*b.half+dot*b.w)continue
-    if(abs(u*b.dx+v*b.dz)>b.half+dot*a.half+cross*a.w)continue
-    if(abs(u*b.dz-v*b.dx)>b.w+cross*a.half+dot*a.w)continue
-    return false
-   }
-  }
-  a.prev=cells.get(key);cells.set(key,a);count++
-  return true
- }
- return {reserve,reset}
 }
 
 export function signalLights(sites,group,T,batch,put,upload,height,mobile){

@@ -188,25 +188,34 @@ export function vehicles(parent,mobile,prepareFade){
  return {begin,draw,finish,ready,pick}
 }
 
-// Blend adjacent road tangents near the joint so both directions
-// follow the same bend without a discontinuous sideways lane shift.
+// Fit the heading to a wheelbase either side of the centre. Averaging
+// the two contact points rounds angular map vertices and keeps both
+// directions on parallel curves, even with short intermediate segments.
 export function roadPose(segments,s,lane,reverse,out){
- const i=segments.findIndex(g=>g.end>=s)
- const g=segments[i]
+ let i=0,j=segments.length-1
+ while(i<j){
+  const mid=(i+j)>>1
+  if(segments[mid].end<s)i=mid+1
+  else j=mid
+ }
+ const g=segments[i],span=4
+ let x=g.x+(s-g.start)*g.dx,z=g.z+(s-g.start)*g.dz
  let dx=g.dx,dz=g.dz
- const span=Math.min(2.8,(g.end-g.start)*.5)
- const atStart=s-g.start<span
- const next=segments[i+(atStart?-1:1)]
- const gap=atStart?s-g.start:g.end-s
- if(next&&gap<span&&dx*next.dx+dz*next.dz>-.85){
-  const w=.5*(1-gap/span)
-  dx+=w*(next.dx-dx);dz+=w*(next.dz-dz)
-  const length=Math.hypot(dx,dz)
-  dx/=length;dz/=length
+ if(s-span<g.start||s+span>g.end){
+  let a=i,b=i
+  while(a>0&&segments[a].start>s-span)a--
+  while(b<segments.length-1&&segments[b].end<s+span)b++
+  const u=segments[a],v=segments[b]
+  const ax=u.x+(s-span-u.start)*u.dx,az=u.z+(s-span-u.start)*u.dz
+  const bx=v.x+(s+span-v.start)*v.dx,bz=v.z+(s+span-v.start)*v.dz
+  const d=Math.hypot(bx-ax,bz-az)
+  if(d>span){
+   dx=(bx-ax)/d;dz=(bz-az)/d
+   x=(ax+2*x+bx)/4;z=(az+2*z+bz)/4
+  }
  }
  if(reverse){dx=-dx;dz=-dz}
- out.x=g.x+(s-g.start)*g.dx-dz*lane
- out.z=g.z+(s-g.start)*g.dz+dx*lane
+ out.x=x-dz*lane;out.z=z+dx*lane
  out.dx=dx;out.dz=dz
  return out
 }

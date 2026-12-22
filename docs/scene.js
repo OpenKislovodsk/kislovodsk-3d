@@ -9,13 +9,13 @@ function overBridge(x,z){return !!riverDecks?.at(x,z,2)}
 import {landscape} from './landscape.js?v=46'
 import {setupSettings} from './settings.js?v=111'
 import {pedestrians} from './pedestrians.js?v=3'
-import {vehicles as createVehicles,roadPose} from './vehicles.js?v=3'
-import {createParking} from './parking.js?v=1'
+import {vehicles as createVehicles} from './vehicles.js?v=4'
+import {createParking} from './parking.js?v=2'
 let parking
-import {trafficPlan,signalLights,spacing} from './junctions.js?v=1'
+import {trafficPlan,signalLights} from './junctions.js?v=2'
 let trafficControl,signalUpdate
-const space=spacing()
-const vehiclePose={}
+import conflicts from './conflicts.js?v=1'
+import {trafficRoutes,demand} from './traffic.js?v=1'
 let obstacles,walkers,nearCars
 import {orbitPath} from './orbit.js?v=12'
 import {atmosphere,seasonMaterials,lightPins} from './atmosphere.js?v=51'
@@ -968,32 +968,11 @@ function halo(){
  return new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide})
 }
 function traffic(){
- let routes=[]
- let streets=new Map(d.r.map(([w,n,a])=>[a.slice(0,4).join(),n]))
- for(let [one,a] of city.lines){
-  let segments=[],len=0,next=12
-  const road=streetsByPath.get(a.join())
-  if(road&&(road.split===0||road.w<4.8))one=1
-  for(let i=2;i<a.length;i+=2){
-   let x=a[i-2],z=a[i-1],dx=a[i]-x,dz=a[i+1]-z,s=hypot(dx,dz)
-   if(!s)continue
-   dx/=s;dz/=s
-   segments.push({x,z,dx,dz,start:len,end:len+s})
-   while(next<len+s){
-    lampSites.push([x+(next-len)*dx-max(4,(road?.w||0)/2+.68)*dz,z+(next-len)*dz+max(4,(road?.w||0)/2+.68)*dx,dx,dz]);next+=42
-   }
-   len+=s
-  }
-  if(len<22)continue
-  let mid=segments[floor(segments.length/2)],central=clamp(1.48-hypot(mid.x+220,mid.z+560)/1120,0,1)
-  let name=streets.get(a.slice(0,4).join())||streets.get([a.at(-2),a.at(-1),a.at(-4),a.at(-3)].join())||''
-  let main=/Первомайский|Кирова|Куйбышева|Победы|Вокзальная|проспект Ленина|Дзержинского|Желябова|проспект Мира|40 лет Октября/.test(name)
-  routes.push({segments,len,one,road,central,main,seed:routes.length+1})
- }
+ const routes=trafficRoutes(d,city,streetsByPath,lampSites)
  lampSites.unshift(...city.lamps)
  lampSites=lampSites.filter(([x,z])=>!spans.some(b=>abs((x-b.x)*b.dx+(z-b.z)*b.dz)<b.half+2&&abs((x-b.x)*b.dz-(z-b.z)*b.dx)<(b.z===-4720?16:7)))
  roadRoutes=routes;carGroup=new T.Group();scene.add(carGroup)
- trafficControl=trafficPlan(roadRoutes)
+ trafficControl=trafficPlan(roadRoutes,conflicts)
  signalUpdate=signalLights(trafficControl.signals,carGroup,T,batch,put,upload,bridgeGround,touchDevice)
  nearCars=createVehicles(carGroup,touchDevice,prepareFade)
  parking=createParking(carGroup,touchDevice,lampSites,zebraSites)
@@ -1081,59 +1060,27 @@ function transitionFleet(next){
  trafficControl.arrange(fleet,now)
  fleetReady=true
 }
-let flow=.1,tail
-function mixSeed(n){let a=Math.sin(n*127.1+319.9)*43758.5453;return a-floor(a)}
+let flow=5,tail
 function populate(){
- let morning=clamp(1-abs(time-8.5)/1.8,0,1),evening=clamp(1-abs(time-18)/2.3,0,1)
- let peak=max(morning*.88,evening),normal=clamp(min(time-5,23-time)/2,0,1)
- let density=flow
- vehicles=[]
- for(let route of roadRoutes){
-  let {len,segments,seed,one,central,main}=route
-  let jam=peak*central*(main?1:.06)
-  let amount=density*len*((1+central*2.15+(main?.85:0))/142+jam*.088)
-  let n=min(floor(len/(one?12:7)),floor(amount+mixSeed(seed+11)))
-  let speed=(7+mixSeed(seed)*4)*(1-.94*jam)
-  for(let i=0;i<n;i++){
-   let reverse=!one&&i%2===1,sub=one?i:floor(i/2),total=one?n:reverse?floor(n/2):Math.ceil(n/2)
-   let r=mixSeed(seed*103+i),u=mixSeed(seed*211+i),bus=main&&r<.095,truck=r>=.095&&r<.127,taxi=r>.94
-   let length=bus?6.16:truck?6.48:taxi?4.68:3.72+u*1.6
-   let color=taxi?'#fff3c9':bus?'#f7f6f1':truck?'#365c7a':u<.44?'#161921':u<.85?'#f7f6f2':u<.96?'#91979c':u<.992?'#324d6b':'#ab362d'
-   let lane=1.38
-   if(route.road){
-    const {w,split,lanes}=route.road
-    const count=one?lanes:reverse?split:lanes-split
-    lane=w*(.5-(sub%max(1,count)+.5)/lanes)
-   }
-   vehicles.push({lane,rankModel:mixSeed(seed*7331+i*47),rank:mixSeed(seed*8192+i),key:seed+"-"+i+"-"+total,segments,len,reverse,offset:(sub+mixSeed(seed+Number(reverse)))*len/total,speed,length,color,bus,truck,taxi,jam,seed})
-  }
- }
- if(normal<1){
-  const keep=round(vehicles.length*(.1+.9*normal))
-  // Keep a stable subset while the clock is scrubbed.
-  vehicles.sort((a,b)=>a.rank-b.rank)
-  vehicles.length=keep
- }
+ vehicles=demand(roadRoutes,time,flow)
  transitionFleet(vehicles)
  refresh()
 }
 function drive(t){
  trafficControl.advance(fleet,t)
  signalUpdate(t,cam.position.x,cam.position.z)
- space.reset()
  nearCars.begin(cam)
  for(let m of [...targets,headlights,beams,tail])m.count=0
  for(let car of fleet.values()){
   let alpha=opacity(car,t)
   if(!car.to&&t-car.start>=3){fleet.delete(car.key);continue}
+  if(!car.active||alpha<.002)continue
+  const {len,length:L,color,bus,truck,taxi}=car
+  alpha*=min(1,(car.travel-car.entry)/2,(len-car.travel)/2)
   if(alpha<.002)continue
-  const {segments,len,reverse,length:L,color,bus,truck,taxi,jam,seed}=car
-  const s=reverse?len-car.travel:car.travel
-  alpha*=min(1,car.travel/2,(len-car.travel)/2)
-  if(alpha<.002)continue
-  const {x,z,dx,dz}=roadPose(segments,s,car.lane,reverse,vehiclePose)
+  const {x,z,dx,dz}=car.pose
   let r=(X-x)**2+(Z-z)**2
-  if(r>clamp(dist*1.6,430,2100)**2||!space.reserve(x,z,dx,dz,car))continue
+  if(r>clamp(dist*1.6,430,2100)**2)continue
   let y=bridgeGround(x,z)+.05,angle=Math.atan2(dx,dz),slope=Math.atan((bridgeGround(x+dx*2,z+dz*2)-bridgeGround(x-dx*2,z-dz*2))/4)
   const tilt=sin(slope),flat=cos(slope)
   const part=(m,p,h,w,v,l,col,side=0)=>{
@@ -1142,7 +1089,7 @@ function drive(t){
    m.geometry.attributes.carOpacity.setX(m.count,alpha)
    put(m,x+dx*forward+dz*side,y+h*flat+p*tilt,z+dz*forward-dx*side,w,v,l,col,angle,slope)
   }
-  const braking=car.braking||jam>.4
+  const braking=car.braking
   const model=nearCars.draw(car,cam.position,x,y,z,angle,slope,alpha)
   if(model){
    const length=model[1]
@@ -1897,7 +1844,7 @@ function restore(initial=false){
  winter=a[0]==='v3'&&a[10]==='1'
  lightPresets()
  if(!location.hash){
-  flow=.1;$('#flow').value=10;$('#amount').textContent='10%'
+  flow=5;$('#flow').value=500;$('#amount').textContent='500%'
   ;[X,Z,dist,yaw,pitch]=plazaView();time=13;chosen=6
   for(let key of Object.keys(on))$('#'+key).checked=on[key]=defaults[key]
  }

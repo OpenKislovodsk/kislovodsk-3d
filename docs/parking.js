@@ -1,3 +1,4 @@
+import {excludedBays} from './conflicts.js?v=1'
 import * as T from './three.module.min.js'
 
 // A small, always-available car for distant spaces and during GLB streaming.
@@ -58,6 +59,7 @@ export function createParking(group,mobile,lights,crossings){
   return response.json()
  }).then(rows=>{
   for(const [i,[x,z,yaw,kind]] of rows.entries()){
+   if(excludedBays.has(i))continue
    const k=key(x,z)
    if(!cells.has(k))cells.set(k,[])
    // One fixed appearance and heading per bay, irrespective of day/night.
