@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
 <title>Кисловодск · Объёмная карта города</title>
-<link rel="stylesheet" href="style.css?v=12"><link rel="stylesheet" href="scene.css?v=110">
+<link rel="stylesheet" href="style.css?v=12"><link rel="stylesheet" href="scene.css?v=111">
 <body>
 <canvas tabindex="0" aria-label="Карта Кисловодска. Чтобы начать прогулку, нажмите «Пешком». В полноэкранном режиме стрелки или WASD перемещают карту, R и F или Page Up и Page Down меняют высоту, Q и E поворачивают камеру на месте."></canvas>
 <div id="cityLoad">
@@ -44,33 +44,9 @@
   <path d="M12 3v3" />
   <path d="M2.354 10.354a1.207 1.207 0 0 1 0-1.708l2.06-2.06A2 2 0 0 1 5.828 6h12.344a2 2 0 0 1 1.414.586l2.06 2.06a1.207 1.207 0 0 1 0 1.708l-2.06 2.06a2 2 0 0 1-1.414.586H5.828a2 2 0 0 1-1.414-.586z" />
 </svg>
-<span class="hint" aria-hidden="true">Метки</span></button><button aria-label="Настройки"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></svg><span class="hint" aria-hidden="true">Настройки</span></button></div>
-<div id="options" hidden><button>Время</button><button>Город</button><button>Управление</button></div><div id="layers"></div>
+<span class="hint" aria-hidden="true">Метки</span></button></div>
+<div id="layers"></div>
 <div id="favorites" hidden></div>
-<div id="clock"><div><strong>Время суток</strong><output>13:00</output></div>
-<input id="hour" type="range" min="0" max="1439" step="1" value="780" aria-label="Время суток">
-<div id="presets"><button data-hour="7">Утро</button><button data-hour="13">День</button><button data-hour="18">Закат</button><button data-hour="23">Ночь</button></div>
-<div id="season" role="group" aria-label="Время года"><button data-season="summer" aria-pressed="true">Лето</button><button data-season="winter" aria-pressed="false">Зима</button></div></div>
-<section id="traffic" hidden>
-<label class="density" for="flow">Плотность трафика <b id="amount">10%</b></label>
-<input id="flow" aria-label="Плотность трафика" type="range" min="0" max="500" value="10" step="5"><div class="scale" aria-hidden="true"><span>0</span><span>100%</span><span>500%</span></div>
-</section>
-<section id="pilot" hidden>
- <label for="leanPower">Наклон в полёте <output id="leanValue"></output></label>
- <input id="leanPower" type="range" min="0" max="100" step="5" aria-label="Наклон в полёте">
- <label for="flightSpeed">Скорость полёта <output id="speedValue"></output></label>
- <input id="flightSpeed" type="range" min="110" max="1310" step="10" aria-label="Скорость полёта, км/ч">
- <label class="toggle">Поменять кнопки мыши местами<input id="swapMouse" type="checkbox" role="switch"></label>
- <label class="toggle">Инверсия по горизонтали<input id="reverseX" type="checkbox" role="switch"></label>
- <label class="toggle">Инверсия по вертикали<input id="reverseY" type="checkbox" role="switch"></label>
-</section>
-<section id="graphics" hidden>
- <label for="quality">Текстуры дорог и рельефа</label>
- <select id="quality"><option value="low">Низкое качество</option><option value="medium">Среднее качество</option><option value="high" selected>Высокое качество</option></select>
- <label for="viewRange">Дальность обзора <output id="viewValue">100%</output></label>
- <input id="viewRange" type="range" min="25" max="100" step="5" value="100">
-</section>
-<button id="info" hidden data-icon="info">О карте</button>
 </div><label><span data-icon="search"></span><input type="search" placeholder="Найти место или улицу" aria-label="Найти место или улицу"></label>
 <section id="results" hidden></section>
 </div></div></aside>
@@ -165,6 +141,7 @@
  </div>
 </nav><div id="walkBar" hidden><button id="mapBack">Карта</button><button id="takeOff">Дрон</button><span>WASD · Обзор перетаскиванием</span></div><div id="sensorNotice" role="status" hidden></div>
 <span id="fps" hidden></span><div id="bar"></div><div id="tip">Левая кнопка — вращение и наклон · Правая — сдвиг · Колесо — масштаб</div><div id="card" hidden></div><footer><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></footer>
+<button id="settingsButton" aria-haspopup="dialog" aria-controls="settingsPanel" aria-expanded="false" aria-label="Настройки"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></svg></button>
 <dialog id="mapHelp" aria-labelledby="helpTitle">
  <div class="helpHead"><h2 id="helpTitle">О карте</h2><button id="close" data-icon="x" aria-label="Закрыть"></button></div>
  <div class="helpBody">
@@ -193,7 +170,7 @@
    <p>Разверните меню «Кисловодск» вверху слева. За заголовок его можно перетащить.</p>
    <p><strong>Достопримечательности.</strong> Введите название, улицу или номер из списка. Выберите место для перелёта. Очистите поиск, чтобы вернуться к списку. Листайте список стрелками или колесом мыши. Кнопка «Сбросить» снимает выделение.</p>
    <p><strong>Метки.</strong> Включите нужные категории или введите название места, улицу либо номер из списка достопримечательностей. Нажмите на метку для перехода к месту, на здание — чтобы увидеть название.</p>
-   <p><strong>Настройки.</strong> В разделе «Время» выберите время суток, сезон и плотность движения. При 0% машины исчезнут. В разделе «Город» можно менять цвета, видимость слоёв, качество текстур и дальность обзора. В полном экране справа внизу показана частота кадров (FPS). Сравнивайте её во время движения.</p><p><strong>Управление.</strong> Здесь можно поменять кнопки мыши местами, изменить скорость полёта с клавиатуры и силу наклона камеры. При 0% наклон отключается. Когда Земля целиком в кадре, её можно вращать левой кнопкой мыши. При снижении камера вернётся к Кисловодску. Инверсия меняет направление поворота и наклона мышью или одним пальцем по каждой оси отдельно.</p>
+   <p><strong>Настройки.</strong> Нажмите кнопку с ползунками в правом нижнем углу карты. В разделе «Время» выберите время суток, сезон и плотность движения. При 0% машины исчезнут. Переключатель «Пешеходы» показывает или скрывает людей на дорожках. В разделе «Город» можно менять цвета, видимость слоёв, качество текстур и дальность обзора. В полном экране справа внизу показана частота кадров (FPS). Сравнивайте её во время движения.</p><p><strong>Управление.</strong> Здесь можно поменять кнопки мыши местами, изменить скорость полёта с клавиатуры и силу наклона камеры. При 0% наклон отключается. Когда Земля целиком в кадре, её можно вращать левой кнопкой мыши. При снижении камера вернётся к Кисловодску. Инверсия меняет направление поворота и наклона мышью или одним пальцем по каждой оси отдельно.</p>
   </details>
   <details>
    <summary>Навигация, демонстрация и ссылки</summary>
@@ -218,7 +195,53 @@
   </details>
  </div>
  <div class="helpContact"><a target="_blank" rel="noopener noreferrer" href="https://github.com/OpenKislovodsk/kislovodsk-3d">Проект на GitHub</a></div>
-</dialog><script src="icons.js"></script><script type="module" src="scene.js?v=110"></script></body></html>
+</dialog>
+<dialog id="settingsPanel" aria-labelledby="settingsTitle">
+ <div class="settingsHead">
+  <h2 id="settingsTitle">Настройки</h2>
+  <button id="settingsClose" data-icon="x" aria-label="Закрыть настройки"></button>
+ </div>
+ <div id="options" role="group" aria-label="Раздел настроек">
+  <button aria-controls="timeSettings" aria-pressed="true">Время</button>
+  <button aria-controls="citySettings" aria-pressed="false">Город</button>
+  <button aria-controls="pilot" aria-pressed="false">Управление</button>
+ </div>
+ <div id="settingsBody">
+ <div id="timeSettings">
+<div id="clock"><div><strong>Время суток</strong><output>13:00</output></div>
+<input id="hour" type="range" min="0" max="1439" step="1" value="780" aria-label="Время суток">
+<div id="presets"><button data-hour="7">Утро</button><button data-hour="13">День</button><button data-hour="18">Закат</button><button data-hour="23">Ночь</button></div>
+<div id="season" role="group" aria-label="Время года"><button data-season="summer" aria-pressed="true">Лето</button><button data-season="winter" aria-pressed="false">Зима</button></div></div>
+<section id="traffic">
+<label class="density" for="flow">Плотность трафика <b id="amount">10%</b></label>
+<input id="flow" aria-label="Плотность трафика" type="range" min="0" max="500" value="10" step="5"><div class="scale" aria-hidden="true"><span>0</span><span>100%</span><span>500%</span></div>
+ <label class="toggle">Пешеходы<input type="checkbox" id="pedestrianToggle" role="switch" checked></label>
+</section>
+</div>
+<section id="pilot" hidden>
+ <label for="leanPower">Наклон в полёте <output id="leanValue"></output></label>
+ <input id="leanPower" type="range" min="0" max="100" step="5" aria-label="Наклон в полёте">
+ <label for="flightSpeed">Скорость полёта <output id="speedValue"></output></label>
+ <input id="flightSpeed" type="range" min="110" max="1310" step="10" aria-label="Скорость полёта, км/ч">
+ <label class="toggle">Поменять кнопки мыши местами<input id="swapMouse" type="checkbox" role="switch"></label>
+ <label class="toggle">Инверсия по горизонтали<input id="reverseX" type="checkbox" role="switch"></label>
+ <label class="toggle">Инверсия по вертикали<input id="reverseY" type="checkbox" role="switch"></label>
+</section>
+<div id="citySettings" hidden>
+<section id="graphics">
+ <label for="quality">Текстуры дорог и рельефа</label>
+ <select id="quality"><option value="low">Низкое качество</option><option value="medium">Среднее качество</option><option value="high" selected>Высокое качество</option></select>
+ <label for="viewRange">Дальность обзора <output id="viewValue">100%</output></label>
+ <input id="viewRange" type="range" min="25" max="100" step="5" value="100">
+</section>
+<div id="cityLayers"></div>
+<h3 id="buildingTypes">Типы зданий</h3>
+<div id="buildingLayers"></div>
+</div>
+</div>
+<button id="info" data-icon="info">О карте</button>
+</dialog>
+<script src="icons.js"></script><script type="module" src="scene.js?v=111"></script></body></html>
 
 
 

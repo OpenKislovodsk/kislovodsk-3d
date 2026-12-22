@@ -64,7 +64,7 @@ export function keyboardNavigation({$,cv,modes,attitude,rotatesMap,refresh,expan
  function down(e){
   const code=e.code||e.key
   if((!modes.ground&&!expandedMap())||e.altKey||e.ctrlKey||e.metaKey||e.isComposing||e.defaultPrevented||
-   e.target.isContentEditable||e.target.closest?.('input,textarea,select,dialog,[role="slider"]')||$('dialog').open)return
+   e.target.isContentEditable||e.target.closest?.('input,textarea,select,dialog,[role="slider"]')||$('dialog[open]'))return
   if(modes.ground&&!/^(Key[WASDQE]|Arrow(Up|Down|Left|Right))$/.test(code))return
   buttons.get(code)?.classList.add('pressed')
   if(['KeyZ','KeyX','KeyC'].includes(code)){

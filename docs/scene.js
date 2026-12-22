@@ -1,9 +1,11 @@
-import {movement,keyboardNavigation} from './movement.js?v=110'
+import {movement,keyboardNavigation} from './movement.js?v=111'
 import {drone} from './drone.js?v=110'
 import {walk} from './walk.js?v=110'
-import {clearance} from './clearance.js?v=110'
+import {clearance} from './clearance.js?v=111'
 import {landscape} from './landscape.js?v=46'
-let obstacles
+import {setupSettings} from './settings.js?v=111'
+import {pedestrians} from './pedestrians.js?v=1'
+let obstacles,walkers
 import {orbitPath} from './orbit.js?v=12'
 import {atmosphere,seasonMaterials,lightPins} from './atmosphere.js?v=51'
 import {horizon} from './horizon.js?v=52'
@@ -14,10 +16,10 @@ import {studio} from './studio.js?v=37'
 import {dress} from './architecture.js?v=19'
 import {ranges,lakeBed,borgustan} from './ranges.js?v=51'
 import {waterfront} from './waterfront.js?v=37'
-import {landmarks,sportsGrade} from './landmarks.js?v=45'
+import {landmarks,sportsGrade} from './landmarks.js?v=46'
 let relays,atlas,art,lake,waters,ridgeData,mountains
 import * as T from './three.module.min.js'
-import {plaza} from './plaza.js?v=39'
+import {plaza} from './plaza.js?v=40'
 let complex,roadRoutes=[]
 const $=q=>document.querySelector(q),cv=$('canvas'),status=$('#status'),mobile=matchMedia('(max-width:850px)')
 const {sin,cos,hypot,PI,round,floor,abs,max,min}=Math,clamp=(n,a,b)=>max(a,min(b,n)),V=T.Vector3,C=T.Color
@@ -1252,7 +1254,8 @@ function camera(){
  const pose=flight?.pose,rise=radius*sin(pitch)
  const cx=pose?.x??(X+s*sin(yaw)),cz=pose?.z??(Z+s*cos(yaw))
  const protect=cruise||flight?.home||(!modes?.ground&&$('#cameraPad').classList.contains('guided'))
- const floorY=protect?obstacles.swept(cam.position.x,cam.position.z,cx,cz,on.trees):height(cx,cz)+8
+ const floorY=protect?obstacles.swept(cam.position.x,cam.position.z,cx,cz,on.trees)
+  :on.houses&&!modes?.ground?obstacles.orbitFloor(cx,cz):height(cx,cz)+8
  if(cruise){
   const c=cruise
   c.y+=(dist*sin(pitch)-c.d*sin(c.p))*c.lens
@@ -1287,6 +1290,8 @@ function camera(){
   cam.position.set(X,obstacles.ground(X,Z)+1.65,Z)
   cam.rotation.set(-pitch,yaw,0,'YXZ')
  }
+ const nearClip=modes?.ground ? .18 : .65
+ if(cam.near!==nearClip){cam.near=nearClip;cam.updateProjectionMatrix()}
  cam.updateMatrixWorld()
  updateEarth(night,!flight?.intro,flight?.fromSpace?flight.progress:0)
  ringCliff.visible=hypot(X+2111,Z+4613)<dist+2600*viewRange
@@ -1356,6 +1361,7 @@ async function setup(){
  forest();traffic();trains=railway();complex=plaza(scene)
  sky=atmosphere(scene);pins=lightPins(scene,lampSites,height);weather=seasonMaterials(scene,ground,near,mountains,complex,carGroup)
  obstacles=clearance(scene,blocks,complex,ringCliff,height)
+ walkers=pedestrians(scene,d,obstacles,touchDevice,complex.entrance)
  const imagery=landscape(ground,near,mountains,refresh)
  updateEarth=horizon(scene,cam,refresh,height,imagery)
 }
@@ -1385,11 +1391,13 @@ function frame(t){
  const changing=!!lightingChange
  if(changing)advanceLighting(t)
  if(following&&!dirty)drawTags(t)
- if(!changing&&!dirty&&(cam.position.y<10120&&!on.cars&&abs(X)>dist*2+1600&&hypot(X+2184,Z+1482)>1000||t-last<40))return
+ if(!changing&&!dirty&&(!walkers.active&&cam.position.y<10120&&!on.cars&&abs(X)>dist*2+1600&&hypot(X+2184,Z+1482)>1000||t-last<40))return
  if(dirty){pins(on.lights?night:0);grow();camera();updateNear();lights();drawTags(t)}
  if(dirty||changing)art.update(X,Z,dist,on,night,exposure.buildingLight,exposure.late,viewRange)
  dirty=false
  trains(t*.001)
+ complex.detailView(cam,t*.001)
+ walkers.update(t*.001,cam,time)
  if(on.cars)drive(t*.001)
  if(needsShadow){gl.shadowMap.needsUpdate=true;needsShadow=false}
  updateEarth.tick(t,exposure.solar,night);waters.update(t*.001,night,exposure.snow);gl.render(scene,cam);last=t;countFrame(t)
@@ -1677,29 +1685,25 @@ function menu(){
  }
  lightPresets()
  const tabs=[...document.querySelectorAll('#tabs button')]
- const options=[...document.querySelectorAll('#options button')]
- // Keep URL flag order independent of the visual order.
+ // Keep layer flag order in shared URLs independent of panel layout.
  groups[0].prepend($('#real').parentElement)
  const field=$('input[type=search]').parentElement
  $('#tabs').after(field,$('#results'))
- $('#layers').before($('#graphics'))
- let section=0
+ setupSettings(groups)
+ const pedestriansOn=$('#pedestrianToggle')
+ try{walkers.enabled=pedestriansOn.checked=localStorage.getItem('plaza.city.pedestrians')!=='off'}catch{}
+ pedestriansOn.onchange=()=>{
+  walkers.enabled=pedestriansOn.checked
+  try{localStorage.setItem('plaza.city.pedestrians',walkers.enabled?'on':'off')}catch{}
+  refresh()
+ }
  function open(i){
-  $('#favorites').hidden=i!==0
-  groups[1].hidden=i!==1
-  field.hidden=i===2
-  $('#graphics').hidden=i!==2||section!==1
-  if(i===2){field.querySelector('input').value='';$('#results').hidden=true}
-  else if(field.querySelector('input').value.trim()){$('#favorites').hidden=groups[1].hidden=true}
-  $('#options').hidden=$('#info').hidden=i!==2
-  $('#clock').hidden=$('#traffic').hidden=i!==2||section!==0
-  groups[0].hidden=groups[2].hidden=i!==2||section!==1
-  $('#pilot').hidden=i!==2||section!==2
+  const search=!!field.querySelector('input').value.trim()
+  $('#favorites').hidden=search||i!==0
+  groups[1].hidden=search||i!==1
   $('#content').scrollTop=0
   tabs.forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
-  options.forEach((b,j)=>b.setAttribute('aria-pressed',j===section))
  }
- options.forEach((b,j)=>b.onclick=()=>{section=j;open(2)})
  tabs.forEach((b,i)=>b.onclick=()=>open(i));open(0)
  $('#flow').oninput=e=>{flow=Number(e.target.value)/100;$('#amount').textContent=e.target.value+'%';populate()}
 
@@ -1759,8 +1763,8 @@ function menu(){
  }
  input.onkeydown=e=>{if(e.key==='Enter')results.firstElementChild?.click();if(e.key==='Escape'){input.value='';input.oninput()}}
  $('#fold').onclick=()=>hide(!aside.classList.contains('hide'))
- $('#info').onclick=()=>$('dialog').showModal()
- $('#close').onclick=()=>$('dialog').close()
+ $('#info').onclick=()=>$('#mapHelp').showModal()
+ $('#close').onclick=()=>$('#mapHelp').close()
  document.querySelectorAll('[data-season]').forEach(b=>b.onclick=()=>{
   if((b.dataset.season==='winter')===winter)return
   let preset=document.querySelector('[data-hour][aria-pressed=true]')
@@ -2206,7 +2210,7 @@ function idleFrame(t){
   ;[dist,yaw,pitch]=demo.path(dt)
   refresh()
  }
- if(gyroActive||held||$('dialog').open){activityAt=t;return}
+ if(gyroActive||held||$('dialog[open]')){activityAt=t;return}
  // Inactivity hides the interface only. Playback always requires a click.
  const idle=t-activityAt
  if(idle>=(demo?3000:30000)&&!document.body.classList.contains('quiet')){
@@ -2229,6 +2233,7 @@ function playbackControls(){
  for(const event of ['pointerup','pointercancel'])window.addEventListener(event,()=>{held=false;revealControls()},true)
  window.addEventListener('blur',()=>{held=false;wake()})
  window.addEventListener('keydown',e=>{
+  if(e.target.closest?.('dialog'))return
   if(e.target===demoButton&&(e.key==='Enter'||e.key===' ')){
    if(e.repeat)e.preventDefault()
    return

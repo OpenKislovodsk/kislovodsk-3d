@@ -1,4 +1,4 @@
-import {cathedralSDF} from './plaza.js?v=39'
+import {cathedralSDF} from './plaza.js?v=40'
 import {cupola} from './architecture.js?v=19'
 const {abs,min,max,floor,cos,sin,PI,hypot,atan2}=Math
 const plaster='#fff9e9',stone='#dec094',slate='#637983',bronze='#645142',metal='#5c6765',water='#59c3cf',gold='#e6b959',leaf='#367345'
