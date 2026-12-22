@@ -4,6 +4,7 @@
 
 | Файлы в docs | Источники и условия |
 | --- | --- |
+| cars/ | [Модели автомобилей, авторы и лицензии](docs/cars/index.html) · Sketchfab / Objaverse. Геометрия упрощена, изменены масштаб и ориентация, материалы перенесены в цвета вершин. Отдельные файлы CC BY-SA сохраняют эту лицензию. |
 | city.json, map.json, places.json, gardens.json, lake.json и производные картографические данные | © [участники OpenStreetMap](https://www.openstreetmap.org/copyright), выгрузка [Geofabrik](https://download.geofabrik.de/russia/north-caucasus-fed-district.html). Производная база распространяется по [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Файлы доступны в исходном виде в дереве проекта. Внесены локальные координаты, классификация и оценочные размеры. |
 | elevation.bin, ridges.bin | [Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/), SRTM, USGS, NASA. [Сведения поставщиков](https://github.com/tilezen/joerd/blob/master/docs/attribution.md). Высоты пересчитаны на сетку модели. |
 | sentinel.jpg, kislovodsk-august.jpg, roofs.json | Contains modified Copernicus Sentinel data (2025). [Sentinel-2](https://dataspace.copernicus.eu/data-collections/copernicus-sentinel-missions/sentinel-2). Кадрирование, привязка и оценка цвета крыш. |

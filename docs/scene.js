@@ -5,7 +5,8 @@ import {clearance} from './clearance.js?v=111'
 import {landscape} from './landscape.js?v=46'
 import {setupSettings} from './settings.js?v=111'
 import {pedestrians} from './pedestrians.js?v=3'
-let obstacles,walkers
+import {vehicles as createVehicles} from './vehicles.js?v=1'
+let obstacles,walkers,nearCars
 import {orbitPath} from './orbit.js?v=12'
 import {atmosphere,seasonMaterials,lightPins} from './atmosphere.js?v=51'
 import {horizon} from './horizon.js?v=52'
@@ -958,6 +959,7 @@ function traffic(){
  lampSites.unshift(...city.lamps)
  lampSites=lampSites.filter(([x,z])=>!spans.some(b=>abs((x-b.x)*b.dx+(z-b.z)*b.dz)<b.half+2&&abs((x-b.x)*b.dz-(z-b.z)*b.dx)<(b.z===-4720?16:7)))
  roadRoutes=routes;carGroup=new T.Group();scene.add(carGroup)
+ nearCars=createVehicles(carGroup,touchDevice,prepareFade)
  let cap=8400
  tail=batch(box,new T.MeshBasicMaterial({color:0xff351a}),cap*2,carGroup)
  targets=[batch(box,matte(0xffffff),cap*4,carGroup),batch(box,matte('#354960'),cap,carGroup),batch(box,matte('#212635'),cap*2,carGroup)]
@@ -1044,7 +1046,7 @@ function populate(){
     const count=one?lanes:reverse?split:lanes-split
     lane=w*(.5-(sub%max(1,count)+.5)/lanes)
    }
-   vehicles.push({lane,rank:mixSeed(seed*8192+i),key:seed+"-"+i+"-"+total,segments,len,reverse,offset:(sub+mixSeed(seed+Number(reverse)))*len/total,speed,length,color,bus,truck,taxi,jam,seed})
+   vehicles.push({lane,rankModel:mixSeed(seed*7331+i*47),rank:mixSeed(seed*8192+i),key:seed+"-"+i+"-"+total,segments,len,reverse,offset:(sub+mixSeed(seed+Number(reverse)))*len/total,speed,length,color,bus,truck,taxi,jam,seed})
   }
  }
  if(normal<1){
@@ -1057,6 +1059,7 @@ function populate(){
  refresh()
 }
 function drive(t){
+ nearCars.begin(cam)
  for(let m of [...targets,headlights,beams,tail])m.count=0
  for(let car of fleet.values()){
   let alpha=opacity(car,t)
@@ -1075,6 +1078,19 @@ function drive(t){
   const part=(m,p,h,w,v,l,col,side=0)=>{
    m.geometry.attributes.carOpacity.setX(m.count,alpha)
    put(m,x+dx*p+dz*side,y+h+p*slope,z+dz*p-dx*side,w,v,l,col,angle,slope)
+  }
+  const model=nearCars.draw(car,cam.position,x,y,z,angle,slope,alpha)
+  if(model){
+   const [,length,h,width]=model
+   for(const sign of [-1,1]){
+    if(night)part(headlights,length*.486,h*.39,.31,.13,.1,null,sign*width*.32)
+    if(night||jam>.4){
+     part(tail,-length*.483,h*.46,.29,.13,.1,null,sign*width*.32)
+     if(jam<=.4)tail.geometry.attributes.carOpacity.setX(tail.count-1,alpha*night)
+    }
+   }
+   if(night)part(beams,length/2+3.7,.35,6.6,1,11)
+   continue
   }
   let w=bus||truck?2.45:L>4.6?2.02:1.82
   part(targets[0],0,.79,w,.94,L,color)
@@ -1105,6 +1121,7 @@ function drive(t){
   const att=m.geometry.attributes.carOpacity
   if(m.count){att.clearUpdateRanges();att.addUpdateRange(0,m.count);att.needsUpdate=true}
  }
+ nearCars.finish()
  upload(...targets,headlights,beams,tail)
 }
 // Solar position in the local east/up/south frame for Kislovodsk.
