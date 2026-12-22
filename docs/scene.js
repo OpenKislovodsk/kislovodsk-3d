@@ -2,7 +2,7 @@ import {movement,keyboardNavigation} from './movement.js?v=111'
 import {drone,MACH} from './drone.js?v=111'
 import {walk} from './walk.js?v=110'
 import {clearance} from './clearance.js?v=110'
-import {landscape} from './landscape.js?v=46'
+import {landscape} from './landscape.js?v=111'
 let obstacles
 import {orbitPath} from './orbit.js?v=12'
 import {atmosphere,seasonMaterials,lightPins} from './atmosphere.js?v=51'
@@ -12,7 +12,7 @@ let sky,weather,pins,winter=false
 import {register} from './catalog.js?v=44'
 import {studio} from './studio.js?v=37'
 import {dress} from './architecture.js?v=19'
-import {ranges,lakeBed,borgustan} from './ranges.js?v=51'
+import {ranges,lakeBed,borgustan} from './ranges.js?v=111'
 import {waterfront} from './waterfront.js?v=37'
 import {landmarks,sportsGrade} from './landmarks.js?v=45'
 let relays,atlas,art,lake,waters,ridgeData,mountains

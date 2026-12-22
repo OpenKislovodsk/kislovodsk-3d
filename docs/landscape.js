@@ -21,7 +21,7 @@ export function landscape(ground,near,hills,refresh){
  for(const obj of [ground,near,hills]){
   const mat=obj.material,before=mat.onBeforeCompile
   const key=mat.customProgramCacheKey()
-  mat.customProgramCacheKey=()=>key+'landscape46'
+  mat.customProgramCacheKey=()=>key+'landscape111'
   mat.onBeforeCompile=(s,renderer)=>{
    before.call(mat,s,renderer)
    Object.assign(s.uniforms,shared,fine)
@@ -30,6 +30,15 @@ export function landscape(ground,near,hills,refresh){
      vec2 local=groundPos.xz/vec2(32000.,-40000.);
      float inSurvey=1.-smoothstep(.365,.495,max(abs(local.x),abs(local.y)));
      vec3 sat=texture2D(regionMap,local+.5).rgb;
+     // Match the summer palette on both sides of the 16 km survey.
+     // Keep neutral roofs, water and bright rock out of the vegetation mask.
+     vec2 offset=abs(groundPos.xz+vec2(0.,1000.));
+     float edge=max(offset.x,offset.y)-8000.;
+     float belt=smoothstep(-2200.,-180.,edge);
+     float dry=smoothstep(.004,.045,sat.r-sat.b)*smoothstep(.0,.03,sat.g-sat.b)
+               *(1.-smoothstep(.20,.48,sat.r))*(1.-smoothstep(.0,.04,sat.g-sat.r));
+     float luminance=dot(sat,vec3(.213,.715,.072));
+     sat=mix(sat,luminance*vec3(.77,1.12,.52),dry*.86*smoothstep(-5200.,-1700.,edge));
      float rangeM=length(vViewPosition);
      float high=smoothstep(520.,1850.,cameraPosition.y-groundPos.y);
      float outer=smoothstep(4400.,6700.,length(groundPos.xz));
@@ -39,8 +48,10 @@ export function landscape(ground,near,hills,refresh){
      float stream=smoothstep(.016,.052,diffuseColor.b-diffuseColor.r)*smoothstep(.01,.06,diffuseColor.g-diffuseColor.r);
      float weight=max(outer*high,high*.72);
      weight=max(weight,green*.36*smoothstep(100.,900.,rangeM));
-     if(${obj===hills?'true':'false'})weight=.94;
+     weight=mix(weight,.96,belt);
      vec3 lit=outgoingLight/max(diffuseColor.rgb,vec3(.025));
+     // Undo the distant mesh tint near the seam so illumination also matches.
+     ${obj===hills?'lit/=mix(vec3(.68,.77,.71),vec3(1.),smoothstep(0.,3800.,edge));':''}
      vec3 mapped=sat*clamp(lit,vec3(.04),vec3(2.2))*1.36;
      outgoingLight=mix(outgoingLight,mapped,regionReady*inSurvey*weight);
      if(rangeM<1450.&&detailReady>.99){
