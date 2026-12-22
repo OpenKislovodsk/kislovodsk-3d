@@ -43,7 +43,8 @@ export function keyboardNavigation({$,cv,modes,attitude,rotatesMap,refresh,expan
   const seconds=(now-last)/1000,elapsed=clamp(seconds,0,.08)
   // Smooth frame-time spikes without quantising movement to the FPS badge.
   if(elapsed>0)pace=pace?pace+.22*(min(elapsed,max(.033,pace*1.65))-pace):clamp(elapsed,.012,.035)
-  const dt=!modes.ground?elapsed:elapsed?min(elapsed*1.5,pace):0
+  const walkDt=elapsed?min(elapsed*1.5,pace):0
+  const dt=modes.ground?walkDt:clamp(seconds,0,.2)
   if(!dt)return
   last=now
   const target=velocity.map(()=>0)
