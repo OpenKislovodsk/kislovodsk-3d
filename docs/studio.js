@@ -1,0 +1,71 @@
+import * as T from './three.module.min.js'
+const {cos,sin,PI,floor,hypot,max,min}=Math
+// Small architectural parts are batched by neighbourhood, material and level of detail.
+export function studio(scene){
+ const geometries={mansard:new T.CylinderGeometry(.33,.5,1,4).rotateY(PI/4).scale(1.414,1,1.414),box:new T.BoxGeometry(),cyl:new T.CylinderGeometry(.5,.5,1,16),spire:new T.ConeGeometry(.5,1,12),pyr:new T.ConeGeometry(.5,1,4).rotateY(PI/4).scale(1.414,1,1.414),orb:new T.SphereGeometry(.5,12,8),stone:new T.DodecahedronGeometry(.5,0),hedge:new T.IcosahedronGeometry(.5,0),cup:new T.CylinderGeometry(.5,.32,1,16)}
+ const batches=new Map(),tmp=new T.Object3D(),materials=new Map(),signs=[]
+ let litIndex=0
+ let layer='land',far=1550
+ function level(key,distance=1550){layer=key;far=distance}
+ function place(x,y,z,a=0,scale=1,detail=null){
+  let co=cos(a),si=sin(a)
+  function world(u,v,w){return [x+(co*u-si*w)*scale,y+v*scale,z+(si*u+co*w)*scale]}
+  function part(geo,u,v,w,l,h,d,col,b=0,roll=0,lit=0,tilt=0){
+   if(!(l>0&&h>0&&d>0))return
+   let [px,py,pz]=world(u,v,w),size=far<=900?465:1180
+   if(lit&&(layer==='spa'||layer==='hotel'||layer==='public')&&litIndex++%5)lit+=10
+   let key=[geo,layer,lit,far,floor(px/size),floor(pz/size)].join('/')
+   const finishPart=detail&&!lit&&(geo==='box'||geo==='orb')?detail:null
+   if(finishPart)key+='/'+finishPart.name
+   if(!batches.has(key))batches.set(key,{geo,layer,far,lit,finishPart,matrices:[],rgb:[]})
+   let bucket=batches.get(key)
+   tmp.position.set(px,py,pz);tmp.scale.set(l*scale,h*scale,d*scale);tmp.rotation.set(tilt,-a-b,roll,'YXZ');tmp.updateMatrix()
+   bucket.matrices.push(...tmp.matrix.elements)
+   let c=new T.Color(col);bucket.rgb.push(c.r,c.g,c.b)
+  }
+  const box=(...v)=>part('box',...v),cyl=(u,v,w,d,h,c,glow=0)=>part('cyl',u,v,w,d,h,d,c,0,0,glow)
+  function rod(x1,y1,z1,x2,y2,z2,w,c,glow=0){
+   let dx=x2-x1,dy=y2-y1,dz=z2-z1
+   box((x1+x2)/2,(y1+y2)/2,(z1+z2)/2,hypot(dx,dy,dz)+.015,w,w,c,Math.atan2(dz,dx),Math.atan2(dy,hypot(dx,dz)),glow)
+  }
+  function frame(u,v,w,b=0){return place(...world(u,v,w),a+b,scale,detail)}
+  function sign(u,v,w,l,h,text,ink='#61412a',bg='#fff3d4'){
+   let can=document.createElement('canvas');can.width=512;can.height=96
+   let c=can.getContext('2d');c.fillStyle=bg;c.fillRect(0,0,512,96);c.fillStyle=ink;c.textAlign='center';c.font='600 63px Arial';c.fillText(text,256,69,485)
+   let tx=new T.CanvasTexture(can);tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=4
+   let m=new T.Mesh(new T.PlaneGeometry(l,h),new T.MeshBasicMaterial({map:tx}))
+   m.position.set(...world(u,v,w));m.rotation.y=-a;scene.add(m);signs.push({m,layer})
+  }
+  return {part,box,cyl,rod,frame,world,sign}
+ }
+ const groups=[]
+ function finish(){
+  for(let {geo,layer,far,lit,finishPart,matrices,rgb} of batches.values()){
+   // Separate building windows from lamps even if they use the same tint.
+   const indoor=layer==='spa'||layer==='hotel'||layer==='public'
+   const key=indoor?-lit:lit
+   if(!materials.has(key))materials.set(key,new T.MeshLambertMaterial({color:0xffffff}))
+   let surface=materials.get(key)
+   if(finishPart){surface=surface.clone();finishPart(surface,geo)}
+   const m=new T.InstancedMesh(geometries[geo],surface,matrices.length/16)
+   m.instanceMatrix.array.set(matrices);m.instanceColor=new T.InstancedBufferAttribute(new Float32Array(rgb),3)
+   m.castShadow=far>900&&layer!=='water'&&!lit;m.receiveShadow=true;m.computeBoundingSphere()
+   scene.add(m);groups.push({m,layer,far})
+  }
+  batches.clear()
+ }
+ function update(x,z,d,on,night,buildingLight,late,range=1){
+  const show={land:true,water:true,trees:on.trees,lamps:on.lights,spa:on.houses&&on.spa,hotel:on.houses&&on.hotel,public:on.houses&&on.public}
+  for(let [key,m] of materials)if(key){
+   const warm=Math.abs(key)%10===2
+   m.emissive.set(warm?'#ffcd70':'#ffe6b4')
+   m.emissiveIntensity=(key<0?buildingLight:night)*(key<-10?1-late:1)*(warm?1.5:.85)
+  }
+  for(let {m,layer,far} of groups){
+   let {center:c,radius:r}=m.boundingSphere
+   m.visible=show[layer]&&d<far*2.7&&hypot(x-c.x,z-c.z)<r+min(far,330+d*1.12)*range
+  }
+  for(let {m,layer} of signs)m.visible=show[layer]&&d<585&&hypot(x-m.position.x,z-m.position.z)<390
+ }
+ return {place,level,finish,update}
+}

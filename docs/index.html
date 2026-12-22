@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
+<title>Кисловодск · Объёмная карта города</title>
+<link rel="stylesheet" href="style.css?v=12"><link rel="stylesheet" href="scene.css?v=50">
+<body>
+<canvas tabindex="0" aria-label="Карта Кисловодска. В полноэкранном режиме стрелки или WASD перемещают карту, R и F или Page Up и Page Down меняют высоту, Q и E поворачивают камеру на месте."></canvas>
+<div id="cityLoad">
+ <img src="kislovodsk-august.jpg" fetchpriority="high" alt="">
+ <div id="cityColor"><img src="kislovodsk-august.jpg" alt=""></div>
+ <div id="status" role="status">Создаём объёмную карту…</div>
+</div>
+<div id="ripple" aria-hidden="true"></div><div id="tags"></div><aside class="hide">
+<header><h1>Кисловодск</h1><button id="resetSight" hidden title="Снять выбор достопримечательности" aria-label="Снять выбор достопримечательности">Сбросить</button><button id="fold" aria-label="Свернуть или развернуть меню" aria-expanded="false" aria-controls="foldArea" data-icon="fold"></button></header>
+<div id="foldArea" inert><div id="content"><div id="controls">
+<div id="tabs"><button aria-label="Достопримечательности"><!-- @license lucide-static v1.94.0 - ISC -->
+<svg aria-hidden="true"
+  class="lucide lucide-star"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z" />
+</svg>
+<span class="hint" aria-hidden="true">Достопримечательности</span></button><button aria-label="Метки"><!-- @license lucide-static v1.94.0 - ISC -->
+<svg aria-hidden="true"
+  class="lucide lucide-signpost"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M12 13v8" />
+  <path d="M12 3v3" />
+  <path d="M2.354 10.354a1.207 1.207 0 0 1 0-1.708l2.06-2.06A2 2 0 0 1 5.828 6h12.344a2 2 0 0 1 1.414.586l2.06 2.06a1.207 1.207 0 0 1 0 1.708l-2.06 2.06a2 2 0 0 1-1.414.586H5.828a2 2 0 0 1-1.414-.586z" />
+</svg>
+<span class="hint" aria-hidden="true">Метки</span></button><button aria-label="Настройки"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></svg><span class="hint" aria-hidden="true">Настройки</span></button></div>
+<div id="options" hidden><button>Время</button><button>Город</button><button>Управление</button></div><div id="layers"></div>
+<div id="favorites" hidden></div>
+<div id="clock"><div><strong>Время суток</strong><output>13:00</output></div>
+<input id="hour" type="range" min="0" max="1439" step="1" value="780" aria-label="Время суток">
+<div id="presets"><button data-hour="7">Утро</button><button data-hour="13">День</button><button data-hour="18">Закат</button><button data-hour="23">Ночь</button></div>
+<div id="season" role="group" aria-label="Время года"><button data-season="summer" aria-pressed="true">Лето</button><button data-season="winter" aria-pressed="false">Зима</button></div></div>
+<section id="traffic" hidden>
+<label class="density" for="flow">Плотность трафика <b id="amount">10%</b></label>
+<input id="flow" aria-label="Плотность трафика" type="range" min="0" max="500" value="10" step="5"><div class="scale" aria-hidden="true"><span>0</span><span>100%</span><span>500%</span></div>
+</section>
+<section id="pilot" hidden>
+ <label for="leanPower">Наклон в полёте <output id="leanValue"></output></label>
+ <input id="leanPower" type="range" min="0" max="100" step="5" aria-label="Наклон в полёте">
+ <label for="flightSpeed">Скорость полёта <output id="speedValue"></output></label>
+ <input id="flightSpeed" type="range" min="110" max="1310" step="10" aria-label="Скорость полёта, км/ч">
+ <label class="toggle">Поменять кнопки мыши местами<input id="swapMouse" type="checkbox" role="switch"></label>
+ <label class="toggle">Инверсия по горизонтали<input id="reverseX" type="checkbox" role="switch"></label>
+ <label class="toggle">Инверсия по вертикали<input id="reverseY" type="checkbox" role="switch"></label>
+</section>
+<section id="graphics" hidden>
+ <label for="quality">Текстуры дорог и рельефа</label>
+ <select id="quality"><option value="low">Низкое качество</option><option value="medium">Среднее качество</option><option value="high" selected>Высокое качество</option></select>
+ <label for="viewRange">Дальность обзора <output id="viewValue">100%</output></label>
+ <input id="viewRange" type="range" min="25" max="100" step="5" value="100">
+</section>
+<button id="info" hidden data-icon="info">О карте</button>
+</div><label><span data-icon="search"></span><input type="search" placeholder="Найти место или улицу" aria-label="Найти место или улицу"></label>
+<section id="results" hidden></section>
+</div></div></aside>
+<nav aria-label="Управление картой">
+ <div><button id="full" aria-label="На весь экран" aria-pressed="false"><!-- @license lucide-static v0.468.0 - ISC -->
+<svg aria-hidden="true"
+  class="lucide lucide-maximize"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8 3H5a2 2 0 0 0-2 2v3" />
+  <path d="M21 8V5a2 2 0 0 0-2-2h-3" />
+  <path d="M3 16v3a2 2 0 0 0 2 2h3" />
+  <path d="M16 21h3a2 2 0 0 0 2-2v-3" />
+</svg><span data-icon="x" aria-hidden="true"></span></button></div>
+ <div>
+  <button id="share" data-icon="share" aria-label="Поделиться картой"></button>
+  <button id="north" aria-label="На север"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 5 15 12 12 19 9 12Z"/><path fill="currentColor" d="M12 5 15 12H9Z"/></svg></button>
+  <button id="home" data-icon="home" aria-label="Вернуться к Плаза СПА"></button>
+  <button id="drone" aria-pressed="false" aria-label="Полёт на дроне"><svg aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="m8 2 1.88 1.88" />
+  <path d="M14.12 3.88 16 2" />
+  <path d="M9 7V6a3 3 0 1 1 6 0v1" />
+  <path d="M5 7a3 3 0 1 0 2.2 5.1C9.1 10 12 7 12 7s2.9 3 4.8 5.1A3 3 0 1 0 19 7Z" />
+  <path d="M7.56 12h8.87" />
+  <path d="M7.5 17h9" />
+  <path d="M15.5 10.7c.9.9 1.4 2.1 1.5 3.3 0 5.8-5 8-5 8s-5-2.2-5-8c.1-1.2.6-2.4 1.5-3.3" />
+</svg></button>
+  <button id="mode" aria-label="Изменить вид"></button>
+ </div>
+ <div id="cameraPad" role="group" aria-label="Управление камерой">
+  <button type="button" id="altitude" aria-pressed="false" title="Показать высоту над землёй"><i aria-hidden="true"></i><span>Над уровнем моря</span><strong>— м</strong></button>
+  <div id="flightGuide">
+   <button type="button" data-key="KeyQ" aria-label="Q · Поворот влево"><kbd>Q</kbd><span aria-hidden="true">↶</span></button>
+   <button type="button" data-key="KeyW" aria-label="W · Вперёд"><kbd>W</kbd><span aria-hidden="true">↑</span></button>
+   <button type="button" data-key="KeyE" aria-label="E · Поворот вправо"><kbd>E</kbd><span aria-hidden="true">↷</span></button>
+   <button type="button" data-key="KeyR" aria-label="R · Подняться"><kbd>R</kbd><span aria-hidden="true">⇈</span></button>
+   <button type="button" data-key="KeyA" aria-label="A · Влево"><kbd>A</kbd><span aria-hidden="true">←</span></button>
+   <button type="button" data-key="KeyS" aria-label="S · Назад"><kbd>S</kbd><span aria-hidden="true">↓</span></button>
+   <button type="button" data-key="KeyD" aria-label="D · Вправо"><kbd>D</kbd><span aria-hidden="true">→</span></button>
+   <button type="button" data-key="KeyF" aria-label="F · Снизиться"><kbd>F</kbd><span aria-hidden="true">⇊</span></button>
+   <button type="button" data-key="KeyZ" aria-label="Z · Сбавить скорость"><kbd>Z</kbd><span aria-hidden="true">−</span></button>
+   <button type="button" data-key="KeyX" aria-label="X · Прибавить скорость"><kbd>X</kbd><span aria-hidden="true">+</span></button>
+   <button type="button" data-key="KeyC" aria-label="C · Прожектор ночью"><kbd>C</kbd><span aria-hidden="true">☼</span></button>
+   <output id="throttle" aria-label="Скорость полёта"></output>
+  </div>
+  <button id="plus" data-icon="plus" aria-label="Приблизить"></button>
+  <button id="minus" data-icon="minus" aria-label="Отдалить"></button>
+  <button id="leftTurn" aria-label="Повернуть влево">↶</button>
+  <button id="tilt" aria-label="Изменить наклон"><svg width="26" height="23" viewBox="0 0 26 23" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 19h22M3 19 21 4M13 11q4 4 4 8"/></svg></button>
+  <button id="rightTurn" aria-label="Повернуть вправо">↷</button>
+<button data-pan="0,1" aria-label="Сдвинуть вид вверх">↑</button><button data-pan="1,0" aria-label="Сдвинуть вид влево">←</button><button data-pan="-1,0" aria-label="Сдвинуть вид вправо">→</button><button data-pan="0,-1" aria-label="Сдвинуть вид вниз">↓</button>
+ </div>
+ <div>
+  <button id="gyro" hidden aria-label="Гироскоп" aria-pressed="false"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><path d="M10.4 21.9a10 10 0 0 0 9.94-15.42M13.5 2.1a10 10 0 0 0-9.84 15.42"/></svg></button>
+
+  <button id="demo" aria-label="Запустить демонстрацию" aria-pressed="false"><!-- @license lucide-static v0.468.0 - ISC -->
+<svg aria-hidden="true"
+  class="lucide lucide-circle-play"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <circle cx="12" cy="12" r="10" />
+  <polygon points="10 8 16 12 10 16 10 8" />
+  <path class="pause" d="M10 15V9m4 6V9" />
+</svg></button>
+ </div>
+</nav><div id="sensorNotice" role="status" hidden></div>
+<span id="fps" hidden></span><div id="bar"></div><div id="tip">Левая кнопка — вращение и наклон · Правая — сдвиг · Колесо — масштаб</div><div id="card" hidden></div><footer><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></footer>
+<dialog id="mapHelp" aria-labelledby="helpTitle">
+ <div class="helpHead"><h2 id="helpTitle">О карте</h2><button id="close" data-icon="x" aria-label="Закрыть"></button></div>
+ <div class="helpBody">
+  <details open>
+   <summary>Управление мышью и жестами</summary>
+   <p><strong>Мышь.</strong> <span id="mouseHelp">Левой кнопкой поворачивайте и наклоняйте карту. Правой перемещайте её.</span> Колесо меняет масштаб.</p>
+   <p><strong>Сенсорный экран.</strong> Ведите одним пальцем, чтобы повернуть или наклонить карту. Перемещайте её двумя пальцами. Разведите их для приближения или сведите для отдаления.</p>
+   <p><strong>На iPad</strong> можно включить гироскоп на правой панели. Разрешите доступ к датчику и наклоняйте планшет. Повторное нажатие отключит гироскоп.</p>
+  </details>
+  <details>
+   <summary>Клавиатура в полноэкранном режиме</summary>
+   <p>Разверните карту кнопкой в правом верхнем углу. Удерживайте клавиши для плавного движения. В горизонтальном полёте камера сохраняет высоту и приподнимается перед склоном. Колесо в полноэкранном режиме меняет масштаб втрое медленнее. Чтобы повернуть в полёте, зажмите <span id="turnKey">левую</span> кнопку мыши и ведите её в сторону. При разгоне камера слегка наклоняется, а при остановке выравнивается.</p>
+   <dl>
+    <dt>W / S или ↑ / ↓</dt><dd>Вперёд и назад</dd>
+    <dt>A / D или ← / →</dt><dd>Влево и вправо</dd>
+    <dt>R или Page Up</dt><dd>Вертикально вверх</dd>
+    <dt>F или Page Down</dt><dd>Вертикально вниз</dd>
+    <dt>Q / E или Shift + ← / →</dt><dd>Поворот на месте влево и вправо</dd>
+    <dt>Z / X</dt><dd>Изменить горизонтальную скорость от 110 до 1310 км/ч с шагом 100 км/ч.</dd>
+    <dt>C</dt><dd>Включить или выключить прожектор ночью. Свет направлен по взгляду камеры.</dd>
+    <dt>Shift + ↑ / ↓</dt><dd>Наклон</dd>
+   </dl>
+  </details>
+  <details>
+   <summary>Поиск, метки и настройки</summary>
+   <p>Разверните меню «Кисловодск» вверху слева. За заголовок его можно перетащить.</p>
+   <p><strong>Достопримечательности.</strong> Введите название, улицу или номер из списка. Выберите место для перелёта. Очистите поиск, чтобы вернуться к списку. Листайте список стрелками или колесом мыши. Кнопка «Сбросить» снимает выделение.</p>
+   <p><strong>Метки.</strong> Включите нужные категории или введите название места, улицу либо номер из списка достопримечательностей. Нажмите на метку для перехода к месту, на здание — чтобы увидеть название.</p>
+   <p><strong>Настройки.</strong> В разделе «Время» выберите время суток, сезон и плотность движения. При 0% машины исчезнут. В разделе «Город» можно менять цвета, видимость слоёв, качество текстур и дальность обзора. В полном экране справа внизу показана частота кадров (FPS). Сравнивайте её во время движения.</p><p><strong>Управление.</strong> Здесь можно поменять кнопки мыши местами, изменить скорость полёта с клавиатуры и силу наклона камеры. При 0% наклон отключается. Когда Земля целиком в кадре, её можно вращать левой кнопкой мыши. При снижении камера вернётся к Кисловодску. Инверсия меняет направление поворота и наклона мышью или одним пальцем по каждой оси отдельно.</p>
+  </details>
+  <details>
+   <summary>Навигация, демонстрация и ссылки</summary>
+   <p>Кнопка дрона справа открывает карту на весь экран и показывает клавиши полёта. Нажмите повторно, чтобы вернуть панель навигации. Панель внизу слева управляет движением, масштабом, наклоном и поворотом. Справа компас возвращает север наверх, а кнопка с прицелом переносит к «Плаза СПА».</p>
+   <p><strong>Демонстрация.</strong> Нажмите кнопку воспроизведения справа, чтобы начать облёт выбранной точки. Та же кнопка ставит облёт на паузу и возобновляет его. Если панели скрылись, пошевелите мышью или коснитесь карты.</p>
+   <p><strong>Поделиться картой.</strong> Кнопка справа создаёт ссылку с текущим ракурсом, выбранным местом и настройками.</p>
+  </details>
+  <details>
+   <summary>Техническая информация</summary>
+   <p><strong>Здания.</strong> Контуры и фасады приближённые. Там, где нет измерений, высота рассчитана по этажности или оценена по типу и площади здания. Списки мест могут быть неполными.</p>
+   <p><strong>Цвета.</strong> В режиме «Реальные цвета» рельеф показан с сезонной коррекцией. Для 2 625 крыш цвет оценён по снимку Sentinel-2 от 22 октября 2025 года с разрешением 10 м. Для остальных типовых зданий выбран серый цвет. Крыши «Плазы» смоделированы по фотографиям. В схематическом режиме цвет крыши обозначает тип здания.</p>
+   <p><strong>Свет и движение.</strong> Направление теней зависит от координат города и выбранного времени. Для лета расчёт выполнен на 15 июля, для зимы — на 15 января. Облака, положение Луны, трафик, озеленение, освещение и цвета улиц и фасадов условны.</p>
+   <p>Скачать данные модели — <a href="city.json?v=12" download>Данные 3D</a> · <a href="roofs.json" download>Оценки цвета</a></p>
+  </details>
+  <details>
+   <summary>Источники и авторские права</summary>
+   <p>Геоданные <a target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">© участники OpenStreetMap</a>, <a target="_blank" rel="noopener" href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>. <a href="map.json" download>Скачать карту</a> и <a href="places.json" download>указатель мест</a>. Выгрузка <a target="_blank" rel="noopener" href="https://download.geofabrik.de/russia/north-caucasus-fed-district.html">Geofabrik</a>.</p>
+<p>Высоты и ширина улиц обработаны с помощью <a target="_blank" rel="noopener" href="https://github.com/shalenchanka/Tyaicoon/tree/721dc5d8df65b2491c7d28ebcdaca1ee110d7509">Tyaicoon</a> © 2026 Viktoryia Shalenchanka, GPLv3+. Визуализация разработана отдельно.</p>
+   <p>Рельеф города, окрестностей и Эльбруса — <a target="_blank" rel="noopener" href="https://registry.opendata.aws/terrain-tiles/">Mapzen Terrain Tiles</a> (SRTM, USGS, NASA). Снимки — <a target="_blank" rel="noopener" href="https://dataspace.copernicus.eu/data-collections/copernicus-sentinel-missions/sentinel-2">Sentinel-2</a>. Снимок окрестностей от 23 августа 2025 года. Contains modified Copernicus Sentinel data (2025). Текстуры поверхности — Poly Haven (CC0). Земля и Кавказ — NASA Earth Observatory, Blue Marble, GIBS. <a href="lab-license.txt" target="_blank" rel="noopener">Lucide Lab</a>.</p>
+   <p>Здания и памятники воссозданы по открытым картам и фотографиям разных лет. Для Старого озера использованы <a target="_blank" rel="noopener" href="https://kavkaz.mk.ru/photo/gallery/66372-1305635.html">фотографии июля 2026 года</a>.</p>
+   <p>Лицензии — <a href="three-license.txt">Three.js</a> · <a href="lucide-license.txt">Значки Lucide</a></p>
+  </details>
+ </div>
+ <div class="helpContact"><a target="_blank" rel="noopener noreferrer" href="https://github.com/OpenKislovodsk/kislovodsk-3d">Проект на GitHub</a></div>
+</dialog><script src="icons.js"></script><script type="module" src="scene.js?v=52"></script></body></html>
+
+
+

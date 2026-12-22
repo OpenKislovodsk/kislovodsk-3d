@@ -1,0 +1,254 @@
+const $=q=>document.querySelector(q),canvas=$('canvas'),ctx=canvas.getContext('2d'),mobile=matchMedia('(max-width:980px)')
+const paths={
+search:'M17 17l5 5 M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 1 1 17 0',
+fold:'M6 15l6-6 6 6',plus:'M4 12h16M12 4v16',minus:'M4 12h16',x:'M5 5l14 14M5 19 19 5',
+home:'M12 1v5m0 12v5M1 12h5m12 0h5M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0M14 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+share:'M8 11l8-5M8 13l8 5M9 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0M22 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M22 19a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 16v-5m0-4v.4',
+museum:'M2 9l10-6 10 6H2zM5 12v6m5-6v6m4-6v6m5-6v6M2 21h20',
+park:'M9 2 3 12h3l-5 6h16l-5-6h3zM9 18v4m9-7a6 6 0 0 0 0-11m0 11v6',
+train:'M5 16V6Q5 3 9 3h6q4 0 4 3v10q0 2-2 2H7q-2 0-2-2M5 10h14M8 14h1m6 0h1m-8 4-3 4m11-4 3 4',
+mount:'M1 20 10 4l5 9 3-5 5 12zM7 10l3 2 3-2',
+water:'M12 2Q5 11 5 15a7 7 0 0 0 14 0Q19 11 12 2M9 15q0 2 2 3',
+pin:'M12 22S4 14 4 10a8 8 0 1 1 16 0q0 4-8 12M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+flower:'M12 11C1 8 9 0 12 5c4-5 10 4 0 6C22 5 25 17 18 15c2 6-7 6-6-4 1 10-9 10-6 4C0 17 0 6 12 11M12 15v7'}
+const colors={museum:'#c55b36',park:'#917747',train:'#5266ac',mount:'#995285',water:'#147cb4',pin:'#70542b',flower:'#c7496a'}
+const svg=k=>'<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
+document.querySelectorAll('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',svg(el.dataset.icon)))
+let W,H,dpr,X,Y,S,tilt=true,chosen=-1,places=[],data,queued=false,markers=[],timer
+const clamp=(v,l,h)=>Math.max(l,Math.min(v,h)),cx=()=>W/2+(mobile.matches||$('aside').classList.contains('hide')?0:160),cy=()=>H*.54,sy=()=>S*(tilt?.68:1)
+function resize(){
+ W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio,2)
+ canvas.width=W*dpr;canvas.height=H*dpr;request()
+}
+function reset(){cancelAnimationFrame(travel);chosen=-1;X=mobile.matches?-65:50;Y=35;S=mobile.matches?(W<500?.49:.78):.84;tilt=true;request();list()}
+function request(){
+ if(!data||queued)return
+ queued=true;requestAnimationFrame(()=>{queued=false;draw()})
+}
+function fold(hide){
+ $('aside').classList.toggle('hide',hide);$('#fold').setAttribute('aria-expanded',!hide);request()
+}
+$('#fold').onclick=()=>fold(!$('aside').classList.contains('hide'))
+fold(mobile.matches)
+function toast(msg){
+ clearTimeout(timer);$('#status').hidden=false;$('#status').textContent=msg
+ timer=setTimeout(()=>$('#status').hidden=true,2600)
+}
+$('#share').onclick=async()=>{
+ const url=new URL(location.href)
+ url.hash=[Math.round(X),Math.round(Y),S.toFixed(3),+tilt,chosen].join(',')
+ try{
+ if(navigator.share&&mobile.matches)await navigator.share({title:document.title,url:url.href})
+ else{await navigator.clipboard.writeText(url.href);toast('Ссылка скопирована')}
+ }catch(e){if(e.name!=='AbortError')prompt('Скопируйте ссылку',url.href)}
+}
+$('#info').onclick=()=>$('dialog').showModal()
+$('#close').onclick=()=>$('dialog').close()
+$('#home').onclick=()=>{$('input').value='';reset();history.replaceState(null,'',location.pathname)}
+$('#mode').onclick=()=>{tilt=!tilt;request()}
+function zoom(f,x=cx(),y=cy()){
+ cancelAnimationFrame(travel)
+ let old=S,oy=sy();S=clamp(S*f,.065,5)
+ X+=(x-cx())*(1/old-1/S);Y+=(y-cy())*(1/oy-1/sy());request()
+}
+$('#plus').onclick=()=>zoom(1.45)
+$('#minus').onclick=()=>zoom(1/1.45)
+let travel=0
+function select(i){
+ cancelAnimationFrame(travel)
+ chosen=i
+ const [name,x,y]=places[i],x0=X,y0=Y,s=S,start=performance.now(),distance=Math.hypot(x-X,y-Y)
+ function move(t){
+  const u=clamp((t-start)/clamp(1000+distance*.8,1150,4000),0,1),p=u*u*(3-2*u)
+  X=x0+(x-x0)*p;Y=y0+(y-y0)*p
+  S=(s+(Math.max(s,1.35)-s)*p)/(1+Math.sin(Math.PI*p)*Math.min(5,distance/650))
+  request()
+  if(u<1)travel=requestAnimationFrame(move)
+ }
+ travel=requestAnimationFrame(move)
+ if(mobile.matches){fold(true);$('input').blur()}
+ list();request()
+}
+const norm=v=>v.toLowerCase().replaceAll('ё','е').trim()
+function list(){
+ const q=norm($('input').value),box=$('#results')
+ box.replaceChildren()
+ const title=document.createElement('h3')
+ title.textContent=q?'Результаты':'Интересные места'
+ box.append(title)
+ if(!places.length)return
+ let count=0
+ const ids=q?places.map((_,i)=>i):[6,0,1,2,3,4,5,7,8,9,10,11,12,13,14,15,16,17,18,20,21]
+ ids.some(i=>{
+ let [name,x,y,k]=places[i]
+ if(q&&!norm(name).includes(q))return false
+ let btn=document.createElement('button')
+ btn.className='row'+(i===chosen?' on':'')
+ btn.innerHTML='<i style="--c:'+colors[k]+'">'+svg(k)+'</i>'
+ btn.append(name);btn.onclick=()=>select(i);box.append(btn)
+ return ++count>=40
+ })
+ if(!count)box.append('Ничего не найдено')
+}
+$('input').oninput=list
+$('input').onkeydown=e=>{if(e.key==='Enter')$('.row')?.click()}
+canvas.onwheel=e=>{e.preventDefault();zoom(Math.exp(-clamp(e.deltaY,-200,200)*.002),e.clientX,e.clientY)}
+const pointers=new Map()
+let start,dragged
+function touch(){
+ const [a,b]=pointers.values()
+ return b?[(a[0]+b[0])/2,(a[1]+b[1])/2,Math.hypot(a[0]-b[0],a[1]-b[1])]:a
+}
+canvas.onpointerdown=e=>{
+ cancelAnimationFrame(travel)
+ canvas.setPointerCapture(e.pointerId)
+ pointers.set(e.pointerId,[e.clientX,e.clientY])
+ start=touch();dragged=pointers.size>1
+}
+canvas.onpointermove=e=>{
+ const x=e.clientX,y=e.clientY
+ if(!pointers.has(e.pointerId)){canvas.style.cursor=hit(x,y)?'pointer':'grab';return}
+ const old=touch();pointers.set(e.pointerId,[x,y]);const a=touch()
+ if(Math.hypot(a[0]-start[0],a[1]-start[1])>4)dragged=true
+ X-=(a[0]-old[0])/S;Y-=(a[1]-old[1])/sy()
+ if(a[2]&&old[2])zoom(a[2]/old[2],...a)
+ request()
+}
+function hit(x,y){return markers.find(m=>x>=m[0]&&x<=m[2]&&y>=m[1]&&y<=m[3])}
+canvas.onpointercancel=e=>pointers.delete(e.pointerId)
+canvas.onpointerup=e=>{
+ pointers.delete(e.pointerId)
+ if(!dragged){let m=hit(e.clientX,e.clientY);if(m)select(m[4]);else{chosen=-1;list();request()}}
+}
+canvas.onkeydown=e=>{
+ cancelAnimationFrame(travel)
+ switch(e.key){case '+':case '=':zoom(1.3);break;case '-':zoom(.77);break;case 'ArrowRight':X+=90/S;break;case 'ArrowLeft':X-=90/S;break;case 'ArrowDown':Y+=90/sy();break;case 'ArrowUp':Y-=90/sy();break}
+ request()
+}
+
+function shape(a){
+ let l=Infinity,t=l,r=-l,b=r,path=new Path2D()
+ for(let i=0;i<a.length;i+=2){
+ let x=a[i],y=a[i+1];l=Math.min(x,l);t=Math.min(t,y);r=Math.max(r,x);b=Math.max(b,y)
+ path.lineTo(x,y)
+ }
+ return {a,l,t,r,b,path}
+}
+function prepare(raw){
+ let d={}
+ for(let k in raw)d[k]=raw[k].map(v=>Array.isArray(v.at(-1))?{...shape(v.at(-1)),v:v[0],name:v[1]}:shape(v))
+ d.b.sort((a,b)=>a.b-b.b)
+ return d
+}
+const c=ctx, icons=Object.fromEntries(Object.entries(paths).map(([k,v])=>[k,new Path2D(v)]))
+function draw(){
+ X=clamp(X,-4800,6300);Y=clamp(Y,-7500,4850)
+ $('#mode').textContent=tilt?'2D':'3D'
+ let length=[10,20,50,100,200,500,1000,2000].find(x=>x*S>58)||2000
+ $('#bar').textContent=length>=1000?length/1000+' км':length+' м';$('#bar').style.width=length*S+'px'
+ const A=cx()-X*S,B=cy()-Y*sy(),left=-A/S-100,top=-B/sy()-100,right=(W-A)/S+100,bottom=(H-B)/sy()+150
+ const visible=o=>o.l<right&&o.r>left&&o.t<bottom&&o.b>top
+ const local=k=>(data[k]||[]).filter(visible)
+ c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle='#efeada';c.fillRect(0,0,W,H)
+ c.translate(A,B);c.scale(S,sy());c.lineCap='round';c.lineJoin='round'
+ const greens=local('g'),roads=local('r').filter(o=>S>.2||o.v>=4.5||o.name),homes=S>.12?local('b'):[],paths=local('p')
+ for(let o of greens){
+ c.fillStyle='#b8d7a1';c.fill(o.path,'evenodd')
+ if(S<.3)continue
+ c.save();c.clip(o.path,'evenodd')
+ let step=S<.55?39:23
+ for(let x=Math.floor(Math.max(left,o.l)/step)*step;x<Math.min(right,o.r);x+=step){
+ for(let y=Math.floor(Math.max(top,o.t)/step)*step;y<Math.min(bottom,o.b);y+=step){
+ let seed=Math.abs(Math.sin(x*84.2+y*7.9)*1583),u=x+(seed%17),v=y+(seed%13),r=4+seed%6
+ if(seed%4<1)continue
+ c.fillStyle='#6da27685';c.beginPath();c.arc(u+2,v+3,r,0,7);c.fill()
+ c.fillStyle=['#86be83','#98c98a','#a6cf8e','#71b384'][Math.floor(seed)%4];c.beginPath();c.arc(u,v,r,0,7);c.fill()
+ }}
+ c.restore()
+ }
+ function stroke(o,color,width){c.strokeStyle=color;c.lineWidth=width;c.stroke(o.path)}
+ c.fillStyle='#7dc6d8';for(let o of local('lake'))c.fill(o.path)
+ for(let o of local('w'))stroke(o,'#77c3d6',Math.max(2/S,8))
+ if(S>.16)for(let o of paths)stroke(o,'#fffae7',Math.max(1/S,o.v))
+ for(let o of local('t')){stroke(o,'#989c94',4);c.setLineDash([6,6]);stroke(o,'#fffced',2);c.setLineDash([])}
+ for(let o of roads)stroke(o,'#d4cdb9',o.v*1.35+2/S)
+ for(let o of roads)stroke(o,'#fffffb',o.v*1.35+0.6/S)
+ if(S>.12){
+ if(tilt&&S>.23){
+ c.fillStyle='#53554e32'
+ for(let o of homes){c.save();c.translate(o.v*.62,-o.v*.48);c.fill(o.path);c.restore()}
+ }
+ for(let {a,path,v,l,r,t,b} of homes){
+ let h=tilt&&S>.23?v*1.12:0
+ if(h){
+ c.fillStyle='#b7987d';c.fill(path)
+ for(let j=2;j<a.length;j+=2){
+ let x=a[j-2],y=a[j-1],u=a[j],w=a[j+1]
+ c.fillStyle=(w-y)/(u-x)>0?'#b1947c':'#d7b79a'
+ c.beginPath();c.moveTo(x,y);c.lineTo(u,w);c.lineTo(u,w-h);c.lineTo(x,y-h);c.fill()
+ }}
+ c.save();c.translate(0,-h)
+ c.fillStyle=S<.24?'#deceb9':v>=12?'#fff5dc':['#eaa982','#efc49e','#f9dbb9','#f8e1c4','#dfa183'][Math.abs(l+t)%5]
+ c.fill(path);if(S>.52){c.strokeStyle='#fffae899';c.lineWidth=.85/S;c.stroke(path)}
+ c.restore()
+ }}
+ c.setTransform(dpr,0,0,dpr,0,0)
+ markers=[];let boxes=[]
+ const overlap=([x,y,u,v])=>boxes.some(([l,t,r,b])=>l<u+6&&r>x-6&&t<v+6&&b>y-6)
+ c.textAlign='center';c.textBaseline='middle'
+ for(let i of [chosen,6,...places.flatMap(([n],i)=>/^санаторий /i.test(n)?[i]:[])]){
+ if(i<0||!places[i]||markers.some(m=>m[4]===i))continue
+ let [name,x,y,k]=places[i];x=x*S+A;y=y*sy()+B
+ if(x<0||x>W||y<0||y>H)continue
+ let active=i===chosen,color=colors[k]
+ c.font='bold 14px Arial'
+ let w=Math.min(W-8,c.measureText(name).width+24),u=clamp(x-w/2,4,W-w-4),v=y-56
+ let box=[u,v,u+w,y,i]
+ if(overlap(box))continue
+ boxes.push(box);markers.push(box)
+ c.fillStyle=color;c.beginPath();c.arc(x,y,5,0,7);c.fill();c.strokeStyle='white';c.lineWidth=2;c.stroke()
+ c.beginPath();c.moveTo(x,y-4);c.lineTo(x,y-25);c.strokeStyle=color;c.stroke()
+ c.fillStyle='rgba(255,255,255,.68)';c.shadowColor='#172b3550';c.shadowBlur=10;c.shadowOffsetY=3
+ c.beginPath();c.roundRect(u,v,w,34,17)
+ if('filter' in c){
+  c.save();c.clip();c.shadowColor='transparent';c.filter='blur(5px)'
+  c.drawImage(c.canvas,(u-10)*dpr,(v-10)*dpr,(w+20)*dpr,54*dpr,u-10,v-10,w+20,54);c.restore()
+ }
+ c.fill();c.shadowBlur=c.shadowOffsetY=0
+ c.save();c.globalAlpha=active?.32:.17;c.fillStyle=color;c.fill();c.restore()
+ c.strokeStyle=active?color:'#ffffff99';c.lineWidth=1;c.stroke()
+ c.fillStyle='#25221e';c.fillText(name,u+w/2,v+17.5,w-20)
+ }
+ c.font='600 13px Arial';c.lineWidth=3.5;c.strokeStyle='#fffef6ef';c.fillStyle='#615f55'
+ if(chosen===6)return
+ let used=new Set()
+ for(let {a,name} of roads.concat(paths)){
+ if(!name||used.has(name)||S<.22)continue
+ let width=c.measureText(name).width
+ for(let j=0;j<a.length-2;j+=2){
+ let x=a[j]*S+A,y=a[j+1]*sy()+B
+ if(x<0||x>W||y<0||y>H)continue
+ let k=j+2,dx,dy
+ do{dx=a[k]*S+A-x;dy=a[k+1]*sy()+B-y;k+=2}while(k<a.length&&Math.hypot(dx,dy)<width+14)
+ if(Math.hypot(dx,dy)<width+10)continue
+ x+=dx/2;y+=dy/2
+ let angle=Math.atan(dy/dx),w=Math.abs(Math.cos(angle))*width/2+9,h=Math.abs(Math.sin(angle))*width/2+10
+ let box=[x-w,y-h,x+w,y+h]
+ if(overlap(box))continue
+ boxes.push(box);used.add(name);c.save();c.translate(x,y);c.rotate(angle);c.strokeText(name,0,0);c.fillText(name,0,0);c.restore();break
+ }
+ }
+}
+onresize=resize;resize();reset()
+Promise.all(['map','places'].map(k=>fetch(k+'.json').then(r=>r.json()))).then(([raw,p])=>{
+ places=p;places[6][0]='Плаза СПА';data=prepare(raw)
+ chosen=6;X=p[6][1];Y=p[6][2];S=mobile.matches?1.8:3.2
+ const hash=location.hash.slice(1).split(',').map(Number)
+ if(hash.length===5&&hash.every(Number.isFinite)){
+ X=hash[0];Y=hash[1];S=clamp(hash[2],.065,5);tilt=!!hash[3];chosen=places[hash[4]]?hash[4]:-1
+ }
+ list();$('#status').hidden=true;document.body.classList.add('ready');request()
+}).catch(e=>{$('#status').textContent='Не удалось загрузить карту. Обновите страницу.';console.error(e)})
+
+
