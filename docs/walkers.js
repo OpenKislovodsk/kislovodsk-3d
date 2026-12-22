@@ -48,7 +48,7 @@ export function crowd(scene,mobile,models){
   const {n,slots,indices,poses}=models[type]
   if(used+n>limit||faces+indices.length>index.count)return false
   const f=(phase%1)*poses.length,j=Math.floor(f),a=poses[j],b=poses[(j+1)%poses.length]
-  const h=height[type]*(.6+.42*size),scale=h/30000
+  const h=w.child?1.74*size:height[type]*(.6+.42*size),scale=h/30000
   const dx=Math.sin(w.yaw),dz=Math.cos(w.yaw),t=f-j
   const suit=type===4
   const cloth=suit?[0x38475a,0x605a50,0x344641,0x4e4952][w.seed%4]:top
@@ -63,10 +63,12 @@ export function crowd(scene,mobile,models){
   for(let i=0;i<n;i++){
    const k=i*3,o=used*3+k,c=slots[i]*3
    const x=(a[k]+t*(b[k]-a[k]))*scale,y=(a[k+1]+t*(b[k+1]-a[k+1]))*scale,z=(a[k+2]+t*(b[k+2]-a[k+2]))*scale
-   const u=dz*x+dx*z,v=dz*z-dx*x
+   // A larger head and shorter legs give younger walkers distinct proportions.
+   const head=w.child?1+.19*Math.min(1,Math.max(0,(y/h-.76)*12)):1
+   const u=(dz*x+dx*z)*head,v=(dz*z-dx*x)*head
    pos[o]=w.x+u
    // Adapt the feet to the local grade without shearing the upper body.
-   pos[o+1]=w.y+y+(sx*u+sz*v)*Math.max(0,1-y/.69)
+   pos[o+1]=w.y+y*(w.child?.92+.08*y/h:1)+(sx*u+sz*v)*Math.max(0,1-y/.69)
    pos[o+2]=w.z+v
    rgb[o]=palette[c];rgb[o+1]=palette[c+1];rgb[o+2]=palette[c+2]
   }

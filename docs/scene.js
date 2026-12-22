@@ -4,7 +4,7 @@ import {walk} from './walk.js?v=110'
 import {clearance} from './clearance.js?v=111'
 import {landscape} from './landscape.js?v=46'
 import {setupSettings} from './settings.js?v=111'
-import {pedestrians} from './pedestrians.js?v=2'
+import {pedestrians} from './pedestrians.js?v=3'
 let obstacles,walkers
 import {orbitPath} from './orbit.js?v=12'
 import {atmosphere,seasonMaterials,lightPins} from './atmosphere.js?v=51'

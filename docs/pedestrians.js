@@ -1,6 +1,7 @@
 import * as T from './three.module.min.js'
 
-import {crowd,decodeWalks} from './walkers.js?v=1'
+import {party,companion} from './companions.js?v=1'
+import {crowd,decodeWalks} from './walkers.js?v=2'
 
 const {abs,cos,sin,hypot,min,max,floor,ceil,PI}=Math
 const clamp=(x,a,b)=>max(a,min(b,x))
@@ -74,7 +75,7 @@ function sample(section,{blocked,ground}){
    const spacing=road?126:park?26:49
    const seed=id*317+walks.length
    const count=deck!=null?5:floor(length/spacing+hash(seed))
-   if(count)walks.push({path,length,count,seed,road,deck,park:park&&deck==null,lane:road ? .12 : min(width*.19,.46)})
+   if(count)walks.push({path,length,count,seed,road,deck,width:road?1.45:width,park:park&&deck==null,lane:road ? .12 : min(width*.19,.46)})
   }
   path=[];length=0
  }
@@ -121,9 +122,9 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance){
   .catch(error=>console.warn('Упрощённые модели пешеходов',error))
  const grid=routeIndex(map,entrance),limit=touchDevice?68:148,radius=touchDevice?225:345
  const material=new T.MeshLambertMaterial()
- const bodies=new T.InstancedMesh(shape(),material,limit*32)
+ const bodies=new T.InstancedMesh(shape(),material,limit*72)
  const shadows=new T.InstancedMesh(new T.CircleGeometry(1,12).rotateX(-PI/2),
-  new T.MeshBasicMaterial({color:0x2e241e,transparent:true,opacity:.26,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1}),limit)
+  new T.MeshBasicMaterial({color:0x2e241e,transparent:true,opacity:.26,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1}),limit*2)
  bodies.name='Пешеходы';shadows.name='Тени пешеходов'
  const color=new T.Color(),matrix=new T.Matrix4(),clip=new T.Frustum()
  const p=new T.Vector3(),before=new T.Vector3(),after=new T.Vector3(),sphere=new T.Sphere(p,1.22)
@@ -137,21 +138,21 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance){
  }
  function draw(w,t,cold){
   const {x,y,z,yaw,speed,seed,range,walk}=w
-  const dx=sin(yaw),dz=cos(yaw),size=.89+hash(seed+1)*.17
+  const dx=sin(yaw),dz=cos(yaw),size=w.child?.59+hash(seed+1)*.17:.89+hash(seed+1)*.17
   const pick=(a,i)=>a[floor(hash(seed+i)*a.length)]
   const top=pick(coats,2),legs=pick(pants,3),face=pick(skin,4),head=pick(hair,5)
   const phase=t*speed/(1.33*size)+hash(seed+6)
   const bob=-.023*cos(4*PI*phase),hip=.878+bob
   const cap=hash(seed+7)<.37,pack=hash(seed+8)<(walk.park?.57:.23)
-  const trekking=walk.park&&hash(seed+12)<.19
+  const trekking=w.solo&&walk.park&&hash(seed+12)<.19
   const shoe=hash(seed+9)<.42?0xf4eee7:0x342e2c
   // right, height, forward. Rotation about local X tilts limbs forward.
-  function part(r,h,f,a,b,c,col,angle=0){
+  function part(r,h,f,a,b,c,col,angle=0,lateral=0){
    const co=cos(angle),si=sin(angle)
    a*=size;b*=size;c*=size
-   matrix.set(dz*a,dx*si*b,dx*co*c,x+size*(dz*r+dx*f),
+   matrix.set(dz*a,dx*si*b+dz*lateral*size,dx*co*c,x+size*(dz*r+dx*f),
     0,co*b,-si*c,y+size*h,
-    -dx*a,dz*si*b,dz*co*c,z+size*(-dx*r+dz*f),
+    -dx*a,dz*si*b-dx*lateral*size,dz*co*c,z+size*(-dx*r+dz*f),
     0,0,0,1)
    const i=bodies.count++
    bodies.setMatrixAt(i,matrix);bodies.setColorAt(i,color.setHex(col))
@@ -166,14 +167,17 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance){
   const sz=walk.deck!=null?0:(obstacles.ground(x,z+.32)-obstacles.ground(x,z-.32))/.64
   matrix.set(.32,0,0,x,.32*sx,1,.32*sz,y+.022,0,0,.32,z,0,0,0,1)
   shadows.setMatrixAt(shadows.count++,matrix)
-  if(closePeople&&!trekking&&range<(touchDevice?54:83)){
+  if(closePeople&&!w.owner&&!trekking&&range<(touchDevice?54:83)){
    // Alternate models at the entrance. Summer outfits stay on the warm map.
    let type=walk.deck!=null?[1,7,0,8,3][seed%5]:floor(hash(seed+27)*10)
    if(walk.park&&type===4)type=8
+   if(w.family===0)type=1
+   if(w.family===2)type=7
+   if(w.child)type=[1,7,8][seed%3]
    if(cold)type=type<4?1:type===4?4:7
    if(closePeople.draw(w,type,top,legs,face,head,shoe,size,phase,sx,sz)){
-    if(pack&&walk.park&&type!==3){
-     const level=(type<4?1.19:1.28)/size**.6+bob
+    if(pack&&(walk.park||w.child)&&type!==3){
+     const level=w.child?1.24+bob:(type<4?1.19:1.28)/size**.6+bob
      const fabric=pick([0x2d4d60,0x774636,0x455541,0x374153],13)
      part(0,level,-.174,.316,.43,.184,fabric,-.074)
      part(0,level-.073,-.253,.254,.185,.076,0x26323b)
@@ -214,12 +218,19 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance){
    part(r,(kh+ankle)/2,(knee+foot)/2,.137,l+.058,.148,legs,-angle+bend)
    part(r,ankle-.035,foot+.049,.136,.118,.283,shoe)
    if(close)part(r,ankle-.078,foot+.049,.14,.046,.289,0xd6d2c9)
-   const swing=.43*cos(u*2*PI),arm=side*.237
+   const holding=w.owner&&side===1
+   const swing=holding?-.19+.06*sin(phase*4*PI):.43*cos(u*2*PI),arm=side*.237
    const elbowH=hip+.493-.305*cos(swing),elbowF=.021-.305*sin(swing)
    part(arm,(elbowH+hip+.493)/2,(elbowF+.021)/2,.142,.39,.155,top,swing)
-   const low=swing-(trekking?1.16:.43),handH=elbowH-.282*cos(low),handF=elbowF-.282*sin(low)
+   const low=swing-(holding?1.01:trekking?1.16:.43),handH=elbowH-.282*cos(low),handF=elbowF-.282*sin(low)
    part(arm,(handH+elbowH)/2,(handF+elbowF)/2,.115,.334,.128,top,low)
    part(arm,handH-.036,handF,.09,.13,.103,face,low)
+   if(holding){
+    const ground=(r,f)=>walk.deck!=null?0:(obstacles.ground(x+size*(dz*r+dx*f),z+size*(-dx*r+dz*f))-y)/size
+    const {r,f}=companion(part,t,phase,seed,[arm,handH-.036,handF],ground,walk.width)
+    matrix.set(.23,0,0,x+size*(dz*r+dx*f),.23*sx,1,.23*sz,y+size*ground(r,f)+.022,0,0,.23,z+size*(-dx*r+dz*f),0,0,0,1)
+    shadows.setMatrixAt(shadows.count++,matrix)
+   }
    if(trekking){
     // The pole is planted during the rearward arm stroke. Let its tip
     // clear the path while the hand swings forward on the return stroke.
@@ -262,26 +273,53 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance){
       for(let k=0;k<count;k++){
        const seed=walk.seed*37+k*13
        if(hash(seed+11)>daylight)continue
-       const offset=2*length*(k+hash(walk.seed+7))/count
-       const distance=(offset+t*speed)%(2*length)
-       const s=min(distance,2*length-distance)
+       const group=party(walk,k,hash(seed+18))
+       // Leave room to turn around with the dog or children in front.
+       const margin=1.65
+       const span=length-2*margin
+       const offset=2*span*(k+hash(walk.seed+7))/count
+       const distance=(offset+t*speed)%(2*span)
+       const s=margin+min(distance,2*span-distance)
        position(path,s,p)
-       if((eye.x-p.x)**2+(eye.z-p.z)**2>radius*radius)continue
+       if((eye.x-p.x)**2+(eye.z-p.z)**2>(radius+2)**2)continue
        position(path,max(0,s-.83),before)
        position(path,min(length,s+.83),after)
        const angle=Math.atan2(after.x-before.x,after.z-before.z)
-       const turn=clamp((distance-length+.58)/1.16,0,1)+clamp((distance-2*length+.58)/1.16,0,1)+clamp((distance-.58)/1.16,-.5,0)
-       const yaw=angle-PI*turn
-       const ox=cos(yaw)*lane,oz=-sin(yaw)*lane
-       // Use the centre line when a narrow corner brushes a building.
-       if(walk.deck!=null||!obstacles.blocked(p.x+ox,p.z+oz)){p.x+=ox;p.z+=oz}
-       else if(obstacles.blocked(p.x,p.z))continue
-       p.y=(walk.deck??obstacles.ground(p.x,p.z))+.86
-       const range=p.distanceTo(eye)
-       if(range<.85||range>radius||!clip.intersectsSphere(sphere))continue
-       const w=pool[visible.length]??={}
-       w.x=p.x;w.y=p.y-.86;w.z=p.z;w.yaw=yaw;w.speed=speed;w.range=range;w.seed=seed;w.walk=walk
-       visible.push(w)
+       const turn=clamp((distance-span+.9)/1.8,0,1)+clamp((distance-2*span+.9)/1.8,0,1)+clamp((distance-.9)/1.8,-.5,0)
+       const yaw=angle-PI*turn,dir=cos(PI*turn)
+       const half=group.length>1?abs(group[0][0]):0
+       const gutter=min(walk.width/4,max(0,walk.width/2-half-.28))
+       // All parties on this section share a clock and equal spacing.
+       // Reflect the phase to find the closest oncoming party in O(1).
+       const step=2*span/count
+       const opposite=Math.round(2*distance/step)
+       const gap=abs(2*distance-opposite*step)
+       const pass=opposite%count&&walk.width<3.95?clamp((5-gap)/2.2,0,1):0
+       const normal=group.length>1?gutter:group[0][2]?gutter-.22:max(lane,min(.94,gutter))
+       const file=min(.8,walk.width/4)
+       const laneOffset=dir*(normal+(file-normal)*pass)
+       for(let m=0;m<group.length;m++){
+        const [side,lead,role]=group[m]
+        const rank=group.length===4?[1,0,3,2][m]:group.length===3?[1,2,0][m]:m
+        const front=(rank-(group.length-1)/2)*.85
+        const along=s+dir*(lead+(front-lead)*pass+(role==='child'?.12*sin(t*1.7+seed+m):0))
+        position(path,along,p)
+        const ox=cos(angle)*(laneOffset+side*(1-pass)),oz=-sin(angle)*(laneOffset+side*(1-pass))
+        if(walk.deck==null&&obstacles.blocked(p.x+ox,p.z+oz)){
+         if(obstacles.blocked(p.x,p.z))continue
+         // File behind the leader if a wall takes up part of the pavement.
+         if(m)position(path,clamp(s-dir*m*.75,0,length),p)
+         if(obstacles.blocked(p.x,p.z))continue
+        }else{p.x+=ox;p.z+=oz}
+        p.y=(walk.deck??obstacles.ground(p.x,p.z))+.86
+        const range=p.distanceTo(eye)
+        if(range<.85||range>radius||!clip.intersectsSphere(sphere))continue
+        const w=pool[visible.length]??={}
+        w.x=p.x;w.y=p.y-.86;w.z=p.z;w.yaw=yaw;w.speed=speed;w.range=range;w.seed=seed+m*101;w.walk=walk
+        w.family=group.length===3&&group[1][2]==='child'?m:-1
+        w.child=role==='child';w.owner=role==='owner';w.solo=group.length===1&&!role
+        visible.push(w)
+       }
       }
      }
     }
