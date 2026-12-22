@@ -17,7 +17,7 @@ export function movement(world,factories){
  }
 }
 
-export function keyboardNavigation({$,cv,modes,attitude,rotatesMap,refresh,expandedMap,busy,wake,beam,lit,begin,holdAltitude}){
+export function keyboardNavigation({$,cv,modes,attitude,rotatesMap,refresh,expandedMap,busy,wake,beam,lit,begin,holdAltitude,showSpeed}){
  const keys=new Map(),velocity=[0,0,0,0,0,0]
  const actions={
   KeyW:[0,1],ArrowUp:[0,1],KeyS:[0,-1],ArrowDown:[0,-1],
@@ -31,6 +31,7 @@ export function keyboardNavigation({$,cv,modes,attitude,rotatesMap,refresh,expan
  let last=null,pace=0
  function stop(){
   for(const b of buttons.values())b.classList.remove('pressed')
+  showSpeed(0)
   touches.clear();pace=0
   if(last!==null||attitude.nose||attitude.bank)refresh()
   attitude.nose=attitude.bank=0
@@ -39,10 +40,11 @@ export function keyboardNavigation({$,cv,modes,attitude,rotatesMap,refresh,expan
  function step(now){
   if(last===null)return
   if((!modes.ground&&!expandedMap())||document.hidden||busy()){stop();return}
-  const elapsed=clamp((now-last)/1000,0,.08)
+  const seconds=(now-last)/1000,elapsed=clamp(seconds,0,.08)
   // Smooth frame-time spikes without quantising movement to the FPS badge.
   if(elapsed>0)pace=pace?pace+.22*(min(elapsed,max(.033,pace*1.65))-pace):clamp(elapsed,.012,.035)
-  const dt=elapsed?min(elapsed*1.5,pace):0
+  const walkDt=elapsed?min(elapsed*1.5,pace):0
+  const dt=modes.ground?walkDt:clamp(seconds,0,.2)
   if(!dt)return
   last=now
   const target=velocity.map(()=>0)
@@ -57,8 +59,9 @@ export function keyboardNavigation({$,cv,modes,attitude,rotatesMap,refresh,expan
    velocity[i]+=delta*amount
    return v*dt-delta*tau*amount
   })
-  modes.move({right,forward,lift,turn,tilt,zoom,velocity,target,dt})
+  const metres=modes.move({right,forward,lift,turn,tilt,zoom,velocity,target,dt})
   refresh()
+  if(!modes.ground&&seconds>0)showSpeed(metres*3.6/seconds)
   if(!keys.size&&velocity.every(v=>abs(v)<.001)&&hypot(attitude.nose,attitude.bank)<.0001)stop()
  }
  function down(e){
@@ -74,7 +77,9 @@ export function keyboardNavigation({$,cv,modes,attitude,rotatesMap,refresh,expan
    if(code==='KeyC')beam(!lit())
    else{
     const speed=$('#flightSpeed')
-    speed.value=speed.valueAsNumber+(code==='KeyX'?100:-100)
+    const k=speed.valueAsNumber,up=code==='KeyX'
+    const step=(up?k<100:k<=100)?5:100
+    speed.value=up?k+step:k>100?max(100,k-step):k-step
     speed.dispatchEvent(new Event('input',{bubbles:true}))
    }
    return

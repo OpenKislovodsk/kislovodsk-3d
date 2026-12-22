@@ -1,8 +1,10 @@
 const {max,min,sin,cos,PI}=Math
 const clamp=(v,a,b)=>max(a,min(v,b))
 
+export const MACH=1235 // Fixed reference for horizontal ground speed, km/h.
 export function drone({camera,pilot,attitude}){
  return {move({right,forward,lift,turn,tilt,zoom,velocity,target,dt}){
+  if(!dt)return 0
   let {X,Z,dist,yaw,pitch,cruise,fov}=camera.read()
   // Blend a brief acceleration response with a milder cruising attitude.
   const blend=-Math.expm1(-dt/.13)
@@ -15,9 +17,14 @@ export function drone({camera,pilot,attitude}){
   attitude.bank+=(lean(0,10)-attitude.bank)*blend
   // Keep the existing vertical/zoom gain. Horizontal distances are in metres.
   const speed=.4*(1+(pilot.kph-110)/300)
-  const scale=pilot.kph/3.6
+  const x0=X,z0=Z
+  const scale=min(MACH,pilot.kph)/3.6/max(1,Math.hypot(right,forward)/dt)
   X+=scale*(right*cos(yaw)-forward*sin(yaw))
   Z-=scale*(right*sin(yaw)+forward*cos(yaw))
+  // Measure the bounded translation before orbit compensation for yaw.
+  X=clamp(X,-6050,6820)
+  Z=clamp(Z,-7300,6250)
+  const travelled=Math.hypot(X-x0,Z-z0)
   // Lift is a world-space translation. Zoom alone changes orbit distance.
   if(cruise&&lift){
    const climb=max(clamp(dist*.25,12,240),cruise.y*.65)*speed
@@ -34,5 +41,6 @@ export function drone({camera,pilot,attitude}){
   }
   if(tilt)pitch=clamp(pitch+tilt*.75,.15,1.5707)
   camera.write({X,Z,dist,yaw,pitch})
+  return travelled
  }}
 }
