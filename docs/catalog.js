@@ -202,6 +202,15 @@ export function register(city,places){
  const vardan=add('vardan','Армянская церковь Сурб Вардан',-1615,37,'sight',49,-.91,.34)
  vardan.alias='Армянская апостольская церковь храм Святого Вардана Сурб Вардан';vardan.top=23
  facades.set(238,{rec:vardan})
+ Object.assign(keys.get('r43'),{x:687,z:-729,a:-.59,r:139,p:.39,top:24})
+ places[keys.get('r43').i].splice(1,2,687,-729)
+ const small=add('smallCascade','Малая Каскадная лестница',645,-262,'sight',89,-.29,.62)
+ Object.assign(small,{alias:'Малая каскадная лестница Дзержинского ротонда шахматы',top:6})
+ Object.assign(keys.get('s16'),{n:'Мемориал «Журавли»',top:16,r:59,a:.24,p:.42})
+ places[keys.get('s16').i][0]=keys.get('s16').n
+ Object.assign(keys.get('p9'),{top:9,r:53,a:2.66,p:.36})
+ Object.assign(keys.get('p15'),{r:105,a:-1.12,p:.33})
+ Object.assign(keys.get('p2'),{r:153,a:-3.11,p:.5})
  return {keys,index,hidden,facades,aliasTo,records}
 }
 

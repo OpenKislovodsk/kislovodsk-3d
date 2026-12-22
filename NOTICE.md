@@ -4,8 +4,9 @@
 
 | Файлы в docs | Источники и условия |
 | --- | --- |
+| monuments/ | Собственные стилизованные модели по схемам проекта. Исходные контуры © участники OpenStreetMap (ODbL). Геометрия пересобирается командой `node tools/build-monuments.mjs`. Использовано расширение EXT_mesh_gpu_instancing. |
 | cars/ | [Модели автомобилей, авторы и лицензии](docs/cars/index.html) · Sketchfab / Objaverse. Геометрия упрощена, изменены масштаб и ориентация, материалы перенесены в цвета вершин. Отдельные файлы CC BY-SA сохраняют эту лицензию. |
-| city.json, map.json, places.json, gardens.json, lake.json и производные картографические данные | © [участники OpenStreetMap](https://www.openstreetmap.org/copyright), выгрузка [Geofabrik](https://download.geofabrik.de/russia/north-caucasus-fed-district.html). Производная база распространяется по [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Файлы доступны в исходном виде в дереве проекта. Внесены локальные координаты, классификация и оценочные размеры. |
+| city.json, map.json, places.json, gardens.json, lake.json, parking.json, frontages.js и производные картографические данные | © [участники OpenStreetMap](https://www.openstreetmap.org/copyright), выгрузка [Geofabrik](https://download.geofabrik.de/russia/north-caucasus-fed-district.html). Производная база распространяется по [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Файлы доступны в исходном виде в дереве проекта. Внесены локальные координаты, классификация и оценочные размеры. |
 | elevation.bin, ridges.bin | [Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/), SRTM, USGS, NASA. [Сведения поставщиков](https://github.com/tilezen/joerd/blob/master/docs/attribution.md). Высоты пересчитаны на сетку модели. |
 | sentinel.jpg, kislovodsk-august.jpg, roofs.json | Contains modified Copernicus Sentinel data (2025). [Sentinel-2](https://dataspace.copernicus.eu/data-collections/copernicus-sentinel-missions/sentinel-2). Кадрирование, привязка и оценка цвета крыш. |
 | caucasus.jpg, world.jpg | NASA Earth Observatory, [Blue Marble](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/), shaded relief and bathymetry, NASA GIBS. |
@@ -18,3 +19,9 @@
 
 Строения и памятники представлены в виде приблизительных моделей. Названия объектов служат ориентирами на карте. Проект не предоставляет прав на чужие товарные знаки. Для распространения изменений сохраняйте исходные уведомления и добавляйте источники новых материалов.
 
+
+### Ориентиры для детализации
+
+Фотографии в поставку не включены. Архитектурные детали смоделированы по [фотогалерее «Кругозора»](https://www.krugozor.su/gallery.html), описаниям города — [Нарзанная галерея](https://adm-kislovodsk.ru/site/item?id=919), [мечеть](https://adm-kislovodsk.ru/site/item?id=918), [«Журавли»](https://adm-kislovodsk.ru/site/item?id=915), [Малая Каскадная лестница](https://kislovodsk-kurort.org/o-gorode-kurorte/putevoditel/dostoprimechatelnosti1547716151/malaia-kaskadnaia-lestnitsa) и [маршруту по парку](https://kavkaz.travel/touristRoutes/12). Для подбора растений использованы [материалы национального парка](https://kispark.ru/upload/iblock/28a/28abb40935b91074a3b8be5347f8b304.pdf). Схема проезда у почтамта сопоставлена со [снимком Esri World Imagery](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/95416/162176).
+
+Ограды, стоянки, сигналы, расположение отдельных деревьев, очертания крыш и профиль переправ оценочные. Интенсивность и очередность движения моделируются. Эти данные не подходят для навигации.

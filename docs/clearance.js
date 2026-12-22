@@ -2,7 +2,7 @@ import * as T from './three.module.min.js'
 
 // Sparse 2 m grid of conservative roof and canopy elevations. Tiles are
 // allocated only where geometry exists, not for the entire landscape.
-export function clearance(scene,blocks,plaza,ring,height){
+export function clearance(scene,blocks,plaza,ring,height,decks,viaducts=[]){
  const roofs=new Map(),crowns=new Map()
  const key=(i,j)=>(i>>5)*65536+(j>>5)
  const offset=(i,j)=>(i&31)+32*(j&31)
@@ -74,9 +74,17 @@ export function clearance(scene,blocks,plaza,ring,height){
  return {
   reset:()=>crowns.clear(),
   crown(x,z,r,y){stamp(crowns,x-r,z-r,x+r,z+r,y)},
-  ground:(x,z)=>surface(x,z,20)+.05,
+  ground:(x,z)=>decks?.deck(x,z)??surface(x,z,20)+.05,
   blocked(x,z){
    if(!(x>=-6050&&x<=6820&&z>=-7300&&z<=6250))return true
+   const open=decks?.passage(x,z)
+   if(open!==undefined)return !open
+   // The overhead rail deck still blocks flight but not the street under it.
+   for(const b of viaducts){
+    if(b.lift||Math.abs(x-b.x)>40||Math.abs(z-b.z)>40)continue
+    const u=x-b.x,v=z-b.z
+    if(Math.abs(u*b.dx+v*b.dz)<b.half-2.5&&Math.abs(u*b.dz-v*b.dx)<(b.z===-4720?16:6))return false
+   }
    const i=Math.floor(x/2),j=Math.floor(z/2)
    return (roofs.get(key(i,j))?.[offset(i,j)]??-Infinity)>surface(x,z,20)+.45
   },

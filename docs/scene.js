@@ -1,23 +1,34 @@
 import {movement,keyboardNavigation} from './movement.js?v=111'
 import {drone} from './drone.js?v=110'
 import {walk} from './walk.js?v=110'
-import {clearance} from './clearance.js?v=111'
+import {clearance} from './clearance.js?v=112'
+import {buildBridges,postOfficeJunction,paintPostOffice} from './bridges.js?v=1'
+let riverDecks
+function bridgeGround(x,z){return riverDecks?.deck(x,z,true)??height(x,z)}
+function overBridge(x,z){return !!riverDecks?.at(x,z,2)}
 import {landscape} from './landscape.js?v=46'
 import {setupSettings} from './settings.js?v=111'
 import {pedestrians} from './pedestrians.js?v=3'
-import {vehicles as createVehicles} from './vehicles.js?v=2'
+import {vehicles as createVehicles,roadPose} from './vehicles.js?v=3'
+import {createParking} from './parking.js?v=1'
+let parking
+import {trafficPlan,signalLights,spacing} from './junctions.js?v=1'
+let trafficControl,signalUpdate
+const space=spacing()
+const vehiclePose={}
 let obstacles,walkers,nearCars
 import {orbitPath} from './orbit.js?v=12'
 import {atmosphere,seasonMaterials,lightPins} from './atmosphere.js?v=51'
 import {horizon} from './horizon.js?v=52'
 let updateEarth
 let sky,weather,pins,winter=false
-import {register} from './catalog.js?v=44'
-import {studio} from './studio.js?v=37'
+import {register} from './catalog.js?v=45'
+import {studio} from './studio.js?v=38'
 import {dress} from './architecture.js?v=19'
 import {ranges,lakeBed,borgustan} from './ranges.js?v=51'
 import {waterfront} from './waterfront.js?v=37'
-import {landmarks,sportsGrade} from './landmarks.js?v=47'
+import {landmarks,sportsGrade,sites} from './landmarks.js?v=48'
+import {loadModels} from './model-library.js?v=1'
 let relays,atlas,art,lake,waters,ridgeData,mountains
 import * as T from './three.module.min.js'
 import {plaza} from './plaza.js?v=41'
@@ -82,14 +93,18 @@ const surfaces={
 const spans=[
  {x:-69,z:-671,dx:.1,dz:-.995,half:10,ramp:165},
  {x:783,z:-4102,dx:.575,dz:-.818,half:26,ramp:188},
- {x:921,z:-4720,dx:-.269,dz:-.963,half:10,ramp:172}
+ {x:921,z:-4720,dx:-.269,dz:-.963,half:24,ramp:172},
+ {x:242,z:-1973,dx:.24,dz:-.971,half:9,ramp:69,lift:1.65},
+ {x:4488,z:-7158,dx:.808,dz:-.589,half:8,ramp:52,lift:1.65},
+ {x:4514,z:-7126,dx:.811,dz:-.585,half:8,ramp:52,lift:1.65}
 ]
 function grade(x,z){
  for(const b of spans){
   const u=x-b.x,v=z-b.z
   if(abs(v)>b.ramp+10||abs(u)>b.ramp)continue
   const s=abs(u*b.dx+v*b.dz)
-  if(s<b.ramp)return 6.6*(1-T.MathUtils.smoothstep(s,b.half,b.ramp))
+  const side=abs(u*b.dz-v*b.dx),limit=b.lift?12:24
+  if(s<b.ramp&&side<limit+12)return (b.lift||6.6)*(1-T.MathUtils.smoothstep(s,b.half,b.ramp))*(1-T.MathUtils.smoothstep(side,limit,limit+12))
  }
  return 0
 }
@@ -109,7 +124,7 @@ function trackwork(){
     const slope=Math.atan2(railY(...pos(s+step/2))-railY(...pos(s-step/2)),step)
     const p=art.place(a,y,b,yaw)
     const part=(x,h,w,H,c)=>p.box(x,h,0,w,H,step/cos(slope)+.05,c,0,0,0,-slope)
-    const bridge=spans.find(r=>lift>6.58&&abs((a-r.x)*r.dx+(b-r.z)*r.dz)<r.half)
+    const bridge=spans.find(r=>lift>(r.lift||6.6)-.03&&abs((a-r.x)*r.dx+(b-r.z)*r.dz)<r.half&&abs((a-r.x)*r.dz-(b-r.z)*r.dx)<24)
     art.level('land',lift?1700:670)
     if(bridge){
      part(0,-.8,4.2,1.05,stone)
@@ -118,6 +133,11 @@ function trackwork(){
       part(side*1.94,.76,.09,.09,edge)
       part(side*1.94,.34,.06,.06,edge)
       p.box(side*1.94,.28,0,.098,1.08,.098,steel)
+      for(const q of [-1,1]){
+       const h=q*step*.5
+       p.box(side*1.94,-.78+h*sin(slope),h,.14,1.15,.16,edge)
+       p.rod(side*2.08,-.85,0,side*2.08,-.38+h*sin(slope),h,.084,steel)
+      }
      }
     }else{
      part(0,-.56-lift/2,3.54,.56+lift, lift?'#827c71':'#706a64')
@@ -159,10 +179,11 @@ function trackwork(){
    for(const shift of b.z===-4720?[-12.3,12.3]:[0]){
     const a=x+shift*b.dz,v=z-shift*b.dx
     const p=art.place(a,height(a,v),v,-Math.atan2(b.dx,b.dz))
-    const w=shift?5.4:12
-    p.box(0,2.4,0,w,6.45,2.6,stone)
-    p.box(0,5.51,0,w+.52,.4,3.1,edge)
-    for(const k of [-1,1])p.box(k*(w/2-.24),2.61,0,.63,5.47,3,edge)
+    const w=shift?5.4:b.z===-1973?16:b.lift?5.1:12
+    const crown=railY(a,v)-height(a,v)-1.23
+    p.box(0,crown/2-.55,0,w,crown+1.1,2.6,stone)
+    p.box(0,crown,0,w+.52,.4,3.1,edge)
+    for(const k of [-1,1])p.box(k*(w/2-.24),crown*.5,0,.63,crown,3,edge)
    }
   }
  }
@@ -514,6 +535,7 @@ function roads(){
    else{c.fillStyle=tint;c.fill(o.p,'evenodd')}
   }
   if(span<=384)markings(c,network.filter(r=>r.right>=x-b&&r.left<=x+b&&r.bottom>=z-b&&r.top<=z+b),junctions,x,z,b,real,span<=112)
+  paintPostOffice(c,x,z,b,real)
   tx.needsUpdate=true
   return tx
  }
@@ -817,12 +839,14 @@ function districtDetails(entry,b,id,base,top){
  }
  art.level('public')
 }
+import {roofPalette,roofscape} from './roofscape.js?v=1'
 function buildings(){
+ const roofTone=roofPalette(city.b,roofs)
  facade=windows()
  const groups=new Map()
  for(let id=0;id<city.b.length;id++){
   let [k,h,f,src,title,a]=city.b[id],pts=[]
-  if(id===238||id===286||id===1625||id===1636||id===1724||id===1711)continue
+  if(id===147||id===195||id===12664||id===1788||id===238||id===286||id===1625||id===1636||id===1724||id===1711)continue
   if(title==="Плаза"&&k==="spa"||[1592,1535,1585,2273,3139,15076,2565,2678,4300,5501,15070,15069,1802,290,288,207,1593,3592,5360,5357,1794,2793,12670,2276,137].includes(id))continue
   let entry=atlas.facades.get(id)
   if(entry){
@@ -848,11 +872,14 @@ function buildings(){
   let seed=id%8/8
   function vertex(p,y,u,v,col){g.p.push(p.x,y,p.y);g.uv.push(u,v);g.rgb.push(col.r,col.g,col.b)}
   let begin=g.rgb.length
-  for(let tri of T.ShapeUtils.triangulateShape(pts,[])){
-   for(let j of tri)vertex(pts[j],top,0,0,roof)
-   g.ids.push(id)
+  const tris=T.ShapeUtils.triangulateShape(pts,[])
+  if(entry){
+   for(const tri of tris)for(const j of tri)vertex(pts[j],top,0,0,roof)
+  }else{
+   roofscape(pts,tris,id,k,f,(p,h)=>vertex(p,top+h,0,0,roof))
   }
-  g.roofs.push([begin,g.rgb.length,roof,new C(roofs[id]||(entry?'#'+entry.roof:'#aaa7a1'))])
+  for(let i=begin;i<g.rgb.length;i+=9)g.ids.push(id)
+  g.roofs.push([begin,g.rgb.length,roof,new C(entry?roofs[id]||'#'+entry.roof:roofTone(id,a))])
   const wallStart=g.rgb.length
   for(let j=0;j<pts.length;j++){
    let p=pts[j],q=pts[(j+1)%pts.length],len=p.distanceTo(q),w=round(len/3.6)/8
@@ -883,19 +910,35 @@ function put(m,x,y,z,w,h,d,color,angle=0,slope=0){
 }
 const matte=color=>new T.MeshLambertMaterial({color,flatShading:true}),box=new T.BoxGeometry()
 function upload(...arr){for(let m of arr){m.instanceMatrix.needsUpdate=true;m.instanceMatrix.clearUpdateRanges();if(m.count)m.instanceMatrix.addUpdateRange(0,16*m.count);if(m.instanceColor){m.instanceColor.clearUpdateRanges();if(m.count)m.instanceColor.addUpdateRange(0,3*m.count);m.instanceColor.needsUpdate=true}}}
+import {canopyBatches,speciesAt} from './canopy.js?v=1'
+import {fences} from './fences.js?v=1'
+let showFences,canopy,px=Infinity,pz=Infinity,pd=0,treeEyeX=Infinity,treeEyeZ=Infinity
 function forest(){
- plants=[batch(new T.IcosahedronGeometry(1,1),new T.MeshLambertMaterial(),16000),batch(new T.ConeGeometry(1,2,7),matte(0xffffff),16000),batch(box,matte('#78513d'),16000)]
- for(let m of plants)m.castShadow=m.receiveShadow=true
+ showFences=fences(scene,touchDevice)
+ canopy=canopyBatches(batch,touchDevice)
+ plants=canopy.meshes
 }
-let px=Infinity,pz=Infinity,pd=0
 function grow(){
- if(hypot(X-px,Z-pz)<180&&abs(dist-pd)<max(90,pd*.3))return
- px=X;pz=Z;pd=dist
+ const arm=modes?.ground?0:dist*cos(pitch)
+ const ex=X+arm*sin(yaw),ez=Z+arm*cos(yaw)
+ const step=dist>560?180:dist>210?85:touchDevice?34:52
+ if(hypot(X-px,Z-pz)<step&&abs(dist-pd)<max(90,pd*.3)&&
+    (dist>560||hypot(ex-treeEyeX,ez-treeEyeZ)<step))return
+ px=X;pz=Z;pd=dist;treeEyeX=ex;treeEyeZ=ez
  obstacles.reset();plants.forEach(m=>m.count=0)
- let a=city.trees,col=on.real?['#375929','#59732d','#76903e','#31542c','#637d30','#436530','#49682d']:['#397f53','#6ba453','#87b75c','#337955','#72a649','#438962','#589854']
+ const a=city.trees,outer=max(520,clamp(dist*2.7,1000,4600)*viewRange)**2
+ // Match the two rows to the existing rose beds and keep the centre walk open.
+ const ca=cos(.252),sa=sin(.252)
+ if((X-1460)**2+(Z-441)**2<(Math.sqrt(outer)+160)**2){
+  for(let j=-9;j<=10;j++)for(const u of [-6.4,6.4])for(const delta of [-3.5,3.5]){
+   const v=j*14+delta,x=1460+u*ca-v*sa,z=441+u*sa+v*ca
+   const s=2*(j+9)+(delta>0?1:0),r=min((x-X)**2+(z-Z)**2,(x-ex)**2+(z-ez)**2)
+   canopy.draw(put,obstacles,x,height(x,z),z,'thuja',s,11.7+.12*(s%6),r,on.real)
+  }
+ }
  for(let pass=0;pass<2;pass++)for(let i=0;i<a.length;i+=2){
   let x=a[i],z=a[i+1],r=(x-X)**2+(z-Z)**2
-  if(pass===0?r>520**2:r<=520**2||r>max(520,clamp(dist*2.7,1000,4600)*viewRange)**2||i%max(1,floor(r/620000)))continue
+  if(pass===0?r>520**2:r<=520**2||r>outer||i%max(1,floor(r/620000)))continue
   if(abs(x+2111)<27&&abs(z+4613)<10||abs(x+1615)<17&&abs(z-37)<8)continue
   // Clear the entrance sign and the approach from the road.
   if(abs(x-2176)<45&&abs(z+5633)<54){
@@ -910,20 +953,11 @@ function grow(){
   if(z> -222&&z< -112&&x> -95&&x<3&&abs(x+30-(z+164)*.33)<51)continue
   if(z< -150&&z> -305&&abs(x-30-(z+210)*.31)<33)continue
   if(abs(x-1036)<68&&abs(z+48)<44)continue
-  let y=height(x,z),s=floor(abs(x*19+z*13))%31,h=6+s*.32,w=h*.32,conifer=s%4===0
-  obstacles.crown(x,z,w*1.36,y+h*(conifer?1.31:1.13))
-  put(plants[+conifer],x,y+h*.63,z,w,conifer?h*.63:h*.45,w,conifer?(on.real?'#234839':'#27674a'):col[s%7],s)
-  if(on.real&&r<520**2&&conifer){
-   put(plants[1],x,y+h*.68,z,w*1.14,h*.43,w*1.14,'#2a543c',s+.3)
-   put(plants[1],x,y+h*.95,z,w*.82,h*.34,w*.82,'#355e43',s+.7)
-  }
-  if(on.real&&r<480**2&&!conifer){
-   for(let j=0;j<3;j++){
-    const angle=s+j*2.1
-    put(plants[0],x+w*.64*cos(angle),y+h*(.55+j*.065),z+w*.64*sin(angle),w*.68,h*.29,w*.68,col[(s+j)%7],angle)
-   }
-  }
-  if(r<680**2)put(plants[2],x,y+h*.18,z,.46,h*.56,.46)
+  if((x-645)**2+(z+262)**2<19**2||(x+341)**2+(z-688)**2<21**2)continue
+  if(abs((x-1460)*ca+(z-441)*sa)<61&&abs((z-441)*ca-(x-1460)*sa-7)<149)continue
+  const s=floor(abs(x*19+z*13))%997,kind=speciesAt(x,z,s),h=6+(s%31)*.32
+  const range=dist>560?r:min(r,(x-ex)**2+(z-ez)**2)
+  canopy.draw(put,obstacles,x,height(x,z),z,kind,s,h,range,on.real)
  }
  upload(...plants);needsShadow=true
 }
@@ -939,14 +973,14 @@ function traffic(){
  for(let [one,a] of city.lines){
   let segments=[],len=0,next=12
   const road=streetsByPath.get(a.join())
-  if(road&&road.split===0)one=1
+  if(road&&(road.split===0||road.w<4.8))one=1
   for(let i=2;i<a.length;i+=2){
    let x=a[i-2],z=a[i-1],dx=a[i]-x,dz=a[i+1]-z,s=hypot(dx,dz)
    if(!s)continue
    dx/=s;dz/=s
    segments.push({x,z,dx,dz,start:len,end:len+s})
    while(next<len+s){
-    lampSites.push([x+(next-len)*dx-max(4,(road?.w||0)/2+.68)*dz,z+(next-len)*dz+max(4,(road?.w||0)/2+.68)*dx]);next+=42
+    lampSites.push([x+(next-len)*dx-max(4,(road?.w||0)/2+.68)*dz,z+(next-len)*dz+max(4,(road?.w||0)/2+.68)*dx,dx,dz]);next+=42
    }
    len+=s
   }
@@ -959,29 +993,53 @@ function traffic(){
  lampSites.unshift(...city.lamps)
  lampSites=lampSites.filter(([x,z])=>!spans.some(b=>abs((x-b.x)*b.dx+(z-b.z)*b.dz)<b.half+2&&abs((x-b.x)*b.dz-(z-b.z)*b.dx)<(b.z===-4720?16:7)))
  roadRoutes=routes;carGroup=new T.Group();scene.add(carGroup)
+ trafficControl=trafficPlan(roadRoutes)
+ signalUpdate=signalLights(trafficControl.signals,carGroup,T,batch,put,upload,bridgeGround,touchDevice)
  nearCars=createVehicles(carGroup,touchDevice,prepareFade)
+ parking=createParking(carGroup,touchDevice,lampSites,zebraSites)
  let cap=8400
  tail=batch(box,new T.MeshBasicMaterial({color:0xff351a}),cap*2,carGroup)
  targets=[batch(box,matte(0xffffff),cap*4,carGroup),batch(box,matte('#354960'),cap,carGroup),batch(box,matte('#212635'),cap*2,carGroup)]
  headlights=batch(box,new T.MeshBasicMaterial({color:'#fff8bd'}),cap*2,carGroup)
  beams=batch(new T.PlaneGeometry(1,1).rotateX(-PI/2),halo(),cap,carGroup)
  for(let m of [...targets,headlights,beams,tail])prepareFade(m)
- posts=batch(box,matte('#515969'),3000)
+ posts=batch(new T.CylinderGeometry(.42,.5,1,10),matte('#60666a'),3000)
+ lampParts=batch(box,matte('#ffffff'),6600)
+ collars=batch(new T.CylinderGeometry(.5,.5,1,10),matte('#ffffff'),5000)
  glows=batch(new T.PlaneGeometry(1,1).rotateX(-PI/2),halo(),3000)
- bulbs=batch(new T.OctahedronGeometry(.55),new T.MeshBasicMaterial({color:'#ffe5a0',transparent:true}),3000)
+ bulbs=batch(new T.SphereGeometry(.5,10,6),new T.MeshBasicMaterial({color:'#ffe5a0',transparent:true}),3000)
 }
-let bulbs,lx=Infinity,lz=Infinity
+let bulbs,lampParts,collars,lx=Infinity,lz=Infinity
 function lights(){
- if(hypot(X-lx,Z-lz)<240)return
- lx=X;lz=Z;posts.count=glows.count=bulbs.count=0
- for(let [x,z] of lampSites){
-  if((x-X)**2+(z-Z)**2>1550**2)continue
-  let y=height(x,z)
-  put(posts,x,y+3,z,.21,6.6,.21)
-  put(bulbs,x,y+6.4,z,1,1,1)
-  put(glows,x,y+.55,z,22,1,22)
+ if(hypot(X-lx,Z-lz)<100)return
+ lx=X;lz=Z;posts.count=glows.count=bulbs.count=lampParts.count=collars.count=0
+ const distance=([x,z])=>(x-X)**2+(z-Z)**2
+ const sites=lampSites.filter(a=>distance(a)<1550**2).sort((a,b)=>distance(a)-distance(b)).slice(0,3000)
+ for(const [x,z,dx,dz] of sites){
+  const y=bridgeGround(x,z),close=(x-X)**2+(z-Z)**2<460**2
+  const street=Number.isFinite(dx),angle=street?Math.atan2(dz,-dx):0
+  const u=street?dz:0,v=street?-dx:0
+  put(posts,x,y+3,z,.17,6.12,.17)
+  if(close){
+   put(collars,x,y+.34,z,.32,.7,.32,0x313d41)
+   put(collars,x,y+.76,z,.24,.16,.24,0xa7a79e)
+   put(collars,x,y+5.85,z,.25,.099,.25,0x424d4f)
+   if(street){
+    put(lampParts,x+u*.66,y+6.25,z+v*.66,.105,.092,1.54,0x475055,angle,.35)
+    put(lampParts,x+u*.52,y+5.92,z+v*.52,.073,.07,1.37,0x475055,angle,.68)
+    put(lampParts,x+u*1.52,y+6.55,z+v*1.52,.57,.17,.96,0x313b40,angle)
+    put(lampParts,x+u*1.52,y+6.46,z+v*1.52,.45,.064,.84,0xf7edd6,angle)
+   }else{
+    put(collars,x,y+6.03,z,.55,.15,.55,0x344146)
+    put(collars,x,y+6.41,z,.48,.67,.48,0xf5e9cf)
+    put(collars,x,y+6.79,z,.69,.14,.69,0x354041)
+    put(collars,x,y+6.94,z,.17,.19,.17,0x354041)
+   }
+  }
+  put(bulbs,x+u*1.52,y+6.38,z+v*1.52,street?.46:.55,street?.18:.75,street?.81:.55,null,angle)
+  put(glows,x+u*2,y+.55,z+v*2,22,1,22)
  }
- upload(posts,glows,bulbs)
+ upload(posts,glows,bulbs,lampParts,collars)
 }
 // Use a single material per vehicle part. The per-instance opacity is shared
 // by the body, glazing, wheels and both pairs of lamps for each car.
@@ -1020,6 +1078,7 @@ function transitionFleet(next){
   v.keep=true
  }
  for(let v of fleet.values())if(!v.keep&&v.to!==0){v.from=opacity(v,now);v.to=0;v.start=now}
+ trafficControl.arrange(fleet,now)
  fleetReady=true
 }
 let flow=.1,tail
@@ -1037,9 +1096,9 @@ function populate(){
   let speed=(7+mixSeed(seed)*4)*(1-.94*jam)
   for(let i=0;i<n;i++){
    let reverse=!one&&i%2===1,sub=one?i:floor(i/2),total=one?n:reverse?floor(n/2):Math.ceil(n/2)
-   let r=mixSeed(seed*103+i),u=mixSeed(seed*211+i),bus=main&&r<.062,truck=!bus&&r<.094&&r>=.062,taxi=r>.94
-   let length=bus?10.5:truck?7.2:3.72+u*1.6
-   let color=taxi?'#ffbf05':bus?'#e7ebee':u<.44?'#161921':u<.85?'#f7f6f2':u<.96?'#91979c':u<.992?'#324d6b':'#ab362d'
+   let r=mixSeed(seed*103+i),u=mixSeed(seed*211+i),bus=main&&r<.095,truck=r>=.095&&r<.127,taxi=r>.94
+   let length=bus?6.16:truck?6.48:taxi?4.68:3.72+u*1.6
+   let color=taxi?'#fff3c9':bus?'#f7f6f1':truck?'#365c7a':u<.44?'#161921':u<.85?'#f7f6f2':u<.96?'#91979c':u<.992?'#324d6b':'#ab362d'
    let lane=1.38
    if(route.road){
     const {w,split,lanes}=route.road
@@ -1059,57 +1118,63 @@ function populate(){
  refresh()
 }
 function drive(t){
+ trafficControl.advance(fleet,t)
+ signalUpdate(t,cam.position.x,cam.position.z)
+ space.reset()
  nearCars.begin(cam)
  for(let m of [...targets,headlights,beams,tail])m.count=0
  for(let car of fleet.values()){
   let alpha=opacity(car,t)
   if(!car.to&&t-car.start>=3){fleet.delete(car.key);continue}
   if(alpha<.002)continue
-  let {segments,len,reverse,offset,speed,length:L,color,bus,truck,taxi,jam,seed}=car
-  let phase=seed+t*.65
-  let s=((t+jam*1.45*(sin(phase)+1))*speed+offset)%len
-  if(reverse)s=len-s
-  let o=segments.find(g=>g.end>=s)
-  let dx=reverse?-o.dx:o.dx,dz=reverse?-o.dz:o.dz
-  let x=o.x+(s-o.start)*o.dx-dz*car.lane,z=o.z+(s-o.start)*o.dz+dx*car.lane
+  const {segments,len,reverse,length:L,color,bus,truck,taxi,jam,seed}=car
+  const s=reverse?len-car.travel:car.travel
+  alpha*=min(1,car.travel/2,(len-car.travel)/2)
+  if(alpha<.002)continue
+  const {x,z,dx,dz}=roadPose(segments,s,car.lane,reverse,vehiclePose)
   let r=(X-x)**2+(Z-z)**2
-  if(r>clamp(dist*1.6,430,2100)**2)continue
-  let y=height(x,z)+.13,angle=Math.atan2(dx,dz),slope=Math.atan((height(x+dx*2,z+dz*2)-height(x-dx*2,z-dz*2))/4)
+  if(r>clamp(dist*1.6,430,2100)**2||!space.reserve(x,z,dx,dz,car))continue
+  let y=bridgeGround(x,z)+.05,angle=Math.atan2(dx,dz),slope=Math.atan((bridgeGround(x+dx*2,z+dz*2)-bridgeGround(x-dx*2,z-dz*2))/4)
+  const tilt=sin(slope),flat=cos(slope)
   const part=(m,p,h,w,v,l,col,side=0)=>{
+   if(m.count>=m.instanceMatrix.count)return
+   const forward=p*flat-h*tilt
    m.geometry.attributes.carOpacity.setX(m.count,alpha)
-   put(m,x+dx*p+dz*side,y+h+p*slope,z+dz*p-dx*side,w,v,l,col,angle,slope)
+   put(m,x+dx*forward+dz*side,y+h*flat+p*tilt,z+dz*forward-dx*side,w,v,l,col,angle,slope)
   }
+  const braking=car.braking||jam>.4
   const model=nearCars.draw(car,cam.position,x,y,z,angle,slope,alpha)
   if(model){
-   const [,length,h,width]=model
-   for(const sign of [-1,1]){
-    if(night)part(headlights,length*.486,h*.39,.31,.13,.1,null,sign*width*.32)
-    if(night||jam>.4){
-     part(tail,-length*.483,h*.46,.29,.13,.1,null,sign*width*.32)
-     if(jam<=.4)tail.geometry.attributes.carOpacity.setX(tail.count-1,alpha*night)
+   const length=model[1]
+   if(night||braking)for(const lamp of model.lights){
+    if(lamp.front){
+     if(night)part(headlights,lamp.z,lamp.y,.25,.107,.058,null,lamp.x)
+    }else if(tail.count<tail.instanceMatrix.count){
+     part(tail,lamp.z,lamp.y,.234,.105,.058,null,lamp.x)
+     if(!braking)tail.geometry.attributes.carOpacity.setX(tail.count-1,alpha*night)
     }
    }
    if(night)part(beams,length/2+3.7,.35,6.6,1,11)
    continue
   }
-  let w=bus||truck?2.45:L>4.6?2.02:1.82
+  let w=bus||truck?2.08:L>4.6?2.02:1.82
   part(targets[0],0,.79,w,.94,L,color)
   for(let sign of [-1,1]){
    part(targets[2],sign*L*.32,.37,w+.07,.66,.76)
-   if(night)part(headlights,L/2+.03,.87,.48,.32,.13,null,sign*w*.33)
-   if(night||jam>.4){
-    part(tail,-L/2-.04,.88,.4,.32,.14,null,sign*w*.33)
-    if(jam<=.4)tail.geometry.attributes.carOpacity.setX(tail.count-1,alpha*night)
+   if(night)part(headlights,L/2+.007,.87,.48,.32,.13,null,sign*w*.33)
+   if((night||braking)&&tail.count<tail.instanceMatrix.count){
+    part(tail,-L/2-.007,.88,.4,.32,.14,null,sign*w*.33)
+    if(!braking)tail.geometry.attributes.carOpacity.setX(tail.count-1,alpha*night)
    }
   }
   if(bus){
-   part(targets[1],0,1.98,w-.04,1.48,L-.24)
-   part(targets[0],0,2.88,w,.37,L,color)
-   for(let p=-4;p<=4;p+=2)part(targets[0],p,1.95,w,.01+1.54,.12,color)
+   part(targets[1],-.36,1.87,w-.04,1.25,L-.82)
+   part(targets[0],-.36,2.5,w,.25,L-.74,color)
+   for(let p=-2.76;p<=2.3;p+=1.24)part(targets[0],p,1.86,w,1.24,.114,color)
   }else if(truck){
-   part(targets[0],-1.08,2.04,w,2.65,L-2.27,'#c7c9c4')
-   part(targets[1],2.42,1.76,2.26,1.1,2.13)
-   part(targets[0],2.42,2.36,2.35,.25,2.17,color)
+   part(targets[0],-1.08,1.85,w,2.38,L-2.27,'#c7c9c4')
+   part(targets[1],1.84,1.7,1.99,.99,1.48)
+   part(targets[0],1.84,2.24,2.04,.21,1.56,color)
   }else{
    part(targets[1],-.18,1.43,w-.22,L>4.6?.7:.54,L*.62)
    part(targets[0],-.21,L>4.6?1.8:1.72,w-.28,.14,L*.5,color)
@@ -1121,6 +1186,7 @@ function drive(t){
   const att=m.geometry.attributes.carOpacity
   if(m.count){att.clearUpdateRanges();att.addUpdateRange(0,m.count);att.needsUpdate=true}
  }
+ parking.update(cam,obstacles,overBridge,nearCars.draw)
  nearCars.finish()
  upload(...targets,headlights,beams,tail)
 }
@@ -1310,6 +1376,7 @@ function camera(){
  const nearClip=modes?.ground ? .18 : .65
  if(cam.near!==nearClip){cam.near=nearClip;cam.updateProjectionMatrix()}
  cam.updateMatrixWorld()
+ showFences(cam.position,on,obstacles.ground,viewRange)
  updateEarth(night,!flight?.intro,flight?.fromSpace?flight.progress:0)
  ringCliff.visible=hypot(X+2111,Z+4613)<dist+2600*viewRange
  if(searchLight.visible){
@@ -1362,6 +1429,7 @@ const paintStep=percent=>{
  return new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)))
 }
 async function setup(){
+ const models=loadModels(sites)
  gl=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'})
  gl.setPixelRatio(min(devicePixelRatio,touchDevice?1.25:1.6));gl.shadowMap.enabled=true;gl.shadowMap.type=T.PCFSoftShadowMap;gl.shadowMap.autoUpdate=false
  scene=new T.Scene();scene.background=new C();scene.fog=new T.Fog(0xffffff,800,2300)
@@ -1372,12 +1440,14 @@ async function setup(){
  scene.add(sun,sun.target,ambient,searchLight,searchLight.target)
  art=studio(scene);terrain();mountains=ranges(scene,ridgeData,height)
  await paintStep(72)
- buildings();waters=waterfront(scene,art,lake);ringCliff=landmarks(art,atlas,height,scene);trackwork();art.finish()
+ buildings();waters=waterfront(scene,art,lake);ringCliff=landmarks(art,atlas,height,scene,await models);trackwork()
+ riverDecks=buildBridges(scene,art,d,height)
+ art.finish()
  relays=studio(scene);borgustan(relays,height)
  await paintStep(83)
  forest();traffic();trains=railway();complex=plaza(scene)
  sky=atmosphere(scene);pins=lightPins(scene,lampSites,height);weather=seasonMaterials(scene,ground,near,mountains,complex,carGroup)
- obstacles=clearance(scene,blocks,complex,ringCliff,height)
+ obstacles=clearance(scene,blocks,complex,ringCliff,height,riverDecks,spans)
  walkers=pedestrians(scene,d,obstacles,touchDevice,complex.entrance)
  const imagery=landscape(ground,near,mountains,refresh)
  updateEarth=horizon(scene,cam,refresh,height,imagery)
@@ -1595,7 +1665,7 @@ function filters(){
   }
  }
  plants.forEach(m=>m.visible=on.trees)
- posts.visible=on.lights;glows.visible=bulbs.visible=on.lights&&night>0
+ posts.visible=lampParts.visible=collars.visible=on.lights;glows.visible=bulbs.visible=on.lights&&night>0
  carGroup.visible=on.cars;complex.update(on,night,exposure?.buildingLight||0,exposure?.late||0,exposure?.snow||0);populate()
  $('#card').hidden=true;refresh(true)
 }
@@ -1732,7 +1802,7 @@ function menu(){
   el.textContent=(number?number+'. ':'')+places[i][0];el.dataset.place=i
   el.onclick=()=>parent===rows&&chosen===i&&places[i][3]==='sight'?clearSight():choose(i,parent===results);parent.append(el)
  }
- const picks=[6,...['lake','view','p12','p5','p0','p1','p2','p3','p4','p7','p8','s34','p15','mosque','p10','p13','p14','p11','p21','p17','castle','p9','p16','s113'].map(k=>atlas.keys.get(k).i)]
+ const picks=[6,...['lake','view','p12','p5','p0','p1','p2','p3','p4','p7','p8','s34','p15','mosque','p10','p13','p14','p11','p21','p17','castle','smallCascade','s16','r43','p9','p16','s113'].map(k=>atlas.keys.get(k).i)]
  for(let t of atlas.records.filter(t=>t.k==='sight').sort((a,b)=>a.n.localeCompare(b.n,'ru')))if(!picks.includes(t.i))picks.push(t.i)
  const fav=$('#favorites'),rows=document.createElement('div'),pages=document.createElement('div')
  fav.append(rows,pages);pages.id='pages'
@@ -1952,23 +2022,32 @@ function drawTags(t){
 function pick(x,y){
  let el=$('#card');el.hidden=true;chosen=-1;refresh()
  ray.setFromCamera({x:x/innerWidth*2-1,y:1-y/innerHeight*2},cam)
- if(complex.house.visible&&hypot(X-1037,Z+50)<1600){
-  let p=ray.intersectObject(complex.house,true)[0]
-  if(p){
-   el.textContent='Плаза СПА'
-   el.hidden=false;$('#tip').hidden=true;return
-  }
+ // Resolve the nearest visible hit before displaying a vehicle or landmark.
+ const vehicle=on.cars&&nearCars.pick(ray)
+ const house=complex.house.visible&&hypot(X-1037,Z+50)<1600?ray.intersectObject(complex.house,true)[0]:null
+ const hit=ray.intersectObjects(blocks.filter(m=>m.visible),false)[0]
+ const nearby=[ringCliff,riverDecks.mesh,...scene.children.filter(m=>m.isInstancedMesh&&(m.material.name==='Surb Vardan'||m.userData.labels))]
+ const landmark=ray.intersectObjects(nearby.filter(m=>m.visible),false)
+  .find(h=>!h.object.userData.labels||h.object.userData.labels[h.instanceId])
+ const closest=[vehicle,house,hit,landmark].filter(Boolean).sort((a,b)=>a.distance-b.distance)[0]
+ if(!closest)return
+ if(closest===vehicle||closest===landmark){
+  const surface=ray.intersectObjects([near,ground].filter(m=>m.visible),false)[0]
+  if(surface&&surface.distance+1<closest.distance)return
  }
- let hit=ray.intersectObjects(blocks.filter(m=>m.visible),false)[0]
- const nearby=[ringCliff,...scene.children.filter(m=>m.isInstancedMesh&&m.material.name==='Surb Vardan')]
- const landmark=ray.intersectObjects(nearby.filter(m=>m.visible),false)[0]
- if(landmark&&(!hit||landmark.distance<hit.distance)){
-  el.textContent=landmark.object===ringCliff?'Гора Кольцо':atlas.keys.get('vardan').n
-  el.hidden=false;$('#tip').hidden=true;return
+ if(closest===vehicle)el.textContent=vehicle.name+(vehicle.parked?' · на стоянке':'')
+ else if(closest===house)el.textContent='Плаза СПА'
+ else if(closest===landmark){
+  if(landmark.object===riverDecks.mesh){
+   const {x,z}=landmark.point
+   if(!riverDecks.at(x,z,.1)?.special)return
+   el.textContent=atlas.keys.get('s113').n
+  }else el.textContent=landmark.object.userData.labels?.[landmark.instanceId]||
+   (landmark.object===ringCliff?'Гора Кольцо':atlas.keys.get('vardan').n)
+ }else{
+  const id=hit.object.userData.ids[hit.faceIndex], [k,,,,title]=city.b[id]
+  el.textContent=atlas.facades.get(id)?.rec.n||title||({private:'Частный дом',apart:'Многоквартирный дом',public:'Общественное здание',hotel:'Гостиница',spa:'Санаторий'})[k]||'Здание'
  }
- if(!hit)return
- let id=hit.object.userData.ids[hit.faceIndex], [k,h,f,src,title]=city.b[id]
- el.textContent=atlas.facades.get(id)?.rec.n||title||({private:'Частный дом',apart:'Многоквартирный дом',public:'Общественное здание',hotel:'Гостиница',spa:'Санаторий'})[k]||'Здание'
  el.hidden=false;$('#tip').hidden=true
 }
 function bound(){X=clamp(X,-6050,6820);Z=clamp(Z,-7300,6250);refresh()}
@@ -2393,6 +2472,7 @@ async function start(){
  })
  ;[survey,city,d,raw,dem,roofs,lake,ridgeData,gardens]=await Promise.all([images,...downloads])
  await paintStep(58)
+ postOfficeJunction(d,city)
  lakeBed(lake,dem,city)
  city.trees.push(...gardens)
  places=raw.map(([n,x,z,k],i)=>[n,x,z,i===6?'spa':i<22?'sight':k==='pin'?'pin':'sight'])

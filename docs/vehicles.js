@@ -1,4 +1,5 @@
 import * as T from './three.module.min.js'
+import {serviceBody,services,sedan} from './serviceVehicles.js?v=1'
 
 // The traffic GLBs use a single indexed primitive with baked vertex colours.
 // The separate library includes other formats which never enter this loader.
@@ -28,29 +29,101 @@ export function chooseModel(list,rank){
  return pool[Math.min(pool.length-1,Math.floor(fraction*pool.length))]
 }
 
+// Intersect the four lamp centres with the actual body, including recessed
+// boot lids and tapered noses. Done once per mesh on load, not per frame.
+export function lampPositions(geometry,[name,length,height,width]){
+ const p=geometry.attributes.position.array,indices=geometry.index.array
+ function surface(x,y,end){
+  x/=length;y/=length
+  let best=-Infinity
+  for(let i=0;i<indices.length;i+=3){
+   const a=3*indices[i],b=3*indices[i+1],c=3*indices[i+2]
+   const ax=p[a],ay=p[a+1],bx=p[b]-ax,by=p[b+1]-ay,cx=p[c]-ax,cy=p[c+1]-ay
+   const det=bx*cy-by*cx
+   if(Math.abs(det)<1e-12)continue
+   const u=((x-ax)*cy-(y-ay)*cx)/det
+   if(u<0||u>1)continue
+   const v=((y-ay)*bx-(x-ax)*by)/det
+   if(v<0||u+v>1)continue
+   const d=p[a+2]+u*(p[b+2]-p[a+2])+v*(p[c+2]-p[a+2])
+   best=Math.max(best,end*d)
+  }
+  return best*length
+ }
+ const result=[]
+ for(const sign of [-1,1])for(const end of [-1,1]){
+  const service=name==='minibus'||name==='delivery'
+  const x=sign*width*(service?.35:.31)
+  const h=service?(end===1?1:.63):Math.min(.97,height*(end===1?.39:.47))
+  let lamp
+  for(const dh of [0,-.09,.09,-.17]){
+   const y=h+dh,depth=surface(x,y,end)
+   if(depth<length*.285)continue
+   lamp={x,y,z:end*(depth+.007),front:end===1}
+   if(depth>length*.391)break
+  }
+  if(lamp)result.push(lamp)
+ }
+ return result
+}
+
+const labels={
+ 'VAZ-2104':'ВАЗ-2104','VAZ-2101':'ВАЗ-2101','VAZ-2107':'ВАЗ-2107',
+ 'UAZ-452':'УАЗ-452 «Буханка»','UAZ-469':'УАЗ-469','Volga-3102':'ГАЗ-3102 «Волга»',
+ 'GAZelle-Next':'ГАЗель NEXT','Lada-Priora':'LADA Priora','Lada-Niva':'LADA Niva',
+ minibus:'Маршрутка · ГАЗель NEXT',delivery:'Грузовик · ГАЗель с фургоном',taxi:'Такси · Volkswagen Passat'
+}
+export function carLabel(id){
+ if(labels[id])return labels[id]
+ const clean=id.replace(/_[a-f\d]{10}$/,'').replaceAll('_',' ').replace(' check','')
+ return clean.replace(/\b[A-Z]{4,}\b/g,m=>m[0]+m.slice(1).toLowerCase())
+}
+
 export function vehicles(parent,mobile,prepareFade){
  const retiring=[],cache=new Map(),pending=new Set(),failed=new Set(),requested=new Map()
  const budget=mobile?10:24,radius=mobile?76:125
  const clip=new T.Frustum(),matrix=new T.Matrix4(),bounds=new T.Sphere(new T.Vector3(),3.4)
  const scale=new T.Vector3(),rotation=new T.Euler(0,0,0,'YXZ')
- let list,frame=0
+ let list,frame=0,hits=0
+ const picks=[]
+ function pick(raycaster){
+  if(!parent.visible)return null
+  let best=null
+  const ray=new T.Ray(),box=new T.Box3(),point=new T.Vector3()
+  for(let i=0;i<hits;i++){
+   const {x,y,z,yaw,slope,model,parked}=picks[i]
+   const [name,length,h,w]=model
+   matrix.makeRotationFromEuler(rotation.set(-slope,yaw,0,'YXZ')).setPosition(x,y,z).invert()
+   ray.copy(raycaster.ray).applyMatrix4(matrix)
+   box.min.set(-w/2,0,-length/2);box.max.set(w/2,h,length/2)
+   if(!ray.intersectBox(box,point))continue
+   const distance=point.distanceTo(ray.origin)
+   if(distance<raycaster.near||distance>raycaster.far||best&&distance>=best.distance)continue
+   best={name:carLabel(name),x,y,z,parked,distance}
+  }
+  return best
+ }
  async function get(path){
   const r=await fetch(new URL('./cars/'+path,import.meta.url))
   if(!r.ok)throw Error(path)
   return r
  }
- const ready=get('fleet.json?v=2').then(r=>r.json()).then(data=>{list=data})
+ const ready=get('fleet.json?v=3').then(r=>r.json()).then(data=>{list=data})
   .catch(error=>console.warn('Упрощённые машины',error))
- async function load(name){
+ async function load(model){
+  const [name]=model
   pending.add(name)
   try{
-   const geometry=carGeometry(await (await get(name+'.glb?v=2')).arrayBuffer())
+   const spec=Object.values(services).find(a=>a[0]===name)
+   const base=spec&&name!=='taxi'?null:carGeometry(await (await get((spec?sedan:name)+'.glb?v=3')).arrayBuffer())
+   const geometry=spec?serviceBody(spec,base):base
    const material=new T.MeshLambertMaterial({vertexColors:true,flatShading:true,side:T.DoubleSide})
    material.forceSinglePass=true
    const mesh=new T.InstancedMesh(geometry,material,32)
    mesh.name=name;mesh.count=0;mesh.visible=false;mesh.frustumCulled=false
    mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
    prepareFade(mesh)
+   model.lights=lampPositions(geometry,model)
    mesh.userData.last=frame
    parent.add(mesh);cache.set(name,mesh)
   }catch(error){failed.add(name);console.warn('Модель автомобиля',name,error)}
@@ -62,20 +135,26 @@ export function vehicles(parent,mobile,prepareFade){
    old.geometry.dispose();old.material.dispose();old.dispose()
   }
   retiring.length=0
-  frame++
+  frame++;hits=0
   requested.clear()
   clip.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
   for(const mesh of cache.values())mesh.count=0
  }
  function draw(car,eye,x,y,z,yaw,slope,alpha){
-  if(!list||car.bus||car.truck||car.taxi)return
+  if(!list)return
   bounds.center.set(x,y+.85,z)
   const dist=bounds.center.distanceToSquared(eye)
-  if(dist>radius*radius||!clip.intersectsSphere(bounds))return
-  const model=chooseModel(list,car.rankModel)
+  if(dist>350*350||!clip.intersectsSphere(bounds))return
+  const model=car.bus?services.bus:car.truck?services.truck:car.taxi?services.taxi:chooseModel(list,car.rankModel)
   const [name,length]=model
-  if(failed.has(name))return
-  if(dist<(requested.get(name)??Infinity))requested.set(name,dist)
+  if(alpha>.2){
+   const slot=picks[hits++]??={}
+   slot.x=x;slot.y=y;slot.z=z;slot.yaw=yaw;slot.slope=slope;slot.model=model;slot.parked=!!car.parked
+  }
+  if(dist>radius*radius||failed.has(name))return
+  // Give priority to the three service silhouettes and moving traffic.
+  const priority=dist*(car.parked?1.8:(car.bus||car.taxi||car.truck) ? .1 : 1)
+  if(priority<(requested.get(name)?.priority??Infinity))requested.set(name,{priority,model})
   const mesh=cache.get(name)
   if(!mesh||mesh.count>=mesh.instanceMatrix.count)return
   matrix.makeRotationFromEuler(rotation.set(-slope,yaw,0,'YXZ')).scale(scale.setScalar(length))
@@ -86,7 +165,7 @@ export function vehicles(parent,mobile,prepareFade){
   return model
  }
  function finish(){
-  const wanted=[...requested.keys()].sort((a,b)=>requested.get(a)-requested.get(b)).slice(0,budget)
+  const wanted=[...requested.keys()].sort((a,b)=>requested.get(a).priority-requested.get(b).priority).slice(0,budget)
   for(const [name,mesh] of cache){
    mesh.visible=mesh.count>0
    if(mesh.visible){
@@ -103,8 +182,31 @@ export function vehicles(parent,mobile,prepareFade){
     if(!old)break
     cache.delete(old.name);retiring.push(old)
    }
-   load(name)
+   load(requested.get(name).model)
   }
  }
- return {begin,draw,finish,ready}
+ return {begin,draw,finish,ready,pick}
+}
+
+// Blend adjacent road tangents near the joint so both directions
+// follow the same bend without a discontinuous sideways lane shift.
+export function roadPose(segments,s,lane,reverse,out){
+ const i=segments.findIndex(g=>g.end>=s)
+ const g=segments[i]
+ let dx=g.dx,dz=g.dz
+ const span=Math.min(2.8,(g.end-g.start)*.5)
+ const atStart=s-g.start<span
+ const next=segments[i+(atStart?-1:1)]
+ const gap=atStart?s-g.start:g.end-s
+ if(next&&gap<span&&dx*next.dx+dz*next.dz>-.85){
+  const w=.5*(1-gap/span)
+  dx+=w*(next.dx-dx);dz+=w*(next.dz-dz)
+  const length=Math.hypot(dx,dz)
+  dx/=length;dz/=length
+ }
+ if(reverse){dx=-dx;dz=-dz}
+ out.x=g.x+(s-g.start)*g.dx-dz*lane
+ out.z=g.z+(s-g.start)*g.dz+dx*lane
+ out.dx=dx;out.dz=dz
+ return out
 }

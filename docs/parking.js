@@ -1,0 +1,122 @@
+import * as T from './three.module.min.js'
+
+// A small, always-available car for distant spaces and during GLB streaming.
+function silhouette(){
+ const p=[],c=[],index=[],paint=new T.Color()
+ const cross=[[-2.18,.66,.76],[-1.69,.87,.93],[-1.36,.9,.94],[-.97,1.42,.79],[.47,1.41,.78],[1.22,.86,.91],[1.99,.79,.88],[2.2,.59,.74]]
+ function face(a,b,d,e,color){
+  const i=p.length/3
+  p.push(...a,...b,...d,...e)
+  paint.setHex(color)
+  for(let j=0;j<4;j++)c.push(paint.r,paint.g,paint.b)
+  index.push(i,i+1,i+2,i,i+2,i+3)
+ }
+ for(let i=1;i<cross.length;i++){
+  const [z,h,w]=cross[i-1],[v,t,u]=cross[i]
+  face([-w,h,z],[w,h,z],[u,t,v],[-u,t,v],i===3||i===5?0x363e47:0xeeeeee)
+  for(const s of [-1,1]){
+   const a=Math.min(.85,h),b=Math.min(.85,t)
+   face([s*w,h,z],[s*u,t,v],[s*.92,b,v],[s*.92,a,z],0x303945)
+   face([s*.92,a,z],[s*.92,b,v],[s*.88,.22,v],[s*.88,.22,z],0xe0e0e0)
+  }
+ }
+ for(const [z,h,w] of [cross[0],cross.at(-1)])
+  face([-w,h,z],[w,h,z],[.88,.23,z],[-.88,.23,z],0xd7d7d7)
+ for(const side of [-1,1])for(const hub of [-1.38,1.38]){
+  const wheel=a=>[side*.939,.34+.34*Math.sin(a),hub+.34*Math.cos(a)]
+  for(let j=0;j<8;j++)face([side*.939,.34,hub],wheel(j*Math.PI/4),wheel((j+1)*Math.PI/4),[side*.939,.34,hub],0x16191f)
+ }
+ const g=new T.BufferGeometry()
+ g.setAttribute('position',new T.Float32BufferAttribute(p,3))
+ g.setAttribute('color',new T.Float32BufferAttribute(c,3))
+ g.setIndex(index);g.computeVertexNormals()
+ return g
+}
+
+export function createParking(group,mobile,lights,crossings){
+ const limit=mobile?126:300,radius=mobile?205:338,cells=new Map()
+ const matrix=new T.Matrix4(),rotation=new T.Euler(),color=new T.Color()
+ const clip=new T.Frustum(),sphere=new T.Sphere(new T.Vector3(),3.3)
+ const palette=[0xf0ebe3,0xb2b6b5,0x344656,0x36393c,0x9d3532,0xe0e1ec]
+ function instances(geometry,name,capacity,options){
+  const m=new T.InstancedMesh(geometry,new T.MeshLambertMaterial(options),capacity)
+  m.name=name;m.frustumCulled=false;m.count=0;m.instanceMatrix.setUsage(T.DynamicDrawUsage)
+  group.add(m)
+  return m
+ }
+ const fallback=instances(silhouette(),'Стоянка · кузова',limit,{vertexColors:true,side:T.DoubleSide,flatShading:true})
+ const paint=instances(new T.BoxGeometry(),'Стоянка · карманы и разметка',4*limit,{})
+ const unit=new T.Vector3(1,1,1)
+ function put(m,x,y,z,yaw,slope,w,h,l,tint){
+  matrix.makeRotationFromEuler(rotation.set(-slope,yaw,0,'YXZ')).scale(unit.set(w,h,l)).setPosition(x,y,z)
+  m.setMatrixAt(m.count,matrix)
+  m.setColorAt(m.count++,color.setHex(tint))
+ }
+ const key=(x,z)=>Math.floor(x/80)*1024+Math.floor(z/80)
+ const ready=fetch(new URL('./parking.json?v=1',import.meta.url)).then(response=>{
+  if(!response.ok)throw Error(response.status)
+  return response.json()
+ }).then(rows=>{
+  for(const [i,[x,z,yaw,kind]] of rows.entries()){
+   const k=key(x,z)
+   if(!cells.has(k))cells.set(k,[])
+   // One fixed appearance and heading per bay, irrespective of day/night.
+   const random=i*0.61803398875%1
+   const rankModel=random*.92
+   cells.get(k).push({x,z,yaw,kind,rankModel,parked:true,tint:palette[i%palette.length]})
+  }
+ }).catch(error=>console.warn('Стоянки недоступны',error))
+ function surface(b,terrain,overBridge){
+  const {x,z,yaw}=b,dx=Math.sin(yaw),dz=Math.cos(yaw)
+  if(overBridge(x,z)||crossings.some(([u,v])=>(x-u)**2+(z-v)**2<65))return false
+  for(const [u,v] of lights)if((x-u)**2+(z-v)**2<8.6)return false
+  const y=terrain.ground(x,z)
+  const grade=(terrain.ground(x+2*dx,z+2*dz)-terrain.ground(x-2*dx,z-2*dz))*.25
+  if(Math.abs(grade)>.1)return false
+  for(const f of [-2.5,0,2.5])for(const s of [-1,0,1]){
+   const u=x+f*dx+s*dz,v=z+f*dz-s*dx
+   if(terrain.blocked(u,v)||Math.abs(terrain.ground(u,v)-y-grade*f)>.099)return false
+  }
+  b.y=y+.071;b.slope=Math.atan(grade)
+  return true
+ }
+ const nearby=[]
+ function update(camera,terrain,overBridge,draw){
+  paint.count=fallback.count=nearby.length=0
+  const eye=camera.position
+  clip.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
+  if(eye.y-terrain.ground(eye.x,eye.z)<radius){
+   const n=Math.ceil(radius/80),center=key(eye.x,eye.z)
+   for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++){
+    const bays=cells.get(center+i*1024+j)
+    if(!bays)continue
+    for(const b of bays){
+     if((b.x-eye.x)**2+(b.z-eye.z)**2>radius*radius)continue
+     b.valid??=surface(b,terrain,overBridge)
+     if(!b.valid)continue
+     sphere.center.set(b.x,b.y+.74,b.z)
+     b.d=sphere.center.distanceToSquared(eye)
+     if(b.d<radius*radius&&clip.intersectsSphere(sphere))nearby.push(b)
+    }
+   }
+  }
+  if(nearby.length>limit)nearby.sort((a,b)=>a.d-b.d)
+  for(let i=0;i<Math.min(limit,nearby.length);i++){
+   const b=nearby[i],{x,y,z,yaw,slope,kind}=b
+   if(!draw(b,eye,x,y,z,yaw,slope,1))put(fallback,x,y,z,yaw,slope,1,1,1,b.tint)
+   put(paint,x,y-.098,z,yaw,slope,kind?2.86:2.75,.176,kind?5.68:6.27,kind?0x807f7d:0x707377)
+   if(kind&&b.d<150*150)for(const side of [-1,1]){
+    const offset=side*1.388
+    put(paint,x+Math.cos(yaw)*offset,y,z-Math.sin(yaw)*offset,yaw,slope,.065,.014,5.24,0xe5dfcf)
+   }
+   put(paint,x,y-.003,z,yaw,slope,1.82,.018,4.11,0x49494a)
+  }
+  for(const m of [paint,fallback]){
+   m.visible=m.count>0
+   if(m.visible)for(const a of [m.instanceMatrix,m.instanceColor]){
+    a.clearUpdateRanges();a.addUpdateRange(0,m.count*a.itemSize);a.needsUpdate=true
+   }
+  }
+ }
+ return {update,ready}
+}

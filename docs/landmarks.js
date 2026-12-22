@@ -59,10 +59,6 @@ function roses(studio,at){
   base(0,j*14).box(0,.13,0,8.5,.55,14.4,'#e1ceb0')
   studio.level('trees',1750)
   for(let k of [-1,1]){
-   for(let b of [-3.5,3.5]){
-    let f=base(k*6.4,j*14+b)
-    f.part('spire',0,5.1,0,3.55,10.4,3.55,leaf)
-   }
    for(let i=0;i<4;i++){
     let u=k*(15+i*13),v=14*j
     if(abs(u-32)<22&&abs(v-37)<23)continue
@@ -109,7 +105,7 @@ function cable(studio,height){
   }
  }
 }
-function main(studio,at,height){
+function colonnade(studio,at){
  studio.level('public',3100)
  let c=at(-264,151,-.42)
  c.cyl(0,-2.36,0,45,5.35,'#d8cbb1');c.cyl(0,.35,0,38.2,.24,'#eddfc7')
@@ -119,14 +115,42 @@ function main(studio,at,height){
  for(let a of [-.16,3.24]){
   let f=c.frame(20*sin(a),0,20*cos(a),-a)
   f.box(0,3.11,0,5.5,6.52,6.44,plaster);f.box(0,6.53,0,6.05,.43,6.9,stone)
-  f.box(0,2.36,3.28,3.14,4.82,.16,glass)
+  for(const side of [-1,1]){
+   const face=f.frame(0,0,3.24*side,side===1?0:PI)
+   arched(face,0,.38,.06,3.26,4.82,stone,glass)
+   for(let k of [-1,1])col(face,k*2.31,.17,5.92,.28)
+   for(let j=-4;j<=4;j++)face.box(j*.54,5.76,.11,.31,.31,.24,stone)
+  }
+  f.box(0,6.85,0,6.24,.21,7.01,plaster)
+  for(let x of [-2.55,2.55])for(let z of [-3,3]){
+   f.cyl(x,7.18,z,.47,.62,plaster)
+   f.part('orb',x,7.63,z,.62,.62,.62,plaster)
+  }
  }
  fountain(c.frame(-5,.48,0),4.8)
+ for(let j=0;j<7;j++){
+  const a=1.09+(j+.5)*.96/7
+  const f=upper.frame(20*sin(a),0,20*cos(a),-a)
+  for(const z of [-1.42,1.42])for(let t=0;t<14;t++){
+   const u=t*PI/14,v=(t+1)*PI/14
+   f.rod(1.36*cos(u),2.32+1.31*sin(u),z,1.36*cos(v),2.32+1.31*sin(v),z,.21,plaster)
+  }
+  f.box(0,4.24,0,3.46,.12,4.71,'#849689')
+ }
+}
+function cascade(studio,at,height){
+ studio.level('public',3100)
  // Cascades rise south from the lower entrance to the twin colonnades.
  for(let j=0;j<106;j++){
   let z=79+j,o=at(561+.024*j,z)
   for(let x of [-7.7,7.7]){
-   o.box(x,.13,0,4,.85,1.06,stone)
+   // 85 pairs of treads and 21 level landings.
+   const landing=(j%26>=21||j===105)
+   for(const dz of landing?[0]:[-.25,.25]){
+    const rise=height(561+.024*j,z+dz)-height(561+.024*j,z)
+    o.box(x,.13+rise,dz,4,.85,landing?1.01:.51,stone)
+    o.box(x,.55+rise,dz-(landing?.47:.22),4,.07,.11,plaster)
+   }
    for(let m of [-1,1])o.box(x+2*m,.62,0,.47,1.49,1.07,plaster)
    if(j%6===0)for(let m of [-1,1])o.part('orb',x+2*m,1.48,0,.63,.66,.63,plaster)
   }
@@ -136,11 +160,21 @@ function main(studio,at,height){
    studio.level('trees',1950)
    o.part('hedge',k*12,.89,0,3.37,2.34,3.61,leaf)
    o.part('hedge',k*11,.82,0,1.59,1.61,2.58,j%2?'#e67568':'#ffb74c')
-   if(j%6===0){if(k<0||z<124||z>153)o.part('spire',k*15.3,4.57,0,3.8,10.36,3.8,'#426e4a');if(k<0?z>128:z<122||z>154)o.part('hedge',k*21,4.67,1.7,7.26,12.12,7.13,'#659046')}
+   if(j%6===0){if(k<0||z<124||z>153){
+    o.cyl(k*15.3,1.5,0,.36,3,'#635044')
+    for(let tier=0;tier<6;tier++){
+     const w=4.2-.48*tier
+     o.part('spire',k*15.3,2.75+tier*1.12,0,w,3.76,w,tier%2?'#426e4a':'#375e46',tier)
+    }
+   }
+   if(k<0?z>128:z<122||z>154)o.part('hedge',k*21,4.67,1.7,7.26,12.12,7.13,'#659046')}
    studio.level('public',3100)
   }
  }
  for(let k of [-1,1])arcade(at(563+7*k,180),9,k===1?-.04:-1.64,k===1?1.64:.04,6,6)
+}
+function main(studio,at,height){
+ studio.level('public',3100)
  district(studio,at)
  // Travertine pavilion above the glass jet.
  let j=at(31,732,.2)
@@ -219,15 +253,6 @@ function main(studio,at,height){
  let now=new Date(Date.now()+10800000)
  clk.sign(0,2.46,4.84,15,2.69,now.toLocaleString('ru-RU',{timeZone:'UTC',day:'numeric',month:'long'}).toUpperCase(),'#fff3c9','#497442')
  for(let i=-5;i<=5;i++)for(let j=-3;j<=3;j++)clk.part('hedge',i*1.4,1.9+j*.21,j*1.31,1.52,.68,1.33,(i+j)%2?'#ca4649':'#f3d37e')
- let bridge=at(52,822,-.5)
- for(let j=-11;j<=11;j++){
-  let h=2.19-j*j*.012
-  bridge.box(j,h,0,1.05,.29,2.6,bronze)
-  for(let z of [-1.27,1.27]){
-   bridge.box(j,h+.56,z,.12,1.17,.12,metal)
-   bridge.box(j,h+1.18,z,1.12,.13,.14,metal,0,-j*.024)
-  }
- }
  fountain(at(-190,-278),8.6,true);fountain(at(-172,-303),3.5);fountain(at(122,584),4.3)
  gazebo(at(-269,48),2.46,3.61)
  cupola(at(1696,-3581),2.8)
@@ -1039,7 +1064,7 @@ function station16(studio,height){
   if(i%3===0)p.box(1.7,1.39,1,2.53,.67,.67,'#7d5140')
  }
 }
-function temples16(studio,height){
+function temples16(studio,height,church){
  const ivory='#f8f2e4',trim='#fffef8',shadow='#cfc4ae',window='#384655',gilt='#ecb74a',roof='#55616b'
  studio.level('public',2350)
  function dome(o,r,h,isChurch){
@@ -1075,6 +1100,7 @@ function temples16(studio,height){
    }
   }
  }
+ if(church){
  const c=studio.place(-239,height(-239,712),712,.05,1.2,cathedralSDF)
  c.box(0,-.55,0,35,3.8,32,'#b4a592')
  c.box(0,9,0,27,17,27,ivory)
@@ -1113,6 +1139,17 @@ function temples16(studio,height){
  }
  c.box(0,24,0,12,5.6,12,ivory)
  dome(c.frame(0,26.8,0),5.24,7.41,true)
+ // Three enamel icon panels in the tympana.
+ for(let side of [0,1,2]){
+  const f=c.frame(0,0,0,side*PI/2)
+  f.part('orb',0,22.43,18.02,4.9,4.9,.21,gilt)
+  f.part('orb',0,22.43,18.11,4.51,4.51,.2,'#315675')
+  f.part('orb',0,22.87,18.2,2.14,2.14,.16,'#dfb14f')
+  f.part('orb',0,22.7,18.28,1.47,1.72,.16,'#b78961')
+  f.part('orb',0,21.42,18.25,2.78,1.33,.2,'#925245')
+ }
+ return
+ }
  const m=studio.place(-453,height(-453,604),604,.71)
  const sand='#dec9a3'
  m.box(0,6,0,20,15,20,sand)
@@ -1152,6 +1189,21 @@ function temples16(studio,height){
   dome(t.frame(0,16,0),1.69,2.54,false)
  }
  dome(m.frame(0,13.49,0),7.51,2.35,false)
+ // Pierced parapets and a two-tone stone frieze.
+ for(let side=0;side<4;side++){
+  const q=m.frame(0,0,0,side*PI/2)
+  for(let j=-8;j<=8;j++){
+   const x=j*.61
+   q.box(x,12.92,12.78,.41,.41,.16,'#32666a',0,PI/4)
+   q.box(x,12.92,12.88,.19,.19,.06,gilt,0,PI/4)
+  }
+  for(const k of [-1,1])for(const y of [1.61,2.03,11.69,12.29,13.4])
+   q.box(k*7.61,y,10.04,4.93,.16,.35,trim)
+ }
+ for(let j=0;j<24;j++){
+  const q=m.frame(0,0,0,j*PI/12)
+  q.box(0,14.42,7.23,.33,1.47,.3,trim)
+ }
 }
 import * as T from './three.module.min.js'
 
@@ -1280,7 +1332,23 @@ function surbVardan(studio,height){
  for(let x of [-6.19,6.19])for(let z=-10;z<=14;z+=3)o.part('hedge',x,.69,z,1.1,1.64,1.1,leaf)
 }
 
-export function landmarks(studio,atlas,height,scene){
+import {narzan,smallCascade,redStones,cranes} from './heritage.js?v=1'
+import {restoreModel} from './model-library.js?v=1'
+import {krugozor} from './krugozor.js?v=1'
+export const sites=[
+ ['krugozor',702,-730,krugozor],
+ ['colonnade',-264,151,(s,h)=>colonnade(s,(x,z,a)=>s.place(x,h(x,z),z,a))],
+ ['cascade',562,130,(s,h)=>cascade(s,(x,z)=>s.place(x,h(x,z),z),h)],
+ ['narzan',-239,-8,narzan],
+ ['small-cascade',645,-262,smallCascade],
+ ['philharmonic',-55,-164,kursaal],
+ ['station',12,-210,station16],
+ ['cathedral',-239,712,(s,h)=>temples16(s,h,true)],
+ ['mosque',-453,604,(s,h)=>temples16(s,h,false)],
+ ['red-stones',714,275,redStones],
+ ['cranes',-341,688,cranes]
+]
+export function landmarks(studio,atlas,height,scene,models=new Map()){
  surbVardan(studio,height)
  studio.level('land',2700)
  const ridge=studio.place(-2111,height(-2111,-4613),-4613)
@@ -1293,14 +1361,25 @@ export function landmarks(studio,atlas,height,scene){
   }
   ridge.part('stone',x,base-.5,6.1+cos(i*4),2.9,1.8,2.4,'#bb966c',i)
  }
- station16(studio,height);temples16(studio,height);kursaal(studio,height)
+ const codes={krugozor:'r43',colonnade:'p1',cascade:'p2',narzan:'p0','small-cascade':'smallCascade',
+  philharmonic:'p14',station:'p5',cathedral:'p15',mosque:'mosque','red-stones':'p9',cranes:'s16'}
+ for(const [name,x,z,build] of sites){
+  studio.identify(atlas.keys.get(codes[name]).n)
+  const asset=models.get(name)
+  if(asset)restoreModel(studio,asset,x,height(x,z),z,cathedralSDF)
+  else build(studio,height)
+  studio.identify(null)
+ }
  let at=(x,z,a=0)=>studio.place(x,height(x,z),z,a)
  main(studio,at,height)
  for(let [key,h] of Object.entries({p1:14,p2:12,p7:6,p8:10,p10:10,p12:8,p13:12,p17:26,p18:10,s83:10,r44:28}))atlas.keys.get(key).top=h
  let covered=new Set([...atlas.facades.values()].map(e=>e.rec.code))
  for(let rec of atlas.records){
   const {code,x,z}=rec
-  if(rec.ring||covered.has(code)||rec.k==='spa'||code==='view'||code==='lake')continue
+  if(['p9','s16','s46','smallCascade'].includes(code))continue
+  if(code==='s113')Object.assign(rec,{top:2.6,r:42,a:-.68,p:.24})
+  if(code==='s25')Object.assign(rec,{top:3,r:42,a:-1.31,p:.21,alias:'Грот любви Уголок поцелуев'})
+  if(code==='s25'||code==='s113'||rec.ring||covered.has(code)||rec.k==='spa'||code==='view'||code==='lake')continue
   const p=at(x,z),i=code[0]==='s'?+code.slice(1):-1
   studio.level('land',1900)
   

@@ -1,0 +1,123 @@
+import * as T from './three.module.min.js'
+import sites from './frontages.js?v=1'
+const {sin,cos,hypot,ceil,atan2}=Math
+const sheet=[0x6f3b35,0x365644,0x575c60,0x5d3931,0x566655]
+const board=[0x966444,0xac7b52,0x86563b,0xb78b61]
+const brick=[0xb98862,0x965f49,0xbca487]
+const metal=0x2d3437,stone=0xd6c4a4,cap=0x72695e
+
+// Gate origin lies on the street frontage. Local +Z points into the lot.
+// Draw the leaves folded inward and follow the slope of each fence bay.
+export function frontage(row,ground,detail,box){
+ const [id,type,x,z,angle,left,right]=row,resort=type===3
+ const dx=cos(angle),dz=sin(angle),gap=resort?3.8:2.15
+ const stonework=resort?stone:brick[id%brick.length]
+ const h=resort?2.03:type===1?1.29:1.71
+ const base=(s,t=0)=>ground(x+s*dx-t*dz,z+s*dz+t*dx)
+ function part(s,y,t,w,H,d,color,slope=0){
+  box(x+s*dx-t*dz,y,z+s*dz+t*dx,w,H,d,color,angle,slope)
+ }
+ function pier(s,y,gate){
+  const w=gate?(resort?.66:.39):resort?.34:type===1?.14:.25
+  const top=h+(gate?(resort?.7:.28):.14)
+  part(s,y+top/2-.11,0,w,top+.22,w,gate||type!==1?stonework:board[id%4])
+  if(detail||gate)part(s,y+top+.04,0,w+.11,.12,w+.11,cap)
+  if(gate&&detail){
+   part(s,y+.16,0,w+.105,.36,w+.105,cap)
+   part(s,y+top-.125,0,w+.082,.085,w+.082,stonework)
+   if(resort){
+    part(s,y+top+.2,0,.26,.27,.26,metal)
+    part(s,y+top+.46,0,.27,.32,.27,0xffefbb)
+    part(s,y+top+.64,0,.39,.09,.39,metal)
+   }
+   const rise=base(s,1.65)-y,tilt=atan2(rise,1.65)
+   for(const v of [.28,h-.14])box(x+s*dx-.84*dz,y+rise/2+v,z+s*dz+.84*dx,hypot(1.68,rise),.084,.082,metal,angle+Math.PI/2,tilt)
+   for(let j=1;j<=8;j++){
+    const t=j*.2
+    part(s,base(s,t)+h/2+.08,t,.055,h-.13,.042,metal)
+   }
+  }
+ }
+ for(const side of [-1,1]){
+  const run=(side<0?left:right)-gap,count=ceil(run/(resort?3.2:2.65))
+  const step=run/count
+  let a=side*gap,ya=base(a)
+  pier(a,ya,true)
+  for(let j=1;j<=count;j++){
+   const b=side*(gap+j*step),yb=base(b),s=(a+b)*.5,y=(ya+yb)*.5
+   const length=hypot(step,yb-ya),roll=atan2(side*(yb-ya),step)
+   pier(b,yb,false)
+   if(type===0){
+    const color=sheet[id%sheet.length]
+    part(s,y+h*.5,0,length,h,.106,color,roll)
+    if(detail){
+     for(let k=1;k<10;k++)part(a+(b-a)*k/10,ya+(yb-ya)*k/10+h*.5,-.058,.042,h,.032,color)
+     part(s,y+h,0,length,.064,.157,metal,roll)
+    }
+   }else if(type===1){
+    for(const v of [.3,1.02])part(s,y+v,0,length,.108,.07,board[id%4],roll)
+    const n=ceil(step/(detail?.154:.48))
+    for(let k=0;k<n;k++){
+     const f=(k+.5)/n
+     part(a+(b-a)*f,ya+(yb-ya)*f+h/2,-.062,step/n*.8,h-.07,.059,board[(id+k)%4])
+    }
+   }else{
+    const plinth=resort?.41:.85
+    part(s,y+plinth*.5-.073,0,length,plinth+.16,.226,stonework,roll)
+    part(s,y+plinth+.04,0,length,.082,.256,cap,roll)
+    for(const v of [plinth+.19,h-.19])part(s,y+v,0,length,.065,.065,metal,roll)
+    const n=ceil(step/(detail?.181:.56))
+    for(let k=1;k<n;k++){
+     const f=k/n,extra=resort?.18*sin(f*Math.PI):0
+     part(a+(b-a)*f,ya+(yb-ya)*f+(h+plinth+extra)/2,0,.046,h-plinth+extra,.046,metal)
+     if(detail&&resort&&k%2)part(a+(b-a)*f,ya+(yb-ya)*f+h+extra,0,.072,.115,.072,0xb29b68)
+    }
+   }
+   a=b;ya=yb
+  }
+ }
+}
+
+export function fences(scene,mobile){
+ const budget=mobile?5800:14800
+ const mesh=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshLambertMaterial(),budget)
+ mesh.name='Ворота и ограды'
+ mesh.frustumCulled=false;mesh.receiveShadow=true;mesh.visible=false;mesh.count=0
+ const helper=new T.Object3D(),tint=new T.Color()
+ mesh.setColorAt(0,tint)
+ mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
+ mesh.instanceColor.setUsage(T.DynamicDrawUsage)
+ scene.add(mesh)
+ function box(x,y,z,w,h,d,color,angle,slope){
+  if(mesh.count>=budget)return
+  helper.position.set(x,y,z);helper.scale.set(w,h,d)
+  helper.rotation.set(0,-angle,slope,'YXZ');helper.updateMatrix()
+  mesh.setMatrixAt(mesh.count,helper.matrix)
+  mesh.setColorAt(mesh.count++,tint.setHex(color))
+ }
+ let last=new T.Vector3(Infinity,Infinity,Infinity),layers
+ return (eye,on,ground,viewRange)=>{
+  const current=[on.houses,on.spa,on.private,viewRange].join()
+  if(layers===current&&last.distanceToSquared(eye)<16**2)return
+  last.copy(eye);layers=current;mesh.count=0;mesh.visible=false
+  const radius=(mobile?176:270)*Math.max(.53,viewRange)
+  if(!on.houses||eye.y-ground(eye.x,eye.z)>radius)return
+  const near=[]
+  for(const row of sites){
+   const [,type,x,z]=row
+   if(!(type===3?on.spa:on.private))continue
+   const d=(eye.x-x)**2+(eye.z-z)**2
+   if(d<radius*radius)near.push([d,row])
+  }
+  near.sort((a,b)=>a[0]-b[0])
+  for(const [d,row] of near){
+   const count=mesh.count
+   frontage(row,ground,d<(mobile?68:111)**2,box)
+   if(mesh.count>=budget){mesh.count=count;break}
+  }
+  mesh.visible=mesh.count>0
+  for(const attr of [mesh.instanceMatrix,mesh.instanceColor]){
+   attr.clearUpdateRanges();attr.addUpdateRange(0,mesh.count*attr.itemSize);attr.needsUpdate=true
+  }
+ }
+}
