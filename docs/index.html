@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
 <title>Кисловодск · Объёмная карта города</title>
-<link rel="stylesheet" href="style.css?v=12"><link rel="stylesheet" href="scene.css?v=50">
+<link rel="stylesheet" href="style.css?v=12"><link rel="stylesheet" href="scene.css?v=110">
 <body>
 <canvas tabindex="0" aria-label="Карта Кисловодска. В полноэкранном режиме стрелки или WASD перемещают карту, R и F или Page Up и Page Down меняют высоту, Q и E поворачивают камеру на месте."></canvas>
 <div id="cityLoad">
@@ -97,6 +97,7 @@
   <button id="share" data-icon="share" aria-label="Поделиться картой"></button>
   <button id="north" aria-label="На север"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 5 15 12 12 19 9 12Z"/><path fill="currentColor" d="M12 5 15 12H9Z"/></svg></button>
   <button id="home" data-icon="home" aria-label="Вернуться к Плаза СПА"></button>
+  <button id="walk" aria-label="Пешком">🚶</button>
   <button id="drone" aria-pressed="false" aria-label="Полёт на дроне"><svg aria-hidden="true"
   xmlns="http://www.w3.org/2000/svg"
   width="24"
@@ -162,7 +163,7 @@
   <path class="pause" d="M10 15V9m4 6V9" />
 </svg></button>
  </div>
-</nav><div id="sensorNotice" role="status" hidden></div>
+</nav><div id="walkBar" hidden><button id="mapBack">Карта</button><button id="takeOff">Дрон</button><span>WASD · Обзор перетаскиванием</span></div><div id="sensorNotice" role="status" hidden></div>
 <span id="fps" hidden></span><div id="bar"></div><div id="tip">Левая кнопка — вращение и наклон · Правая — сдвиг · Колесо — масштаб</div><div id="card" hidden></div><footer><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></footer>
 <dialog id="mapHelp" aria-labelledby="helpTitle">
  <div class="helpHead"><h2 id="helpTitle">О карте</h2><button id="close" data-icon="x" aria-label="Закрыть"></button></div>
@@ -217,7 +218,7 @@
   </details>
  </div>
  <div class="helpContact"><a target="_blank" rel="noopener noreferrer" href="https://github.com/OpenKislovodsk/kislovodsk-3d">Проект на GitHub</a></div>
-</dialog><script src="icons.js"></script><script type="module" src="scene.js?v=52"></script></body></html>
+</dialog><script src="icons.js"></script><script type="module" src="scene.js?v=110"></script></body></html>
 
 
 

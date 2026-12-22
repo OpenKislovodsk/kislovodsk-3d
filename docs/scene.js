@@ -1,4 +1,7 @@
-import {clearance} from './clearance.js?v=47'
+import {movement,keyboardNavigation} from './movement.js?v=110'
+import {drone} from './drone.js?v=110'
+import {walk} from './walk.js?v=110'
+import {clearance} from './clearance.js?v=110'
 import {landscape} from './landscape.js?v=46'
 let obstacles
 import {orbitPath} from './orbit.js?v=12'
@@ -549,7 +552,7 @@ function terrain(){
 }
 function updateNear(preparing=false){
  // Don't repaint and upload several megapixel canvases during a keyboard frame.
- if(keyboard?.moving&&Number.isFinite(baseX)&&(!cruise||cam.position.y-height(cam.position.x,cam.position.z)>420||dist>650)){
+ if(!modes?.ground&&keyboard?.moving&&Number.isFinite(baseX)&&(!cruise||cam.position.y-height(cam.position.x,cam.position.z)>420||dist>650)){
   if(max(abs(X-baseX),abs(Z-baseZ))>1200)near.visible=false
   return
  }
@@ -1248,7 +1251,7 @@ function camera(){
  let h=focusHeight(),s=radius*cos(pitch)
  const pose=flight?.pose,rise=radius*sin(pitch)
  const cx=pose?.x??(X+s*sin(yaw)),cz=pose?.z??(Z+s*cos(yaw))
- const protect=cruise||flight?.home||$('#cameraPad').classList.contains('guided')
+ const protect=cruise||flight?.home||(!modes?.ground&&$('#cameraPad').classList.contains('guided'))
  const floorY=protect?obstacles.swept(cam.position.x,cam.position.z,cx,cz,on.trees):height(cx,cz)+8
  if(cruise){
   const c=cruise
@@ -1277,6 +1280,12 @@ function camera(){
   const level=clamp((1.55-pitch)/.18,0,1)
   if(attitude.nose)cam.rotateX(-attitude.nose*level)
   if(attitude.bank)cam.rotateZ(-attitude.bank*level)
+ }
+ if(modes?.ground){
+  cam.clearViewOffset()
+  cam.fov=68;cam.updateProjectionMatrix()
+  cam.position.set(X,obstacles.ground(X,Z)+1.65,Z)
+  cam.rotation.set(-pitch,yaw,0,'YXZ')
  }
  cam.updateMatrixWorld()
  updateEarth(night,!flight?.intro,flight?.fromSpace?flight.progress:0)
@@ -2082,144 +2091,34 @@ function guide(active){
 droneButton.onclick=async()=>{
  const active=droneButton.getAttribute('aria-pressed')!=='true'
  if(active&&!expandedMap())await toggleScreen()
+ if(!active&&document.body.classList.contains("theater"))await toggleScreen()
  guide(active&&expandedMap())
  cv.focus({preventScroll:true})
 }
-function keyboardNavigation(){
- const keys=new Map(),velocity=[0,0,0,0,0,0]
- const actions={
-  KeyW:[0,1],ArrowUp:[0,1],KeyS:[0,-1],ArrowDown:[0,-1],
-  KeyA:[-1,0],ArrowLeft:[-1,0],KeyD:[1,0],ArrowRight:[1,0],
-  KeyR:[0,0,1],PageUp:[0,0,1],KeyF:[0,0,-1],PageDown:[0,0,-1],
-  KeyQ:[0,0,0,1],KeyE:[0,0,0,-1],
-  Equal:[0,0,0,0,0,-1],Minus:[0,0,0,0,0,1],NumpadAdd:[0,0,0,0,0,-1],NumpadSubtract:[0,0,0,0,0,1]
+let keyboard,modes,drag
+function groundMode(id){
+ keyboard.stop();stopMotion();wake();stopGyro();guide(false)
+ if(document.body.classList.contains("theater"))toggleScreen()
+ flight=cruise=settling=drag=null
+ if(id&&!modes.select(id)){
+  $('#tip').hidden=false
+  $('#tip').textContent='Выберите свободное место на карте'
+  return
  }
- const pad=$('#flightGuide'),buttons=new Map([...pad.querySelectorAll('button')].map(b=>[b.dataset.key,b]))
- const touches=new Map()
- let last=null,pace=0
- function stop(){
-  for(const b of buttons.values())b.classList.remove('pressed')
-  touches.clear();pace=0
-  if(last!==null||attitude.nose||attitude.bank)refresh()
-  attitude.nose=attitude.bank=0
-  keys.clear();velocity.fill(0);last=null
+ if(!id){
+  modes.select('drone')
+  pitch=.42;dist=100
  }
- function step(now){
-  if(last===null)return
-  if(!expandedMap()||document.hidden||flight||demo||(glide&&!glide.rotation)){stop();return}
-  const elapsed=clamp((now-last)/1000,0,.08)
-  // Smooth frame-time spikes without quantising movement to the FPS badge.
-  if(elapsed>0)pace=pace?pace+.22*(min(elapsed,max(.033,pace*1.65))-pace):clamp(elapsed,.012,.035)
-  const dt=elapsed?min(elapsed*1.5,pace):0
-  if(!dt)return
-  last=now
-  const target=velocity.map(()=>0)
-  for(const action of keys.values())action.forEach((v,i)=>target[i]+=v)
-  const length=max(1,hypot(target[0],target[1]))
-  target[0]/=length;target[1]/=length
-  // Integrate the exponential velocity curve over elapsed time, including brief taps.
-  const [right,forward,lift,turn,tilt,zoom]=target.map((v,i)=>{
-   v=clamp(v,-1,1)
-   const tau=v ? .16 : .125,amount=-Math.expm1(-dt/tau)
-   const delta=v-velocity[i]
-   velocity[i]+=delta*amount
-   return v*dt-delta*tau*amount
-  })
-  // Blend a brief acceleration response with a milder cruising attitude.
-  const blend=-Math.expm1(-dt/.13)
-  const lean=(i,degrees)=>{
-   const v=velocity[i],push=clamp(target[i],-1,1)-v
-   const response=v*.42+(v*push>=0?push:0)
-   return response*pilot.lean*degrees*PI/180
-  }
-  attitude.nose+=(lean(1,8)-attitude.nose)*blend
-  attitude.bank+=(lean(0,10)-attitude.bank)*blend
-  // Keep the existing vertical/zoom gain. Horizontal distances are in metres.
-  const speed=.4*(1+(pilot.kph-110)/300)
-  const scale=pilot.kph/3.6
-  X+=scale*(right*cos(yaw)-forward*sin(yaw))
-  Z-=scale*(right*sin(yaw)+forward*cos(yaw))
-  // Lift is a world-space translation. Zoom alone changes orbit distance.
-  if(cruise&&lift){
-   const climb=max(clamp(dist*.25,12,240),cruise.y*.65)*speed
-   cruise.y=min(42000000,cruise.y+lift*climb)
-  }
-  if(zoom)dist=clamp(dist*Math.exp(zoom*.85*speed),42,6800)
-  if(turn&&cruise){
-   cruise.turnFov??=cam.fov
-   const reach=dist*Math.tan(PI/8)/Math.tan(cruise.turnFov*PI/360)*cos(pitch)
-   const next=yaw+turn*1.1
-   // Move the orbit target by the inverse of the camera's arc.
-   const nx=X+reach*(sin(yaw)-sin(next)),nz=Z+reach*(cos(yaw)-cos(next))
-   if(nx>=-6050&&nx<=6820&&nz>=-7300&&nz<=6250){X=nx;Z=nz;yaw=next}
-  }
-  if(tilt)pitch=clamp(pitch+tilt*.75,.15,1.5707)
-  bound();activityAt=now
-  if(!keys.size&&velocity.every(v=>abs(v)<.001)&&hypot(attitude.nose,attitude.bank)<.0001)stop()
- }
- function down(e){
-  const code=e.code||e.key
-  if(!expandedMap()||e.altKey||e.ctrlKey||e.metaKey||e.isComposing||e.defaultPrevented||
-   e.target.isContentEditable||e.target.closest?.('input,textarea,select,dialog,[role="slider"]')||$('dialog').open)return
-  buttons.get(code)?.classList.add('pressed')
-  if(['KeyZ','KeyX','KeyC'].includes(code)){
-   e.preventDefault()
-   if(e.repeat)return
-   wake()
-   if(code==='KeyC')beam(!searchLight.visible)
-   else{
-    const speed=$('#flightSpeed')
-    speed.value=speed.valueAsNumber+(code==='KeyX'?100:-100)
-    speed.dispatchEvent(new Event('input',{bubbles:true}))
-   }
-   return
-  }
-  if(!Object.hasOwn(actions,code))return
-  e.preventDefault()
-  if(keys.has(code)||e.repeat)return
-  wake();stopMotion();finishLayerTransition();flight=null
-  const t=performance.now()
-  step(t);last=t
-  holdAltitude()
-  const a=actions[code]
-  keys.set(code,e.shiftKey&&code.startsWith('Arrow')?[0,0,0,-a[0],a[1]]:a)
- }
- window.addEventListener('keydown',down)
- function up(e){
-  const code=e.code||e.key
-  buttons.get(code)?.classList.remove('pressed')
-  if(!keys.has(code))return
-  step(performance.now());keys.delete(code)
- }
- window.addEventListener('keyup',up)
- for(const [code,b] of buttons){
-  const press=()=>down({code,target:b,preventDefault(){}})
-  b.onpointerdown=e=>{
-   if(e.button!==0)return
-   e.preventDefault();b.setPointerCapture(e.pointerId)
-   touches.set(e.pointerId,code);press()
-  }
-  b.onlostpointercapture=b.onpointerup=b.onpointercancel=e=>{
-   if(touches.delete(e.pointerId))up({code})
-  }
-  b.onclick=e=>{if(!e.detail){press();up({code})}}
- }
- // A right drag and the focus it gives the canvas must not release WASD.
- for(const name of ['pointerdown','focusin'])window.addEventListener(name,e=>{
-  if(pad.contains(e.target))return
-  if(e.target!==cv||(name==='pointerdown'&&!rotatesMap(e)))stop()
- },true)
- for(const name of ['blur','wheel','pagehide','hashchange'])
-  window.addEventListener(name,stop,{capture:true,passive:true})
- document.addEventListener('visibilitychange',stop)
- return {step,stop,get moving(){return last!==null}}
+ document.body.classList.toggle('walking',!!id)
+ $('#walkBar').hidden=!id
+ $('#cameraPad').classList.toggle('guided',!!id)
+ cv.focus({preventScroll:true});refresh()
 }
-let keyboard
 function syncScreen(){
  const expanded=expandedMap()
  fpsBadge.hidden=!expanded
  fpsBadge.textContent='— FPS';sampleStart=frameCount=averageFPS=0
- if(!expanded){keyboard?.stop();releaseAltitude();guide(false)}
+ if(!expanded&&!modes?.ground){keyboard?.stop();releaseAltitude();guide(false)}
  fullButton.setAttribute('aria-pressed',String(expanded))
  fullButton.setAttribute('aria-label',expanded?'Закрыть полноэкранный режим':'На весь экран')
  resize()
@@ -2299,6 +2198,7 @@ function startDemo(){
  refresh()
 }
 function idleFrame(t){
+ if(modes?.ground||keyboard?.moving){activityAt=t;return}
  if(document.hidden)return
  if(demo){
   const dt=clamp((t-demo.last)/1000,0,.10)
@@ -2333,6 +2233,7 @@ function playbackControls(){
    if(e.repeat)e.preventDefault()
    return
   }
+  if(modes?.ground&&e.key==='Escape'){groundMode(null);return}
   wake()
   if(e.key==='Escape'&&(restoreViewport||document.body.classList.contains('theater')))toggleScreen()
   else if(e.key==='Escape'&&!e.target.closest('input,dialog'))clearSight()
@@ -2359,6 +2260,20 @@ function interact(){
  $('#tilt').onclick=()=>fly(X,Z,dist,yaw,pitch<.42?.72:pitch<.9?1.12:.32)
  if(touchDevice)$('#tip').textContent='Один палец — вращение и наклон · Два пальца — сдвиг и масштаб'
  const points=new Map(),history=gestureHistory();let start,rot,moved,remaining,pair
+ for(const type of ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture','wheel','dblclick']){
+  cv.addEventListener(type,e=>{
+   if(!modes.ground)return
+   e.stopImmediatePropagation()
+   if(e.cancelable)e.preventDefault()
+   if(type==='pointerdown'){
+    cv.setPointerCapture(e.pointerId);drag=e
+   }else if(drag&&drag.pointerId===e.pointerId){
+    if(type==='pointermove'){
+     modes.look(e.clientX-drag.clientX,e.clientY-drag.clientY);drag=e
+    }else drag=null
+   }
+  },{capture:true,passive:false})
+ }
  cv.oncontextmenu=e=>e.preventDefault()
  cv.onwheel=e=>{if(points.size)e.preventDefault();else wheelMotion(e)}
  let globeDrag=null
@@ -2423,8 +2338,22 @@ function interact(){
  cv.onlostpointercapture=e=>{if(globeDrag?.id===e.pointerId||points.has(e.pointerId))cancelGesture()}
  window.addEventListener('blur',cancelGesture)
  document.addEventListener('visibilitychange',cancelGesture)
- keyboard=keyboardNavigation()
- window.onresize=resize;window.onhashchange=()=>restore()
+ const world={
+  terrain:obstacles.ground,blocked:obstacles.blocked,buildings:city.b,roads:d.r,paths:d.p,
+  pilot,attitude,
+  camera:{
+   read:()=>({X,Z,dist,yaw,pitch,cruise,fov:cam.fov}),
+   write(view){({X,Z,dist,yaw,pitch}=view);bound()}
+  }
+ }
+ modes=movement(world,{drone,walk})
+ keyboard=keyboardNavigation({$,cv,modes,attitude,rotatesMap,refresh,expandedMap,
+  busy:()=>flight||demo||(glide&&!glide.rotation),wake,beam,lit:()=>searchLight.visible,
+  begin(){stopMotion();finishLayerTransition();flight=null},holdAltitude})
+ $('#walk').onclick=()=>groundMode('walk')
+ $('#mapBack').onclick=()=>groundMode(null)
+ $('#takeOff').onclick=()=>{groundMode(null);droneButton.click()}
+ window.onresize=resize;window.onhashchange=()=>{if(modes.ground)groundMode(null);restore()}
 }
 async function start(){
  if(!cv.getContext('webgl2',{antialias:true})){location.replace('flat.html'+location.hash);return}
