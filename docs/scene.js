@@ -5,7 +5,7 @@ import {clearance} from './clearance.js?v=111'
 import {landscape} from './landscape.js?v=46'
 import {setupSettings} from './settings.js?v=111'
 import {pedestrians} from './pedestrians.js?v=3'
-import {vehicles as createVehicles} from './vehicles.js?v=1'
+import {vehicles as createVehicles} from './vehicles.js?v=2'
 let obstacles,walkers,nearCars
 import {orbitPath} from './orbit.js?v=12'
 import {atmosphere,seasonMaterials,lightPins} from './atmosphere.js?v=51'

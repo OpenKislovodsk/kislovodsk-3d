@@ -39,12 +39,12 @@ export function vehicles(parent,mobile,prepareFade){
   if(!r.ok)throw Error(path)
   return r
  }
- const ready=get('fleet.json').then(r=>r.json()).then(data=>{list=data})
+ const ready=get('fleet.json?v=2').then(r=>r.json()).then(data=>{list=data})
   .catch(error=>console.warn('Упрощённые машины',error))
  async function load(name){
   pending.add(name)
   try{
-   const geometry=carGeometry(await (await get(name+'.glb')).arrayBuffer())
+   const geometry=carGeometry(await (await get(name+'.glb?v=2')).arrayBuffer())
    const material=new T.MeshLambertMaterial({vertexColors:true,flatShading:true,side:T.DoubleSide})
    material.forceSinglePass=true
    const mesh=new T.InstancedMesh(geometry,material,32)
