@@ -1,5 +1,5 @@
-import {movement,keyboardNavigation} from './movement.js?v=110'
-import {drone} from './drone.js?v=110'
+import {movement,keyboardNavigation} from './movement.js?v=111'
+import {drone,MACH} from './drone.js?v=111'
 import {walk} from './walk.js?v=110'
 import {clearance} from './clearance.js?v=110'
 import {landscape} from './landscape.js?v=46'
@@ -1624,6 +1624,14 @@ function movableMenu(){
  window.addEventListener('resize',fit)
  $('#resetSight').onclick=clearSight
 }
+const meter=$('#airspeed'),digits=meter.querySelector('strong')
+const speedText=k=>k>=MACH?'1 Мах':k+' км/ч'
+function showSpeed(value){
+ const k=clamp(Math.round(value),0,MACH)
+ if(digits.textContent===speedText(k))return
+ digits.textContent=speedText(k)
+ meter.style.setProperty('--angle',(288*k/MACH-144)+'deg')
+}
 const pilot={lean:0.5,kph:110,x:1,y:1,swap:false}
 function rotatesMap(e){
  return e.pointerType==='touch'||e.shiftKey||e.button===1||e.button===(pilot.swap?2:0)
@@ -1648,8 +1656,7 @@ function pilotSettings(){
   pilot.kph=speed.valueAsNumber
   pilot.x=x.checked?-1:1;pilot.y=y.checked?-1:1
   $('#leanValue').textContent=power.value+'%'
-  $('#throttle').textContent=speed.value+'\nкм/ч'
-  $('#speedValue').textContent=speed.value+' км/ч'
+  $('#speedValue').textContent=speedText(pilot.kph)
   if(event)try{localStorage.setItem(storageKey,JSON.stringify({lean:power.valueAsNumber,kph:speed.valueAsNumber,x:x.checked,y:y.checked,swap:pilot.swap}))}catch{}
  }
  $('#pilot').addEventListener('input',update)
@@ -2084,7 +2091,7 @@ function beam(enabled){
 function guide(active){
  $('#cameraPad').classList.toggle('guided',active);refresh()
  droneButton.setAttribute('aria-pressed',String(active))
- droneButton.setAttribute('aria-label',active?'Вернуть навигацию':'Полёт на дроне')
+ droneButton.setAttribute('aria-label',active?'Вернуть навигацию':'Полёт')
  if(!active){keyboard?.stop();beam(false)}
  window.dispatchEvent(new Event("resize"))
 }
@@ -2349,7 +2356,7 @@ function interact(){
  modes=movement(world,{drone,walk})
  keyboard=keyboardNavigation({$,cv,modes,attitude,rotatesMap,refresh,expandedMap,
   busy:()=>flight||demo||(glide&&!glide.rotation),wake,beam,lit:()=>searchLight.visible,
-  begin(){stopMotion();finishLayerTransition();flight=null},holdAltitude})
+  begin(){stopMotion();finishLayerTransition();flight=null},holdAltitude,showSpeed})
  $('#walk').onclick=()=>groundMode('walk')
  $('#mapBack').onclick=()=>groundMode(null)
  $('#takeOff').onclick=()=>{groundMode(null);droneButton.click()}

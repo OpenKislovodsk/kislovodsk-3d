@@ -389,7 +389,7 @@ nav #cameraPad.guided{display:block;color:var(--ink)}
 
 .guided #flightGuide{--key:clamp(34px,5.6dvh,46px);display:grid;grid-template-columns:repeat(4,var(--key));gap:4px;padding:7px calc(7px + var(--key)*.4) 7px 7px;align-items:center}
 #cameraPad #flightGuide button{display:flex;align-items:center;justify-content:center;gap:3px;height:var(--key);width:var(--key);border-radius:8px;background:#fff3;box-shadow:inset 0 0 0 1px #fff5,0 1px 2px #15131020;font:600 16px/1 'Segoe UI Symbol',sans-serif;touch-action:none;user-select:none}
-#flightGuide kbd,#throttle{font:600 12px/1 'Segoe UI',sans-serif;text-align:center}
+#flightGuide kbd{font:600 12px/1 'Segoe UI',sans-serif;text-align:center}
 #flightGuide>:nth-child(n+5){left:calc(var(--key)*.18)}
 #flightGuide>:nth-child(n+9){left:calc(var(--key)*.4);position:relative}
 #cameraPad #flightGuide button:is(:hover,:focus-visible){background:#ffffff65}
@@ -397,46 +397,56 @@ nav #cameraPad.guided{display:block;color:var(--ink)}
 #cameraPad #flightGuide button:after{left:calc(100% + 15px);z-index:5}
 #cameraPad #flightGuide button:is(:hover,:focus-visible){z-index:6}
 
-#altitude{display:none}
-nav #cameraPad.guided>#altitude{
+.instrument{display:none}
+nav #cameraPad.guided>.instrument{
  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
  position:absolute;inset:-1px auto auto calc(100% + 12px);box-sizing:border-box;
  width:calc(100% + 2px);height:calc(100% + 2px);color:var(--ink);
  background:var(--glass);box-shadow:var(--shadow);border:1px solid var(--edge);
  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-radius:inherit;
  font:600 10px/1.1 'Segoe UI',sans-serif;letter-spacing:.07em;text-transform:uppercase;
- cursor:pointer;touch-action:manipulation
+ touch-action:manipulation
 }
 #cameraPad #altitude:after{display:none}
 #cameraPad #altitude:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
-#cameraPad #altitude strong{font:600 clamp(17px,2.5dvh,23px)/1.08 Consolas,monospace;text-transform:none;letter-spacing:0}
-#altitude i{
+#cameraPad .instrument strong{font:600 clamp(17px,2.5dvh,23px)/1.08 Consolas,monospace;text-transform:none;letter-spacing:0}
+.instrument i{
  position:relative;height:55%;aspect-ratio:1;border-radius:50%;
  background:radial-gradient(circle,#253138 47%,transparent 48%),repeating-conic-gradient(#fff5d8 0 2deg,transparent 2deg 36deg),radial-gradient(circle,#253138 58%,transparent 59%),repeating-conic-gradient(#eee5ce 0 1.1deg,transparent 1.1deg 7.2deg),#253138;
  border:3px solid #273038;box-shadow:0 0 0 1px #fffc,0 2px 6px #10141250;margin:0 0 4px
 }
-#altitude i:before,#altitude i:after{content:"";position:absolute;background:#ffd888;left:calc(50% - 1.5px);bottom:50%;width:3px;height:44%;border-radius:100% 100% 1px 1px;transform-origin:bottom;transform:rotate(var(--angle,0deg))}
-#altitude i:after{left:45%;top:45%;width:10%;height:10%;border-radius:50%;transform:none}
-@media(max-width:525px){
+.instrument i:before,.instrument i:after{content:"";position:absolute;background:#ffd888;left:calc(50% - 1.5px);bottom:50%;width:3px;height:44%;border-radius:100% 100% 1px 1px;transform-origin:bottom;transform:rotate(var(--angle,0deg))}
+.instrument i:after{left:45%;top:45%;width:10%;height:10%;border-radius:50%;transform:none}
+nav #cameraPad.guided>#altitude{left:calc(200% + 24px);cursor:pointer}
+#airspeed{pointer-events:none;--angle:-144deg}
+@media(max-width:780px){
  nav #cameraPad.guided{left:max(8px,env(safe-area-inset-left))}
- .guided #flightGuide{--key:min(clamp(34px,5.6dvh,46px),calc((100vw - 91px)/8.8))}
+ .guided #flightGuide{--key:min(clamp(34px,5.6dvh,46px),calc((100vw - 132px)/13.2))}
  #cameraPad #flightGuide button{font-size:clamp(10px,3vw,15px)}
  #cameraPad #flightGuide kbd{font-size:10px}
- nav #cameraPad.guided>#altitude{font-size:9px}
- #cameraPad #altitude strong{font-size:17px}
+ nav #cameraPad.guided>.instrument{font-size:9px}
+ #cameraPad .instrument strong{font-size:17px}
 }
 
+
+@media(max-width:540px){
+ nav #cameraPad.guided>.instrument{width:calc((100vw - 100% - 38px)/2);left:calc(100% + 8px);font-size:clamp(7px,2vw,9px);text-align:center;letter-spacing:0}
+ nav #cameraPad.guided>#altitude{left:calc(50vw + 50% - 3px)}
+ .guided #flightGuide{--key:clamp(23px,7vw,34px)}
+ #cameraPad .instrument i{height:auto;width:min(66%,56px)}
+ #cameraPad .instrument strong{font-size:clamp(11px,3.3vw,16px)}
+ #cameraPad .instrument span{display:grid;place-items:center;min-height:2.2em}
+}
 body:has(#cameraPad.guided) #bar{left:20px;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 3 * clamp(34px,5.6dvh,46px) + 32px)}
 #tags .tag,#tags .stems div{left:0;top:0}
 body.ready.quiet #tags{opacity:1}
 #tags .crowded{background:none;position:absolute;inset:0;pointer-events:none}
 #tags.dense .tag:not(.street):not(.active){backdrop-filter:none;-webkit-backdrop-filter:none}
 
-#flightGuide #throttle{white-space:pre-line;font-size:min(12px,calc(var(--key)*.33));line-height:1.12;font-variant-numeric:tabular-nums}
 
 nav{--size:clamp(24px,calc((100dvh - 78px)/12),46px)}
 body.walking :is(aside,#tags,#bar,#tip,#card,nav>div:not(#cameraPad)),
-body.walking #cameraPad.guided #altitude,
+body.walking #cameraPad.guided .instrument,
 body.walking #cameraPad #flightGuide>:is(:nth-child(4),:nth-child(n+8)){display:none}
 body.walking #flightGuide{grid-template-columns:repeat(3,var(--key));padding:8px}
 body.walking #flightGuide button{left:0}
