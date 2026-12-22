@@ -60,6 +60,12 @@ export function clearance(scene,blocks,plaza,ring,height){
  return {
   reset:()=>crowns.clear(),
   crown(x,z,r,y){stamp(crowns,x-r,z-r,x+r,z+r,y)},
+  ground:(x,z)=>surface(x,z,20)+.05,
+  blocked(x,z){
+   if(!(x>=-6050&&x<=6820&&z>=-7300&&z<=6250))return true
+   const i=Math.floor(x/2),j=Math.floor(z/2)
+   return (roofs.get(key(i,j))?.[offset(i,j)]??-Infinity)>surface(x,z,20)+.45
+  },
   floorAt,
   swept(x,z,u,w,trees){
    let y=floorAt(u,w,trees)
