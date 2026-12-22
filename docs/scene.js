@@ -16,10 +16,10 @@ import {studio} from './studio.js?v=37'
 import {dress} from './architecture.js?v=19'
 import {ranges,lakeBed,borgustan} from './ranges.js?v=51'
 import {waterfront} from './waterfront.js?v=37'
-import {landmarks,sportsGrade} from './landmarks.js?v=46'
+import {landmarks,sportsGrade} from './landmarks.js?v=47'
 let relays,atlas,art,lake,waters,ridgeData,mountains
 import * as T from './three.module.min.js'
-import {plaza} from './plaza.js?v=40'
+import {plaza} from './plaza.js?v=41'
 let complex,roadRoutes=[]
 const $=q=>document.querySelector(q),cv=$('canvas'),status=$('#status'),mobile=matchMedia('(max-width:850px)')
 const {sin,cos,hypot,PI,round,floor,abs,max,min}=Math,clamp=(n,a,b)=>max(a,min(b,n)),V=T.Vector3,C=T.Color
@@ -1179,7 +1179,7 @@ function showLighting(state,scrubbing=false){
  scene.background.copy(state.haze);scene.fog.color.copy(state.haze)
  sky(state.solar.x,state.solar.y,state.solar.z,state.moon,state.day,state.dusk,state.morning)
  facade.emissiveMap.setLate(state.late)
- facade.emissiveIntensity=state.buildingLight*2.22;complex.update(on,night,state.buildingLight,state.late)
+ facade.emissiveIntensity=state.buildingLight*2.22;complex.update(on,night,state.buildingLight,state.late,state.snow)
  glows.material.opacity=.96*night;beams.material.opacity=night
  bulbs.material.opacity=headlights.material.opacity=night
  bulbs.visible=glows.visible=on.lights&&night>0
@@ -1579,7 +1579,7 @@ function filters(){
  }
  plants.forEach(m=>m.visible=on.trees)
  posts.visible=on.lights;glows.visible=bulbs.visible=on.lights&&night>0
- carGroup.visible=on.cars;complex.update(on,night,exposure?.buildingLight||0,exposure?.late||0);populate()
+ carGroup.visible=on.cars;complex.update(on,night,exposure?.buildingLight||0,exposure?.late||0,exposure?.snow||0);populate()
  $('#card').hidden=true;refresh(true)
 }
 const defaults={}

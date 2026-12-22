@@ -65,3 +65,32 @@ checkWalks({p:[],r:[]},[1047,28,-105],[1052,13,-54],resort.entrance)
 checkWalks({p:map.p.filter(a=>a[1].includes('Верхняя "Двушка"')),r:[]},[1635,28,334],[1680,14,349])
 checkWalks({p:[],r:map.r.filter(a=>a[1]==='проспект Дзержинского')},[550,85,51],[586,12,-131])
 console.log('Entrance, park trail and city walkers, motion, visibility and altitude passed')
+
+import {beds} from '../docs/parterre.js'
+const triangles=beds(5.12)
+assert.equal(triangles.length,2)
+const vertices=triangles.flat()
+assert.equal(vertices.length,6)
+for(const [i,v] of vertices.entries()){
+ assert.ok(Math.abs(v.length()-5.12)<1e-6)
+ assert.equal(vertices.filter(w=>w.distanceTo(v)<.001).length,1)
+ assert.ok(vertices.some(w=>w.clone().add(v).length()<.001))
+ const tri=triangles[Math.floor(i/3)]
+ assert.ok(Math.abs(v.distanceTo(tri[(i+1)%3])-5.12*Math.sqrt(3))<.001)
+}
+const bed=resort.site.getObjectByName('Цветник · два треугольника')
+const blossoms=bed.getObjectByName('Тюльпаны')
+const eye={position:resort.site.localToWorld(bed.position.clone())}
+const lights=[]
+resort.site.traverse(m=>{
+ if(m.isMesh&&m.material.isMeshBasicMaterial&&m.geometry.type==='BoxGeometry')lights.push(m)
+})
+assert.equal(lights.length,6)
+for(const [night,snow] of [[0,0],[1,1],[1,0],[0,1]]){
+ resort.update({houses:true,spa:true,lights:true,trees:true},night,night,0,snow)
+ resort.detailView(eye,2)
+ assert.equal(blossoms.visible,!snow)
+ assert.equal(lights.every(m=>m.material.visible),!!night)
+}
+assert.ok(blossoms.children.every(m=>m.count>120))
+console.log('Six tips, two equilateral triangles, seasonal flowers and lighting passed',blossoms.children.map(m=>m.count))

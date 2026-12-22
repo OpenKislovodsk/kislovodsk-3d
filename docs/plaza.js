@@ -1,3 +1,4 @@
+import {parterre} from './parterre.js?v=1'
 import * as T from './three.module.min.js'
 // Local metres. Origin at the north-west corner, street along X.
 export function plaza(scene){
@@ -6,11 +7,14 @@ export function plaza(scene){
  // Small reliefs share one pass per material and disappear beyond street scale.
  const close=new T.Group()
  house.add(close)
+ let snow=0,evening=0
  function detailView(cam,time){
   const {x,y,z}=cam.position
   const distance2=(x-1037)**2+(y-24)**2+(z+48)**2
   close.visible=distance2<360**2
-  spray.visible=distance2<180**2
+  flowerView(distance2,evening,snow)
+  jets.visible=snow<.5
+  spray.visible=distance2<180**2&&jets.visible
   if(spray.visible)animateSpray(time)
  }
  const cream='#fff8e9',white='#ffffff',terra='#c27a5c',slate='#63707a',glass='#7098ae',steel='#50595e',stone='#decdbb'
@@ -38,7 +42,7 @@ export function plaza(scene){
   let c=canvas.getContext('2d')
   c.fillStyle='#ffdc78';c.textAlign='center';c.font='bold 155px Arial, sans-serif'
   c.shadowColor='#443820';c.shadowBlur=12;c.shadowOffsetY=3;c.fillText(text,512,135,1005)
-  c.font='85px Arial';c.fillText('★ ★ ★ ★ ★',512,235)
+  if(!lit){c.font='85px Arial';c.fillText('★ ★ ★ ★ ★',512,235)}
   let map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
   let mat=new T.MeshBasicMaterial({map,transparent:true,side:T.FrontSide,depthWrite:false,toneMapped:false})
   let mesh=new T.Mesh(new T.PlaneGeometry(width,height),mat);mesh.position.set(x,y,z);mesh.rotation.y=rot;house.add(mesh)
@@ -208,7 +212,7 @@ export function plaza(scene){
  wall(52,58,65,6,17,cream)
  box(52,6.12,58,64,.28,16,'#b5aaa1')
  // The open rear terrace occupies only the left part of the gallery roof.
- for(let x of [51,58,65,72])for(let z of [53.5,59.7]){
+ for(let x of [54,62,70])for(let z of [53.5,59.7]){
   round(x,7.51,z,.1,2.53,steel)
   round(x,7,z,1.8,.12,stone)
   for(let dx of [-1.25,1.25])for(let dz of [-.67,.67]){
@@ -237,8 +241,14 @@ export function plaza(scene){
   box(52,.16+j*.075,44.9+j*.63,49,.4+j*.15,1.1,stone)
   box(52,.332+j*.15,44.34+j*.63,49,.044,.048,white)
  }
- for(let j=0;j<6;j++){
-  let x=32+j*8;round(x,8.25,65,.09,4,white);box(x+.79,9.66,65,1.55,.86,.06,['#4582ca','#fffdde','#a74e3f'][j%3])
+ // Flower boxes at the terrace rail, between the umbrellas and the court.
+ for(let i=0;i<7;i++){
+  const x=31+6.8*i
+  box(x,6.62,50.1,1.62,.71,.86,bronze)
+  for(let n=-2;n<=2;n++){
+   add(ball,x+n*.32,7.08,50.1,.6,.54,.73,'#4a6f32')
+   add(ball,x+n*.32,7.35,50.1,.41,.32,.45,n%2?'#f8f6d9':'#e1e7b0')
+  }
  }
  wall(25,29.8,10,6,39.4,cream)
  box(25,6.12,29.8,10,.26,39.4,'#b0a399')
@@ -269,6 +279,18 @@ export function plaza(scene){
    round(x,1.35,z,.54,.115,bronze)
    round(x,4.59,z,.37,.2,bronze)
    box(x+(66-x)*.122,4.51,z,1.31,.095,.097,bronze,0,Math.sign(66-x)*.82)
+  }
+ }
+ // Bronze-faced entrance beam and recessed lighting under the glazed canopy.
+ box(66,4.77,37.23,7.49,.52,.28,bronze)
+ box(66,5.04,37.23,7.52,.055,.29,sand)
+ box(66,4.52,37.27,7.5,.058,.24,charcoal)
+ panel(66,4.69,37.082,3.85,.58,Math.PI,'PLAZA SPA',true)
+ for(const side of [-1,1]){
+  for(let j=0;j<7;j++){
+   const z=38.35+j*1.51
+   round(66+side*3.48,4.645,z,.22,.054,steel)
+   round(66+side*3.48,4.61,z,.17,.024,'#ffe8b3',2)
   }
  }
  // Recessed double sliding entrance with sidelights, push bars and a bronze portal.
@@ -311,6 +333,17 @@ export function plaza(scene){
  add(paving,66,.24,18,6.9,.15,39,'#c4b8ac')
  box(53,.33,41.55,15,.36,4.7,white)
  box(53,.54,41.55,14.4,.12,4.2,'#75bbc8')
+ // Narrow reflecting pool against the gallery: coping, mosaic and pool ladder.
+ for(const side of [-1,1]){
+  box(53,.63,41.55+side*2.22,15,.14,.24,stone)
+  box(53+side*7.35,.63,41.55,.28,.14,4.23,stone)
+  for(let i=0;i<35;i++)box(46+i*.41,.612,41.55+side*2.027,.39,.05,.114,i%2?'#378895':'#56a6b2')
+  for(const x of [46.38,47.08]){
+   round(x,1.01,41.55+side*1.99,.051,.94,steel)
+   round(x,1.08,41.55+side*2.53,.051,.75,steel)
+   box(x,1.47,41.55+side*2.26,.055,.054,.58,steel)
+  }
+ }
  // Eastern annex with barrel roof
  wall(114,34,20,6.8,39,cream)
  box(124.11,3.45,34,.35,5.3,36,'#519fb0',3)
@@ -325,28 +358,40 @@ export function plaza(scene){
  parent=garden
  add(paving,52,-2.61,32,65,5.38,68,'#d9d2c4')
  add(paving,52,.1,26,40,.11,35,'#ebdfce')
- for(let [x,z,w,d] of [[51,31,16,13],[77,27,9,24],[46,6,25,6],[77,5,11,4]]){
-  box(x,.24,z,w+.5,.4,d+.5,white);box(x,.45,z,w,.16,d,'#78a84d')
-  for(const s of [-1,1]){
-   box(x+s*(w/2-.27),.65,z,.39,.39,d-.35,'#52753e')
-   box(x,.65,z+s*(d/2-.27),w-.35,.39,.39,'#52753e')
-   for(let j=0;j<12;j++){
-    const u=x+(j-5.5)*(w-1.6)/12
-    add(ball,u,.65,z+s*(d/2-.78),.54,.34,.45,j%4?'#b84d59':'#f9dba3')
-   }
-  }
-  if(x!==51)for(let i=-1;i<=1;i++)add(ball,x+i*w*.29,.94,z,2.6,1.62,2.6,'#46763d')
- }
- // Five-point floral parterre: a low clipped border and three rows of annuals.
- for(let k=0;k<10;k++){
-  const a=Math.PI*k/5,b=a+Math.PI/5,r=k%2?2.53:5.56,t=k%2?5.56:2.53
-  const ax=r*Math.sin(a),az=-r*Math.cos(a),bx=t*Math.sin(b),bz=-t*Math.cos(b)
-  for(const [size,y,c] of [[1,.69,cream],[.89,.76,'#bb384b'],[.7,.79,'#ffce60'],[.51,.82,'#b23352']]){
-   rotated(51+(ax+bx)*size*.5,y,31+(az+bz)*size*.5,Math.hypot(bx-ax,bz-az)*size+.2,.4,.43,c,Math.atan2(az-bz,bx-ax))
+ // Front lawn, main parterre and the two beds across the drive.
+ for(const [x,z,w,d] of [[51,31,16,13],[78,27,8,23],[46,6.3,25,8],[77,5,11,5]]){
+  box(x,.24,z,w+.36,.4,d+.36,stone)
+  box(x,.45,z,w,.16,d,'#86a448')
+  for(const edge of [-1,1]){
+   box(x+edge*(w/2+.06),.48,z,.14,.14,d+.26,cream)
+   box(x,.48,z+edge*(d/2+.06),w,.14,.14,cream)
   }
  }
- round(51,.73,31,2.22,.56,white)
- round(51,.94,31,2.05,.19,'#b73641')
+ const flowerView=parterre(garden,lamps)
+ // Slatted benches along the transverse footway, planters between them.
+ function bench(x,z,dir){
+  for(let j=-2;j<=2;j++)box(x,.635,z+j*.113,2.35,.077,.102,'#98623d')
+  for(let j=0;j<4;j++)box(x,.76+j*.119,z+dir*(.25+j*.022),2.35,.103,.066,'#885637')
+  for(const dx of [-.93,.93]){
+   box(x+dx,.43,z,.074,.44,.55,steel)
+   box(x+dx,.82,z+dir*.31,.062,.68,.081,steel)
+   box(x+dx,.8,z-dir*.18,.052,.31,.064,steel)
+   box(x+dx,.96,z,.072,.063,.58,steel)
+  }
+ }
+ for(const x of [37,41,45,49,53,57])bench(x,11.06,-1)
+ for(const x of [45,49,53,57])bench(x,23.8,1)
+ for(const x of [35,39,43,47,51,55,59]){
+  box(x,.48,11,.68,.56,.7,cream)
+  box(x,.76,11,.73,.07,.76,sand)
+  add(ball,x,.97,11,.89,.58,.86,'#567336')
+ }
+ // Eight short hedges frame the circular fountain.
+ for(let i=0;i<8;i++){
+  const a=Math.PI*i/4
+  rotated(40.9+3.34*Math.sin(a),.63,18+3.34*Math.cos(a),2.8,.69,.54,'#46652a',a)
+  rotated(40.9+3.67*Math.sin(a),.37,18+3.67*Math.cos(a),3.08,.4,.16,stone,a)
+ }
  for(const [x,z] of [[61,37],[71,37],[61,29],[71,29],[61,16],[71,16],[61,5],[71,5],[36,22],[40,39]]){
   box(x,.41,z,.78,.49,.78,stone)
   round(x,.71,z,.49,.45,sand)
@@ -434,19 +479,30 @@ export function plaza(scene){
   for(let j=0;j<4;j++)add(ball,x+Math.cos(j*2.36)*.89,h+.36+j*.42,-4.3+Math.sin(j*2.36)*.75,2.72,3.02,2.61,['#688c41','#78974a','#7f9b51','#99ad59'][j])
  }
  for(let x=1;x<104;x+=1.36)if(x<60||x>73)add(ball,x,.61,-4.64,1.45,.95,1.28,'#567437')
- for(let j=0;j<=12;j++)for(let z of [25,37])add(ball,43.6+j*1.22,.93,z,1.63,1.3,1.55,j%4===0?'#799145':'#597738')
- for(let j=0;j<9;j++)for(let x of [43.7,58.4])add(ball,x,.87,26+j*1.28,1.69,1.17,1.62,'#6a8c3d')
- for(let [x,z,h] of [[77,13,9],[76,19,7],[37,5,6],[41,5,6],[45,5,6],[49,5,6],[53,5,6],[57,5,6],[77,40,9],[39,31,4],[119,59,12],[113,58,10]]){
-  round(x,h*.27,z,.43,h*.73,'#694633')
-  for(let i=0;i<3;i++)add(cone,x,h*(.45+i*.17),z,h*(.47-i*.08),h*.51,h*(.47-i*.08),['#255842','#306a50','#48805b'][i])
+ // Spreading junipers soften the four corners, leaving all six tips visible.
+ for(const x of [44.6,57.4])for(const z of [25.96,36.04]){
+  for(let n=0;n<13;n++){
+   const a=n*2.4,r=.32+n*.092
+   add(ball,x+r*Math.cos(a),.97-.21*r,z+r*.66*Math.sin(a),1.27,.74,1.14,
+    ['#345533','#4a6a31','#63823b'][n%3])
+  }
  }
- // Clipped hedges, planted border and entrance trees.
- for(let i=0;i<27;i++){
-  const z=9+i*1.35
-  add(ball,72,.89,z,1.8,1.85,1.8,'#508038')
-  add(ball,76,.92,z,1.72,1.82,1.74,'#4d793a')
-  if(i<14)for(let k of [-1,1])add(ball,35+i*1.45,.78,5+k*1.9,1.8,1.3,1.6,'#548444')
-  for(let j=0;j<4;j++)add(ball,71,.69,z+j*.31,.47,.45,.51,['#efc7b9','#d86847','#f7f1cf'][i%3])
+ function fir(x,z,h){
+  round(x,h*.32,z,.089*h,h*.65,'#63442c')
+  for(let i=0;i<6;i++){
+   const width=h*(.45-i*.046)
+   add(cone,x,.44+h*(.32+i*.101),z,width,h*.39,width,
+    ['#244939','#305940','#426b43','#527c48','#618a49','#799a54'][i])
+  }
+ }
+ for(let i=0;i<9;i++)fir(35.55+i*2.61,6.4,6.1+.37*Math.cos(i*3.8))
+ for(let i=0;i<11;i++)fir(78.9,16.7+i*2,4.05+.3*Math.sin(i))
+ for(let i=0;i<9;i++)fir(71.98,18+i*2.53,2.15)
+ for(const [x,z,h] of [[77,9,7],[76,11,6],[77,40,8],[119,59,12],[113,58,10]])fir(x,z,h)
+ for(const x of [34,58,75.6])for(let n=0;n<6;n++){
+  const z=x>70?17+3.65*n:3.4+n*1.17
+  add(ball,x,.89,z,1.69,.94,1.68,'#476137')
+  for(let k=0;k<6;k++)add(ball,x+.48*Math.cos(k),1.29+.096*Math.sin(n+k),z+.48*Math.sin(k),.34,.31,.35,k%2?'#f6f7df':'#d4dfa8')
  }
  for(let [x,z,r] of [[15,-1,4],[26,1,3],[81,2,4],[100,-1,3.8],[5,-1,4],[115,9,4],[112,10,3],[30,-1,3.2]]){
   round(x,3.6,z,.49,8,'#64503d')
@@ -462,6 +518,12 @@ export function plaza(scene){
  let halo=new T.MeshBasicMaterial({map:new T.CanvasTexture(canvas),transparent:true,blending:T.AdditiveBlending,depthWrite:false})
  function pool(x,z,r){
   let mesh=new T.Mesh(new T.PlaneGeometry(r,r),halo);mesh.rotation.x=-Math.PI/2;mesh.position.set(x,.63,z);lamps.add(mesh)
+ }
+ for(let i=0;i<9;i++){
+  const x=35.55+i*2.61
+  pool(x,5.49,4.2)
+  round(x,.58,5.49,.24,.1,steel)
+  round(x,.645,5.49,.18,.044,'#ffe3a2',2)
  }
  for(let i=0;i<7;i++)pool(31+i*7,44,13)
  pool(40.9,18,12)
@@ -506,7 +568,9 @@ export function plaza(scene){
  }
  // The modelled pedestrian entrance is missing from the city polylines.
  const entrance=[0,36].map(z=>site.localToWorld(new T.Vector3(66,.324,z)))
- return {house,site,detailView,entrance,update(on,night,buildingLight,late){
+ return {house,site,detailView,entrance,update(on,night,buildingLight,late,winter=0){
+  snow=winter
+  evening=night
   dark.value=night
   halo.opacity=.83*night;house.visible=on.houses&&on.spa;trees.visible=on.trees;lamps.visible=on.lights
   for(let [mat,lit,building] of lits){mat.emissive.set(lit===3?'#ffe9b2':'#ffd78b');mat.emissiveIntensity=(building?buildingLight:night)*(lit===2?2:lit===4?1.24*(1-late):lit===1?1.24:.58)}
