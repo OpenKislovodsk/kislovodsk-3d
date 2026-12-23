@@ -46,3 +46,7 @@
 ### Калинина, 168
 
 [План территории ЗАО «Завод металлоконструкций»](https://zaozmk.ru/about/territory/) использован для моделирования корпусов, двора и погрузочного оборудования. Корпуса привязаны к контурам OpenStreetMap и сверены со спутниковым видом Яндекс Карт. Геометрия авторская.
+
+### Главные нарзанные ванны и «Высота 5642»
+
+Пропорции зданий сверены с [панорамой Главных нарзанных ванн](https://yandex.ru/maps/11062/kislovodsk/?ll=42.717010%2C43.902190&z=19&l=stv%2Csta&panorama%5Bpoint%5D=42.717010%2C43.902190&panorama%5Bdirection%5D=271%2C8), [видом площади со спутника](https://yandex.ru/maps/11062/kislovodsk/satellite/?ll=42.717430%2C43.902500&z=19), [фотографиями комплекса ванн](https://www.culture.ru/institutes/4114/glavnye-narzannye-vanny) и [фотографией колоннады ресторана](https://kislovodsk-kurort.org/press-tsentr/news/restoran-vysota-5642-v-kislovodske-rabotaet-v-obychnom-rezhime-posle-nochnogo-korotkogo-zamykaniia). Геометрия, остекление и наборные орнаменты смоделированы для карты.
