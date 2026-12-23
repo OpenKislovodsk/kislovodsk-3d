@@ -106,6 +106,7 @@ export function fences(scene,mobile){
   const near=[]
   for(const row of sites){
    if([6343,16631,16570,16593,16594].includes(row[0]))continue // Kabardinskaya
+   if(row[0]===7901||row[0]===7906)continue // Berezovskaya
    if(row[0]===1752)continue // Park cafe
    // Telmana and the lane to Krupskoy.
    if([3605,7248,7249,7252,7253,7254,16213,16215,7156].includes(row[0]))continue

@@ -1,3 +1,7 @@
+import {birchRavine,ravineWater,paintRavine,ravineBays} from './birchRavine.js?v=1'
+import {birchSpan} from './birchSpan.js?v=1'
+import {birchHomes} from './birchHomes.js?v=1'
+import {birchGates} from './birchGates.js?v=1'
 import {kabLane,paintKabLane} from './kabLane.js?v=1'
 import {kabMid,paintKabMid} from './kabMid.js?v=1'
 import {kabEast} from './kabEast.js?v=1'
@@ -1117,6 +1121,7 @@ function roads(){
   if(real&&survey)c.drawImage(survey,(x+8000-span/2)/10,(z+9000-span/2)/10,span/10,span/10,0,0,size,size)
   else{c.fillStyle=real?'#848b58':'#ced3a9';c.fillRect(0,0,size,size)}
   c.setTransform(s,0,0,s,size/2-x*s,size/2-z*s);c.lineJoin=c.lineCap='round'
+  if(abs(x+923)<b+156&&abs(z-975)<b+154)ravineWater(c,real)
   for(let o of items){
    if(!real&&(o.fill==="#8b8971"||o.fill==="#517e82"))continue
    if(o.r<x-b||o.l>x+b||o.b<z-b||o.t>z+b)continue
@@ -1142,6 +1147,7 @@ function roads(){
   if(abs(x+278)<b+165&&abs(z-454)<b+336)paintMira(c,d.r,real)
   if(abs(x-1070)<b+82&&abs(z-214)<b+70)paintSanPines(c,d.r,real,span<=112)
   if(abs(x-1085)<b+205&&abs(z-240)<b+280)paintSanTrail(c,d.r,real,span<=112)
+  if(abs(x+967)<b+98&&abs(z-1016)<b+111)paintRavine(c,d.r,real,span<=112)
   if(abs(x+535)<b+120&&abs(z-1095)<b+119)paintKabLane(c,d.r,real,span<=112)
   if(abs(x+590)<b+11&&abs(z-1133)<b+11)paintKabMid(c,d.r,real,span<=112)
   if(abs(x-565)<b+18&&abs(z-45)<b+13)paintCascadeCourt(c,d.r,real,span<=112)
@@ -1591,6 +1597,7 @@ function buildings(){
   if(id===7263){city.b[id][2]=f=2;city.b[id][1]=h=6.8}
   if(id===4305){city.b[id][2]=f=3;city.b[id][1]=h=10.2}
   if(id===12010){city.b[id][2]=f=1;city.b[id][1]=h=4.1} // Water utility
+  if(id===7896){city.b[id][2]=f=2;city.b[id][1]=h=6.8}
   if(id===2857){city.b[id][2]=f=2;city.b[id][1]=h=7.6} // Central market
   if(id===7953||id===7947){city.b[id][2]=f=3;city.b[id][1]=h=10} // Chkalova 1 and 6
   if(id===3528){city.b[id][2]=f=3;city.b[id][1]=h=9.8} // Krasnoarmeyskaya 9
@@ -1629,7 +1636,7 @@ function buildings(){
    else if(entry.clinic)hospitalDetails(entry,city.b[id],base,top)
    else if(id!==1569&&id!==1567)dress(art,entry,city.b[id],id,base,top,height,d.r,city.b)
   }
-  const localRoof=({1569:"#7d3036",1567:"#686568"})[id]??villaRoofs[id]??(id===1752?'#74665e':id===3578?'#684537':id===3524?'#777974':lakeRoof[id]??ostRoof[id]??kirRoof[id]??zanRoof[id]??medRoof[id]??octRoof[id]??erRoof[id]??lomRoof[id]??podRoof[id]??(id===16589?'#ad4134':voyRoof(id))),localWall=({1569:"#b54d58",1567:"#bcb0a1"})[id]??villaWalls[id]??(id===1752?'#f3ede4':kolColors[id]??clinicColors[id]??mirColors[id]??(id===7918?'#dd9a67':id===15662?'#d6b061':id===1642?'#e4d9bf':lakeWall[id]??ostWall[id]??kirWall[id]??zanWall[id]??medWall[id]??octWall[id]??erWall[id]??lomWall[id]??podWall[id]??voyWall(id)))
+  const localRoof=({7894:'#6f5651',7895:'#94374e',7896:'#756460',16435:'#777573',16436:'#85847c',7902:'#a4503c',1569:"#7d3036",1567:"#686568"})[id]??villaRoofs[id]??(id===1752?'#74665e':id===3578?'#684537':id===3524?'#777974':lakeRoof[id]??ostRoof[id]??kirRoof[id]??zanRoof[id]??medRoof[id]??octRoof[id]??erRoof[id]??lomRoof[id]??podRoof[id]??(id===16589?'#ad4134':voyRoof(id))),localWall=({7894:'#afa394',7895:'#eee7d8',7896:'#b8b5a7',16435:'#eee9e0',1569:"#b54d58",1567:"#bcb0a1"})[id]??villaWalls[id]??(id===1752?'#f3ede4':kolColors[id]??clinicColors[id]??mirColors[id]??(id===7918?'#dd9a67':id===15662?'#d6b061':id===1642?'#e4d9bf':lakeWall[id]??ostWall[id]??kirWall[id]??zanWall[id]??medWall[id]??octWall[id]??erWall[id]??lomWall[id]??podWall[id]??voyWall(id)))
   if(localRoof)roof.set(localRoof)
   if(localWall)color.set(localWall)
   const wallTone=['#e3dbca','#c4b8aa','#e4dfd4','#cac1ae','#d2b7a0','#d3cabe','#ded6c9']
@@ -1690,7 +1697,7 @@ function put(m,x,y,z,w,h,d,color,angle=0,slope=0){
 const matte=color=>new T.MeshLambertMaterial({color,flatShading:true}),box=new T.BoxGeometry()
 function upload(...arr){for(let m of arr){m.instanceMatrix.needsUpdate=true;m.instanceMatrix.clearUpdateRanges();if(m.count)m.instanceMatrix.addUpdateRange(0,16*m.count);if(m.instanceColor){m.instanceColor.clearUpdateRanges();if(m.count)m.instanceColor.addUpdateRange(0,3*m.count);m.instanceColor.needsUpdate=true}}}
 import {canopyBatches,speciesAt} from './canopy.js?v=1'
-import {fences} from './fences.js?v=30'
+import {fences} from './fences.js?v=31'
 let showFences,canopy,px=Infinity,pz=Infinity,pd=0,treeEyeX=Infinity,treeEyeZ=Infinity
 function forest(){
  showFences=fences(scene,touchDevice)
@@ -1821,7 +1828,7 @@ function traffic(){
  trafficControl=trafficPlan(roadRoutes,conflicts)
  signalUpdate=signalLights(trafficControl.signals,carGroup,T,batch,put,upload,bridgeGround,touchDevice)
  nearCars=createVehicles(carGroup,touchDevice,prepareFade)
- parking=createParking(carGroup,touchDevice,lampSites,zebraSites,hotelBays(d.r[10][2]).concat(mallBays(),hallBays(),shopBays(),lyceumBays(),bays94(d.r),bays151(d.r),rebrovaBays(),stationBays(),slopeBays(d.r),firstBays(),birchBays(),miraBays(),herzenBays(),libraryBays(),yanBays(),chkalovBays(),roseBays(),museumBays(),hillBays(),cascadeBays(d.r),volBays(d.r),pruBays(d.r),kirovBays(d.r),gateBays(),riseBays(d.r),aviationBays(d.r),zhBays(d.r),dzBays(d.r),perBays(d.r),sanBays(d.r),geBays(d.r),kolBays(d.r),lerBays(d.r),darBays(d.r),marketBays(d.r),oktBays(d.r),interBays(d.r),kurgBays(d.r),katBays(d.r),ermBays(d.r),zetBays(d.r),velBays(d.r),mosBays(d.r),shirBays(d.r),kubBays(d.r),rubBays(d.r),krupBays(d.r),telBays(d.r),kutBays(d.r),ozBays(d.r),kuiBays(d.r),gubBays(d.r),linBays(d.r),dekBays(d.r),dobBays(d.r),zhukBays(d.r),profBays(d.r),pikBays(d.r),olBays(d.r),pruBays(d.r),voyBays(d.r),podBays(d.r),lomBays(d.r),erBays(d.r),octBays(d.r),medBays(d.r),zanBays(d.r),kirBays(d.r),ostBays(d.r),lakeBays(d.r),woodBays(d.r),safBays(d.r),luchBays(d.r),gorBays(d.r),rowBays(d.r),shaRowBays(d.r),eskRowBays(d.r),mirWallBays(d.r),plazaBays(),clinicDriveBays(d.r),clinicBays(),fortYardBays(d.r),climbBays()))
+ parking=createParking(carGroup,touchDevice,lampSites,zebraSites,hotelBays(d.r[10][2]).concat(mallBays(),hallBays(),shopBays(),lyceumBays(),bays94(d.r),bays151(d.r),rebrovaBays(),stationBays(),slopeBays(d.r),firstBays(),birchBays(),miraBays(),herzenBays(),libraryBays(),yanBays(),chkalovBays(),roseBays(),museumBays(),hillBays(),cascadeBays(d.r),volBays(d.r),pruBays(d.r),kirovBays(d.r),gateBays(),riseBays(d.r),aviationBays(d.r),zhBays(d.r),dzBays(d.r),perBays(d.r),sanBays(d.r),geBays(d.r),kolBays(d.r),lerBays(d.r),darBays(d.r),marketBays(d.r),oktBays(d.r),interBays(d.r),kurgBays(d.r),katBays(d.r),ermBays(d.r),zetBays(d.r),velBays(d.r),mosBays(d.r),shirBays(d.r),kubBays(d.r),rubBays(d.r),krupBays(d.r),telBays(d.r),kutBays(d.r),ozBays(d.r),kuiBays(d.r),gubBays(d.r),linBays(d.r),dekBays(d.r),dobBays(d.r),zhukBays(d.r),profBays(d.r),pikBays(d.r),olBays(d.r),pruBays(d.r),voyBays(d.r),podBays(d.r),lomBays(d.r),erBays(d.r),octBays(d.r),medBays(d.r),zanBays(d.r),kirBays(d.r),ostBays(d.r),lakeBays(d.r),woodBays(d.r),safBays(d.r),luchBays(d.r),gorBays(d.r),rowBays(d.r),shaRowBays(d.r),eskRowBays(d.r),mirWallBays(d.r),plazaBays(),clinicDriveBays(d.r),clinicBays(),fortYardBays(d.r),climbBays(),ravineBays()))
  let cap=8400
  tail=batch(box,new T.MeshBasicMaterial({color:0xff351a}),cap*2,carGroup)
  targets=[batch(box,matte(0xffffff),cap*4,carGroup),batch(box,matte('#354960'),cap,carGroup),batch(box,matte('#212635'),cap*2,carGroup)]
@@ -2305,7 +2312,7 @@ async function setup(){
  for(const build of [ermStreet,fortEdge,ermEdge,podEdge])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [katStreet,katEast,katMid,katWest])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [depotWalk,depotLot,depotEdge,spaGate])build(art,height,d.r,d.p,city.b,lampSites)
- for(const build of [kabLane,kabMid,kabEast,kabWest,cascadeCourt,herzenCourt,volodCourt,parkChestnuts,parkBend,parkCrest,parkClimb,valleyLaneTrees,valleySouth,roseKiosk,roseBirch])build(art,height,d.r,d.p,city.b,city.trees)
+ for(const build of [birchRavine,birchSpan,birchHomes,birchGates,kabLane,kabMid,kabEast,kabWest,cascadeCourt,herzenCourt,volodCourt,parkChestnuts,parkBend,parkCrest,parkClimb,valleyLaneTrees,valleySouth,roseKiosk,roseBirch])build(art,height,d.r,d.p,city.b,city.trees)
  sanPines(art,height,d.r,d.p,city.b,city.trees)
  for(const build of [sanRed,sanWall,sanTrail,healingCourt,villaFour,villaTower,villaWest,parkGate,lowerAlley,parkCafe,fortYard,clinicDrive,clinicCourt,chapelGate,ermGate,mirWall,mirGarden,sapLane,mirPlaza,rowStreet,rowShops,rowSha,rowEsk,gorGate,gorLane,gorSouth,gorWalk,luchTunnel,luchBend,luchCanopy,luchGrove,safCourt,safIron,safNorth,safPost,galleryCourt,hotelCourt,hallCourt,rebDetail])build(art,height,d.r,d.p,city.b)
  for(const build of [kurgStreet,kurgWest,kurgMid,kurgEast])build(art,height,d.r,d.p,city.b,lampSites)
