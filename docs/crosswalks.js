@@ -45,6 +45,8 @@ export function crosswalks(control,zebras,roads,terrain){
   }
   if(gap<j.width/2+1.1)continue
   let x=j.x-dx*gap,z=j.z-dz*gap,angle=atan2(dz,dx),w=width
+  // At the covered overpass, both directions cross above the avenue.
+  if(w>=12&&z< -4020&&z> -4145&&abs(x-589+(z+4080)*.26)<8)continue
   const existing=zebras.find(([u,v,,a])=>hypot(u-x,v-z)<7&&abs(cos(angle-a))>.88)
   if(existing){
    const [u,v,size,a]=existing

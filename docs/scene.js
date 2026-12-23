@@ -1,3 +1,7 @@
+import {pobedy151,paint151,bays151,liftPaths151} from './pobedy151.js?v=1'
+import {over151,paintOver151} from './over151.js?v=1'
+import {fuel151,paintFuel151} from './fuel151.js?v=1'
+import {euro157,paintEuro157} from './euro157.js?v=1'
 import {pobedy94,paint94,bays94} from './pobedy94.js?v=1'
 import {grill76,paintGrill76} from './grill76.js?v=1'
 import {grand94,paintGrand94} from './grand94.js?v=1'
@@ -35,7 +39,7 @@ function bridgeGround(x,z){return riverDecks?.deck(x,z,true)??height(x,z)}
 function overBridge(x,z){return !!riverDecks?.at(x,z,2)}
 import {landscape} from './landscape.js?v=46'
 import {setupSettings} from './settings.js?v=112'
-import {pedestrians} from './pedestrians.js?v=6'
+import {pedestrians} from './pedestrians.js?v=7'
 import {vehicles as createVehicles} from './vehicles.js?v=5'
 import {createParking} from './parking.js?v=6'
 let parking
@@ -375,6 +379,13 @@ function markings(c,roads,junctions,x,z,b,real,fine){
   }
   if(!marked&&!/Победы/.test(r.name))continue
   // Surveyed stretches of Pobedy have one centre line.
+  if(r.a===d.r[1135][2]){
+   c.save()
+   c.beginPath();c.rect(605,-4411,100,186);c.clip()
+   stroke(stripe(r,0),.17,'#faf6e9')
+   c.restore()
+   c.save();c.beginPath();c.rect(570,-4225,110,83);c.clip()
+  }
   if(singleCentre){
    c.save()
    c.beginPath();c.rect(-350,-3970,940,3187);c.clip()
@@ -413,7 +424,7 @@ function markings(c,roads,junctions,x,z,b,real,fine){
    }else if(i===split&&lanes===3)stroke(stripe(r,offset),.16,'#faf6e9')
    else stroke(stripe(r,offset),.14,'#f6f5eb',[3,6])
   }
-  if(singleCentre)c.restore()
+  if(singleCentre||r.a===d.r[1135][2])c.restore()
  }
  c.restore()
  for(let [u,v,w,a,dual] of crossings){
@@ -421,7 +432,7 @@ function markings(c,roads,junctions,x,z,b,real,fine){
   let n=max(3,round(w/1.03)),step=(w-.45)/n
   for(let j=0;j<n;j++){
    let edge=-w*.5+.225+j*step
-   if(dual||u===148&&v===-102||u===146&&v===-96){c.fillStyle='#e7b648';c.fillRect(-1.85,edge,3.7,step)}
+   if(dual||u===633&&v===-4243||u===148&&v===-102||u===146&&v===-96){c.fillStyle='#e7b648';c.fillRect(-1.85,edge,3.7,step)}
    c.fillStyle='#eae7dc'
    c.fillRect(-1.85,edge+step*.23,3.7,step*.54)
   }
@@ -564,6 +575,10 @@ function roads(){
   if(abs(x-445)<b+34&&abs(z+3560)<b+144)paintGrill76(c)
   if(abs(x-522)<b+39&&abs(z+3749)<b+48)paintGrand94(c)
   if(abs(x-560)<b+49&&abs(z+3910)<b+107)paintDom98(c)
+  if(abs(x-627)<b+122&&abs(z+4230)<b+255)paint151(c,d.r,real?surfaces['#919599']:'#919599')
+  if(abs(x-606)<b+49&&abs(z+4082)<b+48)paintOver151(c)
+  if(abs(x-574)<b+42&&abs(z+4154)<b+34)paintFuel151(c)
+  if(abs(x-635)<b+25&&abs(z+4292)<b+55)paintEuro157(c)
   tx.needsUpdate=true
   return tx
  }
@@ -876,6 +891,12 @@ function buildings(){
   let [k,h,f,src,title,a]=city.b[id],pts=[]
   if(id===147||id===195||id===12664||id===1788||id===238||id===286||id===1625||id===2289||id===3462||id===1781||id===1540||id===2288||id===1636||id===1724||id===1711)continue
   if(title==="Плаза"&&k==="spa"||[1592,1535,1585,2273,3139,15076,2565,2678,4300,5501,15070,15069,1802,290,288,207,1593,3592,5360,5357,1794,2793,12670,2276,137].includes(id))continue
+  if([8,3452,3671,11546,11547,11548,11549,17507,5369,11394].includes(id))continue
+  if(id===11545){
+   k=city.b[id][0]='apart'
+   f=city.b[id][2]=9
+   h=city.b[id][1]=28.6
+  }
   if(id===3135||id===2709||id===3667||id===3458||id===3669)continue
   if(id===2788||id===2787){
    k=city.b[id][0]='apart'
@@ -1005,6 +1026,7 @@ function grow(){
   let x=a[i],z=a[i+1],r=(x-X)**2+(z-Z)**2
   if(pass===0?r>520**2:r<=520**2||r>outer||i%max(1,floor(r/620000)))continue
   if(x===207&&z===-2558)continue
+  if(x>600&&x<630&&z< -4062&&z> -4098||x>545&&x<605&&z< -4129&&z> -4178)continue
   if(abs(x+46)<60&&abs(z+1820)<65&&lyceumPaving(x,z))continue
   if(abs(x+2111)<27&&abs(z+4613)<10||abs(x+1615)<17&&abs(z-37)<8)continue
   // Clear the entrance sign and the approach from the road.
@@ -1046,6 +1068,7 @@ function traffic(){
  adjustMallLights(lampSites)
  for(const lamp of lampSites){
   const [x,z,dx,dz]=lamp
+  if(z< -4120&&z> -4440&&abs(x-603+(z+4133)*.28)<11&&abs(dz)>.9)lamp[4]=true
   if(z< -2580&&z> -3970&&abs(x-211+(z+2633)*.26)<13&&abs(dz)>.9)lamp[4]=true
  }
  // The double-arm lamp stands just behind the crossing signal, away from the driveway.
@@ -1070,7 +1093,7 @@ function traffic(){
  trafficControl=trafficPlan(roadRoutes,conflicts)
  signalUpdate=signalLights(trafficControl.signals,carGroup,T,batch,put,upload,bridgeGround,touchDevice)
  nearCars=createVehicles(carGroup,touchDevice,prepareFade)
- parking=createParking(carGroup,touchDevice,lampSites,zebraSites,hotelBays(d.r[10][2]).concat(mallBays(),hallBays(),shopBays(),lyceumBays(),bays94(d.r)))
+ parking=createParking(carGroup,touchDevice,lampSites,zebraSites,hotelBays(d.r[10][2]).concat(mallBays(),hallBays(),shopBays(),lyceumBays(),bays94(d.r),bays151(d.r)))
  let cap=8400
  tail=batch(box,new T.MeshBasicMaterial({color:0xff351a}),cap*2,carGroup)
  targets=[batch(box,matte(0xffffff),cap*4,carGroup),batch(box,matte('#354960'),cap,carGroup),batch(box,matte('#212635'),cap*2,carGroup)]
@@ -1511,6 +1534,10 @@ async function setup(){
  grill76(art,height)
  grand94(art,height)
  dom98(art,height)
+ d.walkDecks=over151(art,height)
+ fuel151(art,height)
+ euro157(art,height)
+ pobedy151(art,height,d.r)
  arcade(art,height)
  driveDetails(art,height,[[-110.415,-1373.373],[-99.835,-1414.176]])
  mallStreet(art,height)
@@ -2569,6 +2596,7 @@ async function start(){
  lakeBed(lake,dem,city)
  levelHallLot(dem)
  shopWalk(d)
+ liftPaths151(d)
  city.trees.push(...gardens)
  plantPark(city,d,raw)
  places=raw.map(([n,x,z,k],i)=>[n,x,z,i===6?'spa':i<22?'sight':k==='pin'?'pin':'sight'])

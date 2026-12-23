@@ -1,5 +1,5 @@
 import {crossingLights} from './walk-signals.js?v=2'
-import {carriageway,crosswalks,stepCrossing} from './crosswalks.js?v=3'
+import {carriageway,crosswalks,stepCrossing} from './crosswalks.js?v=4'
 import * as T from './three.module.min.js'
 
 import {party,companion} from './companions.js?v=1'
@@ -63,6 +63,7 @@ function routeIndex(map,entrance,controlled){
   add(a,-offset,w)
  }
  if(entrance)index(entrance.map(p=>[p.x,p.z]),false,4,entrance[0].y)
+ for(const {points,y} of map.walkDecks||[])index(points,false,2.4,y)
  return grid
 }
 
