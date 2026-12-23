@@ -10,6 +10,8 @@ import {vashEast,paintVashEast} from './vashEast.js?v=2'
 import {veselayaNorth,paintVeselayaNorth} from './veselayaNorth.js?v=1'
 import {krasnogvardeyskaya,paintKrasnogvardeyskaya} from './krasnogvardeyskaya.js?v=1'
 import {revolyutsiiEast,paintRevolyutsiiEast} from './revolyutsiiEast.js?v=1'
+import {revolyutsiiHomes,paintRevolyutsiiHomes} from './revolyutsiiHomes.js?v=1'
+import {revolyutsiiCemetery,paintRevolyutsiiCemetery} from './revolyutsiiCemetery.js?v=1'
 import {paintVashMarkings,vashApproach} from './vashMarkings.js?v=3'
 import {veselayaCourt,paintVeselayaCourt} from './veselayaCourt.js?v=1'
 import {pyatEntry} from './pyatEntry.js?v=1'
@@ -681,6 +683,11 @@ function markings(c,roads,junctions,x,z,b,real,fine){
  for(let [extra,color] of [[1.94,real?'#aca698':'#e4dac3'],[1.04,'#827f77'],[.87,'#d1cdc0'],[.52,'#484a4b'],[.17,'#757579'],[0,asphalt]]){
   for(let r of roads){
    if(r.walk||r.a===d.r[396][2]||r.a===d.r[508][2])continue
+   if(r.a===d.r[2317][2]||r.a===d.r[2623][2]){
+    if(extra===1.94)stroke(r.p,r.w+1.05,real?'#918576':'#beb29c')
+    if(extra===0)stroke(r.p,r.w,real?'#78736b':'#aaa69c')
+    continue
+   }
    if(r.w<4.5&&!r.paved){
     if(extra===0)stroke(r.p,r.w+.28,real?'#888684':'#bcb8ae')
     continue
@@ -738,6 +745,8 @@ function markings(c,roads,junctions,x,z,b,real,fine){
  if(abs(x-1625)<b+62&&abs(z+1111)<b+32)paintGaidarEast(c)
  if(abs(x-1582)<b+86&&abs(z+1308)<b+128)paintKrasnogvardeyskaya(c,fine)
  if(abs(x-1595)<b+184&&abs(z+1472)<b+116)paintRevolyutsiiEast(c,d.r,real,fine)
+ if(abs(x-1997)<b+155&&abs(z+1245)<b+99)paintRevolyutsiiHomes(c,d.r,real,fine)
+ if(abs(x-2285)<b+150&&abs(z+1380)<b+170)paintRevolyutsiiCemetery(c,d.r,real,fine)
  if(abs(x-1440)<b+490&&abs(z+1390)<b+285)paintVashMarkings(c,d.r)
  if(abs(x-2200)<b+105&&abs(z+2280)<b+115)paintZmk(c)
  if(abs(x-1130)<b+312&&abs(z+1550)<b+198)paintVashWest(c,fine&&b<=212)
@@ -2375,6 +2384,8 @@ async function setup(){
  vashApproach(art,height)
  krasnogvardeyskaya(art,height)
  revolyutsiiEast(art,height,d.r)
+ revolyutsiiHomes(art,height,d.r)
+ revolyutsiiCemetery(art,height,d)
  zmk(art,height)
  vashEast(art,height,d.r)
  osipEast(art,height,d.r)
