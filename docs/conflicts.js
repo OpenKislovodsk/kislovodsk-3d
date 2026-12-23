@@ -7851,4 +7851,4 @@ export default [
 ["1017:false:0",145,157,"485:false:0",174,185],
 ["1017:false:0",148,166,"485:true:2.7",-1,21]
 ]
-export const excludedBays=new Set([175,1742,3807,4392])
+export const excludedBays=new Set([175,1742,1772,1773,3807,4392])

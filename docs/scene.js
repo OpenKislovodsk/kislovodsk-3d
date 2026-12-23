@@ -1,3 +1,7 @@
+import {yanChannel,yanBays,paintYan,yanovsky} from './yanovsky.js?v=1'
+import {yanHotel} from './yanHotel.js?v=1'
+import {shaumNorth} from './shaumNorth.js?v=1'
+import {shaumSouth} from './shaumSouth.js?v=1'
 import {birchBend,paintBend,libraryBays} from './birchBend.js?v=1'
 import {krasLibrary} from './krasLibrary.js?v=1'
 import {krasSouth} from './krasSouth.js?v=1'
@@ -81,11 +85,11 @@ import {landscape} from './landscape.js?v=46'
 import {setupSettings} from './settings.js?v=112'
 import {pedestrians} from './pedestrians.js?v=10'
 import {vehicles as createVehicles} from './vehicles.js?v=5'
-import {createParking} from './parking.js?v=8'
+import {createParking} from './parking.js?v=9'
 let parking
 import {trafficPlan,signalLights} from './junctions.js?v=15'
 let trafficControl,signalUpdate
-import conflicts from './conflicts.js?v=4'
+import conflicts from './conflicts.js?v=5'
 import {trafficRoutes,demand} from './traffic.js?v=5'
 let obstacles,walkers,nearCars
 import {orbitPath} from './orbit.js?v=12'
@@ -556,13 +560,13 @@ function roads(){
  for(let [a,...holes] of city.woods){let p=add(a,'#82b277');for(let h of holes)p.addPath(path(h))}
  for(let a of d.g)add(a,'#94bf7f')
  for(let a of d.lake)add(a,'#53afc9')
- for(let [n,a] of d.w){
+ for(let [n,a,scale=1] of d.w){
   const water=new Path2D()
   water.moveTo(a[0],a[1])
   for(let i=2;i<a.length-2;i+=2)water.quadraticCurveTo(a[i],a[i+1],(a[i]+a[i+2])/2,(a[i+1]+a[i+3])/2)
   water.lineTo(a.at(-2),a.at(-1))
   for(const [color,w] of [['#8b8971',8.4],['#54aac8',6],['#517e82',3.6]]){
-   add(a,color,w);items.at(-1).p=water
+   add(a,color,w*scale);items.at(-1).p=water
   }
  }
  addParkPaths(add,d.p,city.woods)
@@ -602,6 +606,7 @@ function roads(){
    c.restore()
   }
   paintPostOffice(c,x,z,b,real)
+  if(abs(x+510)<b+170&&abs(z-150)<b+220)paintYan(c,d.r,real)
   if(abs(x+470)<b+170&&abs(z-393)<b+270)paintBend(c,d.r,real)
   if(abs(x-680)<b+290&&abs(z+90)<b+76)paintHerzen(c,d.r,real)
   if(abs(x+278)<b+165&&abs(z-454)<b+336)paintMira(c,d.r,real)
@@ -994,6 +999,12 @@ function buildings(){
    city.b[id][1]=h
    city.b[id][2]=f
   }
+  if(id===3521){k=city.b[id][0]='hotel';city.b[id][2]=f=5;city.b[id][1]=h=17.8}
+  if(id===3540||id===15480||id===7948){city.b[id][2]=f=2;city.b[id][1]=h=6.8}
+  if(id===15665){city.b[id][2]=f=1;city.b[id][1]=h=4.4}
+  if(id===7945)a[0]=a[8]=a[2]=-602
+  if(id===7948){a[2]=-597;a[4]=-598}
+  if(id===14561){a[0]=a[8]=-593.5;a[2]=-594;city.b[id][2]=f=1;city.b[id][1]=h=3.7}
   if(id===3528){city.b[id][2]=f=3;city.b[id][1]=h=9.8} // Krasnoarmeyskaya 9
   let entry=atlas.facades.get(id)
   if(entry?.civic)continue
@@ -1186,7 +1197,7 @@ function traffic(){
  trafficControl=trafficPlan(roadRoutes,conflicts)
  signalUpdate=signalLights(trafficControl.signals,carGroup,T,batch,put,upload,bridgeGround,touchDevice)
  nearCars=createVehicles(carGroup,touchDevice,prepareFade)
- parking=createParking(carGroup,touchDevice,lampSites,zebraSites,hotelBays(d.r[10][2]).concat(mallBays(),hallBays(),shopBays(),lyceumBays(),bays94(d.r),bays151(d.r),rebrovaBays(),stationBays(),slopeBays(d.r),firstBays(),birchBays(),miraBays(),herzenBays(),libraryBays()))
+ parking=createParking(carGroup,touchDevice,lampSites,zebraSites,hotelBays(d.r[10][2]).concat(mallBays(),hallBays(),shopBays(),lyceumBays(),bays94(d.r),bays151(d.r),rebrovaBays(),stationBays(),slopeBays(d.r),firstBays(),birchBays(),miraBays(),herzenBays(),libraryBays(),yanBays()))
  let cap=8400
  tail=batch(box,new T.MeshBasicMaterial({color:0xff351a}),cap*2,carGroup)
  targets=[batch(box,matte(0xffffff),cap*4,carGroup),batch(box,matte('#354960'),cap,carGroup),batch(box,matte('#212635'),cap*2,carGroup)]
@@ -1656,7 +1667,7 @@ async function setup(){
  birchWalk(art,height,d.r)
  for(const build of [miraNorth,miraMiddle,miraSouth])build(art,height,d.r)
  mira(art,height,zebraSites)
- for(const build of [herzenWest,herzenMiddle,herzenEast,herzen,krasLibrary,krasSouth,berezovskaya,birchBend])build(art,height,d.r)
+ for(const build of [herzenWest,herzenMiddle,herzenEast,herzen,krasLibrary,krasSouth,berezovskaya,birchBend,yanovsky,yanHotel,shaumNorth,shaumSouth])build(art,height,d.r)
  venice(art,height)
  entry(art,height)
  gate161(art,height)
@@ -2718,6 +2729,7 @@ async function start(){
  await paintStep(58)
  postOfficeJunction(d,city)
  birchChannel(d)
+ yanChannel(d)
  const triumph=d.p.find(([, , a])=>a.join()==='-320,-725,-319,-709,-318,-678,-318,-667,-310,-617,-308,-610')
  if(triumph)triumph[2].splice(8,0,-318,-660,-317,-645)
  d.p=d.p.filter(([, , a])=>a.join()!=='-65,-307,-74,-266')

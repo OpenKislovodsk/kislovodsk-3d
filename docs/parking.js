@@ -1,4 +1,4 @@
-import {excludedBays} from './conflicts.js?v=4'
+import {excludedBays} from './conflicts.js?v=5'
 import * as T from './three.module.min.js'
 
 // A small, always-available car for distant spaces and during GLB streaming.
