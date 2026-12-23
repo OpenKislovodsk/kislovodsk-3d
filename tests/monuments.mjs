@@ -45,3 +45,13 @@ const labels=new Set(scene.children.flatMap(o=>o.userData.labels||[]).filter(Boo
 for(const id of ['r43','p0','p1','p2','p5','p9','p14','p15','s16','mosque','smallCascade','congress','r6','lower','cityhall','p17','baisad','narzanWorks'])
  assert.ok(labels.has(atlas.keys.get(id).n),id)
 console.log('All',data.size,'GLBs, fallback dimensions, catalog and selection passed')
+// The former generic villa was drawn across the bend on Volodarskogo.
+assert.ok(atlas.keys.get('s96').n.includes('Манташева'))
+const instance=new T.Matrix4()
+for(const mesh of scene.children)if(mesh.isInstancedMesh){
+ for(let i=0;i<mesh.count;i++){
+  mesh.getMatrixAt(i,instance)
+  const x=instance.elements[12],z=instance.elements[14]
+  assert.ok(Math.hypot(x-342,z-162)>2.75,'Landmark blocks the Volodarskogo bend')
+ }
+}

@@ -1529,21 +1529,21 @@ export function landmarks(studio,atlas,height,scene,models=new Map()){
    for(let n=-7;n<=7;n++)m.box(-71,2.61,n*2,.41,6.27,1.36,stone)
   }
   else if(i===92){for(let j=-7;j<=7;j++)p.box(j,1,0,1.03,2.86+.86*sin(j),1.13,stone)}
-  else if([96,102].includes(i)){
+  // s96 is a historic POI at the bend, not a building footprint.
+  // Keep its catalogue entry but leave the visible road and gate clear.
+  else if(i===96)continue
+  else if(i===102){
    studio.level('public',1570);p.box(0,3,0,12,7,8,stone);p.part('pyr',0,8.2,0,13,3.43,9,slate)
    for(let j=-2;j<=2;j++)for(let v of [1.71,4.72])p.box(j*2.15,v,4,1.3,1.94,.27,glass)
    
    for(let k of [-1,1]){
-    if(i===96)col(p,2*k,5,6.6)
-    else{
      let m=p.frame(k*1.74,0,4.61)
      col(m,0,0,2.01,.34)
      m.part('cup',0,2.93,0,.74,2.09,.73,plaster);m.part('orb',0,4.21,0,.5,.61,.56,plaster)
      for(let d of [-1,1])m.rod(d*.26,3.72,0,d*.45,4.74,0,.21,plaster)
      m.box(0,4.79,0,1.12,.26,.91,plaster)
-    }
    }
-   if(i===102)p.box(0,5.08,4.66,5.21,.55,1.36,plaster)
+   p.box(0,5.08,4.66,5.21,.55,1.36,plaster)
   
   }else if(i===68){monument(p.frame(-1.6,0,0),i);monument(p.frame(1.6,0,0),i+1)}
   else if(i===54||i===39||i===111){

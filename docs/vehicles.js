@@ -91,9 +91,9 @@ export function vehicles(parent,mobile,prepareFade){
   let best=null
   const ray=new T.Ray(),box=new T.Box3(),point=new T.Vector3()
   for(let i=0;i<hits;i++){
-   const {x,y,z,yaw,slope,model,parked}=picks[i]
+   const {x,y,z,yaw,slope,roll,model,parked}=picks[i]
    const [name,length,h,w]=model
-   matrix.makeRotationFromEuler(rotation.set(-slope,yaw,0,'YXZ')).setPosition(x,y,z).invert()
+   matrix.makeRotationFromEuler(rotation.set(-slope,yaw,roll,'YXZ')).setPosition(x,y,z).invert()
    ray.copy(raycaster.ray).applyMatrix4(matrix)
    box.min.set(-w/2,0,-length/2);box.max.set(w/2,h,length/2)
    if(!ray.intersectBox(box,point))continue
@@ -147,9 +147,10 @@ export function vehicles(parent,mobile,prepareFade){
   if(dist>350*350||!clip.intersectsSphere(bounds))return
   const model=car.bus?services.bus:car.truck?services.truck:car.taxi?services.taxi:chooseModel(list,car.rankModel)
   const [name,length]=model
+  const roll=car.parked?car.roll||0:0
   if(alpha>.2){
    const slot=picks[hits++]??={}
-   slot.x=x;slot.y=y;slot.z=z;slot.yaw=yaw;slot.slope=slope;slot.model=model;slot.parked=!!car.parked
+   slot.x=x;slot.y=y;slot.z=z;slot.yaw=yaw;slot.slope=slope;slot.roll=roll;slot.model=model;slot.parked=!!car.parked
   }
   if(dist>radius*radius||failed.has(name))return
   // Give priority to the three service silhouettes and moving traffic.
@@ -157,7 +158,7 @@ export function vehicles(parent,mobile,prepareFade){
   if(priority<(requested.get(name)?.priority??Infinity))requested.set(name,{priority,model})
   const mesh=cache.get(name)
   if(!mesh||mesh.count>=mesh.instanceMatrix.count)return
-  matrix.makeRotationFromEuler(rotation.set(-slope,yaw,0,'YXZ')).scale(scale.setScalar(length))
+  matrix.makeRotationFromEuler(rotation.set(-slope,yaw,roll,'YXZ')).scale(scale.setScalar(length))
   matrix.setPosition(x,y,z)
   mesh.geometry.attributes.carOpacity.setX(mesh.count,alpha)
   mesh.setMatrixAt(mesh.count++,matrix)
