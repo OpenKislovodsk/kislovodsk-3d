@@ -90,6 +90,16 @@ export function crossings(map){
      const cross=abs(det)/(L*hypot(r.dx,r.dz))
      const X=x+f*u,Z=z+f*v
      if(cross<.58||Z< -7300||Z>6250||abs(X)>6800)continue
+     // Kirova spans the Berezovaya on one continuous paved deck.
+     // Separate inferred bridges put railings between the traffic lanes.
+     if(r.name==='Берёзовая'&&abs(X+301)<6&&abs(Z+590)<22){
+      if(!all.some(b=>b.kirov)){
+       const l=hypot(46,5)
+       all.push({x:-301,z:-590,dx:46/l,dz:5/l,width:44,walk:6.4,
+        half:8.65,road:true,kirov:true})
+      }
+      continue
+     }
      // The Olkhovka passes beneath the paved colonnade forecourt.
      // A footpath on top of this slab requires no separate span or railings.
      if(!road&&hypot(X+264,Z-151)<21)continue
@@ -169,7 +179,11 @@ export function buildBridges(scene,art,map,height){
    const strip=(u,v,h,c)=>quad(point(b,a,u,h),point(b,e,u,h),point(b,e,v,h),point(b,a,v,h),c)
    const sections=ceil(width/2.1)
    for(let i=0;i<sections;i++)strip(-r+width*i/sections,-r+width*(i+1)/sections,0,road?0x616467:special?0x685951:j%2?0xa58059:0xb08c67)
-   if(b.podkumok||b.overpass){
+   if(b.kirov){
+    for(const k of [3.36,3.69])strip(k,k+.15,.021,0xf4f0df)
+    if(j%4<2)for(const k of [-9.46,-.24,7.73])strip(k,k+.14,.021,0xf4f0df)
+    strip(-5.99,-3.8,.045,0x768643)
+   }else if(b.podkumok||b.overpass){
     for(const side of [-1,1]){
      strip(side*.1,side*.28,.018,0xf8f6eb)
      if(j%6<2)strip(side*4.41,side*4.59,.018,0xf8f6eb)
@@ -179,7 +193,7 @@ export function buildBridges(scene,art,map,height){
     if(j%4<2)strip(1.52,1.68,.018,0xf8f6eb)
    }else if(road&&width>8&&(b.pobeda||j%4<2))strip(-.067,.067,.014,0xf7f3dc)
    for(const side of [-1,1]){
-    if(b.pobeda||b.vokzal||b.first){
+    if(b.pobeda||b.vokzal||b.first||b.kirov){
      const curb=side*(r-b.walk)
      strip(curb,side*r,.12,0xc6bfb2)
      quad(point(b,a,curb),point(b,e,curb),point(b,e,curb,.12),point(b,a,curb,.12),0xaaa394)
@@ -187,12 +201,19 @@ export function buildBridges(scene,art,map,height){
      strip(side*(r-1),side*r,.075,0xc6bfb2)
      strip(side*(r-1.18),side*(r-1.05),.012,0xf5f2e4)
     }
-    const w=side*r,top=b.pobeda||b.vokzal||b.first?.12:0
+    const w=side*r,top=b.pobeda||b.vokzal||b.first||b.kirov?.12:0
     if(b.overpass&&(a< -22||a>=10)){
      const foot=s=>{const [x,y,z]=point(b,s,w);return [x,terrain(height,x,z)-.34,z]}
      quad(point(b,a,w),point(b,e,w),foot(e),foot(a),0xaba698)
     }
     quad(point(b,a,w,top),point(b,e,w,top),point(b,e,w,-.44),point(b,a,w,-.44),road?0x898784:0x383d41)
+   }
+  }
+  if(b.kirov){
+   for(let j=0;j<10;j++){
+    const s=-half+(j+.5)*half/5
+    const p=art.place(...point(b,s,-3.88),atan2(b.dz,b.dx))
+    p.box(0,.25,0,half/5,.64,.39,j%2?'#616264':'#e3dfce')
    }
   }
   if(special){lady(art,b,point,height);continue}
@@ -243,7 +264,7 @@ export function buildBridges(scene,art,map,height){
   }
   const b=at(x,z,0,roadsOnly)
   if(b){
-   const sidewalk=(b.pobeda||b.vokzal||b.first)&&!roadsOnly&&abs((z-b.z)*b.dx-(x-b.x)*b.dz)>b.width/2-b.walk
+   const sidewalk=(b.pobeda||b.vokzal||b.first||b.kirov)&&!roadsOnly&&abs((z-b.z)*b.dx-(x-b.x)*b.dz)>b.width/2-b.walk
    return b.level(x,z,(x-b.x)*b.dx+(z-b.z)*b.dz)+(sidewalk?.12:0)
   }
  }

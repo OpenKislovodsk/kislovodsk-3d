@@ -106,3 +106,11 @@ for(const [x,z] of [[735,-4675],[755,-4678]])assert.ok(!onRoad(x,z))
 const stripes=JSON.parse(load('scene.js').toString().match(/const zebraSites=(.*)/)[1])
 const route=crosswalks({signals:[]},stripes,onRoad,{blocked:()=>false,ground:()=>0})
 assert.equal(route.filter(w=>w.x===716&&w.z===-4529).length,1)
+// Kirova's three road axes and the two footpaths share one river deck.
+const k=decks.at(-301,-590)
+assert.ok(k.kirov)
+for(const [x,z,walking] of [[-302,-582.5,false],[-301,-590,false],[-300,-599.5,false],[-303,-570.5,true],[-299,-609.4,true]]){
+ assert.equal(decks.at(x,z),k)
+ assert.ok(decks.passage(x,z))
+ assert.ok(Math.abs(decks.deck(x,z)-decks.deck(x,z,true)-(walking?.12:0))<1e-5)
+}
