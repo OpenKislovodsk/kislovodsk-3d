@@ -39,7 +39,11 @@ export function junctions(routes){
   const herzen=x===586&&z===-131
   const shcherbakova=x===1766&&z===-1203
   const krasnogvardeyskaya=x===1584&&z===-1305
-  const unsignalled=herzen||shcherbakova||krasnogvardeyskaya||(x===-342&&z===-691)||(x===-149&&z===-1258)||(x===-89&&z===-1486)
+  const kh=round(x)===1157&&round(z)===-2592
+  const schoolEngels=round(x)===1227&&round(z)===-2694
+  const kalinina=round(x)===1321&&round(z)===-2824
+  const oktyabrskayaEngels=round(x)===1021&&round(z)===-2374
+  const unsignalled=kh||schoolEngels||kalinina||oktyabrskayaEngels||herzen||shcherbakova||krasnogvardeyskaya||(x===-342&&z===-691)||(x===-149&&z===-1258)||(x===-89&&z===-1486)
   if(arms.length<3&&!crossingOnly)continue
   // Keep the marked roundabout free of signal poles.
   const circle=hypot(x+341,z+616)<26
@@ -69,6 +73,8 @@ export function junctions(routes){
     route.controls[travel].push(stop)
     if(herzen||shcherbakova)stop.yield=abs(dx)>.7
     if(krasnogvardeyskaya)stop.yield=abs(dx)<.7
+    if(kh||schoolEngels)stop.yield=route.name!=='улица Энгельса'
+    if(kalinina)stop.yield=route.name!=='улица Калинина'
     junction.entries.push(stop)
     if(junction.lit){
      const lateral=a.width/2+.75
@@ -397,7 +403,13 @@ export function trafficPlan(routes,rows=[]){
    const hump=route.segments[0].x===-1073&&route.segments[0].z===1316
     ?route.segments.find(g=>g.x===-1185&&g.z===1430):school?route.segments.find(g=>g.x===-1364&&g.z===-1814):null
    const station=hump?hump.start+(school?(-1304-hump.x)/hump.dx:(1457-hump.z)/hump.dz):0
-   c.hump=hump?(c.reverse?route.len-station:station):null
+   const kh=route.name==='Хасановская улица'&&route.segments.find(g=>{
+    if(!g.dx)return false
+    const span=(1166.6-g.x)/g.dx
+    return span>=0&&span<=g.end-g.start&&abs(g.z+span*g.dz+2585.82)<1
+   })
+   const speedBump=kh?kh.start+(1166.6-kh.x)/kh.dx:hump?station:null
+   c.hump=speedBump==null?null:c.reverse?route.len-speedBump:speedBump
    c.end??=c.len
    c.link=c.destination?null:link(c)
    if(blockedLinks.has(c.link))c.link=null
