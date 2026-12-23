@@ -17,7 +17,7 @@ export function movement(world,factories){
  }
 }
 
-export function keyboardNavigation({$,cv,modes,attitude,rotatesMap,refresh,expandedMap,busy,wake,beam,lit,begin,holdAltitude,showSpeed}){
+export function keyboardNavigation({$,cv,modes,attitude,rotatesMap,refresh,expandedMap,busy,wake,beam,lit,begin,holdAltitude}){
  const keys=new Map(),velocity=[0,0,0,0,0,0]
  const actions={
   KeyW:[0,1],ArrowUp:[0,1],KeyS:[0,-1],ArrowDown:[0,-1],
@@ -31,7 +31,6 @@ export function keyboardNavigation({$,cv,modes,attitude,rotatesMap,refresh,expan
  let last=null,pace=0
  function stop(){
   for(const b of buttons.values())b.classList.remove('pressed')
-  showSpeed(0)
   touches.clear();pace=0
   if(last!==null||attitude.nose||attitude.bank)refresh()
   attitude.nose=attitude.bank=0
@@ -59,9 +58,8 @@ export function keyboardNavigation({$,cv,modes,attitude,rotatesMap,refresh,expan
    velocity[i]+=delta*amount
    return v*dt-delta*tau*amount
   })
-  const metres=modes.move({right,forward,lift,turn,tilt,zoom,velocity,target,dt})
+  modes.move({right,forward,lift,turn,tilt,zoom,velocity,target,dt})
   refresh()
-  if(!modes.ground&&seconds>0)showSpeed(metres*3.6/seconds)
   if(!keys.size&&velocity.every(v=>abs(v)<.001)&&hypot(attitude.nose,attitude.bank)<.0001)stop()
  }
  function down(e){

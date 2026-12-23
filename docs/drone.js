@@ -4,7 +4,7 @@ const clamp=(v,a,b)=>max(a,min(v,b))
 export const MACH=1235 // Fixed reference for horizontal ground speed, km/h.
 export function drone({camera,pilot,attitude}){
  return {move({right,forward,lift,turn,tilt,zoom,velocity,target,dt}){
-  if(!dt)return 0
+  if(!dt)return
   let {X,Z,dist,yaw,pitch,cruise,fov}=camera.read()
   // Blend a brief acceleration response with a milder cruising attitude.
   const blend=-Math.expm1(-dt/.13)
@@ -17,14 +17,12 @@ export function drone({camera,pilot,attitude}){
   attitude.bank+=(lean(0,10)-attitude.bank)*blend
   // Keep the existing vertical/zoom gain. Horizontal distances are in metres.
   const speed=.4*(1+(pilot.kph-110)/300)
-  const x0=X,z0=Z
   const scale=min(MACH,pilot.kph)/3.6/max(1,Math.hypot(right,forward)/dt)
   X+=scale*(right*cos(yaw)-forward*sin(yaw))
   Z-=scale*(right*sin(yaw)+forward*cos(yaw))
-  // Measure the bounded translation before orbit compensation for yaw.
+  // Apply map bounds before compensating for the yaw orbit.
   X=clamp(X,-6050,6820)
   Z=clamp(Z,-7300,6250)
-  const travelled=Math.hypot(X-x0,Z-z0)
   // Lift is a world-space translation. Zoom alone changes orbit distance.
   if(cruise&&lift){
    const climb=max(clamp(dist*.25,12,240),cruise.y*.65)*speed
@@ -41,6 +39,29 @@ export function drone({camera,pilot,attitude}){
   }
   if(tilt)pitch=clamp(pitch+tilt*.75,.15,1.5707)
   camera.write({X,Z,dist,yaw,pitch})
-  return travelled
  }}
+}
+
+// Track the camera's ground projection in metres. Include pointer motion and
+// coasting, and average path length over time rather than averaging frame rates.
+export function groundSpeed(){
+ const samples=[]
+ let path=0
+ return function sample(t,position){
+  const last=samples.at(-1)
+  if(!position||!last||t-last.t>500){
+   path=0
+   samples.length=0
+   if(position)samples.push({t,x:position.x,z:position.z,path})
+   return 0
+  }
+  if(t>last.t){
+   const {x,z}=position
+   path+=Math.hypot(x-last.x,z-last.z)
+   samples.push({t,x,z,path})
+   while(samples.length>2&&samples[1].t<=t-160)samples.shift()
+  }
+  const start=samples[0],end=samples.at(-1)
+  return end===start?0:3600*(end.path-start.path)/(end.t-start.t)
+ }
 }
