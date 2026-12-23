@@ -1,4 +1,8 @@
-import {yanChannel,yanBays,paintYan,yanovsky} from './yanovsky.js?v=1'
+import {chkalov,chkalovBays,paintChkalov} from './chkalov.js?v=1'
+import {chkalovNorth} from './chkalovNorth.js?v=1'
+import {chkalovMiddle} from './chkalovMiddle.js?v=1'
+import {chkalovSouth} from './chkalovSouth.js?v=1'
+import {yanChannel,yanBays,paintYan,yanovsky} from './yanovsky.js?v=2'
 import {yanHotel} from './yanHotel.js?v=1'
 import {shaumNorth} from './shaumNorth.js?v=1'
 import {shaumSouth} from './shaumSouth.js?v=1'
@@ -371,7 +375,9 @@ function markings(c,roads,junctions,x,z,b,real,fine){
  for(let n of junctions){
   if(abs(x-n.x)>b+20||abs(z-n.z)>b+20)continue
   if(n.main===2)continue
-  let rad=n.w*.55+.6
+  // The acute forks on Chkalova share pavement beyond the normal stop line.
+  const fork=(n.x===-712&&n.z===-193)||(n.x===-687&&n.z===164)||(n.x===-664&&n.z===278)
+  let rad=fork?13.5:n.w*.55+.6
   mask.moveTo(n.x+rad,n.z);mask.arc(n.x,n.z,rad,0,PI*2,true)
  }
  const crossings=zebraSites.filter(([u,v])=>abs(u-x)<b+(u===-243?21:0)&&abs(v-z)<b+5)
@@ -420,6 +426,22 @@ function markings(c,roads,junctions,x,z,b,real,fine){
    c.clip(shoulder,'evenodd')
    for(let k of [-1,1])stroke(stripe(r,k*(w/2-.29)),.135,'#ebe9dc')
    c.restore()
+  }
+  // Use the existing junction and crossing masks for Chkalova.
+  if(r.name==='улица Чкалова'){
+   if(r.a===d.r[476][2]||r.a===d.r[2963][2])continue
+   const north=r.a===d.r[2275][2]
+   if(north){
+    c.save();c.beginPath();c.rect(-735,-330,148,620);c.clip()
+   }
+   stroke(stripe(r,0),.16,'#faf6e9')
+   if(north){
+    c.restore()
+    c.save();c.beginPath();c.rect(-735,-330,148,620);c.rect(x-b,z-b,2*b,2*b);c.clip('evenodd')
+    stroke(stripe(r,0),.14,'#f6f5eb',[3,6])
+    c.restore()
+   }
+   continue
   }
   if(!marked&&!/Победы/.test(r.name))continue
   // Surveyed stretches of Pobedy have one centre line.
@@ -605,6 +627,7 @@ function roads(){
    c.fillRect(0,-2.8,48,.12)
    c.restore()
   }
+  if(span<=384&&abs(x+674)<b+22&&abs(z-120)<b+145)paintChkalov(c,real)
   paintPostOffice(c,x,z,b,real)
   if(abs(x+510)<b+170&&abs(z-150)<b+220)paintYan(c,d.r,real)
   if(abs(x+470)<b+170&&abs(z-393)<b+270)paintBend(c,d.r,real)
@@ -1005,6 +1028,7 @@ function buildings(){
   if(id===7945)a[0]=a[8]=a[2]=-602
   if(id===7948){a[2]=-597;a[4]=-598}
   if(id===14561){a[0]=a[8]=-593.5;a[2]=-594;city.b[id][2]=f=1;city.b[id][1]=h=3.7}
+  if(id===7953||id===7947){city.b[id][2]=f=3;city.b[id][1]=h=10} // Chkalova 1 and 6
   if(id===3528){city.b[id][2]=f=3;city.b[id][1]=h=9.8} // Krasnoarmeyskaya 9
   let entry=atlas.facades.get(id)
   if(entry?.civic)continue
@@ -1197,7 +1221,7 @@ function traffic(){
  trafficControl=trafficPlan(roadRoutes,conflicts)
  signalUpdate=signalLights(trafficControl.signals,carGroup,T,batch,put,upload,bridgeGround,touchDevice)
  nearCars=createVehicles(carGroup,touchDevice,prepareFade)
- parking=createParking(carGroup,touchDevice,lampSites,zebraSites,hotelBays(d.r[10][2]).concat(mallBays(),hallBays(),shopBays(),lyceumBays(),bays94(d.r),bays151(d.r),rebrovaBays(),stationBays(),slopeBays(d.r),firstBays(),birchBays(),miraBays(),herzenBays(),libraryBays(),yanBays()))
+ parking=createParking(carGroup,touchDevice,lampSites,zebraSites,hotelBays(d.r[10][2]).concat(mallBays(),hallBays(),shopBays(),lyceumBays(),bays94(d.r),bays151(d.r),rebrovaBays(),stationBays(),slopeBays(d.r),firstBays(),birchBays(),miraBays(),herzenBays(),libraryBays(),yanBays(),chkalovBays()))
  let cap=8400
  tail=batch(box,new T.MeshBasicMaterial({color:0xff351a}),cap*2,carGroup)
  targets=[batch(box,matte(0xffffff),cap*4,carGroup),batch(box,matte('#354960'),cap,carGroup),batch(box,matte('#212635'),cap*2,carGroup)]
@@ -1667,7 +1691,7 @@ async function setup(){
  birchWalk(art,height,d.r)
  for(const build of [miraNorth,miraMiddle,miraSouth])build(art,height,d.r)
  mira(art,height,zebraSites)
- for(const build of [herzenWest,herzenMiddle,herzenEast,herzen,krasLibrary,krasSouth,berezovskaya,birchBend,yanovsky,yanHotel,shaumNorth,shaumSouth])build(art,height,d.r)
+ for(const build of [herzenWest,herzenMiddle,herzenEast,herzen,krasLibrary,krasSouth,berezovskaya,birchBend,yanovsky,yanHotel,shaumNorth,shaumSouth,chkalovNorth,chkalovMiddle,chkalovSouth,chkalov])build(art,height,d.r)
  venice(art,height)
  entry(art,height)
  gate161(art,height)
