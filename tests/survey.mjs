@@ -44,3 +44,18 @@ assert.deepEqual(totals(demo,state),{total:3,done:1,missing:1,left:1,remaining:2
 assert.deepEqual(queue(demo,state),[demo[1]])
 assert.equal(queue(points,records).length,totals(points,records).left)
 assert.deepEqual(queue([],{}),[])
+
+import {pobedyStreet} from '../docs/pobedy.js'
+const directions=[], trunks=[]
+pobedyStreet(studio(null,{
+ part(geo,shape,m){
+  assert.ok(m.every(Number.isFinite))
+  if(geo==='cyl'&&m[5]>8)trunks.push(m.slice(12,15))
+ },
+ sign(layer,far,x,y,z,angle,width,h,text){
+  assert.ok(Math.cos(angle)<-.9 && z< -845)
+  directions.push(text[0])
+ }
+}),()=>0,roads[10])
+assert.equal(trunks.length,6)
+assert.deepEqual(directions,['↑','←','←'])

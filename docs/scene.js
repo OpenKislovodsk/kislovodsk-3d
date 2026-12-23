@@ -1,3 +1,4 @@
+import {pobedyStreet} from './pobedy.js?v=1'
 import {stationStreet,forecourtHeight} from './vokzalnaya.js?v=2'
 import {addParkPaths,parkPaint,plantPark,parkShrubs} from './park.js?v=1'
 import {railwayScenery,railwayTraffic} from './railway.js?v=1'
@@ -345,6 +346,16 @@ function markings(c,roads,junctions,x,z,b,real,fine){
    c.restore()
   }
   if(!marked&&!/Победы/.test(r.name))continue
+  // Only the surveyed block has one broken centre line.
+  const singleCentre=r.a===d.r[10][2] && r.a[0]===-327 && r.a[1]===-770
+  if(singleCentre){
+   c.save()
+   c.beginPath();c.rect(-350,-875,80,92);c.clip()
+   stroke(stripe(r,0),.16,'#faf6e9',[3,5])
+   c.restore()
+   c.save()
+   c.beginPath();c.rect(-350,-875,80,92);c.rect(x-b,z-b,2*b,2*b);c.clip('evenodd')
+  }
   for(let i=1;i<lanes;i++){
    let offset=w*(i/lanes-.5)
    if(i===split&&lanes>=4){
@@ -352,6 +363,7 @@ function markings(c,roads,junctions,x,z,b,real,fine){
    }else if(i===split&&lanes===3)stroke(stripe(r,offset),.16,'#faf6e9')
    else stroke(stripe(r,offset),.14,'#f6f5eb',[3,6])
   }
+  if(singleCentre)c.restore()
  }
  c.restore()
  for(let [u,v,w,a,dual] of crossings){
@@ -1338,6 +1350,7 @@ async function setup(){
  buildings();waters=waterfront(scene,art,lake);ringCliff=landmarks(art,atlas,height,scene,await models);trackwork()
  railwayScenery(art,d.t,height,railY)
  stationStreet(art,height)
+ pobedyStreet(art,height,d.r[10])
  parkShrubs(art,city,height)
  riverDecks=buildBridges(scene,art,d,height)
  art.finish()
