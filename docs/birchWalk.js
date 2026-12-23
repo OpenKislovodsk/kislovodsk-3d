@@ -56,24 +56,47 @@ export function paintBirch(c,r,real){
 }
 function arcade(at){
  const p=at(-383,30,.58)
+ const cream='#ecddbf',base='#8d6d50',roof='#704736',wood='#74513c'
  p.box(0,.02,0,20,.34,4.6,stone)
- p.box(0,2,-1.89,20,4.3,.42,'#ecddbf')
- p.box(-4,1.95,0,10,3.86,3.4,'#ebdaba')
- for(let i=-2;i<=0;i++)p.box(i*3-1,1.65,1.7,2.58,2.97,.12,glass)
- p.sign(-4,3.31,1.86,7.6,.72,'ПРОДУКТЫ',white,'#74513c')
- for(let j=0;j<4;j++){
-  const u=.7+j*3
-  p.box(u,2,1.74,.48,4.2,.5,white)
-  p.box(u,4.32,1.74,.7,.61,.69,white)
-  p.part('pyr',u,4.96,1.74,1.11,.76,1.11,'#704736',PI/4)
-  if(j===3)break
-  for(let k=0;k<12;k++){
-   const a=k*PI/12,b=(k+1)*PI/12
-   p.rod(u+1.5+1.5*cos(a),2.34+1.47*sin(a),1.74,u+1.5+1.5*cos(b),2.34+1.47*sin(b),1.74,.37,white)
-  }
-  p.box(u+1.5,.55,-.89,2.55,.15,.58,'#895944')
-  for(const s of [.4,2.6])p.box(u+s,.31,-.89,.11,.64,.43,iron)
+ p.box(0,2,-1.89,20,4.3,.42,cream)
+ const edges=[-9.74,-7.19,-4.64,-2.09,2.09,4.64,7.19,9.74]
+ for(const x of edges){
+  p.box(x,1.18,1.74,.44,2.36,.52,white)
+  p.box(x,.25,1.74,.52,.47,.58,base)
+  p.box(x,2.28,1.74,.54,.17,.6,cream)
  }
+ for(let bay=0;bay<edges.length-1;bay++){
+  const left=edges[bay],right=edges[bay+1],x=(left+right)/2
+  const radius=(right-left)/2-.14,spring=2.29,rise=bay===3?1.32:.95
+  const filled=bay<=3
+  // Build the masonry above each arch while keeping the passage bays open.
+  for(let strip=0;strip<16;strip++){
+   const offset=radius*((strip+.5)/8-1)
+   const y=spring+rise*Math.sqrt(1-(offset/radius)**2)
+   p.box(x+offset,(y+4.1)/2,1.74,radius/8+.025,4.1-y,.31,cream)
+   if(filled)p.box(x+offset,(y+.31)/2,1.19,radius/8+.016,y-.31,.12,glass)
+  }
+  for(let k=0;k<16;k++){
+   const a=k*PI/16,b=(k+1)*PI/16
+   p.rod(x+radius*cos(a),spring+rise*sin(a),1.95,x+radius*cos(b),spring+rise*sin(b),1.95,.28,white)
+  }
+  if(filled){
+   p.box(x,.23,1.69,radius*2,.16,.42,base)
+   for(const u of [x-radius+.08,x,x+radius-.08])p.box(u,1.33,1.27,.083,2.08,.09,wood)
+   p.box(x,spring,1.27,radius*2,.085,.09,wood)
+  }
+ }
+ for(const x of [edges[0],edges[3],edges[4],edges[7]]){
+  p.box(x,4.31,1.74,.7,.59,.69,white)
+  p.part('pyr',x,4.96,1.74,1.11,.76,1.11,roof,PI/4)
+ }
+ p.box(0,4.28,1.77,4.12,.59,.34,cream)
+ for(let strip=0;strip<14;strip++){
+  const x=2.04*((strip+.5)/7-1)
+  const h=.81*Math.sqrt(1-(x/2.04)**2)
+  p.box(x,4.54+h/2,1.77,.31,h,.34,cream)
+ }
+ p.sign(0,4.42,1.98,3.53,.48,'ПРОДУКТЫ',white,wood)
  p.box(0,4,0,20.3,.41,4,white)
  const gate=at(-373,33,.58)
  gate.box(0,.57,0,.4,1.36,.38,'#e48735')
