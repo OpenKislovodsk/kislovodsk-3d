@@ -60,7 +60,10 @@ const body=carGeometry(read(new URL(sample[0]+'.glb',root)))
 const trim=vehicleTrim(body,sample)
 assert.equal(trim.wheels.length,4)
 assert.ok(trim.wheels.flat().every(Number.isFinite))
-globalThis.document={createElement:()=>({getContext:()=>({fillRect(){},fillText(){}})})}
+globalThis.Path2D=class{}
+globalThis.document={createElement:()=>({getContext:()=>({
+ save(){},restore(){},translate(){},scale(){},beginPath(){},roundRect(){},fill(){},fillRect(){}
+})})}
 const rootNode=new T.Group()
 const decorations=vehicleDetails(rootNode)
 const [rims,,plates]=rootNode.children[0].children
@@ -81,4 +84,5 @@ assert.notDeepEqual(rim0,rim1)
 assert.deepEqual(plate0,plate1)
 assert.deepEqual(transforms(.25)[0],rim1)
 delete globalThis.document
+delete globalThis.Path2D
 console.log('144 credited GLBs, 126 traffic models, dimensions, orientation matrix, visibility and cache limits passed')

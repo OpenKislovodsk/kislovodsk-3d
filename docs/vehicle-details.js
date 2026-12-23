@@ -1,4 +1,5 @@
 import * as T from './three.module.min.js'
+import {plateGlyphs} from './plate-glyphs.js?v=1'
 
 const {abs,atan2,cos,max,min,sin,PI}=Math
 const letters='АВЕКМНОРСТУХ'
@@ -13,29 +14,40 @@ function plateAtlas(){
  const canvas=document.createElement('canvas')
  canvas.width=tiles*260;canvas.height=tiles*56
  const ctx=canvas.getContext('2d')
- ctx.textAlign='center'
+ const outlines=new Map(Object.entries(plateGlyphs).map(([letter,[width,shape]])=>[letter,[width,new Path2D(shape)]]))
+ function glyph(letter,x,baseline,height){
+  const [width,path]=outlines.get(letter)
+  ctx.save()
+  ctx.translate(x-width*height/2000,baseline-height)
+  ctx.scale(height/1000,height/1000)
+  ctx.fill(path,'evenodd')
+  ctx.restore()
+ }
  for(let i=0;i<tiles**2;i++){
-  const x=i%tiles*260,y=Math.floor(i/tiles)*56
   const number=String(1+(i*313+437)%999).padStart(3,'0')
   const text=letters[i%12]+number+letters[(i*7+3)%12]+letters[(i*11+5)%12]
-  const region=regions[(i*17)%regions.length]
-  ctx.fillStyle='#e5e4df';ctx.fillRect(x,y,260,56)
-  ctx.fillStyle='#252727';ctx.fillRect(x+2,y+2,256,52)
-  ctx.fillStyle='#fbfaf3';ctx.fillRect(x+4,y+4,252,48)
-  ctx.fillStyle='#232528';ctx.fillRect(x+202,y+4,2,48)
-  for(let j=0;j<6;j++){
-   const digit=j>=1&&j<=3
-   ctx.font=digit?'bold 37px sans-serif':'bold 28px sans-serif'
-   ctx.fillText(text[j],x+[19,52,84,116,151,183][j],y+(digit?45:42),27)
+  const region=regions[(i*17)%regions.length],three=region.length===3
+  const main=three?[53,113,167,220,279,334]:[58,121,176,230,294,350]
+  const code=three?[403,441,479]:[428,472]
+  const divider=three?372:392
+  ctx.save()
+  ctx.translate(i%tiles*260,Math.floor(i/tiles)*56)
+  ctx.scale(.5,.5)
+  ctx.fillStyle='#e8e8e3'
+  ctx.beginPath();ctx.roundRect(0,0,520,112,15);ctx.fill()
+  ctx.fillStyle='#202122'
+  ctx.beginPath();ctx.roundRect(2,2,516,108,13);ctx.fill()
+  ctx.fillStyle='#fbfbf6'
+  ctx.beginPath();ctx.roundRect(6,6,divider-8,100,9);ctx.roundRect(divider+2,6,512-divider,100,9);ctx.fill()
+  ctx.fillStyle='#171919'
+  for(const [j,letter] of [...text].entries())glyph(letter,main[j],94,j>=1&&j<=3?76:58)
+  for(const [j,digit] of [...region].entries())glyph(digit,code[j],71,58)
+  for(const [j,letter] of [...'RUS'].entries())glyph(letter,412+j*18,98,20)
+  ctx.fillRect(468,77,37,22)
+  for(const [j,color] of ['#fafaf6','#204a9b','#c62636'].entries()){
+   ctx.fillStyle=color;ctx.fillRect(469,78+j*7,35,7)
   }
-  ctx.font='bold 28px sans-serif'
-  ctx.fillText(region,x+230,y+32,46)
-  ctx.font='bold 12px sans-serif'
-  ctx.fillText('RUS',x+217,y+47,22)
-  ctx.fillRect(x+230,y+37,22,11)
-  for(const [j,color] of ['#fff','#1f4e9f','#c82c40'].entries()){
-   ctx.fillStyle=color;ctx.fillRect(x+231,y+38+j*3,20,3)
-  }
+  ctx.restore()
  }
  const tex=new T.CanvasTexture(canvas)
  tex.colorSpace=T.SRGBColorSpace
@@ -168,7 +180,7 @@ export function vehicleDetails(parent){
  const plateGeometry=new T.PlaneGeometry(.52,.112)
  const plateCell=new T.InstancedBufferAttribute(new Float32Array(capacity*2),2)
  plateGeometry.setAttribute('plateCell',plateCell)
- const license=new T.MeshLambertMaterial({map:plateAtlas(),polygonOffset:true,polygonOffsetFactor:-1})
+ const license=new T.MeshLambertMaterial({map:plateAtlas(),alphaTest:.42,polygonOffset:true,polygonOffsetFactor:-1})
  license.onBeforeCompile=shader=>{
   shader.vertexShader='attribute vec2 plateCell;\n'+shader.vertexShader
    .replace('#include <uv_vertex>','#include <uv_vertex>\nvMapUv=(vMapUv+plateCell)/8.0;')

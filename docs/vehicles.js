@@ -1,6 +1,6 @@
 import * as T from './three.module.min.js'
 import {serviceBody,services,sedan} from './serviceVehicles.js?v=1'
-import {driverGlazing,vehicleDetails,vehicleTrim} from './vehicle-details.js?v=2'
+import {driverGlazing,vehicleDetails,vehicleTrim} from './vehicle-details.js?v=3'
 
 // The traffic GLBs use a single indexed primitive with baked vertex colours.
 // The separate library includes other formats which never enter this loader.

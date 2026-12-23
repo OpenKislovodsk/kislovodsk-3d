@@ -421,7 +421,7 @@ import {pedestrians} from './pedestrians.js?v=16'
 import {fountainSound} from './fountainSound.js?v=1'
 import {isZmkBuilding,paintZmk,zmk} from './zmk.js?v=2'
 import {boulevardPair} from './boulevardPair.js?v=5'
-import {vehicles as createVehicles} from './vehicles.js?v=9'
+import {vehicles as createVehicles} from './vehicles.js?v=10'
 import {createParking} from './parking.js?v=37'
 let parking
 import {trafficPlan,signalLights} from './junctions.js?v=29'
