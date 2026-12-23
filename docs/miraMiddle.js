@@ -28,16 +28,6 @@ function bank(p){
  p.box(0,6.37,1.46,11,.32,3.78,'#74756a')
  for(let i=-12;i<=12;i++)p.box(i*.42,5.72,3.11,.18,.28,.22,cream)
 }
-function fence(p){
- p.box(0,-.16,0,3,1.62,.34,clay)
- for(let i=-1;i<=1;i+=2){
-  p.box(i*1.39,.57,0,.29,3.43,.42,clay)
-  p.box(i*1.39,2.28,0,.43,.14,.55,cream)
- }
- for(let i=-5;i<=5;i++)p.cyl(.225*i,1.26,0,.043,1.53+.23*Math.cos(i*.34),iron)
- for(const y of [.83,1.8])p.box(0,y,0,2.8,.076,.09,iron)
- for(const s of [-1,1])for(const t of [-1,1])p.rod(s*.7,1.31,.05,0,1.31+t*.43,.05,.057,iron)
-}
 function shop(p,name,pharmacy){
  const trim=pharmacy?'#318346':'#54342b'
  p.box(0,1.35,0,11.3,5.25,.74,'#edd2a2')
@@ -64,11 +54,29 @@ export function miraMiddle(art,height,roads){
  }
  art.level('land',720)
  bank(at(-431.31,376,-1.66))
- for(const z of [364,367,370,381,384,393,396,399])fence(edge(z,-10))
- const three=at(-401.66,399.5,1.471)
+ const three=at(-402.64,399.5,1.471)
  three.box(0,1.79,0,49.9,8.94,.65,'#dbb470')
  for(const y of [.38,3.5,6.16])three.box(0,y,.26,50,.2,.47,cream)
- for(let k=-7;k<=7;k++)for(const y of [1.94,4.87])panes(three.frame(0,0,.31),k*3.25,y,1.46,1.82)
+ for(let k=-7;k<=7;k++)for(const y of [1.94,4.87]){
+  if(k<5||y>3)panes(three.frame(0,0,.31),k*3.25,y,1.46,1.82)
+  else{
+   const q=three.frame(k*3.25,0,.48)
+   const w=k===7?1.54:2.92
+   q.box(0,1.46,0,w,3.01,.13,'#51342c')
+   for(const u of [-1,1]){
+    q.box(u*w*.25,1.56,.08,w*.46,2.55,.06,'#624139')
+    for(const v of [.83,2.1])q.box(u*w*.25,v,.12,w*.38,1.07,.03,'#55362d')
+   }
+   if(k===7){
+    q.box(0,3.63,.47,2.86,.18,1.11,cream)
+    for(let i=-6;i<=6;i++)q.cyl(i*.218,4.09,1.01,.037,.89,iron)
+    for(const h of [3.82,4.46]){
+     q.box(0,h,1,2.76,.06,.06,iron)
+     for(const s of [-1,1])q.box(s*1.35,h,.5,.06,.06,1,iron)
+    }
+   }
+  }
+ }
  const lodge=edge(437,12.4)
  lodge.box(0,1.15,0,4.14,4.36,4.4,'#e3bf81')
  lodge.part('pyr',0,4.08,0,5.28,1.59,5.5,'#963d31')

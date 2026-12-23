@@ -9,7 +9,7 @@ const stops=[
 export function miraBays(){
  const rows=[]
  for(let i=0;i<4;i++)rows.push([-312+i*-4.6,212+i*4.6,PI*.75,0])
- for(let i=0;i<5;i++)rows.push([-372-i*4.25,255+i*4.25,-.78,0])
+ for(let i=0;i<5;i++)rows.push([-370-i*4.15,253+i*4.15,-.78,0])
  for(let i=0;i<7;i++)rows.push([-410.3+i*.36,502+i*2.96,1.69,2])
  for(let i=0;i<4;i++)rows.push([-137.5,750.5+i*3,PI/2,2])
  return rows
@@ -31,7 +31,7 @@ export function paintMira(c,r,real){
  line([-313,191,-369,247],9.3,'#cdbfae')
  line([-321,206,-337,222],4.6,surface)
  line([-310,208,-330,228],4.3,surface)
- line([-368,253,-392,277],4.3,surface)
+ line([-368,251,-390,273],4.3,surface)
  line([-410.6,499,-407.8,524],9,surface)
  line([-402,478,-400,499],10,'#cfc4ad')
  line([-411,539,-408,565],11,'#cdc2ae')
