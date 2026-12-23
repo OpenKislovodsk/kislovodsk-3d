@@ -17,7 +17,7 @@ export function movement(world,factories){
  }
 }
 
-export function keyboardNavigation({$,cv,modes,attitude,rotatesMap,refresh,expandedMap,busy,wake,beam,lit,begin,holdAltitude}){
+export function keyboardNavigation({$,cv,modes,attitude,refresh,flying,busy,wake,beam,lit,begin,holdAltitude}){
  const keys=new Map(),velocity=[0,0,0,0,0,0]
  const actions={
   KeyW:[0,1],ArrowUp:[0,1],KeyS:[0,-1],ArrowDown:[0,-1],
@@ -38,7 +38,7 @@ export function keyboardNavigation({$,cv,modes,attitude,rotatesMap,refresh,expan
  }
  function step(now){
   if(last===null)return
-  if((!modes.ground&&!expandedMap())||document.hidden||busy()){stop();return}
+  if((!modes.ground&&!flying())||document.hidden||busy()){stop();return}
   const seconds=(now-last)/1000,elapsed=clamp(seconds,0,.08)
   // Smooth frame-time spikes without quantising movement to the FPS badge.
   if(elapsed>0)pace=pace?pace+.22*(min(elapsed,max(.033,pace*1.65))-pace):clamp(elapsed,.012,.035)
@@ -64,7 +64,7 @@ export function keyboardNavigation({$,cv,modes,attitude,rotatesMap,refresh,expan
  }
  function down(e){
   const code=e.code||e.key
-  if((!modes.ground&&!expandedMap())||e.altKey||e.ctrlKey||e.metaKey||e.isComposing||e.defaultPrevented||
+  if((!modes.ground&&!flying())||e.altKey||e.ctrlKey||e.metaKey||e.isComposing||e.defaultPrevented||
    e.target.isContentEditable||e.target.closest?.('input,textarea,select,dialog,[role="slider"]')||$('dialog').open)return
   if(modes.ground&&!/^(Key[WASDQE]|Arrow(Up|Down|Left|Right))$/.test(code))return
   buttons.get(code)?.classList.add('pressed')
@@ -112,13 +112,14 @@ export function keyboardNavigation({$,cv,modes,attitude,rotatesMap,refresh,expan
   }
   b.onclick=e=>{if(!e.detail){press();up({code})}}
  }
- // A right drag and the focus it gives the canvas must not release WASD.
+ // Looking around must never release the flight keys.
  for(const name of ['pointerdown','focusin'])window.addEventListener(name,e=>{
   if(pad.contains(e.target))return
-  if(e.target!==cv||(name==='pointerdown'&&!modes.ground&&!rotatesMap(e)))stop()
+  if(e.target!==cv&&!e.target.closest?.('#altitude'))stop()
  },true)
- for(const name of ['blur','wheel','pagehide','hashchange'])
+ for(const name of ['blur','pagehide','hashchange'])
   window.addEventListener(name,stop,{capture:true,passive:true})
+ window.addEventListener('wheel',e=>{if(!flying())stop()},{capture:true,passive:true})
  document.addEventListener('visibilitychange',stop)
  return {step,stop,get moving(){return last!==null}}
 }

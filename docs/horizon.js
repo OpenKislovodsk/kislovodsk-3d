@@ -193,7 +193,7 @@ export function horizon(scene,camera,refresh,height,imagery){
  const layer=new T.Mesh(new T.PlaneGeometry(2,2),mat)
  layer.frustumCulled=false;layer.renderOrder=10000;layer.visible=false;scene.add(layer)
  const dial=document.getElementById('altitude'),readout=dial.querySelector('strong')
- const label=dial.querySelector('span')
+ const label=dial.querySelector('.reference'),unit=dial.querySelector('small')
  let agl=false
  dial.onclick=()=>{
   agl=!agl
@@ -211,8 +211,10 @@ export function horizon(scene,camera,refresh,height,imagery){
   uniforms.sunlight.value=1-.86*night
   layer.visible=ready===2&&active&&y>3100
   if(dial.parentElement.classList.contains('guided')){
-   readout.textContent=m<100000?m.toLocaleString('ru-RU')+' м':Math.round(m/1000).toLocaleString('ru-RU')+' км'
-   dial.style.setProperty('--angle',(m%1000)*.36+'deg')
+   const value=(m<100000?m:Math.round(m/1000)).toLocaleString('ru-RU')
+   const suffix=m<100000?'м':'км'
+   if(readout.textContent!==value)readout.textContent=value
+   if(unit.textContent!==suffix)unit.textContent=suffix
   }
  }
  const turn=new T.Quaternion(),coastAxis=new T.Vector3()
