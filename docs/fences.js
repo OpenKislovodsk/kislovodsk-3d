@@ -111,6 +111,7 @@ export function fences(scene,mobile){
    // Surveyed walls on Rubina and Uchitelskaya.
    if([8052,8055,8056,8067,8069,8070,16270,16271,16272,7643,8047,8049,16232,5381,7635,7638,7639].includes(row[0]))continue
    // Custom walls and gates on Suvorova and Kubanskaya.
+   if(row[0]===4292)continue // Kuibysheva yield sign and exit
    if([7739,7816,17663,7776,7777].includes(row[0]))continue
    // The surveyed garden wall across from City Centre replaces these gates.
    if([1530,1532,1574,1524,1534,1632,3827,3826,10662,10663,14579,1779,2807,15217,15218,3730,14530,14531,14532].includes(row[0])||row[0]===14840||row[0]===14841)continue
