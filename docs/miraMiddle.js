@@ -28,21 +28,13 @@ function bank(p){
  p.box(0,6.37,1.46,11,.32,3.78,'#74756a')
  for(let i=-12;i<=12;i++)p.box(i*.42,5.72,3.11,.18,.28,.22,cream)
 }
-function shop(p,name,pharmacy){
- const trim=pharmacy?'#318346':'#54342b'
+function shop(p,name){
+ const trim='#54342b'
  p.box(0,1.35,0,11.3,5.25,.74,'#edd2a2')
  for(let i=-2;i<=2;i++)panes(p.frame(0,0,.33),i*2.17,i?1.64:1.29,1.85,i?1.94:2.67)
  p.box(0,3.23,1.05,11.52,.21,1.66,trim,0,0,0,.19)
  p.box(0,3.1,1.87,11.52,.54,.12,trim)
  p.sign(0,3.12,1.94,5.6,.5,name,cream,trim)
- if(pharmacy){
-  p.box(4.3,3.84,1.49,.12,.12,2.5,iron)
-  for(const a of [0,Math.PI/2]){
-   const q=p.frame(4.3,3.17,2.54,a)
-   q.box(0,0,0,1.28,.38,.34,'#22ae4d')
-   q.box(0,0,0,.38,1.28,.38,'#22ae4d')
-  }
- }
 }
 export function miraMiddle(art,height,roads){
  const line=roads[117][2],at=(x,z,a=0)=>art.place(x,height(x,z),z,a)
@@ -100,8 +92,7 @@ export function miraMiddle(art,height,roads){
  stair.box(-2.06,1.01,1.76,3.9,1.5,3.65,'#b9a585')
  stair.box(-5.8,3.99,.61,8.1,1.09,.62,'#b72b30')
  stair.sign(-5.8,3.99,.94,7.8,.94,'МАГНИТ',cream,'#b72b30')
- shop(at(-379.7,490,1.453),'Пироговъ Дом',false)
- shop(at(-374.32,535,1.453),'ЛОТОС',true)
+ shop(at(-379.7,490,1.453),'Пироговъ Дом')
  // Keep clear of the access lanes, parked vehicles and both bus shelters.
  for(const side of [-1,1]){
   const row=side<0?[337,352,364,376,395,404,414,428,441,453,465,475,496,529,564,574]:

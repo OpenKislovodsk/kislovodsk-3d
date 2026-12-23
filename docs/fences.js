@@ -39,7 +39,8 @@ export function frontage(row,ground,detail,box){
   }
  }
  for(const side of [-1,1]){
-  const run=(side<0?left:right)-gap,count=ceil(run/(resort?3.2:2.65))
+  // The south end of the clinic fence stops before the new parking bays.
+  const run=(side<0?(id===1758?11:left):right)-gap,count=ceil(run/(resort?3.2:2.65))
   const step=run/count
   let a=side*gap,ya=base(a)
   pier(a,ya,true)

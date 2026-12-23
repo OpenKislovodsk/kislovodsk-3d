@@ -29,6 +29,17 @@ export function fortEdge(art,height,r,p,b){
    const u=w*((i+.5)/n-.5)
    for(const y of [1.7,4.7]){
     if(y+.8>h||bars&&y>2)continue
+    if(id===3597&&i===0&&y<2){
+     const g=f.frame(u,0,.24)
+     g.box(0,1.44,0,3.01,3.25,.14,'#47342b')
+     for(const s of [-1,1]){
+      g.box(s*.72,1.34,.096,1.4,2.93,.1,'#5e4033')
+      for(const h of [.73,2.12])g.box(s*.72,h,.17,1.18,1.19,.08,'#68483a')
+      g.box(s*1.54,1.41,.035,.19,3.37,.29,'#d2aa70')
+     }
+     g.box(0,3.09,.1,3.32,.18,.37,'#f3e2c3')
+     continue
+    }
     f.box(u,y,.2,1.5,1.7,.12,'#faf3da')
     f.box(u,y,.28,1.33,1.51,.06,'#48606b')
     if(bars)for(let j=-2;j<=2;j++)f.box(u+j*.25,y,.35,.05,1.58,.05,iron)
