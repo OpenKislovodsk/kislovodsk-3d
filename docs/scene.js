@@ -1,3 +1,7 @@
+import {zaryaRoad,paintZarya,zaryaLights} from './zaryaRoad.js?v=1'
+import {zaryaEdge} from './zaryaEdge.js?v=1'
+import {zaryaPines} from './zaryaPines.js?v=1'
+import {prudPost,paintPrudPost} from './prudPost.js?v=1'
 import {birchRavine,ravineWater,paintRavine,ravineBays} from './birchRavine.js?v=1'
 import {birchSpan} from './birchSpan.js?v=1'
 import {birchHomes} from './birchHomes.js?v=1'
@@ -303,7 +307,7 @@ import {herzen,paintHerzen,herzenBays,herzenLamp} from './herzen.js?v=1'
 import {herzenWest} from './herzenWest.js?v=2'
 import {herzenMiddle} from './herzenMiddle.js?v=1'
 import {herzenEast} from './herzenEast.js?v=1'
-import {mira,miraBays,paintMira} from './mira.js?v=16'
+import {mira,miraBays,paintMira} from './mira.js?v=17'
 import {miraNorth} from './miraNorth.js?v=2'
 import {miraMiddle} from './miraMiddle.js?v=3'
 import {miraSouth} from './miraSouth.js?v=1'
@@ -764,6 +768,18 @@ function markings(c,roads,junctions,x,z,b,real,fine){
     }
    }
   }
+  if(r.a===d.r[69][2])continue
+  if(r.a===d.r[417][2]){
+   c.save()
+   c.beginPath();c.rect(2180,1927,395,450);c.clip()
+   stroke(stripe(r,0),.135,'#e7e5dc',[3,4])
+   c.restore()
+   c.save()
+   c.beginPath();c.rect(2180,1877,72,50);c.clip()
+   stroke(stripe(r,0),.14,'#e7e5dc')
+   c.restore()
+   continue
+  }
   if(r.a===d.r[384][2])continue
   if(r.a===d.r[105][2]||r.a===d.r[618][2]||r.a===d.r[1967][2])continue
   if(r.a===d.r[1109][2]||r.a===d.r[1110][2])continue
@@ -1154,6 +1170,8 @@ function roads(){
   if(abs(x-489)<b+38&&abs(z+133)<b+38)paintHerzenCourt(c,d.r,real,span<=112)
   if(abs(x-431)<b+50&&abs(z-68)<b+23)paintVolodCourt(c,d.r,real,span<=112)
   if(abs(x-1405)<b+26&&abs(z-1358)<b+24)paintParkCrest(c,d.r,real,span<=112)
+  if(abs(x-1840)<b+325&&abs(z-1699)<b+112)paintZarya(c,d.r,d.p,real,span<=112)
+  if(abs(x-2171)<b+70&&abs(z-1830)<b+70)paintPrudPost(c,d.r,real,span<=112)
   if(abs(x-1395)<b+151&&abs(z-1242)<b+435)paintClimb(c,d.r,real,span<=112)
   if(abs(x-1400)<b+48&&abs(z-699)<b+133)paintValleySouth(c,d.r,real,span<=112)
   if(abs(x-1735)<b+465&&abs(z-466)<b+172)paintValley(c,d.r,d.p,real,span<=112)
@@ -1636,7 +1654,7 @@ function buildings(){
    else if(entry.clinic)hospitalDetails(entry,city.b[id],base,top)
    else if(id!==1569&&id!==1567)dress(art,entry,city.b[id],id,base,top,height,d.r,city.b)
   }
-  const localRoof=({7894:'#6f5651',7895:'#94374e',7896:'#756460',16435:'#777573',16436:'#85847c',7902:'#a4503c',1569:"#7d3036",1567:"#686568"})[id]??villaRoofs[id]??(id===1752?'#74665e':id===3578?'#684537':id===3524?'#777974':lakeRoof[id]??ostRoof[id]??kirRoof[id]??zanRoof[id]??medRoof[id]??octRoof[id]??erRoof[id]??lomRoof[id]??podRoof[id]??(id===16589?'#ad4134':voyRoof(id))),localWall=({7894:'#afa394',7895:'#eee7d8',7896:'#b8b5a7',16435:'#eee9e0',1569:"#b54d58",1567:"#bcb0a1"})[id]??villaWalls[id]??(id===1752?'#f3ede4':kolColors[id]??clinicColors[id]??mirColors[id]??(id===7918?'#dd9a67':id===15662?'#d6b061':id===1642?'#e4d9bf':lakeWall[id]??ostWall[id]??kirWall[id]??zanWall[id]??medWall[id]??octWall[id]??erWall[id]??lomWall[id]??podWall[id]??voyWall(id)))
+  const localRoof=({12062:'#724335',7894:'#6f5651',7895:'#94374e',7896:'#756460',16435:'#777573',16436:'#85847c',7902:'#a4503c',1569:"#7d3036",1567:"#686568"})[id]??villaRoofs[id]??(id===1752?'#74665e':id===3578?'#684537':id===3524?'#777974':lakeRoof[id]??ostRoof[id]??kirRoof[id]??zanRoof[id]??medRoof[id]??octRoof[id]??erRoof[id]??lomRoof[id]??podRoof[id]??(id===16589?'#ad4134':voyRoof(id))),localWall=({12062:'#f5f2e4',7894:'#afa394',7895:'#eee7d8',7896:'#b8b5a7',16435:'#eee9e0',1569:"#b54d58",1567:"#bcb0a1"})[id]??villaWalls[id]??(id===1752?'#f3ede4':kolColors[id]??clinicColors[id]??mirColors[id]??(id===7918?'#dd9a67':id===15662?'#d6b061':id===1642?'#e4d9bf':lakeWall[id]??ostWall[id]??kirWall[id]??zanWall[id]??medWall[id]??octWall[id]??erWall[id]??lomWall[id]??podWall[id]??voyWall(id)))
   if(localRoof)roof.set(localRoof)
   if(localWall)color.set(localWall)
   const wallTone=['#e3dbca','#c4b8aa','#e4dfd4','#cac1ae','#d2b7a0','#d3cabe','#ded6c9']
@@ -1824,6 +1842,7 @@ function traffic(){
   z>249&&z<278&&abs(x+z+115)<4||
   z>498&&z<525&&abs(x+410)<5))
  lampSites=lampSites.filter(([x,z])=>!herzenLamp(x,z))
+ lampSites=zaryaLights(lampSites,d.r)
  roadRoutes=routes;carGroup=new T.Group();scene.add(carGroup)
  trafficControl=trafficPlan(roadRoutes,conflicts)
  signalUpdate=signalLights(trafficControl.signals,carGroup,T,batch,put,upload,bridgeGround,touchDevice)
@@ -1847,10 +1866,15 @@ function lights(){
  lx=X;lz=Z;posts.count=glows.count=bulbs.count=lampParts.count=collars.count=0
  const distance=([x,z])=>(x-X)**2+(z-Z)**2
  const sites=lampSites.filter(a=>distance(a)<1550**2).sort((a,b)=>distance(a)-distance(b)).slice(0,3000)
- for(const [x,z,dx,dz,twin] of sites){
+ for(const [x,z,dx,dz,twin,parkHook] of sites){
   const y=bridgeGround(x,z),close=(x-X)**2+(z-Z)**2<460**2
   const street=Number.isFinite(dx),angle=street?Math.atan2(dz,-dx):0
   const u=street?dz:0,v=street?-dx:0
+  if(parkHook){
+   put(bulbs,x+u*1.42,y+4.74,z+v*1.42,.46,.41,.46)
+   put(glows,x+u*2,y+.55,z+v*2,16,1,16)
+   continue
+  }
   put(posts,x,y+3,z,.17,6.12,.17)
   if(close){
    put(collars,x,y+.34,z,.32,.7,.32,0x313d41)
@@ -2312,7 +2336,7 @@ async function setup(){
  for(const build of [ermStreet,fortEdge,ermEdge,podEdge])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [katStreet,katEast,katMid,katWest])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [depotWalk,depotLot,depotEdge,spaGate])build(art,height,d.r,d.p,city.b,lampSites)
- for(const build of [birchRavine,birchSpan,birchHomes,birchGates,kabLane,kabMid,kabEast,kabWest,cascadeCourt,herzenCourt,volodCourt,parkChestnuts,parkBend,parkCrest,parkClimb,valleyLaneTrees,valleySouth,roseKiosk,roseBirch])build(art,height,d.r,d.p,city.b,city.trees)
+ for(const build of [zaryaRoad,zaryaEdge,zaryaPines,prudPost,birchRavine,birchSpan,birchHomes,birchGates,kabLane,kabMid,kabEast,kabWest,cascadeCourt,herzenCourt,volodCourt,parkChestnuts,parkBend,parkCrest,parkClimb,valleyLaneTrees,valleySouth,roseKiosk,roseBirch])build(art,height,d.r,d.p,city.b,city.trees)
  sanPines(art,height,d.r,d.p,city.b,city.trees)
  for(const build of [sanRed,sanWall,sanTrail,healingCourt,villaFour,villaTower,villaWest,parkGate,lowerAlley,parkCafe,fortYard,clinicDrive,clinicCourt,chapelGate,ermGate,mirWall,mirGarden,sapLane,mirPlaza,rowStreet,rowShops,rowSha,rowEsk,gorGate,gorLane,gorSouth,gorWalk,luchTunnel,luchBend,luchCanopy,luchGrove,safCourt,safIron,safNorth,safPost,galleryCourt,hotelCourt,hallCourt,rebDetail])build(art,height,d.r,d.p,city.b)
  for(const build of [kurgStreet,kurgWest,kurgMid,kurgEast])build(art,height,d.r,d.p,city.b,lampSites)
