@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Сверка улиц · Кисловодск 3D</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.5 system-ui;margin:0 auto;padding:24px;max-width:980px;color:#163437;background:#f4f6f3}
+h1{font-size:clamp(1.65rem,5vw,2.6rem);letter-spacing:-.045em;margin:.7em 0 0}p,small{color:#496365}a{color:#006b63;text-underline-offset:3px}
+header{position:sticky;top:0;background:#f4f6f3;padding:12px 0}select,button{font:inherit;border:1px solid #abc4bd;border-radius:9px;background:white;color:inherit;padding:.55em;max-width:100%}
+header,article,nav{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:space-between}
+article{padding:16px;background:white;border-radius:12px;margin:8px 0}article label{min-width:145px}input{accent-color:teal;width:17px;height:17px;vertical-align:middle}
+article:has(:checked){background:#dbede6}button{cursor:pointer}button:disabled{opacity:.4}footer{margin:22px 0}
+</style>
+<a href="./">← Кисловодск 3D</a>
+<h1>Сверка улиц</h1>
+<p>Сравните городскую модель с панорамой в Яндекс Картах. Точки расставлены по дорожной сети проекта с шагом до 65 м. Привязка приблизительная, съёмка есть не везде. Отметки о просмотре сохраняются только в этом браузере.</p>
+<header><select id="street" aria-label="Улица"></select><span id="count" aria-live="polite">Загрузка…</span></header>
+<main></main><nav><button id="prev">← Назад</button><span id="page"></span><button id="next">Дальше →</button></nav>
+<footer><small>Дорожная сеть © <a href="https://www.openstreetmap.org/copyright">участники OpenStreetMap</a> · ODbL</small></footer>
+<script type="module">
+import {samples,panorama,view} from './survey.js?v=1'
+const get=id=>document.getElementById(id),street=get('street'),list=document.querySelector('main')
+const key='kislovodsk-survey-1',size=20
+let page=0,done=new Set()
+try{done=new Set(JSON.parse(localStorage.getItem(key)||'[]'))}catch{}
+try{
+ const points=samples((await (await fetch('./map.json')).json()).r)
+ for(const name of [...new Set(points.map(p=>p.name))].sort((a,b)=>a.localeCompare(b,'ru')))street.add(new Option(name,name))
+ street.value='Вокзальная улица'
+ function render(){
+  const rows=points.filter(p=>p.name===street.value).sort((a,b)=>Math.hypot(a.x-155,a.z+98)-Math.hypot(b.x-155,b.z+98))
+  const update=()=>get('count').textContent='Просмотрено '+rows.filter(p=>done.has(p.id)).length+' из '+rows.length+' · всего точек '+points.length
+  update();list.replaceChildren()
+  for(const p of rows.slice(page*size,(page+1)*size)){
+   const row=document.createElement('article'),label=document.createElement('label'),check=document.createElement('input')
+   check.type='checkbox';check.checked=done.has(p.id)
+   check.onchange=()=>{
+    if(check.checked)done.add(p.id);else done.delete(p.id)
+    update()
+    try{localStorage.setItem(key,JSON.stringify([...done]))}catch{get('count').textContent='Отметки доступны до закрытия страницы'}
+   }
+   label.append(check,' Точка '+p.id);row.append(label)
+   const links=document.createElement('nav')
+   for(const [text,url] of [['В 3D',view(p)],['По улице ↗',panorama(p)],['Обратно ↗',panorama(p,180)]]){
+    const a=document.createElement('a');a.textContent=text;a.href=url;a.target='_blank';a.rel='noopener noreferrer';links.append(a)
+   }
+   row.append(links);list.append(row)
+  }
+  get('page').textContent=(page+1)+' / '+Math.ceil(rows.length/size)
+  get('prev').disabled=!page;get('next').disabled=(page+1)*size>=rows.length
+ }
+ function move(n){page=n;render();scrollTo(0,0)}
+ street.onchange=()=>move(0);get('next').onclick=()=>move(page+1);get('prev').onclick=()=>move(page-1);render()
+}catch{get('count').textContent='Не удалось загрузить дорожную сеть'}
+</script></html>

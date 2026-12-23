@@ -54,7 +54,7 @@ export function createParking(group,mobile,lights,crossings){
   m.setColorAt(m.count++,color.setHex(tint))
  }
  const key=(x,z)=>Math.floor(x/80)*1024+Math.floor(z/80)
- const ready=fetch(new URL('./parking.json?v=1',import.meta.url)).then(response=>{
+ const ready=fetch(new URL('./parking.json?v=2',import.meta.url)).then(response=>{
   if(!response.ok)throw Error(response.status)
   return response.json()
  }).then(rows=>{

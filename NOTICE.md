@@ -33,3 +33,5 @@
 Дополнительные ориентиры дают [фотографии центра МЧС](https://www.kurort26.ru/sanatorium/kislovodsk/fgbu_sanatorno_reabilitatsionnyy_tsentr_mchs_rossii/gallery/), материалы о [заводе «Нарзан»](https://stavexport.ru/exporters/akcionernoe-obshhestvo-narzan/), [концертном центре](https://atvmedia.ru/news/culture/82307) и [пригородных поездах КМВ](https://travel.yandex.ru/journal/na-elektrichke-po-kurortam-kavkazskih-mineralnyh-vod/).
 
 Геометрия создана для карты. Фасады, герб, озеленение, размещение корпусов «Байсада» и составы поездов реконструированы приблизительно. Фазы светофоров и маршруты транспорта условные.
+
+Уличное оформление Вокзальной в `vokzalnaya.js` — авторская стилизация. Для визуальной сверки использованы [панорамы Яндекс Карт 2025 года](https://yandex.ru/maps/11062/kislovodsk/?ll=42.722340%2C43.900801&z=19&l=stv%2Csta&panorama%5Bpoint%5D=42.722340%2C43.900801&panorama%5Bdirection%5D=265%2C0). Снимки в поставку не входят. Точки страницы `survey.html` вычисляются по дорожной сети `map.json` (© участники OpenStreetMap, ODbL). Направления, размеры и положение элементов приблизительные.

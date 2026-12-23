@@ -1,3 +1,4 @@
+import {stationStreet,forecourtHeight} from './vokzalnaya.js?v=2'
 import {addParkPaths,parkPaint,plantPark,parkShrubs} from './park.js?v=1'
 import {railwayScenery,railwayTraffic} from './railway.js?v=1'
 import {updateBoulevard,boulevardClear} from './boulevard.js?v=1'
@@ -13,7 +14,7 @@ import {landscape} from './landscape.js?v=46'
 import {setupSettings} from './settings.js?v=111'
 import {pedestrians} from './pedestrians.js?v=5'
 import {vehicles as createVehicles} from './vehicles.js?v=5'
-import {createParking} from './parking.js?v=4'
+import {createParking} from './parking.js?v=5'
 let parking
 import {trafficPlan,signalLights} from './junctions.js?v=5'
 let trafficControl,signalUpdate
@@ -55,6 +56,7 @@ function height(x,z){
   original+=(-45.15+(z+210)*.009-original)*(1-T.MathUtils.smoothstep(edge,0,30))
  }
  let u0=(x-994)*.966+(z+92)*.259,v0=-(x-994)*.259+(z+92)*.966
+ original=forecourtHeight(x,z,original)
  original=sportsGrade(x,z,original)
  return original+(12-original)*clamp(min(u0+19,144-u0,v0+19,80-v0)/19,0,1)
 }
@@ -235,13 +237,14 @@ function graphicsSettings(){
 }
 let streetsByPath,detailMaps
 function streetNetwork(){
+ const motor=new Set(city.lines.map(([,p])=>p.join()))
  const nodes=new Map()
  streetsByPath=new Map()
  const network=d.r.map(([w,name,a],id)=>{
   let [count,back,major,walk]=roadTags[id]||[]
   let lanes=count||max(1,round(w/3.2))
   let split=back??max(1,floor(lanes/2))
-  let r={w,name,a,lanes,split,major,walk,marked:!walk&&lanes>1&&(major||count||w>=6),lines:new Map()}
+  let r={paved:w<4.5&&name&&motor.has(a.join()),w,name,a,lanes,split,major,walk,marked:!walk&&lanes>1&&(major||count||w>=6),lines:new Map()}
   streetsByPath.set(a.join(),r)
   for(let i=0;i<a.length;i+=2){
    let key=a[i]+','+a[i+1],node=nodes.get(key)
@@ -281,7 +284,7 @@ function markings(c,roads,junctions,x,z,b,real,fine){
  for(let [extra,color] of [[1.94,real?'#aca698':'#e4dac3'],[1.04,'#827f77'],[.87,'#d1cdc0'],[.52,'#484a4b'],[.17,'#757579'],[0,asphalt]]){
   for(let r of roads){
    if(r.walk)continue
-   if(r.w<4.5){
+   if(r.w<4.5&&!r.paved){
     if(extra===0)stroke(r.p,r.w+.28,real?'#888684':'#bcb8ae')
     continue
    }
@@ -356,7 +359,7 @@ function markings(c,roads,junctions,x,z,b,real,fine){
   let n=max(3,round(w/1.03)),step=(w-.45)/n
   for(let j=0;j<n;j++){
    let edge=-w*.5+.225+j*step
-   if(dual){c.fillStyle='#e7b648';c.fillRect(-1.85,edge,3.7,step)}
+   if(dual||u===148&&v===-102||u===146&&v===-96){c.fillStyle='#e7b648';c.fillRect(-1.85,edge,3.7,step)}
    c.fillStyle='#eae7dc'
    c.fillRect(-1.85,edge+step*.23,3.7,step*.54)
   }
@@ -444,6 +447,10 @@ function roads(){
  }
  addParkPaths(add,d.p,city.woods)
  for(let a of d.t)add(a,'#686358',3.6)
+ // Station promenade and the paved access loop.
+ add([56,-123,119,-123,155,-114,188,-99,188,-89,158,-98,129,-103,62,-105],'#d4b898')
+ add([61,-107,130,-105,152,-98,137,-94,116,-80,100,-76,84,-82,61,-98],'#797979')
+ add([152,-88,179,-80,183,-86,160,-97],'#cdb49a')
  for(let [w,n,a] of d.r)add(a,'#fcf3dc',w+3.4)
  for(let [w,n,a] of d.r)add(a,w<4?'#bcb8ae':'#919599',w+.45)
  for(let r of network){
@@ -467,6 +474,13 @@ function roads(){
    else{c.fillStyle=tint;c.fill(o.p,'evenodd')}
   }
   if(span<=3200)markings(c,network.filter(r=>(span<=384||r.major||/Победы/.test(r.name))&&r.right>=x-b&&r.left<=x+b&&r.bottom>=z-b&&r.top<=z+b),junctions,x,z,b,real,span<=112)
+  if(span<=384&&abs(x-103)<b+28&&abs(z+100)<b+6){
+   c.save();c.translate(79.5,-98.0);c.rotate(.03)
+   c.fillStyle='#e9e4cf'
+   for(let j=0;j<=16;j++)c.fillRect(j*3-.05,-2.77,.1,5.54)
+   c.fillRect(0,-2.8,48,.12)
+   c.restore()
+  }
   paintPostOffice(c,x,z,b,real)
   tx.needsUpdate=true
   return tx
@@ -1323,6 +1337,7 @@ async function setup(){
  await paintStep(72)
  buildings();waters=waterfront(scene,art,lake);ringCliff=landmarks(art,atlas,height,scene,await models);trackwork()
  railwayScenery(art,d.t,height,railY)
+ stationStreet(art,height)
  parkShrubs(art,city,height)
  riverDecks=buildBridges(scene,art,d,height)
  art.finish()

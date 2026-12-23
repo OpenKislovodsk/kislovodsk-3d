@@ -1,0 +1,32 @@
+// Points belong to the project road network. The external viewer chooses
+// its own nearest available photo. No images or API responses are stored.
+export function samples(roads){
+ const out=[]
+ for(const [id,[width,name,path]] of roads.entries()){
+  let distance=0,edges=[]
+  for(let i=2;i<path.length;i+=2){
+   const x=path[i-2],z=path[i-1],dx=path[i]-x,dz=path[i+1]-z,len=Math.hypot(dx,dz)
+   if(!len)continue
+   edges.push({x,z,dx,dz,len,start:distance})
+   distance+=len
+  }
+  const count=Math.ceil(distance/65)
+  let k=0
+  for(let j=0;j<count;j++){
+   const s=(j+.5)*distance/count
+   while(k+1<edges.length&&edges[k+1].start<=s)k++
+   const {x,z,dx,dz,len,start}=edges[k],t=(s-start)/len
+   out.push({id:id+'-'+j,name:name||'Без названия',width,x:x+dx*t,z:z+dz*t,az:Math.atan2(dx,-dz)*180/Math.PI})
+  }
+ }
+ return out
+}
+export function panorama({x,z,az},turn=0){
+ const u=new URL('https://yandex.ru/maps/11062/kislovodsk/')
+ const coord=(42.72+x/80340).toFixed(6)+','+(43.9-z/111120).toFixed(6)
+ u.search=new URLSearchParams({ll:coord,z:19,l:'stv,sta','panorama[point]':coord,'panorama[direction]':((Math.round(az)+turn+360)%360)+',0'})
+ return u.href
+}
+export function view({x,z,az}){
+ return './#v3,'+[Math.round(x),Math.round(z),45,(-az*Math.PI/180).toFixed(3),.7,780,-1,'1111110000000111111',100,0].join(',')
+}

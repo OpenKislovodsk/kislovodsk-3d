@@ -94,5 +94,9 @@ for(const [w,name,a] of map.r){
   }
  }
 }
+// Perpendicular bays between the Vokzalnaya access aisle and the
+// outbound carriageway. Keep the gaps for access and the crossing.
+for(let j=0;j<16;j++)if(![3,8,9,14].includes(j))
+ bays.push([81+3*j,+(-97.95+.09*j).toFixed(2),j%3?-.03:3.1116,1])
 writeFileSync(new URL('parking.json',docs),'[\n'+bays.map(b=>JSON.stringify(b)).join(',\n')+'\n]\n')
 console.log(['curb','yard','resort'].map((name,k)=>[name,bays.filter(a=>a[3]===k).length]))
