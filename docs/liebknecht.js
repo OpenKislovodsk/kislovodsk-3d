@@ -158,6 +158,14 @@ export function intersection(art,height){
   }
  }
  for(const side of [-1,1])crossing(at(side*4.55-2.55,-13.85,side>0?0:Math.PI))
+ // Matching high-mounted signs over the two vehicle signals at
+ // the standalone crossing in front of the congress centre.
+ for(const [u,v] of [[8,-31],[-8,29]]){
+  const len=Math.hypot(u,v),dx=u/len,dz=v/len
+  const x=-122-dx*4.7-dz*7.15,z=-1358-dz*4.7+dx*7.15
+  const p=art.place(x,height(x,z),z,Math.atan2(dx,-dz))
+  crossing(p.frame(0,2.02,0))
+ }
  for(const u of [18,31,44]){
   const pot=at(u,-15.7)
   pot.part('cup',0,.53,0,1.69,1.17,1.69,'#ab5b42')

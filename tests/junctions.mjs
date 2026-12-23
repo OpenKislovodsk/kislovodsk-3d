@@ -159,3 +159,36 @@ console.log('Oncoming priority, queue of six, full stop and ordered restart pass
  }
  assert.ok(side.travel>48.25)
 }
+
+// Rechnoy has no traffic lights. The congress centre has one zebra
+// with opposing heads and a shared all-red interval.
+const congressHeads=simulation.signals.filter(({stop:{junction:j}})=>j.x===-122&&j.z===-1358)
+assert.equal(congressHeads.length,2)
+assert.ok(!simulation.signals.some(({stop:{junction:j}})=>j.x===-149&&j.z===-1258))
+const walkNode=congressHeads[0].stop.junction
+assert.equal(walkNode.groups,1)
+assert.equal(walkNode.pedestrian,20)
+import {carriageway,crosswalks} from '../docs/crosswalks.js'
+const stripes=[[-122,-1358,12.8,-1.3102,0]]
+const congressWalks=crosswalks({signals:congressHeads},stripes,carriageway(map),{ground:()=>0,blocked:()=>false})
+assert.equal(stripes.length,1)
+assert.equal(congressWalks.length,1)
+assert.equal(congressWalks[0].junction,walkNode)
+for(let t=0;t<37;t++){
+ const phases=congressHeads.map(head=>phase(head.stop,t))
+ assert.equal(phases[0],phases[1])
+ if(simulation.canWalk(walkNode,t))assert.equal(phases[0],0)
+}
+import {studio} from '../docs/studio.js'
+import {clearance} from '../docs/clearance.js'
+import {citySites} from '../docs/civic.js'
+const buildingScene=new T.Scene()
+const facade=studio(null,{sign(){},part(id,g,m){
+ const mesh=new T.InstancedMesh(g,new T.MeshBasicMaterial(),1)
+ mesh.setColorAt(0,new T.Color())
+ mesh.setMatrixAt(0,new T.Matrix4().fromArray(m))
+ buildingScene.add(mesh)
+}})
+citySites.find(([id])=>id==='congress')[3](facade,()=>0)
+const terrain=clearance(buildingScene,[],{site:new T.Group()},new T.Mesh(new T.BoxGeometry()),()=>0)
+assert.equal(crosswalks({signals:congressHeads},stripes,carriageway(map),terrain).length,1)

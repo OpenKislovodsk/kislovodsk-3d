@@ -49,18 +49,21 @@ assert.equal(queue(points,records).length,totals(points,records).left)
 assert.deepEqual(queue([],{}),[])
 
 import {pobedyStreet} from '../docs/pobedy.js'
-const directions=[], trunks=[]
+const directions=[], trunks=[], limits=[]
 pobedyStreet(studio(null,{
  part(geo,shape,m){
   assert.ok(m.every(Number.isFinite))
   if(geo==='cyl'&&m[5]>8)trunks.push(m.slice(12,15))
  },
  sign(layer,far,x,y,z,angle,width,h,text){
+  if(text==='40'){limits.push([x,z]);return}
   assert.ok(Math.cos(angle)<-.9 && z< -845)
   directions.push(text[0])
  }
 }),()=>0,roads[10])
-assert.equal(trunks.length,20)
+assert.equal(trunks.length,30)
+assert.equal(limits.length,3)
+assert.ok(limits.every(([x,z])=>z< -1245&&z> -1310))
 assert.deepEqual(directions,['↑','←','←'])
 
 import {hotelBays} from '../docs/pobedy.js'

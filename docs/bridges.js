@@ -1,4 +1,4 @@
-import {squareSurface} from './liebknecht.js?v=1'
+import {squareSurface} from './liebknecht.js?v=2'
 import * as T from './three.module.min.js'
 
 const {abs,min,max,hypot,ceil,floor,atan2,cos,sin,PI}=Math

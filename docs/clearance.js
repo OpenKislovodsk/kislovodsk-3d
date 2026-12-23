@@ -29,7 +29,10 @@ export function clearance(scene,blocks,plaza,ring,height,decks,viaducts=[]){
    // Long rotated wings used to block large empty triangles of courtyard.
    // Intersect each candidate cell (plus one metre) with the two local axes.
    let footprint
-   if(resort&&g.type==='BoxGeometry'&&(box.max.x-box.min.x>6||box.max.z-box.min.z>6)){
+   // The long rotated roof of the congress centre otherwise stamps
+   // its bounding rectangle across the crossing on Pobedy.
+   const congress=Math.abs(m.elements[12]+70)<60&&Math.abs(m.elements[14]+1373)<110
+   if((resort||congress)&&g.type==='BoxGeometry'&&(box.max.x-box.min.x>6||box.max.z-box.min.z>6)){
     const e=m.elements
     if(Math.abs(e[1])+Math.abs(e[9])<1e-5){
      const a=e[0],b=e[2],c=e[8],d=e[10],x=e[12],z=e[14]

@@ -38,6 +38,11 @@ export function crosswalks(control,zebras,roads,terrain){
  for(const signal of control.signals){
   const {dx,dz,width,stop}=signal
   const j=stop.junction,gap=stop.gap-2.7
+  if(j.crossingOnly){
+   const stripe=zebras.find(([x,z])=>hypot(x-j.x,z-j.z)<1)
+   if(stripe)add(...stripe.slice(0,4),j,true)
+   continue
+  }
   if(gap<j.width/2+1.1)continue
   let x=j.x-dx*gap,z=j.z-dz*gap,angle=atan2(dz,dx),w=width
   const existing=zebras.find(([u,v,,a])=>hypot(u-x,v-z)<7&&abs(cos(angle-a))>.88)

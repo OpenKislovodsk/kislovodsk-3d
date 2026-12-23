@@ -1,7 +1,7 @@
-import {squareGrade,squareDeck,intersection,roundedFront,paintSquare} from './liebknecht.js?v=1'
+import {squareGrade,squareDeck,intersection,roundedFront,paintSquare} from './liebknecht.js?v=2'
 import {mallGrade,mallBays,mallStreet,paintMall,adjustMallLights} from './city-centre.js?v=1'
 import {hotelFront} from './bristol.js?v=1'
-import {pobedyStreet,paintPobedy,hotelBays,hotelGrade} from './pobedy.js?v=4'
+import {pobedyStreet,paintPobedy,hotelBays,hotelGrade} from './pobedy.js?v=5'
 import {stationStreet,forecourtHeight} from './vokzalnaya.js?v=2'
 import {addParkPaths,parkPaint,plantPark,parkShrubs} from './park.js?v=1'
 import {railwayScenery,railwayTraffic} from './railway.js?v=1'
@@ -9,18 +9,18 @@ import {updateBoulevard,boulevardClear} from './boulevard.js?v=1'
 import {movement,keyboardNavigation} from './movement.js?v=111'
 import {drone} from './drone.js?v=110'
 import {walk} from './walk.js?v=110'
-import {clearance} from './clearance.js?v=112'
-import {buildBridges,postOfficeJunction,paintPostOffice} from './bridges.js?v=4'
+import {clearance} from './clearance.js?v=113'
+import {buildBridges,postOfficeJunction,paintPostOffice} from './bridges.js?v=5'
 let riverDecks
 function bridgeGround(x,z){return riverDecks?.deck(x,z,true)??height(x,z)}
 function overBridge(x,z){return !!riverDecks?.at(x,z,2)}
 import {landscape} from './landscape.js?v=46'
 import {setupSettings} from './settings.js?v=112'
-import {pedestrians} from './pedestrians.js?v=5'
+import {pedestrians} from './pedestrians.js?v=6'
 import {vehicles as createVehicles} from './vehicles.js?v=5'
 import {createParking} from './parking.js?v=6'
 let parking
-import {trafficPlan,signalLights} from './junctions.js?v=6'
+import {trafficPlan,signalLights} from './junctions.js?v=7'
 let trafficControl,signalUpdate
 import conflicts from './conflicts.js?v=3'
 import {trafficRoutes,demand} from './traffic.js?v=3'
@@ -351,15 +351,22 @@ function markings(c,roads,junctions,x,z,b,real,fine){
    c.restore()
   }
   if(!marked&&!/Победы/.test(r.name))continue
-  // Only the surveyed block has one broken centre line.
+  // Surveyed stretches of Pobedy have one centre line.
   const singleCentre=r.a===d.r[10][2] && r.a[0]===-327 && r.a[1]===-770
   if(singleCentre){
    c.save()
-   c.beginPath();c.rect(-350,-1220,210,437);c.clip()
+   c.beginPath();c.rect(-350,-1376,260,593);c.clip()
    stroke(stripe(r,0),.16,'#faf6e9',[3,5])
+   // Leave a broken line at Rechnoy and the access to the square.
+   c.beginPath()
+   c.rect(-190,-1252,65,46)
+   c.rect(-175,-1310,80,48)
+   c.rect(-153,-1376,63,39)
+   c.clip()
+   stroke(stripe(r,0),.16,'#faf6e9')
    c.restore()
    c.save()
-   c.beginPath();c.rect(-350,-1220,210,437);c.rect(x-b,z-b,2*b,2*b);c.clip('evenodd')
+   c.beginPath();c.rect(-350,-1376,260,593);c.rect(x-b,z-b,2*b,2*b);c.clip('evenodd')
   }
   for(let i=1;i<lanes;i++){
    let offset=w*(i/lanes-.5)
@@ -501,7 +508,7 @@ function roads(){
   paintPostOffice(c,x,z,b,real)
   if(abs(x+178)<b+63&&abs(z+1171)<b+70)paintSquare(c)
   if(abs(x+211)<b+62&&abs(z+1050)<b+65)paintMall(c)
-  if(abs(x+280)<b+55&&abs(z+940)<b+72)paintPobedy(c,d.r[10][2])
+  if(abs(x+280)<b+55&&abs(z+940)<b+72||abs(x+148)<b+57&&abs(z+1297)<b+91)paintPobedy(c,d.r[10][2])
   tx.needsUpdate=true
   return tx
  }

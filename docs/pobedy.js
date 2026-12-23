@@ -16,6 +16,7 @@ export function pobedyStreet(art,height,road){
   return art.place(x,height(x,Z),Z,angle)
  }
 
+ victoryWalk(art,roadside)
  art.level('public',520)
  const blocks=['#a6927a','#978672','#b4a48e','#968472','#ab9d88']
  for(let i=0;i<20;i++){
@@ -33,7 +34,9 @@ export function pobedyStreet(art,height,road){
   if(i%4!==1) p.part('hedge',0,rows*.42,.45,2.45,.7+i%4*.5,.74,i%2?'#486631':'#587744')
  }
  art.level('trees',740)
- for(const [z,h,offset] of [[-799,14],[-809,17],[-819,15],[-831,16],[-840,12],[-791,15],[-1020,14],[-1033,17],[-1044,16],[-1054,18],[-1070,16],[-1084,13],[-1130,17,8.35],[-1140,15,8.3],[-1147,18,10.2],[-1171,16,9],[-1194,17,8.62],[-1205,18,8.55],[-1215,16,8.5],[-1212,17,-19]]){
+ for(const [z,h,offset] of [[-799,14],[-809,17],[-819,15],[-831,16],[-840,12],[-791,15],[-1020,14],[-1033,17],[-1044,16],[-1054,18],[-1070,16],[-1084,13],[-1130,17,8.35],[-1140,15,8.3],[-1147,18,10.2],[-1171,16,9],[-1194,17,8.62],[-1205,18,8.55],[-1215,16,8.5],[-1212,17,-19],
+  [-1226,17,8.65],[-1236,18,8.48],[-1246,16,8.53],[-1282,18,8.43],[-1294,17,8.58],
+  [-1269,18,-8.07],[-1279,16,-8.02],[-1289,19,-8.12],[-1299,16,-8.2],[-1308,17,-8.14]]){
   const p=roadside(z,offset??(z< -1000?-7.65:-8.9))
   p.cyl(0,h*.46-.3,0,.42,h*.92+.6,'#655041')
   if(z< -1000){
@@ -87,13 +90,23 @@ export function pobedyStreet(art,height,road){
 export function paintPobedy(c,a){
  c.save()
  function strip(from,to,inner,outer,tint){
-  const section=[from,-910,-944,to].filter(z=>z<=from&&z>=to)
+  const section=[from,...a.filter((z,i)=>i%2&&z<from&&z>to),to]
   c.beginPath()
   for(const z of section)c.lineTo(...position(a,z,inner).slice(0,2))
   for(const z of section.reverse())c.lineTo(...position(a,z,outer).slice(0,2))
   c.closePath();c.fillStyle=tint;c.fill()
  }
+ strip(-1217,-1324,-9.35,-16.95,'#d5b598')
+ strip(-1330,-1375,-6.61,-33.8,'#d2c4a9')
+ strip(-1217,-1254,9.45,15.7,'#cfbda5')
+ strip(-1262,-1309,9.4,18.9,'#cfbda5')
+ strip(-1309,-1374,6.59,19.5,'#d0c5af')
  strip(-899,-980,-6.4,-17.9,'#cfc0aa')
+ strip(-1217,-1324,-9.35,-16.95,'#d5b598')
+ strip(-1330,-1375,-6.61,-33.8,'#d2c4a9')
+ strip(-1217,-1254,9.45,15.7,'#cfbda5')
+ strip(-1262,-1309,9.4,18.9,'#cfbda5')
+ strip(-1309,-1374,6.59,19.5,'#d0c5af')
  strip(-899,-980,-6.4,-9.8,'#92908c')
  strip(-899,-980,6.4,19.7,'#cbbda6')
  strip(-899,-980,6.4,9.8,'#969490')
@@ -120,4 +133,95 @@ export function hotelGrade(x,z,y){
  const edge=Math.max(Math.abs(along)-55,Math.abs(across+3)-30,0)
  const t=Math.min(1,edge/30)
  return y+(-75.25-.013*along-.008*across-y)*(1-t*t*(3-2*t))
+}
+
+// The paved walk runs behind a row of spruces. The western rail
+// continues past Rechnoy, the eastern one stops before the turn.
+function victoryWalk(art,roadside){
+ art.level('public',540)
+ const steel='#a6a89f'
+ function rail(start,end,offset){
+  const n=Math.ceil((start-end)/2.5)
+  let last
+  for(let i=0;i<=n;i++){
+   const p=roadside(start+(end-start)*i/n,offset)
+   p.cyl(0,.42,0,.084,1.27,steel)
+   if(last){
+    const [x,y,z]=p.world(0,0,0),[a,b,c]=last.world(0,0,0)
+    const len=Math.hypot(x-a,z-c),dy=y-b
+    const q=art.place(a,b,c,Math.atan2(z-c,x-a))
+    for(const h of [.18,.95,1.045])q.rod(0,h,0,len,h+dy,0,.05,steel)
+    for(const h of [.18,.95])q.rod(0,h,0,len,1.13-h+dy,0,.035,steel)
+    q.box(len/2,.565+dy/2,0,.115,.115,.068,steel,0,Math.PI/4)
+   }
+   last=p
+  }
+ }
+ rail(-1216,-1263,-6.94)
+ rail(-1212,-1253,7.38)
+ for(const z of [-1229,-1242,-1255,-1274,-1288,-1302,-1315]){
+  const p=roadside(z,-15.45)
+  p.box(0,.19,0,1.64,.58,1.23,'#a6987d')
+  p.box(0,.48,0,1.7,.11,1.29,'#cbbda3')
+  p.box(0,.54,0,1.55,.05,1.17,'#544032')
+  for(let j=0;j<15;j++){
+   const x=j%5*.31-.62,w=Math.floor(j/5)*.35-.35
+   p.part('hedge',x,.63,w,.44,.33,.44,'#598031')
+   p.part('orb',x,.77,w,.21,.16,.21,j%3?'#f1c43b':'#e49535')
+  }
+  if(z<-1300)continue
+  const bush=roadside(z-3,-18.5)
+  for(let j=0;j<8;j++){
+   const t=j*2.4
+   bush.part('hedge',.52*Math.cos(t),1.2,.52*Math.sin(t),1.31,2.58,1.31,j%2?'#65792e':'#84923c')
+  }
+  bush.part('hedge',0,1.68,0,1.6,3.45,1.6,'#748932')
+ }
+ for(const z of [-1249,-1295,-1314]){
+  const p=roadside(z,-20.4)
+  for(const x of [-.87,.87]){
+   p.box(x,.22,0,.095,.62,.54,'#363a38')
+   p.rod(x,.33,-.22,x,1,-.37,.07,'#363a38')
+  }
+  for(let j=0;j<4;j++){
+   p.box(0,.51,j*.14-.21,2.26,.066,.125,'#865a39')
+   p.box(0,.64+j*.11,-.24-j*.024,2.26,.09,.067,'#976746')
+  }
+ }
+ // Low beds and three-globe lamps on the approach to the administration.
+ for(const z of [-1336,-1367]){
+  for(let j=0;j<8;j++){
+   const p=roadside(z,-15-j*2.3)
+   p.box(0,.01,0,2,.27,2.33,'#664934')
+   for(let k=0;k<6;k++)p.part('hedge',k%2-.5,.21,Math.floor(k/2)*.76-.76,1.11,.37,.92,k%2?'#af323f':'#cb4a45')
+  }
+  const p=roadside(z+(z===-1336?2:-2),-18.6)
+  p.cyl(0,2,0,.14,4.5,'#333837')
+  p.cyl(0,.3,0,.33,.98,'#333837')
+  for(const x of [-.64,0,.64]){
+   const h=x?4.38:4.73
+   p.rod(0,3.76,0,x,h,0,.072,'#343b3a')
+   p.part('orb',x,h+.16,0,.41,.41,.41,'#faf1d6',0,0,1)
+  }
+ }
+ for(const [z,side] of [[-1252,-1],[-1274,1],[-1302,-1]]){
+  const p=roadside(z,side*7.69).frame(0,0,0,side*Math.PI/2)
+  p.cyl(0,1.42,0,.068,3.45,steel)
+  for(const [diameter,tint,depth] of [[.84,'#a5a6a1',0],[.82,'#b52524',.042],[.68,'#f8f7ec',.074]]){
+   p.part('cyl',0,2.86,depth,diameter,.05,diameter,tint,0,0,0,Math.PI/2)
+  }
+  p.sign(0,2.86,.104,.51,.39,'40','#20201d','#f8f7ec',true)
+ }
+ const lane=roadside(-1252,-7.69).frame(0,0,0,-Math.PI/2)
+ lane.box(0,3.74,0,1.51,1.01,.09,'#faf9eb')
+ lane.box(0,3.74,.05,1.44,.94,.04,'#19468e')
+ for(const x of [-.39,.29]){
+  lane.box(x,3.61,.082,.074,.65,.02,'#faf9eb')
+  const q=lane.frame(x,3.94,.084)
+  if(x>0)q.box(.105,0,0,.28,.074,.02,'#faf9eb')
+  for(const dir of [-1,1]){
+   if(x<0)q.rod(0,.14,0,dir*.15,-.06,0,.069,'#faf9eb')
+   else q.rod(.31,0,0,.14,dir*.14,0,.069,'#faf9eb')
+  }
+ }
 }

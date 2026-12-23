@@ -32,7 +32,11 @@ export function junctions(routes){
  const signals=[]
  for(const junction of nodes.values()){
   const {arms,x,z,width}=junction
-  if(arms.length<3)continue
+  // The crossing by the congress centre has a pedestrian phase
+  // but only one vehicle axis. Rechnoy is an unsignalled side street.
+  const crossingOnly=x===-122&&z===-1358&&arms.length===2
+  const rechnoy=x===-149&&z===-1258
+  if(arms.length<3&&!crossingOnly)continue
   // Keep the marked roundabout free of signal poles.
   const circle=hypot(x+341,z+616)<26
   arms.sort((a,b)=>b.width-a.width)
@@ -42,18 +46,19 @@ export function junctions(routes){
    if(i<0){i=axes.length;axes.push(a)}
    a.group=i
   }
-  if(axes.length<2)continue
+  if(axes.length<2&&!crossingOnly)continue
   junction.entries=[]
   junction.groups=axes.length
-  junction.lit=!circle&&(width>=7.5||width>=6&&arms.length>=4)&&arms.filter(a=>a.width>=4.8).length>=3
+  junction.crossingOnly=crossingOnly
+  junction.lit=crossingOnly||!rechnoy&&!circle&&(width>=7.5||width>=6&&arms.length>=4)&&arms.filter(a=>a.width>=4.8).length>=3
   junction.seconds=junction.lit?17:10
-  junction.pedestrian=0
+  junction.pedestrian=crossingOnly?20:0
   junction.offset=abs(round(x*3+z*7))%(junction.seconds*axes.length)
   for(const a of arms){
    const {route,reverse,dx,dz,s}=a
    const travel=reverse?1:0
    // Stop before the three surveyed crossings at Karla Libknekhta.
-   const setback=x===-178&&z===-1171?(abs(dx)>.8?16:dz>0?17:15):width/2+4.9
+   const setback=crossingOnly?4.7:x===-178&&z===-1171?(abs(dx)>.8?16:dz>0?17:15):width/2+4.9
    const gap=min(route.len*.34,setback)
    const stop={s,group:a.group,junction,gap,dx,dz,left:abs(s-route.len)<.001&&route.paths?route.paths[travel].turn<-.31:classify(route,reverse,s,dx,dz)}
    if(!reverse||!route.one){
