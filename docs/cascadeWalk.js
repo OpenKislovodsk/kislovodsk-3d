@@ -38,9 +38,7 @@ export function cascadePaths(map){
   const [w,,a]=r[id]
   r[id]=[w,'',a]
  }
- // Use the actual outer footways and retain the northern continuation.
- const dz=r[182][2]
- for(const d of [-4.5,4.5])p.push([1.5,'',offset(dz.slice(dz.indexOf(-375)-1),d)])
+ // Dzerzhinskogo uses the surveyed footways in map.p.
  p.push([1.7,'',offset(r[3041][2],3.66)],[1.7,'',[463,-235,427,-189,411,-168,403,-153,383,-128,366,-107]])
  p[2409]=[2,'',[471,-247,507,-238,513,-236,544,-227.6,554,-226,599,-214,604,-213]]
  return {...map,r,p}

@@ -34,7 +34,7 @@ function silhouette(){
  return g
 }
 
-export const replacedBay=i=>i>=3&&i<=20||i>=104&&i<=125||i===4107||i===4108||i===4930||i===4931
+export const replacedBay=i=>i>=3&&i<=20||i>=104&&i<=125||i===4107||i===4108||i===4930||i===4931||i===235||i===236||i===269||i===270||i>=1026&&i<=1039||i>=5688&&i<=5691
 export function createParking(group,mobile,lights,crossings,extraBays=[]){
  const limit=mobile?126:300,radius=mobile?205:338,cells=new Map()
  const matrix=new T.Matrix4(),rotation=new T.Euler(),color=new T.Color()

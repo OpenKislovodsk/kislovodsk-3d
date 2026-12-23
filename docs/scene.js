@@ -1,3 +1,7 @@
+import {dzCurve} from './dzCurve.js?v=1'
+import {dzCanopy} from './dzCanopy.js?v=1'
+import {dzTerrace} from './dzTerrace.js?v=1'
+import {prepareDz,dzNorth,dzBays,paintDz} from './dzNorth.js?v=1'
 import {zhWest} from './zhWest.js?v=1'
 import {zhEast} from './zhEast.js?v=1'
 import {kirovNorth} from './kirovNorth.js?v=1'
@@ -30,7 +34,7 @@ import {volBays,volPaths,paintVol,volEast} from './volodarsky.js?v=2'
 import {volNorth} from './volNorth.js?v=1'
 import {volBend} from './volBend.js?v=1'
 import {dzSouth} from './dzSouth.js?v=1'
-import {cascadePaths,paintCascade,cascadeBays,cascadeSigns} from './cascadeWalk.js?v=1'
+import {cascadePaths,paintCascade,cascadeBays,cascadeSigns} from './cascadeWalk.js?v=2'
 import {leninSouth} from './leninSouth.js?v=1'
 import {solzhenitsyn} from './solzhenitsyn.js?v=1'
 import {dzerzhinsky} from './dzerzhinsky.js?v=1'
@@ -62,7 +66,7 @@ import {herzen,paintHerzen,herzenBays,herzenLamp} from './herzen.js?v=1'
 import {herzenWest} from './herzenWest.js?v=1'
 import {herzenMiddle} from './herzenMiddle.js?v=1'
 import {herzenEast} from './herzenEast.js?v=1'
-import {mira,miraBays,paintMira} from './mira.js?v=2'
+import {mira,miraBays,paintMira} from './mira.js?v=3'
 import {miraNorth} from './miraNorth.js?v=1'
 import {miraMiddle} from './miraMiddle.js?v=1'
 import {miraSouth} from './miraSouth.js?v=1'
@@ -137,7 +141,7 @@ import {landscape} from './landscape.js?v=46'
 import {setupSettings} from './settings.js?v=112'
 import {pedestrians} from './pedestrians.js?v=10'
 import {vehicles as createVehicles} from './vehicles.js?v=6'
-import {createParking} from './parking.js?v=15'
+import {createParking} from './parking.js?v=16'
 let parking
 import {trafficPlan,signalLights} from './junctions.js?v=17'
 let trafficControl,signalUpdate
@@ -424,6 +428,7 @@ function markings(c,roads,junctions,x,z,b,real,fine){
  if(b<=212&&abs(x+165)<b+164&&abs(z+552)<b+170)paintKirov(c,d.r,real,fine)
  if(b<=212&&abs(x+468)<b+123&&abs(z+585)<b+252)riseSurface(c,d.r,real)
  if(b<=212&&abs(x-340)<b+355&&abs(z+860)<b+305)zhPaint(c,d.r,real,fine)
+ if(b<=212&&abs(x-850)<b+240&&abs(z+810)<b+450)paintDz(c,d.r,real,fine)
  // Cut the paint back at intersections; curbs are already joined by stroke order.
  const mask=new Path2D()
  mask.rect(x-b,z-b,2*b,2*b)
@@ -471,6 +476,15 @@ function markings(c,roads,junctions,x,z,b,real,fine){
      stroke(line,.34,'#25293312')
     }
    }
+  }
+  if(r.a===d.r[182][2]){
+   c.save()
+   c.beginPath();c.rect(620,-1204,440,826);c.clip()
+   stroke(stripe(r,0),.154,'#fff9e8')
+   c.restore()
+   c.save();c.beginPath();c.rect(x-b,z-b,2*b,2*b);c.rect(620,-1248,470,870);c.clip('evenodd')
+   stroke(stripe(r,0),.154,'#fff9e8',[3,5]);c.restore()
+   continue
   }
   if(r.a===d.r[7][2]||r.a===d.r[25][2]){
    stroke(stripe(r,0),.154,'#fff9e8',r.a===d.r[7][2]?[3,5]:[])
@@ -1203,7 +1217,7 @@ function put(m,x,y,z,w,h,d,color,angle=0,slope=0){
 const matte=color=>new T.MeshLambertMaterial({color,flatShading:true}),box=new T.BoxGeometry()
 function upload(...arr){for(let m of arr){m.instanceMatrix.needsUpdate=true;m.instanceMatrix.clearUpdateRanges();if(m.count)m.instanceMatrix.addUpdateRange(0,16*m.count);if(m.instanceColor){m.instanceColor.clearUpdateRanges();if(m.count)m.instanceColor.addUpdateRange(0,3*m.count);m.instanceColor.needsUpdate=true}}}
 import {canopyBatches,speciesAt} from './canopy.js?v=1'
-import {fences} from './fences.js?v=3'
+import {fences} from './fences.js?v=4'
 let showFences,canopy,px=Infinity,pz=Infinity,pd=0,treeEyeX=Infinity,treeEyeZ=Infinity
 function forest(){
  showFences=fences(scene,touchDevice)
@@ -1318,7 +1332,7 @@ function traffic(){
  trafficControl=trafficPlan(roadRoutes,conflicts)
  signalUpdate=signalLights(trafficControl.signals,carGroup,T,batch,put,upload,bridgeGround,touchDevice)
  nearCars=createVehicles(carGroup,touchDevice,prepareFade)
- parking=createParking(carGroup,touchDevice,lampSites,zebraSites,hotelBays(d.r[10][2]).concat(mallBays(),hallBays(),shopBays(),lyceumBays(),bays94(d.r),bays151(d.r),rebrovaBays(),stationBays(),slopeBays(d.r),firstBays(),birchBays(),miraBays(),herzenBays(),libraryBays(),yanBays(),chkalovBays(),roseBays(),museumBays(),hillBays(),cascadeBays(d.r),volBays(d.r),kirovBays(d.r),gateBays(),riseBays(d.r),aviationBays(d.r),zhBays(d.r)))
+ parking=createParking(carGroup,touchDevice,lampSites,zebraSites,hotelBays(d.r[10][2]).concat(mallBays(),hallBays(),shopBays(),lyceumBays(),bays94(d.r),bays151(d.r),rebrovaBays(),stationBays(),slopeBays(d.r),firstBays(),birchBays(),miraBays(),herzenBays(),libraryBays(),yanBays(),chkalovBays(),roseBays(),museumBays(),hillBays(),cascadeBays(d.r),volBays(d.r),kirovBays(d.r),gateBays(),riseBays(d.r),aviationBays(d.r),zhBays(d.r),dzBays(d.r)))
  let cap=8400
  tail=batch(box,new T.MeshBasicMaterial({color:0xff351a}),cap*2,carGroup)
  targets=[batch(box,matte(0xffffff),cap*4,carGroup),batch(box,matte('#354960'),cap,carGroup),batch(box,matte('#212635'),cap*2,carGroup)]
@@ -1789,6 +1803,7 @@ async function setup(){
  for(const build of [miraNorth,miraMiddle,miraSouth])build(art,height,d.r)
  mira(art,height,zebraSites)
  for(const build of [herzenWest,herzenMiddle,herzenEast,herzen,krasLibrary,krasSouth,berezovskaya,birchBend,yanovsky,yanHotel,shaumNorth,shaumSouth,chkalovNorth,chkalovMiddle,chkalovSouth,chkalov,roseMarket,roseBend,roseSouth,rose,semashko,khmel,shalStreet,museumSigns,stopani,uritsky,leninGarden,hillSigns,leninSouth,solzhenitsyn,dzerzhinsky,cascadeSigns,volNorth,volBend,dzSouth,volEast,kirovStreet,kirovFront,kirovArch,shalGrove])build(art,height,d.r)
+ for(const build of [dzCurve,dzTerrace,dzCanopy,dzNorth])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [zhWest,zhEast,kirovNorth,zhStreet])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [lunaWest,lunaMid,lunaEast,lunaSteps])build(art,height,d.r,d.p,city.b)
  for(const build of [aviaEast,aviaBend,aviaGarage,aviationStreet])build(art,height,d.r,d.p,city.b)
@@ -2856,6 +2871,7 @@ async function start(){
  })
  ;[survey,city,d,raw,dem,roofs,lake,ridgeData,gardens]=await Promise.all([images,...downloads])
  await paintStep(58)
+ prepareDz(d)
  prepareZh(d)
  prepareAviation(d,city.b)
  risePaths(d)
