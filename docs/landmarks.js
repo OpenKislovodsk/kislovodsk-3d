@@ -55,13 +55,14 @@ function roses(studio,at){
  const map=(u,v)=>[px+u*cos(angle)-v*sin(angle),pz+u*sin(angle)+v*cos(angle)]
  const base=(u,v)=>at(...map(u,v),angle)
  const petals=['#b34c43','#ffbc9b','#e76572','#efbd56','#cc3c57','#f3e7d0','#d96a46']
- for(let j=-9;j<=10;j++){
-  studio.level('land',1900)
-  base(0,j*14).box(0,.13,0,8.5,.55,14.4,'#e1ceb0')
+ for(let j=-9;j<=9;j++){
   studio.level('trees',1750)
   for(let k of [-1,1]){
    for(let i=0;i<4;i++){
     let u=k*(15+i*13),v=14*j
+    // The cross alley skirts the beds at an angle. Keep roses north
+    // of its sandy path and leave the central walk clear.
+    if(map(u,v)[1]>560)continue
     if(abs(u-32)<22&&abs(v-37)<23)continue
     let f=base(u,v)
     f.box(0,.09,0,12.4,.58,12.87,'#558447')

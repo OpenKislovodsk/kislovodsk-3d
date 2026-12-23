@@ -35,7 +35,8 @@ function silhouette(){
 }
 
 // Sanatornaya retaining wall and shared path below Krasnye Kamni.
-export const replacedBay=i=>i>=2444&&i<=2460||i>=3168&&i<=3174||
+export const replacedBay=i=>i>=1657&&i<=1669|| // Walking route above Rose Valley
+ i>=2444&&i<=2460||i>=3168&&i<=3174||
  i>=4671&&i<=4677||
  i>=2720&&i<=2726||i>=3217&&i<=3220||i>=3228&&i<=3240||
  i>=1626&&i<=1638||
