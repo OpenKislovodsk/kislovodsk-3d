@@ -5,6 +5,10 @@ import {pyatCorner,pyatCornerBuilding} from './pyatCorner.js?v=1'
 import {gaidarWest,paintGaidarWest} from './gaidarWest.js?v=1'
 import {gaidarEast,paintGaidarEast} from './gaidarEast.js?v=1'
 import {paintGaidarSurface} from './gaidarSurface.js?v=1'
+import {vashWest,paintVashWest} from './vashWest.js?v=1'
+import {vashEast,paintVashEast} from './vashEast.js?v=1'
+import {veselayaNorth,paintVeselayaNorth} from './veselayaNorth.js?v=1'
+import {paintVashMarkings} from './vashMarkings.js?v=1'
 import {veselayaCourt,paintVeselayaCourt} from './veselayaCourt.js?v=1'
 import {pyatEntry} from './pyatEntry.js?v=1'
 import {osipEast} from './osipEast.js?v=1'
@@ -726,6 +730,10 @@ function markings(c,roads,junctions,x,z,b,real,fine){
  if(abs(x-1420)<b+285&&abs(z+1225)<b+170)paintGaidarSurface(c,d.r,real,fine)
  if(abs(x-1290)<b+132&&abs(z+1300)<b+75)paintGaidarWest(c)
  if(abs(x-1625)<b+62&&abs(z+1111)<b+32)paintGaidarEast(c)
+ if(abs(x-1480)<b+260&&abs(z+1370)<b+155)paintVashMarkings(c,d.r)
+ if(abs(x-1330)<b+102&&abs(z+1450)<b+80)paintVashWest(c,fine&&b<=212)
+ if(abs(x-1585)<b+178&&abs(z+1309)<b+106)paintVashEast(c,d.r,real)
+ if(abs(x-1505)<b+88&&abs(z+1573)<b+166)paintVeselayaNorth(c,d.r,fine&&b<=212)
  if(abs(x-1370)<b+56&&abs(z+1350)<b+90)paintVeselayaCourt(c,d.r,fine)
  if(fine&&abs(x-1136)<b+4&&abs(z+1217)<b+4)paintPyatBump(c)
  if(abs(x-1600)<b+417&&abs(z+557)<b+170)paintDek(c,d.r,real,fine&&b<=212)
@@ -2350,6 +2358,9 @@ async function setup(){
  gaidarWest(art,height)
  gaidarEast(art,height)
  veselayaCourt(art,height,d.r)
+ veselayaNorth(art,height,d.r)
+ vashWest(art,height)
+ vashEast(art,height,d.r)
  osipEast(art,height,d.r)
  osipWest(art,height,d.r)
  sverdlovGreen(art,height)
