@@ -2,6 +2,10 @@ import {prepareForest,forestRoad,forestLamp,paintForestRoad} from './forestRoad.
 import {forestSlope} from './forestSlope.js?v=1'
 import {pyatRoad,paintPyatBump} from './pyatRoad.js?v=2'
 import {pyatCorner,pyatCornerBuilding} from './pyatCorner.js?v=1'
+import {gaidarWest,paintGaidarWest} from './gaidarWest.js?v=1'
+import {gaidarEast,paintGaidarEast} from './gaidarEast.js?v=1'
+import {paintGaidarSurface} from './gaidarSurface.js?v=1'
+import {veselayaCourt,paintVeselayaCourt} from './veselayaCourt.js?v=1'
 import {pyatEntry} from './pyatEntry.js?v=1'
 import {osipEast} from './osipEast.js?v=1'
 import {osipWest} from './osipWest.js?v=1'
@@ -719,6 +723,10 @@ function markings(c,roads,junctions,x,z,b,real,fine){
  if(abs(x-420)<b+580&&abs(z-1090)<b+170)paintProf(c,d.r,real,fine&&b<=212)
  if(abs(x-896)<b+565&&abs(z+1007)<b+240)paintZhuk(c,d.r,d.zhPaths,real,fine&&b<=212)
  if(abs(x-2070)<b+305&&abs(z+462)<b+160)paintDob(c,d.r,real,fine&&b<=212)
+ if(abs(x-1420)<b+285&&abs(z+1225)<b+170)paintGaidarSurface(c,d.r,real,fine)
+ if(abs(x-1290)<b+132&&abs(z+1300)<b+75)paintGaidarWest(c)
+ if(abs(x-1625)<b+62&&abs(z+1111)<b+32)paintGaidarEast(c)
+ if(abs(x-1370)<b+56&&abs(z+1350)<b+90)paintVeselayaCourt(c,d.r,fine)
  if(fine&&abs(x-1136)<b+4&&abs(z+1217)<b+4)paintPyatBump(c)
  if(abs(x-1600)<b+417&&abs(z+557)<b+170)paintDek(c,d.r,real,fine&&b<=212)
  if(abs(x+1706)<b+153&&abs(z+625)<b+215)paintLin(c,d.r,real,fine&&b<=212)
@@ -2339,6 +2347,9 @@ async function setup(){
  birchWalk(art,height,d.r)
  pyatRoad(art,height,d.r)
  pyatEntry(art,height,d.r)
+ gaidarWest(art,height)
+ gaidarEast(art,height)
+ veselayaCourt(art,height,d.r)
  osipEast(art,height,d.r)
  osipWest(art,height,d.r)
  sverdlovGreen(art,height)
