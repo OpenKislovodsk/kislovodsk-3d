@@ -70,7 +70,8 @@ export function trafficRoutes(d,city,streetsByPath,lampSites=[]){
   let main=/Первомайский|Кирова|Куйбышева|Победы|Вокзальная|проспект Ленина|Дзержинского|Желябова|проспект Мира|40 лет Октября/.test(name)
   // Retain the seed slot for the surveyed foot passage, since signal
   // conflicts and links use stable one-based positions in this array.
-  const footOnly=a[0]===-283&&a[1]===933&&a.at(-2)===-215&&a.at(-1)===937
+  const gatedClub=a[0]===1202&&a[1]===-500&&a.at(-2)===1392&&a.at(-1)===-432
+  const footOnly=gatedClub||a[0]===-283&&a[1]===933&&a.at(-2)===-215&&a.at(-1)===937
   routes.push({name,segments,len,one,road,central,main,footOnly,seed:routes.length+1})
  }
  return exits(routes)
