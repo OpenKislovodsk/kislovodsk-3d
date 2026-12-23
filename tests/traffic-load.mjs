@@ -1,3 +1,5 @@
+import {zhBays} from '../docs/zhStreet.js'
+import {replacedBay} from '../docs/parking.js'
 import {carriageway,crosswalks,stepCrossing} from '../docs/crosswalks.js'
 import conflicts,{excludedBays} from '../docs/conflicts.js'
 import {roadLinks} from '../docs/links.js'
@@ -46,10 +48,11 @@ assert.ok(circus[0].junction?.crossingOnly)
 const circusSignals=plan.signals.filter(a=>a.stop.junction===circus[0].junction)
 assert.equal(circusSignals.length,2)
 for(const head of circusSignals)assert.equal(head.stop.gap,4.7)
+for(const z of [-780,-944])assert.ok(crossings.some(w=>w.z===z&&!w.junction&&w.walkers.length),'Kirova '+z)
 console.log('crossings',crossings.length)
 plan.arrange(fleet,0)
 const grid=spacing(),steps=Number(process.env.STEPS||120)
-const parked=JSON.parse(read('parking.json')).flatMap(([x,z,a],i)=>excludedBays.has(i)?[]:[{x,z,dx:Math.sin(a),dz:Math.cos(a),required:5.65}])
+const parked=JSON.parse(read('parking.json')).concat(zhBays(map.r)).flatMap(([x,z,a],i)=>excludedBays.has(i)||replacedBay(i)?[]:[{x,z,dx:Math.sin(a),dz:Math.cos(a),required:5.65}])
 const visited=new Set()
 let transfers=0,multiple=0
 let red=0,passed=0,walks=0,contacts=0,exits=0

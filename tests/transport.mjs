@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs'
 import * as T from '../docs/three.module.min.js'
 import {roadPose,vehicles} from '../docs/vehicles.js'
 import {services} from '../docs/serviceVehicles.js'
-import {createParking} from '../docs/parking.js'
+import {createParking,replacedBay} from '../docs/parking.js'
 
 const docs=new URL('../docs/',import.meta.url)
 const bytes=url=>Uint8Array.from(readFileSync(url)).buffer
@@ -67,7 +67,7 @@ for(const mobile of [true,false]){
   return false
  })
  for(const kind of [0,1,2]){
-  const target=rows.find(b=>b[3]===kind&&b[0]<400&&Math.hypot(b[0],b[1])<1050)
+  const target=rows.find((b,i)=>!replacedBay(i)&&b[3]===kind&&b[0]<400&&Math.hypot(b[0],b[1])<1050)
   assert.ok(target)
   const [x,z]=target
   camera.position.set(x,23,z+15)

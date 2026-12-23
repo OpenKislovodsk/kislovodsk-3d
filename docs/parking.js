@@ -34,6 +34,7 @@ function silhouette(){
  return g
 }
 
+export const replacedBay=i=>i>=3&&i<=20||i>=104&&i<=125||i===4107||i===4108||i===4930||i===4931
 export function createParking(group,mobile,lights,crossings,extraBays=[]){
  const limit=mobile?126:300,radius=mobile?205:338,cells=new Map()
  const matrix=new T.Matrix4(),rotation=new T.Euler(),color=new T.Color()
@@ -66,6 +67,8 @@ export function createParking(group,mobile,lights,crossings,extraBays=[]){
    // Stopani's retaining walls, planted sidewalk and the Uritsky fence.
    if(i>=2568&&i<=2583||i===2597||i>=5631&&i<=5635)continue
    // The unsurfaced upper lane has garage entrances in place of these bays.
+   // Keep the new planted verges, signposts and longitudinal bays clear.
+   if(replacedBay(i))continue
    if(i>=1783&&i<=1789)continue
    if(excludedBays.has(i)||x===-25.07&&z===-111.75)continue
    const k=key(x,z)
