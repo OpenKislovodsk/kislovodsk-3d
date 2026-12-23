@@ -1,5 +1,6 @@
 import {prepareForest,forestRoad,forestLamp,paintForestRoad} from './forestRoad.js?v=1'
 import {forestSlope} from './forestSlope.js?v=1'
+import {pyatRoad} from './pyatRoad.js?v=1'
 import {forestWall} from './forestWall.js?v=1'
 import {forestLot,paintForestLot,forestBays} from './forestLot.js?v=1'
 import {zaryaRoad,paintZarya,zaryaLights} from './zaryaRoad.js?v=1'
@@ -2325,6 +2326,7 @@ async function setup(){
  eskova(art,height,d.r)
  eskovaSteps(art,height,d.r)
  birchWalk(art,height,d.r)
+ pyatRoad(art,height,d.r)
  for(const build of [miraNorth,miraMiddle,miraSouth])build(art,height,d.r)
  mira(art,height,zebraSites)
  for(const build of [herzenWest,herzenMiddle,herzenEast,herzen,krasLibrary,krasSouth,berezovskaya,birchBend,yanovsky,yanHotel,shaumNorth,shaumSouth,chkalovNorth,chkalovMiddle,chkalovSouth,chkalov,roseMarket,roseBend,roseSouth,rose,semashko,khmel,shalStreet,museumSigns,stopani,uritsky,leninGarden,hillSigns,leninSouth,solzhenitsyn,dzerzhinsky,cascadeSigns,volNorth,volBend,dzSouth,volEast,kirovStreet,kirovFront,kirovArch,shalGrove])build(art,height,d.r)
