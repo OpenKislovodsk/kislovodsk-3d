@@ -12,6 +12,8 @@ import {krasnogvardeyskaya,paintKrasnogvardeyskaya} from './krasnogvardeyskaya.j
 import {revolyutsiiEast,paintRevolyutsiiEast} from './revolyutsiiEast.js?v=1'
 import {revolyutsiiHomes,paintRevolyutsiiHomes} from './revolyutsiiHomes.js?v=1'
 import {revolyutsiiCemetery,paintRevolyutsiiCemetery} from './revolyutsiiCemetery.js?v=1'
+import {nelyubinaEast,paintNelyubinaEast} from './nelyubinaEast.js?v=1'
+import {nelyubinaWest} from './nelyubinaWest.js?v=1'
 import {paintVashMarkings,vashApproach} from './vashMarkings.js?v=3'
 import {veselayaCourt,paintVeselayaCourt} from './veselayaCourt.js?v=1'
 import {pyatEntry} from './pyatEntry.js?v=1'
@@ -747,6 +749,7 @@ function markings(c,roads,junctions,x,z,b,real,fine){
  if(abs(x-1595)<b+184&&abs(z+1472)<b+116)paintRevolyutsiiEast(c,d.r,real,fine)
  if(abs(x-1997)<b+155&&abs(z+1245)<b+99)paintRevolyutsiiHomes(c,d.r,real,fine)
  if(abs(x-2285)<b+150&&abs(z+1380)<b+170)paintRevolyutsiiCemetery(c,d.r,real,fine)
+ if(abs(x-456)<b+100&&abs(z+1310)<b+57)paintNelyubinaEast(c,d.r,real,fine)
  if(abs(x-1440)<b+490&&abs(z+1390)<b+285)paintVashMarkings(c,d.r)
  if(abs(x-2200)<b+105&&abs(z+2280)<b+115)paintZmk(c)
  if(abs(x-1130)<b+312&&abs(z+1550)<b+198)paintVashWest(c,fine&&b<=212)
@@ -2386,6 +2389,8 @@ async function setup(){
  revolyutsiiEast(art,height,d.r)
  revolyutsiiHomes(art,height,d.r)
  revolyutsiiCemetery(art,height,d)
+ nelyubinaEast(art,height,d)
+ nelyubinaWest(art,height,d)
  zmk(art,height)
  vashEast(art,height,d.r)
  osipEast(art,height,d.r)
