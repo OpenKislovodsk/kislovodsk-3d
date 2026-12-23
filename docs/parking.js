@@ -34,7 +34,9 @@ function silhouette(){
  return g
 }
 
-export const replacedBay=i=>i>=4671&&i<=4677||
+// Sanatornaya retaining wall and shared path below Krasnye Kamni.
+export const replacedBay=i=>i>=2444&&i<=2460||i>=3168&&i<=3174||
+ i>=4671&&i<=4677||
  i>=2720&&i<=2726||i>=3217&&i<=3220||i>=3228&&i<=3240||
  i>=1626&&i<=1638||
  i>=582&&i<=585||i>=2013&&i<=2026||i===2367||i===2368||i===4866||
