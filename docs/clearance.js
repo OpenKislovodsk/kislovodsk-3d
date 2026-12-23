@@ -2,14 +2,15 @@ import * as T from './three.module.min.js'
 
 // Sparse 2 m grid of conservative roof and canopy elevations. Tiles are
 // allocated only where geometry exists, not for the entire landscape.
-export function clearance(scene,blocks,plaza,ring,height){
+export function clearance(scene,blocks,plaza,ring,height,decks,viaducts=[]){
  const roofs=new Map(),crowns=new Map()
  const key=(i,j)=>(i>>5)*65536+(j>>5)
  const offset=(i,j)=>(i&31)+32*(j&31)
- function stamp(map,x,z,r,b,y){
+ function stamp(map,x,z,r,b,y,footprint){
   if(!Number.isFinite(y)||r-x>1400||b-z>1400)return
   for(let i=Math.floor((x-1)/2);i<=(r+1)/2;i++)
    for(let j=Math.floor((z-1)/2);j<=(b+1)/2;j++){
+    if(footprint&&!footprint(i*2+1,j*2+1))continue
     const k=key(i,j),o=offset(i,j)
     let grid=map.get(k)
     if(!grid){grid=new Float32Array(1024).fill(-Infinity);map.set(k,grid)}
@@ -18,14 +19,29 @@ export function clearance(scene,blocks,plaza,ring,height){
  }
  scene.updateMatrixWorld(true)
  const box=new T.Box3(),m=new T.Matrix4(),v=new T.Vector3()
- function instances(obj){
+ function instances(obj,resort=false){
   if(!obj.isInstancedMesh)return
   const g=obj.geometry
   if(!g.boundingBox)g.computeBoundingBox()
   for(let i=0;i<obj.count;i++){
    obj.getMatrixAt(i,m);m.premultiply(obj.matrixWorld)
    box.copy(g.boundingBox).applyMatrix4(m)
-   stamp(roofs,box.min.x,box.min.z,box.max.x,box.max.z,box.max.y)
+   // Long rotated wings used to block large empty triangles of courtyard.
+   // Intersect each candidate cell (plus one metre) with the two local axes.
+   let footprint
+   // The long rotated roof of the congress centre otherwise stamps
+   // its bounding rectangle across the crossing on Pobedy.
+   const congress=Math.abs(m.elements[12]+70)<60&&Math.abs(m.elements[14]+1373)<110
+   if((resort||congress)&&g.type==='BoxGeometry'&&(box.max.x-box.min.x>6||box.max.z-box.min.z>6)){
+    const e=m.elements
+    if(Math.abs(e[1])+Math.abs(e[9])<1e-5){
+     const a=e[0],b=e[2],c=e[8],d=e[10],x=e[12],z=e[14]
+     const w=(a*a+b*b)/2+2*(Math.abs(a)+Math.abs(b))
+     const h=(c*c+d*d)/2+2*(Math.abs(c)+Math.abs(d))
+     footprint=(u,v)=>Math.abs(a*(u-x)+b*(v-z))<=w&&Math.abs(c*(u-x)+d*(v-z))<=h
+    }
+   }
+   stamp(roofs,box.min.x,box.min.z,box.max.x,box.max.z,box.max.y,footprint)
   }
  }
  for(const mesh of [...blocks,ring]){
@@ -39,8 +55,9 @@ export function clearance(scene,blocks,plaza,ring,height){
  // Architectural batches and individual meshes of the resort.
  for(const obj of scene.children)if(obj.isInstancedMesh&&obj.instanceColor)instances(obj)
  plaza.site.traverse(obj=>{
-  if(obj.isInstancedMesh)instances(obj)
-  else if(obj.isMesh){
+  if(obj.isInstancedMesh)instances(obj,true)
+  // Additive lamp halos are wide ground decals, not obstacles.
+  else if(obj.isMesh&&obj.material.blending!==T.AdditiveBlending){
    box.setFromObject(obj)
    stamp(roofs,box.min.x,box.min.z,box.max.x,box.max.z,box.max.y)
   }
@@ -60,9 +77,17 @@ export function clearance(scene,blocks,plaza,ring,height){
  return {
   reset:()=>crowns.clear(),
   crown(x,z,r,y){stamp(crowns,x-r,z-r,x+r,z+r,y)},
-  ground:(x,z)=>surface(x,z,20)+.05,
+  ground:(x,z)=>decks?.deck(x,z)??surface(x,z,20)+.05,
   blocked(x,z){
    if(!(x>=-6050&&x<=6820&&z>=-7300&&z<=6250))return true
+   const open=decks?.passage(x,z)
+   if(open!==undefined)return !open
+   // The overhead rail deck still blocks flight but not the street under it.
+   for(const b of viaducts){
+    if(b.lift||Math.abs(x-b.x)>40||Math.abs(z-b.z)>40)continue
+    const u=x-b.x,v=z-b.z
+    if(Math.abs(u*b.dx+v*b.dz)<b.half-2.5&&Math.abs(u*b.dz-v*b.dx)<(b.z===-4720?16:6))return false
+   }
    const i=Math.floor(x/2),j=Math.floor(z/2)
    return (roofs.get(key(i,j))?.[offset(i,j)]??-Infinity)>surface(x,z,20)+.45
   },

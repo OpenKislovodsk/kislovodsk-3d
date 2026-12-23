@@ -202,6 +202,28 @@ export function register(city,places){
  const vardan=add('vardan','Армянская церковь Сурб Вардан',-1615,37,'sight',49,-.91,.34)
  vardan.alias='Армянская апостольская церковь храм Святого Вардана Сурб Вардан';vardan.top=23
  facades.set(238,{rec:vardan})
+ Object.assign(keys.get('r43'),{x:687,z:-729,a:-.59,r:139,p:.39,top:24})
+ places[keys.get('r43').i].splice(1,2,687,-729)
+ const small=add('smallCascade','Малая Каскадная лестница',645,-262,'sight',89,-.29,.62)
+ Object.assign(small,{alias:'Малая каскадная лестница Дзержинского ротонда шахматы',top:6})
+ Object.assign(keys.get('s16'),{n:'Мемориал «Журавли»',top:16,r:59,a:.24,p:.42})
+ places[keys.get('s16').i][0]=keys.get('s16').n
+ Object.assign(keys.get('p9'),{top:9,r:53,a:2.66,p:.36})
+ Object.assign(keys.get('p15'),{r:105,a:-1.12,p:.33})
+ Object.assign(keys.get('p2'),{r:153,a:-3.11,p:.5})
+ locate('ferris','Колесо обозрения',-104,-357,'sight',77,-1.1,'Парк аттракционов Вокзальная',35,.26)
+ locate('pyatachok','Пятачок',-237,-89,'sight',68,2.86,'Курортный бульвар Карла Маркса',2,.5)
+ locate('congress','Конгресс-центр «Россия»',-70,-1373,'sight',214,-1.78,'Концертный зал кинотеатр Россия проспект Победы',25,.41)
+ locate('baisad','Фабрика «Байсад»',484,-2364,'sight',163,-1.74,'Промышленная 24 макаронная фабрика',18,.46)
+ locate('narzanWorks','Завод «Нарзан»',204,-1578,'sight',273,1.05,'Кирова 43 производство минеральной воды',16,.58)
+ Object.assign(keys.get('r6'),{x:273,z:-2539,r:143,a:-1.71,p:.38,top:22,alias:'Санаторий МЧС реабилитационный центр'})
+ places[keys.get('r6').i].splice(1,2,273,-2539)
+ for(const [code,ids] of [['congress',[17498]],['baisad',[19]],['narzanWorks',[3175,3176,3177]],['r6',[1803]],['p17',[1585]],['cityhall',[290]],['lower',[1802]]]){
+  for(const id of ids)facades.set(id,{rec:keys.get(code),civic:true})
+ }
+ locate('alexChapel','Алексеевская часовня',-192,-22,'sight',38,-1.29,'сквер Реброва Алексеевская часовня',10,.39)
+ locate('chaika','Чайка',-396,-217,'sight',76,-2.58,'Первомайский 8А Лагуна',13,.43)
+ locate('sighBridge','Мостик вздохов',-70,-283,'sight',77,1.3,'Вокзальная',9,.43)
  return {keys,index,hidden,facades,aliasTo,records}
 }
 

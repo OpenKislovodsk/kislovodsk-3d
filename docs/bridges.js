@@ -1,0 +1,434 @@
+import {prudRails} from './prudBridge.js?v=1'
+import {yanRails} from './yanBridge.js?v=1'
+import {overpassRails} from './northExit.js?v=1'
+import {podkumokRails} from './podkumok.js?v=2'
+import {squareSurface} from './liebknecht.js?v=3'
+import * as T from './three.module.min.js'
+
+const {abs,min,max,hypot,ceil,floor,atan2,cos,sin,PI}=Math
+const tile=(x,z)=>floor(x/64)*1024+floor(z/64)
+
+// The western through lane runs straight past the painted island.
+// Keep the junction nodes shared by map, traffic, footpaths and road markings.
+export function postOfficeJunction(d,city){
+ const changes=new Map()
+ for(const [w,n,a] of d.r){
+  for(let j=0;j<a.length;j+=2){
+   const x=a[j],z=a[j+1]
+   if(x< -368||x> -351||z< -630||z> -610)continue
+   if(!['-355,-630','-356,-623','-360,-618','-361,-615','-364,-610'].includes(x+','+z))continue
+   const key=a.join()
+   a[j]=-346-(z+657)*30/77
+   changes.set(key,a)
+  }
+ }
+ for(const row of city.lines){
+  const line=changes.get(row[1].join())
+  if(line)row[1]=line
+ }
+ // The circulating lanes are one way even where the source lacks lane counts.
+ for(const i of [12,1399,1473]){
+  const a=d.r[i]?.[2]
+  if(!a||a[0]< -363||a[0]> -320||a[1]< -629||a[1]> -594)continue
+  const row=city.lines.find(v=>v[1].join()===a.join())
+  if(row)row[0]=1
+ }
+}
+export function paintPostOffice(c,x,z,b,real){
+ if(abs(x+341)>b+36||abs(z+616)>b+46)return
+ c.save()
+ c.setLineDash([])
+ c.fillStyle=real?'#606267':'#878b90'
+ c.beginPath()
+ const points=[[-353,-648],[-338,-633],[-328,-633],[-321,-613],[-317,-601],[-311,-593],[-318,-582],[-345,-589],[-359,-587],[-373,-576],[-379,-581]]
+ for(const p of points)c.lineTo(...p)
+ c.closePath();c.fill()
+ // Flat painted island. Keep the centre asphalt and hatch the annulus.
+ c.strokeStyle='#efece0';c.lineWidth=.21
+ for(const radius of [8.12,10.72]){
+  c.beginPath();c.arc(-341,-616,radius,0,PI*2);c.stroke()
+ }
+ c.beginPath();c.lineWidth=.4
+ for(let j=0;j<26;j++){
+  const t=j*PI/13
+  c.moveTo(-341+8.12*cos(t),-616+8.12*sin(t))
+  c.lineTo(-341+10.72*cos(t+.13),-616+10.72*sin(t+.13))
+ }
+ c.stroke()
+ // Guide cars around the island and mark the two yield approaches.
+ c.setLineDash([1.1,2.2]);c.lineWidth=.155
+ c.beginPath();c.arc(-341,-616,15.7,0,PI*2);c.stroke()
+ c.fillStyle='#f4f0dd'
+ for(const [u,v,a] of [[-318,-600,-1.31],[-353.8,-636,3.48],[-354,-589,.35]]){
+  c.save();c.translate(u,v);c.rotate(a)
+  for(let j=-3;j<=3;j++){
+   c.beginPath();c.moveTo(j-.33,0);c.lineTo(j+.33,0);c.lineTo(j,.82);c.fill()
+  }
+  c.restore()
+ }
+ c.setLineDash([3,5]);c.lineWidth=.14
+ c.beginPath();c.moveTo(-349.5,-648);c.lineTo(-375.2,-582);c.stroke()
+ c.restore()
+}
+
+// Crossings are inferred from local linework. Index the streams first so
+// each road segment only checks watercourses in the cells it traverses.
+export function crossings(map){
+ const grid=new Map(),all=[]
+ if(map.r[2005]?.[2][0]===769&&map.r[2005][2][1]===-4827){
+  const length=hypot(19,96)
+  all.push({x:770.55,z:-4812,dx:19/length,dz:-96/length,width:20.2,
+   road:true,pobeda:true,overpass:true,walk:2.1,half:48})
+ }
+ function cells(x,z,u,v,visit){
+  for(let i=floor(min(x,u)/64);i<=floor(max(x,u)/64);i++)
+   for(let j=floor(min(z,v)/64);j<=floor(max(z,v)/64);j++)visit(i*1024+j)
+ }
+ for(const [name,a] of map.w){
+  for(let j=2;j<a.length;j+=2){
+   const x=a[j-2],z=a[j-1],u=a[j],v=a[j+1]
+   const line={name,x,z,dx:u-x,dz:v-z}
+   cells(x,z,u,v,k=>{
+    if(!grid.has(k))grid.set(k,[])
+    grid.get(k).push(line)
+   })
+  }
+ }
+ // The named footbridge spans the entire recorded path, including
+ // the stone approach steps on the western bank.
+ all.push({x:55.7,z:822,dx:1,dz:0,half:6.3,width:2.16,special:true})
+ for(const road of [true,false])for(const [w,name,a] of road?map.r:map.p){
+  if(name==='Мостик «Дамский каприз»')continue
+  for(let j=2;j<a.length;j+=2){
+   const x=a[j-2],z=a[j-1],u=a[j]-x,v=a[j+1]-z,L=hypot(u,v)
+   if(!L)continue
+   cells(x,z,x+u,z+v,k=>{
+    for(const r of grid.get(k)||[]){
+     const det=u*r.dz-v*r.dx
+     if(!det)continue
+     const f=((r.x-x)*r.dz-(r.z-z)*r.dx)/det,g=((r.x-x)*v-(r.z-z)*u)/det
+     if(f<0||f>1||g<0||g>1)continue
+     const cross=abs(det)/(L*hypot(r.dx,r.dz))
+     const X=x+f*u,Z=z+f*v
+     if(cross<.58||Z< -7300||Z>6250||abs(X)>6800)continue
+     // Kirova spans the Berezovaya on one continuous paved deck.
+     // Separate inferred bridges put railings between the traffic lanes.
+     if(r.name==='Берёзовая'&&abs(X+301)<6&&abs(Z+590)<22){
+      if(!all.some(b=>b.kirov)){
+       const l=hypot(46,5)
+       all.push({x:-301,z:-590,dx:46/l,dz:5/l,width:44,walk:6.4,
+        half:8.65,road:true,kirov:true})
+      }
+      continue
+     }
+     // The Olkhovka passes beneath the paved colonnade forecourt.
+     // A footpath on top of this slab requires no separate span or railings.
+     if(!road&&hypot(X+264,Z-151)<21)continue
+     // Both Centre driveways share a single paved parking deck over the river.
+     if(r.name==='Берёзовая'&&(hypot(X+208,Z+1017)<3||hypot(X+187,Z+1062)<3))continue
+     // Both Pobedy bridges carry their mapped footways on the road deck.
+     const avenue=road&&name==='проспект Победы'
+     if(avenue&&r.name==='Подкумок'&&hypot(X-745.2,Z+4676.3)<6){
+      if(!all.some(b=>b.podkumok)){
+       const length=hypot(42,229)
+       all.push({x:745.9,z:-4680,dx:42/length,dz:-229/length,width:23.4,
+        road:true,pobeda:true,podkumok:true,walk:3.7,half:54})
+      }
+      continue
+     }
+     const belaya=avenue&&r.name==='Белая'&&hypot(X-65,Z+2072)<1
+     const pobeda=belaya||avenue&&hypot(X-11.4,Z+1868.1)<1
+     const vokzal=road&&name==='Вокзальная улица'&&hypot(X+323,Z+332)<2
+     const first=road&&name==='Первомайский проспект'&&hypot(X+409,Z+402)<2
+     if(!road&&(hypot(X+323,Z+332)<9||hypot(X+409,Z+402)<11))continue
+     const prud=road&&name==='Прудная улица'&&hypot(X+118,Z-1203)<2
+     if(!road&&all.some(b=>b.prud&&hypot(X-b.x,Z-b.z)<8))continue
+     const walk=prud?4.5:first?5.9:vokzal?4.15:belaya?3.9:pobeda?3.5:0
+     const width=prud||pobeda||vokzal||first?w+2*walk:road?w+2.15:max(1.8,w)
+     if(!road&&all.some(b=>b.pobeda&&abs((X-b.x)*b.dx+(Z-b.z)*b.dz)<=b.half&&abs((Z-b.z)*b.dx-(X-b.x)*b.dz)<=b.width/2))continue
+     if(all.some(b=>hypot(b.x-X,b.z-Z)<max(4,(width+b.width)/2)))continue
+     all.push({x:X,z:Z,dx:u/L,dz:v/L,width,road,pobeda,belaya,walk,vokzal,first,prud,half:prud?8.2:vokzal?10:belaya?14:pobeda?17:(r.name==='Подкумок'?12:road?7:5.2)/cross})
+    }
+   })
+  }
+ }
+ return all
+}
+
+// Match the 20 m triangulated near terrain including the diagonal.
+function terrain(height,x,z){
+ const u=floor(x/20)*20,v=floor(z/20)*20,a=(x-u)/20,b=(z-v)/20
+ const p=height(u+20,v),q=height(u,v+20)
+ return (a+b<=1?height(u,v)*(1-a-b)+p*a+q*b:height(u+20,v+20)*(a+b-1)+p*(1-b)+q*(1-a))+.05
+}
+
+export function buildBridges(scene,art,map,height){
+ const spans=crossings(map),index=new Map()
+ const xyz=[],rgb=[],color=new T.Color()
+ function quad(a,b,c,d,paint){
+  color.setHex(paint)
+  for(const v of [a,b,c,c,d,a]){xyz.push(...v);rgb.push(color.r,color.g,color.b)}
+ }
+ function point(b,s,w,h=0){
+  const x=b.x+b.dx*s-b.dz*w,z=b.z+b.dz*s+b.dx*w
+  return [x,b.level(x,z,s)+h,z]
+ }
+ const edge='#ded8c7',iron='#303944',stone='#8e8377'
+ for(const b of spans){
+  const {half,width,road,special}=b,r=width/2
+  const reach=half+r+2
+  for(let i=floor((b.x-reach)/64);i<=floor((b.x+reach)/64);i++)
+   for(let j=floor((b.z-reach)/64);j<=floor((b.z+reach)/64);j++){
+    const k=i*1024+j
+    if(!index.has(k))index.set(k,[])
+    index.get(k).push(b)
+   }
+  // Keep both feet and tyres on the same surface as the mesh.
+  const base=terrain(height,52,822)
+  b.level=(x,z,s)=>{
+   const ground=terrain(height,x,z)
+   if(b.overpass)return ground+.033+5.75*(1-(s/half)**2)**2
+   if(special){
+    if(x<52)return ground+.17*max(0,min(8,1+floor((x-49.4)*8/2.6)))
+    const t=min(1,max(0,(x-52)/10))
+    return (base+1.36)*(1-t)+(terrain(height,62,822)+.08)*t+3.74*t*(1-t)
+   }
+   return ground+.033+(road?.28:.56)*max(0,1-(s/half)**2)
+  }
+  const steps=special?40:ceil(2*half/1.55),start=special?-3.7:-half,step=(half-start)/steps
+  art.level('land',1200)
+  for(let j=0;j<steps;j++){
+   const a=start+j*step,e=a+step
+   const strip=(u,v,h,c)=>quad(point(b,a,u,h),point(b,e,u,h),point(b,e,v,h),point(b,a,v,h),c)
+   const sections=ceil(width/2.1)
+   for(let i=0;i<sections;i++)strip(-r+width*i/sections,-r+width*(i+1)/sections,0,road?0x616467:special?0x685951:j%2?0xa58059:0xb08c67)
+   if(b.kirov){
+    for(const k of [3.36,3.69])strip(k,k+.15,.021,0xf4f0df)
+    if(j%4<2)for(const k of [-9.46,-.24,7.73])strip(k,k+.14,.021,0xf4f0df)
+    strip(-5.99,-3.8,.045,0x768643)
+   }else if(b.podkumok||b.overpass){
+    for(const side of [-1,1]){
+     strip(side*.1,side*.28,.018,0xf8f6eb)
+     if(j%6<2)strip(side*4.41,side*4.59,.018,0xf8f6eb)
+    }
+   }else if(b.first){
+    strip(-1.69,-1.51,.018,0xf8f6eb)
+    if(j%4<2)strip(1.52,1.68,.018,0xf8f6eb)
+   }else if(road&&width>8&&(b.prud||b.pobeda||j%4<2))strip(-.067,.067,.014,0xf7f3dc)
+   for(const side of [-1,1]){
+    if(b.prud||b.pobeda||b.vokzal||b.first||b.kirov){
+     const curb=side*(r-b.walk)
+     strip(curb,side*r,.12,0xc6bfb2)
+     quad(point(b,a,curb),point(b,e,curb),point(b,e,curb,.12),point(b,a,curb,.12),0xaaa394)
+    }else if(road){
+     strip(side*(r-1),side*r,.075,0xc6bfb2)
+     strip(side*(r-1.18),side*(r-1.05),.012,0xf5f2e4)
+    }
+    const w=side*r,top=b.prud||b.pobeda||b.vokzal||b.first||b.kirov?.12:0
+    if(b.overpass&&(a< -22||a>=10)){
+     const foot=s=>{const [x,y,z]=point(b,s,w);return [x,terrain(height,x,z)-.34,z]}
+     quad(point(b,a,w),point(b,e,w),foot(e),foot(a),0xaba698)
+    }
+    quad(point(b,a,w,top),point(b,e,w,top),point(b,e,w,-.44),point(b,a,w,-.44),road?0x898784:0x383d41)
+   }
+  }
+  if(b.kirov){
+   for(let j=0;j<10;j++){
+    const s=-half+(j+.5)*half/5
+    const p=art.place(...point(b,s,-3.88),atan2(b.dz,b.dx))
+    p.box(0,.25,0,half/5,.64,.39,j%2?'#616264':'#e3dfce')
+   }
+  }
+  if(special){lady(art,b,point,height);continue}
+  if(b.road&&hypot(b.x+452,b.z-90)<5){yanRails(art,b,point);continue}
+  if(b.prud){prudRails(art,b,point);continue}
+  if(b.overpass){overpassRails(art,b,point);continue}
+  if(b.podkumok){podkumokRails(art,b,point);continue}
+  if(b.belaya){belayaRails(art,b,point);continue}
+  if(b.pobeda){pobedaRails(art,b,point);continue}
+  if(b.vokzal)for(const side of [-1,1])for(let i=0;i<10;i++){
+   const p=art.place(...point(b,-9+i*2,side*4,.12),atan2(b.dz,b.dx))
+   p.box(0,.3,0,2,.61,.43,i%3?'#efeae1':'#555456')
+  }
+  const n=ceil(2*half/2.3)
+  for(const side of [-1,1]){
+   const w=side*(r-.11)
+   for(let j=0;j<=n;j++){
+    const s=-half+j*2*half/n,q=point(b,s,w)
+    const p=art.place(...q,atan2(b.dz,b.dx))
+    p.box(0,.53,0,.105,1.22,.115,iron)
+    if(!j||j===n){
+     p.box(0,.37,0,.5,1.42,.37,stone)
+     p.box(0,1.12,0,.55,.12,.45,edge)
+    }
+    if(j<n){
+     const end=point(b,s+2*half/n,w)
+     for(const h of [.36,.72,1.1])p.rod(0,h,0,2*half/n,h+end[1]-q[1],0,h>1?.105:.056,h>1?edge:iron)
+    }
+   }
+  }
+ }
+ const g=new T.BufferGeometry()
+ g.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
+ g.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
+ g.computeVertexNormals()
+ const mesh=new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}))
+ mesh.name='Переправы через реки';mesh.receiveShadow=true
+ scene.add(mesh)
+ function at(x,z,margin=0,roadsOnly=false){
+  for(const b of index.get(tile(x,z))||[]){
+   if(roadsOnly&&!b.road)continue
+   const u=x-b.x,v=z-b.z,s=u*b.dx+v*b.dz,w=v*b.dx-u*b.dz
+   if(abs(s)<=b.half+margin&&abs(w)<=b.width/2+margin)return b
+  }
+ }
+ function deck(x,z,roadsOnly=false){
+  if(!roadsOnly){
+   const level=squareSurface(x,z)
+   if(level!==undefined)return level
+  }
+  const b=at(x,z,0,roadsOnly)
+  if(b){
+   const sidewalk=(b.prud||b.pobeda||b.vokzal||b.first||b.kirov)&&!roadsOnly&&abs((z-b.z)*b.dx-(x-b.x)*b.dz)>b.width/2-b.walk
+   return b.level(x,z,(x-b.x)*b.dx+(z-b.z)*b.dz)+(sidewalk?.12:0)
+  }
+ }
+ function passage(x,z){
+  if(squareSurface(x,z)!==undefined)return true
+  const b=at(x,z)??at(x,z,1.65)
+  if(!b)return
+  const w=abs((z-b.z)*b.dx-(x-b.x)*b.dz)
+  if(w<b.width/2-.23)return true
+  if(w<=b.width/2+.12&&abs((x-b.x)*b.dx+(z-b.z)*b.dz)<b.half-.25)return false
+ }
+ return {spans,deck,at,passage,mesh}
+}
+
+// The western stone flight, black lattice, white iron scrolls and warm
+// handrail follow the park photograph on kavkaz.travel/touristRoutes/12.
+function lady(art,b,point,height){
+ const black='#2b3235',white='#f5f4ed',wood='#b66b31',cream='#c4ab89'
+ const base=terrain(height,52,822),p=art.place(52,base,822)
+ const y=x=>point(b,x-3.7,0)[1]-base
+ for(let j=0;j<8;j++){
+  const x=-2.6+(j+.5)*.325,h=.17*(j+1)
+  p.box(x,h*.5-.08,0,.335,h+.16,2.14,cream)
+  p.box(x,h-.02,0,.35,.045,2.17,'#d9c2a3')
+  for(let side of [-1,1]){
+   p.box(x,h*.5,1.3*side,.36,h+.57,.47,'#a48c71')
+   for(let k=0;k<4;k++)p.part('stone',x+.09*cos(j*k),h+.24+k*.061,side*(1.26+.13*sin(k*5)),.51,.33,.46,k%2?'#96816b':cream,j,.2)
+  }
+ }
+ p.box(0,.49,0,1.08,1.55,2.62,'#938574')
+ for(const side of [-1,1]){
+  const w=side*1.015
+  for(let j=0;j<=12;j++){
+   const x=j*10/12,h=y(x)
+   p.box(x,h+.55,w,.044,1.13,.046,white)
+   if(j===12)continue
+   const u=(j+1)*10/12
+   p.rod(x,h-.04,w,u,y(u)-.04,w,.12,black)
+   p.rod(x,h-.31,w,u,y(u)-.31,w,.071,black)
+   p.rod(x,h-.31,w,u,y(u)-.04,w,.051,black)
+   p.rod(x,h+.04,w,u,y(u)+.04,w,.042,white)
+   p.rod(x,h+1.13,w,u,y(u)+1.13,w,.085,wood)
+   art.level('land',330)
+   // Paired scrolls sit in each arched panel.
+   for(const sign of [-1,1]){
+    let last=[(x+u)/2,y((x+u)/2)+.04,w]
+    for(let k=0;k<=19;k++){
+     const a=-1.36+k*.418,r=.185*(1-k/23)
+     const v=(x+u)/2+sign*(.19+r*cos(a))
+     const next=[v,y(v)+.7+1.76*r*sin(a),w]
+     p.rod(...last,...next,.023,white);last=next
+    }
+   }
+   art.level('land',1200)
+  }
+ }
+ // Recess in a solid sandstone ledge. Leave the riverside path at x=62 open.
+ const q=art.place(65.7,terrain(height,65.7,822),822,PI/2)
+ const palette=['#947150','#a27f60','#ac8562','#84654e','#9b7756']
+ q.part('stone',0,1.56,-2.3,10.4,6.9,4.9,'#755d48')
+ q.part('stone',0,.91,.12,4.78,3.2,.95,'#423329')
+ for(let j=0;j<7;j++){
+  for(let i=-5;i<=5;i++){
+   if(abs(i)<(j<3?2.5:j===3?1.5:0))continue
+   q.part('stone',i+.17*sin(j*9+i),.51*j-.18,.72+.38*sin(i+j*3),1.84,.91+.16*cos(j*i),2.1+.35*cos(i*j),palette[(j+i+5)%5],.27*sin(i*4),.16*cos(j))
+  }
+ }
+ for(const k of [-1,1]){
+  q.box(k*1.3,.23,.9,.28,.47,.58,'#675245')
+  q.box(0,.47,k*.11+.94,3.23,.11,.22,wood)
+ }
+}
+
+// Победы, 423-0 и 423-1. Пролёты с кольцами между белыми парапетами.
+function pobedaRails(art,b,point){
+ const iron='#262e33',white='#f5f2e8',step=b.half/8
+ for(const side of [-1,1]){
+  const w=side*(b.width/2-.21)
+  for(let i=-8;i<=8;i++){
+   const s=i*step,q=point(b,s,w),p=art.place(...q,atan2(b.dz,b.dx))
+   p.box(0,.66,0,.12,1.25,.12,iron)
+   if(i%6===0){
+    p.cyl(0,2,0,.105,4,iron)
+    p.cyl(0,.54,0,.23,.88,iron)
+    p.cyl(0,3.95,0,.31,.13,iron)
+    p.part('orb',0,4.23,0,.5,.5,.5,'#fff6d2',0,0,.4)
+    for(const d of [-1,1]){
+     p.rod(0,3.58,0,d*.58,3.58,0,.05,iron)
+     p.rod(d*.52,3.58,0,d*.52,3.08,0,.025,iron)
+     p.part('cup',d*.52,3,0,.46,.24,.46,iron)
+     p.part('hedge',d*.52,3.14,0,.56,.25,.56,'#507338')
+     for(let k=0;k<7;k++){
+      const a=2*PI*k/7
+      p.part('stone',d*.52+.22*cos(a),3.16+.06*sin(3*a),.22*sin(a),.18,.21,.18,k%2?'#e43360':'#ff8aae')
+     }
+    }
+   }else p.part('orb',0,1.35,0,.2,.2,.2,white)
+   if(i===8)continue
+   const dy=point(b,s+step,w)[1]-q[1]
+   if(i< -6||i>=6){
+    p.box(step/2,.62+dy/2,0,step,1.26,.38,white,0,atan2(dy,step))
+    continue
+   }
+   for(const h of [.3,1.1,1.2])p.rod(0,h,0,step,h+dy,0,h>1.1?.1:.045,h>1.1?white:iron)
+   for(let j=0;j<4;j++){
+    const x=.39+j*(step-.78)/3
+    const arc=a=>[x+.38*cos(a),.7+dy*x/step+.38*sin(a),0]
+    for(let k=0;k<16;k++)p.rod(...arc(k*PI/8),...arc((k+1)*PI/8),.032,iron)
+   }
+  }
+ }
+}
+
+// Белая, 1001-0. Прямой поручень и овальные звенья чугунной решётки.
+function belayaRails(art,b,point){
+ const iron='#2d3230',cap='#494943',count=12,step=2*b.half/count
+ for(const side of [-1,1]){
+  const w=side*(b.width/2-.16)
+  for(let j=0;j<=count;j++){
+   const s=-b.half+j*step,q=point(b,s,w,.12)
+   const p=art.place(...q,atan2(b.dz,b.dx))
+   p.box(0,.55,0,.12,1.16,.12,iron)
+   p.box(0,.12,0,.18,.24,.18,iron)
+   p.box(0,1.11,0,.16,.065,.16,cap)
+   p.part('orb',0,1.17,0,.13,.1,.13,cap)
+   if(j===count)continue
+   const slope=(point(b,s+step,w,.12)[1]-q[1])/step
+   for(const h of [.13,.95,1.06])p.rod(0,h,0,step,h+slope*step,0,h>1?.084:.05,h>1?cap:iron)
+   // Align the ovals to the local grade so both tips meet the rails.
+   art.level('land',390)
+   for(let k=0;k<4;k++){
+    const centre=.06+(k+.5)*(step-.12)/4
+    const arc=a=>{
+     const x=centre+(step-.12)/8*cos(a)
+     return [x,.54+.41*sin(a)+slope*x,0]
+    }
+    for(let m=0;m<16;m++)p.rod(...arc(m*PI/8),...arc((m+1)*PI/8),.036,iron)
+   }
+   art.level('land',1200)
+  }
+ }
+}
