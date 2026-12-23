@@ -32,6 +32,11 @@ export function trafficRoutes(d,city,streetsByPath,lampSites=[]){
    const fork=street.points.findIndex((x,i)=>!(i%2)&&x===-1153&&street.points[i+1]===-44)
    if(fork>0)street.points=street.points.slice(0,fork+2)
   }
+  // Keep through traffic off the single-track gravel descent below the fork.
+  if(street.name==='Эльбрусская улица'&&street.points[0]===-786){
+   const fork=street.points.findIndex((x,i)=>!(i%2)&&x===-891&&street.points[i+1]===-334)
+   if(fork>0)street.points=street.points.slice(0,fork+2)
+  }
   if(street.name!=='улица Герцена')continue
   const a=street.points
   const east=a.findIndex((x,i)=>!(i%2)&&x===959&&a[i+1]===-31)

@@ -1,4 +1,4 @@
-import {demand} from './traffic.js?v=7'
+import {demand} from './traffic.js?v=8'
 import {roadPose} from './vehicles.js?v=6'
 
 const key=c=>c.seed+':'+c.reverse+':'+c.lane

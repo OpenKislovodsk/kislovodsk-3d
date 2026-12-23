@@ -1,3 +1,4 @@
+import {interBays} from '../docs/interStreet.js'
 import {oktBays} from '../docs/oktStreet.js'
 import {marketBays} from '../docs/marketStreet.js'
 import {darBays} from '../docs/darStreet.js'
@@ -28,6 +29,10 @@ const streets=new Map(map.r.map(([w,name,path],i)=>{
  return [path.join(),{w,lanes,walk:tags[i]?.[3],split:back??Math.max(1,Math.floor(lanes/2))}]
 }))
 const routes=trafficRoutes(map,city,streets)
+const descent=routes.find(route=>route.name==='Эльбрусская улица'&&route.segments[0].x===-786)
+const lastHill=descent.segments.at(-1)
+assert.ok(Math.hypot(lastHill.x+lastHill.dx*(lastHill.end-lastHill.start)+891,
+ lastHill.z+lastHill.dz*(lastHill.end-lastHill.start)+334)<.01,'Through route must end at the paved fork')
 const fleet=new Map(demand(routes,18,5).map(c=>[c.key,{...c,to:1}]))
 assert.equal(routes.filter(r=>r.footOnly).length,1)
 assert.ok([...fleet.values()].every(c=>!routes[c.seed-1].footOnly))
@@ -63,7 +68,7 @@ for(const z of [-780,-944])assert.ok(crossings.some(w=>w.z===z&&!w.junction&&w.w
 console.log('crossings',crossings.length)
 plan.arrange(fleet,0)
 const grid=spacing(),steps=Number(process.env.STEPS||120)
-const parked=JSON.parse(read('parking.json')).concat(zhBays(map.r),dzBays(map.r),perBays(map.r),sanBays(map.r),geBays(map.r),kolBays(map.r),lerBays(map.r),darBays(map.r),marketBays(map.r),oktBays(map.r)).flatMap(([x,z,a],i)=>excludedBays.has(i)||replacedBay(i)?[]:[{x,z,dx:Math.sin(a),dz:Math.cos(a),required:5.65}])
+const parked=JSON.parse(read('parking.json')).concat(zhBays(map.r),dzBays(map.r),perBays(map.r),sanBays(map.r),geBays(map.r),kolBays(map.r),lerBays(map.r),darBays(map.r),marketBays(map.r),oktBays(map.r),interBays(map.r)).flatMap(([x,z,a],i)=>excludedBays.has(i)||replacedBay(i)?[]:[{x,z,dx:Math.sin(a),dz:Math.cos(a),required:5.65}])
 const visited=new Set()
 let transfers=0,multiple=0
 let red=0,passed=0,walks=0,contacts=0,exits=0
