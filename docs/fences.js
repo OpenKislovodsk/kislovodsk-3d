@@ -104,6 +104,8 @@ export function fences(scene,mobile){
   if(!on.houses||eye.y-ground(eye.x,eye.z)>radius)return
   const near=[]
   for(const row of sites){
+   // Custom walls and gates on Suvorova and Kubanskaya.
+   if([7739,7816,17663,7776,7777].includes(row[0]))continue
    // The surveyed garden wall across from City Centre replaces these gates.
    if([1530,1532,1574,1524,1534,1632,3827,3826,10662,10663,14579,1779,2807,15217,15218,3730,14530,14531,14532].includes(row[0])||row[0]===14840||row[0]===14841)continue
    const [,type,x,z]=row
