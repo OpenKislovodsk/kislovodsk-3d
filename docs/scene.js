@@ -1,3 +1,8 @@
+import {pobedy45,paint45} from './pobedy45.js?v=1'
+import {stops45} from './stops45.js?v=1'
+import {sport14} from './sport14.js?v=1'
+import {fence43,mchsGate,paintGate} from './fence43.js?v=1'
+import {fuel43,paintFuel43} from './fuel43.js?v=1'
 import {lyceum,paintLyceum,lyceumPaving,lyceumBays} from './lyceum.js?v=1'
 import {pobedy37,paintStop} from './pobedy37.js?v=1'
 import {crossingBlock,paintApproaches} from './pobedy-crossing.js?v=2'
@@ -16,7 +21,7 @@ import {movement,keyboardNavigation} from './movement.js?v=111'
 import {drone} from './drone.js?v=110'
 import {walk} from './walk.js?v=110'
 import {clearance} from './clearance.js?v=113'
-import {buildBridges,postOfficeJunction,paintPostOffice} from './bridges.js?v=7'
+import {buildBridges,postOfficeJunction,paintPostOffice} from './bridges.js?v=8'
 let riverDecks
 function bridgeGround(x,z){return riverDecks?.deck(x,z,true)??height(x,z)}
 function overBridge(x,z){return !!riverDecks?.at(x,z,2)}
@@ -26,7 +31,7 @@ import {pedestrians} from './pedestrians.js?v=6'
 import {vehicles as createVehicles} from './vehicles.js?v=5'
 import {createParking} from './parking.js?v=6'
 let parking
-import {trafficPlan,signalLights} from './junctions.js?v=9'
+import {trafficPlan,signalLights} from './junctions.js?v=10'
 let trafficControl,signalUpdate
 import conflicts from './conflicts.js?v=3'
 import {trafficRoutes,demand} from './traffic.js?v=3'
@@ -350,11 +355,11 @@ function markings(c,roads,junctions,x,z,b,real,fine){
     }
    }
   }
-  const singleCentre=(r.a===d.r[10][2] && r.a[0]===-327 && r.a[1]===-770)||r.a===d.r[423][2]||r.a===d.r[1002][2]
+  const singleCentre=(r.a===d.r[10][2] && r.a[0]===-327 && r.a[1]===-770)||r.a===d.r[423][2]||r.a===d.r[1002][2]||r.a===d.r[1001][2]||r.a===d.r[422][2]
   if((major||/Победы/.test(r.name))&&w>=5.8){
    c.save()
    if(singleCentre){
-    c.beginPath();c.rect(x-b,z-b,2*b,2*b);c.rect(-40,-1910,100,120);c.clip('evenodd')
+    c.beginPath();c.rect(x-b,z-b,2*b,2*b);c.rect(-40,-2580,260,790);c.clip('evenodd')
    }
    c.clip(shoulder,'evenodd')
    for(let k of [-1,1])stroke(stripe(r,k*(w/2-.29)),.135,'#ebe9dc')
@@ -364,7 +369,7 @@ function markings(c,roads,junctions,x,z,b,real,fine){
   // Surveyed stretches of Pobedy have one centre line.
   if(singleCentre){
    c.save()
-   c.beginPath();c.rect(-350,-1910,425,1127);c.clip()
+   c.beginPath();c.rect(-350,-2580,570,1797);c.clip()
    stroke(stripe(r,0),.16,'#faf6e9',[3,5])
    // Leave a broken line at Rechnoy and the access to the square.
    c.beginPath()
@@ -376,12 +381,15 @@ function markings(c,roads,junctions,x,z,b,real,fine){
    c.rect(-90,-1619,62,45)
    c.rect(-84,-1671,74,40)
    c.rect(-68,-1769,92,87)
-   c.rect(-35,-1910,100,131)
+   c.rect(-35,-1977,100,198)
+   c.rect(28,-2023,52,31)
+   c.rect(37,-2169,75,133)
+   c.rect(112,-2391,60,87)
    c.clip()
    stroke(stripe(r,0),.16,'#faf6e9')
    c.restore()
    c.save()
-   c.beginPath();c.rect(-350,-1910,425,1127);c.rect(x-b,z-b,2*b,2*b);c.clip('evenodd')
+   c.beginPath();c.rect(-350,-2580,570,1797);c.rect(x-b,z-b,2*b,2*b);c.clip('evenodd')
   }
   for(let i=1;i<lanes;i++){
    let offset=w*(i/lanes-.5)
@@ -530,6 +538,9 @@ function roads(){
   if(abs(x+49)<b+50&&abs(z+1639)<b+46)paintApproaches(c)
   if(abs(x+36)<b+55&&abs(z+1718)<b+94)paintStop(c)
   if(abs(x+46)<b+57&&abs(z+1820)<b+52)paintLyceum(c)
+  if(abs(x-70)<b+31&&abs(z+2005)<b+27)paintFuel43(c)
+  if(abs(x-100)<b+65&&abs(z+2215)<b+122)paint45(c,d.r)
+  if(abs(x-203)<b+32&&abs(z+2537)<b+50)paintGate(c)
   tx.needsUpdate=true
   return tx
  }
@@ -842,7 +853,7 @@ function buildings(){
   let [k,h,f,src,title,a]=city.b[id],pts=[]
   if(id===147||id===195||id===12664||id===1788||id===238||id===286||id===1625||id===2289||id===3462||id===1781||id===1540||id===2288||id===1636||id===1724||id===1711)continue
   if(title==="Плаза"&&k==="spa"||[1592,1535,1585,2273,3139,15076,2565,2678,4300,5501,15070,15069,1802,290,288,207,1593,3592,5360,5357,1794,2793,12670,2276,137].includes(id))continue
-  if(id===11973||id===2745)continue
+  if(id===11973||id===2745||id===2834||id===3451||id===3664)continue
   if(id===2856||id===5505||id===1591)continue
   if(id===5500||id===5502)continue
   const rounded=id===5519
@@ -964,6 +975,7 @@ function grow(){
  for(let pass=0;pass<2;pass++)for(let i=0;i<a.length;i+=2){
   let x=a[i],z=a[i+1],r=(x-X)**2+(z-Z)**2
   if(pass===0?r>520**2:r<=520**2||r>outer||i%max(1,floor(r/620000)))continue
+  if(x===207&&z===-2558)continue
   if(abs(x+46)<60&&abs(z+1820)<65&&lyceumPaving(x,z))continue
   if(abs(x+2111)<27&&abs(z+4613)<10||abs(x+1615)<17&&abs(z-37)<8)continue
   // Clear the entrance sign and the approach from the road.
@@ -1013,6 +1025,11 @@ function traffic(){
  for(const lamp of lampSites)if(hypot(lamp[0]+189.18,lamp[1]+1176.92)<.5){
   lamp[0]+=5.5*lamp[2]
   lamp[1]+=5.5*lamp[3]
+ }
+ // Keep the driveway of Pobedy 24 clear of street furniture.
+ for(const lamp of lampSites)if(hypot(lamp[0]-198,lamp[1]+2556)<6){
+  lamp[0]+=2.27
+  lamp[1]-=8.71
  }
  lampSites.unshift(...city.lamps)
  lampSites=lampSites.filter(([x,z])=>!riverDecks.at(x,z,2,true)?.pobeda&&!spans.some(b=>abs((x-b.x)*b.dx+(z-b.z)*b.dz)<b.half+2&&abs((x-b.x)*b.dz-(z-b.z)*b.dx)<(b.z===-4720?16:7)))
@@ -1447,6 +1464,12 @@ async function setup(){
  pobedy37(art,height)
  lyceum(art,height)
  bridgeGrove(art,height)
+ fuel43(art,height)
+ fence43(art,height)
+ mchsGate(art,height)
+ stops45(art,height)
+ sport14(art,height)
+ pobedy45(art,height,d.r)
  arcade(art,height)
  driveDetails(art,height,[[-110.415,-1373.373],[-99.835,-1414.176]])
  mallStreet(art,height)

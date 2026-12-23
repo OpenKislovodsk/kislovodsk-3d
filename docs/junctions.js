@@ -32,9 +32,9 @@ export function junctions(routes){
  const signals=[]
  for(const junction of nodes.values()){
   const {arms,x,z,width}=junction
-  // The congress centre and circus crossings have a pedestrian phase
+  // The standalone crossings on Pobedy have a pedestrian phase
   // but only one vehicle axis. Rechnoy is an unsignalled side street.
-  const crossingOnly=arms.length===2&&((x===-122&&z===-1358)||(x===-49&&z===-1639))
+  const crossingOnly=arms.length===2&&((x===-122&&z===-1358)||(x===-49&&z===-1639)||(hypot(x-83,z+2139)<.05))
   const unsignalled=(x===-149&&z===-1258)||(x===-89&&z===-1486)
   if(arms.length<3&&!crossingOnly)continue
   // Keep the marked roundabout free of signal poles.
@@ -641,8 +641,8 @@ export function signalLights(sites,group,T,batch,put,upload,height,mobile){
     part(frame,0,3.61-k*.4,-.301,.37,.37,.038,0x090f11)
    }
    // Painted stop line covers only the approaching side.
-   // At the circus both lines are painted on the sloping road texture.
-   if(a.stop.junction.x===-49&&a.stop.junction.z===-1639)continue
+   // At the circus and Pobedy 45 both lines are painted on the sloping road texture.
+   if(a.stop.junction.x===-49&&a.stop.junction.z===-1639||hypot(a.stop.junction.x-83,a.stop.junction.z+2139)<.05)continue
    const w=a.width*.45
    part(frame,.75+w*.5,.104,0,w,.035,.33,0xe4e0c9)
   }

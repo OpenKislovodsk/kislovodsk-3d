@@ -18,6 +18,7 @@ const streets=new Map(map.r.map(([w,name,path],i)=>{
 const routes=trafficRoutes(map,city,streets)
 const fleet=new Map(demand(routes,18,5).map(c=>[c.key,{...c,to:1}]))
 const plan=trafficPlan(routes,conflicts)
+assert.equal(plan.signals.filter(a=>Math.hypot(a.stop.junction.x-83,a.stop.junction.z+2139)<.05).length,2)
 assert.ok(fleet.size>18000)
 assert.ok(conflicts.length>7000)
 const zebras=JSON.parse(read('scene.js').match(/const zebraSites=(.*)/)[1])

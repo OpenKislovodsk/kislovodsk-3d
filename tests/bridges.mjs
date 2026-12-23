@@ -31,6 +31,30 @@ for(const [x,z] of [[5.18,-1877.75],[16.63,-1859.99]]){
  assert.equal(decks.passage(x,z),true)
  assert.ok(Math.abs(decks.deck(x,z)-decks.deck(x,z,true)-.12)<1e-6)
 }
+// Belaya crosses diagonally under both sidewalks and the carriageway.
+const belaya=decks.spans.filter(b=>Math.hypot(b.x-65,b.z+2072)<18)
+assert.equal(belaya.length,1)
+const [north]=belaya
+assert.ok(north.road&&north.belaya)
+assert.ok(Math.abs(north.width-2*north.walk-map.r[1001][0])<1e-6)
+for(const id of [762,763]){
+ const [x0,z0,x1,z1]=map.p[id][2]
+ let samples=0
+ for(let i=0;i<=32;i++){
+  const x=x0+(x1-x0)*i/32,z=z0+(z1-z0)*i/32
+  if(Math.abs((x-north.x)*north.dx+(z-north.z)*north.dz)>north.half)continue
+  samples++
+  assert.equal(decks.at(x,z),north)
+  assert.equal(decks.passage(x,z),true)
+  assert.ok(Math.abs(decks.deck(x,z)-decks.deck(x,z,true)-.12)<1e-6)
+ }
+ assert.ok(samples>=26)
+}
+for(const side of [-1,1]){
+ const w=side*(north.width/2-.16)
+ assert.equal(decks.passage(north.x-north.dz*w,north.z+north.dx*w),false)
+}
+assert.equal(decks.deck(north.x,north.z),decks.deck(north.x,north.z,true))
 const ground=clearance(scene,[],{site:new T.Group()},new T.Mesh(new T.BoxGeometry()),height,decks)
 for(const b of decks.spans){
  assert.ok(Number.isFinite(decks.deck(b.x,b.z)))

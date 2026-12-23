@@ -225,3 +225,15 @@ const driveTerrain=clearance(buildingScene,[],{site:new T.Group()},new T.Mesh(ne
 const driveWalks=crosswalks({signals:[]},[[-127,-1390,3.5,-2.8799,0]],carriageway(map),driveTerrain)
 assert.equal(driveWalks.length,1)
 assert.equal(driveWalks[0].walkers.length,2)
+
+const stop45=simulation.signals.filter(({stop:{junction:j}})=>j.x===83&&j.z===-2139)
+assert.equal(stop45.length,2)
+const node45=stop45[0].stop.junction
+assert.ok(node45.crossingOnly)
+let walks45=0
+for(let t=0;t<40;t++){
+ if(!simulation.canWalk(node45,t))continue
+ walks45++
+ assert.ok(stop45.every(head=>phase(head.stop,t)===0))
+}
+assert.ok(walks45>0)

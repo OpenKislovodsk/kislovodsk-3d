@@ -88,12 +88,15 @@ export function crossings(map){
      if(!road&&hypot(X+264,Z-151)<21)continue
      // Both Centre driveways share a single paved parking deck over the river.
      if(r.name==='Берёзовая'&&(hypot(X+208,Z+1017)<3||hypot(X+187,Z+1062)<3))continue
-     // Both mapped footways run along the widened Pobedy deck.
-     const pobeda=road&&name==='проспект Победы'&&hypot(X-11.4,Z+1868.1)<1
-     const width=pobeda?w+7:road?w+2.15:max(1.8,w)
+     // Both Pobedy bridges carry their mapped footways on the road deck.
+     const avenue=road&&name==='проспект Победы'
+     const belaya=avenue&&r.name==='Белая'&&hypot(X-65,Z+2072)<1
+     const pobeda=belaya||avenue&&hypot(X-11.4,Z+1868.1)<1
+     const walk=belaya?3.9:pobeda?3.5:0
+     const width=pobeda?w+2*walk:road?w+2.15:max(1.8,w)
      if(!road&&all.some(b=>b.pobeda&&abs((X-b.x)*b.dx+(Z-b.z)*b.dz)<=b.half&&abs((Z-b.z)*b.dx-(X-b.x)*b.dz)<=b.width/2))continue
      if(all.some(b=>hypot(b.x-X,b.z-Z)<max(4,(width+b.width)/2)))continue
-     all.push({x:X,z:Z,dx:u/L,dz:v/L,width,road,pobeda,half:pobeda?17:(r.name==='Подкумок'?12:road?7:5.2)/cross})
+     all.push({x:X,z:Z,dx:u/L,dz:v/L,width,road,pobeda,belaya,walk,half:belaya?14:pobeda?17:(r.name==='Подкумок'?12:road?7:5.2)/cross})
     }
    })
   }
@@ -150,7 +153,7 @@ export function buildBridges(scene,art,map,height){
    if(road&&width>8&&(b.pobeda||j%4<2))strip(-.067,.067,.014,0xf7f3dc)
    for(const side of [-1,1]){
     if(b.pobeda){
-     const curb=side*(r-3.5)
+     const curb=side*(r-b.walk)
      strip(curb,side*r,.12,0xc6bfb2)
      quad(point(b,a,curb),point(b,e,curb),point(b,e,curb,.12),point(b,a,curb,.12),0xaaa394)
     }else if(road){
@@ -162,6 +165,7 @@ export function buildBridges(scene,art,map,height){
    }
   }
   if(special){lady(art,b,point,height);continue}
+  if(b.belaya){belayaRails(art,b,point);continue}
   if(b.pobeda){pobedaRails(art,b,point);continue}
   const n=ceil(2*half/2.3)
   for(const side of [-1,1]){
@@ -202,7 +206,7 @@ export function buildBridges(scene,art,map,height){
   }
   const b=at(x,z,0,roadsOnly)
   if(b){
-   const sidewalk=b.pobeda&&!roadsOnly&&abs((z-b.z)*b.dx-(x-b.x)*b.dz)>b.width/2-3.5
+   const sidewalk=b.pobeda&&!roadsOnly&&abs((z-b.z)*b.dx-(x-b.x)*b.dz)>b.width/2-b.walk
    return b.level(x,z,(x-b.x)*b.dx+(z-b.z)*b.dz)+(sidewalk?.12:0)
   }
  }
@@ -312,6 +316,36 @@ function pobedaRails(art,b,point){
     const arc=a=>[x+.38*cos(a),.7+dy*x/step+.38*sin(a),0]
     for(let k=0;k<16;k++)p.rod(...arc(k*PI/8),...arc((k+1)*PI/8),.032,iron)
    }
+  }
+ }
+}
+
+// Белая, 1001-0. Прямой поручень и овальные звенья чугунной решётки.
+function belayaRails(art,b,point){
+ const iron='#2d3230',cap='#494943',count=12,step=2*b.half/count
+ for(const side of [-1,1]){
+  const w=side*(b.width/2-.16)
+  for(let j=0;j<=count;j++){
+   const s=-b.half+j*step,q=point(b,s,w,.12)
+   const p=art.place(...q,atan2(b.dz,b.dx))
+   p.box(0,.55,0,.12,1.16,.12,iron)
+   p.box(0,.12,0,.18,.24,.18,iron)
+   p.box(0,1.11,0,.16,.065,.16,cap)
+   p.part('orb',0,1.17,0,.13,.1,.13,cap)
+   if(j===count)continue
+   const slope=(point(b,s+step,w,.12)[1]-q[1])/step
+   for(const h of [.13,.95,1.06])p.rod(0,h,0,step,h+slope*step,0,h>1?.084:.05,h>1?cap:iron)
+   // Align the ovals to the local grade so both tips meet the rails.
+   art.level('land',390)
+   for(let k=0;k<4;k++){
+    const centre=.06+(k+.5)*(step-.12)/4
+    const arc=a=>{
+     const x=centre+(step-.12)/8*cos(a)
+     return [x,.54+.41*sin(a)+slope*x,0]
+    }
+    for(let m=0;m<16;m++)p.rod(...arc(m*PI/8),...arc((m+1)*PI/8),.036,iron)
+   }
+   art.level('land',1200)
   }
  }
 }
