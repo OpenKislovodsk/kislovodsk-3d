@@ -66,7 +66,9 @@ const put=(m,x,y,z,w,h,d,col)=>{
 for(const mobile of [true,false]){
  const update=signalLights(simulation.signals,parent,T,batch,put,()=>{},()=>0,mobile)
  update(0,-317,-812)
- update(20,586,-131)
+ // Herzen at Dzerzhinsky has priority signs, not signal heads.
+ assert.ok(!simulation.signals.some(s=>s.stop.junction.x===586&&s.stop.junction.z===-131))
+ update(20,simulation.signals[0].x,simulation.signals[0].z)
  assert.ok(parent.children.at(-1).count>0)
 }
 console.log('Simulated junctions:',nodes.size,'signals:',simulation.signals.length,'stop, restart, queue spacing and conflicts passed')

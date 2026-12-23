@@ -56,8 +56,18 @@ for(const mobile of [false,true]){
 const rows=JSON.parse(readFileSync(new URL('parking.json',docs)))
 const level={ground:()=>0,blocked:()=>false}
 for(const mobile of [true,false]){
+ // This old bay is now occupied by chain bollards on Herzen.
+ camera.position.set(463.73,23,-88.44)
+ camera.lookAt(463.73,0,-103.44)
+ camera.updateMatrixWorld()
+ const promenade=createParking(new T.Group(),mobile,[],[])
+ await promenade.ready
+ promenade.update(camera,level,()=>false,b=>{
+  assert.ok(b.x!==463.73||b.z!==-103.44)
+  return false
+ })
  for(const kind of [0,1,2]){
-  const target=rows.find(b=>b[3]===kind&&Math.hypot(b[0],b[1])<1050)
+  const target=rows.find(b=>b[3]===kind&&b[0]<400&&Math.hypot(b[0],b[1])<1050)
   assert.ok(target)
   const [x,z]=target
   camera.position.set(x,23,z+15)

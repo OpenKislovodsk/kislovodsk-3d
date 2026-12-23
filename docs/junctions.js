@@ -1,4 +1,4 @@
-import {roadLinks} from './links.js?v=2'
+import {roadLinks} from './links.js?v=3'
 import {roadPose} from './vehicles.js?v=5'
 // Signals here represent a simulated traffic plan, not surveyed light positions.
 const {min,max,hypot,abs,round,sqrt,floor,atan2}=Math
@@ -36,7 +36,8 @@ export function junctions(routes){
   // but only one vehicle axis. Rechnoy is an unsignalled side street.
   const boulevard=hypot(x+243,z+334)<.05
   const crossingOnly=arms.length===2&&(boulevard||(x===-406&&z===-418)||(x===-122&&z===-1358)||(x===-49&&z===-1639)||(hypot(x-83,z+2139)<.05))
-  const unsignalled=(x===-342&&z===-691)||(x===-149&&z===-1258)||(x===-89&&z===-1486)
+  const herzen=x===586&&z===-131
+  const unsignalled=herzen||(x===-342&&z===-691)||(x===-149&&z===-1258)||(x===-89&&z===-1486)
   if(arms.length<3&&!crossingOnly)continue
   // Keep the marked roundabout free of signal poles.
   const circle=hypot(x+341,z+616)<26
@@ -59,11 +60,12 @@ export function junctions(routes){
    const {route,reverse,dx,dz,s}=a
    const travel=reverse?1:0
    // Stop before the three surveyed crossings at Karla Libknekhta.
-   const setback=x===-306&&z===128&&dz>.75?19:boulevard?(dx>0?22:5):crossingOnly?4.7:x===-178&&z===-1171?(abs(dx)>.8?16:dz>0?17:15):width/2+4.9
+   const setback=herzen?15:x===-306&&z===128&&dz>.75?19:boulevard?(dx>0?22:5):crossingOnly?4.7:x===-178&&z===-1171?(abs(dx)>.8?16:dz>0?17:15):width/2+4.9
    const gap=min(route.len*.34,setback)
    const stop={s,group:a.group,junction,gap,dx,dz,left:abs(s-route.len)<.001&&route.paths?route.paths[travel].turn<-.31:classify(route,reverse,s,dx,dz)}
    if(!reverse||!route.one){
     route.controls[travel].push(stop)
+    if(herzen)stop.yield=abs(dx)>.7
     junction.entries.push(stop)
     if(junction.lit){
      const lateral=a.width/2+.75
@@ -178,7 +180,7 @@ function canEnter(c,stop,time,gap,room){
  const edge=(j.width||6)*.5
  if(room<gap+stop.gap+edge+c.required&&c.leader?.velocity<1)return false
  if(gap>14)return true
- if(!j.lit&&!stop.left&&c.zones.length)return true
+ if(!j.lit&&!stop.left&&!stop.yield&&c.zones.length)return true
  if(!j.lit&&c.zones.some(a=>a.start<=c.travel&&a.end>=c.travel))return true
 
  for(const other of j.entries){
@@ -193,6 +195,8 @@ function canEnter(c,stop,time,gap,room){
    // behind another passage must not close the entire junction.
    if(b.velocity<.1&&(distance>edge+b.required/2||b.wait>2&&c.zones.length||needsExit(b,c,++traversal)))continue
    if(other.group!==stop.group||opposite&&(stop.left||other.left))return false
+  }else if(stop.yield&&other.yield===false&&distance<other.gap+b.required/2+2+3*b.velocity){
+   if((b.velocity>.3||!b.leader)&&!needsExit(b,c,++traversal))return false
   }else if(stop.left&&opposite&&!other.left&&distance<=other.gap+3+max(4,b.velocity*3.5)){
    if(j.lit&&phase(other,time)!==green)continue
    if(b.velocity<.1&&b.leader?.velocity<1&&b.leader.travel-b.travel<10)continue
@@ -209,6 +213,7 @@ function canEnter(c,stop,time,gap,room){
   const ahead=a.s-b.travel-a.gap-b.required/2
   if(ahead<-.01||ahead>3)continue
   if(b.leader?.velocity<1&&b.leader.travel-b.leader.required/2-1.23<a.s+edge+b.required)continue
+  if(stop.yield===false&&a.yield)continue
   if(a.left&&!stop.left)continue
   const delta=(b.wait||0)-(c.wait||0)
   if(delta>0||delta===0&&(stop.left&&!a.left||a.left===stop.left&&a.group<stop.group))return false

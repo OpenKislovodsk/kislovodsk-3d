@@ -1,5 +1,6 @@
 import {carriageway,crosswalks,stepCrossing} from '../docs/crosswalks.js'
 import conflicts,{excludedBays} from '../docs/conflicts.js'
+import {roadLinks} from '../docs/links.js'
 import {spacing} from './check-footprints.js'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
@@ -18,6 +19,17 @@ const streets=new Map(map.r.map(([w,name,path],i)=>{
 const routes=trafficRoutes(map,city,streets)
 const fleet=new Map(demand(routes,18,5).map(c=>[c.key,{...c,to:1}]))
 const plan=trafficPlan(routes,conflicts)
+const east=routes.find(r=>r.one&&r.name==='улица Герцена')
+assert.ok(east&&east.segments.every(g=>g.dx>0))
+assert.equal(east.segments[0].x,814)
+const eastbound=[...fleet.values()].filter(v=>v.seed===east.seed)
+assert.ok(eastbound.length&&eastbound.every(v=>!v.reverse))
+const herzenLinks=roadLinks(routes)
+assert.equal(routes[herzenLinks(eastbound[0]).seed-1].name,'Санаторная улица')
+assert.ok([...fleet.values()].some(v=>herzenLinks(v)?.seed===east.seed))
+const priority=routes.flatMap(r=>r.controls.flat()).filter(s=>s.junction.x===586&&s.junction.z===-131)
+assert.ok(priority.some(s=>s.yield)&&priority.some(s=>s.yield===false))
+assert.ok(priority.every(s=>!s.junction.lit))
 assert.equal(plan.signals.filter(a=>Math.hypot(a.stop.junction.x-83,a.stop.junction.z+2139)<.05).length,2)
 assert.ok(fleet.size>18000)
 assert.ok(conflicts.length>7000)

@@ -21,7 +21,22 @@ export function trafficRoutes(d,city,streetsByPath,lampSites=[]){
   }
   lines.push({points:a,road,one,name,width:road?.w||6,join:[]})
  }
- for(const {points:a,road,one,name} of continuous(lines)){
+ // Herzen becomes eastbound only beyond the side street. Split after
+ // joining short links so the final five metres reach Sanatornaya and
+ // the other route seeds used by the conflict table stay stable.
+ const joined=continuous(lines)
+ for(const street of joined.slice()){
+  if(street.name!=='улица Герцена')continue
+  const a=street.points
+  const east=a.findIndex((x,i)=>!(i%2)&&x===959&&a[i+1]===-31)
+  const fork=a.findIndex((x,i)=>!(i%2)&&x===814&&a[i+1]===-71)
+  if(east<0||fork<0)continue
+  const step=east>fork?2:-2,points=[]
+  for(let i=fork;i!==east+step;i+=step)points.push(a[i],a[i+1])
+  street.points=east>fork?a.slice(0,fork+2):a.slice(fork)
+  joined.push({...street,points,one:1,road:{...street.road,w:5.5,lanes:1,split:0}})
+ }
+ for(const {points:a,road,one,name} of joined){
   let segments=[],len=0,next=12
   for(let i=2;i<a.length;i+=2){
    let x=a[i-2],z=a[i-1],dx=a[i]-x,dz=a[i+1]-z,s=hypot(dx,dz)
@@ -191,7 +206,9 @@ function exits(routes){
      turn=dx*a.dz-dz*a.dx
      // The outgoing street can have fewer lanes than the approach.
      const road=a.r.road
-     if(road&&road.lanes===2&&!a.r.one)p.merge={at:reverse?0:r.len,offset:max(1.58,road.w/4)}
+     if(a.r.one&&a.r.name==='улица Герцена')p.merge={at:reverse?0:r.len,offset:0}
+     else if(r.one&&r.name==='улица Герцена'&&road?.lanes===3)p.merge={at:r.len,offset:road.w/3}
+     else if(road&&road.lanes===2&&!a.r.one)p.merge={at:reverse?0:r.len,offset:max(1.58,road.w/4)}
     }
     dx=a.dx;dz=a.dz
     legs.push({x,z,dx,dz,start:extra})

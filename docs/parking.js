@@ -1,4 +1,4 @@
-import {excludedBays} from './conflicts.js?v=3'
+import {excludedBays} from './conflicts.js?v=4'
 import * as T from './three.module.min.js'
 
 // A small, always-available car for distant spaces and during GLB streaming.
@@ -59,6 +59,8 @@ export function createParking(group,mobile,lights,crossings,extraBays=[]){
   return response.json()
  }).then(rows=>{
   for(const [i,[x,z,yaw,kind]] of rows.concat(extraBays).entries()){
+   // Chained bollards and trees occupy these former generated bays.
+   if(x>=412&&x<=517&&Math.abs(z+55+(x-401)*76/116)<11||x>871&&x<892&&z>-48&&z<-40)continue
    if(excludedBays.has(i)||x===-25.07&&z===-111.75)continue
    const k=key(x,z)
    if(!cells.has(k))cells.set(k,[])
