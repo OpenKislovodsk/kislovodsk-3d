@@ -1,3 +1,7 @@
+import {birchBend,paintBend,libraryBays} from './birchBend.js?v=1'
+import {krasLibrary} from './krasLibrary.js?v=1'
+import {krasSouth} from './krasSouth.js?v=1'
+import {berezovskaya} from './berezovskaya.js?v=1'
 import {herzen,paintHerzen,herzenBays,herzenLamp} from './herzen.js?v=1'
 import {herzenWest} from './herzenWest.js?v=1'
 import {herzenMiddle} from './herzenMiddle.js?v=1'
@@ -598,6 +602,7 @@ function roads(){
    c.restore()
   }
   paintPostOffice(c,x,z,b,real)
+  if(abs(x+470)<b+170&&abs(z-393)<b+270)paintBend(c,d.r,real)
   if(abs(x-680)<b+290&&abs(z+90)<b+76)paintHerzen(c,d.r,real)
   if(abs(x+278)<b+165&&abs(z-454)<b+336)paintMira(c,d.r,real)
   if(abs(x+567)<b+44&&abs(z+307)<b+11)paintEskovaSteps(c,d.r)
@@ -954,6 +959,9 @@ function buildings(){
  const groups=new Map()
  for(let id=0;id<city.b.length;id++){
   let [k,h,f,src,title,a]=city.b[id],pts=[]
+  // Keep the west corners clear of the bend at Saperny Lane.
+  if(id===7995)a[10]=-541.8
+  if(id===7996){a[0]=a[8]=-544.3;a[6]=-545.15}
   if(id===147||id===195||id===12664||id===1788||id===238||id===286||id===1625||id===2289||id===3462||id===1781||id===1540||id===2288||id===1636||id===1724||id===1711)continue
   if(title==="Плаза"&&k==="spa"||[1592,1535,1585,2273,3139,15076,2565,2678,4300,5501,15070,15069,1802,290,288,207,1593,3592,5360,5357,1794,2793,12670,2276,137].includes(id))continue
   if([2367,7930,2859,4028,17,3660,1679,2801,190,1677,1608,3514,3515,1674,3516,3518,3998,1670,1584,1578,1581,17508,3225,3226,3227,15484,1542,1543,1544,1620,2269,2270,15447,1541,16929,1586,2364,2365,1686,1678,1675,15276,106,11266,3455,3456,13849,8,3452,3671,11546,11547,11548,11549,17507,5369,11394].includes(id))continue
@@ -986,6 +994,7 @@ function buildings(){
    city.b[id][1]=h
    city.b[id][2]=f
   }
+  if(id===3528){city.b[id][2]=f=3;city.b[id][1]=h=9.8} // Krasnoarmeyskaya 9
   let entry=atlas.facades.get(id)
   if(entry?.civic)continue
   if(entry){
@@ -1177,7 +1186,7 @@ function traffic(){
  trafficControl=trafficPlan(roadRoutes,conflicts)
  signalUpdate=signalLights(trafficControl.signals,carGroup,T,batch,put,upload,bridgeGround,touchDevice)
  nearCars=createVehicles(carGroup,touchDevice,prepareFade)
- parking=createParking(carGroup,touchDevice,lampSites,zebraSites,hotelBays(d.r[10][2]).concat(mallBays(),hallBays(),shopBays(),lyceumBays(),bays94(d.r),bays151(d.r),rebrovaBays(),stationBays(),slopeBays(d.r),firstBays(),birchBays(),miraBays(),herzenBays()))
+ parking=createParking(carGroup,touchDevice,lampSites,zebraSites,hotelBays(d.r[10][2]).concat(mallBays(),hallBays(),shopBays(),lyceumBays(),bays94(d.r),bays151(d.r),rebrovaBays(),stationBays(),slopeBays(d.r),firstBays(),birchBays(),miraBays(),herzenBays(),libraryBays()))
  let cap=8400
  tail=batch(box,new T.MeshBasicMaterial({color:0xff351a}),cap*2,carGroup)
  targets=[batch(box,matte(0xffffff),cap*4,carGroup),batch(box,matte('#354960'),cap,carGroup),batch(box,matte('#212635'),cap*2,carGroup)]
@@ -1647,7 +1656,7 @@ async function setup(){
  birchWalk(art,height,d.r)
  for(const build of [miraNorth,miraMiddle,miraSouth])build(art,height,d.r)
  mira(art,height,zebraSites)
- for(const build of [herzenWest,herzenMiddle,herzenEast,herzen])build(art,height,d.r)
+ for(const build of [herzenWest,herzenMiddle,herzenEast,herzen,krasLibrary,krasSouth,berezovskaya,birchBend])build(art,height,d.r)
  venice(art,height)
  entry(art,height)
  gate161(art,height)
