@@ -56,56 +56,9 @@ function paving(art,height,x,z,rx,rz,angle=0){
 }
 function street(art,height){
  const site=(x,z,a=0)=>art.place(x,height(x,z),z,a)
- paving(art,height,-237,-89,27,15,-.015)
  paving(art,height,-190,-277,18,15,-.043)
  paving(art,height,-173,-306,7,14,.03)
  paving(art,height,-176,-244,6,18,.03)
- art.identify('Пятачок')
- const square=site(-237,-89)
- for(let j=0;j<48;j++){
-  const p=square.frame(0,0,0,tau*j/48)
-  for(const r of [3.9,4.18,8.3]){
-   const [x,,z]=p.world(r,0,0)
-   site(x,z,tau*j/48).box(0,.22,0,.18,.062,r*.135,brass)
-  }
- }
- function bench(o){
-  for(let i=-2;i<=2;i++){
-   o.box(0,.48,i*.116,2.14,.075,.101,'#885032')
-   if(i>=0)o.box(0,.71+i*.128,-.29-i*.028,2.14,.105,.064,'#965d39')
-  }
-  for(const side of [-1,1]){
-   o.rod(side*.84,.07,.25,side*.84,.98,-.37,.074,iron)
-   o.rod(side*.84,.05,-.24,side*.84,.66,.17,.078,iron)
-   o.box(side*.84,.72,0,.065,.065,.63,iron)
-  }
- }
- for(let i=0;i<15;i++){
-  const z=-315+i*15,x=-250+(z+315)*.046
-  const p=site(x,z)
-  p.box(0,-.31,0,4.34,1.03,11.8,'#b4a283')
-  p.box(0,.23,0,4,.12,11.52,'#528140')
-  for(let j=-5;j<=5;j++){
-   const o=site(x,z+j)
-   for(const k of [-1,1]){
-    o.part('hedge',k*1.74,.38,0,.65,.73,1.16,'#34582b')
-    o.part('hedge',k*.93,.52,0,.99,.54,1.11,i%3===0?'#e8b342':j%2?'#b73045':'#fff3df')
-   }
-  }
-  if(i!==4){
-   const l=site(x,z)
-   l.cyl(0,.75,0,.34,1.52,iron)
-   l.cyl(0,2.68,0,.146,4.35,iron)
-   for(let k of [-1,0,1]){
-    l.rod(0,3.73,0,k*.64,4.15,0,.091,iron)
-    l.cyl(k*.64,4.44-.31*abs(k),0,.27,.13,brass)
-    l.part('orb',k*.64,4.78-.31*abs(k),0,.59,.62,.59,ivory,0,0,2)
-   }
-  }
-  for(const k of [-1,1])bench(site(x+k*2.67,z,-k*PI/2))
- }
- for(const k of [-1,1])for(let j=-2;j<=2;j++)bench(site(-237+k*20,-87+j*4,k*PI/2))
- art.identify(null)
 }
 function musical(art,scene,height){
  const y=height(-190,-278)+.39

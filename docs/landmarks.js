@@ -577,7 +577,6 @@ function portraits(o,i){
  }else{
   if(i===35){
    for(let j=0;j<4;j++)o.cyl(0,j*.22,0,4.7-j*.8,.32,granite)
-   for(let j=0;j<24;j++)o.frame(0,0,0,j*PI/12).part('hedge',0,.19,3,.8,.67,.85,j%2?'#a84554':leaf)
    y=2.14
    b(.39,y+.38,.34,.47,.62,.18,dark)
    b(.39,y+.38,.45,.06,.33,.02,gold);b(.39,y+.44,.45,.22,.056,.02,gold)
@@ -1282,7 +1281,7 @@ function surbVardan(studio,height){
 }
 
 import {narzan,smallCascade,redStones,cranes} from './heritage.js?v=2'
-import {boulevard} from './boulevard.js?v=1'
+import {boulevard} from './boulevard.js?v=2'
 import {staircase} from './staircase.js?v=1'
 import {restoreModel} from './model-library.js?v=4'
 import {krugozor} from './krugozor.js?v=1'

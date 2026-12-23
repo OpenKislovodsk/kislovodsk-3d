@@ -48,7 +48,7 @@ export function paintKurortNorth(c){
  }
  c.restore()
 }
-function bench(p){
+export function bench(p){
  for(let i=-2;i<=2;i++)p.box(0,.48,i*.1,2.12,.057,.089,wood)
  for(let i=0;i<4;i++)p.box(0,.63+i*.095,-.23-i*.027,2.12,.076,.06,wood)
  for(const s of [-.86,.86]){
@@ -60,7 +60,7 @@ function bench(p){
  p.cyl(1.51,.32,0,.39,.67,iron)
  p.cyl(1.51,.65,0,.43,.04,'#a38253')
 }
-function lamp(p){
+export function lamp(p){
  p.cyl(0,.43,0,.29,.91,iron)
  p.cyl(0,2,0,.12,3.9,iron)
  for(const side of [-1,0,1]){
