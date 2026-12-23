@@ -6,7 +6,7 @@
 <title>Журнал сверки улиц · Кисловодск 3D</title>
 <link rel="stylesheet" href="survey-ui/ds.css">
 <link rel="stylesheet" href="survey-ui/theme.css">
-<link rel="stylesheet" href="survey-ui/journal.css?v=1">
+<link rel="stylesheet" href="survey-ui/journal.css?v=2">
 </head>
 <body>
 <header><div class="wrap">
@@ -25,6 +25,10 @@
   </div>
   <div class="meter"><progress id="bar" aria-label="Доля сверенных точек" max="1" value="0"></progress>
   <div><span id="total">Все точки города</span><b id="percent"></b></div></div>
+  <div class="forecast" hidden>
+   <svg aria-hidden="true"><use href="survey-ui/icons.svg#time"/></svg>
+   <div><strong id="finish"></strong><p id="pace"></p></div>
+  </div>
  </section>
  <div class="title sub"><h2>Точки сверки <span id="count"></span></h2>
  <span class="order"><svg aria-hidden="true"><use href="survey-ui/icons.svg#time"/></svg>Сначала новые · МСК</span></div>
@@ -50,5 +54,5 @@
  <footer><p id="gitNote" hidden>* Для первых проверок указано время коммита в Git. Остальные записи показывают время сохранения результата.</p>
  <p>Закладки хранятся в этом браузере и не меняют общий прогресс. Журнал обновляется каждую минуту.</p></footer>
 </main>
-<script type="module" src="survey-ui/journal.js?v=1"></script>
+<script type="module" src="survey-ui/journal.js?v=2"></script>
 </body></html>

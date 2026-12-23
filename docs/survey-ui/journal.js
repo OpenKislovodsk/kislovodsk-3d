@@ -1,3 +1,4 @@
+import {estimate} from './estimate.js?v=1'
 import {samples,totals,newestFirst,progressRecords,panorama,view,format} from '../survey.js?v=3'
 
 const get=id=>document.getElementById(id)
@@ -137,6 +138,10 @@ async function refresh(){
    get('percent').textContent=(s.done/s.total).toLocaleString('ru-RU',{style:'percent',maximumFractionDigits:2})
    render()
   }
+  const [finish,pace]=estimate(points,records,totals(points,records).left)
+  get('finish').textContent=finish
+  get('pace').textContent=pace
+  get('finish').closest('.forecast').hidden=false
   get('sync').textContent='Обновлено в '+clock.format(new Date())+' МСК'
  }catch{
   get('sync').textContent=ordered?'Не удалось обновить · показаны прежние данные':'Не удалось загрузить журнал'

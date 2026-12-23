@@ -116,3 +116,7 @@ footer p+p{margin-top:6px}
  header .ds-button svg{display:none}
  .brand{font-size:.93rem}
 }
+.forecast{display:flex;align-items:flex-start;gap:10px;margin-top:16px;padding:12px 16px;width:fit-content;max-width:100%;background:#ffffffed;border:1px solid #c5def6;border-radius:10px;font-variant-numeric:tabular-nums}
+.forecast svg{color:var(--blue);margin-top:2px}
+.forecast p{color:var(--muted);font-size:.875rem;margin-top:3px}
+@media(max-width:640px){.forecast{padding:10px;font-size:.93rem}.forecast p{font-size:.81rem}}
