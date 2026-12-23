@@ -21,7 +21,7 @@ export async function copyView(button,url){
  note.textContent='Скопировано в буфер обмена'
  const beside=r.left>note.offsetWidth+20
  note.style.top=(beside?r.top+(r.height-note.offsetHeight)/2:r.bottom+10)+'px'
- note.style.right=(innerWidth-(beside?r.left-10:r.right))+'px'
+ note.style.right=Math.max(8,Math.min(innerWidth-note.offsetWidth-8,innerWidth-(beside?r.left-10:r.right)))+'px'
  clearTimeout(timer)
  timer=setTimeout(()=>note.hidden=true,2400)
 }

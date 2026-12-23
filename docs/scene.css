@@ -231,7 +231,7 @@ body.quiet :is(aside,nav,#bar,#tip,#card,#tags){opacity:0;transition-duration:5s
 body.quiet.manual :is(aside,nav,#bar,#tip,#card,#tags){transition-duration:1.5s}
 body.away :is(aside,nav,#bar,#tip,#card,#tags,.tag){pointer-events:none}
 body.away canvas{cursor:none}
-body.theater aside,body.theater #bar,body.theater #tip,body.theater #card{display:none}
+body.theater #bar,body.theater #tip,body.theater #card{display:none}
 body.theater nav{top:18px;transform:none}
 body.theater #demo:before{display:none}
 
@@ -447,7 +447,7 @@ body.ready.quiet #tags{opacity:1}
 nav{--size:clamp(24px,calc((100dvh - 78px)/12),46px)}
 #airspeed #speedLimit{font-variant-numeric:tabular-nums;text-transform:none;letter-spacing:0}
 
-#copyNote{
+#copyNote,#photoStatus{
  position:fixed;z-index:20;pointer-events:none;max-width:calc(100vw - 32px);
  padding:9px 13px;border-radius:12px;border:1px solid var(--edge);
  background:var(--glass);color:var(--ink);box-shadow:var(--shadow);
@@ -491,3 +491,62 @@ nav #cameraPad{padding-top:16px}
 body:has(#cameraPad.guided) #bar{bottom:calc(max(18px,env(safe-area-inset-bottom)) + 3 * clamp(34px,5.6dvh,46px) + 48px)}
 @media(max-width:720px){nav #tools{right:max(10px,env(safe-area-inset-right))}}
 @media(max-height:755px){body:not(:has(.guided)) #bar{bottom:calc(max(18px,env(safe-area-inset-bottom)) + 3 * clamp(25px,calc((100dvh - 78px)/11),46px) + 30px)}}
+
+/* Compact and labelled versions of the same movable menu. */
+body aside.hide,#travel[hidden],#photoStatus[hidden]{display:none}
+body aside:not(.hide){width:min(324px,calc(100vw - 80px))}
+nav #tools{
+ top:max(12px,env(safe-area-inset-top));left:max(16px,env(safe-area-inset-left));right:auto;
+ --size:clamp(23px,calc((100dvh - 244px)/11),46px);
+ width:calc(var(--size) + 2px);transition:width .2s ease
+}
+nav #tools.wide{width:min(260px,calc(100vw - 80px))}
+nav #tools button{width:100%;margin:0;gap:0;justify-content:center}
+nav #tools button:before{inset-inline:14%}
+nav #tools #share{border-radius:0;font-weight:500}
+nav #tools.wide button{
+ display:grid;grid-template-columns:var(--size) 1fr;align-items:center;justify-items:center;
+ text-align:left;overflow:hidden;font-size:14px
+}
+nav #tools.wide button svg{max-width:65%;max-height:70%}
+nav #tools.wide button:after{
+ display:block;position:static;opacity:1;visibility:visible;transform:none;
+ justify-self:start;padding:0 6px;background:none;border:0;box-shadow:none;
+ backdrop-filter:none;color:inherit;font:500 14px "Segoe UI",sans-serif
+}
+nav #tools #mode:after{content:"Изменить вид"}
+nav #tools #wide[aria-expanded=true] svg{transform:scaleX(-1)}
+nav #tools :is(#settings,#sights,#drone)[aria-expanded=true]{background:var(--gold);color:#241f16}
+#travel{
+ position:fixed;z-index:7;width:min(295px,calc(100vw - 76px));padding:14px;
+ border:1px solid var(--edge);border-radius:18px;background:var(--glass);color:var(--ink);
+ box-shadow:var(--shadow);backdrop-filter:blur(22px);max-height:calc(100dvh - 16px);overflow:auto
+}
+#travel strong{display:block;margin:4px 8px 10px;font-size:18px}
+#travel button{width:100%;padding:11px 8px;border-radius:10px;justify-content:space-between;font-size:15px}
+#travel small{font-size:12px;opacity:.82}
+#travel button:hover,#travel button:focus-visible{background:var(--hover)}
+#travel button[aria-pressed=true]{background:var(--gold);color:#241f16}
+#travel p{margin:8px;font-size:13px;line-height:1.4}
+#photoStatus{top:18px;left:50%;transform:translateX(-50%)}
+#preferences #options{display:grid;grid-template-columns:1fr 1fr}
+#preferences #layers .toggle i{display:block}
+#cameraPad.onGround #flightGuide{grid-template-columns:repeat(3,var(--key))}
+#cameraPad.onGround #flightGuide :is([data-key=KeyR],[data-key=KeyF],[data-key=KeyC]){display:none}
+#cameraPad.onGround #flightGuide button{left:0}
+#cameraPad.onGround #flightGuide [data-key=KeyZ]{grid-column:1}
+#cameraPad.onGround #flightGuide [data-key=KeyX]{grid-column:3}
+@media(max-height:520px){
+ nav #tools{max-height:calc(100dvh - 158px);overflow-y:auto;scrollbar-width:thin}
+ nav #tools .grip{flex:none}
+}
+@media(max-width:620px){
+ nav:has(#tools.wide){z-index:4}
+ #preferences,#travel,body aside:not(.hide){z-index:5}
+}
+
+#preferences #options button{width:100%;justify-content:center}
+#photoStatus{pointer-events:auto}
+#photoStatus a{color:inherit;text-decoration:underline}
+#travel button{font-weight:500}
+#tools .grip{flex-shrink:0}

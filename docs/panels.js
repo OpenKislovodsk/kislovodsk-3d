@@ -48,30 +48,55 @@ export function sightList(rows,pages){
  new ResizeObserver(update).observe(rows)
 }
 
-export function panels($){
- const tools=$('#tools'),pad=$('#cameraPad'),button=$('#settings'),prefs=$('#preferences')
+export function panels($,hide,travel){
+ const tools=$('#tools'),pad=$('#cameraPad'),wide=$('#wide'),aside=$('aside')
+ const menus=new Map([[$('#settings'),$('#preferences')],[$('#drone'),$('#travel')],[$('#sights'),aside]])
  const px=n=>Math.round(n)+'px'
+ let current
  function align(){
-  if(prefs.hidden)return
-  const r=tools.getBoundingClientRect(),w=prefs.offsetWidth
+  const target=menus.get(current)
+  if(!target)return
+  const r=tools.getBoundingClientRect(),w=target.offsetWidth
   const x=r.left>=w+16?r.left-w-10:r.right+10
-  prefs.style.left=px(clamp(x,6,innerWidth-w-6))
-  prefs.style.top=px(clamp(r.top,6,innerHeight-prefs.offsetHeight-6))
+  target.style.left=px(clamp(x,6,innerWidth-w-6))
+  target.style.top=px(clamp(r.top,6,innerHeight-target.offsetHeight-6))
+  if(target===aside)window.dispatchEvent(new Event('panelmove'))
  }
- function toggle(show){
-  button.setAttribute('aria-expanded',String(show))
-  prefs.hidden=!show;align()
+ function open(button){
+  if(button&&innerWidth<620&&tools.classList.contains("wide"))wide.click()
+  current=button
+  for(const [b,menu] of menus){
+   const show=b===button
+   b.setAttribute('aria-expanded',String(show))
+   if(menu===aside)hide(!show)
+   else menu.hidden=!show
+  }
+  align()
  }
- button.onclick=()=>toggle(prefs.hidden)
+ for(const [b,menu] of menus){
+  b.onclick=()=>open(current===b?null:b)
+  if(menu!==aside)new ResizeObserver(align).observe(menu)
+ }
+ $('#fold').onclick=()=>open(null)
+ $('#travel').onclick=e=>{
+  const choice=e.target.closest('[data-trip]')
+  if(choice){open(null);travel(choice.dataset.trip)}
+ }
+ wide.setAttribute('aria-expanded','false')
+ wide.onclick=()=>{
+  const expanded=tools.classList.toggle('wide')
+  wide.setAttribute('aria-label',expanded?'Свернуть меню':'Развернуть меню')
+  wide.setAttribute('aria-expanded',String(expanded))
+ }
  document.addEventListener('pointerdown',e=>{
-  if(!prefs.hidden&&!prefs.contains(e.target)&&!tools.contains(e.target))toggle(false)
+  if(current&&!menus.get(current).contains(e.target)&&!tools.contains(e.target)&&
+     (menus.get(current)!==aside||innerWidth<720))open(null)
  },true)
  window.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&!prefs.hidden&&!$('dialog').open){
-   e.stopImmediatePropagation();toggle(false);button.focus()
+  if(e.key==='Escape'&&current&&!$('dialog').open&&!e.target.matches('input[type=search]')){
+   e.stopImmediatePropagation();const b=current;open(null);b.focus()
   }
  },true)
- new ResizeObserver(align).observe(prefs)
  for(const panel of [tools,pad]){
   const grip=panel.querySelector('.grip')
   let drag

@@ -10,7 +10,7 @@ export function walk({camera,blocked,pilot},speed=1.65){
     for(let i=0;i<count;i++){
      const angle=i*2*Math.PI/count
      const X=view.X+r*Math.sin(angle),Z=view.Z+r*Math.cos(angle)
-     if(!blocked(X,Z)){
+     if(X>=-6050&&X<=6820&&Z>=-7300&&Z<=6250&&!blocked(X,Z)){
       camera.write({...view,X,Z,pitch:0,dist:60})
       return true
      }
@@ -29,7 +29,8 @@ export function walk({camera,blocked,pilot},speed=1.65){
    v.yaw+=turn*1.6
    v.pitch=limit(v.pitch+tilt)
    const c=Math.cos(v.yaw),s=Math.sin(v.yaw)
-   const dx=speed*(right*c-forward*s),dz=-speed*(right*s+forward*c)
+   const mps=speed??pilot.kph/3.6
+   const dx=mps*(right*c-forward*s),dz=-mps*(right*s+forward*c)
    const steps=Math.ceil(Math.hypot(dx,dz)/.2)
    for(let i=0;i<steps;i++){
     if(!blocked(v.X+dx/steps,v.Z))v.X+=dx/steps
