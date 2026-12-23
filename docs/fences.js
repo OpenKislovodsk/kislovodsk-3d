@@ -104,6 +104,8 @@ export function fences(scene,mobile){
   if(!on.houses||eye.y-ground(eye.x,eye.z)>radius)return
   const near=[]
   for(const row of sites){
+   // Telmana and the lane to Krupskoy.
+   if([3605,7248,7249,7252,7253,7254,16213,16215,7156].includes(row[0]))continue
    // Replaced by detailed walls on Krupskoy.
    if([7305,16187,16189,16190,3611,7150,7151,7155,7281,7287,16179,16186,16177].includes(row[0]))continue
    // Surveyed walls on Rubina and Uchitelskaya.
