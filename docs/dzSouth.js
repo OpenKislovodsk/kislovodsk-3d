@@ -24,7 +24,7 @@ export function dzSouth(art,h,roads){
  // Deep cornice, alternating buttresses and iron panels. Keep the path
  // across the street at z=1 open through the retaining wall.
  art.level('land',620)
- function wall(p,l,dy,i){
+ function wall(p,l,dy,i,landing=false){
   const top=2.64,steps=Math.max(1,Math.ceil(Math.abs(dy)/.24))
   for(let k=0;k<steps;k++){
    const x=l*(k+.5)/steps,y=dy*x/l
@@ -32,6 +32,24 @@ export function dzSouth(art,h,roads){
    p.box(x,y+2.43,0,l/steps+.04,.15,.87,'#a18960')
    p.box(x,y+top,0,l/steps+.05,.23,1.01,cap)
    p.box(x,y+.16,0,l/steps+.04,.47,.83,'#947f5e')
+  }
+  // Stone arch and the shadow of the inset panel on the downhill face.
+  if(landing)return
+  if(l>2.8){
+   const u=l/2,v=dy/2
+   art.level('land',380)
+   p.box(u,v+.75,-.354,1.88,.88,.04,'#a58b62')
+   p.part('cyl',u,v+1.17,-.354,1.88,.044,1.88,'#a58b62',0,0,0,Math.PI/2)
+   for(let j=0;j<9;j++){
+    const a=(j+.5)*Math.PI/9
+    p.box(u+.96*Math.cos(a),v+1.17+.96*Math.sin(a),-.398,.154,.343,.16,j%2?cap:'#d4ba90',0,a)
+   }
+   for(const sign of [-1,1])p.box(u+sign*.96,v+.75,-.398,.154,.9,.16,cap)
+   if(i%4===2){
+    art.level('trees',540)
+    p.part('hedge',u,v+2.94,.29,l*1.12,.84,.96,'#61793d')
+   }
+   art.level('land',620)
   }
   for(const y of [2.84,3.69])p.rod(0,y,0,l,y+dy,0,.066,iron)
   for(let k=1;k<13;k++){
@@ -43,7 +61,25 @@ export function dzSouth(art,h,roads){
    p.box(0,2.85,0,.86,.24,1.21,cap)
   }else p.box(0,3.24,0,.124,1.38,.124,iron)
  }
- span(-25,-3,12.6,3.6,wall)
+ // Set the south run back to keep the lower footpath clear. Two flights
+ // meet on a level deck over the break in the upper railing.
+ span(-25,-15,15.1,3.6,wall)
+ span(-15,-13,15.1,3.6,(p,l,dy,i)=>wall(p,l,dy,i,true))
+ span(-13,-3,15.1,3.6,wall)
+ const [x,z]=edge(-14,15.1),deck=h(x,z)+2.91
+ const stair=art.place(x,deck,z)
+ stair.box(0,-.16,0,5.32,.32,2.04,cap)
+ for(const side of [-1,1]){
+  const u=1.55*side,run=8.4,drop=deck-h(x+u,z+side*(1+run))
+  const n=24
+  for(let j=1;j<=n;j++){
+   const v=-drop*j/n,w=side*(1+run*(j-.5)/n)
+   const base=h(x+u,z+w)-deck-.48
+   stair.box(u,(v+base)/2,w,2.07,v-base,run/n+.008,j%2?cap:'#dbc69e')
+  }
+  for(const v of [.05,.24,.43,.62,.81])
+   stair.rod(side*2.53,v,side,side*2.53,v-drop,side*(1+run),.2,v>.8?cap:sand)
+ }
  span(2,88,12.6,3.6,wall)
  // The stop is a succession of low bays on the gradient.
  const red='#762f2a',wood='#95573c'
@@ -79,7 +115,7 @@ export function dzSouth(art,h,roads){
   p.part('stone',0,y+1.11,0,5.1,4.67,5.72,'#688344')
  }
  for(const n of [-19,-10,6,14,25,34,44,57,69,81])chestnut(n,7.45)
- for(let n=-18;n<=84;n+=8)if(Math.abs(n)>5)chestnut(n,15.7)
+ for(let n=6;n<=84;n+=8)chestnut(n,15.7)
  for(const n of [-7,8,17,28,38,46,58,67,82,94,106])chestnut(n,-7.55)
  for(const [u,v] of [[-11,-4],[5,17],[27,46],[56,69],[80,116]]){
   span(u,v,-7.44,1.63,(p,l,dy)=>{

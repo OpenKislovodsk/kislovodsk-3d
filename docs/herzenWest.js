@@ -100,10 +100,9 @@ export function herzenWest(art,height,roads){
    p.box(0,.82,.72,2,.43,.1,wood)
   }
  })
- strip(478,510,-10.8,3.3,(p,w,u,i)=>{
-  for(let j=0;j<3;j++)p.part('stone',.42*sin(u+j),.31+1.14*j,0,w*1.71,2.23,2.17,[sand,'#ab865b','#83664a'][(i+j)%3],i*.24)
-  p.part('hedge',0,3.61,0,5.32,2.46,3.9,'#4c6b35')
- })
+ // The retaining wall continues in herzenCourt, behind the walk.
+ // Keep the driveway at the eastern end open.
+ lamp(at(510.5,-136.25,atan2(-76,116)))
  for(const x of [426,458])pergola(place(x,-7.21).frame(0,0,0,PI/2))
  function rail(p,w){
   p.box(0,.22,0,w+.1,1.71,.46,sand)

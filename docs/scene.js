@@ -1,3 +1,6 @@
+import {cascadeCourt,paintCascadeCourt} from './cascadeCourt.js?v=1'
+import {herzenCourt,paintHerzenCourt} from './herzenCourt.js?v=1'
+import {volodCourt,paintVolodCourt} from './volodCourt.js?v=1'
 import {parkClimb,parkClimbLane,climbWalks,paintClimb,climbBays,prepareClimb} from './parkClimb.js?v=1'
 import {parkCrest,paintParkCrest} from './parkCrest.js?v=1'
 import {parkBend} from './parkBend.js?v=1'
@@ -259,7 +262,7 @@ import {shalGrove} from './shalGrove.js?v=2'
 import {volBays,volPaths,paintVol,volEast} from './volodarsky.js?v=2'
 import {volNorth} from './volNorth.js?v=1'
 import {volBend} from './volBend.js?v=2'
-import {dzSouth} from './dzSouth.js?v=1'
+import {dzSouth} from './dzSouth.js?v=2'
 import {cascadePaths,paintCascade,cascadeBays,cascadeSigns} from './cascadeWalk.js?v=2'
 import {leninSouth} from './leninSouth.js?v=1'
 import {solzhenitsyn} from './solzhenitsyn.js?v=1'
@@ -289,7 +292,7 @@ import {krasLibrary} from './krasLibrary.js?v=1'
 import {krasSouth} from './krasSouth.js?v=1'
 import {berezovskaya} from './berezovskaya.js?v=1'
 import {herzen,paintHerzen,herzenBays,herzenLamp} from './herzen.js?v=1'
-import {herzenWest} from './herzenWest.js?v=1'
+import {herzenWest} from './herzenWest.js?v=2'
 import {herzenMiddle} from './herzenMiddle.js?v=1'
 import {herzenEast} from './herzenEast.js?v=1'
 import {mira,miraBays,paintMira} from './mira.js?v=16'
@@ -1135,6 +1138,9 @@ function roads(){
   if(abs(x+278)<b+165&&abs(z-454)<b+336)paintMira(c,d.r,real)
   if(abs(x-1070)<b+82&&abs(z-214)<b+70)paintSanPines(c,d.r,real,span<=112)
   if(abs(x-1085)<b+205&&abs(z-240)<b+280)paintSanTrail(c,d.r,real,span<=112)
+  if(abs(x-565)<b+18&&abs(z-45)<b+13)paintCascadeCourt(c,d.r,real,span<=112)
+  if(abs(x-489)<b+38&&abs(z+133)<b+38)paintHerzenCourt(c,d.r,real,span<=112)
+  if(abs(x-431)<b+50&&abs(z-68)<b+23)paintVolodCourt(c,d.r,real,span<=112)
   if(abs(x-1405)<b+26&&abs(z-1358)<b+24)paintParkCrest(c,d.r,real,span<=112)
   if(abs(x-1395)<b+151&&abs(z-1242)<b+435)paintClimb(c,d.r,real,span<=112)
   if(abs(x-1400)<b+48&&abs(z-699)<b+133)paintValleySouth(c,d.r,real,span<=112)
@@ -2293,7 +2299,7 @@ async function setup(){
  for(const build of [ermStreet,fortEdge,ermEdge,podEdge])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [katStreet,katEast,katMid,katWest])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [depotWalk,depotLot,depotEdge,spaGate])build(art,height,d.r,d.p,city.b,lampSites)
- for(const build of [parkChestnuts,parkBend,parkCrest,parkClimb,valleyLaneTrees,valleySouth,roseKiosk,roseBirch])build(art,height,d.r,d.p,city.b,city.trees)
+ for(const build of [cascadeCourt,herzenCourt,volodCourt,parkChestnuts,parkBend,parkCrest,parkClimb,valleyLaneTrees,valleySouth,roseKiosk,roseBirch])build(art,height,d.r,d.p,city.b,city.trees)
  sanPines(art,height,d.r,d.p,city.b,city.trees)
  for(const build of [sanRed,sanWall,sanTrail,healingCourt,villaFour,villaTower,villaWest,parkGate,lowerAlley,parkCafe,fortYard,clinicDrive,clinicCourt,chapelGate,ermGate,mirWall,mirGarden,sapLane,mirPlaza,rowStreet,rowShops,rowSha,rowEsk,gorGate,gorLane,gorSouth,gorWalk,luchTunnel,luchBend,luchCanopy,luchGrove,safCourt,safIron,safNorth,safPost,galleryCourt,hotelCourt,hallCourt,rebDetail])build(art,height,d.r,d.p,city.b)
  for(const build of [kurgStreet,kurgWest,kurgMid,kurgEast])build(art,height,d.r,d.p,city.b,lampSites)
