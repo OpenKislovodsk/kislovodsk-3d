@@ -51,7 +51,7 @@ export function junctions(routes){
   junction.entries=[]
   junction.groups=axes.length
   junction.crossingOnly=crossingOnly
-  junction.lit=crossingOnly||!unsignalled&&!circle&&(width>=7.5||width>=6&&arms.length>=4)&&arms.filter(a=>a.width>=4.8).length>=3
+  junction.lit=(x===-306&&z===128)||crossingOnly||!unsignalled&&!circle&&(width>=7.5||width>=6&&arms.length>=4)&&arms.filter(a=>a.width>=4.8).length>=3
   junction.seconds=junction.lit?17:10
   junction.pedestrian=crossingOnly?20:0
   junction.offset=abs(round(x*3+z*7))%(junction.seconds*axes.length)
@@ -59,7 +59,7 @@ export function junctions(routes){
    const {route,reverse,dx,dz,s}=a
    const travel=reverse?1:0
    // Stop before the three surveyed crossings at Karla Libknekhta.
-   const setback=boulevard?(dx>0?22:5):crossingOnly?4.7:x===-178&&z===-1171?(abs(dx)>.8?16:dz>0?17:15):width/2+4.9
+   const setback=x===-306&&z===128&&dz>.75?19:boulevard?(dx>0?22:5):crossingOnly?4.7:x===-178&&z===-1171?(abs(dx)>.8?16:dz>0?17:15):width/2+4.9
    const gap=min(route.len*.34,setback)
    const stop={s,group:a.group,junction,gap,dx,dz,left:abs(s-route.len)<.001&&route.paths?route.paths[travel].turn<-.31:classify(route,reverse,s,dx,dz)}
    if(!reverse||!route.one){
