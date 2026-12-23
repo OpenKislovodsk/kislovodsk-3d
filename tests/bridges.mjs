@@ -22,6 +22,15 @@ art.finish()
 assert.ok(decks.spans.filter(b=>b.road).length>=50)
 assert.equal(decks.spans.filter(b=>b.special).length,1)
 assert.ok(decks.mesh.geometry.attributes.position.array.every(Number.isFinite))
+// Both previously independent footways use the raised sidewalks on the road bridge.
+const pobeda=decks.spans.filter(b=>Math.hypot(b.x-11.4,b.z+1868.1)<18)
+assert.equal(pobeda.length,1)
+assert.ok(pobeda[0].road)
+for(const [x,z] of [[5.18,-1877.75],[16.63,-1859.99]]){
+ assert.equal(decks.at(x,z),pobeda[0])
+ assert.equal(decks.passage(x,z),true)
+ assert.ok(Math.abs(decks.deck(x,z)-decks.deck(x,z,true)-.12)<1e-6)
+}
 const ground=clearance(scene,[],{site:new T.Group()},new T.Mesh(new T.BoxGeometry()),height,decks)
 for(const b of decks.spans){
  assert.ok(Number.isFinite(decks.deck(b.x,b.z)))

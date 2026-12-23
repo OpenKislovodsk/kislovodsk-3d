@@ -88,9 +88,12 @@ export function crossings(map){
      if(!road&&hypot(X+264,Z-151)<21)continue
      // Both Centre driveways share a single paved parking deck over the river.
      if(r.name==='Берёзовая'&&(hypot(X+208,Z+1017)<3||hypot(X+187,Z+1062)<3))continue
-     const width=road?w+2.15:max(1.8,w)
+     // Both mapped footways run along the widened Pobedy deck.
+     const pobeda=road&&name==='проспект Победы'&&hypot(X-11.4,Z+1868.1)<1
+     const width=pobeda?w+7:road?w+2.15:max(1.8,w)
+     if(!road&&all.some(b=>b.pobeda&&abs((X-b.x)*b.dx+(Z-b.z)*b.dz)<=b.half&&abs((Z-b.z)*b.dx-(X-b.x)*b.dz)<=b.width/2))continue
      if(all.some(b=>hypot(b.x-X,b.z-Z)<max(4,(width+b.width)/2)))continue
-     all.push({x:X,z:Z,dx:u/L,dz:v/L,width,road,half:(r.name==='Подкумок'?12:road?7:5.2)/cross})
+     all.push({x:X,z:Z,dx:u/L,dz:v/L,width,road,pobeda,half:pobeda?17:(r.name==='Подкумок'?12:road?7:5.2)/cross})
     }
    })
   }
@@ -144,17 +147,22 @@ export function buildBridges(scene,art,map,height){
    const strip=(u,v,h,c)=>quad(point(b,a,u,h),point(b,e,u,h),point(b,e,v,h),point(b,a,v,h),c)
    const sections=ceil(width/2.1)
    for(let i=0;i<sections;i++)strip(-r+width*i/sections,-r+width*(i+1)/sections,0,road?0x616467:special?0x685951:j%2?0xa58059:0xb08c67)
-   if(road&&width>8&&j%4<2)strip(-.067,.067,.014,0xf7f3dc)
+   if(road&&width>8&&(b.pobeda||j%4<2))strip(-.067,.067,.014,0xf7f3dc)
    for(const side of [-1,1]){
-    if(road){
+    if(b.pobeda){
+     const curb=side*(r-3.5)
+     strip(curb,side*r,.12,0xc6bfb2)
+     quad(point(b,a,curb),point(b,e,curb),point(b,e,curb,.12),point(b,a,curb,.12),0xaaa394)
+    }else if(road){
      strip(side*(r-1),side*r,.075,0xc6bfb2)
      strip(side*(r-1.18),side*(r-1.05),.012,0xf5f2e4)
     }
-    const w=side*r
-    quad(point(b,a,w),point(b,e,w),point(b,e,w,-.44),point(b,a,w,-.44),road?0x898784:0x383d41)
+    const w=side*r,top=b.pobeda?.12:0
+    quad(point(b,a,w,top),point(b,e,w,top),point(b,e,w,-.44),point(b,a,w,-.44),road?0x898784:0x383d41)
    }
   }
   if(special){lady(art,b,point,height);continue}
+  if(b.pobeda){pobedaRails(art,b,point);continue}
   const n=ceil(2*half/2.3)
   for(const side of [-1,1]){
    const w=side*(r-.11)
@@ -193,7 +201,10 @@ export function buildBridges(scene,art,map,height){
    if(level!==undefined)return level
   }
   const b=at(x,z,0,roadsOnly)
-  if(b)return b.level(x,z,(x-b.x)*b.dx+(z-b.z)*b.dz)
+  if(b){
+   const sidewalk=b.pobeda&&!roadsOnly&&abs((z-b.z)*b.dx-(x-b.x)*b.dz)>b.width/2-3.5
+   return b.level(x,z,(x-b.x)*b.dx+(z-b.z)*b.dz)+(sidewalk?.12:0)
+  }
  }
  function passage(x,z){
   if(squareSurface(x,z)!==undefined)return true
@@ -262,5 +273,45 @@ function lady(art,b,point,height){
  for(const k of [-1,1]){
   q.box(k*1.3,.23,.9,.28,.47,.58,'#675245')
   q.box(0,.47,k*.11+.94,3.23,.11,.22,wood)
+ }
+}
+
+// Победы, 423-0 и 423-1. Пролёты с кольцами между белыми парапетами.
+function pobedaRails(art,b,point){
+ const iron='#262e33',white='#f5f2e8',step=b.half/8
+ for(const side of [-1,1]){
+  const w=side*(b.width/2-.21)
+  for(let i=-8;i<=8;i++){
+   const s=i*step,q=point(b,s,w),p=art.place(...q,atan2(b.dz,b.dx))
+   p.box(0,.66,0,.12,1.25,.12,iron)
+   if(i%6===0){
+    p.cyl(0,2,0,.105,4,iron)
+    p.cyl(0,.54,0,.23,.88,iron)
+    p.cyl(0,3.95,0,.31,.13,iron)
+    p.part('orb',0,4.23,0,.5,.5,.5,'#fff6d2',0,0,.4)
+    for(const d of [-1,1]){
+     p.rod(0,3.58,0,d*.58,3.58,0,.05,iron)
+     p.rod(d*.52,3.58,0,d*.52,3.08,0,.025,iron)
+     p.part('cup',d*.52,3,0,.46,.24,.46,iron)
+     p.part('hedge',d*.52,3.14,0,.56,.25,.56,'#507338')
+     for(let k=0;k<7;k++){
+      const a=2*PI*k/7
+      p.part('stone',d*.52+.22*cos(a),3.16+.06*sin(3*a),.22*sin(a),.18,.21,.18,k%2?'#e43360':'#ff8aae')
+     }
+    }
+   }else p.part('orb',0,1.35,0,.2,.2,.2,white)
+   if(i===8)continue
+   const dy=point(b,s+step,w)[1]-q[1]
+   if(i< -6||i>=6){
+    p.box(step/2,.62+dy/2,0,step,1.26,.38,white,0,atan2(dy,step))
+    continue
+   }
+   for(const h of [.3,1.1,1.2])p.rod(0,h,0,step,h+dy,0,h>1.1?.1:.045,h>1.1?white:iron)
+   for(let j=0;j<4;j++){
+    const x=.39+j*(step-.78)/3
+    const arc=a=>[x+.38*cos(a),.7+dy*x/step+.38*sin(a),0]
+    for(let k=0;k<16;k++)p.rod(...arc(k*PI/8),...arc((k+1)*PI/8),.032,iron)
+   }
+  }
  }
 }

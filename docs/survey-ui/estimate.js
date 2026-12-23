@@ -28,3 +28,17 @@ export function estimate(points,records,left,now=Date.now()){
  return ['Прогноз завершения · '+end+' · '+duration,
   'Темп '+speed.format(count*hour/span)+' точек/ч · За '+Math.round(span/60000)+' мин. — '+count+' '+({one:'точка',few:'точки',many:'точек'})[plural.select(count)]]
 }
+
+// 11,566 points were pending at the start of the seven-day survey.
+const deadline=Date.parse('2026-12-30T04:05:00Z')
+const pointCount=n=>n+' '+({one:'точка',few:'точки',many:'точек'})[plural.select(n)]
+export function weeklyGoal(left,now=Date.now()){
+ const label='Цель на неделю · 30 декабря 2026, 07:05 МСК'
+ if(!left)return label+' · Очередь закрыта'
+ const remaining=Math.min(7*day,deadline-now)
+ if(remaining<=0)return label+' · Срок прошёл'
+ const lag=Math.round(left-11566*remaining/(7*day))
+ const status=lag>0?'Отставание — '+pointCount(lag):lag<0?'Опережение — '+pointCount(-lag):'По графику'
+ const pace=Math.min(left,Math.ceil(left*600000/remaining))
+ return label+' · '+status+' · Требуемый темп — '+pointCount(pace)+(remaining<600000?' до срока':' за 10 мин.')
+}

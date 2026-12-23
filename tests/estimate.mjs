@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {estimate} from '../docs/survey-ui/estimate.js'
+import {estimate,weeklyGoal} from '../docs/survey-ui/estimate.js'
 const now=Date.parse('2026-12-23T20:30:00Z')
 const points=['a','b','c','d','e'].map(id=>({id}))
 const records={a:'done',b:'done',c:'missing',d:'done',_timestamps:{}}
@@ -16,3 +16,10 @@ assert.match(run(10,now+4000000)[0],/приостановлен/)
 assert.match(run(10,now+86400001)[0],/приостановлен/)
 assert.match(run(1,now+300000)[0],/5 мин/)
 assert.match(run(1,now+700000)[0],/Ожидаем/)
+const end=Date.parse('2026-12-30T04:05:00Z')
+assert.match(weeklyGoal(11566,end-7*86400000),/По графику.*12 точек/)
+assert.match(weeklyGoal(6000,end-3.5*86400000),/Отставание — 217 точек.*12 точек/)
+assert.match(weeklyGoal(1,end-1000),/Отставание.*1 точка до срока/)
+assert.match(weeklyGoal(3,end),/Срок прошёл/)
+assert.match(weeklyGoal(0,end),/закрыта/)
+assert.match(weeklyGoal(5500,end-3.5*86400000),/Опережение — 283 точки/)

@@ -21,6 +21,6 @@ if(action){
 }
 const s=totals(points,records)
 console.log('Проверено',s.done,'из',s.total,'· осталось',s.remaining,'· без панорам',s.missing,'· в очереди',s.left)
-for(const p of queue(points,records).slice(0,5)){
+for(const p of queue(points,records).slice(0,12)){
  console.log(p.id,p.name,new URL(view(p),'https://mxmsmnv.github.io/kislovodsk-3d/').href,panorama(p),panorama(p,180))
 }

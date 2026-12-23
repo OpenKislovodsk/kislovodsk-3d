@@ -61,7 +61,7 @@ pobedyStreet(studio(null,{
   directions.push(text[0])
  }
 }),()=>0,roads[10])
-assert.equal(trunks.length,64)
+assert.equal(trunks.length,72)
 assert.equal(limits.length,3)
 assert.ok(limits.every(([x,z])=>z< -1245&&z> -1310))
 assert.deepEqual(directions,['↑','←','←'])
@@ -239,3 +239,27 @@ pobedy37(studio(null,{
  }
 }),()=>0)
 assert.deepEqual(board,['ЦВЕТЫ   24/7','ГИРОС','КОФЕ','А','40'])
+
+import {bridgeGrove} from '../docs/pobedy.js'
+let crowns=0
+bridgeGrove(studio(null,{
+ part(layer,shape,m){
+  assert.ok(m.every(Number.isFinite))
+  const w=.9655*(m[12]-3)+.2605*(m[14]+1837)
+  assert.ok(Math.abs(w)>12,'Keep bridge walks clear')
+  if(layer==="hedge")crowns++
+ }
+}),()=>0)
+assert.equal(crowns,96)
+
+import {lyceumBays,lyceumPaving,lyceum} from '../docs/lyceum.js'
+const schoolBays=lyceumBays()
+assert.equal(schoolBays.length,13)
+for(const [x,z,a] of schoolBays){
+ for(const f of [-2.4,2.4])for(const k of [-1,1])
+  assert.ok(lyceumPaving(x+f*Math.sin(a)+k*Math.cos(a),z+f*Math.cos(a)-k*Math.sin(a)))
+}
+lyceum(studio(null,{
+ part(geo,shape,m){assert.ok(m.every(Number.isFinite))},
+ sign(){}
+}),()=>0)
