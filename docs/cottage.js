@@ -1,13 +1,13 @@
 // Approximate two-storey cottage at the shared map focus. +Z faces the porch.
 export function cottage(art,height){
- const x=-5590,z=-5348,a=Math.PI+.15
- const site=art.place(x,0,z,a)
+ const x=-5579,z=-5293,a=.15,scale=1.4
+ const site=art.place(x,0,z,a,scale)
  function ground(u,w){
   const [east,,south]=site.world(u,0,w)
-  return height(east,south)
+  return height(east,south)/scale
  }
  // Level the entrance above the uphill edge. Extend the plinth into the slope.
- const floor=Math.max(ground(-4.6,6.6),ground(4.6,6.6))+.34
+ const floor=Math.max(ground(-4.6,-4.6),ground(4.6,-4.6))+.12
  const house=site.frame(0,floor,0)
  const {box,part,rod}=house
  const wall='#f1eee5',trim='#fffdf8',stone='#ada698',tile='#982f33',edge='#72282b'
@@ -24,12 +24,17 @@ export function cottage(art,height){
  box(2.95,7.18,-1.6,.89,2.25,.84,wall)
  box(2.95,8.32,-1.6,1.06,.1,1.01,wood)
  // Shallow pitched porch with a pale fascia and dark timber supports.
- box(0,-.66,5.63,9.3,1.32,2.12,stone)
+ box(0,-1.5,5.63,9.3,3,2.12,stone)
  box(0,.01,5.63,9.44,.09,2.19,'#dad3c6')
  box(0,2.94,5.85,9.89,.16,2.63,trim,0,0,0,.19)
  box(0,3.05,5.85,9.94,.09,2.7,tile,0,0,0,.19)
  for(const u of [-4.35,-.24,4.35])box(u,1.36,6.46,.17,2.72,.17,wood)
- for(let i=0;i<3;i++)box(1.94,-.49-.15*i,6.9+i*.32,2.42,.78,.34,stone)
+ const drop=floor-ground(1.94,9.6)
+ const steps=Math.max(3,Math.ceil(drop/.16))
+ for(let i=0;i<steps;i++){
+  const w=2.98/steps
+  box(1.94,-1.5-drop*i/steps,6.72+w*(i+.5),2.42,3,w+.01,stone)
+ }
  art.level('private',850)
  for(let i=1;i<17;i++){
   const r=5.24*(1-i/17)

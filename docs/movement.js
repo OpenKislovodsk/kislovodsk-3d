@@ -76,8 +76,8 @@ export function keyboardNavigation({$,cv,modes,attitude,rotatesMap,refresh,expan
    else{
     const speed=$('#flightSpeed')
     const k=speed.valueAsNumber,up=code==='KeyX'
-    const step=(up?k<100:k<=100)?5:100
-    speed.value=up?k+step:k>100?max(100,k-step):k-step
+    const step=up?(k<50?10:k<300?50:100):(k<=50?10:k<=300?50:100)
+    speed.value=(up?Math.floor(k/step)+1:Math.ceil(k/step)-1)*step
     speed.dispatchEvent(new Event('input',{bubbles:true}))
    }
    return
