@@ -49,7 +49,7 @@ plan.arrange(lanes,0)
 const enabled=[...lanes.values()].filter(c=>c.link)
 assert.ok(enabled.length>=1300&&enabled.length<=linked)
 const at=(name,x,z)=>routes.find(r=>r.name===name&&r.segments[0].x===x&&r.segments[0].z===z).seed
-for(const [source,target] of [[5,146],[at('улица Семашко',225,-142),at('Вокзальная улица',188,-89)]]){
+for(const [source,target] of [[at('улица Желябова',11,-722),at('проспект Дзержинского',586,-131)],[at('улица Семашко',225,-142),at('Вокзальная улица',188,-89)]]){
  const car=enabled.find(c=>c.seed===source&&!c.reverse)
  assert.equal(car?.link.seed,target)
 }
