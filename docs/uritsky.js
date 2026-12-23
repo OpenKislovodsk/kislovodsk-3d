@@ -25,6 +25,7 @@ export function uritsky(art,h,roads){
   p.part('orb',x,y+.4,0,.095,.11,.095,green)
  }
  art.level('land',450)
+ lowerRetainingWall(art,h,roads[929][2])
  {
   const a=114,b=199,d=-3.8
   const panels=Math.round((b-a)/5)
@@ -148,6 +149,53 @@ export function uritsky(art,h,roads){
   }
  }
  art.level('land')
+}
+
+// Stone panels retain the upper parking verge along the east end of the lower drive.
+function lowerRetainingWall(art,h,road){
+ const [eastX,eastZ,westX,westZ]=road.slice(-6,-2)
+ const angle=Math.atan2(eastZ-westZ,eastX-westX),slope=Math.tan(angle)
+ const ivory='#e0d6c2',coping='#e6decf',inset=['#b09a7c','#b6a081','#aa9275','#b39e83']
+ function point(x,offset){
+  return [x-offset*Math.sin(angle),westZ+(x-westX)*slope+offset*Math.cos(angle)]
+ }
+ function base(x){
+  return h(...point(x,2.75))
+ }
+ function top(x){
+  return 2.16-Math.max(0,x-289)*.143
+ }
+ function section(a,b){
+  const run=(b-a)/Math.cos(angle),x=(a+b)/2,rise=base(b)-base(a)
+  const [u,z]=point(x,3.64),y=(base(a)+base(b))/2
+  const p=art.place(u,y,z,angle),s=Math.atan2(rise,run),t=top(x)
+  p.part('box',0,t/2-.18,0,run+.025,t+.36,.52,'#a58e70',0,s)
+  // The panel faces the lower carriageway and uses staggered joints.
+  const rows=Math.max(2,Math.round(t/.36)),cols=Math.ceil(run/.82)
+  for(let j=0;j<rows;j++){
+   const rowHeight=(t-.06)/rows
+   for(let k=0;k<cols;k++){
+    const left=run*Math.max(0,(k-j%2*.43)/cols)
+    const right=k===cols-1?run:run*(k+1-j%2*.43)/cols
+    const along=(left+right)/2-run/2
+    p.part('box',along,rowHeight*(j+.5)+along*rise/run,-.276,
+     right-left-.024,rowHeight-.022,.049,inset[(j+k+Math.floor(a))%inset.length],0,s)
+   }
+  }
+  p.part('box',0,t,0,run+.035,.105,.66,coping,0,s)
+ }
+ for(const [a,b] of [[219,289],[289,301]]){
+  const count=Math.ceil((b-a)/3.8)
+  for(let i=0;i<count;i++){
+   const x=a+(b-a)*i/count,next=a+(b-a)*(i+1)/count
+   section(x,next)
+   const [u,z]=point(x,3.64),t=top(x),p=art.place(u,base(x),z,angle)
+   p.box(0,t/2-.135,-.025,.19,t+.32,.62,ivory)
+   p.box(0,t+.027,0,.25,.12,.69,coping)
+  }
+ }
+ const [x,z]=point(301,3.64),t=top(301)
+ art.place(x,base(301),z,angle).box(0,t/2-.14,0,.22,t+.32,.62,ivory)
 }
 
 // The street panoramas stop at the gates. Dimensions behind the railings
