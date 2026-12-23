@@ -1,3 +1,4 @@
+import {copyView} from './share.js?v=116'
 import {velStreet,velWalks,paintVel} from './velStreet.js?v=1'
 import {velEdge} from './velEdge.js?v=1'
 import {lazEdge} from './lazEdge.js?v=1'
@@ -209,7 +210,8 @@ import {horizon} from './horizon.js?v=115'
 let updateEarth
 let sky,weather,pins,winter=false
 import {register} from './catalog.js?v=114'
-import {studio} from './studio.js?v=114'
+import {octoberSix} from './october-six.js?v=116'
+import {studio} from './studio.js?v=116'
 import {cottage} from './cottage.js?v=113'
 import {dress} from './architecture.js?v=19'
 import {ranges,lakeBed,borgustan} from './ranges.js?v=111'
@@ -1393,6 +1395,8 @@ function buildings(){
   let g=groups.get(key)
   if(!g)groups.set(key,g={k,p:[],uv:[],rgb:[],roofs:[],ids:[]})
   let heights=pts.map(p=>height(p.x,p.y)),base=heights.reduce((s,v)=>s+v,0)/pts.length,top=max(base+h,max(...heights)+1),low=min(...heights)-2
+  const tower=id===2839&&title==='улица 40 лет Октября 6'
+  if(tower)octoberSix(art,a,base,top)
   if(id===2792)leninSix(art,height,base)
   if(rounded){
    base=-78.25+.96
@@ -1419,7 +1423,7 @@ function buildings(){
   function vertex(p,y,u,v,col){g.p.push(p.x,y,p.y);g.uv.push(u,v);g.rgb.push(col.r,col.g,col.b)}
   let begin=g.rgb.length
   const tris=T.ShapeUtils.triangulateShape(pts,[])
-  if(entry||rounded){
+  if(entry||rounded||tower){
    for(const tri of tris)for(const j of tri)vertex(pts[j],top,0,0,roof)
   }else{
    roofscape(pts,tris,id,k,f,(p,h)=>vertex(p,top+h,0,0,roof))
@@ -1430,7 +1434,7 @@ function buildings(){
   for(let j=0;j<pts.length;j++){
    let p=pts[j],q=pts[(j+1)%pts.length],len=p.distanceTo(q),w=round(len/3.6)/8
    if(!len)continue
-   for(let [a1,u,y,v] of [[p,0,base,0],[q,w,base,0],[q,w,top,f/8],[q,w,top,f/8],[p,0,top,f/8],[p,0,base,0]])vertex(a1,y,entry||rounded?0:seed+u,entry||rounded?0:seed+v,color)
+   for(let [a1,u,y,v] of [[p,0,base,0],[q,w,base,0],[q,w,top,f/8],[q,w,top,f/8],[p,0,top,f/8],[p,0,base,0]])vertex(a1,y,entry||rounded||tower?0:seed+u,entry||rounded||tower?0:seed+v,color)
    for(let [a1,y] of [[p,low],[q,low],[q,base],[q,base],[p,base],[p,low]])vertex(a1,y,0,0,roof)
    g.ids.push(id,id,id,id)
   }
@@ -2518,10 +2522,7 @@ function menu(){
   let url=new URL(location.href);url.searchParams.delete('embed')
   const [x,z,r,a,p]=flight?.intro?flight.to:[X,Z,dist,yaw,pitch]
   url.hash=['v3',round(x),round(z),round(r),a.toFixed(3),p.toFixed(4),round(time*60),chosen,Object.keys(on).map(key=>(key==='tagsight'?'1':'')+Number(on[key])).join(''),round(flow*100),+winter].join(',')
-  try{
-   if(mobile.matches&&navigator.share)await navigator.share({title:document.title,url:url.href})
-   else{await navigator.clipboard.writeText(url.href);status.hidden=false;status.textContent='Ссылка скопирована';setTimeout(()=>status.hidden=true,2400)}
-  }catch(e){if(e.name!=='AbortError')prompt('Скопируйте ссылку',url.href)}
+  await copyView($('#share'),url)
  }
 }
 function restore(initial=false){
