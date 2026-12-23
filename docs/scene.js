@@ -1,3 +1,7 @@
+import {kolWest} from './kolWest.js?v=1'
+import {kolPost} from './kolPost.js?v=1'
+import {kolEast,prepareKolEast} from './kolEast.js?v=1'
+import {kolWalk,kolColors,kolOpening,prepareKol,paintKolWalk} from './kolWalk.js?v=1'
 import {clinicDrive,paintClinicDrive,clinicDriveBays} from './clinicDrive.js?v=1'
 import {clinicCourt,paintClinicCourt,clinicBays,clinicColors} from './clinicCourt.js?v=1'
 import {prepareChapel,chapelGate,paintChapelGate} from './chapelGate.js?v=1'
@@ -184,10 +188,10 @@ import {lerFront} from './lerFront.js?v=1'
 import {gagFront} from './gagFront.js?v=1'
 import {yarFront} from './yarFront.js?v=1'
 import {lerStreet,lerBays,paintLer,lerWalks} from './lerStreet.js?v=1'
-import {kolFront} from './kolFront.js?v=1'
+import {kolFront} from './kolFront.js?v=2'
 import {sapFront} from './sapFront.js?v=1'
 import {yanBridge} from './yanBridge.js?v=1'
-import {kolStreet,kolBays,paintKol} from './kolStreet.js?v=2'
+import {kolStreet,kolBays,paintKol} from './kolStreet.js?v=3'
 import {cherEdge} from './cherEdge.js?v=1'
 import {geNorth} from './geNorth.js?v=1'
 import {geSouth} from './geSouth.js?v=1'
@@ -1109,6 +1113,7 @@ function roads(){
   if(abs(x+470)<b+170&&abs(z-393)<b+270)paintBend(c,d.r,real)
   if(abs(x-680)<b+290&&abs(z+90)<b+76)paintHerzen(c,d.r,real)
   if(abs(x+278)<b+165&&abs(z-454)<b+336)paintMira(c,d.r,real)
+  if(abs(x+385)<b+105&&abs(z-701)<b+79)paintKolWalk(c,d.r,real,span<=112)
   if(abs(x+420)<b+120&&abs(z-560)<b+103){
    paintClinicDrive(c,d.r,real,span<=112)
    paintClinicCourt(c,d.r,real,span<=112)
@@ -1577,7 +1582,7 @@ function buildings(){
    else if(entry.clinic)hospitalDetails(entry,city.b[id],base,top)
    else dress(art,entry,city.b[id],id,base,top,height,d.r,city.b)
   }
-  const localRoof=id===3578?'#684537':id===3524?'#777974':lakeRoof[id]??ostRoof[id]??kirRoof[id]??zanRoof[id]??medRoof[id]??octRoof[id]??erRoof[id]??lomRoof[id]??podRoof[id]??voyRoof(id),localWall=clinicColors[id]??mirColors[id]??(id===7918?'#dd9a67':id===15662?'#d6b061':id===1642?'#e4d9bf':lakeWall[id]??ostWall[id]??kirWall[id]??zanWall[id]??medWall[id]??octWall[id]??erWall[id]??lomWall[id]??podWall[id]??voyWall(id))
+  const localRoof=id===3578?'#684537':id===3524?'#777974':lakeRoof[id]??ostRoof[id]??kirRoof[id]??zanRoof[id]??medRoof[id]??octRoof[id]??erRoof[id]??lomRoof[id]??podRoof[id]??voyRoof(id),localWall=kolColors[id]??clinicColors[id]??mirColors[id]??(id===7918?'#dd9a67':id===15662?'#d6b061':id===1642?'#e4d9bf':lakeWall[id]??ostWall[id]??kirWall[id]??zanWall[id]??medWall[id]??octWall[id]??erWall[id]??lomWall[id]??podWall[id]??voyWall(id))
   if(localRoof)roof.set(localRoof)
   if(localWall)color.set(localWall)
   const wallTone=['#e3dbca','#c4b8aa','#e4dfd4','#cac1ae','#d2b7a0','#d3cabe','#ded6c9']
@@ -1595,14 +1600,23 @@ function buildings(){
   const wallStart=g.rgb.length
   for(let j=0;j<pts.length;j++){
    let p=pts[j],q=pts[(j+1)%pts.length]
+   if(id===3572&&[1,2,5,6].includes(j)){
+    const [a,b]=kolOpening(j,p,q)
+    const [left,right]=a===p?[b,q]:[p,a]
+    const soffit=height(-421,683)+3.35+(j>=5?height(-427,691)-height(-421,683):0)
+    for(const [v,y] of [[left,soffit],[right,soffit],[right,top],[right,top],[left,top],[left,soffit]])vertex(v,y,0,0,color)
+    g.ids.push(id,id)
+    p=a;q=b
+   }
    // Access lane 1777 passes under the block. Preserve the complete roof footprint.
    if(id===1655){
     if(j===3||j===10)q=q.clone().lerp(p,2.68/p.distanceTo(q))
     if(j===4||j===11)p=p.clone().lerp(q,2.68/p.distanceTo(q))
    }
+   const plain=entry||rounded||lakeWall[id]||(kolColors[id]&&q.x>p.x&&q.y>=p.y)
    let len=p.distanceTo(q),w=round(len/3.6)/8
    if(!len)continue
-   for(let [a1,u,y,v] of [[p,0,base,0],[q,w,base,0],[q,w,top,f/8],[q,w,top,f/8],[p,0,top,f/8],[p,0,base,0]])vertex(a1,y,entry||rounded||lakeWall[id]?0:seed+u,entry||rounded||lakeWall[id]?0:seed+v,color)
+   for(let [a1,u,y,v] of [[p,0,base,0],[q,w,base,0],[q,w,top,f/8],[q,w,top,f/8],[p,0,top,f/8],[p,0,base,0]])vertex(a1,y,plain?0:seed+u,plain?0:seed+v,color)
    for(let [a1,y] of [[p,low],[q,low],[q,base],[q,base],[p,base],[p,low]])vertex(a1,y,0,0,roof)
    g.ids.push(id,id,id,id)
   }
@@ -2244,7 +2258,7 @@ async function setup(){
  for(const build of [marketFront,gubinEdge,kuibEdge,marketStreet])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [darFront,gagSouth,yarSouth,darStreet])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [lerFront,gagFront,yarFront,lerStreet])build(art,height,d.r,d.p,city.b,lampSites)
- for(const build of [kolFront,sapFront,yanBridge,kolStreet])build(art,height,d.r,d.p,city.b,lampSites)
+ for(const build of [kolWest,kolPost,kolEast,kolWalk,kolFront,sapFront,yanBridge,kolStreet])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [cherEdge,geNorth,geSouth,geStreet])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [sanEdge,leninTerrace,leninGrove,sanStreet])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [perWest,perEast,leninFair,perStreet])build(art,height,d.r,d.p,city.b,lampSites)
@@ -3322,6 +3336,8 @@ async function start(){
  prepareLuch(d)
  prepareGor(d)
  prepareSap(d)
+ prepareKol(city)
+ prepareKolEast(city)
  prepareChapel(d)
  city.b[1714].splice(1,2,15.8,5)
  city.b[7918].splice(1,2,6.8,2)
