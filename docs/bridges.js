@@ -85,6 +85,8 @@ export function crossings(map){
      // The Olkhovka passes beneath the paved colonnade forecourt.
      // A footpath on top of this slab requires no separate span or railings.
      if(!road&&hypot(X+264,Z-151)<21)continue
+     // Both Centre driveways share a single paved parking deck over the river.
+     if(r.name==='Берёзовая'&&(hypot(X+208,Z+1017)<3||hypot(X+187,Z+1062)<3))continue
      const width=road?w+2.15:max(1.8,w)
      if(all.some(b=>hypot(b.x-X,b.z-Z)<max(4,(width+b.width)/2)))continue
      all.push({x:X,z:Z,dx:u/L,dz:v/L,width,road,half:(r.name==='Подкумок'?12:road?7:5.2)/cross})

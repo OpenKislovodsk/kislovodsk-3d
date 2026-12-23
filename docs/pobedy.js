@@ -32,9 +32,24 @@ export function pobedyStreet(art,height,road){
   p.box(0,rows*.42+.08,0,2.1,.16,.93,'#c1b59e')
   if(i%4!==1) p.part('hedge',0,rows*.42,.45,2.45,.7+i%4*.5,.74,i%2?'#486631':'#587744')
  }
- for(const [z,h] of [[-799,14],[-809,17],[-819,15],[-831,16],[-840,12],[-791,15]]){
-  const p=roadside(z,-8.9)
-  p.cyl(0,h*.42-.3,0,.42,h*.84+.6,'#655041')
+ art.level('trees',740)
+ for(const [z,h] of [[-799,14],[-809,17],[-819,15],[-831,16],[-840,12],[-791,15],[-1020,14],[-1033,17],[-1044,16],[-1054,18],[-1070,16],[-1084,13]]){
+  const p=roadside(z,z< -1000?-7.65:-8.9)
+  p.cyl(0,h*.46-.3,0,.42,h*.92+.6,'#655041')
+  if(z< -1000){
+   // Mature spruces have visible branch whorls and a high clear trunk.
+   for(let j=0;j<11;j++){
+    const y=3.7+(h-4)*j/11,r=(1-j/12)*2.55
+    p.part('spire',0,y+.42,0,r*1.48,2.85,r*1.48,'#264b3c')
+    for(let k=0;k<7;k++){
+     const b=k*2*Math.PI/7+j*1.74,len=r*(.86+.12*Math.sin(3*j+k*2))
+     const arm=p.frame(0,y,0,b)
+     arm.part('hedge',len*.58,-len*.14,0,len*1.45,.83,len*.53,
+      (k+j)%3?'#325945':'#446653',0,-.31)
+    }
+   }
+   continue
+  }
   for(let i=0;i<7;i++){
    const y=3.4+(h-3.4)*i/7,r=2.65-.29*i
    p.part('spire',0,y+Math.min(1,(h-y)/2),0,r*2,Math.min(4,h-y),r*2,i%2?'#315842':'#254d3b')
@@ -46,7 +61,7 @@ export function pobedyStreet(art,height,road){
   }
  }
  art.level('trees',740)
- for(const z of [-828,-840,-853,-886,-898,-931,-941,-951,-971,-980]){
+ for(const z of [-828,-840,-853,-886,-898,-931,-941,-951,-971,-980,-1107,-1118]){
   const p=roadside(z,15.6)
   p.rod(0,-.5,0,.65,4,.5,.62,'#645746')
   for(let i=0;i<9;i++){

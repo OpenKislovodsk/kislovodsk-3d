@@ -60,7 +60,7 @@ pobedyStreet(studio(null,{
   directions.push(text[0])
  }
 }),()=>0,roads[10])
-assert.equal(trunks.length,6)
+assert.equal(trunks.length,12)
 assert.deepEqual(directions,['↑','←','←'])
 
 import {hotelBays} from '../docs/pobedy.js'
@@ -110,3 +110,33 @@ assert.deepEqual(newestFirst(demo,history),[demo[1],demo[0],demo[2]])
 recordChecks(history,'reopen',[demo[1].id])
 assert.ok(!history._timestamps[demo[1].id])
 assert.deepEqual(totals(demo,history),{total:3,done:1,missing:0,left:2,remaining:2})
+
+import {mallBays,mallGrade,mallStreet} from '../docs/city-centre.js'
+import {crossings} from '../docs/bridges.js'
+const mallSlots=mallBays(),spans=crossings(read('map.json'))
+assert.equal(mallSlots.length,23)
+for(const [x,z] of [[-208,-1017],[-187,-1062]]){
+ assert.ok(!spans.some(b=>Math.hypot(b.x-x,b.z-z)<3))
+}
+const mallSigns=[]
+mallStreet(studio(null,{part(g,geo,m){assert.ok(m.every(Number.isFinite))},
+ sign(layer,far,x,y,z,a,w,h,text){mallSigns.push(text)}}),(x,z)=>mallGrade(x,z,-78))
+assert.equal(mallSigns.filter(s=>s==='P').length,4)
+for(const [i,[x,z,yaw,kind]] of mallSlots.entries()){
+ const u=((x+240)*27-(z+1027)*63)/Math.hypot(27,63)
+ const w=((x+240)*63+(z+1027)*27)/Math.hypot(27,63)
+ assert.ok(u>5&&u<51)
+ assert.ok(kind?w>17&&w<36:w>7.5&&w<8.5)
+ for(const [xx,zz] of mallSlots.slice(i+1))assert.ok(Math.hypot(x-xx,z-zz)>2.85)
+ for(const side of [-1,1])for(const end of [-2.6,2.6]){
+  const px=x+Math.sin(yaw)*end+Math.cos(yaw)*side,pz=z+Math.cos(yaw)*end-Math.sin(yaw)*side
+  assert.ok(Math.abs(mallGrade(px,pz,-80)-mallGrade(x,z,-75))<.08)
+  assert.ok(((px+240)*63+(pz+1027)*27)/Math.hypot(27,63)>6.4)
+ }
+}
+import {adjustMallLights} from '../docs/city-centre.js'
+const lampSample=[[-220.08,-1055.5,.394,-.919],[0,0,1,0]]
+adjustMallLights(lampSample)
+assert.ok(lampSample[0][4])
+assert.deepEqual(lampSample[1],[0,0,1,0])
+for(const [x,z] of mallSlots)assert.ok(Math.hypot(x-lampSample[0][0],z-lampSample[0][1])>3)

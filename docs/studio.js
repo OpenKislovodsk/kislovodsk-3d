@@ -38,10 +38,10 @@ export function studio(scene,record){
    box((x1+x2)/2,(y1+y2)/2,(z1+z2)/2,hypot(dx,dy,dz)+.015,w,w,c,Math.atan2(dz,dx),Math.atan2(dy,hypot(dx,dz)),glow)
   }
   function frame(u,v,w,b=0){return place(...world(u,v,w),a+b,scale,detail)}
-  function sign(u,v,w,l,h,text,ink='#61412a',bg='#fff3d4'){
+  function sign(u,v,w,l,h,text,ink='#61412a',bg='#fff3d4',compact=false){
    if(record)return record.sign(layer,far,...world(u,v,w),a,l,h,text,ink,bg)
-   let can=document.createElement('canvas');can.width=512;can.height=96
-   let c=can.getContext('2d');c.fillStyle=bg;c.fillRect(0,0,512,96);c.fillStyle=ink;c.textAlign='center';c.font='600 63px Arial';c.fillText(text,256,69,485)
+   let can=document.createElement('canvas');can.width=compact?Math.round(96*l/h):512;can.height=96
+   let c=can.getContext('2d');c.fillStyle=bg;c.fillRect(0,0,can.width,96);c.fillStyle=ink;c.textAlign='center';c.font='600 63px Arial';c.fillText(text,can.width/2,69,can.width*.947)
    let tx=new T.CanvasTexture(can);tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=4
    let m=new T.Mesh(new T.PlaneGeometry(l,h),new T.MeshBasicMaterial({map:tx}))
    m.position.set(...world(u,v,w));m.rotation.y=-a;scene.add(m);signs.push({m,layer})

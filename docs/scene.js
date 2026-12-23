@@ -1,5 +1,6 @@
+import {mallGrade,mallBays,mallStreet,paintMall,adjustMallLights} from './city-centre.js?v=1'
 import {hotelFront} from './bristol.js?v=1'
-import {pobedyStreet,paintPobedy,hotelBays,hotelGrade} from './pobedy.js?v=2'
+import {pobedyStreet,paintPobedy,hotelBays,hotelGrade} from './pobedy.js?v=3'
 import {stationStreet,forecourtHeight} from './vokzalnaya.js?v=2'
 import {addParkPaths,parkPaint,plantPark,parkShrubs} from './park.js?v=1'
 import {railwayScenery,railwayTraffic} from './railway.js?v=1'
@@ -8,7 +9,7 @@ import {movement,keyboardNavigation} from './movement.js?v=111'
 import {drone} from './drone.js?v=110'
 import {walk} from './walk.js?v=110'
 import {clearance} from './clearance.js?v=112'
-import {buildBridges,postOfficeJunction,paintPostOffice} from './bridges.js?v=2'
+import {buildBridges,postOfficeJunction,paintPostOffice} from './bridges.js?v=3'
 let riverDecks
 function bridgeGround(x,z){return riverDecks?.deck(x,z,true)??height(x,z)}
 function overBridge(x,z){return !!riverDecks?.at(x,z,2)}
@@ -29,11 +30,11 @@ import {horizon} from './horizon.js?v=52'
 let updateEarth
 let sky,weather,pins,winter=false
 import {register} from './catalog.js?v=46'
-import {studio} from './studio.js?v=39'
+import {studio} from './studio.js?v=40'
 import {dress} from './architecture.js?v=19'
 import {ranges,lakeBed,borgustan} from './ranges.js?v=51'
 import {waterfront} from './waterfront.js?v=37'
-import {landmarks,sportsGrade,sites} from './landmarks.js?v=49'
+import {landmarks,sportsGrade,sites} from './landmarks.js?v=50'
 import {loadModels} from './model-library.js?v=2'
 let relays,atlas,art,lake,waters,ridgeData,mountains
 import * as T from './three.module.min.js'
@@ -58,7 +59,7 @@ function height(x,z){
   original+=(-45.15+(z+210)*.009-original)*(1-T.MathUtils.smoothstep(edge,0,30))
  }
  let u0=(x-994)*.966+(z+92)*.259,v0=-(x-994)*.259+(z+92)*.966
- original=hotelGrade(x,z,original)
+ original=mallGrade(x,z,hotelGrade(x,z,original))
  original=forecourtHeight(x,z,original)
  original=sportsGrade(x,z,original)
  return original+(12-original)*clamp(min(u0+19,144-u0,v0+19,80-v0)/19,0,1)
@@ -352,11 +353,11 @@ function markings(c,roads,junctions,x,z,b,real,fine){
   const singleCentre=r.a===d.r[10][2] && r.a[0]===-327 && r.a[1]===-770
   if(singleCentre){
    c.save()
-   c.beginPath();c.rect(-350,-984,115,201);c.clip()
+   c.beginPath();c.rect(-350,-1101,170,318);c.clip()
    stroke(stripe(r,0),.16,'#faf6e9',[3,5])
    c.restore()
    c.save()
-   c.beginPath();c.rect(-350,-984,115,201);c.rect(x-b,z-b,2*b,2*b);c.clip('evenodd')
+   c.beginPath();c.rect(-350,-1101,170,318);c.rect(x-b,z-b,2*b,2*b);c.clip('evenodd')
   }
   for(let i=1;i<lanes;i++){
    let offset=w*(i/lanes-.5)
@@ -496,6 +497,7 @@ function roads(){
    c.restore()
   }
   paintPostOffice(c,x,z,b,real)
+  if(abs(x+211)<b+62&&abs(z+1050)<b+65)paintMall(c)
   if(abs(x+280)<b+55&&abs(z+940)<b+72)paintPobedy(c,d.r[10][2])
   tx.needsUpdate=true
   return tx
@@ -889,7 +891,7 @@ function put(m,x,y,z,w,h,d,color,angle=0,slope=0){
 const matte=color=>new T.MeshLambertMaterial({color,flatShading:true}),box=new T.BoxGeometry()
 function upload(...arr){for(let m of arr){m.instanceMatrix.needsUpdate=true;m.instanceMatrix.clearUpdateRanges();if(m.count)m.instanceMatrix.addUpdateRange(0,16*m.count);if(m.instanceColor){m.instanceColor.clearUpdateRanges();if(m.count)m.instanceColor.addUpdateRange(0,3*m.count);m.instanceColor.needsUpdate=true}}}
 import {canopyBatches,speciesAt} from './canopy.js?v=1'
-import {fences} from './fences.js?v=1'
+import {fences} from './fences.js?v=2'
 let showFences,canopy,px=Infinity,pz=Infinity,pd=0,treeEyeX=Infinity,treeEyeZ=Infinity
 function forest(){
  showFences=fences(scene,touchDevice)
@@ -948,13 +950,14 @@ function halo(){
 }
 function traffic(){
  const routes=trafficRoutes(d,city,streetsByPath,lampSites)
+ adjustMallLights(lampSites)
  lampSites.unshift(...city.lamps)
  lampSites=lampSites.filter(([x,z])=>!spans.some(b=>abs((x-b.x)*b.dx+(z-b.z)*b.dz)<b.half+2&&abs((x-b.x)*b.dz-(z-b.z)*b.dx)<(b.z===-4720?16:7)))
  roadRoutes=routes;carGroup=new T.Group();scene.add(carGroup)
  trafficControl=trafficPlan(roadRoutes,conflicts)
  signalUpdate=signalLights(trafficControl.signals,carGroup,T,batch,put,upload,bridgeGround,touchDevice)
  nearCars=createVehicles(carGroup,touchDevice,prepareFade)
- parking=createParking(carGroup,touchDevice,lampSites,zebraSites,hotelBays(d.r[10][2]))
+ parking=createParking(carGroup,touchDevice,lampSites,zebraSites,hotelBays(d.r[10][2]).concat(mallBays()))
  let cap=8400
  tail=batch(box,new T.MeshBasicMaterial({color:0xff351a}),cap*2,carGroup)
  targets=[batch(box,matte(0xffffff),cap*4,carGroup),batch(box,matte('#354960'),cap,carGroup),batch(box,matte('#212635'),cap*2,carGroup)]
@@ -965,7 +968,7 @@ function traffic(){
  lampParts=batch(box,matte('#ffffff'),6600)
  collars=batch(new T.CylinderGeometry(.5,.5,1,10),matte('#ffffff'),5000)
  glows=batch(new T.PlaneGeometry(1,1).rotateX(-PI/2),halo(),3000)
- bulbs=batch(new T.SphereGeometry(.5,10,6),new T.MeshBasicMaterial({color:'#ffe5a0',transparent:true}),3000)
+ bulbs=batch(new T.SphereGeometry(.5,10,6),new T.MeshBasicMaterial({color:'#ffe5a0',transparent:true}),3003)
 }
 let bulbs,lampParts,collars,lx=Infinity,lz=Infinity
 function lights(){
@@ -973,7 +976,7 @@ function lights(){
  lx=X;lz=Z;posts.count=glows.count=bulbs.count=lampParts.count=collars.count=0
  const distance=([x,z])=>(x-X)**2+(z-Z)**2
  const sites=lampSites.filter(a=>distance(a)<1550**2).sort((a,b)=>distance(a)-distance(b)).slice(0,3000)
- for(const [x,z,dx,dz] of sites){
+ for(const [x,z,dx,dz,twin] of sites){
   const y=bridgeGround(x,z),close=(x-X)**2+(z-Z)**2<460**2
   const street=Number.isFinite(dx),angle=street?Math.atan2(dz,-dx):0
   const u=street?dz:0,v=street?-dx:0
@@ -983,6 +986,11 @@ function lights(){
    put(collars,x,y+.76,z,.24,.16,.24,0xa7a79e)
    put(collars,x,y+5.85,z,.25,.099,.25,0x424d4f)
    if(street){
+    if(twin){
+     put(lampParts,x-u*.66,y+6.25,z-v*.66,.105,.092,1.54,0x6d787e,angle,-.35)
+     put(lampParts,x-u*1.52,y+6.55,z-v*1.52,.46,.14,.96,0x60686d,angle)
+     put(bulbs,x-u*1.52,y+6.44,z-v*1.52,.46,.18,.81,null,angle)
+    }
     put(lampParts,x+u*.66,y+6.25,z+v*.66,.105,.092,1.54,0x475055,angle,.35)
     put(lampParts,x+u*.52,y+5.92,z+v*.52,.073,.07,1.37,0x475055,angle,.68)
     put(lampParts,x+u*1.52,y+6.55,z+v*1.52,.57,.17,.96,0x313b40,angle)
@@ -1370,6 +1378,7 @@ async function setup(){
  railwayScenery(art,d.t,height,railY)
  stationStreet(art,height)
  pobedyStreet(art,height,d.r[10])
+ mallStreet(art,height)
  parkShrubs(art,city,height)
  riverDecks=buildBridges(scene,art,d,height)
  art.finish()
