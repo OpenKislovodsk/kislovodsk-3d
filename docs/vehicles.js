@@ -198,7 +198,7 @@ export function roadPose(segments,s,lane,reverse,out){
   if(segments[mid].end<s)i=mid+1
   else j=mid
  }
- const g=segments[i],span=4
+ const g=segments[i],span=Math.max(5.8,Math.abs(lane)*2.2)
  let x=g.x+(s-g.start)*g.dx,z=g.z+(s-g.start)*g.dz
  let dx=g.dx,dz=g.dz
  if(s-span<g.start||s+span>g.end){
@@ -209,12 +209,24 @@ export function roadPose(segments,s,lane,reverse,out){
   const ax=u.x+(s-span-u.start)*u.dx,az=u.z+(s-span-u.start)*u.dz
   const bx=v.x+(s+span-v.start)*v.dx,bz=v.z+(s+span-v.start)*v.dz
   const d=Math.hypot(bx-ax,bz-az)
-  if(d>span){
+  if(a!==b&&d>1e-6){
    dx=(bx-ax)/d;dz=(bz-az)/d
-   x=(ax+2*x+bx)/4;z=(az+2*z+bz)/4
+   // Integrate the centreline over the wheelbase. The derivative
+   // matches the chord heading, including on multi-vertex turns.
+   x=0;z=0
+   for(let k=a;k<=b;k++){
+    const h=segments[k],lo=k===a?s-span:h.start,hi=k===b?s+span:h.end
+    const mid=(hi+lo)*.5-h.start,w=(hi-lo)/(2*span)
+    x+=(h.x+h.dx*mid)*w;z+=(h.z+h.dz*mid)*w
+   }
   }
  }
  if(reverse){dx=-dx;dz=-dz}
+ const merge=segments.merge
+ if(merge&&(lane<1.2||lane>merge.offset+.3)){
+  const u=Math.min(1,Math.max(0,((reverse?-1:1)*(s-merge.at)+6)/12))
+  lane+=(merge.offset-lane)*u*u*(3-2*u)
+ }
  out.x=x-dz*lane;out.z=z+dx*lane
  out.dx=dx;out.dz=dz
  return out

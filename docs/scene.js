@@ -12,13 +12,13 @@ function overBridge(x,z){return !!riverDecks?.at(x,z,2)}
 import {landscape} from './landscape.js?v=46'
 import {setupSettings} from './settings.js?v=111'
 import {pedestrians} from './pedestrians.js?v=4'
-import {vehicles as createVehicles} from './vehicles.js?v=4'
-import {createParking} from './parking.js?v=3'
+import {vehicles as createVehicles} from './vehicles.js?v=5'
+import {createParking} from './parking.js?v=4'
 let parking
-import {trafficPlan,signalLights} from './junctions.js?v=3'
+import {trafficPlan,signalLights} from './junctions.js?v=4'
 let trafficControl,signalUpdate
-import conflicts from './conflicts.js?v=2'
-import {trafficRoutes,demand} from './traffic.js?v=2'
+import conflicts from './conflicts.js?v=3'
+import {trafficRoutes,demand} from './traffic.js?v=3'
 let obstacles,walkers,nearCars
 import {orbitPath} from './orbit.js?v=12'
 import {atmosphere,seasonMaterials,lightPins} from './atmosphere.js?v=51'
@@ -1010,7 +1010,7 @@ function drive(t){
   if(!car.to&&t-car.start>=3){fleet.delete(car.key);continue}
   if(!car.active||alpha<.002)continue
   const {len,length:L,color,bus,truck,taxi}=car
-  alpha*=min(1,(car.travel-car.entry)/2,(car.end-car.travel)/2)
+  alpha*=min(1,(t-(car.enteredAt??(t-1)))*3,(car.end-car.travel)/2)
   if(alpha<.002)continue
   const {x,z,dx,dz}=car.pose
   let r=(X-x)**2+(Z-z)**2

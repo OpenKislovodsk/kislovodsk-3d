@@ -27,6 +27,10 @@ plan.arrange(fleet,0)
 const grid=spacing(),steps=Number(process.env.STEPS||120)
 const parked=JSON.parse(read('parking.json')).flatMap(([x,z,a],i)=>excludedBays.has(i)?[]:[{x,z,dx:Math.sin(a),dz:Math.cos(a),required:5.65}])
 let red=0,passed=0,walks=0,contacts=0,exits=0
+// Follow the original Podgornaya / Daryalsky queue as well as its
+// location. Vehicle IDs repeat after the end of an individual trip.
+const watched=['137-16-20','137-18-20','137-19-19','137-21-19','137-23-19','302-1-2','302-3-2']
+let localMax=0,localLong=0
 let lowWater=Infinity,minActive=Infinity
 let checks=0,restarts=0,moving=0,active=0,stopped=0,maxIdle=0
 for(let i=0;i<steps;i++){
@@ -38,7 +42,7 @@ for(let i=0;i<steps;i++){
   if(!plan.clear(a.x,a.z,.26))contacts++
  }
  grid.reset()
- moving=active=stopped=0
+ moving=active=stopped=localLong=0
  for(const b of parked)assert.ok(grid.reserve(b.x,b.z,b.dx,b.dz,b))
  for(const c of fleet.values()){
   if(!c.active)continue
@@ -63,6 +67,10 @@ for(let i=0;i<steps;i++){
   }else{
    c.idle=(c.idle||0)+1
    if(c.idle>400)stopped++
+   if((x+425)**2+(z-1044)**2<900){
+    localMax=Math.max(localMax,c.idle)
+    if(c.idle>400)localLong++
+   }
    maxIdle=Math.max(maxIdle,c.idle)
   }
   checks++
@@ -75,6 +83,13 @@ assert.equal(red,0);assert.equal(contacts,0)
 assert.ok(restarts>0&&passed>0&&exits>0&&walks>0)
 console.log({steps,cars:fleet.size,parked:parked.length,checks,active,moving,restarts,stoppedOver40s:stopped,longestStop:maxIdle/10})
 assert.ok(minActive>fleet.size*.85&&lowWater>fleet.size*.62)
+if(steps>=6100){
+ console.log({podgornayaLongest:localMax/10,podgornayaOver40:localLong})
+ console.table(watched.map(id=>{
+  const c=fleet.get(id)
+  return {id,active:c.active,wait:c.active?c.idle/10:0}
+ }))
+}
 if(stopped){
  const queues=new Map()
  for(const c of fleet.values()){

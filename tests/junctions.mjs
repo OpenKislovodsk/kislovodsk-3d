@@ -137,3 +137,25 @@ console.log('Oncoming priority, queue of six, full stop and ordered restart pass
  }
  assert.ok(held&&front.travel>79&&tail.travel>61&&side.travel>66)
 }
+
+// Podgornaya: the side road crosses both directions. A waiting driver
+// on that road must not close the free direction while the exit is full.
+{
+ const a='1:false:1.5',b='2:false:1.5',c='3:false:1.5'
+ const roads=[0,30,60].map(y=>route([0,y,140,y]))
+ const sim=trafficPlan(roads,[[a,50,70,b,50,70],[b,50,70,c,50,70]])
+ const light={lit:true,offset:0,seconds:17,groups:2,entries:[]}
+ roads[0].controls[0].push({s:69,group:1,junction:light,gap:6})
+ const blocked=car(1,46),side=car(2,36),free=car(3,12)
+ const queue=new Map([[0,blocked],[1,side],[2,free]])
+ sim.arrange(queue,0)
+ for(let i=0;i<=210;i++){
+  sim.advance(queue,i/10)
+  if(i===115){
+   assert.ok(blocked.wait>3&&side.wait>3)
+   assert.ok(free.travel>70)
+  }
+  if(i<170&&blocked.travel<71)assert.ok(side.travel<48.25)
+ }
+ assert.ok(side.travel>48.25)
+}

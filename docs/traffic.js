@@ -141,7 +141,7 @@ function continuous(lines){
 // Continue an arriving car along the best legal outgoing arm to a
 // mid-block destination. Keep the original arclength at the junction.
 function exits(routes){
- const nodes=new Map(),key=(x,z)=>round(x*10)+','+round(z*10)
+ const nodes=new Map(),degree=new Map(),key=(x,z)=>round(x*10)+','+round(z*10)
  function link(x,z,dx,dz,length,r){
   const k=key(x,z)
   if(!nodes.has(k))nodes.set(k,[])
@@ -149,6 +149,7 @@ function exits(routes){
  }
  for(const r of routes)for(const g of r.segments){
   const {x,z,dx,dz}=g,l=g.end-g.start
+  for(const k of [key(x,z),key(x+l*dx,z+l*dz)])degree.set(k,(degree.get(k)||0)+1)
   link(x,z,dx,dz,l,r)
   if(!r.one)link(x+l*dx,z+l*dz,-dx,-dz,l,r)
  }
@@ -158,21 +159,45 @@ function exits(routes){
    const p=r.segments.slice(),g=reverse?p[0]:p.at(-1)
    let dx=reverse?-g.dx:g.dx,dz=reverse?-g.dz:g.dz
    let x=reverse?g.x:g.x+dx*(g.end-g.start),z=reverse?g.z:g.z+dz*(g.end-g.start)
-   let extra=0,turn=0
-   while(extra<13){
-    const arms=nodes.get(key(x,z))||[]
-    const possible=arms.filter(a=>a.r!==r&&a.dx*dx+a.dz*dz>-.5)
-    if(!possible.length||extra&&possible.length>1)break
-    const score=a=>a.dx*dx+a.dz*dz+(a.r.name&&a.r.name===r.name?.6:0)
+   let extra=0,turn=0,last=0
+   const via=[],legs=[]
+   // Look past short connectors. A trip may finish only on the far
+   // side of a junction, with space before the next approach.
+   const target=14,margin=12,approach=8
+   for(let n=0;n<48;n++){
+    const k=key(x,z),arms=nodes.get(k)||[]
+    const possible=arms.filter(a=>a.dx*dx+a.dz*dz>-.5)
+    function score(a){
+     const deadEnd=a.length<margin&&degree.get(key(x+a.dx*a.length,z+a.dz*a.length))===1
+     const sameStreet=a.r.name&&a.r.name===r.name
+     return (deadEnd?-3:0)+a.dx*dx+a.dz*dz+(sameStreet?.6:0)
+    }
     const a=possible.sort((a,b)=>score(b)-score(a))[0]
-    if(!extra)turn=dx*a.dz-dz*a.dx
-    const d=min(13-extra,a.length)
+    if(extra&&degree.get(k)>2){
+     if(extra-last>=margin+approach){extra=min(last+target,extra-approach);break}
+     if(a){
+      via.push({x,z,s:r.len+extra,dx,dz,left:dx*a.dz-dz*a.dx<-.31})
+      last=extra
+     }
+    }
+    if(!a)break
+    if(!extra){
+     turn=dx*a.dz-dz*a.dx
+     // The outgoing street can have fewer lanes than the approach.
+     const road=a.r.road
+     if(road&&road.lanes===2&&!a.r.one)p.merge={at:reverse?0:r.len,offset:max(1.58,road.w/4)}
+    }
     dx=a.dx;dz=a.dz
-    if(reverse)p.unshift({x:x+d*dx,z:z+d*dz,dx:-dx,dz:-dz,start:-extra-d,end:-extra})
-    else p.push({x,z,dx,dz,start:r.len+extra,end:r.len+extra+d})
-    x+=d*dx;z+=d*dz;extra+=d
+    legs.push({x,z,dx,dz,start:extra})
+    x+=a.length*dx;z+=a.length*dz;extra+=a.length
+    if(extra>=last+target+margin){extra=last+target;break}
    }
-   r.paths.push({segments:p,extra,turn})
+   for(let i=0;i<legs.length&&legs[i].start<extra;i++){
+    const {x,z,dx,dz,start}=legs[i],end=min(extra,legs[i+1]?.start??extra)
+    if(reverse)p.unshift({x:x+(end-start)*dx,z:z+(end-start)*dz,dx:-dx,dz:-dz,start:-end,end:-start})
+    else p.push({x,z,dx,dz,start:r.len+start,end:r.len+end})
+   }
+   r.paths.push({segments:p,extra,turn,via})
   }
  }
  return routes

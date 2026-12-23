@@ -1,4 +1,4 @@
-import {roadPose} from './vehicles.js?v=4'
+import {roadPose} from './vehicles.js?v=5'
 // Signals here represent a simulated traffic plan, not surveyed light positions.
 const {min,max,hypot,abs,round,sqrt,floor,atan2}=Math
 const red=0,amber=1,green=2
@@ -66,6 +66,18 @@ export function junctions(routes){
    // until the same axis has right of way.
    if(abs(s-route.len)<.001&&(reverse||!route.one))
     route.controls[1-travel].push({...stop,s:0,dx:-dx,dz:-dz,left:false})
+  }
+ }
+ // A short connector may carry a car across another controlled node.
+ // Share its phase, without creating a second pole or zebra crossing.
+ for(const route of routes)for(const [i,path] of (route.paths||[]).entries()){
+  if(i&&route.one)continue
+  for(const via of path.via||[]){
+   const j=nodes.get(round(via.x*10)*1000000+round(via.z*10))
+   const approach=j?.entries?.find(a=>a.s>0&&a.dx*via.dx+a.dz*via.dz>.999)
+   if(!approach)continue
+   const stop={...approach,s:via.s,left:via.left,connector:true}
+   route.controls[i].push(stop);j.entries.push(stop)
   }
  }
  for(const route of routes)for(const controls of route.controls)controls.sort((a,b)=>a.s-b.s)
@@ -197,13 +209,28 @@ function needsExit(head,driver,stamp){
  }
  return false
 }
+// Do not stop a free approach for a turn whose exit is already
+// backed up. Keep the request on the occupied side to let it drain.
+function exitBlocked(head,arm){
+ for(const a of head.zones){
+  if(a.start!==arm.start||a.other===arm.other||!a.other.count)continue
+  for(const owner of a.other.queue){
+   if(owner.travel<a.other.start)break
+   if(owner.travel<=a.other.end&&owner.wait>3)return true
+  }
+ }
+ return false
+}
 function freePath(c,s){
  const list=c.zones
  for(let i=c.zone;i<list.length&&list[i].start<=s;i++){
   if(list[i].end<s||c.active&&c.travel>=list[i].start)continue
   const other=list[i].other
   if(other.request>max(1,c.priority||0)){
-   if(!(c.wait>2&&needsExit(other.requester,c,++traversal)))return false
+   if(!(c.wait>2))return false
+   // Bound the exception so a side street cannot starve in heavy traffic.
+   const blocked=other.request<12&&exitBlocked(other.requester,other)
+   if(!blocked&&!needsExit(other.requester,c,++traversal))return false
   }
   if(list[i].other.count)return false
  }
@@ -238,7 +265,7 @@ export function trafficPlan(routes,rows=[]){
    for(;i<k;i++){list[i].start=start;list[i].end=end}
   }
   for(const stop of routes[id-1].controls[reverse==='true'?1:0]){
-   if(stop.s<20)continue
+   if(stop.s<20||stop.connector)continue
    const line=stop.s-stop.gap-2.8
    for(const a of list){
     if(a.start<=line+1&&a.end>=line-1&&a.start>0&&stop.s-a.start<80){
@@ -354,6 +381,7 @@ export function trafficPlan(routes,rows=[]){
     if(c.zones.some(a=>a.start<=c.entry&&a.end>=c.entry&&a.other.count))continue
     if(c.zones.some(a=>a.start<=c.entry&&a.end>=c.entry&&a.other.request))continue
     if(!admit(c))continue
+    c.enteredAt=t
     c.queue.push(c)
    }
    const list=c.stops
