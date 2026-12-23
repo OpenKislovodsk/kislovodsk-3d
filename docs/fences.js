@@ -112,6 +112,7 @@ export function fences(scene,mobile){
    if([8052,8055,8056,8067,8069,8070,16270,16271,16272,7643,8047,8049,16232,5381,7635,7638,7639].includes(row[0]))continue
    // Custom walls and gates on Suvorova and Kubanskaya.
    if([7326,15709,7329,12487,15700,15702,15705].includes(row[0]))continue // Lineynaya
+   if([8658,8659,8683,8689,8721,8725,8726,8783,8737,8738,8740,8744,8749,8754,8779,8784,16798].includes(row[0]))continue // Prudnaya
    if([8817,8565,8641].includes(row[0]))continue // Olkhovskaya
    if([8830,8834].includes(row[0]))continue // Piketny
    if([1723,1729,1735,2830,8839,8836,16757,16758,16759,16760,16761].includes(row[0]))continue // Profinterna
