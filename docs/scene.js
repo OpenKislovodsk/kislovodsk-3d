@@ -192,8 +192,8 @@ import {stationStreet,forecourtHeight} from './vokzalnaya.js?v=2'
 import {addParkPaths,parkPaint,plantPark,parkShrubs} from './park.js?v=1'
 import {railwayScenery} from './railway.js?v=2'
 import {updateBoulevard,boulevardClear} from './boulevard.js?v=2'
-import {movement,keyboardNavigation} from './movement.js?v=113'
-import {drone,MACH,groundSpeed} from './drone.js?v=112'
+import {movement,keyboardNavigation} from './movement.js?v=115'
+import {drone,MACH,groundSpeed} from './drone.js?v=115'
 import {walk} from './walk.js?v=110'
 import {clearance} from './clearance.js?v=114'
 import {landscape} from './landscape.js?v=111'
@@ -205,7 +205,7 @@ import {pedestrians} from './pedestrians.js?v=10'
 let obstacles,walkers
 import {orbitPath} from './orbit.js?v=12'
 import {atmosphere,seasonMaterials,lightPins} from './atmosphere.js?v=51'
-import {horizon} from './horizon.js?v=52'
+import {horizon} from './horizon.js?v=115'
 let updateEarth
 let sky,weather,pins,winter=false
 import {register} from './catalog.js?v=114'
@@ -1818,7 +1818,7 @@ function focusHeight(){
 // focus terrain and the special lens around Plaza. Only climb for clearance.
 let cruise=null,settling=null
 function holdAltitude(){
- if(!cruise)cruise={turnFov:cam.fov,y:cam.position.y,d:dist,p:pitch,lens:Math.tan(PI/8)/Math.tan(cam.fov*PI/360)}
+ if(!cruise)cruise={turnFov:cam.fov,x:cam.position.x,z:cam.position.z,y:cam.position.y,lens:Math.tan(PI/8)/Math.tan(cam.fov*PI/360)}
  settling=null
 }
 function releaseAltitude(){
@@ -1846,13 +1846,11 @@ function camera(){
  }
  let h=focusHeight(),s=radius*cos(pitch)
  const pose=flight?.pose,rise=radius*sin(pitch)
- const cx=pose?.x??(X+s*sin(yaw)),cz=pose?.z??(Z+s*cos(yaw))
+ const cx=pose?.x??cruise?.x??(X+s*sin(yaw)),cz=pose?.z??cruise?.z??(Z+s*cos(yaw))
  const protect=cruise||flight?.home||(!modes?.ground&&$('#cameraPad').classList.contains('guided'))
  const floorY=protect?obstacles.swept(cam.position.x,cam.position.z,cx,cz,on.trees):height(cx,cz)+8
  if(cruise){
   const c=cruise
-  c.y+=(dist*sin(pitch)-c.d*sin(c.p))*c.lens
-  c.d=dist;c.p=pitch
   c.y=max(c.y,floorY)
   h=c.y-rise
  }else if(pose){
@@ -1871,6 +1869,11 @@ function camera(){
  const orbit=T.MathUtils.smoothstep(cam.position.y,22000,1700000)
  if(pose)cam.rotation.set(-pose.angle,yaw,0,'YXZ')
  else cam.lookAt(X,h-orbit*max(0,cam.position.y),Z)
+ if(flying&&!flight&&!demo){
+  // Head movement changes the view only. Keep the globe's automatic pitch.
+  const depression=cruise?Math.atan2(rise+orbit*max(0,cam.position.y),s):Math.asin(clamp(-cam.getWorldDirection(vector).y,-1,1))
+  cam.rotation.set(clamp(-depression+gaze.pitch,-PI/2+.0001,PI/2-.0001),yaw+gaze.yaw,0,'YXZ')
+ }
  // Local attitude only. Never accumulate lean in the orbit, shared view or flight target.
  if(pitch<1.55){
   const level=clamp((1.55-pitch)/.18,0,1)
@@ -2069,6 +2072,13 @@ document.addEventListener('visibilitychange',()=>{sampleStart=frameCount=average
 function frame(t){
  if(!visible)return
  if(running){frameId=requestAnimationFrame(frame);keyboard?.step(t);idleFrame(t)}
+ if(flying&&!drag&&(gaze.yaw||gaze.pitch)){
+  const decay=Math.exp(-clamp(t-gaze.last,0,100)/100)
+  gaze.last=t
+  gaze.yaw*=decay;gaze.pitch*=decay
+  if(hypot(gaze.yaw,gaze.pitch)<.0005)resetGaze()
+  refresh()
+ }
  if(settling)refresh()
  if(flight)flyFrame(t)
  else if(glide)coastFrame(t)
@@ -2076,7 +2086,7 @@ function frame(t){
  if(changing)advanceLighting(t)
  if(following&&!dirty)drawTags(t)
  if(dirty){pins(on.lights?night:0);grow();camera()}
- if(speedVisible)showSpeed(sampleSpeed(t,cam.position))
+ if(flying)showSpeed(sampleSpeed(t,cam.position))
  if(!changing&&!dirty&&(!walkers.active&&cam.position.y<10120&&!on.cars&&abs(X)>dist*2+1600&&hypot(X+2184,Z+1482)>1000||t-last<40))return
  if(dirty){updateNear();lights();drawTags(t)}
  if(dirty||changing)art.update(X,Z,dist,on,night,exposure.buildingLight,exposure.late,viewRange)
@@ -2133,6 +2143,7 @@ function approachFrame(f,t){
  refresh()
 }
 function fly(x,z,r,a=yaw,p=pitch){
+ if(flying){keyboard?.stop();resetGaze()}
  releaseAltitude()
  stopMotion()
  finishLayerTransition()
@@ -2322,7 +2333,7 @@ function movableMenu(){
 const meter=$('#airspeed'),digits=meter.querySelector('strong')
 const speedText=k=>k>=MACH?'1 Мах':k+' км/ч'
 const sampleSpeed=groundSpeed()
-let speedVisible=false
+let flying=false
 function resetSpeed(){
  sampleSpeed(0,null)
  showSpeed(0)
@@ -2332,10 +2343,12 @@ let measuredKph=0
 function showSpeed(value){
  measuredKph=value
  const k=clamp(Math.round(value),0,MACH)
- if(digits.textContent===speedText(k)&&meter.dataset.limit===String(pilot.kph))return
+ if(meter.dataset.speed===String(k)&&meter.dataset.limit===String(pilot.kph))return
+ meter.dataset.speed=k
  meter.dataset.limit=pilot.kph
- digits.textContent=speedText(k)
- meter.style.setProperty('--angle',(288*min(1,k/pilot.kph)-144)+'deg')
+ digits.textContent=k>=MACH?'1':String(k)
+ meter.querySelector('small').textContent=k>=MACH?'Мах':'км/ч'
+ meter.style.setProperty('--fill',100*min(1,k/pilot.kph)+'%')
 }
 const pilot={lean:0.5,kph:100,x:1,y:1,swap:false}
 function rotatesMap(e){
@@ -2355,7 +2368,6 @@ function pilotSettings(){
   pilot.swap=swap.checked
   const turn=pilot.swap?'Правой':'Левой',pan=pilot.swap?'Левой':'Правой'
   $('#mouseHelp').textContent=turn+' кнопкой поворачивайте и наклоняйте карту. '+pan+' перемещайте её.'
-  $('#turnKey').textContent=pilot.swap?'правую':'левую'
   if(!touchDevice)$('#tip').textContent=(pilot.swap?'Правая кнопка — вращение и наклон · Левая':'Левая кнопка — вращение и наклон · Правая')+' — сдвиг · Колесо — масштаб'
   pilot.lean=power.valueAsNumber/100
   pilot.kph=speed.valueAsNumber
@@ -2769,6 +2781,7 @@ function setupGyro(){
   notice.hidden=false;message=setTimeout(()=>notice.hidden=true,5000)
  }
  btn.onclick=async()=>{
+  if(flying)guide(false)
   if(gyroActive)return stopGyro()
   clearTimeout(message);notice.hidden=true
   try{
@@ -2796,8 +2809,19 @@ function beam(enabled){
  lamp.setAttribute('aria-label','C · '+(!dark?'Прожектор доступен ночью':searchLight.visible?'Выключить прожектор':'Включить прожектор'))
  refresh()
 }
+const gaze={yaw:0,pitch:0}
+let cancelInput=()=>{}
+function resetGaze(){
+ drag=null
+ gaze.yaw=gaze.pitch=0
+}
 function guide(active){
- speedVisible=active
+ if(active!==flying){
+  cancelInput();resetGaze()
+  if(active){wake();stopGyro();flight=null;holdAltitude();$('#tip').hidden=true}
+  else releaseAltitude()
+ }
+ flying=active
  resetSpeed()
  $('#cameraPad').classList.toggle('guided',active);refresh()
  droneButton.setAttribute('aria-pressed',String(active))
@@ -2835,7 +2859,7 @@ function syncScreen(){
  const expanded=expandedMap()
  fpsBadge.hidden=!expanded
  fpsBadge.textContent='— FPS';sampleStart=frameCount=averageFPS=0
- if(!expanded&&!modes?.ground){keyboard?.stop();releaseAltitude();guide(false)}
+ if(!expanded&&!modes?.ground)guide(false)
  fullButton.setAttribute('aria-pressed',String(expanded))
  fullButton.setAttribute('aria-label',expanded?'Закрыть полноэкранный режим':'На весь экран')
  resize()
@@ -2898,6 +2922,7 @@ function wake(){
  refresh()
 }
 function startDemo(){
+ if(flying)guide(false)
  releaseAltitude()
  stopGyro()
  stopMotion()
@@ -2979,15 +3004,28 @@ function interact(){
  const points=new Map(),history=gestureHistory();let start,rot,moved,remaining,pair
  for(const type of ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture','wheel','dblclick']){
   cv.addEventListener(type,e=>{
-   if(!modes.ground)return
+   if(!modes.ground&&!flying)return
+   // Keep the globe grabbable in space, without invoking map pan or zoom.
+   if(flying&&type==='pointerdown'&&!drag&&!flight&&!globeDrag){
+    const move=updateEarth?.grab(e,cv)
+    if(move){globeDrag={id:e.pointerId,move};cv.setPointerCapture(e.pointerId);e.stopImmediatePropagation();return}
+   }
+   if(globeDrag?.id===e.pointerId&&type!=='pointerdown')return
    e.stopImmediatePropagation()
    if(e.cancelable)e.preventDefault()
    if(type==='pointerdown'){
+    if(drag||globeDrag||(flying&&flight))return
     cv.setPointerCapture(e.pointerId);drag=e
    }else if(drag&&drag.pointerId===e.pointerId){
     if(type==='pointermove'){
-     modes.look(e.clientX-drag.clientX,e.clientY-drag.clientY);drag=e
-    }else drag=null
+     const dx=e.clientX-drag.clientX,dy=e.clientY-drag.clientY
+     if(flying){
+      gaze.yaw=clamp(gaze.yaw-dx*.006*pilot.x,-PI,PI)
+      gaze.pitch=clamp(gaze.pitch-dy*.005*pilot.y,-PI/2,PI/2)
+      refresh()
+     }else modes.look(dx,dy)
+     drag=e
+    }else{drag=null;gaze.last=performance.now();refresh()}
    }
   },{capture:true,passive:false})
  }
@@ -3050,7 +3088,8 @@ function interact(){
   }
   else if(e.button===0&&!e.shiftKey)pick(e.clientX,e.clientY)
  }
- function cancelGesture(){globeDrag=null;points.clear();remaining=null;stopMotion()}
+ function cancelGesture(){resetGaze();refresh();globeDrag=null;points.clear();remaining=null;stopMotion()}
+ cancelInput=cancelGesture
  cv.onpointercancel=cancelGesture
  cv.onlostpointercapture=e=>{if(globeDrag?.id===e.pointerId||points.has(e.pointerId))cancelGesture()}
  window.addEventListener('blur',cancelGesture)
@@ -3064,7 +3103,7 @@ function interact(){
   }
  }
  modes=movement(world,{drone,walk})
- keyboard=keyboardNavigation({$,cv,modes,attitude,rotatesMap,refresh,expandedMap,
+ keyboard=keyboardNavigation({$,cv,modes,attitude,refresh,flying:()=>flying,
   busy:()=>flight||demo||(glide&&!glide.rotation),wake,beam,lit:()=>searchLight.visible,
   begin(){stopMotion();finishLayerTransition();flight=null},holdAltitude})
  $('#walk').onclick=()=>groundMode('walk')

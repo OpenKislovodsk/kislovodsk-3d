@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
 <title>Кисловодск · Объёмная карта города</title>
-<link rel="stylesheet" href="style.css?v=12"><link rel="stylesheet" href="scene.css?v=113">
+<link rel="stylesheet" href="style.css?v=12"><link rel="stylesheet" href="scene.css?v=115">
 <body>
-<canvas tabindex="0" aria-label="Карта Кисловодска. В полноэкранном режиме стрелки или WASD перемещают карту, R и F или Page Up и Page Down меняют высоту, Q и E поворачивают камеру на месте."></canvas>
+<canvas tabindex="0" aria-label="Карта Кисловодска. В режиме «Полёт» стрелки или WASD перемещают вертолёт, R и F или Page Up и Page Down меняют высоту, Q и E меняют курс."></canvas>
 <div id="cityLoad">
  <img src="kislovodsk-august.jpg" fetchpriority="high" alt="">
  <div id="cityColor"><img src="kislovodsk-august.jpg" alt=""></div>
@@ -105,8 +105,8 @@
   <button id="mode" aria-label="Изменить вид"></button>
  </div>
  <div id="cameraPad" role="group" aria-label="Управление камерой">
-  <div id="airspeed" class="instrument"><i aria-hidden="true"></i><span>Газ <b id="speedLimit"></b></span><strong>0 км/ч</strong></div>
-  <button class="instrument" type="button" id="altitude" aria-pressed="false" title="Показать высоту над землёй"><i aria-hidden="true"></i><span>Над уровнем моря</span><strong>— м</strong></button>
+  <div id="airspeed" class="instrument"><span>Скорость</span><strong>0</strong><small>км/ч</small><i aria-hidden="true"></i><span>Газ <b id="speedLimit"></b></span></div>
+  <button class="instrument" type="button" id="altitude" aria-pressed="false" title="Показать высоту над землёй"><span>Высота</span><strong>—</strong><small>м</small><span class="reference">Над уровнем моря</span></button>
   <div id="flightGuide">
    <button type="button" data-key="KeyQ" aria-label="Q · Поворот влево"><kbd>Q</kbd><span aria-hidden="true">↶</span></button>
    <button type="button" data-key="KeyW" aria-label="W · Вперёд"><kbd>W</kbd><span aria-hidden="true">↑</span></button>
@@ -160,14 +160,14 @@
    <p><strong>На iPad</strong> можно включить гироскоп на правой панели. Разрешите доступ к датчику и наклоняйте планшет. Повторное нажатие отключит гироскоп.</p>
   </details>
   <details>
-   <summary>Клавиатура в полноэкранном режиме</summary>
-   <p>Разверните карту кнопкой в правом верхнем углу. Удерживайте клавиши для плавного движения. В горизонтальном полёте камера сохраняет высоту и приподнимается перед склоном. Колесо в полноэкранном режиме меняет масштаб втрое медленнее. Чтобы повернуть в полёте, зажмите <span id="turnKey">левую</span> кнопку мыши и ведите её в сторону. При разгоне камера слегка наклоняется, а при остановке выравнивается.</p>
+   <summary>Управление в режиме «Полёт»</summary>
+   <p>Включите «Полёт» кнопкой с вертолётом. Задавайте курс клавишами Q и E. Чтобы осмотреться, ведите мышью с зажатой кнопкой или пальцем. Отпустите, и взгляд плавно вернётся вперёд. Колесо и перемещение карты работают после выхода из полёта. Нажмите на высотомер, чтобы переключаться между высотой над уровнем моря и над землёй.</p>
    <dl>
     <dt>W / S или ↑ / ↓</dt><dd>Вперёд и назад</dd>
     <dt>A / D или ← / →</dt><dd>Влево и вправо</dd>
     <dt>R или Page Up</dt><dd>Вертикально вверх</dd>
     <dt>F или Page Down</dt><dd>Вертикально вниз</dd>
-    <dt>Q / E или Shift + ← / →</dt><dd>Поворот на месте влево и вправо</dd>
+    <dt>Q / E или Shift + ← / →</dt><dd>Повернуть вертолёт влево и вправо</dd>
     <dt>Z / X</dt><dd>Газ от 5 до 1 235 км/ч (1 Мах). Шаг до 50 — 10, до 300 — 50, затем 100 км/ч. Спидометр показывает скорость над землёй.</dd>
     <dt>C</dt><dd>Включить или выключить прожектор ночью. Свет направлен по взгляду камеры.</dd>
     <dt>Shift + ↑ / ↓</dt><dd>Наклон</dd>
@@ -203,7 +203,7 @@
   </details>
  </div>
  <div class="helpContact"><a target="_blank" rel="noopener noreferrer" href="https://github.com/OpenKislovodsk/kislovodsk-3d">Проект на GitHub</a></div>
-</dialog><script src="icons.js"></script><script type="module" src="scene.js?v=114"></script></body></html>
+</dialog><script src="icons.js"></script><script type="module" src="scene.js?v=115"></script></body></html>
 
 
 
