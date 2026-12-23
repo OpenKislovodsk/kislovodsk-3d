@@ -385,7 +385,7 @@ function overBridge(x,z){return !!riverDecks?.at(x,z,2)}
 import {landscape} from './landscape.js?v=46'
 import {setupSettings} from './settings.js?v=112'
 import {pedestrians} from './pedestrians.js?v=10'
-import {boulevardPair} from './boulevardPair.js?v=1'
+import {boulevardPair} from './boulevardPair.js?v=2'
 import {vehicles as createVehicles} from './vehicles.js?v=6'
 import {createParking} from './parking.js?v=35'
 let parking
