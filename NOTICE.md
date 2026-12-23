@@ -35,3 +35,8 @@
 Геометрия создана для карты. Фасады, герб, озеленение, размещение корпусов «Байсада» и составы поездов реконструированы приблизительно. Фазы светофоров и маршруты транспорта условные.
 
 Уличное оформление Вокзальной в `vokzalnaya.js` — авторская стилизация. Для визуальной сверки использованы [панорамы Яндекс Карт 2025 года](https://yandex.ru/maps/11062/kislovodsk/?ll=42.722340%2C43.900801&z=19&l=stv%2Csta&panorama%5Bpoint%5D=42.722340%2C43.900801&panorama%5Bdirection%5D=265%2C0). Снимки в поставку не входят. Точки страницы `survey.html` вычисляются по дорожной сети `map.json` (© участники OpenStreetMap, ODbL). Направления, размеры и положение элементов приблизительные.
+
+### Журнал сверки улиц
+
+- [Designsystemet](https://github.com/digdir/designsystemet), Digitaliseringsdirektoratet, пакет @digdir/designsystemet-css 1.26.0. Стили и тема хранятся в docs/survey-ui, [лицензия MIT](docs/survey-ui/LICENSE-Designsystemet.txt).
+- [Remix Icon](https://remixicon.com) 4.9.1, Remix Design. Значки интерфейса объединены в SVG-спрайт, [лицензия](docs/survey-ui/LICENSE-RemixIcon.txt).

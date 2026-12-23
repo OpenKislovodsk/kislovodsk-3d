@@ -54,3 +54,25 @@ export async function progressRecords(){
  return response.json()
 }
 export function format(n){return n.toLocaleString('ru-RU')}
+
+// Keep status strings compatible with the progress counter in the 3D map.
+export function recordChecks(records,action,ids,at=new Date().toISOString()){
+ const times=records._timestamps??={}
+ for(const id of ids){
+  if(action==='reopen'){
+   delete records[id]
+   delete times[id]
+  }else if(records[id]!==action||!times[id]){
+   records[id]=action
+   times[id]={at}
+  }
+ }
+}
+export function newestFirst(points,records){
+ const times=records._timestamps||{}
+ const pending=queue(points,records)
+ const reviewed=points.filter(p=>records[p.id])
+ reviewed.sort((a,b)=>(times[b.id]?.at||'').localeCompare(times[a.id]?.at||'')||
+   b.id.localeCompare(a.id,'en',{numeric:true}))
+ return reviewed.concat(pending)
+}

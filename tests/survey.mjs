@@ -36,6 +36,9 @@ const {totals,queue}=await import('../docs/survey.js')
 const records=read('survey-progress.json')
 const known=new Set(points.map(p=>p.id))
 for(const [id,status] of Object.entries(records)){
+ if(id==='_timestamps')continue
+ const stamp=records._timestamps[id]
+ assert.equal(new Date(stamp.at).toISOString(),stamp.at)
  assert.ok(known.has(id))
  assert.ok(['done','missing'].includes(status))
 }
@@ -96,3 +99,14 @@ for(const [x,z,a] of guestCars){
   }
  }
 }
+
+import {recordChecks,newestFirst} from '../docs/survey.js'
+const history={},older='2026-01-27T10:00:00.000Z',newer='2026-01-28T11:00:00.000Z'
+recordChecks(history,'done',[demo[0].id],older)
+recordChecks(history,'missing',[demo[1].id],newer)
+recordChecks(history,'done',[demo[0].id],newer)
+assert.equal(history._timestamps[demo[0].id].at,older)
+assert.deepEqual(newestFirst(demo,history),[demo[1],demo[0],demo[2]])
+recordChecks(history,'reopen',[demo[1].id])
+assert.ok(!history._timestamps[demo[1].id])
+assert.deepEqual(totals(demo,history),{total:3,done:1,missing:0,left:2,remaining:2})

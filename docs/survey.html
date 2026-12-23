@@ -1,80 +1,54 @@
 <!doctype html>
-<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Сверка улиц · Кисловодск 3D</title>
-<style>
-*{box-sizing:border-box}body{font:16px/1.5 system-ui;margin:0 auto;padding:24px;max-width:980px;color:#163437;background:#f4f6f3}
-h1{font-size:clamp(1.65rem,5vw,2.6rem);letter-spacing:-.045em;margin:.7em 0 0}p,small{color:#496365}a{color:#006b63;text-underline-offset:3px}
-header{position:sticky;top:0;background:#f4f6f3;padding:12px 0}select,button{font:inherit;border:1px solid #abc4bd;border-radius:9px;background:white;color:inherit;padding:.55em;max-width:100%}
-header,article,nav{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:space-between}
-article{padding:16px;background:white;border-radius:12px;margin:8px 0}article label{min-width:145px}input{accent-color:teal;width:17px;height:17px;vertical-align:middle}
-article:has(:checked){background:#dbede6}button{cursor:pointer}button:disabled{opacity:.4}footer{margin:22px 0}
-section{background:#104746;color:white;padding:20px 22px;border-radius:16px}
-section strong{display:block;font-size:clamp(1.5rem,4vw,2rem);letter-spacing:-.03em}
-section small{color:#cdf0e5}progress{display:block;width:100%;height:12px;margin:12px 0;accent-color:#7df0bb}
-progress::-webkit-progress-bar{background:#356664;border-radius:12px}progress::-webkit-progress-value{background:#7df0bb;border-radius:12px;min-width:2px}
-#count{font-size:.93rem}article small{color:#17635d}
-</style>
-<a href="./">← Кисловодск 3D</a>
-<h1>Сверка улиц</h1>
-<p>Сравните городскую модель с панорамой в Яндекс Картах. Точки расставлены по дорожной сети проекта с шагом до 65 м. Привязка приблизительная, съёмка есть не везде. Личные галочки остаются в браузере и не влияют на общий результат.</p>
-<section aria-live="polite"><strong id="left">Загрузка прогресса…</strong><progress id="bar" aria-label="Сверено по городу"></progress><small id="summary"></small></section>
-<header><select id="street" aria-label="Улица"></select><span id="count" aria-live="polite">Загрузка…</span></header>
-<main></main><nav><button id="prev">← Назад</button><span id="page"></span><button id="next">Дальше →</button></nav>
-<footer><small>Дорожная сеть © <a href="https://www.openstreetmap.org/copyright">участники OpenStreetMap</a> · ODbL</small></footer>
-<script type="module">
-import {samples,panorama,view,totals,progressRecords,format} from './survey.js?v=2'
-const get=id=>document.getElementById(id),street=get('street'),list=document.querySelector('main')
-const key='kislovodsk-survey-1',size=20
-let page=0,done=new Set()
-try{done=new Set(JSON.parse(localStorage.getItem(key)||'[]'))}catch{}
-try{
- const points=samples((await (await fetch('./map.json')).json()).r)
- for(const name of [...new Set(points.map(p=>p.name))].sort((a,b)=>a.localeCompare(b,'ru')))street.add(new Option(name,name))
- street.value='Вокзальная улица'
- let records=null
- async function refresh(){
-  try{
-   const latest=await progressRecords()
-   const changed=JSON.stringify(records)!==JSON.stringify(latest)
-   records=latest
-   const s=totals(points,records)
-   get('left').textContent='Осталось '+format(s.remaining)+' из '+format(s.total)
-   get('bar').max=s.total;get('bar').value=s.done
-   get('summary').textContent='Сверено '+format(s.done)+' ('+(100*s.done/s.total).toLocaleString('ru-RU',{maximumFractionDigits:2})+' %) · В очереди '+format(s.left)+' · Без панорам '+format(s.missing)
-   if(changed)render()
-  }catch{get('left').textContent='Не удалось обновить прогресс'}
- }
- function render(){
-  const rows=points.filter(p=>p.name===street.value).sort((a,b)=>Math.hypot(a.x-155,a.z+98)-Math.hypot(b.x-155,b.z+98))
-  const update=()=>{
-   const s=totals(rows,records||{})
-   get('count').textContent=(records?'Осталось на улице '+s.remaining+' из '+s.total+' · ':'')+'Личных отметок '+rows.filter(p=>done.has(p.id)).length
-  }
-  update();list.replaceChildren()
-  for(const p of rows.slice(page*size,(page+1)*size)){
-   const row=document.createElement('article'),label=document.createElement('label'),check=document.createElement('input')
-   check.type='checkbox';check.checked=done.has(p.id)
-   check.onchange=()=>{
-    if(check.checked)done.add(p.id);else done.delete(p.id)
-    update()
-    try{localStorage.setItem(key,JSON.stringify([...done]))}catch{get('count').textContent='Отметки доступны до закрытия страницы'}
-   }
-   label.append(check,' Точка '+p.id);row.append(label)
-   const badge=document.createElement('small')
-   badge.textContent=({done:'Сверено',missing:'Нет панорамы'})[records?.[p.id]]||(records?'В очереди':'')
-   row.append(badge)
-   const links=document.createElement('nav')
-   for(const [text,url] of [['В 3D',view(p)],['По улице ↗',panorama(p)],['Обратно ↗',panorama(p,180)]]){
-    const a=document.createElement('a');a.textContent=text;a.href=url;a.target='_blank';a.rel='noopener noreferrer';links.append(a)
-   }
-   row.append(links);list.append(row)
-  }
-  get('page').textContent=(page+1)+' / '+Math.ceil(rows.length/size)
-  get('prev').disabled=!page;get('next').disabled=(page+1)*size>=rows.length
- }
- function move(n){page=n;render();scrollTo(0,0)}
- street.onchange=()=>move(0);get('next').onclick=()=>move(page+1);get('prev').onclick=()=>move(page-1);render();await refresh()
- setInterval(()=>{if(!document.hidden)refresh()},60000)
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})
-}catch{get('count').textContent='Не удалось загрузить дорожную сеть'}
-</script></html>
+<html lang="ru" data-color-scheme="light" data-size="sm">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Журнал сверки улиц · Кисловодск 3D</title>
+<link rel="stylesheet" href="survey-ui/ds.css">
+<link rel="stylesheet" href="survey-ui/theme.css">
+<link rel="stylesheet" href="survey-ui/journal.css?v=1">
+</head>
+<body>
+<header><div class="wrap">
+ <a class="brand" href="./"><svg aria-hidden="true"><use href="survey-ui/icons.svg#road-map"/></svg>Кисловодск 3D</a>
+ <a class="ds-button" data-variant="secondary" href="./"><svg aria-hidden="true"><use href="survey-ui/icons.svg#map"/></svg>Открыть карту</a>
+</div></header>
+<main class="wrap">
+ <div class="title"><h1>Журнал сверки улиц</h1>
+ <div class="sync"><span id="sync" role="status">Загружаем журнал…</span>
+ <button class="ds-button" data-variant="tertiary" id="refresh" aria-label="Обновить журнал" title="Обновить журнал"><svg aria-hidden="true"><use href="survey-ui/icons.svg#refresh"/></svg></button></div></div>
+ <section class="overview" aria-label="Общий прогресс">
+  <div class="stats">
+   <div><span>Осталось сверить</span><strong id="left">—</strong></div>
+   <div><span>Сверено</span><strong id="done">—</strong></div>
+   <div><span>Без панорам</span><strong id="missing">—</strong></div>
+  </div>
+  <div class="meter"><progress id="bar" aria-label="Доля сверенных точек" max="1" value="0"></progress>
+  <div><span id="total">Все точки города</span><b id="percent"></b></div></div>
+ </section>
+ <div class="title sub"><h2>Точки сверки <span id="count"></span></h2>
+ <span class="order"><svg aria-hidden="true"><use href="survey-ui/icons.svg#time"/></svg>Сначала новые · МСК</span></div>
+ <div class="filters">
+  <label class="search"><svg aria-hidden="true"><use href="survey-ui/icons.svg#search"/></svg>
+  <input class="ds-input" id="search" type="search" placeholder="Улица или номер точки" aria-label="Поиск по улице или номеру точки"></label>
+  <select class="ds-input" id="street" aria-label="Улица"><option value="">Все улицы</option></select>
+  <select class="ds-input" id="status" aria-label="Статус"><option value="">Все статусы</option><option value="done">Сверено</option><option value="pending">В очереди</option><option value="missing">Без панорамы</option></select>
+  <button class="ds-button" data-variant="secondary" id="marked" aria-pressed="false"><svg aria-hidden="true"><use href="survey-ui/icons.svg#bookmark"/></svg>Мои отметки <span id="marks">0</span></button>
+ </div>
+ <p id="warning" role="alert" hidden></p>
+ <p id="selection" hidden></p>
+ <section id="results" aria-label="Список точек">
+  <div class="columns" aria-hidden="true"><span>Улица и точка</span><span>Статус</span><span>Дата и время · МСК</span><span>Карта и панорамы</span></div>
+  <div id="list"></div>
+ </section>
+ <div id="empty" hidden>Точек по этим условиям нет. <button id="reset" class="ds-button" data-variant="tertiary">Сбросить фильтры</button></div>
+ <nav aria-label="Страницы журнала">
+  <button class="ds-button" data-variant="secondary" id="prev" disabled><svg aria-hidden="true"><use href="survey-ui/icons.svg#arrow-left-s"/></svg>Назад</button>
+  <span id="page" aria-live="polite"></span>
+  <button class="ds-button" data-variant="secondary" id="next" disabled>Далее<svg aria-hidden="true"><use href="survey-ui/icons.svg#arrow-right-s"/></svg></button>
+ </nav>
+ <footer><p id="gitNote" hidden>* Для первых проверок указано время коммита в Git. Остальные записи показывают время сохранения результата.</p>
+ <p>Закладки хранятся в этом браузере и не меняют общий прогресс. Журнал обновляется каждую минуту.</p></footer>
+</main>
+<script type="module" src="survey-ui/journal.js?v=1"></script>
+</body></html>
