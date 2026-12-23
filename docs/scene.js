@@ -1,3 +1,7 @@
+import {prepareAviation,aviationWalks,addAviation,aviationStreet,aviationBays} from './aviation.js?v=1'
+import {aviaEast} from './aviaEast.js?v=1'
+import {aviaBend} from './aviaBend.js?v=1'
+import {aviaGarage} from './aviaGarage.js?v=1'
 import {riseBays,risePaths,riseWalks,riseSurface,riseSigns} from './chkalovRise.js?v=1'
 import {kuibWall} from './kuibWall.js?v=1'
 import {kuibEast} from './kuibEast.js?v=1'
@@ -125,12 +129,12 @@ import {landscape} from './landscape.js?v=46'
 import {setupSettings} from './settings.js?v=112'
 import {pedestrians} from './pedestrians.js?v=10'
 import {vehicles as createVehicles} from './vehicles.js?v=6'
-import {createParking} from './parking.js?v=12'
+import {createParking} from './parking.js?v=13'
 let parking
-import {trafficPlan,signalLights} from './junctions.js?v=16'
+import {trafficPlan,signalLights} from './junctions.js?v=17'
 let trafficControl,signalUpdate
-import conflicts from './conflicts.js?v=6'
-import {trafficRoutes,demand} from './traffic.js?v=5'
+import conflicts from './conflicts.js?v=7'
+import {trafficRoutes,demand} from './traffic.js?v=6'
 let obstacles,walkers,nearCars
 import {orbitPath} from './orbit.js?v=12'
 import {atmosphere,seasonMaterials,lightPins} from './atmosphere.js?v=51'
@@ -397,7 +401,7 @@ function markings(c,roads,junctions,x,z,b,real,fine){
  c.lineCap='round'
  for(let [extra,color] of [[1.94,real?'#aca698':'#e4dac3'],[1.04,'#827f77'],[.87,'#d1cdc0'],[.52,'#484a4b'],[.17,'#757579'],[0,asphalt]]){
   for(let r of roads){
-   if(r.walk)continue
+   if(r.walk||r.a===d.r[508][2])continue
    if(r.w<4.5&&!r.paved){
     if(extra===0)stroke(r.p,r.w+.28,real?'#888684':'#bcb8ae')
     continue
@@ -444,7 +448,7 @@ function markings(c,roads,junctions,x,z,b,real,fine){
  }
  for(let r of roads){
   let {w,lanes,split,major,marked}=r
-  if(r.walk||w<4.5)continue
+  if(r.walk||w<4.5||r.a===d.r[508][2])continue
   if(fine){
    for(let sign of [-1,1]){
     stroke(stripe(r,sign*(w/2+.34)),.17,'#807e77',[.045,1.15])
@@ -660,8 +664,9 @@ function roads(){
  add([56,-123,119,-123,155,-114,188,-99,188,-89,158,-98,129,-103,62,-105],'#d4b898')
  add([61,-107,130,-105,152,-98,137,-94,116,-80,100,-76,84,-82,61,-98],'#797979')
  add([152,-88,179,-80,183,-86,160,-97],'#cdb49a')
- for(let [id,[w,n,a]] of d.r.entries())if(!parkLane(id)&&!fitnessLane(id))add(a,'#fcf3dc',w+3.4)
- for(let [id,[w,n,a]] of d.r.entries())if(!parkLane(id)&&!fitnessLane(id))add(a,w<4?'#bcb8ae':'#919599',w+.45)
+ for(let [id,[w,n,a]] of d.r.entries())if(id!==508&&!parkLane(id)&&!fitnessLane(id))add(a,'#fcf3dc',w+3.4)
+ for(let [id,[w,n,a]] of d.r.entries())if(id!==508&&!parkLane(id)&&!fitnessLane(id))add(a,w<4?'#bcb8ae':'#919599',w+.45)
+ addAviation(add,d.r)
  addFitness(add,d.r)
  addParkLane(add,d.r)
  for(let r of network){
@@ -1299,7 +1304,7 @@ function traffic(){
  trafficControl=trafficPlan(roadRoutes,conflicts)
  signalUpdate=signalLights(trafficControl.signals,carGroup,T,batch,put,upload,bridgeGround,touchDevice)
  nearCars=createVehicles(carGroup,touchDevice,prepareFade)
- parking=createParking(carGroup,touchDevice,lampSites,zebraSites,hotelBays(d.r[10][2]).concat(mallBays(),hallBays(),shopBays(),lyceumBays(),bays94(d.r),bays151(d.r),rebrovaBays(),stationBays(),slopeBays(d.r),firstBays(),birchBays(),miraBays(),herzenBays(),libraryBays(),yanBays(),chkalovBays(),roseBays(),museumBays(),hillBays(),cascadeBays(d.r),volBays(d.r),kirovBays(d.r),gateBays(),riseBays(d.r)))
+ parking=createParking(carGroup,touchDevice,lampSites,zebraSites,hotelBays(d.r[10][2]).concat(mallBays(),hallBays(),shopBays(),lyceumBays(),bays94(d.r),bays151(d.r),rebrovaBays(),stationBays(),slopeBays(d.r),firstBays(),birchBays(),miraBays(),herzenBays(),libraryBays(),yanBays(),chkalovBays(),roseBays(),museumBays(),hillBays(),cascadeBays(d.r),volBays(d.r),kirovBays(d.r),gateBays(),riseBays(d.r),aviationBays(d.r)))
  let cap=8400
  tail=batch(box,new T.MeshBasicMaterial({color:0xff351a}),cap*2,carGroup)
  targets=[batch(box,matte(0xffffff),cap*4,carGroup),batch(box,matte('#354960'),cap,carGroup),batch(box,matte('#212635'),cap*2,carGroup)]
@@ -1770,6 +1775,7 @@ async function setup(){
  for(const build of [miraNorth,miraMiddle,miraSouth])build(art,height,d.r)
  mira(art,height,zebraSites)
  for(const build of [herzenWest,herzenMiddle,herzenEast,herzen,krasLibrary,krasSouth,berezovskaya,birchBend,yanovsky,yanHotel,shaumNorth,shaumSouth,chkalovNorth,chkalovMiddle,chkalovSouth,chkalov,roseMarket,roseBend,roseSouth,rose,semashko,khmel,shalStreet,museumSigns,stopani,uritsky,leninGarden,hillSigns,leninSouth,solzhenitsyn,dzerzhinsky,cascadeSigns,volNorth,volBend,dzSouth,volEast,kirovStreet,kirovFront,kirovArch,shalGrove])build(art,height,d.r)
+ for(const build of [aviaEast,aviaBend,aviaGarage,aviationStreet])build(art,height,d.r,d.p,city.b)
  for(const build of [chkalovSlope,kuibWall,kuibEast,riseSigns])build(art,height,d.r,d.p,city.b)
  for(const build of [dvushkaPines,ropeGrove,parkBarrier,trailFurniture])build(art,height,d.r,d.p,city.b)
  parkCanopy(art,height,d.r,d.p,city.b)
@@ -1793,7 +1799,7 @@ async function setup(){
  forest();traffic();trains=railway();complex=plaza(scene)
  sky=atmosphere(scene);pins=lightPins(scene,lampSites,height);weather=seasonMaterials(scene,ground,near,mountains,complex,carGroup)
  obstacles=clearance(scene,blocks,complex,ringCliff,height,riverDecks,spans)
- walkers=pedestrians(scene,riseWalks(fitnessWalks(recreationalWalks(kirovPaths(volPaths(cascadePaths(hillPaths(walkingMap(d)))))))),obstacles,touchDevice,complex.entrance,trafficControl,zebraSites)
+ walkers=pedestrians(scene,aviationWalks(riseWalks(fitnessWalks(recreationalWalks(kirovPaths(volPaths(cascadePaths(hillPaths(walkingMap(d))))))))),obstacles,touchDevice,complex.entrance,trafficControl,zebraSites)
  const imagery=landscape(ground,near,mountains,refresh)
  updateEarth=horizon(scene,cam,refresh,height,imagery)
 }
@@ -2834,6 +2840,7 @@ async function start(){
  })
  ;[survey,city,d,raw,dem,roofs,lake,ridgeData,gardens]=await Promise.all([images,...downloads])
  await paintStep(58)
+ prepareAviation(d,city.b)
  risePaths(d)
  prepareFitness(d,city.b)
  prepareParkLane(d,city.b)

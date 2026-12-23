@@ -26,6 +26,12 @@ export function trafficRoutes(d,city,streetsByPath,lampSites=[]){
  // the other route seeds used by the conflict table stay stable.
  const joined=continuous(lines)
  for(const street of joined.slice()){
+  // At the fork on Aviatsii, through traffic follows the lower branch.
+  // Trim after joining so the independent lower street keeps its seed.
+  if(street.name==='улица Авиации'&&street.points[0]===-668){
+   const fork=street.points.findIndex((x,i)=>!(i%2)&&x===-1153&&street.points[i+1]===-44)
+   if(fork>0)street.points=street.points.slice(0,fork+2)
+  }
   if(street.name!=='улица Герцена')continue
   const a=street.points
   const east=a.findIndex((x,i)=>!(i%2)&&x===959&&a[i+1]===-31)

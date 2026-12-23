@@ -1,4 +1,4 @@
-import {excludedBays} from './conflicts.js?v=6'
+import {excludedBays} from './conflicts.js?v=7'
 import * as T from './three.module.min.js'
 
 // A small, always-available car for distant spaces and during GLB streaming.
@@ -65,6 +65,8 @@ export function createParking(group,mobile,lights,crossings,extraBays=[]){
    if(i>=2420&&i<=2429||i>=5627&&i<=5630)continue
    // Stopani's retaining walls, planted sidewalk and the Uritsky fence.
    if(i>=2568&&i<=2583||i===2597||i>=5631&&i<=5635)continue
+   // The unsurfaced upper lane has garage entrances in place of these bays.
+   if(i>=1783&&i<=1789)continue
    if(excludedBays.has(i)||x===-25.07&&z===-111.75)continue
    const k=key(x,z)
    if(!cells.has(k))cells.set(k,[])
