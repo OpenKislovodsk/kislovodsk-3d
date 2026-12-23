@@ -1,3 +1,4 @@
+import {climbBays} from '../docs/parkClimb.js'
 import {fortYardBays} from '../docs/fortYard.js'
 import {clinicDriveBays} from '../docs/clinicDrive.js'
 import {clinicBays} from '../docs/clinicCourt.js'
@@ -126,7 +127,7 @@ assert.ok(crossings.some(a=>a.x===-1556&&a.walkers.length),'Lomonosova near Kryl
 console.log('crossings',crossings.length)
 plan.arrange(fleet,0)
 const grid=spacing(),steps=Number(process.env.STEPS||120)
-const parked=JSON.parse(read('parking.json')).concat(zhBays(map.r),dzBays(map.r),perBays(map.r),sanBays(map.r),geBays(map.r),kolBays(map.r),lerBays(map.r),darBays(map.r),marketBays(map.r),oktBays(map.r),interBays(map.r),kurgBays(map.r),katBays(map.r),ermBays(map.r),zetBays(map.r),velBays(map.r),mosBays(map.r),shirBays(map.r),kubBays(map.r),rubBays(map.r),krupBays(map.r),telBays(map.r),kutBays(map.r),ozBays(map.r),kuiBays(map.r),gubBays(map.r),linBays(map.r),dekBays(map.r),dobBays(map.r),zhukBays(map.r),profBays(map.r),pikBays(map.r),olBays(map.r),pruBays(map.r),voyBays(map.r),podBays(map.r),lomBays(map.r),erBays(map.r),octBays(map.r),medBays(map.r),zanBays(map.r),kirBays(map.r),ostBays(map.r),lakeBays(map.r),woodBays(map.r),safBays(map.r),luchBays(map.r),gorBays(map.r),rowBays(map.r),shaRowBays(map.r),eskRowBays(map.r),mirWallBays(map.r),plazaBays(),clinicDriveBays(map.r),clinicBays(),fortYardBays(map.r)).flatMap(([x,z,a],i)=>excludedBays.has(i)||replacedBay(i)?[]:[{x,z,dx:Math.sin(a),dz:Math.cos(a),required:5.65}])
+const parked=JSON.parse(read('parking.json')).concat(zhBays(map.r),dzBays(map.r),perBays(map.r),sanBays(map.r),geBays(map.r),kolBays(map.r),lerBays(map.r),darBays(map.r),marketBays(map.r),oktBays(map.r),interBays(map.r),kurgBays(map.r),katBays(map.r),ermBays(map.r),zetBays(map.r),velBays(map.r),mosBays(map.r),shirBays(map.r),kubBays(map.r),rubBays(map.r),krupBays(map.r),telBays(map.r),kutBays(map.r),ozBays(map.r),kuiBays(map.r),gubBays(map.r),linBays(map.r),dekBays(map.r),dobBays(map.r),zhukBays(map.r),profBays(map.r),pikBays(map.r),olBays(map.r),pruBays(map.r),voyBays(map.r),podBays(map.r),lomBays(map.r),erBays(map.r),octBays(map.r),medBays(map.r),zanBays(map.r),kirBays(map.r),ostBays(map.r),lakeBays(map.r),woodBays(map.r),safBays(map.r),luchBays(map.r),gorBays(map.r),rowBays(map.r),shaRowBays(map.r),eskRowBays(map.r),mirWallBays(map.r),plazaBays(),clinicDriveBays(map.r),clinicBays(),fortYardBays(map.r),climbBays()).flatMap(([x,z,a],i)=>excludedBays.has(i)||replacedBay(i)?[]:[{x,z,dx:Math.sin(a),dz:Math.cos(a),required:5.65}])
 const visited=new Set()
 let transfers=0,multiple=0
 let red=0,passed=0,walks=0,contacts=0,exits=0
