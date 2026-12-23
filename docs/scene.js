@@ -1,4 +1,8 @@
-import {parkLane,prepareParkLane,addParkLane,recreationalWalks} from './parkLane.js?v=1'
+import {fitnessLane,prepareFitness,addFitness,fitnessWalks,meadow,gateBays,trailFurniture} from './dvushka.js?v=1'
+import {parkBarrier} from './parkBarrier.js?v=1'
+import {ropeGrove} from './ropeGrove.js?v=1'
+import {dvushkaPines} from './dvushkaPines.js?v=1'
+import {parkLane,prepareParkLane,addParkLane,recreationalWalks} from './parkLane.js?v=2'
 import {parkTerraces} from './parkTerraces.js?v=1'
 import {parkIron} from './parkIron.js?v=1'
 import {parkCanopy} from './parkCanopy.js?v=1'
@@ -6,7 +10,7 @@ import {kirovBays,kirovPaths,paintKirov,kirovStreet} from './kirov.js?v=1'
 import {kirovFront} from './kirovFront.js?v=1'
 import {kirovArch} from './kirovArch.js?v=1'
 import {shalGrove} from './shalGrove.js?v=1'
-import {volBays,volPaths,paintVol,volEast} from './volodarsky.js?v=1'
+import {volBays,volPaths,paintVol,volEast} from './volodarsky.js?v=2'
 import {volNorth} from './volNorth.js?v=1'
 import {volBend} from './volBend.js?v=1'
 import {dzSouth} from './dzSouth.js?v=1'
@@ -347,7 +351,7 @@ function streetNetwork(){
  streetsByPath=new Map()
  const network=d.r.map(([w,name,a],id)=>{
   let [count,back,major,walk]=roadTags[id]||[]
-  if(parkLane(id))walk=1
+  if(parkLane(id)||fitnessLane(id))walk=1
   let lanes=count||max(1,round(w/3.2))
   let split=back??max(1,floor(lanes/2))
   let r={paved:w<4.5&&name&&motor.has(a.join()),w,name,a,lanes,split,major,walk,marked:!walk&&lanes>1&&(major||count||w>=6),lines:new Map()}
@@ -646,8 +650,9 @@ function roads(){
  add([56,-123,119,-123,155,-114,188,-99,188,-89,158,-98,129,-103,62,-105],'#d4b898')
  add([61,-107,130,-105,152,-98,137,-94,116,-80,100,-76,84,-82,61,-98],'#797979')
  add([152,-88,179,-80,183,-86,160,-97],'#cdb49a')
- for(let [id,[w,n,a]] of d.r.entries())if(!parkLane(id))add(a,'#fcf3dc',w+3.4)
- for(let [id,[w,n,a]] of d.r.entries())if(!parkLane(id))add(a,w<4?'#bcb8ae':'#919599',w+.45)
+ for(let [id,[w,n,a]] of d.r.entries())if(!parkLane(id)&&!fitnessLane(id))add(a,'#fcf3dc',w+3.4)
+ for(let [id,[w,n,a]] of d.r.entries())if(!parkLane(id)&&!fitnessLane(id))add(a,w<4?'#bcb8ae':'#919599',w+.45)
+ addFitness(add,d.r)
  addParkLane(add,d.r)
  for(let r of network){
   r.p=path(r.a)
@@ -1197,7 +1202,7 @@ function grow(){
  for(let pass=0;pass<2;pass++)for(let i=0;i<a.length;i+=2){
   let x=a[i],z=a[i+1],r=(x-X)**2+(z-Z)**2
   if(pass===0?r>520**2:r<=520**2||r>outer||i%max(1,floor(r/620000)))continue
-  if(walkClear(x,z)||hypot(x+192,z+22)<8)continue
+  if(meadow(x,z)||walkClear(x,z)||hypot(x+192,z+22)<8)continue
   if(x===-261&&z===-492||x===-259&&(z===-511||z===-486))continue
   if(x===846&&z===-4985||x===821&&z===-4969||x===834&&z===-4995||z===-5014&&(x===839||x===843)||x===850&&z===-5029)continue
   if(x===207&&z===-2558||x===752&&z===-4568)continue
@@ -1284,7 +1289,7 @@ function traffic(){
  trafficControl=trafficPlan(roadRoutes,conflicts)
  signalUpdate=signalLights(trafficControl.signals,carGroup,T,batch,put,upload,bridgeGround,touchDevice)
  nearCars=createVehicles(carGroup,touchDevice,prepareFade)
- parking=createParking(carGroup,touchDevice,lampSites,zebraSites,hotelBays(d.r[10][2]).concat(mallBays(),hallBays(),shopBays(),lyceumBays(),bays94(d.r),bays151(d.r),rebrovaBays(),stationBays(),slopeBays(d.r),firstBays(),birchBays(),miraBays(),herzenBays(),libraryBays(),yanBays(),chkalovBays(),roseBays(),museumBays(),hillBays(),cascadeBays(d.r),volBays(d.r),kirovBays(d.r)))
+ parking=createParking(carGroup,touchDevice,lampSites,zebraSites,hotelBays(d.r[10][2]).concat(mallBays(),hallBays(),shopBays(),lyceumBays(),bays94(d.r),bays151(d.r),rebrovaBays(),stationBays(),slopeBays(d.r),firstBays(),birchBays(),miraBays(),herzenBays(),libraryBays(),yanBays(),chkalovBays(),roseBays(),museumBays(),hillBays(),cascadeBays(d.r),volBays(d.r),kirovBays(d.r),gateBays()))
  let cap=8400
  tail=batch(box,new T.MeshBasicMaterial({color:0xff351a}),cap*2,carGroup)
  targets=[batch(box,matte(0xffffff),cap*4,carGroup),batch(box,matte('#354960'),cap,carGroup),batch(box,matte('#212635'),cap*2,carGroup)]
@@ -1755,6 +1760,7 @@ async function setup(){
  for(const build of [miraNorth,miraMiddle,miraSouth])build(art,height,d.r)
  mira(art,height,zebraSites)
  for(const build of [herzenWest,herzenMiddle,herzenEast,herzen,krasLibrary,krasSouth,berezovskaya,birchBend,yanovsky,yanHotel,shaumNorth,shaumSouth,chkalovNorth,chkalovMiddle,chkalovSouth,chkalov,roseMarket,roseBend,roseSouth,rose,semashko,khmel,shalStreet,museumSigns,stopani,uritsky,leninGarden,hillSigns,leninSouth,solzhenitsyn,dzerzhinsky,cascadeSigns,volNorth,volBend,dzSouth,volEast,kirovStreet,kirovFront,kirovArch,shalGrove])build(art,height,d.r)
+ for(const build of [dvushkaPines,ropeGrove,parkBarrier,trailFurniture])build(art,height,d.r,d.p,city.b)
  parkCanopy(art,height,d.r,d.p,city.b)
  parkIron(art,height,d.r,d.p)
  parkTerraces(art,height,d.r)
@@ -1776,7 +1782,7 @@ async function setup(){
  forest();traffic();trains=railway();complex=plaza(scene)
  sky=atmosphere(scene);pins=lightPins(scene,lampSites,height);weather=seasonMaterials(scene,ground,near,mountains,complex,carGroup)
  obstacles=clearance(scene,blocks,complex,ringCliff,height,riverDecks,spans)
- walkers=pedestrians(scene,recreationalWalks(kirovPaths(volPaths(cascadePaths(hillPaths(walkingMap(d)))))),obstacles,touchDevice,complex.entrance,trafficControl,zebraSites)
+ walkers=pedestrians(scene,fitnessWalks(recreationalWalks(kirovPaths(volPaths(cascadePaths(hillPaths(walkingMap(d))))))),obstacles,touchDevice,complex.entrance,trafficControl,zebraSites)
  const imagery=landscape(ground,near,mountains,refresh)
  updateEarth=horizon(scene,cam,refresh,height,imagery)
 }
@@ -2817,6 +2823,7 @@ async function start(){
  })
  ;[survey,city,d,raw,dem,roofs,lake,ridgeData,gardens]=await Promise.all([images,...downloads])
  await paintStep(58)
+ prepareFitness(d,city.b)
  prepareParkLane(d,city.b)
  postOfficeJunction(d,city)
  birchChannel(d)

@@ -152,7 +152,7 @@ export function volEast(art,h,r){
   tree(x,-8.24,x%3===0);tree(x,7.14,x%4===0)
   at(east(x,5.9)).part('hedge',0,1.55,0,7.1,3.8,3.3,'#396030')
  }
- for(const x of [532,539,545,554,574,581,589])tree(x,12.66,x%2===0)
+ for(const x of [532,539,545,581,589])tree(x,12.66,x%2===0)
  for(const x of [541,550,578,584])tree(x,-12.32,true)
  art.level('lamps',550)
  for(const x of [477,504,524,553,589,624]){

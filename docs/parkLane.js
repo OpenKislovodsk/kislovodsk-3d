@@ -6,7 +6,7 @@ function axis(r){
  return ids.flatMap((id,i)=>r[id][2].slice(i?2:0))
 }
 // Offset the polyline at the intersection of consecutive segment normals.
-function parallel(a,d){
+export function parallel(a,d){
  const out=[]
  let nx=0,nz=0
  for(let i=0;i<a.length;i+=2){
