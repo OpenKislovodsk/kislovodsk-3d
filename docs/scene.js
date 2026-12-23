@@ -1,3 +1,7 @@
+import {prepareGor,paintGorWalk,gorWalk} from './gorWalk.js?v=1'
+import {gorGate} from './gorGate.js?v=1'
+import {gorLane,gorBays,paintGorPark} from './gorLane.js?v=1'
+import {gorSouth} from './gorSouth.js?v=1'
 import {prepareLuch,paintLuch,luchBays} from './luchStreet.js?v=1'
 import {luchTunnel} from './luchTunnel.js?v=1'
 import {luchBend,luchCanopy} from './luchBend.js?v=2'
@@ -218,7 +222,7 @@ import {kirovArch} from './kirovArch.js?v=1'
 import {shalGrove} from './shalGrove.js?v=2'
 import {volBays,volPaths,paintVol,volEast} from './volodarsky.js?v=2'
 import {volNorth} from './volNorth.js?v=1'
-import {volBend} from './volBend.js?v=1'
+import {volBend} from './volBend.js?v=2'
 import {dzSouth} from './dzSouth.js?v=1'
 import {cascadePaths,paintCascade,cascadeBays,cascadeSigns} from './cascadeWalk.js?v=2'
 import {leninSouth} from './leninSouth.js?v=1'
@@ -327,7 +331,7 @@ import {landscape} from './landscape.js?v=46'
 import {setupSettings} from './settings.js?v=112'
 import {pedestrians} from './pedestrians.js?v=10'
 import {vehicles as createVehicles} from './vehicles.js?v=6'
-import {createParking} from './parking.js?v=32'
+import {createParking} from './parking.js?v=33'
 let parking
 import {trafficPlan,signalLights} from './junctions.js?v=23'
 let trafficControl,signalUpdate
@@ -657,6 +661,10 @@ function markings(c,roads,junctions,x,z,b,real,fine){
  if(abs(x+509)<b+121&&abs(z+1671)<b+409)paintGub(c,d.r,real,fine&&b<=212)
  if(abs(x+316)<b+124&&abs(z+1628)<b+452)paintKui(c,d.r,real,fine&&b<=212)
  if(abs(x+1380)<b+320&&abs(z+942)<b+210)paintOz(c,d.r,real,fine&&b<=212)
+ if(abs(x-216)<b+130&&abs(z-231)<b+105){
+  paintGorPark(c,d.r,real,fine)
+  paintGorWalk(c,d.r,real,fine)
+ }
  if(abs(x-175)<b+165&&abs(z-135)<b+84)paintLuch(c,d.r,real,fine)
  if(abs(x-715)<b+28&&abs(z-1432)<b+24)paintWoodGate(c,d.r,real,fine)
  if(abs(x-570)<b+710&&abs(z-1400)<b+240)paintWood(c,d.r,real,fine)
@@ -1544,7 +1552,7 @@ function buildings(){
    else if(entry.clinic)hospitalDetails(entry,city.b[id],base,top)
    else dress(art,entry,city.b[id],id,base,top,height,d.r,city.b)
   }
-  const localRoof=lakeRoof[id]??ostRoof[id]??kirRoof[id]??zanRoof[id]??medRoof[id]??octRoof[id]??erRoof[id]??lomRoof[id]??podRoof[id]??voyRoof(id),localWall=lakeWall[id]??ostWall[id]??kirWall[id]??zanWall[id]??medWall[id]??octWall[id]??erWall[id]??lomWall[id]??podWall[id]??voyWall(id)
+  const localRoof=lakeRoof[id]??ostRoof[id]??kirRoof[id]??zanRoof[id]??medRoof[id]??octRoof[id]??erRoof[id]??lomRoof[id]??podRoof[id]??voyRoof(id),localWall=id===1642?'#e4d9bf':lakeWall[id]??ostWall[id]??kirWall[id]??zanWall[id]??medWall[id]??octWall[id]??erWall[id]??lomWall[id]??podWall[id]??voyWall(id)
   if(localRoof)roof.set(localRoof)
   if(localWall)color.set(localWall)
   const wallTone=['#e3dbca','#c4b8aa','#e4dfd4','#cac1ae','#d2b7a0','#d3cabe','#ded6c9']
@@ -1552,7 +1560,7 @@ function buildings(){
   function vertex(p,y,u,v,col){g.p.push(p.x,y,p.y);g.uv.push(u,v);g.rgb.push(col.r,col.g,col.b)}
   let begin=g.rgb.length
   const tris=T.ShapeUtils.triangulateShape(pts,[])
-  if(entry||rounded||lakeWall[id]||id===4564||id===6186||id===3469){
+  if(entry||rounded||lakeWall[id]||id===1642||id===4564||id===6186||id===3469){
    for(const tri of tris)for(const j of tri)vertex(pts[j],top,0,0,roof)
   }else{
    roofscape(pts,tris,id,k,f,(p,h)=>vertex(p,top+h,0,0,roof))
@@ -1720,7 +1728,7 @@ function traffic(){
  trafficControl=trafficPlan(roadRoutes,conflicts)
  signalUpdate=signalLights(trafficControl.signals,carGroup,T,batch,put,upload,bridgeGround,touchDevice)
  nearCars=createVehicles(carGroup,touchDevice,prepareFade)
- parking=createParking(carGroup,touchDevice,lampSites,zebraSites,hotelBays(d.r[10][2]).concat(mallBays(),hallBays(),shopBays(),lyceumBays(),bays94(d.r),bays151(d.r),rebrovaBays(),stationBays(),slopeBays(d.r),firstBays(),birchBays(),miraBays(),herzenBays(),libraryBays(),yanBays(),chkalovBays(),roseBays(),museumBays(),hillBays(),cascadeBays(d.r),volBays(d.r),pruBays(d.r),kirovBays(d.r),gateBays(),riseBays(d.r),aviationBays(d.r),zhBays(d.r),dzBays(d.r),perBays(d.r),sanBays(d.r),geBays(d.r),kolBays(d.r),lerBays(d.r),darBays(d.r),marketBays(d.r),oktBays(d.r),interBays(d.r),kurgBays(d.r),katBays(d.r),ermBays(d.r),zetBays(d.r),velBays(d.r),mosBays(d.r),shirBays(d.r),kubBays(d.r),rubBays(d.r),krupBays(d.r),telBays(d.r),kutBays(d.r),ozBays(d.r),kuiBays(d.r),gubBays(d.r),linBays(d.r),dekBays(d.r),dobBays(d.r),zhukBays(d.r),profBays(d.r),pikBays(d.r),olBays(d.r),pruBays(d.r),voyBays(d.r),podBays(d.r),lomBays(d.r),erBays(d.r),octBays(d.r),medBays(d.r),zanBays(d.r),kirBays(d.r),ostBays(d.r),lakeBays(d.r),woodBays(d.r),safBays(d.r),luchBays(d.r)))
+ parking=createParking(carGroup,touchDevice,lampSites,zebraSites,hotelBays(d.r[10][2]).concat(mallBays(),hallBays(),shopBays(),lyceumBays(),bays94(d.r),bays151(d.r),rebrovaBays(),stationBays(),slopeBays(d.r),firstBays(),birchBays(),miraBays(),herzenBays(),libraryBays(),yanBays(),chkalovBays(),roseBays(),museumBays(),hillBays(),cascadeBays(d.r),volBays(d.r),pruBays(d.r),kirovBays(d.r),gateBays(),riseBays(d.r),aviationBays(d.r),zhBays(d.r),dzBays(d.r),perBays(d.r),sanBays(d.r),geBays(d.r),kolBays(d.r),lerBays(d.r),darBays(d.r),marketBays(d.r),oktBays(d.r),interBays(d.r),kurgBays(d.r),katBays(d.r),ermBays(d.r),zetBays(d.r),velBays(d.r),mosBays(d.r),shirBays(d.r),kubBays(d.r),rubBays(d.r),krupBays(d.r),telBays(d.r),kutBays(d.r),ozBays(d.r),kuiBays(d.r),gubBays(d.r),linBays(d.r),dekBays(d.r),dobBays(d.r),zhukBays(d.r),profBays(d.r),pikBays(d.r),olBays(d.r),pruBays(d.r),voyBays(d.r),podBays(d.r),lomBays(d.r),erBays(d.r),octBays(d.r),medBays(d.r),zanBays(d.r),kirBays(d.r),ostBays(d.r),lakeBays(d.r),woodBays(d.r),safBays(d.r),luchBays(d.r),gorBays(d.r)))
  let cap=8400
  tail=batch(box,new T.MeshBasicMaterial({color:0xff351a}),cap*2,carGroup)
  targets=[batch(box,matte(0xffffff),cap*4,carGroup),batch(box,matte('#354960'),cap,carGroup),batch(box,matte('#212635'),cap*2,carGroup)]
@@ -2204,7 +2212,7 @@ async function setup(){
  for(const build of [ermStreet,fortEdge,ermEdge,podEdge])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [katStreet,katEast,katMid,katWest])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [depotWalk,depotLot,depotEdge,spaGate])build(art,height,d.r,d.p,city.b,lampSites)
- for(const build of [luchTunnel,luchBend,luchCanopy,luchGrove,safCourt,safIron,safNorth,safPost,galleryCourt,hotelCourt,hallCourt,rebDetail])build(art,height,d.r,d.p,city.b)
+ for(const build of [gorGate,gorLane,gorSouth,gorWalk,luchTunnel,luchBend,luchCanopy,luchGrove,safCourt,safIron,safNorth,safPost,galleryCourt,hotelCourt,hallCourt,rebDetail])build(art,height,d.r,d.p,city.b)
  for(const build of [kurgStreet,kurgWest,kurgMid,kurgEast])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [interStreet,interEdge,elbrEdge,oktFront,odesFront,liebFront,oktStreet])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [marketFront,gubinEdge,kuibEdge,marketStreet])build(art,height,d.r,d.p,city.b,lampSites)
@@ -3286,6 +3294,7 @@ async function start(){
  preparePik(d,city)
  prepareWood(d)
  prepareLuch(d)
+ prepareGor(d)
  prepareLake(city)
  prepareOst(city)
  prepareKir(city,d)
