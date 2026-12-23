@@ -2,7 +2,7 @@
 export function velEdge(art,height,r,p,b){
  const white='#f1eee3',iron='#34373a',glass='#465962',stone='#8e8274'
  art.level('land',480)
- function face(id,i,j,color,balcony=false){
+ function face(id,i,j,color,balcony=false,{plinth,trimColor=white,slim=false,pilasters}={}){
   const [ ,h,f,,,a]=b[id],dx=a[j]-a[i],dz=a[j+1]-a[i+1],w=Math.hypot(dx,dz)
   let base=0
   for(let k=0;k<a.length-2;k+=2)base+=height(a[k],a[k+1])
@@ -10,18 +10,22 @@ export function velEdge(art,height,r,p,b){
   const x=a[i]+dx/2,z=a[i+1]+dz/2,s=art.place(x,base,z,Math.atan2(dz,dx))
   const south=id===154||id===228,n=Math.max(1,Math.round(w/3.35)),pitch=w/n
   s.box(0,h/2-1,0,w,h+2,.23,color)
-  s.box(0,h-.15,.17,w,.27,.42,white)
+  s.box(0,h-.15,.17,w,.27,.42,trimColor)
   if(south)s.box(0,1.6,.15,w,3.2,.14,'#b37d68')
-  s.box(0,-.55,.22,w,2.5,.25,south?'#524a46':stone)
+  s.box(0,-.55,.22,w,2.5,.25,plinth??(south?'#524a46':stone))
+  if(pilasters)for(const side of [-1,1]){
+   const u=side*(w/2-.24)
+   s.box(u,(h+.54)/2,.13,.16,h-.62,.10,pilasters)
+  }
   for(let k=0;k<n;k++){
    const u=(k+.5)*pitch-w/2,xx=x+u*dx/w
    if(id===228&&Math.abs(xx-520)<3.6)continue
    for(let l=0;l<f;l++){
     const y=(l+.54)*h/f,loggia=balcony&&l>0&&(id!==229||k%3===1)
     const d=loggia?1.04:.32,m=loggia?pitch-.13:1.6
-    const trim=loggia?[white,'#acb1ae','#916843',white][(k*3+l)%4]:white
-    s.box(u,y,d/2,m+.1,1.8,d,trim)
-    s.box(u,y,d+.02,m-.1,1.58,.06,glass)
+    const trim=loggia?[white,'#acb1ae','#916843',white][(k*3+l)%4]:trimColor
+    s.box(u,y,d/2,m+(slim?.045:.1),slim?1.70:1.8,d,trim)
+    s.box(u,y,d+.02,m-(slim?.045:.1),1.58,.06,glass)
     for(let t=1;t<(loggia?4:2);t++)s.box(u+m*(t/(loggia?4:2)-.5),y,d+.07,.07,1.62,.08,trim)
     if(loggia){
      s.box(u,y-1.01,.67,pitch,.97,1.32,trim)
@@ -61,8 +65,9 @@ export function velEdge(art,height,r,p,b){
  }
  face(1616,14,12,'#d4cab7',true)
  face(1616,12,10,'#d4cab7',true)
- face(14523,2,0,'#d7bc94')
- face(14524,6,0,'#d7bc94')
+ face(14523,2,0,'#b46b4d',false,{plinth:'#65443b',trimColor:'#e8dfcc',slim:true,pilasters:'#bf7857'})
+ face(14524,6,0,'#d7bc94',false,{plinth:'#6f6056',trimColor:'#e7decb',slim:true})
+ face(3754,2,0,'#b3ada0',false,{plinth:'#a28f78',trimColor:'#ded8ca',slim:true})
  function street(x,d){
   const a=r[53][2]
   let i=0
@@ -93,6 +98,12 @@ export function velEdge(art,height,r,p,b){
   const bin=street(x,8.1)
   bin.box(0,.69,0,1.45,1.19,1.12,'#336747')
   bin.box(0,1.33,0,1.53,.15,1.2,'#244635')
+ }
+ art.level('trees',395)
+ for(const [x,z,angle] of [[386,-967.8,.2],[392.1,-966.4,-.3]]){
+  const shrub=art.place(x,height(x,z),z,angle)
+  shrub.part('hedge',0,.53,0,2.16,1.3,1.65,'#536f43')
+  shrub.part('hedge',.51,.67,.15,1.42,1.22,1.38,'#5a7948')
  }
  art.level('land')
 }
