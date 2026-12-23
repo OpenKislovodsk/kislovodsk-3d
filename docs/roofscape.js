@@ -36,7 +36,7 @@ export function roofscape(pts,tris,id,kind,floors,emit){
  }
  // Block roofs keep their flat deck. A shallow raised coping and a
  // stairwell on the widest interior triangle break up the silhouette.
- const flat=floors>=5||kind==='apart'&&floors>=4
+ const flat=id===4275||floors>=5||kind==='apart'&&floors>=4
  if(flat){
   let best=0,center
   for(const [i,j,k] of tris){
