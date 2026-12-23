@@ -16,6 +16,9 @@ import {nelyubinaEast,paintNelyubinaEast} from './nelyubinaEast.js?v=1'
 import {nelyubinaWest} from './nelyubinaWest.js?v=1'
 import {kollektivEast,paintKollektivEast} from './kollektivEast.js?v=1'
 import {kollektivWest,paintKollektivWest} from './kollektivWest.js?v=1'
+import {paintOrdzhSurface} from './ordzhSurface.js?v=1'
+import {ordzhWest} from './ordzhWest.js?v=1'
+import {ordzhEast,paintOrdzhEast} from './ordzhEast.js?v=1'
 import {paintVashMarkings,vashApproach} from './vashMarkings.js?v=3'
 import {veselayaCourt,paintVeselayaCourt} from './veselayaCourt.js?v=1'
 import {pyatEntry} from './pyatEntry.js?v=1'
@@ -687,6 +690,11 @@ function markings(c,roads,junctions,x,z,b,real,fine){
  for(let [extra,color] of [[1.94,real?'#aca698':'#e4dac3'],[1.04,'#827f77'],[.87,'#d1cdc0'],[.52,'#484a4b'],[.17,'#757579'],[0,asphalt]]){
   for(let r of roads){
    if(r.walk||r.a===d.r[396][2]||r.a===d.r[508][2])continue
+   if(r.a===d.r[299][2]){
+    if(extra===1.94)stroke(r.p,r.w,real?'#8e7c5e':'#ad9b7d')
+    if(extra===0)stroke(r.p,r.w-.85,real?'#a69880':'#bead90')
+    continue
+   }
    if(r.a===d.r[2317][2]||r.a===d.r[2623][2]){
     if(extra===1.94)stroke(r.p,r.w+1.05,real?'#918576':'#beb29c')
     if(extra===0)stroke(r.p,r.w,real?'#78736b':'#aaa69c')
@@ -754,6 +762,8 @@ function markings(c,roads,junctions,x,z,b,real,fine){
  if(abs(x-456)<b+100&&abs(z+1310)<b+57)paintNelyubinaEast(c,d.r,real,fine)
  if(abs(x-885)<b+85&&abs(z+1158)<b+70)paintKollektivEast(c,d.r,real,fine)
  if(abs(x-766)<b+22&&abs(z+1228)<b+22)paintKollektivWest(c,d,real)
+ if(abs(x-590)<b+226&&abs(z+1600)<b+116)paintOrdzhSurface(c,d.r,real,fine)
+ if(abs(x-712)<b+91&&abs(z+1540)<b+55)paintOrdzhEast(c,d.r,real,fine)
  if(abs(x-1440)<b+490&&abs(z+1390)<b+285)paintVashMarkings(c,d.r)
  if(abs(x-2200)<b+105&&abs(z+2280)<b+115)paintZmk(c)
  if(abs(x-1130)<b+312&&abs(z+1550)<b+198)paintVashWest(c,fine&&b<=212)
@@ -807,7 +817,7 @@ function markings(c,roads,junctions,x,z,b,real,fine){
  }
  for(let r of roads){
   let {w,lanes,split,major,marked}=r
-  if(r.walk||w<4.5||r.a===d.r[508][2])continue
+  if(r.walk||w<4.5||r.a===d.r[508][2]||r.a===d.r[299][2])continue
   if(fine){
    for(let sign of [-1,1]){
     stroke(stripe(r,sign*(w/2+.34)),.17,'#807e77',[.045,1.15])
@@ -2397,6 +2407,8 @@ async function setup(){
  nelyubinaWest(art,height,d)
  kollektivEast(art,height,d)
  kollektivWest(art,height,d)
+ ordzhWest(art,height,d)
+ ordzhEast(art,height,d)
  zmk(art,height)
  vashEast(art,height,d.r)
  osipEast(art,height,d.r)
