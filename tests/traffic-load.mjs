@@ -1,3 +1,4 @@
+import {perBays} from '../docs/perovskaya.js'
 import {dzBays} from '../docs/dzNorth.js'
 import {zhBays} from '../docs/zhStreet.js'
 import {replacedBay} from '../docs/parking.js'
@@ -53,7 +54,7 @@ for(const z of [-780,-944])assert.ok(crossings.some(w=>w.z===z&&!w.junction&&w.w
 console.log('crossings',crossings.length)
 plan.arrange(fleet,0)
 const grid=spacing(),steps=Number(process.env.STEPS||120)
-const parked=JSON.parse(read('parking.json')).concat(zhBays(map.r),dzBays(map.r)).flatMap(([x,z,a],i)=>excludedBays.has(i)||replacedBay(i)?[]:[{x,z,dx:Math.sin(a),dz:Math.cos(a),required:5.65}])
+const parked=JSON.parse(read('parking.json')).concat(zhBays(map.r),dzBays(map.r),perBays(map.r)).flatMap(([x,z,a],i)=>excludedBays.has(i)||replacedBay(i)?[]:[{x,z,dx:Math.sin(a),dz:Math.cos(a),required:5.65}])
 const visited=new Set()
 let transfers=0,multiple=0
 let red=0,passed=0,walks=0,contacts=0,exits=0

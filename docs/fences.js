@@ -105,7 +105,7 @@ export function fences(scene,mobile){
   const near=[]
   for(const row of sites){
    // The surveyed garden wall across from City Centre replaces these gates.
-   if([14579,1779,2807,15217,15218,3730,14530,14531,14532].includes(row[0])||row[0]===14840||row[0]===14841)continue
+   if([1524,1534,1632,3827,3826,10662,10663,14579,1779,2807,15217,15218,3730,14530,14531,14532].includes(row[0])||row[0]===14840||row[0]===14841)continue
    const [,type,x,z]=row
    if(!(type===3?on.spa:on.private))continue
    const d=(eye.x-x)**2+(eye.z-z)**2
