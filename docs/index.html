@@ -3,8 +3,8 @@
 <title>Кисловодск · Объёмная карта города</title>
 <link rel="stylesheet" href="survey-ui/ds.css">
 <link rel="stylesheet" href="survey-ui/theme.css">
-<link rel="stylesheet" href="style.css?v=12"><link rel="stylesheet" href="scene.css?v=113">
-<link rel="stylesheet" href="map-controls.css?v=1">
+<link rel="stylesheet" href="style.css?v=13"><link rel="stylesheet" href="scene.css?v=114">
+<link rel="stylesheet" href="map-controls.css?v=3">
 <body data-color-scheme="light" data-color="accent">
 <canvas tabindex="0" aria-label="Карта Кисловодска. Чтобы начать прогулку, нажмите «Пешком». В полноэкранном режиме стрелки или WASD перемещают карту, R и F или Page Up и Page Down меняют высоту, Q и E поворачивают камеру на месте."></canvas>
 <div id="cityLoad">
@@ -13,140 +13,57 @@
  <div id="status" role="status">Создаём объёмную карту…</div>
 </div>
 <div id="ripple" aria-hidden="true"></div><div id="tags"></div><aside class="hide">
-<header><h1>Кисловодск</h1><button class="ds-button" data-variant="tertiary" id="resetSight" hidden title="Снять выбор достопримечательности" aria-label="Снять выбор достопримечательности">Сбросить</button><button class="ds-button" data-variant="tertiary" id="fold" aria-label="Открыть меню карты" aria-expanded="false" aria-controls="foldArea" data-icon="fold"></button></header>
+<header><h1>Кисловодск</h1><button class="ds-button" data-variant="tertiary" id="resetSight" hidden title="Снять выбор достопримечательности" aria-label="Снять выбор достопримечательности">Сбросить</button><button class="ds-button" data-variant="tertiary" id="fold" aria-label="Открыть меню карты" aria-expanded="false" aria-controls="foldArea"><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg#ri-arrow-up-s-line"></use></svg></button></header>
 <div id="foldArea" inert><div id="content"><div id="controls">
-<div id="tabs"><button class="ds-button" data-variant="tertiary" aria-label="Достопримечательности"><!-- @license lucide-static v1.94.0 - ISC -->
-<svg aria-hidden="true"
-  class="lucide lucide-star"
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="none"
-  stroke="currentColor"
-  stroke-width="2"
-  stroke-linecap="round"
-  stroke-linejoin="round"
->
-  <path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z" />
-</svg>
-<span class="hint" aria-hidden="true">Достопримечательности</span></button><button class="ds-button" data-variant="tertiary" aria-label="Метки"><!-- @license lucide-static v1.94.0 - ISC -->
-<svg aria-hidden="true"
-  class="lucide lucide-signpost"
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="none"
-  stroke="currentColor"
-  stroke-width="2"
-  stroke-linecap="round"
-  stroke-linejoin="round"
->
-  <path d="M12 13v8" />
-  <path d="M12 3v3" />
-  <path d="M2.354 10.354a1.207 1.207 0 0 1 0-1.708l2.06-2.06A2 2 0 0 1 5.828 6h12.344a2 2 0 0 1 1.414.586l2.06 2.06a1.207 1.207 0 0 1 0 1.708l-2.06 2.06a2 2 0 0 1-1.414.586H5.828a2 2 0 0 1-1.414-.586z" />
-</svg>
-<span class="hint" aria-hidden="true">Метки</span></button></div>
+<div id="tabs"><button class="ds-button" data-variant="tertiary" aria-label="Достопримечательности"><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg#ri-star-line"></use></svg><span class="hint" aria-hidden="true">Достопримечательности</span></button><button class="ds-button" data-variant="tertiary" aria-label="Метки"><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg#ri-signpost-line"></use></svg><span class="hint" aria-hidden="true">Метки</span></button></div>
 <div id="layers"></div>
 <div id="favorites" hidden></div>
-</div><label><span data-icon="search"></span><input class="ds-input" type="search" placeholder="Найти место или улицу" aria-label="Найти место или улицу"></label>
+</div><label><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg#ri-search-line"></use></svg><input class="ds-input" type="search" placeholder="Найти место или улицу" aria-label="Найти место или улицу"></label>
 <section id="results" hidden></section>
 </div></div></aside>
 <nav aria-label="Управление картой">
- <div><button class="ds-button" data-variant="tertiary" id="full" aria-label="На весь экран" aria-pressed="false"><!-- @license lucide-static v0.468.0 - ISC -->
-<svg aria-hidden="true"
-  class="lucide lucide-maximize"
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="none"
-  stroke="currentColor"
-  stroke-width="2"
-  stroke-linecap="round"
-  stroke-linejoin="round"
->
-  <path d="M8 3H5a2 2 0 0 0-2 2v3" />
-  <path d="M21 8V5a2 2 0 0 0-2-2h-3" />
-  <path d="M3 16v3a2 2 0 0 0 2 2h3" />
-  <path d="M16 21h3a2 2 0 0 0 2-2v-3" />
-</svg><span data-icon="x" aria-hidden="true"></span></button></div>
+ <div><button class="ds-button" data-variant="tertiary" id="full" aria-label="На весь экран" aria-pressed="false"><svg class="controlIcon iconOff" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg#ri-fullscreen-line"></use></svg><svg class="controlIcon iconOn" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg#ri-fullscreen-exit-line"></use></svg></button></div>
  <div>
-  <button class="ds-button" data-variant="tertiary" id="share" data-icon="share" aria-label="Поделиться картой"></button>
-  <button class="ds-button" data-variant="tertiary" id="north" aria-label="На север"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 5 15 12 12 19 9 12Z"/><path fill="currentColor" d="M12 5 15 12H9Z"/></svg></button>
-  <button class="ds-button" data-variant="tertiary" id="home" data-icon="home" aria-label="Вернуться к Плаза СПА"></button>
-  <button class="ds-button" data-variant="tertiary" id="walk" aria-label="Пешком"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4" r="2"/><path d="m9 21 2-5m6 5-1-5-4-3m0 0 1-5m-1 5-3-2M6 14l3-3 4-3 2 4 4 1"/></svg></button>
-  <button class="ds-button" data-variant="tertiary" id="drone" aria-pressed="false" aria-label="Полёт на дроне"><svg aria-hidden="true"
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="none"
-  stroke="currentColor"
-  stroke-width="2"
-  stroke-linecap="round"
-  stroke-linejoin="round"
->
-  <path d="m8 2 1.88 1.88" />
-  <path d="M14.12 3.88 16 2" />
-  <path d="M9 7V6a3 3 0 1 1 6 0v1" />
-  <path d="M5 7a3 3 0 1 0 2.2 5.1C9.1 10 12 7 12 7s2.9 3 4.8 5.1A3 3 0 1 0 19 7Z" />
-  <path d="M7.56 12h8.87" />
-  <path d="M7.5 17h9" />
-  <path d="M15.5 10.7c.9.9 1.4 2.1 1.5 3.3 0 5.8-5 8-5 8s-5-2.2-5-8c.1-1.2.6-2.4 1.5-3.3" />
-</svg></button>
+  <button class="ds-button" data-variant="tertiary" id="share" aria-label="Поделиться картой"><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg#ri-share-line"></use></svg></button>
+  <button class="ds-button" data-variant="tertiary" id="north" aria-label="На север"><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg#ri-compass-3-line"></use></svg></button>
+  <button class="ds-button" data-variant="tertiary" id="home" aria-label="Вернуться к Плаза СПА"><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg#ri-focus-3-line"></use></svg></button>
+  <button class="ds-button" data-variant="tertiary" id="walk" aria-label="Пешком"><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg#ri-walk-line"></use></svg></button>
+  <button class="ds-button" data-variant="tertiary" id="drone" aria-pressed="false" aria-label="Полёт на дроне"><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg#ri-flight-takeoff-line"></use></svg></button>
   <button class="ds-button" data-variant="tertiary" id="mode" aria-label="Изменить вид"></button>
  </div>
  <div id="cameraPad" role="group" aria-label="Управление камерой">
   <button class="ds-button" data-variant="tertiary" type="button" id="altitude" aria-pressed="false" title="Показать высоту над землёй"><i aria-hidden="true"></i><span>Над уровнем моря</span><strong>— м</strong></button>
   <div id="flightGuide">
-   <button class="ds-button" data-variant="tertiary" type="button" data-key="KeyQ" aria-label="Q · Поворот влево"><kbd>Q</kbd><span aria-hidden="true">↶</span></button>
-   <button class="ds-button" data-variant="tertiary" type="button" data-key="KeyW" aria-label="W · Вперёд"><kbd>W</kbd><span aria-hidden="true">↑</span></button>
-   <button class="ds-button" data-variant="tertiary" type="button" data-key="KeyE" aria-label="E · Поворот вправо"><kbd>E</kbd><span aria-hidden="true">↷</span></button>
-   <button class="ds-button" data-variant="tertiary" type="button" data-key="KeyR" aria-label="R · Подняться"><kbd>R</kbd><span aria-hidden="true">⇈</span></button>
-   <button class="ds-button" data-variant="tertiary" type="button" data-key="KeyA" aria-label="A · Влево"><kbd>A</kbd><span aria-hidden="true">←</span></button>
-   <button class="ds-button" data-variant="tertiary" type="button" data-key="KeyS" aria-label="S · Назад"><kbd>S</kbd><span aria-hidden="true">↓</span></button>
-   <button class="ds-button" data-variant="tertiary" type="button" data-key="KeyD" aria-label="D · Вправо"><kbd>D</kbd><span aria-hidden="true">→</span></button>
-   <button class="ds-button" data-variant="tertiary" type="button" data-key="KeyF" aria-label="F · Снизиться"><kbd>F</kbd><span aria-hidden="true">⇊</span></button>
-   <button class="ds-button" data-variant="tertiary" type="button" data-key="KeyZ" aria-label="Z · Сбавить скорость"><kbd>Z</kbd><span aria-hidden="true">−</span></button>
-   <button class="ds-button" data-variant="tertiary" type="button" data-key="KeyX" aria-label="X · Прибавить скорость"><kbd>X</kbd><span aria-hidden="true">+</span></button>
-   <button class="ds-button" data-variant="tertiary" type="button" data-key="KeyC" aria-label="C · Прожектор ночью"><kbd>C</kbd><span aria-hidden="true">☼</span></button>
+   <button class="ds-button" data-variant="tertiary" type="button" data-key="KeyQ" aria-label="Q · Поворот влево"><kbd>Q</kbd><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg#ri-arrow-go-back-line"></use></svg></button>
+   <button class="ds-button" data-variant="tertiary" type="button" data-key="KeyW" aria-label="W · Вперёд"><kbd>W</kbd><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg#ri-arrow-up-line"></use></svg></button>
+   <button class="ds-button" data-variant="tertiary" type="button" data-key="KeyE" aria-label="E · Поворот вправо"><kbd>E</kbd><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg#ri-arrow-go-forward-line"></use></svg></button>
+   <button class="ds-button" data-variant="tertiary" type="button" data-key="KeyR" aria-label="R · Подняться"><kbd>R</kbd><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg#ri-arrow-up-double-line"></use></svg></button>
+   <button class="ds-button" data-variant="tertiary" type="button" data-key="KeyA" aria-label="A · Влево"><kbd>A</kbd><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg#ri-arrow-left-line"></use></svg></button>
+   <button class="ds-button" data-variant="tertiary" type="button" data-key="KeyS" aria-label="S · Назад"><kbd>S</kbd><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg#ri-arrow-down-line"></use></svg></button>
+   <button class="ds-button" data-variant="tertiary" type="button" data-key="KeyD" aria-label="D · Вправо"><kbd>D</kbd><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg#ri-arrow-right-line"></use></svg></button>
+   <button class="ds-button" data-variant="tertiary" type="button" data-key="KeyF" aria-label="F · Снизиться"><kbd>F</kbd><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg#ri-arrow-down-double-line"></use></svg></button>
+   <button class="ds-button" data-variant="tertiary" type="button" data-key="KeyZ" aria-label="Z · Сбавить скорость"><kbd>Z</kbd><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg#ri-subtract-line"></use></svg></button>
+   <button class="ds-button" data-variant="tertiary" type="button" data-key="KeyX" aria-label="X · Прибавить скорость"><kbd>X</kbd><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg#ri-add-line"></use></svg></button>
+   <button class="ds-button" data-variant="tertiary" type="button" data-key="KeyC" aria-label="C · Прожектор ночью"><kbd>C</kbd><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg#ri-sun-line"></use></svg></button>
    <output id="throttle" aria-label="Скорость полёта"></output>
   </div>
-  <button class="ds-button" data-variant="tertiary" id="plus" data-icon="plus" aria-label="Приблизить"></button>
-  <button class="ds-button" data-variant="tertiary" id="minus" data-icon="minus" aria-label="Отдалить"></button>
-  <button class="ds-button" data-variant="tertiary" id="leftTurn" aria-label="Повернуть влево">↶</button>
-  <button class="ds-button" data-variant="tertiary" id="tilt" aria-label="Изменить наклон"><svg width="26" height="23" viewBox="0 0 26 23" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 19h22M3 19 21 4M13 11q4 4 4 8"/></svg></button>
-  <button class="ds-button" data-variant="tertiary" id="rightTurn" aria-label="Повернуть вправо">↷</button>
-<button class="ds-button" data-variant="tertiary" data-pan="0,1" aria-label="Сдвинуть вид вверх">↑</button><button class="ds-button" data-variant="tertiary" data-pan="1,0" aria-label="Сдвинуть вид влево">←</button><button class="ds-button" data-variant="tertiary" data-pan="-1,0" aria-label="Сдвинуть вид вправо">→</button><button class="ds-button" data-variant="tertiary" data-pan="0,-1" aria-label="Сдвинуть вид вниз">↓</button>
+  <button class="ds-button" data-variant="tertiary" id="plus" aria-label="Приблизить"><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg#ri-add-line"></use></svg></button>
+  <button class="ds-button" data-variant="tertiary" id="minus" aria-label="Отдалить"><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg#ri-subtract-line"></use></svg></button>
+  <button class="ds-button" data-variant="tertiary" id="leftTurn" aria-label="Повернуть влево"><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg#ri-arrow-go-back-line"></use></svg></button>
+  <button class="ds-button" data-variant="tertiary" id="tilt" aria-label="Изменить наклон"><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg#ri-landscape-line"></use></svg></button>
+  <button class="ds-button" data-variant="tertiary" id="rightTurn" aria-label="Повернуть вправо"><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg#ri-arrow-go-forward-line"></use></svg></button>
+<button class="ds-button" data-variant="tertiary" data-pan="0,1" aria-label="Сдвинуть вид вверх"><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg#ri-arrow-up-line"></use></svg></button><button class="ds-button" data-variant="tertiary" data-pan="1,0" aria-label="Сдвинуть вид влево"><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg#ri-arrow-left-line"></use></svg></button><button class="ds-button" data-variant="tertiary" data-pan="-1,0" aria-label="Сдвинуть вид вправо"><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg#ri-arrow-right-line"></use></svg></button><button class="ds-button" data-variant="tertiary" data-pan="0,-1" aria-label="Сдвинуть вид вниз"><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg#ri-arrow-down-line"></use></svg></button>
  </div>
  <div>
-  <button class="ds-button" data-variant="tertiary" id="gyro" hidden aria-label="Гироскоп" aria-pressed="false"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><path d="M10.4 21.9a10 10 0 0 0 9.94-15.42M13.5 2.1a10 10 0 0 0-9.84 15.42"/></svg></button>
+  <button class="ds-button" data-variant="tertiary" id="gyro" hidden aria-label="Гироскоп" aria-pressed="false"><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg#ri-rotate-lock-line"></use></svg></button>
 
-  <button class="ds-button" data-variant="tertiary" id="demo" aria-label="Запустить демонстрацию" aria-pressed="false"><!-- @license lucide-static v0.468.0 - ISC -->
-<svg aria-hidden="true"
-  class="lucide lucide-circle-play"
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="none"
-  stroke="currentColor"
-  stroke-width="2"
-  stroke-linecap="round"
-  stroke-linejoin="round"
->
-  <circle cx="12" cy="12" r="10" />
-  <polygon points="10 8 16 12 10 16 10 8" />
-  <path class="pause" d="M10 15V9m4 6V9" />
-</svg></button>
+  <button class="ds-button" data-variant="tertiary" id="demo" aria-label="Запустить демонстрацию" aria-pressed="false"><svg class="controlIcon iconOff" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg#ri-play-circle-line"></use></svg><svg class="controlIcon iconOn" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg#ri-pause-circle-line"></use></svg></button>
  </div>
-</nav><div id="walkBar" hidden><button class="ds-button" data-variant="tertiary" id="mapBack">Карта</button><button class="ds-button" data-variant="tertiary" id="takeOff">Дрон</button><span>WASD · Обзор перетаскиванием</span></div><div id="sensorNotice" role="status" hidden></div>
-<span id="fps" hidden></span><div id="bar"></div><div id="tip">Левая кнопка — вращение и наклон · Правая — сдвиг · Колесо — масштаб</div><div id="card" hidden></div><footer><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · <a href="cars/" target="_blank" rel="noopener">Автомобили</a></footer>
-<button class="ds-button" data-variant="tertiary" id="settingsButton" aria-haspopup="dialog" aria-controls="settingsPanel" aria-expanded="false" aria-label="Настройки"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></svg></button>
+</nav><div id="walkBar" hidden><button class="ds-button" data-variant="tertiary" id="mapBack">Карта</button><button class="ds-button" data-variant="tertiary" id="takeOff">Дрон</button><button class="ds-button" data-variant="tertiary" id="walkAudio" aria-label="Звук фонтанов" aria-pressed="true"><svg class="controlIcon iconOn" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg#ri-volume-up-line"></use></svg><svg class="controlIcon iconOff" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg#ri-volume-mute-line"></use></svg></button><span>WASD · Обзор перетаскиванием</span></div><div id="sensorNotice" role="status" hidden></div>
+<span id="fps" hidden></span><div id="bar"></div><div id="tip">Левая кнопка — вращение и наклон · Правая — сдвиг · Колесо — масштаб</div><div id="card" hidden></div><div id="objectHint" aria-hidden="true" hidden></div><footer><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · <a href="cars/" target="_blank" rel="noopener">Автомобили</a></footer>
+<button class="ds-button" data-variant="tertiary" id="settingsButton" aria-haspopup="dialog" aria-controls="settingsPanel" aria-expanded="false" aria-label="Настройки"><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg#ri-equalizer-line"></use></svg></button>
 <dialog class="ds-dialog" id="mapHelp" aria-labelledby="helpTitle">
- <div class="helpHead"><h2 id="helpTitle">О карте</h2><button class="ds-button" data-variant="tertiary" id="close" data-icon="x" aria-label="Закрыть"></button></div>
+ <div class="helpHead"><h2 id="helpTitle">О карте</h2><button class="ds-button" data-variant="tertiary" id="close" aria-label="Закрыть"><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg#ri-close-line"></use></svg></button></div>
  <div class="helpBody">
   <details open>
    <summary>Управление мышью и жестами</summary>
@@ -202,7 +119,7 @@
 <dialog class="ds-dialog" id="settingsPanel" aria-labelledby="settingsTitle">
  <div class="settingsHead">
   <h2 id="settingsTitle">Настройки</h2>
-  <button class="ds-button" data-variant="tertiary" id="settingsClose" data-icon="x" aria-label="Закрыть настройки"></button>
+  <button class="ds-button" data-variant="tertiary" id="settingsClose" aria-label="Закрыть настройки"><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg#ri-close-line"></use></svg></button>
  </div>
  <div id="options" role="group" aria-label="Раздел настроек">
   <button class="ds-button" data-variant="tertiary" aria-controls="timeSettings" aria-pressed="true">Время</button>
@@ -248,9 +165,9 @@
 </div>
 </div>
 <a id="surveyLink" style="display:block;text-align:center;color:inherit;padding:9px;font-size:14px" href="./survey.html" target="_blank" rel="noopener">Сверка улиц</a>
-<button class="ds-button" data-variant="tertiary" id="info" data-icon="info">О карте</button>
+<button class="ds-button" data-variant="tertiary" id="info"><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg#ri-information-line"></use></svg>О карте</button>
 </dialog>
-<script src="icons.js"></script><script type="module" src="scene.js?v=244"></script></body></html>
+<script src="icons.js"></script><script type="module" src="scene.js?v=246"></script></body></html>
 
 
 

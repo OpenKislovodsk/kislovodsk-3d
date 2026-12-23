@@ -346,7 +346,7 @@ import {marksWalk,paintMarks} from './marksWalk.js?v=1'
 import {marksArcade} from './marksArcade.js?v=1'
 import {narzanHotel} from './narzanHotel.js?v=1'
 import {rebrova,paintRebrova,rebrovaBays} from './rebrova.js?v=2'
-import {kurortBeds,paintKurortBeds} from './kurortBeds.js?v=1'
+import {kurortBeds,paintKurortBeds} from './kurortBeds.js?v=3'
 import {lowerWalk,paintLowerWalk,walkClear} from './lowerWalk.js?v=2'
 import {resortFronts} from './resortFronts.js?v=1'
 import {beshtau} from './beshtau.js?v=1'
@@ -399,7 +399,9 @@ function bridgeGround(x,z){return riverDecks?.deck(x,z,true)??height(x,z)}
 function overBridge(x,z){return !!riverDecks?.at(x,z,2)}
 import {landscape} from './landscape.js?v=46'
 import {setupSettings} from './settings.js?v=112'
-import {pedestrians} from './pedestrians.js?v=13'
+import {pedestrians} from './pedestrians.js?v=15'
+import {fountainSound} from './fountainSound.js?v=1'
+import {isZmkBuilding,paintZmk,zmk} from './zmk.js?v=2'
 import {boulevardPair} from './boulevardPair.js?v=5'
 import {vehicles as createVehicles} from './vehicles.js?v=6'
 import {createParking} from './parking.js?v=35'
@@ -408,13 +410,13 @@ import {trafficPlan,signalLights} from './junctions.js?v=25'
 let trafficControl,signalUpdate
 import conflicts from './conflicts.js?v=9'
 import {trafficRoutes,demand} from './traffic.js?v=12'
-let obstacles,walkers,nearCars,updateBoulevardPair
+let obstacles,walkers,nearCars,updateBoulevardPair,fountainAmbience
 import {orbitPath} from './orbit.js?v=12'
 import {atmosphere,seasonMaterials,lightPins} from './atmosphere.js?v=51'
 import {horizon} from './horizon.js?v=52'
 let updateEarth
 let sky,weather,pins,winter=false
-import {register} from './catalog.js?v=49'
+import {register} from './catalog.js?v=50'
 import {studio} from './studio.js?v=41'
 import {dress} from './architecture.js?v=19'
 import {ranges,lakeBed,borgustan} from './ranges.js?v=51'
@@ -731,6 +733,7 @@ function markings(c,roads,junctions,x,z,b,real,fine){
  if(abs(x-1290)<b+132&&abs(z+1300)<b+75)paintGaidarWest(c)
  if(abs(x-1625)<b+62&&abs(z+1111)<b+32)paintGaidarEast(c)
  if(abs(x-1440)<b+490&&abs(z+1390)<b+285)paintVashMarkings(c,d.r)
+ if(abs(x-2200)<b+105&&abs(z+2280)<b+115)paintZmk(c)
  if(abs(x-1130)<b+312&&abs(z+1550)<b+198)paintVashWest(c,fine&&b<=212)
  if(abs(x-1700)<b+290&&abs(z+1260)<b+190)paintVashEast(c,d.r,real)
  if(abs(x-1505)<b+88&&abs(z+1573)<b+166)paintVeselayaNorth(c,d.r,fine&&b<=212)
@@ -1591,7 +1594,7 @@ function buildings(){
   if(id===1691||id===147||id===195||id===12664||id===1788||id===238||id===286||id===1625||id===2289||id===3462||id===1781||id===1540||id===2288||id===1636||id===1724||id===1711)continue
   if(title==="Плаза"&&k==="spa"||[1592,1535,1585,2273,3139,15076,2565,2678,4300,5501,15070,15069,1802,290,288,207,1593,3592,5360,5357,1794,2793,12670,2276,137].includes(id))continue
   if([2367,7930,2859,4028,17,3660,1679,2801,190,1677,1608,3514,3515,1674,3516,3518,3998,1670,1584,1578,1581,17508,3225,3226,3227,15484,1542,1543,1544,1620,2269,2270,15447,1541,16929,1586,2364,2365,1686,1678,1675,15276,106,11266,3455,3456,13849,8,3452,3671,11546,11547,11548,11549,17507,5369,11394].includes(id))continue
-  if(id===pyatCornerBuilding)continue
+  if(id===pyatCornerBuilding||isZmkBuilding(id))continue
   if(id===3461)continue // Detailed gatehouse in safPost
   if(id===8629)continue // Rebuilt in olStreet
   if(id===189||id===201){k=city.b[id][0]='apart';f=city.b[id][2]=5;h=city.b[id][1]=15.9}
@@ -2362,6 +2365,7 @@ async function setup(){
  veselayaNorth(art,height,d.r)
  vashWest(art,height)
  vashApproach(art,height)
+ zmk(art,height)
  vashEast(art,height,d.r)
  osipEast(art,height,d.r)
  osipWest(art,height,d.r)
@@ -2461,6 +2465,7 @@ function frame(t){
  complex.detailView(cam,t*.001)
  updateBoulevard(t*.001,time,night,X,Z,dist)
  walkers.update(t*.001,cam,time,winter)
+ fountainAmbience?.update(cam.position,yaw,winter)
  updateBoulevardPair(t*.001,cam,walkers.enabled)
  if(on.cars)drive(t*.001)
  if(needsShadow){gl.shadowMap.needsUpdate=true;needsShadow=false}
@@ -3008,8 +3013,7 @@ function drawTags(t){
  }
  pulse=false
 }
-function pick(x,y){
- let el=$('#card');el.hidden=true;chosen=-1;refresh()
+function objectLabel(x,y){
  ray.setFromCamera({x:x/innerWidth*2-1,y:1-y/innerHeight*2},cam)
  // Resolve the nearest visible hit before displaying a vehicle or landmark.
  const vehicle=on.cars&&nearCars.pick(ray)
@@ -3024,20 +3028,50 @@ function pick(x,y){
   const surface=ray.intersectObjects([near,ground].filter(m=>m.visible),false)[0]
   if(surface&&surface.distance+1<closest.distance)return
  }
- if(closest===vehicle)el.textContent=vehicle.name+(vehicle.parked?' · на стоянке':'')
- else if(closest===house)el.textContent='Плаза СПА'
- else if(closest===landmark){
+ if(closest===vehicle)return vehicle.name+(vehicle.parked?' · на стоянке':'')
+ if(closest===house)return 'Плаза СПА'
+ if(closest===landmark){
   if(landmark.object===riverDecks.mesh){
    const {x,z}=landmark.point
    if(!riverDecks.at(x,z,.1)?.special)return
-   el.textContent=atlas.keys.get('s113').n
-  }else el.textContent=landmark.object.userData.labels?.[landmark.instanceId]||
+   return atlas.keys.get('s113').n
+  }
+  return landmark.object.userData.labels?.[landmark.instanceId]||
    (landmark.object===ringCliff?'Гора Кольцо':atlas.keys.get('vardan').n)
- }else{
-  const id=hit.object.userData.ids[hit.faceIndex], [k,,,,title]=city.b[id]
-  el.textContent=atlas.facades.get(id)?.rec.n||title||({private:'Частный дом',apart:'Многоквартирный дом',public:'Общественное здание',hotel:'Гостиница',spa:'Санаторий'})[k]||'Здание'
  }
- el.hidden=false;$('#tip').hidden=true
+ const id=hit.object.userData.ids[hit.faceIndex], [k,,,,title]=city.b[id]
+ return atlas.facades.get(id)?.rec.n||title||({private:'Частный дом',apart:'Многоквартирный дом',public:'Общественное здание',hotel:'Гостиница',spa:'Санаторий'})[k]||'Здание'
+}
+
+function pick(x,y){
+ hideObjectHint()
+ const el=$('#card'),label=objectLabel(x,y)
+ chosen=-1;refresh()
+ el.hidden=!label
+ if(label){
+  el.textContent=label
+  $('#tip').hidden=true
+ }
+}
+let hoverTimer
+function hideObjectHint(){
+ clearTimeout(hoverTimer)
+ $('#objectHint').hidden=true
+}
+function hoverObject(event){
+ if(event.pointerType!=='mouse'||event.buttons||flight||demo||modes?.ground||dist>540)return
+ hideObjectHint()
+ const {clientX:x,clientY:y}=event
+ hoverTimer=setTimeout(()=>{
+  if(flight||glide||modes?.ground||dist>540)return
+  const label=objectLabel(x,y)
+  if(!label)return
+  const el=$('#objectHint')
+  el.textContent=label
+  el.hidden=false
+  el.style.left=round(clamp(x+14,8,innerWidth-el.offsetWidth-8))+'px'
+  el.style.top=round(y+20+el.offsetHeight<innerHeight?y+14:max(8,y-el.offsetHeight-10))+'px'
+ },130)
 }
 function bound(){X=clamp(X,-6050,6820);Z=clamp(Z,-7300,6250);refresh()}
 // Residual travel in world metres, radians and log distance. Integrate the
@@ -3200,6 +3234,7 @@ function groundMode(id){
  }
  document.body.classList.toggle('walking',!!id)
  $('#walkBar').hidden=!id
+ fountainAmbience?.mode(!!id)
  $('#cameraPad').classList.toggle('guided',!!id)
  cv.focus({preventScroll:true});refresh()
 }
@@ -3365,9 +3400,11 @@ function interact(){
   },{capture:true,passive:false})
  }
  cv.oncontextmenu=e=>e.preventDefault()
- cv.onwheel=e=>{if(points.size)e.preventDefault();else wheelMotion(e)}
+ cv.onwheel=e=>{hideObjectHint();if(points.size)e.preventDefault();else wheelMotion(e)}
+ cv.addEventListener('pointerleave',hideObjectHint)
  let globeDrag=null
  cv.onpointerdown=e=>{
+  hideObjectHint()
   const move=!flight&&!points.size&&updateEarth?.grab(e,cv)
   if(move){
    stopMotion();globeDrag={id:e.pointerId,move};cv.setPointerCapture(e.pointerId);return
@@ -3386,7 +3423,8 @@ function interact(){
    if(!flight)globeDrag.move(e)
    return
   }
-  if(!points.has(e.pointerId)||points.size>2)return
+  if(!points.has(e.pointerId)){hoverObject(e);return}
+  if(points.size>2)return
   if(remaining){
    if(hypot(e.clientX-remaining[0],e.clientY-remaining[1])<4)return
    history.begin(e.timeStamp);remaining=null
@@ -3440,10 +3478,11 @@ function interact(){
  keyboard=keyboardNavigation({$,cv,modes,attitude,rotatesMap,refresh,expandedMap,
   busy:()=>flight||demo||(glide&&!glide.rotation),wake,beam,lit:()=>searchLight.visible,
   begin(){stopMotion();finishLayerTransition();flight=null},holdAltitude})
+ fountainAmbience=fountainSound($('#walkAudio'))
  $('#walk').onclick=()=>groundMode('walk')
  $('#mapBack').onclick=()=>groundMode(null)
  $('#takeOff').onclick=()=>{groundMode(null);droneButton.click()}
- window.onresize=resize;window.onhashchange=()=>{if(modes.ground)groundMode(null);restore()}
+ window.onresize=resize;window.onhashchange=()=>{hideObjectHint();if(modes.ground)groundMode(null);restore()}
 }
 async function start(){
  if(!cv.getContext('webgl2',{antialias:true})){location.replace('flat.html'+location.hash);return}

@@ -2,7 +2,8 @@ import {crossingLights} from './walk-signals.js?v=2'
 import {carriageway,crosswalks,stepCrossing} from './crosswalks.js?v=7'
 import * as T from './three.module.min.js'
 
-import {party,companion} from './companions.js?v=1'
+import {party,companion} from './companions.js?v=2'
+import {boulevardSeats} from './kurortBeds.js?v=3'
 import {crowd,decodeWalks} from './walkers.js?v=2'
 
 const {abs,cos,sin,hypot,min,max,floor,ceil,PI}=Math
@@ -58,7 +59,7 @@ function routeIndex(map,entrance,controlled){
  }
  for(const [w,,a] of map.p)if(w>=1)add(a,0,w)
  for(const [w,name,a] of map.r)if(name==='Курортный бульвар'&&w<3.5){
-  add(a,0,w,17)
+  add(a,0,w,9)
  }else if(w>=5&&name){
   const offset=w/2+(controlled?1.29:.72)
   add(a,offset,w)
@@ -68,8 +69,9 @@ function routeIndex(map,entrance,controlled){
  // between the bowl and the side-by-side groups.
  const square=[[-203.5,-291.1],[-176.5,-291.1],[-174.6,-289.2],[-174.6,-266.8],
   [-176.5,-264.9],[-203.5,-264.9],[-205.4,-266.8],[-205.4,-289.2],[-203.5,-291.1]]
- index(square,false,3.1,undefined,11,true)
- add([-237,-263,-226,-262,-215,-263,-209,-267],0,3.1,13)
+ index(square,false,3.1,undefined,6.5,true)
+ add([-237,-263,-226,-262,-215,-263,-209,-267],0,3.1,9)
+ add([-234,-278,-225,-281,-216,-281,-208,-280],0,3.3,8.5)
  if(entrance)index(entrance.map(p=>[p.x,p.z]),false,4,entrance[0].y)
  for(const {points,y} of map.walkDecks||[])index(points,false,2.4,y)
  return grid
@@ -87,7 +89,7 @@ function sample(section,{blocked,ground},roads){
    const spacing=section.spacing??(road?126:park?26:49)
    const seed=id*317+walks.length
    const count=deck!=null?5:floor(length/spacing+hash(seed))
-   if(count)walks.push({path,length,count,seed,road,deck,loop,width:road?1.45:width,park:park&&deck==null,lane:road ? .12 : min(width*.19,.46)})
+   if(count)walks.push({path,length,count,seed,road,deck,loop,prom:section.spacing!=null,width:road?1.45:width,park:park&&deck==null,lane:road ? .12 : min(width*.19,.46)})
   }
   path=[];length=0
  }
@@ -135,7 +137,8 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,contr
  const roads=control&&carriageway(map)
  const crossings=control?crosswalks(control,zebras,roads,obstacles):[]
  const signals=crossingLights(scene,crossings,control,obstacles)
- const grid=routeIndex(map,entrance,control),limit=touchDevice?68:148,radius=touchDevice?225:345
+ const grid=routeIndex(map,entrance,control),limit=touchDevice?108:210,radius=touchDevice?225:345
+ const benches=map.r.some(([,name])=>name==='Курортный бульвар')?boulevardSeats():[]
  const material=new T.MeshLambertMaterial()
  const bodies=new T.InstancedMesh(shape(),material,limit*72)
  const shadows=new T.InstancedMesh(new T.CircleGeometry(1,12).rotateX(-PI/2),
@@ -158,9 +161,9 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,contr
   const top=pick(coats,2),legs=pick(pants,3),face=pick(skin,4),head=pick(hair,5)
   const phase=w.idle?.25:(w.elapsed??t)*speed/(1.33*size)+hash(seed+6)
   const bob=-.023*cos(4*PI*phase),hip=.878+bob
-  const cap=hash(seed+7)<.37,pack=hash(seed+8)<(walk.park?.57:.23)
+  const cap=cold||hash(seed+7)<.37,pack=hash(seed+8)<(walk.park?.57:.23)
   const trekking=w.solo&&walk.park&&hash(seed+12)<.19
-  const shoe=hash(seed+9)<.42?0xf4eee7:0x342e2c
+  const shoe=cold?0x312d2b:hash(seed+9)<.42?0xf4eee7:0x342e2c
   // right, height, forward. Rotation about local X tilts limbs forward.
   function part(r,h,f,a,b,c,col,angle=0,lateral=0){
    const co=cos(angle),si=sin(angle)
@@ -172,6 +175,23 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,contr
    const i=bodies.count++
    bodies.setMatrixAt(i,matrix);bodies.setColorAt(i,color.setHex(col))
   }
+  if(w.seated){
+   const sway=sin(t*.69+seed)*.014
+   part(0,.49/size,0,.34,.17,.29,legs)
+   part(0,.49/size+.29,.006,.43,.60,.31,top,-.08)
+   part(sway,.49/size+.69,.046,.21,.26,.22,face)
+   part(sway,.49/size+.80,.016,.25,.16,.25,cold?top:head)
+   if(cold)part(0,.49/size+.55,.036,.24,.105,.24,legs)
+   for(const side of [-1,1]){
+    part(side*.112,.49/size,.19,.17,.16,.50,legs,0,side*.08)
+    part(side*.135,.26/size,.39,.147,.48/size,.15,legs)
+    part(side*.135,.063/size,.47,.15,.12/size,.24,shoe)
+    part(side*.226,.49/size+.32,.045,.119,.36,.131,top,-.16)
+    part(side*.17,.49/size+.125,.216,.108,.318,.123,top,-1.17)
+    part(side*.137,.49/size+.068,.335,.086,.08,.136,cold?legs:face)
+   }
+   return
+  }
   if(range>135){
    part(0,1.2,0,.48,.69,.31,top)
    part(0,1.64,.04,.25,.31,.24,cap?top:head)
@@ -182,14 +202,13 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,contr
   const sz=walk.deck!=null?0:(obstacles.ground(x,z+.32)-obstacles.ground(x,z-.32))/.64
   matrix.set(.32,0,0,x,.32*sx,1,.32*sz,y+.022,0,0,.32,z,0,0,0,1)
   shadows.setMatrixAt(shadows.count++,matrix)
-  if(closePeople&&!w.owner&&!trekking&&range<(touchDevice?54:83)){
+  if(closePeople&&!cold&&!w.owner&&!trekking&&range<(touchDevice?54:83)){
    // Alternate models at the entrance. Summer outfits stay on the warm map.
    let type=walk.deck!=null?[1,7,0,8,3][seed%5]:floor(hash(seed+27)*10)
    if(walk.park&&type===4)type=8
-   if(w.family===0)type=1
+   if(w.mother||w.family===0)type=1
    if(w.family===2)type=7
    if(w.child)type=[1,7,8][seed%3]
-   if(cold)type=type<4?1:type===4?4:7
    if(closePeople.draw(w,type,top,legs,face,head,shoe,size,phase,sx,sz)){
     if(pack&&(walk.park||w.child)&&type!==3){
      const level=w.child?1.24+bob:(type<4?1.19:1.28)/size**.6+bob
@@ -204,16 +223,21 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,contr
   }
   const close=range<53
   part(0,hip,0,.36,.24,.235,legs)
-  part(0,hip+.304,.015,.438,.63,.29,top,.065)
+  part(0,hip+(cold?.237:.304),.015,cold?.48:.438,cold?.79:.63,cold?.34:.29,top,.065)
   part(0,hip+.731,.052,.212,.27,.222,face)
-  part(0,hip+.806,.026,.227,.165,.228,cap?top:head)
+  part(0,hip+(cold?.844:.806),.026,cold?.255:.227,cold?.196:.165,cold?.25:.228,cap?top:head)
+  if(cold){
+   part(0,hip+.624,.036,.247,.115,.254,legs)
+   part(.049,hip+.497,.175,.103,.199,.056,legs,-.08)
+   part(0,hip+.952,.023,.082,.077,.078,top)
+  }
   if(pack)part(0,hip+.316,-.164,.316,.421,.178,0x34414a)
   if(close){
    part(0,hip+.608,.035,.135,.135,.138,face)
    part(0,hip+.733,.165,.042,.053,.046,face)
    part(0,hip+.742,-.044,.201,.19,.094,head)
-   if(cap)part(0,hip+.811,.154,.214,.026,.152,top)
-   else if(hash(seed+10)<.39)part(0,hip+.657,-.103,.114,.25,.09,head,.28)
+   if(cap&&!cold)part(0,hip+.811,.154,.214,.026,.152,top)
+   else if(w.mother||!cold&&hash(seed+10)<.39)part(0,hip+.657,-.103,.114,.25,.09,head,.28)
    if(pack)part(0,hip+.255,-.249,.237,.158,.067,0x936c48)
   }
   for(const side of [-1,1]){
@@ -231,7 +255,7 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,contr
    const knee=l*sin(angle+bend),kh=hip-l*cos(angle+bend)
    part(r,(hip+kh)/2,knee/2,.18,l+.084,.193,legs,-angle-bend)
    part(r,(kh+ankle)/2,(knee+foot)/2,.137,l+.058,.148,legs,-angle+bend)
-   part(r,ankle-.035,foot+.049,.136,.118,.283,shoe)
+   part(r,ankle-(cold?.019:.035),foot+.049,.136,cold?.168:.118,.283,shoe)
    if(close)part(r,ankle-.078,foot+.049,.14,.046,.289,0xd6d2c9)
    const holding=w.owner&&side===1
    const swing=w.idle?0:holding?-.19+.06*sin(phase*4*PI):.43*cos(u*2*PI),arm=side*.237
@@ -239,7 +263,7 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,contr
    part(arm,(elbowH+hip+.493)/2,(elbowF+.021)/2,.142,.39,.155,top,swing)
    const low=swing-(holding?1.01:trekking?1.16:.43),handH=elbowH-.282*cos(low),handF=elbowF-.282*sin(low)
    part(arm,(handH+elbowH)/2,(handF+elbowF)/2,.115,.334,.128,top,low)
-   part(arm,handH-.036,handF,.09,.13,.103,face,low)
+   part(arm,handH-.036,handF,.09,.13,.103,cold?legs:face,low)
    if(holding){
     const ground=(r,f)=>walk.deck!=null?0:(obstacles.ground(x+size*(dz*r+dx*f),z+size*(-dx*r+dz*f))-y)/size
     const {r,f}=companion(part,t,phase,seed,[arm,handH-.036,handF],ground,walk.width)
@@ -273,6 +297,17 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,contr
    camera.updateMatrixWorld()
    clip.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
    const daylight=clamp(min(hour-5,23-hour)/2,.09,1)
+   for(const [i,[x,z,yaw]] of benches.entries()){
+    const seed=5931+i*113
+    if(hash(seed+11)>daylight||(eye.x-x)**2+(eye.z-z)**2>138**2)continue
+    const y=obstacles.ground(x,z)-.04
+    p.set(x,y+.75,z)
+    const range=p.distanceTo(eye)
+    if(range<.85||!clip.intersectsSphere(sphere))continue
+    const w=pool[visible.length]??={}
+    Object.assign(w,{x,y,z,yaw,range,seed,seated:true,idle:true,child:false,solo:false,mother:false,owner:false,walk:{park:true}})
+    visible.push(w)
+   }
    for(const walk of crossings){
     if((walk.x-eye.x)**2+(walk.z-eye.z)**2>(radius+12)**2)continue
     for(const agent of walk.walkers){
@@ -283,7 +318,7 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,contr
      if(range<.85||range>radius||!clip.intersectsSphere(sphere))continue
      const w=pool[visible.length]??={}
      Object.assign(w,{walk,range,x:p.x,y:p.y-.86,z:p.z,seed:agent.seed,yaw:agent.yaw,speed:agent.speed,
-      idle:agent.idle,elapsed:agent.elapsed,solo:true,child:false,owner:false,family:-1})
+      idle:agent.idle,elapsed:agent.elapsed,solo:true,child:false,owner:false,family:-1,seated:false,mother:false})
      visible.push(w)
     }
    }
@@ -349,10 +384,10 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,contr
         const range=p.distanceTo(eye)
         if(range<.85||range>radius||!clip.intersectsSphere(sphere))continue
         const w=pool[visible.length]??={}
-        w.idle=false;w.elapsed=null
+        w.idle=false;w.elapsed=null;w.seated=false
         w.x=p.x;w.y=p.y-.86;w.z=p.z;w.yaw=yaw;w.speed=speed;w.range=range;w.seed=seed+m*101;w.walk=walk
         w.family=group.length===3&&group[1][2]==='child'?m:-1
-        w.child=role==='child';w.owner=role==='owner';w.solo=group.length===1&&!role
+        w.child=role==='child';w.owner=role==='owner';w.mother=role==='mother';w.solo=group.length===1&&!role
         visible.push(w)
        }
       }

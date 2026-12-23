@@ -93,9 +93,20 @@ function topiary(p){
  p.part('orb',0,1.5,0,1.22,1.34,1.22,'#395f28')
  p.part('spire',0,2.46,0,1.23,2.35,1.23,'#497329')
 }
+function boulevardPoint(n,w){
+ return [-257+(n-500)*cos(angle)-w*sin(angle),-500+(n-500)*sin(angle)+w*cos(angle)]
+}
+
+export function boulevardSeats(){
+ return [-1,1].flatMap(s=>seats.filter((n,i)=>i%2===+(s===1)&&!occupied(s,n)).map(n=>{
+  const turn=angle+(s>0?PI:0),[x,z]=boulevardPoint(n,12.55*s)
+  return [x,z,-turn]
+ }))
+}
+
 export function kurortBeds(art,height){
  function at(n,w,turn=0){
-  const x=-257+(n-500)*cos(angle)-w*sin(angle),z=-500+(n-500)*sin(angle)+w*cos(angle)
+  const [x,z]=boulevardPoint(n,w)
   return art.place(x,height(x,z),z,angle+turn)
  }
  art.level('trees',720)

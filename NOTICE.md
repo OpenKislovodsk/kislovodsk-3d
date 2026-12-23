@@ -12,6 +12,7 @@
 | caucasus.jpg, world.jpg | NASA Earth Observatory, [Blue Marble](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/), shaded relief and bathymetry, NASA GIBS. |
 | aerial_grass_rock.jpg, rocky_terrain_02.jpg | [Poly Haven](https://polyhaven.com/license), CC0. |
 | walk.bin | [Quaternius](https://quaternius.com/), [Animated Women](https://poly.pizza/bundle/x-HHSKxnk1mY), [Animated Men](https://poly.pizza/bundle/Animated-Men-Pack-DAC9SDgMQT), [Ultimate Modular Men](https://poly.pizza/bundle/Ultimate-Modular-Men-Pack-ZiH8muWqwQ). [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Десять моделей с изменёнными цветами и запечённым циклом ходьбы. Идентификаторы исходных GLB и конвертер находятся в [tools/bake-walk.mjs](tools/bake-walk.mjs). |
+| fountain.mp3 | [Ambiance_Fountain_Small_Loop_Stereo.wav](https://freesound.org/people/Nox_Sound/sounds/676173/) — Nox_Sound, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), версия моно для позиционного звука. |
 | boulevard-voice/ | Синтезированные реплики для двух вымышленных персонажей у Курортного бульвара. Исходные голосовые образцы в поставку не входят. |
 | three.core.min.js, three.module.min.js | Three.js, [MIT](docs/three-license.txt). |
 | Значки в приложении | [Lucide](docs/lucide-license.txt), [Lucide Lab](docs/lab-license.txt). |
@@ -41,3 +42,7 @@
 
 - [Designsystemet](https://github.com/digdir/designsystemet), Digitaliseringsdirektoratet, пакет @digdir/designsystemet-css 1.26.0. Общие стили и тема карты и журнала хранятся в docs/survey-ui, [лицензия MIT](docs/survey-ui/LICENSE-Designsystemet.txt).
 - [Remix Icon](https://remixicon.com) 4.9.1, Remix Design. Значки интерфейса объединены в SVG-спрайт, [лицензия](docs/survey-ui/LICENSE-RemixIcon.txt).
+
+### Калинина, 168
+
+[План территории ЗАО «Завод металлоконструкций»](https://zaozmk.ru/about/territory/) использован для моделирования корпусов, двора и погрузочного оборудования. Корпуса привязаны к контурам OpenStreetMap и сверены со спутниковым видом Яндекс Карт. Геометрия авторская.

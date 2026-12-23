@@ -193,14 +193,12 @@ nav>div:last-child button:first-child{border-bottom-left-radius:0;border-bottom-
 nav>div:last-child button:last-child{border-top-left-radius:0;border-top-right-radius:0}
 nav #minus{border:0}
 nav button:hover,nav button:focus-visible,nav #share:hover,nav #share:focus-visible{color:var(--accent);background:var(--hover)}
-#demo[aria-pressed=false] .pause,#demo[aria-pressed=true] polygon{display:none}
 nav #demo[aria-pressed=true]{color:var(--paper);background:var(--accent)}
 
 nav :is(#leftTurn,#rightTurn){font-size:min(26px,calc(var(--size)*.66));line-height:1}
 nav #mode{font-weight:700}
 nav svg{max-width:60%;max-height:74%;pointer-events:none}
 nav #full span{justify-content:center;width:100%}
-#full[aria-pressed=false] span,#full[aria-pressed=true]>svg{display:none}
 nav button:after,#settingsButton:after{
  content:attr(aria-label);position:absolute;right:calc(100% + 10px);top:50%;
  opacity:0;visibility:hidden;transform:translate(5px,-50%);pointer-events:none;white-space:nowrap;

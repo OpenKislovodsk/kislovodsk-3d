@@ -1,0 +1,89 @@
+// Water ambience for modeled fountains. The sound positions use scene metres.
+const sources=[
+ [-190,-278,51,.52,10],[-172,-303,24,.22],[-176,-254,24,.22],
+ [122,584,36,.30],[-401.6,88,18,.23],[-300,-111,22,.23],
+ [1028.8,-64,29,.33,2.5,true],[-264,151,31,.28,4],
+ [923,-134.2,22,.2],[30,737,24,.22,6],
+ ...[83,94,105,116,134,144,154].map(z=>[560+(z-48)*.022,z,21,.15,2]),
+]
+const limit=3
+
+export function fountainMix(x,z,yaw,winter=false){
+ const mix=[]
+ for(const [i,[u,v,r,volume,edge=0,seasonal]] of sources.entries()){
+  if(seasonal&&winter)continue
+  const dx=u-x,dz=v-z,d=Math.hypot(dx,dz)
+  if(d>=r)continue
+  const falloff=1-Math.max(0,d-edge)/(r-edge)
+  const pan=d?(dx*Math.cos(yaw)-dz*Math.sin(yaw))/d:0
+  mix.push({i, gain:volume*falloff**2, pan:pan*.78})
+ }
+ return mix.sort((a,b)=>b.gain-a.gain).slice(0,limit)
+}
+
+export function fountainSound(button){
+ let enabled=true,context,buffer,loading,walking=false,voices=new Map()
+ try{enabled=localStorage.getItem('plaza.city.fountains')!=='off'}catch{}
+ function show(){button.setAttribute('aria-pressed',String(enabled))}
+ function wake(){
+  const Audio=globalThis.AudioContext||globalThis.webkitAudioContext
+  if(!enabled||!Audio)return
+  context??=new Audio()
+  if(context.state!=='running')context.resume().catch(()=>{})
+ }
+ function load(){
+  if(!loading)loading=fetch(new URL('./fountain.mp3?v=1',import.meta.url))
+   .then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()})
+   .then(bytes=>context.decodeAudioData(bytes))
+   .then(data=>{buffer=data})
+   .catch(()=>{})
+ }
+ function add(i){
+  const source=context.createBufferSource(),gain=context.createGain()
+  const pan=context.createStereoPanner?.()
+  source.buffer=buffer;source.loop=true
+  gain.gain.value=0
+  source.connect(gain)
+  if(pan)gain.connect(pan).connect(context.destination)
+  else gain.connect(context.destination)
+  source.onended=()=>{source.disconnect();gain.disconnect();pan?.disconnect()}
+  source.start(0,i*1.618%buffer.duration)
+  const voice={source,gain,pan}
+  voices.set(i,voice)
+  return voice
+ }
+ function stop(i,voice){
+  const now=context.currentTime
+  voice.gain.gain.setTargetAtTime(0,now,.035)
+  voice.source.stop(now+.18)
+  voices.delete(i)
+ }
+ function silence(){for(const [i,v] of voices)stop(i,v)}
+ button.onclick=()=>{
+  enabled=!enabled
+  try{localStorage.setItem('plaza.city.fountains',enabled?'on':'off')}catch{}
+  show()
+  if(enabled&&walking)wake()
+  if(!enabled)silence()
+ }
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)silence()})
+ show()
+ return {
+  mode(active){
+   walking=active
+   if(walking)wake()
+   else silence()
+  },
+  update(camera,yaw,winter){
+   if(!walking||!enabled||document.hidden||context?.state!=='running')return
+   const mix=fountainMix(camera.x,camera.z,yaw,winter)
+   if(!buffer){if(mix.length)load();return}
+   for(const [i,v] of voices)if(!mix.some(m=>m.i===i))stop(i,v)
+   for(const {i,gain,pan} of mix){
+    const voice=voices.get(i)||add(i)
+    voice.gain.gain.setTargetAtTime(gain,context.currentTime,.075)
+    voice.pan?.pan.setTargetAtTime(pan,context.currentTime,.12)
+   }
+  },
+ }
+}

@@ -43,8 +43,10 @@ for(const mobile of [true,false]){
  const modelsMesh=world.getObjectByName('Пешеходы · Quaternius')
  for(const cold of [false,true]){
   walkers.update(1,camera,13,cold)
-  assert.ok(modelsMesh.visible&&walkers.active)
-  assert.ok(modelsMesh.geometry.drawRange.count>=5*5000)
+  assert.ok(walkers.active)
+  assert.equal(modelsMesh.visible,!cold)
+  if(cold)assert.ok(world.getObjectByName('Пешеходы').count>=5*20)
+  else assert.ok(modelsMesh.geometry.drawRange.count>=5*5000)
   walkers.enabled=false
   walkers.update(2,camera)
   assert.ok(!modelsMesh.visible&&!walkers.active)

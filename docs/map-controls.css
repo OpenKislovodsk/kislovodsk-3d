@@ -10,9 +10,25 @@ body {
  --map-bottom: max(var(--map-gutter), env(safe-area-inset-bottom));
  --map-left: max(var(--map-gutter), env(safe-area-inset-left));
  --map-radius: var(--ds-border-radius-md);
- --map-surface: var(--ds-color-neutral-surface-default);
- --map-ink: var(--ds-color-neutral-text-default);
- --map-border: var(--ds-color-neutral-border-subtle);
+ --map-surface: linear-gradient(145deg, #fffef9c9, #f8f6f19e);
+ --map-tooltip: #fcfbf3ec;
+ --map-ink: #27231e;
+ --map-border: #fffef2b5;
+ --map-hover: #fffdf2aa;
+ --map-selected: #d1b579df;
+ --map-selected-ink: #241f16;
+ --map-shadow: 0 3px 14px #25201727;
+ color: var(--map-ink);
+}
+
+body.night {
+ --map-surface: linear-gradient(145deg, #252e28cb, #171c1ba8);
+ --map-tooltip: #212824ee;
+ --map-ink: #f4f0e5;
+ --map-border: #eed9ac55;
+ --map-hover: #f3dc9c28;
+ --map-selected: #eed9ac;
+ --map-shadow: 0 4px 16px #10100e55;
 }
 
 :is(aside, nav > div, #settingsButton, #walkBar, dialog) {
@@ -20,9 +36,9 @@ body {
  background: var(--map-surface);
  border: 1px solid var(--map-border);
  border-radius: var(--map-radius);
- box-shadow: var(--ds-shadow-sm);
- -webkit-backdrop-filter: none;
- backdrop-filter: none;
+ box-shadow: var(--map-shadow);
+ -webkit-backdrop-filter: blur(18px) saturate(125%);
+ backdrop-filter: blur(18px) saturate(125%);
 }
 
 aside, aside.hide, .ipad aside {
@@ -85,14 +101,14 @@ nav > div:not(#cameraPad) .ds-button,
 :is(aside, nav, dialog, #walkBar) .ds-button:hover,
 #cameraPad #flightGuide .ds-button:hover,
 #settingsButton:hover {
- background: var(--ds-color-surface-hover);
- color: var(--ds-color-text-default);
+ background: var(--map-hover);
+ color: var(--map-ink);
 }
 :is(aside, nav, dialog, #walkBar) .ds-button:is([aria-pressed=true], .pressed),
 #cameraPad #flightGuide .ds-button:is([aria-pressed=true], .pressed),
 #settingsButton[aria-expanded=true] {
- background: var(--ds-color-base-default);
- color: var(--ds-color-base-contrast-default);
+ background: var(--map-selected);
+ color: var(--map-selected-ink);
 }
 :is(aside, nav, dialog, #walkBar) :is(.ds-button, .ds-input, input[type=range]):focus-visible,
 #cameraPad #altitude:focus-visible, #settingsButton:focus-visible {
@@ -100,36 +116,74 @@ nav > div:not(#cameraPad) .ds-button,
  outline-offset: -3px;
  box-shadow: inset 0 0 0 1px var(--ds-color-focus-inner);
 }
-:is(aside, dialog) input[type=range] { accent-color: var(--ds-color-base-default); }
+:is(aside, dialog) input[type=range] { accent-color: var(--gold); }
 .toggle .ds-input { flex: none; margin: 0 0 0 auto; cursor: pointer; }
 :is(#tabs, #options, #clock, #content > label, #favorites .row, #results .row) {
  border-radius: var(--map-radius);
 }
 #content > label {
- background: var(--ds-color-neutral-background-tinted);
+ background: var(--inside);
  border-color: var(--map-border);
  color: var(--map-ink);
 }
-#content > label .ds-input { width: 100%; min-width: 0; }
+#content > label .ds-input { width: 100%; min-width: 0; background: transparent; border: 0; }
 #graphics #quality {
  border-color: var(--ds-color-border-default);
  border-radius: var(--map-radius);
- background-color: var(--map-surface);
+ background-color: var(--paper);
  padding-inline-end: 2.4em;
 }
 #trafficViews .ds-button {
  width: 100%;
  border: 1px solid var(--ds-color-border-default);
 }
-nav button::after, #settingsButton::after {
- background: var(--map-surface);
+nav button::after, #settingsButton::after, .hint, #tip, #card, #objectHint {
  color: var(--map-ink);
- border-color: var(--map-border);
+ background: var(--map-tooltip);
+ border: 1px solid var(--map-border);
  border-radius: var(--map-radius);
- box-shadow: var(--ds-shadow-sm);
+ box-shadow: var(--map-shadow);
+ -webkit-backdrop-filter: blur(16px);
+ backdrop-filter: blur(16px);
 }
+nav button::after, #settingsButton::after, .hint, #objectHint {
+ line-height: 1.35;
+ font-size: 13px;
+ padding: 7px 10px;
+}
+#objectHint {
+ position: fixed;
+ z-index: 2;
+ max-width: min(18rem, calc(100vw - 24px));
+ overflow-wrap: anywhere;
+ pointer-events: none;
+}
+#settingsPanel { background: var(--map-tooltip); color: var(--map-ink); }
+#tags .tag:not(.street) { border-radius: var(--map-radius); }
+#tabs .ds-button[aria-pressed=true],
+#presets .ds-button[aria-pressed=true],
+#season .ds-button[aria-pressed=true],
+#options .ds-button[aria-pressed=true] {
+ background: var(--map-selected);
+ color: var(--map-selected-ink);
+}
+#settingsPanel .ds-input { --ds-color-base-default: var(--map-selected); --ds-color-base-contrast-default: var(--map-selected-ink); }
+:is(#full, #demo, #walkAudio)[aria-pressed=true] .iconOff,
+:is(#full, #demo, #walkAudio)[aria-pressed=false] .iconOn { display: none; }
+.controlIcon { display: block; flex: none; }
+nav .controlIcon { max-width: 68%; max-height: 68%; }
+#walkBar .controlIcon { width: 19px; height: 19px; }
+#cameraPad #flightGuide .controlIcon { width: 1em; height: 1em; }
+#content > label .controlIcon { margin-inline-start: 6px; width: 17px; height: 17px; }
 #walkBar:not([hidden]) { background: var(--map-surface); }
 #walkBar .ds-button { width: auto; min-width: 60px; }
+#walkBar #walkAudio { width: 42px; min-width: 42px; padding: 0; }
+#walkAudio[aria-pressed=true] { background: var(--map-hover); color: var(--map-ink); }
+
+@media (prefers-reduced-transparency: reduce) {
+ body, body.night { --map-surface: var(--paper); --map-tooltip: var(--paper); }
+}
+
 
 @media (max-width: 720px), (max-height: 540px) {
  body { --map-gutter: .625rem; }
