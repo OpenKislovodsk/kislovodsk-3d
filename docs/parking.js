@@ -34,7 +34,8 @@ function silhouette(){
  return g
 }
 
-export const replacedBay=i=>i>=376&&i<=390||i===2376||i>=5636&&i<=5638||i>=2377&&i<=2403||i>=4021&&i<=4031||i>=3&&i<=20||i>=104&&i<=125||i===4107||i===4108||i===4930||i===4931||i===235||i===236||i>=265&&i<=270||i>=4195&&i<=4201||i>=1026&&i<=1039||i>=5688&&i<=5691
+export const replacedBay=i=>i>=1523&&i<=1533||i>=1639&&i<=1641||i>=5112&&i<=5114||i>=5357&&i<=5378||
+ i>=376&&i<=390||i===2376||i>=5636&&i<=5638||i>=2377&&i<=2403||i>=4021&&i<=4031||i>=3&&i<=20||i>=104&&i<=125||i===4107||i===4108||i===4930||i===4931||i===235||i===236||i>=265&&i<=270||i>=4195&&i<=4201||i>=1026&&i<=1039||i>=5688&&i<=5691
 export function createParking(group,mobile,lights,crossings,extraBays=[]){
  const limit=mobile?126:300,radius=mobile?205:338,cells=new Map()
  const matrix=new T.Matrix4(),rotation=new T.Euler(),color=new T.Color()

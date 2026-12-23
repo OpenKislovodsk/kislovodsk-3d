@@ -176,6 +176,7 @@ export function buildBridges(scene,art,map,height){
  const edge='#ded8c7',iron='#303944',stone='#8e8377'
  for(const b of spans){
   const {half,width,road,special}=b,r=width/2
+  const prof=road&&(hypot(b.x-76.79,b.z-969.42)<1||hypot(b.x-123.72,b.z-978.37)<1||hypot(b.x-966.78,b.z-1183.88)<1)
   const reach=half+r+2
   for(let i=floor((b.x-reach)/64);i<=floor((b.x+reach)/64);i++)
    for(let j=floor((b.z-reach)/64);j<=floor((b.z+reach)/64);j++){
@@ -201,7 +202,7 @@ export function buildBridges(scene,art,map,height){
    const a=start+j*step,e=a+step
    const strip=(u,v,h,c)=>quad(point(b,a,u,h),point(b,e,u,h),point(b,e,v,h),point(b,a,v,h),c)
    const sections=ceil(width/2.1)
-   for(let i=0;i<sections;i++)strip(-r+width*i/sections,-r+width*(i+1)/sections,0,road?0x616467:special?0x685951:j%2?0xa58059:0xb08c67)
+   for(let i=0;i<sections;i++)strip(-r+width*i/sections,-r+width*(i+1)/sections,0,prof?0xa69a86:road?0x616467:special?0x685951:j%2?0xa58059:0xb08c67)
    if(b.kirov){
     for(const k of [3.36,3.69])strip(k,k+.15,.021,0xf4f0df)
     if(j%4<2)for(const k of [-9.46,-.24,7.73])strip(k,k+.14,.021,0xf4f0df)
@@ -222,7 +223,7 @@ export function buildBridges(scene,art,map,height){
      quad(point(b,a,curb),point(b,e,curb),point(b,e,curb,.12),point(b,a,curb,.12),0xaaa394)
     }else if(road){
      strip(side*(r-1),side*r,.075,0xc6bfb2)
-     strip(side*(r-1.18),side*(r-1.05),.012,0xf5f2e4)
+     if(!prof)strip(side*(r-1.18),side*(r-1.05),.012,0xf5f2e4)
     }
     const w=side*r,top=b.prud||b.pobeda||b.vokzal||b.first||b.kirov?.12:0
     if(b.overpass&&(a< -22||a>=10)){
@@ -241,6 +242,21 @@ export function buildBridges(scene,art,map,height){
   }
   if(special){lady(art,b,point,height);continue}
   if(b.road&&hypot(b.x+452,b.z-90)<5){yanRails(art,b,point);continue}
+  if(prof){
+   const t=atan2(b.dz,b.dx),n=8,delta=2*half/n
+   for(const side of [-1,1]){
+    const d=side*(r-.21)
+    for(let k=0;k<n;k++){
+     const s=-half+k*delta,a=point(b,s,d,.075),f=art.place(...a,t)
+     const rise=point(b,s+delta,d,.075)[1]-a[1]
+     f.box(delta/2,.17+rise/2,0,delta+.03,.46,.35,'#958470')
+     f.box(0,.58,0,.088,1.12,.088,'#544e3c')
+     f.rod(0,1.09,0,delta,1.09+rise,0,.102,'#716751')
+     for(let j=1;j<6;j++)f.box(j*delta/6,.69+rise*j/6,0,.042,.82,.042,'#504e40')
+    }
+   }
+   continue
+  }
   if(b.prud){prudRails(art,b,point);continue}
   if(b.overpass){overpassRails(art,b,point);continue}
   if(b.podkumok){podkumokRails(art,b,point);continue}
