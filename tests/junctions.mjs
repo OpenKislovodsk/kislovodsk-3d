@@ -16,6 +16,12 @@ function route(a,road={w:6},one=false){
  }
  return {segments,one,road,len}
 }
+const vash=route([1690,-1245,1766,-1203,1836,-1163],{w:5.5})
+const shcher=route([1806,-1273,1766,-1203,1726,-1133],{w:5.5})
+assert.equal(trafficPlan([vash,shcher]).signals.length,0)
+for(const controls of vash.controls)assert.equal(controls[0].yield,true)
+for(const controls of shcher.controls)assert.equal(controls[0].yield,false)
+
 const roads=[route([-70,0,0,0,70,0]),route([0,-70,0,0,0,70])]
 const plan=trafficPlan(roads)
 assert.equal(plan.signals.length,4)

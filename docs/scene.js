@@ -5,10 +5,10 @@ import {pyatCorner,pyatCornerBuilding} from './pyatCorner.js?v=1'
 import {gaidarWest,paintGaidarWest} from './gaidarWest.js?v=1'
 import {gaidarEast,paintGaidarEast} from './gaidarEast.js?v=1'
 import {paintGaidarSurface} from './gaidarSurface.js?v=1'
-import {vashWest,paintVashWest} from './vashWest.js?v=1'
-import {vashEast,paintVashEast} from './vashEast.js?v=1'
+import {vashWest,paintVashWest} from './vashWest.js?v=2'
+import {vashEast,paintVashEast} from './vashEast.js?v=2'
 import {veselayaNorth,paintVeselayaNorth} from './veselayaNorth.js?v=1'
-import {paintVashMarkings} from './vashMarkings.js?v=1'
+import {paintVashMarkings,vashApproach} from './vashMarkings.js?v=2'
 import {veselayaCourt,paintVeselayaCourt} from './veselayaCourt.js?v=1'
 import {pyatEntry} from './pyatEntry.js?v=1'
 import {osipEast} from './osipEast.js?v=1'
@@ -404,7 +404,7 @@ import {boulevardPair} from './boulevardPair.js?v=5'
 import {vehicles as createVehicles} from './vehicles.js?v=6'
 import {createParking} from './parking.js?v=35'
 let parking
-import {trafficPlan,signalLights} from './junctions.js?v=24'
+import {trafficPlan,signalLights} from './junctions.js?v=25'
 let trafficControl,signalUpdate
 import conflicts from './conflicts.js?v=9'
 import {trafficRoutes,demand} from './traffic.js?v=12'
@@ -730,9 +730,9 @@ function markings(c,roads,junctions,x,z,b,real,fine){
  if(abs(x-1420)<b+285&&abs(z+1225)<b+170)paintGaidarSurface(c,d.r,real,fine)
  if(abs(x-1290)<b+132&&abs(z+1300)<b+75)paintGaidarWest(c)
  if(abs(x-1625)<b+62&&abs(z+1111)<b+32)paintGaidarEast(c)
- if(abs(x-1480)<b+260&&abs(z+1370)<b+155)paintVashMarkings(c,d.r)
- if(abs(x-1330)<b+102&&abs(z+1450)<b+80)paintVashWest(c,fine&&b<=212)
- if(abs(x-1585)<b+178&&abs(z+1309)<b+106)paintVashEast(c,d.r,real)
+ if(abs(x-1440)<b+490&&abs(z+1390)<b+285)paintVashMarkings(c,d.r)
+ if(abs(x-1130)<b+312&&abs(z+1550)<b+198)paintVashWest(c,fine&&b<=212)
+ if(abs(x-1700)<b+290&&abs(z+1260)<b+190)paintVashEast(c,d.r,real)
  if(abs(x-1505)<b+88&&abs(z+1573)<b+166)paintVeselayaNorth(c,d.r,fine&&b<=212)
  if(abs(x-1370)<b+56&&abs(z+1350)<b+90)paintVeselayaCourt(c,d.r,fine)
  if(fine&&abs(x-1136)<b+4&&abs(z+1217)<b+4)paintPyatBump(c)
@@ -2361,6 +2361,7 @@ async function setup(){
  veselayaCourt(art,height,d.r)
  veselayaNorth(art,height,d.r)
  vashWest(art,height)
+ vashApproach(art,height)
  vashEast(art,height,d.r)
  osipEast(art,height,d.r)
  osipWest(art,height,d.r)
