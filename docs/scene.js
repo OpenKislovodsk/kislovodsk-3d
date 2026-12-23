@@ -1,3 +1,7 @@
+import {preparePik,pikBays,pikWalks,paintPik,pikStreet} from './pikStreet.js?v=1'
+import {pikSpa} from './pikSpa.js?v=1'
+import {pikMid} from './pikMid.js?v=1'
+import {pikWest} from './pikWest.js?v=1'
 import {prepareProf,profBays,profWalks,paintProf,profStreet} from './profStreet.js?v=1'
 import {profSpa} from './profSpa.js?v=1'
 import {profMid} from './profMid.js?v=1'
@@ -572,6 +576,7 @@ function markings(c,roads,junctions,x,z,b,real,fine){
  if(abs(x+1310)<b+370&&abs(z+665)<b+285)paintKrup(c,d.r,real,fine&&b<=212)
  if(abs(x+1080)<b+195&&abs(z+635)<b+90||abs(x+1705)<b+60&&abs(z+260)<b+235)paintTel(c,d.r,real,fine&&b<=212)
  if(abs(x+1350)<b+355&&abs(z+735)<b+280)paintKut(c,d.r,real,fine&&b<=212)
+ if(abs(x-370)<b+397&&abs(z-1193)<b+48)paintPik(c,d.r,real)
  if(abs(x-420)<b+580&&abs(z-1090)<b+170)paintProf(c,d.r,real,fine&&b<=212)
  if(abs(x-896)<b+565&&abs(z+1007)<b+240)paintZhuk(c,d.r,d.zhPaths,real,fine&&b<=212)
  if(abs(x-2070)<b+305&&abs(z+462)<b+160)paintDob(c,d.r,real,fine&&b<=212)
@@ -627,6 +632,11 @@ function markings(c,roads,junctions,x,z,b,real,fine){
      stroke(line,.34,'#25293312')
     }
    }
+  }
+  if(r.a===d.r[459][2]||r.a===d.r[1885][2])continue
+  if(r.a===d.r[483][2]){
+   for(const a of [r.a.slice(0,18),r.a.slice(42)])stroke(stripe({a,lines:new Map()},0),.14,'#eee8db',[3,6])
+   continue
   }
   if([390,387,350,2729,2969,1887].some(i=>r.a===d.r[i][2]))continue
   if(r.a===d.r[57][2]||r.a===d.r[1784][2])continue
@@ -1457,7 +1467,7 @@ function buildings(){
    roofscape(pts,tris,id,k,f,(p,h)=>vertex(p,top+h,0,0,roof))
   }
   for(let i=begin;i<g.rgb.length;i+=9)g.ids.push(id)
-  g.roofs.push([begin,g.rgb.length,roof,new C(entry?roofs[id]||'#'+entry.roof:roofTone(id,a))])
+  g.roofs.push([begin,g.rgb.length,roof,new C(id===8831?'#ad4932':id===8832||id===8833?'#979da2':entry?roofs[id]||'#'+entry.roof:roofTone(id,a))])
   const wallStart=g.rgb.length
   for(let j=0;j<pts.length;j++){
    let p=pts[j],q=pts[(j+1)%pts.length]
@@ -1495,7 +1505,7 @@ function put(m,x,y,z,w,h,d,color,angle=0,slope=0){
 const matte=color=>new T.MeshLambertMaterial({color,flatShading:true}),box=new T.BoxGeometry()
 function upload(...arr){for(let m of arr){m.instanceMatrix.needsUpdate=true;m.instanceMatrix.clearUpdateRanges();if(m.count)m.instanceMatrix.addUpdateRange(0,16*m.count);if(m.instanceColor){m.instanceColor.clearUpdateRanges();if(m.count)m.instanceColor.addUpdateRange(0,3*m.count);m.instanceColor.needsUpdate=true}}}
 import {canopyBatches,speciesAt} from './canopy.js?v=1'
-import {fences} from './fences.js?v=16'
+import {fences} from './fences.js?v=17'
 let showFences,canopy,px=Infinity,pz=Infinity,pd=0,treeEyeX=Infinity,treeEyeZ=Infinity
 function forest(){
  showFences=fences(scene,touchDevice)
@@ -1611,7 +1621,7 @@ function traffic(){
  trafficControl=trafficPlan(roadRoutes,conflicts)
  signalUpdate=signalLights(trafficControl.signals,carGroup,T,batch,put,upload,bridgeGround,touchDevice)
  nearCars=createVehicles(carGroup,touchDevice,prepareFade)
- parking=createParking(carGroup,touchDevice,lampSites,zebraSites,hotelBays(d.r[10][2]).concat(mallBays(),hallBays(),shopBays(),lyceumBays(),bays94(d.r),bays151(d.r),rebrovaBays(),stationBays(),slopeBays(d.r),firstBays(),birchBays(),miraBays(),herzenBays(),libraryBays(),yanBays(),chkalovBays(),roseBays(),museumBays(),hillBays(),cascadeBays(d.r),volBays(d.r),kirovBays(d.r),gateBays(),riseBays(d.r),aviationBays(d.r),zhBays(d.r),dzBays(d.r),perBays(d.r),sanBays(d.r),geBays(d.r),kolBays(d.r),lerBays(d.r),darBays(d.r),marketBays(d.r),oktBays(d.r),interBays(d.r),kurgBays(d.r),katBays(d.r),ermBays(d.r),zetBays(d.r),velBays(d.r),mosBays(d.r),shirBays(d.r),kubBays(d.r),rubBays(d.r),krupBays(d.r),telBays(d.r),kutBays(d.r),ozBays(d.r),kuiBays(d.r),gubBays(d.r),linBays(d.r),dekBays(d.r),dobBays(d.r),zhukBays(d.r),profBays(d.r)))
+ parking=createParking(carGroup,touchDevice,lampSites,zebraSites,hotelBays(d.r[10][2]).concat(mallBays(),hallBays(),shopBays(),lyceumBays(),bays94(d.r),bays151(d.r),rebrovaBays(),stationBays(),slopeBays(d.r),firstBays(),birchBays(),miraBays(),herzenBays(),libraryBays(),yanBays(),chkalovBays(),roseBays(),museumBays(),hillBays(),cascadeBays(d.r),volBays(d.r),kirovBays(d.r),gateBays(),riseBays(d.r),aviationBays(d.r),zhBays(d.r),dzBays(d.r),perBays(d.r),sanBays(d.r),geBays(d.r),kolBays(d.r),lerBays(d.r),darBays(d.r),marketBays(d.r),oktBays(d.r),interBays(d.r),kurgBays(d.r),katBays(d.r),ermBays(d.r),zetBays(d.r),velBays(d.r),mosBays(d.r),shirBays(d.r),kubBays(d.r),rubBays(d.r),krupBays(d.r),telBays(d.r),kutBays(d.r),ozBays(d.r),kuiBays(d.r),gubBays(d.r),linBays(d.r),dekBays(d.r),dobBays(d.r),zhukBays(d.r),profBays(d.r),pikBays(d.r)))
  let cap=8400
  tail=batch(box,new T.MeshBasicMaterial({color:0xff351a}),cap*2,carGroup)
  targets=[batch(box,matte(0xffffff),cap*4,carGroup),batch(box,matte('#354960'),cap,carGroup),batch(box,matte('#212635'),cap*2,carGroup)]
@@ -2082,7 +2092,7 @@ async function setup(){
  for(const build of [miraNorth,miraMiddle,miraSouth])build(art,height,d.r)
  mira(art,height,zebraSites)
  for(const build of [herzenWest,herzenMiddle,herzenEast,herzen,krasLibrary,krasSouth,berezovskaya,birchBend,yanovsky,yanHotel,shaumNorth,shaumSouth,chkalovNorth,chkalovMiddle,chkalovSouth,chkalov,roseMarket,roseBend,roseSouth,rose,semashko,khmel,shalStreet,museumSigns,stopani,uritsky,leninGarden,hillSigns,leninSouth,solzhenitsyn,dzerzhinsky,cascadeSigns,volNorth,volBend,dzSouth,volEast,kirovStreet,kirovFront,kirovArch,shalGrove])build(art,height,d.r)
- for(const build of [profWest,profMid,profSpa,profStreet,zhukWest,zhukMid,zhukEast,zhukStreet,dobEast,dobCourt,dobCorner,dobStreet,dekNorth,dekEast,dekClub,dekTrees,linWest,linGast,linHill,linSigns,gubNorth,gubMiddle,gubSouth,kuiNorth,kuiMiddle,kuiSouth,ozStreet,ozWest,gastWest,ozEast])build(art,height,d.r,d.p,city.b,lampSites)
+ for(const build of [pikWest,pikMid,pikSpa,pikStreet,profWest,profMid,profSpa,profStreet,zhukWest,zhukMid,zhukEast,zhukStreet,dobEast,dobCourt,dobCorner,dobStreet,dekNorth,dekEast,dekClub,dekTrees,linWest,linGast,linHill,linSigns,gubNorth,gubMiddle,gubSouth,kuiNorth,kuiMiddle,kuiSouth,ozStreet,ozWest,gastWest,ozEast])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [kutStreet,kutWest,kutShops,kutEast])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [telStreet,telEdge,telBlock,kutEdge])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [krupStreet,krupWest,krupMid,krupEast])build(art,height,d.r,d.p,city.b,lampSites)
@@ -2132,7 +2142,7 @@ async function setup(){
  forest();traffic();trains=railway();complex=plaza(scene)
  sky=atmosphere(scene);pins=lightPins(scene,lampSites,height);weather=seasonMaterials(scene,ground,near,mountains,complex,carGroup)
  obstacles=clearance(scene,blocks,complex,ringCliff,height,riverDecks,spans)
- walkers=pedestrians(scene,sanWalks(perWalks(zhWalks(lunaWalks(aviationWalks(riseWalks(fitnessWalks(recreationalWalks(kirovPaths(volPaths(cascadePaths(hillPaths(walkingMap(lerWalks(marketWalks(oktWalks(kurgWalks(katWalks(ermWalks(zetWalks(velWalks(mosWalks(shirWalks(kubWalks(rubWalks(krupWalks(telWalks(kutWalks(ozWalks(kuiWalks(gubWalks(linWalks(profWalks(zhukWalks(dobWalks(dekWalks(d)))))))))))))))))))))))))))))))))))),obstacles,touchDevice,complex.entrance,trafficControl,zebraSites)
+ walkers=pedestrians(scene,sanWalks(perWalks(zhWalks(lunaWalks(aviationWalks(riseWalks(fitnessWalks(recreationalWalks(kirovPaths(volPaths(cascadePaths(hillPaths(walkingMap(lerWalks(marketWalks(oktWalks(kurgWalks(katWalks(ermWalks(zetWalks(velWalks(mosWalks(shirWalks(kubWalks(rubWalks(krupWalks(telWalks(kutWalks(ozWalks(kuiWalks(gubWalks(linWalks(pikWalks(profWalks(zhukWalks(dobWalks(dekWalks(d))))))))))))))))))))))))))))))))))))),obstacles,touchDevice,complex.entrance,trafficControl,zebraSites)
  const imagery=landscape(ground,near,mountains,refresh)
  updateEarth=horizon(scene,cam,refresh,height,imagery)
 }
@@ -3174,6 +3184,7 @@ async function start(){
  ;[survey,city,d,raw,dem,roofs,lake,ridgeData,gardens]=await Promise.all([images,...downloads])
  await paintStep(58)
  prepareProf(d,city)
+ preparePik(d,city)
  prepareZhuk(d)
  preparePer(d)
  prepareDz(d)
