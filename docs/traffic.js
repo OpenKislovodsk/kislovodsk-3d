@@ -57,7 +57,10 @@ export function trafficRoutes(d,city,streetsByPath,lampSites=[]){
   if(len<22)continue
   let mid=segments[floor(segments.length/2)],central=clamp(1.48-hypot(mid.x+220,mid.z+560)/1120,0,1)
   let main=/Первомайский|Кирова|Куйбышева|Победы|Вокзальная|проспект Ленина|Дзержинского|Желябова|проспект Мира|40 лет Октября/.test(name)
-  routes.push({name,segments,len,one,road,central,main,seed:routes.length+1})
+  // Retain the seed slot for the surveyed foot passage, since signal
+  // conflicts and links use stable one-based positions in this array.
+  const footOnly=a[0]===-283&&a[1]===933&&a.at(-2)===-215&&a.at(-1)===937
+  routes.push({name,segments,len,one,road,central,main,footOnly,seed:routes.length+1})
  }
  return exits(routes)
 }
@@ -73,6 +76,7 @@ export function demand(roadRoutes,time,flow){
  let excess=0,capacity=0
 
  for(let route of roadRoutes){
+  if(route.footOnly)continue
   let {len,segments,seed,one,central,main}=route
   let jam=peak*central*(main?1:.06)
   let amount=density*len*((1+central*2.15+(main?.85:0))/142+jam*.088)
@@ -175,6 +179,7 @@ function exits(routes){
   nodes.get(k).push({x,z,dx,dz,length,r})
  }
  for(const r of routes)for(const g of r.segments){
+  if(r.footOnly)continue
   const {x,z,dx,dz}=g,l=g.end-g.start
   for(const k of [key(x,z),key(x+l*dx,z+l*dz)])degree.set(k,(degree.get(k)||0)+1)
   link(x,z,dx,dz,l,r)

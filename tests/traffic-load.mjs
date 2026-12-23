@@ -1,3 +1,4 @@
+import {lerBays} from '../docs/lerStreet.js'
 import {kolBays} from '../docs/kolStreet.js'
 import {geBays} from '../docs/geStreet.js'
 import {sanBays} from '../docs/sanWalk.js'
@@ -25,6 +26,8 @@ const streets=new Map(map.r.map(([w,name,path],i)=>{
 }))
 const routes=trafficRoutes(map,city,streets)
 const fleet=new Map(demand(routes,18,5).map(c=>[c.key,{...c,to:1}]))
+assert.equal(routes.filter(r=>r.footOnly).length,1)
+assert.ok([...fleet.values()].every(c=>!routes[c.seed-1].footOnly))
 const plan=trafficPlan(routes,conflicts)
 const east=routes.find(r=>r.one&&r.name==='улица Герцена')
 assert.ok(east&&east.segments.every(g=>g.dx>0))
@@ -57,7 +60,7 @@ for(const z of [-780,-944])assert.ok(crossings.some(w=>w.z===z&&!w.junction&&w.w
 console.log('crossings',crossings.length)
 plan.arrange(fleet,0)
 const grid=spacing(),steps=Number(process.env.STEPS||120)
-const parked=JSON.parse(read('parking.json')).concat(zhBays(map.r),dzBays(map.r),perBays(map.r),sanBays(map.r),geBays(map.r),kolBays(map.r)).flatMap(([x,z,a],i)=>excludedBays.has(i)||replacedBay(i)?[]:[{x,z,dx:Math.sin(a),dz:Math.cos(a),required:5.65}])
+const parked=JSON.parse(read('parking.json')).concat(zhBays(map.r),dzBays(map.r),perBays(map.r),sanBays(map.r),geBays(map.r),kolBays(map.r),lerBays(map.r)).flatMap(([x,z,a],i)=>excludedBays.has(i)||replacedBay(i)?[]:[{x,z,dx:Math.sin(a),dz:Math.cos(a),required:5.65}])
 const visited=new Set()
 let transfers=0,multiple=0
 let red=0,passed=0,walks=0,contacts=0,exits=0

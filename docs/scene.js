@@ -1,3 +1,7 @@
+import {lerFront} from './lerFront.js?v=1'
+import {gagFront} from './gagFront.js?v=1'
+import {yarFront} from './yarFront.js?v=1'
+import {lerStreet,lerBays,paintLer,lerWalks} from './lerStreet.js?v=1'
 import {kolFront} from './kolFront.js?v=1'
 import {sapFront} from './sapFront.js?v=1'
 import {yanBridge} from './yanBridge.js?v=1'
@@ -159,10 +163,10 @@ import {pedestrians} from './pedestrians.js?v=10'
 import {vehicles as createVehicles} from './vehicles.js?v=6'
 import {createParking} from './parking.js?v=18'
 let parking
-import {trafficPlan,signalLights} from './junctions.js?v=17'
+import {trafficPlan,signalLights} from './junctions.js?v=18'
 let trafficControl,signalUpdate
 import conflicts from './conflicts.js?v=9'
-import {trafficRoutes,demand} from './traffic.js?v=6'
+import {trafficRoutes,demand} from './traffic.js?v=7'
 let obstacles,walkers,nearCars
 import {orbitPath} from './orbit.js?v=12'
 import {atmosphere,seasonMaterials,lightPins} from './atmosphere.js?v=51'
@@ -429,7 +433,7 @@ function markings(c,roads,junctions,x,z,b,real,fine){
  c.lineCap='round'
  for(let [extra,color] of [[1.94,real?'#aca698':'#e4dac3'],[1.04,'#827f77'],[.87,'#d1cdc0'],[.52,'#484a4b'],[.17,'#757579'],[0,asphalt]]){
   for(let r of roads){
-   if(r.walk||r.a===d.r[508][2])continue
+   if(r.walk||r.a===d.r[396][2]||r.a===d.r[508][2])continue
    if(r.w<4.5&&!r.paved){
     if(extra===0)stroke(r.p,r.w+.28,real?'#888684':'#bcb8ae')
     continue
@@ -449,6 +453,7 @@ function markings(c,roads,junctions,x,z,b,real,fine){
  if(b<=212&&abs(x-1180)<b+390&&abs(z+94)<b+123)paintSan(c,d.r,real,fine)
  if(b<=212&&abs(x+720)<b+120&&abs(z-414)<b+284)paintGe(c,d.r,real,fine)
  if(b<=212&&abs(x+526)<b+245&&abs(z-498)<b+280)paintKol(c,d.r,real,fine)
+ if(b<=212&&abs(x+218)<b+116&&abs(z-912)<b+210)paintLer(c,d.r,real,fine)
  // Cut the paint back at intersections; curbs are already joined by stroke order.
  const mask=new Path2D()
  mask.rect(x-b,z-b,2*b,2*b)
@@ -496,6 +501,18 @@ function markings(c,roads,junctions,x,z,b,real,fine){
      stroke(line,.34,'#25293312')
     }
    }
+  }
+  if(r.a===d.r[396][2]||r.a===d.r[2970][2]||r.a===d.r[393][2]||r.a===d.r[2971][2])continue
+  if(r.a===d.r[511][2]||r.a===d.r[292][2]){
+   const line=stripe(r,0)
+   if(r.a===d.r[292][2])stroke(line,.15,'#f4f1df',[3.6,4])
+   else{
+    c.save();c.beginPath();c.rect(-340,752,110,123);c.rect(-340,978,110,98);c.clip()
+    stroke(line,.151,'#fff9ed');c.restore()
+    c.save();c.beginPath();c.rect(-340,875,110,103);c.clip()
+    stroke(line,.151,'#fff9ed',[3.6,4]);c.restore()
+   }
+   continue
   }
   if(r.a===d.r[441][2]||r.a===d.r[440][2]||r.a===d.r[500][2]||r.a===d.r[499][2]||r.a===d.r[291][2]||r.a===d.r[353][2])continue
   if(r.a===d.r[445][2]||r.a===d.r[1610][2])continue
@@ -726,10 +743,11 @@ function roads(){
  add([56,-123,119,-123,155,-114,188,-99,188,-89,158,-98,129,-103,62,-105],'#d4b898')
  add([61,-107,130,-105,152,-98,137,-94,116,-80,100,-76,84,-82,61,-98],'#797979')
  add([152,-88,179,-80,183,-86,160,-97],'#cdb49a')
- for(let [id,[w,n,a]] of d.r.entries())if(id!==508&&id!==81&&id!==1685&&!lunaLane(id)&&!parkLane(id)&&!fitnessLane(id))add(a,'#fcf3dc',w+3.4)
- for(let [id,[w,n,a]] of d.r.entries())if(id!==508&&id!==81&&id!==1685&&!lunaLane(id)&&!parkLane(id)&&!fitnessLane(id))add(a,w<4?'#bcb8ae':'#919599',w+.45)
+ for(let [id,[w,n,a]] of d.r.entries())if(id!==396&&id!==508&&id!==81&&id!==1685&&!lunaLane(id)&&!parkLane(id)&&!fitnessLane(id))add(a,'#fcf3dc',w+3.4)
+ for(let [id,[w,n,a]] of d.r.entries())if(id!==396&&id!==508&&id!==81&&id!==1685&&!lunaLane(id)&&!parkLane(id)&&!fitnessLane(id))add(a,w<4?'#bcb8ae':'#919599',w+.45)
  addAviation(add,d.r)
  addLenin(add,d.r)
+ add(d.r[396][2],'#b7a991',2.86)
  addSan(add,d.r)
  addLuna(add,d.r)
  addFitness(add,d.r)
@@ -1369,7 +1387,7 @@ function traffic(){
  trafficControl=trafficPlan(roadRoutes,conflicts)
  signalUpdate=signalLights(trafficControl.signals,carGroup,T,batch,put,upload,bridgeGround,touchDevice)
  nearCars=createVehicles(carGroup,touchDevice,prepareFade)
- parking=createParking(carGroup,touchDevice,lampSites,zebraSites,hotelBays(d.r[10][2]).concat(mallBays(),hallBays(),shopBays(),lyceumBays(),bays94(d.r),bays151(d.r),rebrovaBays(),stationBays(),slopeBays(d.r),firstBays(),birchBays(),miraBays(),herzenBays(),libraryBays(),yanBays(),chkalovBays(),roseBays(),museumBays(),hillBays(),cascadeBays(d.r),volBays(d.r),kirovBays(d.r),gateBays(),riseBays(d.r),aviationBays(d.r),zhBays(d.r),dzBays(d.r),perBays(d.r),sanBays(d.r),geBays(d.r),kolBays(d.r)))
+ parking=createParking(carGroup,touchDevice,lampSites,zebraSites,hotelBays(d.r[10][2]).concat(mallBays(),hallBays(),shopBays(),lyceumBays(),bays94(d.r),bays151(d.r),rebrovaBays(),stationBays(),slopeBays(d.r),firstBays(),birchBays(),miraBays(),herzenBays(),libraryBays(),yanBays(),chkalovBays(),roseBays(),museumBays(),hillBays(),cascadeBays(d.r),volBays(d.r),kirovBays(d.r),gateBays(),riseBays(d.r),aviationBays(d.r),zhBays(d.r),dzBays(d.r),perBays(d.r),sanBays(d.r),geBays(d.r),kolBays(d.r),lerBays(d.r)))
  let cap=8400
  tail=batch(box,new T.MeshBasicMaterial({color:0xff351a}),cap*2,carGroup)
  targets=[batch(box,matte(0xffffff),cap*4,carGroup),batch(box,matte('#354960'),cap,carGroup),batch(box,matte('#212635'),cap*2,carGroup)]
@@ -1840,6 +1858,7 @@ async function setup(){
  for(const build of [miraNorth,miraMiddle,miraSouth])build(art,height,d.r)
  mira(art,height,zebraSites)
  for(const build of [herzenWest,herzenMiddle,herzenEast,herzen,krasLibrary,krasSouth,berezovskaya,birchBend,yanovsky,yanHotel,shaumNorth,shaumSouth,chkalovNorth,chkalovMiddle,chkalovSouth,chkalov,roseMarket,roseBend,roseSouth,rose,semashko,khmel,shalStreet,museumSigns,stopani,uritsky,leninGarden,hillSigns,leninSouth,solzhenitsyn,dzerzhinsky,cascadeSigns,volNorth,volBend,dzSouth,volEast,kirovStreet,kirovFront,kirovArch,shalGrove])build(art,height,d.r)
+ for(const build of [lerFront,gagFront,yarFront,lerStreet])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [kolFront,sapFront,yanBridge,kolStreet])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [cherEdge,geNorth,geSouth,geStreet])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [sanEdge,leninTerrace,leninGrove,sanStreet])build(art,height,d.r,d.p,city.b,lampSites)
@@ -1871,7 +1890,7 @@ async function setup(){
  forest();traffic();trains=railway();complex=plaza(scene)
  sky=atmosphere(scene);pins=lightPins(scene,lampSites,height);weather=seasonMaterials(scene,ground,near,mountains,complex,carGroup)
  obstacles=clearance(scene,blocks,complex,ringCliff,height,riverDecks,spans)
- walkers=pedestrians(scene,sanWalks(perWalks(zhWalks(lunaWalks(aviationWalks(riseWalks(fitnessWalks(recreationalWalks(kirovPaths(volPaths(cascadePaths(hillPaths(walkingMap(d))))))))))))),obstacles,touchDevice,complex.entrance,trafficControl,zebraSites)
+ walkers=pedestrians(scene,sanWalks(perWalks(zhWalks(lunaWalks(aviationWalks(riseWalks(fitnessWalks(recreationalWalks(kirovPaths(volPaths(cascadePaths(hillPaths(walkingMap(lerWalks(d)))))))))))))),obstacles,touchDevice,complex.entrance,trafficControl,zebraSites)
  const imagery=landscape(ground,near,mountains,refresh)
  updateEarth=horizon(scene,cam,refresh,height,imagery)
 }
