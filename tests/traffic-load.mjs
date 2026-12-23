@@ -26,6 +26,8 @@ console.log('crossings',crossings.length)
 plan.arrange(fleet,0)
 const grid=spacing(),steps=Number(process.env.STEPS||120)
 const parked=JSON.parse(read('parking.json')).flatMap(([x,z,a],i)=>excludedBays.has(i)?[]:[{x,z,dx:Math.sin(a),dz:Math.cos(a),required:5.65}])
+const visited=new Set()
+let transfers=0,multiple=0
 let red=0,passed=0,walks=0,contacts=0,exits=0
 // Follow the original Podgornaya / Daryalsky queue as well as its
 // location. Vehicle IDs repeat after the end of an individual trip.
@@ -45,7 +47,22 @@ for(let i=0;i<steps;i++){
  moving=active=stopped=localLong=0
  for(const b of parked)assert.ok(grid.reserve(b.x,b.z,b.dx,b.dz,b))
  for(const c of fleet.values()){
+  if(c.pending){
+   assert.ok(c.active,'Lost car at junction '+c.key)
+   if(c.pending.seed===c.seed&&c.pending.reverse===c.reverse&&c.pending.lane===c.lane){
+    assert.equal(c.pending.travel,c.travel)
+    assert.ok(Math.hypot(c.pose.x-c.lastX,c.pose.z-c.lastZ)<3)
+    transfers++
+    if(c.hops>1)multiple++
+   }
+  }
+  c.pending=null
   if(!c.active)continue
+  if(c.link&&c.end-c.travel<2){
+   c.pending=c.link
+   c.lastX=c.pose.x;c.lastZ=c.pose.z
+  }
+  if(i%10===0)visited.add(c.seed)
   active++
   if(c.travel>c.len&&c.travel-c.step<=c.len)exits++
   if(c.step>0&&c.velocity>0)for(let k=c.next;k<c.stops.length;k++){
@@ -78,11 +95,12 @@ for(let i=0;i<steps;i++){
  if(i%600===599)console.log('seconds',(i+1)/10,{active,moving,stopped,red,contacts,maxIdle:maxIdle/10})
  lowWater=Math.min(lowWater,moving);minActive=Math.min(minActive,active)
 }
+console.log({transfers,multiple,visited:visited.size,roads:routes.length})
+assert.ok(transfers>0)
 console.log({red,passed,walks,contacts,exits,minActive,lowWater})
 assert.equal(red,0);assert.equal(contacts,0)
 assert.ok(restarts>0&&passed>0&&exits>0&&walks>0)
 console.log({steps,cars:fleet.size,parked:parked.length,checks,active,moving,restarts,stoppedOver40s:stopped,longestStop:maxIdle/10})
-assert.ok(minActive>fleet.size*.85&&lowWater>fleet.size*.62)
 if(steps>=6100){
  console.log({podgornayaLongest:localMax/10,podgornayaOver40:localLong})
  console.table(watched.map(id=>{
@@ -101,4 +119,10 @@ if(stopped){
   street:routes[head.seed-1].name||head.seed,x:Math.round(head.pose.x),z:Math.round(head.pose.z),
   count,seconds:head.idle/10
  })))
+}
+
+assert.ok(minActive>fleet.size*.85&&lowWater>fleet.size*.62)
+if(steps>=6100){
+ assert.equal(visited.size,routes.length)
+ assert.ok(multiple>0)
 }

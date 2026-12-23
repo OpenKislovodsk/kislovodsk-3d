@@ -46,11 +46,29 @@ export function crosswalks(control,zebras,roads,terrain){
    if(hypot(u-x,v-z)>2.25||(u-x)*dx+(v-z)*dz<-.5)continue
    x=u;z=v;angle=a;w=size
   }
+  add(x,z,w,angle,j,existing)
+ }
+ // Surveyed crossings away from signalised junctions. Keep the original
+ // markings, including their orientation, and never invent a traffic light.
+ for(const [x,z,w,angle] of zebras){
+  if(control.signals.some(({stop:{junction:j}})=>hypot(x-j.x,z-j.z)<j.width/2+10))continue
+  add(x,z,w,angle,null,true)
+ }
+ return walks
+
+ function add(x,z,w,angle,j,existing){
   const u=-sin(angle),v=cos(angle),reach=w*.5+1.2
-  if(!roads(x,z)||control.signals.some(a=>a.stop.junction!==j&&hypot(x-a.stop.junction.x,z-a.stop.junction.z)<a.stop.junction.width*.5+3))continue
-  if(reach>8.8||walks.some(a=>hypot(a.x-x,a.z-z)<5.3))continue
+  if(!roads(x,z)||control.signals.some(a=>a.stop.junction!==j&&hypot(x-a.stop.junction.x,z-a.stop.junction.z)<a.stop.junction.width*.5+3))return
+  if(reach>8.8||walks.some(a=>hypot(a.x-x,a.z-z)<5.3))return
+  const walkers=lanes(x,z,u,v,reach)
+  if(!walkers.length)return
+  if(!existing)zebras.push([x,z,w,angle,0])
+  if(j)j.pedestrian=20
+  walks.push({x,z,u,v,reach,walkers,junction:j,width:3.7,next:abs(x*3+z*7)%19})
+ }
+ function lanes(x,z,u,v,reach){
   const ends=[-1,1].map(s=>[x+s*u*reach,z+s*v*reach])
-  if(ends.some(([a,b])=>roads(a,b)||terrain.blocked(a,b)))continue
+  if(ends.some(([a,b])=>roads(a,b)||terrain.blocked(a,b)))return []
   const walkers=[]
   for(const side of [-1,1]){
    const ox=x+side*v*.49,oz=z-side*u*.49
@@ -66,13 +84,8 @@ export function crosswalks(control,zebras,roads,terrain){
    }
    if(safe)walkers.push({side,ox,oz,speed:max(1.32,reach*2/11.5)+walks.length%4*.042,seed:500000+walks.length*131+side})
   }
-  if(walkers.length){
-   if(!existing)zebras.push([x,z,w,angle,0])
-   j.pedestrian=20
-   walks.push({x,z,u,v,reach,walkers,junction:j,width:3.7})
-  }
+  return walkers
  }
- return walks
 }
 
 // A start permission is latched once. A pedestrian already crossing
@@ -85,15 +98,29 @@ export function stepCrossing(walk,agent,control,t){
   agent.turn=agent.start+duration
   agent.start=null
  }
- if(agent.start==null&&(agent.turn==null||t-agent.turn>2)&&control.canWalk(junction,t)){
+ if(agent.start==null&&(agent.turn==null||t-agent.turn>2)&&
+    (junction?control.canWalk(junction,t):t>=walk.next||t<walk.batchEnd)){
   const n=ceil(reach*2)
   let clear=true
   for(let k=0;k<=n;k++){
    const s=reach*(2*k/n-1)
    if(!control.clear(walk.x+u*s,walk.z+v*s,1.17)){clear=false;break}
   }
+  // Only the first arrival requests a gap. Opposite walkers can share
+  // the reservation, then leave a full interval for the queue to drain.
+  if(clear&&!junction&&!(t<walk.batchEnd)){
+   clear=control.canReserveCrossing(walk.x,walk.z,u,v,reach)
+   if(clear){
+    walk.batchEnd=t+.5
+    walk.next=t+duration+18+abs(walk.x+walk.z)%12
+   }else walk.next=t+.25
+  }
   if(clear){
-   control.reserveCrossing?.(walk.x,walk.z,u,v,reach,t+duration+.12)
+   const until=t+duration+.12
+   if(!walk.until||walk.until<until){
+    control.reserveCrossing?.(walk.x,walk.z,u,v,reach,until)
+    walk.until=until
+   }
    agent.start=t
   }
  }

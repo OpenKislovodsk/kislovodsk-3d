@@ -3,6 +3,7 @@ import * as T from './three.module.min.js'
 // Two heads face one another across each marked crossing. Only the
 // silhouettes change, and only on the edges of signal phases.
 export function crossingLights(scene,walks,control,terrain){
+ walks=walks.filter(a=>a.junction)
  if(!walks.length)return
  const geometry=new T.BoxGeometry(),m=new T.Matrix4(),color=new T.Color()
  const posts=new T.InstancedMesh(geometry,new T.MeshLambertMaterial(),walks.length*10)

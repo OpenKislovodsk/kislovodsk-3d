@@ -29,3 +29,28 @@ for(let i=0;i<800;i++){
 }
 assert.ok(crossed)
 console.log('Through route, turning restrictions, disabled demand and blocked roads passed')
+
+// Keep the same vehicle object, mesh selection and world trajectory even
+// when refreshing density on the frame following a street change.
+const identity=car.key,model=car.rankModel,source=car.seed,target=car.link
+assert.ok(target&&target.seed!==source)
+let travelled=0,joined=false
+for(let i=0;i<90&&travelled<32;i++){
+ const {x,z}=car.pose
+ plan.advance(fleet,90+i/10)
+ assert.ok(car.active&&fleet.get(identity)===car)
+ assert.equal(car.rankModel,model)
+ const ds=Math.hypot(car.pose.x-x,car.pose.z-z)
+ assert.ok(ds<=car.speed*.15+.5)
+ travelled+=ds
+ if(car.seed!==source&&!joined){
+  assert.equal(car.seed,target.seed)
+  assert.equal(car.travel,target.travel)
+  assert.ok(car.velocity>0)
+  plan.arrange(fleet,90+i/10)
+  assert.equal(car.queue.filter(v=>v===car).length,1)
+  joined=true
+ }
+}
+assert.ok(joined&&travelled>=32)
+console.log('Continuous street change and fleet refresh passed')

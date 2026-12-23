@@ -1,3 +1,4 @@
+import {roadLinks} from './links.js?v=1'
 import {roadPose} from './vehicles.js?v=5'
 // Signals here represent a simulated traffic plan, not surveyed light positions.
 const {min,max,hypot,abs,round,sqrt,floor,atan2}=Math
@@ -74,9 +75,9 @@ export function junctions(routes){
   if(i&&route.one)continue
   for(const via of path.via||[]){
    const j=nodes.get(round(via.x*10)*1000000+round(via.z*10))
-   const approach=j?.entries?.find(a=>a.s>0&&a.dx*via.dx+a.dz*via.dz>.999)
+   const approach=j?.entries?.find(a=>!a.connector&&a.s>0&&a.dx*via.dx+a.dz*via.dz>.999)
    if(!approach)continue
-   const stop={...approach,s:via.s,left:via.left,connector:true}
+   const stop={...approach,s:via.s,left:via.left,connector:true,approach}
    route.controls[i].push(stop);j.entries.push(stop)
   }
  }
@@ -111,6 +112,28 @@ function occupancy(){
   }
   return true
  }
+ // Project approaching cars onto the stripe normal. A walker waits if
+ // any driver would have to brake harder than 3 m/s² on the next step.
+ function crossing(x,z,u,v,reach,frame){
+  const k=cell(x,z)
+  for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++){
+   for(let a=heads[(k+i*4099+j)&131071];a;a=a.link){
+    if(a.crossing)continue
+    const rate=a.dx*v-a.dz*u
+    if(abs(rate)<.35)continue
+    const rx=x-a.x,rz=z-a.z,d=(rx*v-rz*u)/rate
+    if(d<=0||d>35||abs((rx-d*a.dx)*u+(rz-d*a.dz)*v)>reach+a.w)continue
+    const gap=d-a.half-(1.8+a.w*abs(a.dx*u+a.dz*v))/abs(rate)
+    if(frame==null){
+     if(gap<a.velocity*a.velocity/6+.15*a.velocity-.01)return false
+    }else{
+     a.crossRoom=a.crossFrame===frame?min(gap,a.crossRoom):gap
+     a.crossFrame=frame
+    }
+   }
+  }
+  return true
+ }
  function blocked(a,except){
   const key=cell(a.x,a.z),{x,z,dx,dz,half,w}=a
   for(let i=-4099;i<=4099;i+=4099)for(let j=-1;j<=1;j++){
@@ -128,7 +151,7 @@ function occupancy(){
   }
   return false
  }
- return {add,remove,blocked,vacant:clear,clear:()=>heads.fill(null)}
+ return {add,remove,blocked,crossing,vacant:clear,clear:()=>heads.fill(null)}
 }
 
 // The x,z plane points east and south. A negative cross product is a left turn.
@@ -143,26 +166,45 @@ function canEnter(c,stop,time,gap,room){
  const j=stop.junction
  if(j.lit&&phase(stop,time)!==green)return false
  // Leave the box clear when a stationary queue extends past its exit.
- if(room<gap+2*stop.gap+c.required&&c.leader?.velocity<1&&c.wait<3)return false
+ // Moving the line upstream does not move the far edge of the road.
+ const edge=(j.width||6)*.5
+ if(room<gap+stop.gap+edge+c.required&&c.leader?.velocity<1)return false
  if(gap>14)return true
- if(!j.lit&&c.zones.some(a=>a.start<=c.travel&&a.end>=c.travel))return true
  if(!j.lit&&!stop.left&&c.zones.length)return true
+ if(!j.lit&&c.zones.some(a=>a.start<=c.travel&&a.end>=c.travel))return true
+
  for(const other of j.entries){
   const b=other.first
   if(!b||b===c||other===stop)continue
   const distance=other.s-b.travel
   const opposite=stop.dx*other.dx+stop.dz*other.dz<-.72
-  if(distance<=-b.required/2-1)continue
+  if(distance<=-b.required/2-edge)continue
   const inside=distance<other.gap+b.required/2-.01
   if(inside){
-   if(b.wait>2)continue
+   // A stopped car still occupies the box. A driver waiting upstream
+   // behind another passage must not close the entire junction.
+   if(b.velocity<.1&&(distance>edge+b.required/2||b.wait>2&&c.zones.length||needsExit(b,c,++traversal)))continue
    if(other.group!==stop.group||opposite&&(stop.left||other.left))return false
   }else if(stop.left&&opposite&&!other.left&&distance<=other.gap+3+max(4,b.velocity*3.5)){
-   if((b.wait||0)<3&&(!j.lit||phase(other,time)===green))return false
+   if(j.lit&&phase(other,time)!==green)continue
+   if(b.velocity<.1&&b.leader?.velocity<1&&b.leader.travel-b.travel<10)continue
+   if(b.velocity<.1&&b.zones.some(a=>a.start>=b.travel&&a.start-b.travel<12&&a.other.count))continue
+   if(!needsExit(b,c,++traversal))return false
   }
  }
  if(j.lit||gap>3)return true
- if(!(j.release>time)&&j.entries.some(a=>a.group!==stop.group&&!a.left&&a.first?.wait>max(4,c.wait||0)&&a.s-a.first.travel<a.gap+4&&a.s-a.first.travel>a.gap+2))return false
+ // At an uncontrolled junction, retain the turn of the longest waiting
+ // approach. Resolve simultaneous arrivals by group, not fleet iteration.
+ if(!(j.release>time))for(const a of j.entries){
+  const b=a.first
+  if(!b||b===c||a.group===stop.group)continue
+  const ahead=a.s-b.travel-a.gap-b.required/2
+  if(ahead<-.01||ahead>3)continue
+  if(b.leader?.velocity<1&&b.leader.travel-b.leader.required/2-1.23<a.s+edge+b.required)continue
+  if(a.left&&!stop.left)continue
+  const delta=(b.wait||0)-(c.wait||0)
+  if(delta>0||delta===0&&(stop.left&&!a.left||a.left===stop.left&&a.group<stop.group))return false
+ }
  if(j.release>time&&j.owner!==stop.group)return false
  if(j.release==null||j.release<=time){
   j.owner=stop.group;j.release=time+3
@@ -176,7 +218,7 @@ function passages(rows){
  const byLane=new Map()
  function arm(key,start,end){
   if(!byLane.has(key))byLane.set(key,[])
-  const a={start:start-1.75,end:end+1,count:0}
+  const a={key,start:start-1.75,end:end+1,count:0}
   byLane.get(key).push(a)
   return a
  }
@@ -278,6 +320,10 @@ export function trafficPlan(routes,rows=[]){
    }
   }
  }
+ // The physical approach can move upstream when passages are merged.
+ // A through connector has its own arclength but uses that same paint.
+ for(const route of routes)for(const list of route.controls)for(const stop of list)
+  if(stop.approach)stop.gap=stop.approach.gap
  const stops=routes.flatMap(r=>r.controls.flat())
  const lanes=new Map(),next={}
  let last,serial=0
@@ -288,6 +334,7 @@ export function trafficPlan(routes,rows=[]){
   for(let i=0;i<n;i++){
    const d=half*((2*i+1)/n-1)
    const a={x:x+d*dx,z:z+d*dz,dx,dz,half:half/n,w:.93,crossing:true,until}
+   if(!i)a.stripe={x,z,dx,dz,half}
    crossingSpace.push(a);grid.add(a)
   }
  }
@@ -301,19 +348,42 @@ export function trafficPlan(routes,rows=[]){
   grid.add(p);c.active=true
   return true
  }
- function arrange(fleet,t){
-  grid.clear();lanes.clear()
-  for(const a of crossingSpace)grid.add(a)
-  for(const c of fleet.values()){
-   if(!c.to&&!c.active)continue
+ const link=routes.every(r=>r.paths)?roadLinks(routes):()=>null
+ // Protect the receiving lane before a car enters a turn. When the
+ // next two junctions share a short block, a conflicting driver must
+ // not enter the second one while the turn is still in progress.
+ const blockedLinks=new Set()
+ for(const [id,list] of zones){
+  const [seed,rev,lane]=id.split(':'),reverse=rev==='true'
+  const b=link({seed,reverse,lane})
+  if(!b)continue
+  const r=routes[seed-1],end=r.len+r.paths[+reverse].extra
+  const target=zones.get(b.seed+':'+b.reverse+':'+b.lane)
+  if(!target)continue
+  for(const a of target){
+   if(a.start>b.travel)break
+   const other=a.other
+   if(a.end<b.travel||other.key===id)continue
+   if(list.some(v=>v.end>=end&&v.other.key===other.key&&v.other.start===other.start))continue
+   const dst=routes[b.seed-1]
+   const short=dst.controls[+b.reverse].some(s=>s.s>b.travel&&s.s-s.gap-b.travel<38)
+   const far=dst.paths[+b.reverse]
+   if(short||dst.len-b.travel<38&&(!far.extra||abs(far.turn)>.15))blockedLinks.add(b)
+  }
+ }
+ const transfers=[]
+ function bind(c,t){
    const route=routes[c.seed-1]
    c.segments=route.paths?.[c.reverse?1:0].segments||route.segments
    c.end??=c.len
+   c.link=c.destination?null:link(c)
+   if(blockedLinks.has(c.link))c.link=null
    c.stops=route.controls[c.reverse?1:0]
    c.travel??=(t*c.speed+c.offset)%c.len
    c.velocity??=c.speed
    c.required=max(c.length,c.bus||c.truck?0:5.65)
    c.pose??={half:c.required/2+.14,w:1.18}
+   c.pose.velocity=c.velocity
    c.entry=min(c.len*.5,c.stops[0]?.s===0?c.stops[0].gap+17:c.stops[0]?.s<20?0:7)
    c.next=0
    const key=c.seed+':'+c.reverse+':'+c.lane
@@ -321,8 +391,56 @@ export function trafficPlan(routes,rows=[]){
    c.queue=lanes.get(key)
    c.zones=zones.get(key)||[]
    for(const a of c.zones)a.queue=c.queue
+   // A missing continuation is never a reason to fade in the junction.
+   // Plan a destination on the approach, before entering the intersection.
+   if(route.paths&&!c.link&&!c.destination&&(c.end>c.len||c.stops.some(s=>c.len-s.s<16))){
+    const start=c.hops?c.travel:c.entry
+    for(let d=c.len-24;d>start+10;d-=3){
+     if(c.stops.some(s=>abs(s.s-d)<s.gap+10))continue
+     c.end=d;c.destination=true
+     if(!c.hops&&c.travel>=d-2)c.travel=c.entry
+     break
+    }
+   }
    c.zone=0
    if(c.active)while(c.zone<c.zones.length&&c.zones[c.zone].end<c.travel)c.zone++
+ }
+ // Only change queues after the bumper has cleared the junction.
+ // Reserve the new footprint before giving up the old right of way.
+ function transfer(c,t){
+  const b=c.link,r=routes[b.seed-1],p=c.pose
+  const path=r.paths[+b.reverse]
+  next.half=p.half;next.w=p.w
+  roadPose(path.segments,b.reverse?r.len-b.travel:b.travel,b.lane,b.reverse,next)
+  if(grid.blocked(next,p))return false
+  release(c,Infinity)
+  grid.remove(p)
+  c.active=false
+  Object.assign(c,b)
+  c.end=r.len+path.extra;c.len=r.len
+  c.step=0;c.leader=null;c.ticket=null;c.priority=0;c.wait=0
+  c.hops=(c.hops||0)+1
+  bind(c,t)
+  while(c.next<c.stops.length&&c.stops[c.next].s<c.travel)c.next++
+  // Distribute destinations along open blocks, away from intersections.
+  for(let d=c.travel+25+20*c.rank;d<min(c.len-19,c.end);d+=8){
+   if(c.stops.some(s=>abs(s.s-d)<s.gap+10))continue
+   c.end=d;c.destination=true;c.link=null
+   break
+  }
+  Object.assign(p,next)
+  occupy(c,c.travel)
+  grid.add(p);c.active=true
+  transfers.push(c)
+  return true
+ }
+ function arrange(fleet,t){
+  grid.clear();lanes.clear()
+  for(const a of crossingSpace)grid.add(a)
+  for(const c of fleet.values()){
+   if(!c.to&&!c.active)continue
+   c.home??={seed:c.seed,lane:c.lane,reverse:c.reverse,len:c.len,end:c.end??c.len}
+   bind(c,t)
    if(c.active){grid.add(c.pose);c.queue.push(c)}
   }
   for(const c of fleet.values()){
@@ -389,9 +507,11 @@ export function trafficPlan(routes,rows=[]){
    for(let i=c.next;i<list.length;i++){
     const stop=list[i]
     if(stop.s-c.travel>55)break
+    if(stop.connector&&i>0&&c.travel<list[i-1].s)break
     if(!stop.first||stop.first.travel<c.travel)stop.first=c
    }
   }
+  for(const {stripe:s} of crossingSpace)if(s)grid.crossing(s.x,s.z,s.dx,s.dz,s.half,serial)
   for(const a of requests){a.request=0;a.requester=null}
   requests.length=0
   for(const q of lanes.values()){
@@ -402,6 +522,7 @@ export function trafficPlan(routes,rows=[]){
     const ahead=leader||(!routes[c.seed-1].paths&&q.length>1?q.at(-1):null)
     let room=ahead?ahead.travel+(leader?0:c.len)-c.travel-half-ahead.required*.5-1.23:Infinity
     leader=c
+    if(c.pose.crossFrame===serial)room=min(room,c.pose.crossRoom)
     for(let i=c.next;i<c.stops.length;i++){
      const stop=c.stops[i],gap=stop.s-c.travel-half-stop.gap
      if(gap>32)break
@@ -420,6 +541,7 @@ export function trafficPlan(routes,rows=[]){
       if(c.ticket==null){c.ticket=zone.start;c.priority=c.wait||0}
       if(c.priority>1){zone.request=c.priority;zone.requester=c;requests.push(zone)}
      }
+     if(distance>0&&c.link&&zone.end>=c.end&&zone.count)room=min(room,distance-.25)
      if(distance>0&&zone.other.count)room=min(room,distance-.25)
      if(distance>0&&c.leader&&c.leader.travel<zone.end+7&&c.leader.velocity<1&&c.wait<5)
       room=min(room,distance-.25)
@@ -435,26 +557,54 @@ export function trafficPlan(routes,rows=[]){
    let kept=0
    for(const c of q){
     const leaving=!c.to&&t-c.start>=3
-    if(leaving||c.travel+c.step>=c.end){
+    if(!leaving&&c.link&&c.travel+c.step>=c.end){
+     const rest=c.end-c.travel
+     if((!rest||move(c,rest))&&transfer(c,t))continue
+     c.velocity=0;c.braking=true;c.step=0
+    }else if(leaving||c.travel+c.step>=c.end){
      release(c,Infinity);c.zone=0
      grid.remove(c.pose)
      c.active=false;c.priority=0;c.ticket=null;c.next=0;c.wait=0;c.velocity=0;c.travel=c.entry
+     if(c.hops||c.destination){
+      Object.assign(c,c.home)
+      c.hops=0;c.destination=false
+      bind(c,t)
+      c.travel=c.entry
+     }
+     // Local journeys share the same streets with cross-town traffic.
+     // Do not funnel every trip on a long street into its last junction.
+     if(c.link&&c.len>130&&c.rank<.55){
+      for(let d=c.len*(.48+.75*c.rank);d>60;d-=9){
+       if(c.stops.some(a=>abs(a.s-d)<a.gap+12)||c.zones.some(a=>a.start<d&&a.end>d))continue
+       c.end=d;c.destination=true;c.link=null
+       break
+      }
+     }
      continue
     }
     if(c.step&&!move(c,c.step)){
      c.velocity=0;c.braking=true
     }
+    c.pose.velocity=c.velocity
     c.wait=c.velocity<.1?(c.wait||0)+dt:0
     q[kept++]=c
    }
    q.length=kept
   }
+  // Avoid stepping a car twice when its destination follows its source.
+  for(const c of transfers){
+   const q=c.queue
+   let i=q.length
+   while(i&&q[i-1].travel<c.travel)i--
+   q.splice(i,0,c)
+  }
+  transfers.length=0
  }
  function canWalk(j,t){
   const elapsed=(t+j.offset)%(j.seconds*j.groups+j.pedestrian)-j.seconds*j.groups
   return j.lit&&elapsed>=3&&elapsed<7
  }
- return {signals,arrange,advance,canWalk,reserveCrossing,clear:grid.vacant}
+ return {signals,arrange,advance,canWalk,reserveCrossing,canReserveCrossing:grid.crossing,clear:grid.vacant}
 }
 
 export function signalLights(sites,group,T,batch,put,upload,height,mobile){
@@ -485,7 +635,7 @@ export function signalLights(sites,group,T,batch,put,upload,height,mobile){
    }
    // Painted stop line covers only the approaching side.
    const w=a.width*.45
-   part(frame,.75+w*.5,.104,-.3,w,.035,.33,0xe4e0c9)
+   part(frame,.75+w*.5,.104,0,w,.035,.33,0xe4e0c9)
   }
   upload(frame,pole)
  }
