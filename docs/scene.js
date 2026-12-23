@@ -1,3 +1,7 @@
+import {oktFront} from './oktFront.js?v=1'
+import {odesFront} from './odesFront.js?v=1'
+import {liebFront} from './liebFront.js?v=1'
+import {oktStreet,oktBays,paintOkt,oktWalks} from './oktStreet.js?v=1'
 import {marketFront} from './marketFront.js?v=1'
 import {gubinEdge} from './gubinEdge.js?v=1'
 import {kuibEdge} from './kuibEdge.js?v=1'
@@ -94,7 +98,7 @@ import {herzen,paintHerzen,herzenBays,herzenLamp} from './herzen.js?v=1'
 import {herzenWest} from './herzenWest.js?v=1'
 import {herzenMiddle} from './herzenMiddle.js?v=1'
 import {herzenEast} from './herzenEast.js?v=1'
-import {mira,miraBays,paintMira} from './mira.js?v=7'
+import {mira,miraBays,paintMira} from './mira.js?v=8'
 import {miraNorth} from './miraNorth.js?v=1'
 import {miraMiddle} from './miraMiddle.js?v=1'
 import {miraSouth} from './miraSouth.js?v=1'
@@ -464,6 +468,7 @@ function markings(c,roads,junctions,x,z,b,real,fine){
  if(b<=212&&abs(x+218)<b+116&&abs(z-912)<b+210)paintLer(c,d.r,real,fine)
  if(b<=212&&abs(x+266)<b+187&&abs(z-1194)<b+172)paintDar(c,d.r,real,fine)
  if(b<=212&&abs(x+667)<b+357&&abs(z+934)<b+300)paintMarket(c,d.r,real,fine)
+ if(b<=212&&abs(x+648)<b+331&&abs(z+1130)<b+233)paintOkt(c,d.r,real,fine)
  // Cut the paint back at intersections; curbs are already joined by stroke order.
  const mask=new Path2D()
  mask.rect(x-b,z-b,2*b,2*b)
@@ -511,6 +516,17 @@ function markings(c,roads,junctions,x,z,b,real,fine){
      stroke(line,.34,'#25293312')
     }
    }
+  }
+  if(r.a===d.r[2019][2])continue
+  if(r.a===d.r[627][2]||r.a===d.r[1235][2]||r.a===d.r[184][2]||r.a===d.r[625][2]||r.a===d.r[1105][2]||r.a===d.r[21][2]){
+   const solid=r.a===d.r[625][2]||r.a===d.r[1105][2]||r.a===d.r[21][2]
+   if(r.a===d.r[625][2]){
+    c.save();c.beginPath();c.rect(-600,-1300,156,120);c.rect(-389,-1300,60,120);c.clip()
+    stroke(stripe(r,0),.15,'#f4f1df');c.restore()
+    c.save();c.beginPath();c.rect(-444,-1300,55,120);c.clip()
+    stroke(stripe(r,0),.15,'#f4f1df',[2,3]);c.restore()
+   }else stroke(stripe(r,0),.15,'#f4f1df',solid?[]:[3.6,4])
+   continue
   }
   if(r.a===d.r[62][2]||r.a===d.r[1236][2])continue
   if(r.a===d.r[591][2]||r.a===d.r[626][2]||r.a===d.r[630][2]||r.a===d.r[1400][2]){
@@ -1423,7 +1439,7 @@ function traffic(){
  trafficControl=trafficPlan(roadRoutes,conflicts)
  signalUpdate=signalLights(trafficControl.signals,carGroup,T,batch,put,upload,bridgeGround,touchDevice)
  nearCars=createVehicles(carGroup,touchDevice,prepareFade)
- parking=createParking(carGroup,touchDevice,lampSites,zebraSites,hotelBays(d.r[10][2]).concat(mallBays(),hallBays(),shopBays(),lyceumBays(),bays94(d.r),bays151(d.r),rebrovaBays(),stationBays(),slopeBays(d.r),firstBays(),birchBays(),miraBays(),herzenBays(),libraryBays(),yanBays(),chkalovBays(),roseBays(),museumBays(),hillBays(),cascadeBays(d.r),volBays(d.r),kirovBays(d.r),gateBays(),riseBays(d.r),aviationBays(d.r),zhBays(d.r),dzBays(d.r),perBays(d.r),sanBays(d.r),geBays(d.r),kolBays(d.r),lerBays(d.r),darBays(d.r),marketBays(d.r)))
+ parking=createParking(carGroup,touchDevice,lampSites,zebraSites,hotelBays(d.r[10][2]).concat(mallBays(),hallBays(),shopBays(),lyceumBays(),bays94(d.r),bays151(d.r),rebrovaBays(),stationBays(),slopeBays(d.r),firstBays(),birchBays(),miraBays(),herzenBays(),libraryBays(),yanBays(),chkalovBays(),roseBays(),museumBays(),hillBays(),cascadeBays(d.r),volBays(d.r),kirovBays(d.r),gateBays(),riseBays(d.r),aviationBays(d.r),zhBays(d.r),dzBays(d.r),perBays(d.r),sanBays(d.r),geBays(d.r),kolBays(d.r),lerBays(d.r),darBays(d.r),marketBays(d.r),oktBays(d.r)))
  let cap=8400
  tail=batch(box,new T.MeshBasicMaterial({color:0xff351a}),cap*2,carGroup)
  targets=[batch(box,matte(0xffffff),cap*4,carGroup),batch(box,matte('#354960'),cap,carGroup),batch(box,matte('#212635'),cap*2,carGroup)]
@@ -1894,6 +1910,7 @@ async function setup(){
  for(const build of [miraNorth,miraMiddle,miraSouth])build(art,height,d.r)
  mira(art,height,zebraSites)
  for(const build of [herzenWest,herzenMiddle,herzenEast,herzen,krasLibrary,krasSouth,berezovskaya,birchBend,yanovsky,yanHotel,shaumNorth,shaumSouth,chkalovNorth,chkalovMiddle,chkalovSouth,chkalov,roseMarket,roseBend,roseSouth,rose,semashko,khmel,shalStreet,museumSigns,stopani,uritsky,leninGarden,hillSigns,leninSouth,solzhenitsyn,dzerzhinsky,cascadeSigns,volNorth,volBend,dzSouth,volEast,kirovStreet,kirovFront,kirovArch,shalGrove])build(art,height,d.r)
+ for(const build of [oktFront,odesFront,liebFront,oktStreet])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [marketFront,gubinEdge,kuibEdge,marketStreet])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [darFront,gagSouth,yarSouth,darStreet])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [lerFront,gagFront,yarFront,lerStreet])build(art,height,d.r,d.p,city.b,lampSites)
@@ -1928,7 +1945,7 @@ async function setup(){
  forest();traffic();trains=railway();complex=plaza(scene)
  sky=atmosphere(scene);pins=lightPins(scene,lampSites,height);weather=seasonMaterials(scene,ground,near,mountains,complex,carGroup)
  obstacles=clearance(scene,blocks,complex,ringCliff,height,riverDecks,spans)
- walkers=pedestrians(scene,sanWalks(perWalks(zhWalks(lunaWalks(aviationWalks(riseWalks(fitnessWalks(recreationalWalks(kirovPaths(volPaths(cascadePaths(hillPaths(walkingMap(lerWalks(marketWalks(d))))))))))))))),obstacles,touchDevice,complex.entrance,trafficControl,zebraSites)
+ walkers=pedestrians(scene,sanWalks(perWalks(zhWalks(lunaWalks(aviationWalks(riseWalks(fitnessWalks(recreationalWalks(kirovPaths(volPaths(cascadePaths(hillPaths(walkingMap(lerWalks(marketWalks(oktWalks(d)))))))))))))))),obstacles,touchDevice,complex.entrance,trafficControl,zebraSites)
  const imagery=landscape(ground,near,mountains,refresh)
  updateEarth=horizon(scene,cam,refresh,height,imagery)
 }
