@@ -1,10 +1,11 @@
+import {crossingBlock,paintApproaches} from './pobedy-crossing.js?v=1'
 import {paintCircus,circusSquare,circusPaving} from './circus-square.js?v=2'
 import {shopBays,shopFront,shopWalk,paintShop,arcade} from './pobedy29.js?v=1'
 import {paintDrive,driveDetails,hallBays,clearDrive,levelHallLot} from './administration.js?v=1'
 import {squareGrade,squareDeck,intersection,roundedFront,paintSquare} from './liebknecht.js?v=3'
 import {mallGrade,mallBays,mallStreet,paintMall,adjustMallLights} from './city-centre.js?v=1'
 import {hotelFront} from './bristol.js?v=1'
-import {pobedyStreet,paintPobedy,hotelBays,hotelGrade} from './pobedy.js?v=8'
+import {pobedyStreet,paintPobedy,hotelBays,hotelGrade} from './pobedy.js?v=9'
 import {stationStreet,forecourtHeight} from './vokzalnaya.js?v=2'
 import {addParkPaths,parkPaint,plantPark,parkShrubs} from './park.js?v=1'
 import {railwayScenery,railwayTraffic} from './railway.js?v=1'
@@ -23,7 +24,7 @@ import {pedestrians} from './pedestrians.js?v=6'
 import {vehicles as createVehicles} from './vehicles.js?v=5'
 import {createParking} from './parking.js?v=6'
 let parking
-import {trafficPlan,signalLights} from './junctions.js?v=8'
+import {trafficPlan,signalLights} from './junctions.js?v=9'
 let trafficControl,signalUpdate
 import conflicts from './conflicts.js?v=3'
 import {trafficRoutes,demand} from './traffic.js?v=3'
@@ -358,7 +359,7 @@ function markings(c,roads,junctions,x,z,b,real,fine){
   const singleCentre=r.a===d.r[10][2] && r.a[0]===-327 && r.a[1]===-770
   if(singleCentre){
    c.save()
-   c.beginPath();c.rect(-350,-1611,325,828);c.clip()
+   c.beginPath();c.rect(-350,-1673,345,890);c.clip()
    stroke(stripe(r,0),.16,'#faf6e9',[3,5])
    // Leave a broken line at Rechnoy and the access to the square.
    c.beginPath()
@@ -367,12 +368,13 @@ function markings(c,roads,junctions,x,z,b,real,fine){
    c.rect(-153,-1376,63,39)
    c.rect(-153,-1481,83,84)
    c.rect(-108,-1563,68,54)
-   c.rect(-90,-1611,62,37)
+   c.rect(-90,-1619,62,45)
+   c.rect(-84,-1673,74,42)
    c.clip()
    stroke(stripe(r,0),.16,'#faf6e9')
    c.restore()
    c.save()
-   c.beginPath();c.rect(-350,-1611,325,828);c.rect(x-b,z-b,2*b,2*b);c.clip('evenodd')
+   c.beginPath();c.rect(-350,-1673,345,890);c.rect(x-b,z-b,2*b,2*b);c.clip('evenodd')
   }
   for(let i=1;i<lanes;i++){
    let offset=w*(i/lanes-.5)
@@ -518,6 +520,7 @@ function roads(){
   if(abs(x+144)<b+65&&abs(z+1405)<b+56)paintDrive(c)
   if(abs(x+102)<b+37&&abs(z+1453)<b+46)paintShop(c)
   if(abs(x+50)<b+66&&abs(z+1536)<b+70)paintCircus(c)
+  if(abs(x+49)<b+50&&abs(z+1639)<b+46)paintApproaches(c)
   tx.needsUpdate=true
   return tx
  }
@@ -830,6 +833,7 @@ function buildings(){
   let [k,h,f,src,title,a]=city.b[id],pts=[]
   if(id===147||id===195||id===12664||id===1788||id===238||id===286||id===1625||id===2289||id===3462||id===1781||id===1540||id===2288||id===1636||id===1724||id===1711)continue
   if(title==="Плаза"&&k==="spa"||[1592,1535,1585,2273,3139,15076,2565,2678,4300,5501,15070,15069,1802,290,288,207,1593,3592,5360,5357,1794,2793,12670,2276,137].includes(id))continue
+  if(id===2856||id===5505||id===1591)continue
   if(id===5500||id===5502)continue
   const rounded=id===5519
   if(rounded){
@@ -983,6 +987,12 @@ function halo(){
 function traffic(){
  const routes=trafficRoutes(d,city,streetsByPath,lampSites)
  adjustMallLights(lampSites)
+ // The double-arm lamp stands just behind the crossing signal, away from the driveway.
+ for(const lamp of lampSites)if(hypot(lamp[0]+47.04,lamp[1]+1617.29)<.5){
+  lamp[0]=-42.24
+  lamp[1]=-1632.63
+  lamp[4]=true
+ }
  // Keep the north landing of the Karla Libknekhta crossing clear.
  for(const lamp of lampSites)if(hypot(lamp[0]+189.18,lamp[1]+1176.92)<.5){
   lamp[0]+=5.5*lamp[2]
@@ -1417,6 +1427,7 @@ async function setup(){
  pobedyStreet(art,height,d.r[10])
  shopFront(art,height)
  circusSquare(art,height)
+ crossingBlock(art,height)
  arcade(art,height)
  driveDetails(art,height,[[-110.415,-1373.373],[-99.835,-1414.176]])
  mallStreet(art,height)

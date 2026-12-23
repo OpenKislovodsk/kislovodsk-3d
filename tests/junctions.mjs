@@ -170,6 +170,23 @@ const walkNode=congressHeads[0].stop.junction
 assert.equal(walkNode.groups,1)
 assert.equal(walkNode.pedestrian,20)
 import {carriageway,crosswalks} from '../docs/crosswalks.js'
+const circusHeads=simulation.signals.filter(({stop:{junction:j}})=>j.x===-49&&j.z===-1639)
+assert.equal(circusHeads.length,2)
+const circusNode=circusHeads[0].stop.junction
+assert.ok(circusNode.crossingOnly)
+const circusStripe=[[-49,-1639,12.8,-1.3258,0]]
+let starts=0,greens=0
+for(let i=0;i<370;i++){
+ const t=i/10
+ const lights=circusHeads.map(head=>phase(head.stop,t))
+ assert.equal(lights[0],lights[1])
+ if(lights[0]===2)greens++
+ if(simulation.canWalk(circusNode,t)){
+  starts++
+  assert.equal(lights[0],0)
+ }
+}
+assert.ok(starts&&greens)
 const stripes=[[-122,-1358,12.8,-1.3102,0]]
 const congressWalks=crosswalks({signals:congressHeads},stripes,carriageway(map),{ground:()=>0,blocked:()=>false})
 assert.equal(stripes.length,1)
@@ -191,7 +208,14 @@ const facade=studio(null,{sign(){},part(id,g,m){
  buildingScene.add(mesh)
 }})
 citySites.find(([id])=>id==='congress')[3](facade,()=>0)
+import {crossingBlock} from '../docs/pobedy-crossing.js'
+crossingBlock(facade,()=>0)
 const terrain=clearance(buildingScene,[],{site:new T.Group()},new T.Mesh(new T.BoxGeometry()),()=>0)
+const circusWalks=crosswalks({signals:circusHeads},circusStripe,carriageway(map),terrain)
+assert.equal(circusWalks.length,1)
+assert.equal(circusWalks[0].junction,circusNode)
+assert.equal(circusWalks[0].walkers.length,2)
+assert.equal(circusStripe.length,1)
 assert.equal(crosswalks({signals:congressHeads},stripes,carriageway(map),terrain).length,1)
 
 // The paired roadside signs must not make the driveway zebra impassable.
