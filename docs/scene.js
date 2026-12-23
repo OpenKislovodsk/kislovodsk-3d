@@ -195,7 +195,7 @@ import {railwayScenery} from './railway.js?v=2'
 import {updateBoulevard,boulevardClear} from './boulevard.js?v=2'
 import {movement,keyboardNavigation} from './movement.js?v=115'
 import {drone,MACH,groundSpeed} from './drone.js?v=115'
-import {walk} from './walk.js?v=110'
+import {panels,sightList} from './panels.js?v=117'
 import {clearance} from './clearance.js?v=114'
 import {landscape} from './landscape.js?v=111'
 import {buildBridges,postOfficeJunction,paintPostOffice} from './bridges.js?v=16'
@@ -1820,6 +1820,10 @@ function focusHeight(){
 }
 // During free flight hold the camera's world elevation, independent of the
 // focus terrain and the special lens around Plaza. Only climb for clearance.
+const maxZoom=42000000
+// Above the survey keep the horizontal offset local and lift the eye vertically.
+const armLength=d=>min(d,6800)
+const zoomLift=d=>max(0,d-6800)
 let cruise=null,settling=null
 function holdAltitude(){
  if(!cruise)cruise={turnFov:cam.fov,x:cam.position.x,z:cam.position.z,y:cam.position.y,lens:Math.tan(PI/8)/Math.tan(cam.fov*PI/360)}
@@ -1827,7 +1831,7 @@ function holdAltitude(){
 }
 function releaseAltitude(){
  if(cruise){
-  settling={start:performance.now(),fov:cruise.turnFov,offset:cam.position.y-focusHeight()-dist*Math.tan(PI/8)/Math.tan(cam.fov*PI/360)*sin(pitch)}
+  settling={start:performance.now(),fov:cruise.turnFov,offset:cam.position.y-focusHeight()-zoomLift(dist)-armLength(dist)*Math.tan(PI/8)/Math.tan(cam.fov*PI/360)*sin(pitch)}
   cruise=null
  }
 }
@@ -1843,13 +1847,19 @@ function camera(){
  else if(cruise?.turnFov!=null)fov=cruise.turnFov
  else if(settling?.fov!=null)fov=T.MathUtils.lerp(settling.fov,fov,T.MathUtils.smoothstep(performance.now()-settling.start,0,850))
  if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}
- const radius=dist*Math.tan(PI/8)/Math.tan(fov*PI/360)
+ const radius=(flight?.intro?dist:armLength(dist))*Math.tan(PI/8)/Math.tan(fov*PI/360)
+ if(dist>6800&&!flight?.intro){
+  const shift=mobile.matches?0:-153*(1-T.MathUtils.smoothstep(dist,6800,150000))
+  cam.setViewOffset(innerWidth,innerHeight,shift,0,innerWidth,innerHeight)
+ }else if(!flight?.intro&&innerWidth>540&&cam.view?.offsetX!==(mobile.matches?0:-153)){
+  cam.setViewOffset(innerWidth,innerHeight,mobile.matches?0:-153,0,innerWidth,innerHeight)
+ }
  if(innerWidth<=540){
   const inset=clamp(1-hypot(X-1037,Z+50)/160,0,1)*clamp((dist-120)/170,0,1)*clamp((640-dist)/160,0,1)
   cam.setViewOffset(innerWidth,innerHeight,0,innerHeight*(.095-.11*(1-T.MathUtils.smoothstep(pitch,.22,.52))-.20*plazaLens)*inset,innerWidth,innerHeight)
  }
  let h=focusHeight(),s=radius*cos(pitch)
- const pose=flight?.pose,rise=radius*sin(pitch)
+ const pose=flight?.pose,rise=radius*sin(pitch)+(flight?.intro?0:zoomLift(dist))
  const cx=pose?.x??cruise?.x??(X+s*sin(yaw)),cz=pose?.z??cruise?.z??(Z+s*cos(yaw))
  const protect=cruise||flight?.home||(!modes?.ground&&$('#cameraPad').classList.contains('guided'))
  const floorY=protect?obstacles.swept(cam.position.x,cam.position.z,cx,cz,on.trees):height(cx,cz)+8
@@ -2166,7 +2176,7 @@ function arrival(f){
  const initial=-3.21+Math.atan2(sin(yaw+3.21),cos(yaw+3.21))
  const at=(t,u,v,agl,az,el,reach)=>[t,u,v,Math.log(880+height(u,v)+agl),az,el,reach]
  return [
-  [0,cam.position.x,cam.position.z,Math.log(880+cam.position.y),initial,f.startAngle,dist],
+  [0,cam.position.x,cam.position.z,Math.log(880+cam.position.y),initial,f.startAngle,armLength(dist)],
   at(7.5,720,-4670,2100,-3.21,.68,1500),
   at(9.55,204,-1550,680,-2.98,.49,740),
   at(11.25,172,-348,250,-2.61,.39,385),
@@ -2205,6 +2215,7 @@ function flyFrame(t){
  if(f.fromSpace){approachCity(f,q);return}
  if(f.home)f.progress=p=q*q*q*(10+q*(-15+6*q))
  let next=f.from.map((v,i)=>v+(f.to[i]-v)*p)
+ if(max(f.from[2],f.to[2])>18000)next[2]=f.from[2]*(f.to[2]/f.from[2])**p
  ;[X,Z,dist,yaw,pitch]=next
  let lift=sin(PI*p)
  dist+=lift*f.arc
@@ -2298,14 +2309,16 @@ function movableMenu(){
  function available(x){
   const limit=pad.getBoundingClientRect(),ruler=bar.getBoundingClientRect()
   let bottom=innerHeight-8
-  if(x<limit.right+8)bottom=min(bottom,limit.top-10)
+  if(x<limit.right+8&&x+aside.offsetWidth>limit.left-8&&limit.top>aside.offsetTop+180)bottom=min(bottom,limit.top-10)
   if(x<ruler.right+8&&x+aside.offsetWidth>ruler.left-8)bottom=min(bottom,ruler.top-10)
   return bottom
  }
  function constrain(){
   const style=getComputedStyle(aside)
   const chrome=handle.offsetHeight+parseFloat(style.paddingTop)+parseFloat(style.paddingBottom)+2
-  panel.style.maxHeight=max(0,available(aside.offsetLeft)-aside.offsetTop-chrome)+'px'
+  const room=max(0,available(aside.offsetLeft)-aside.offsetTop-chrome)
+  panel.style.maxHeight=room+'px'
+  panel.style.setProperty('--listSpace',max(76,room-175)+'px')
  }
  function position(x,y){
   aside.style.left=round(clamp(x,6,max(6,innerWidth-aside.offsetWidth-74)))+'px'
@@ -2331,6 +2344,7 @@ function movableMenu(){
  fit()
  const observer=new ResizeObserver(constrain)
  observer.observe(pad);observer.observe(bar);observer.observe(handle)
+ window.addEventListener('panelmove',constrain)
  window.addEventListener('resize',fit)
  $('#resetSight').onclick=clearSight
 }
@@ -2412,25 +2426,26 @@ function menu(){
  groups[0].prepend($('#real').parentElement)
  const field=$('input[type=search]').parentElement
  $('#tabs').after(field,$('#results'))
- $('#layers').before($('#graphics'))
- let section=0
+ const prefs=$('#preferences')
+ prefs.append($('#options'),$('#clock'),$('#traffic'),$('#graphics'),groups[0],groups[2],$('#pilot'),$('#info'))
+ $('#info').hidden=$('#options').hidden=false
+ function section(j){
+  $('#clock').hidden=$('#traffic').hidden=j!==0
+  $('#graphics').hidden=groups[0].hidden=groups[2].hidden=j!==1
+  $('#pilot').hidden=j!==2
+  options.forEach((b,k)=>b.setAttribute('aria-pressed',j===k))
+  prefs.scrollTop=0
+ }
+ options.forEach((b,j)=>b.onclick=()=>section(j));section(0)
  function open(i){
-  $('#favorites').hidden=i!==0
-  groups[1].hidden=i!==1
-  field.hidden=i===2
-  $('#graphics').hidden=i!==2||section!==1
-  if(i===2){field.querySelector('input').value='';$('#results').hidden=true}
-  else if(field.querySelector('input').value.trim()){$('#favorites').hidden=groups[1].hidden=true}
-  $('#options').hidden=$('#info').hidden=i!==2
-  $('#clock').hidden=$('#traffic').hidden=i!==2||section!==0
-  groups[0].hidden=groups[2].hidden=i!==2||section!==1
-  $('#pilot').hidden=i!==2||section!==2
+  const search=!!field.querySelector('input').value.trim()
+  $('#favorites').hidden=search||i!==0
+  groups[1].hidden=search||i!==1
   $('#content').scrollTop=0
   tabs.forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
-  options.forEach((b,j)=>b.setAttribute('aria-pressed',j===section))
  }
- options.forEach((b,j)=>b.onclick=()=>{section=j;open(2)})
  tabs.forEach((b,i)=>b.onclick=()=>open(i));open(0)
+ panels($)
  $('#flow').oninput=e=>{flow=Number(e.target.value)/100;$('#amount').textContent=e.target.value+'%';populate()}
 
  const input=$('input[type=search]'),results=$('#results')
@@ -2445,34 +2460,8 @@ function menu(){
  for(let t of atlas.records.filter(t=>t.k==='sight').sort((a,b)=>a.n.localeCompare(b.n,'ru')))if(!picks.includes(t.i))picks.push(t.i)
  const fav=$('#favorites'),rows=document.createElement('div'),pages=document.createElement('div')
  fav.append(rows,pages);pages.id='pages'
- const pageSize=10,total=Math.ceil(picks.length/pageSize)
- let current=0,lastWheel=-Infinity
- fav.addEventListener('wheel',e=>{
-  if(!e.deltaY||e.ctrlKey)return
-  const panel=$('#content')
-  if(e.deltaY>0?panel.scrollTop+panel.clientHeight<panel.scrollHeight-1:panel.scrollTop>1)return
-  e.preventDefault();e.stopPropagation()
-  if(e.timeStamp-lastWheel<190)return
-  lastWheel=e.timeStamp
-  page(clamp(current+Math.sign(e.deltaY),0,total-1))
- },{passive:false})
- function page(num){
-  refresh()
-  current=num
-  if(!fav.hidden)$('#content').scrollTop=0
-  rows.replaceChildren();pages.replaceChildren()
-  picks.slice(num*pageSize,(num+1)*pageSize).forEach((i,j)=>button(i,rows,num*pageSize+j+1))
-  for(let direction of [-1,0,1]){
-   const b=document.createElement(direction?'button':'output')
-   b.textContent=direction<0?'‹':direction?'›':(num+1)+' / '+total
-   if(direction){
-    b.setAttribute('aria-label',direction<0?'Предыдущая страница':'Следующая страница')
-    b.onclick=()=>page((num+direction+total)%total)
-   }
-   pages.append(b)
-  }
- }
- page(0)
+ picks.forEach((i,j)=>button(i,rows,j+1))
+ sightList(rows,pages)
  input.oninput=()=>{
   const raw=norm(input.value),spas=/^[сc]анаторий(?:\s|$)/.test(raw),q=raw.replace(/^[сc]анаторий(?:\s|$)/,'')
   results.hidden=!raw;results.replaceChildren()
@@ -2500,7 +2489,7 @@ function menu(){
  clock.oninput=()=>{time=+clock.value/60;changeLighting(true,true)}
  document.querySelectorAll('[data-hour]').forEach(el=>el.onclick=()=>{if(time!==+el.dataset.hour){time=+el.dataset.hour;changeLighting()}})
  $('#home').onclick=()=>{
-  const offset=cam.position.y-focusHeight()-dist*Math.tan(PI/8)/Math.tan(cam.fov*PI/360)*sin(pitch)
+  const offset=cam.position.y-focusHeight()-zoomLift(dist)-armLength(dist)*Math.tan(PI/8)/Math.tan(cam.fov*PI/360)*sin(pitch)
   const fov=cam.fov
   keyboard?.stop()
   choose(6)
@@ -2516,7 +2505,7 @@ function menu(){
  }
  $('#north').onclick=()=>fly(X,Z,dist,0,pitch)
  $('#mode').onclick=()=>fly(X,Z,dist,yaw,pitch>1.55?.68:PI/2-.0001)
- const zoomTo=f=>fly(X,Z,clamp((flight?.local?flight.to[2]:dist)*f,42,6800))
+ const zoomTo=f=>fly(X,Z,clamp((flight?.local?flight.to[2]:dist)*f,42,maxZoom))
  $('#plus').onclick=()=>zoomTo(.7);$('#minus').onclick=()=>zoomTo(1.43)
  $('#share').onclick=async()=>{
   let url=new URL(location.href);url.searchParams.delete('embed')
@@ -2541,7 +2530,7 @@ function restore(initial=false){
  if(a.length===5&&a.every(v=>Number.isFinite(+v))){
   X=+a[0];Z=+a[1];dist=clamp(530/+a[2],70,6800);chosen=+a[4];if(!+a[3])pitch=1.5706
  }else if(['v2','v3'].includes(a[0])&&a.length>=9&&a.slice(1,8).every(v=>Number.isFinite(+v))){
-  X=+a[1];Z=+a[2];dist=clamp(+a[3],42,6800);yaw=+a[4];pitch=clamp(+a[5],.15,1.5707);time=clamp(+a[6],0,1439)/60;chosen=+a[7]
+  X=+a[1];Z=+a[2];dist=clamp(+a[3],42,maxZoom);yaw=+a[4];pitch=clamp(+a[5],.15,1.5707);time=clamp(+a[6],0,1439)/60;chosen=+a[7]
   const order=Object.keys(on).filter(k=>a[0]==='v3'||k!=='real')
   // Keep the retired master bit in v2/v3 URLs so later layers keep their positions.
   const slot=order.indexOf('tagsight'),flags=a[8]
@@ -2687,7 +2676,7 @@ function coastFrame(t){
  const g=glide
  if(!g||t<=g.last)return
  const dt=t-g.last
- if(dt>350){stopMotion();return}
+ if(dt>350&&g.wheel){stopMotion();return}
  g.last=t
  const decay=Math.exp(-min(dt,80)/g.tau)
  g.rest*=decay
@@ -2696,18 +2685,18 @@ function coastFrame(t){
  X+=g.x*fraction;Z+=g.z*fraction
  yaw+=g.a*fraction
  pitch=clamp(pitch+g.b*fraction,.15,1.5707)
- dist=clamp(dist*Math.exp(g.log*fraction),42,6800)
+ dist=clamp(dist*Math.exp(g.log*fraction),42,maxZoom)
  bound()
  if(done)stopMotion()
  else{g.x*=decay;g.z*=decay;g.a*=decay;g.b*=decay;g.log*=decay}
 }
 function wheelMotion(e){
  e.preventDefault()
- const delta=clamp(e.deltaY*(e.deltaMode===1?32:e.deltaMode===2?innerHeight:1),-200,200)*.0019/(expandedMap()?3:1)
+ const delta=clamp(e.deltaY*(e.deltaMode===1?32:e.deltaMode===2?innerHeight:1),-200,200)*.0019*(dist>=6800?1.8:1)/(expandedMap()&&dist<6800?3:1)
  if(!delta)return
  finishLayerTransition();flight=null
  const previous=glide?.wheel?glide.log:0
- const log=Math.log(clamp(dist*Math.exp(delta+(previous*delta>0?previous:0)),42,6800)/dist)
+ const log=Math.log(clamp(dist*Math.exp(delta+(previous*delta>0?previous:0)),42,maxZoom)/dist)
  glide=log?{wheel:true,x:0,z:0,a:0,b:0,log,last:performance.now(),tau:87,rest:1}:null
 }
 function gestureHistory(){
@@ -2732,10 +2721,10 @@ function gestureHistory(){
  }
  return {begin,record,release}
 }
-function zoom(f){finishLayerTransition();flight=null;dist=clamp(dist*f,42,6800);refresh()}
+function zoom(f){finishLayerTransition();flight=null;dist=clamp(dist*f,42,maxZoom);refresh()}
 function pan(dx,dy){
  finishLayerTransition()
- flight=null;let u=dx*dist*.828/innerHeight,v=dy*dist*.828/innerHeight/max(.33,sin(pitch))
+ flight=null;let u=dx*armLength(dist)*.828/innerHeight,v=dy*armLength(dist)*.828/innerHeight/max(.33,sin(pitch))
  X-=u*cos(yaw)+v*sin(yaw);Z-=v*cos(yaw)-u*sin(yaw);bound()
 }
 function orbit(a,b){finishLayerTransition();flight=null;yaw+=a;pitch=clamp(pitch+b,.15,1.5707);refresh()}
@@ -2819,8 +2808,13 @@ function resetGaze(){
 function guide(active){
  if(active!==flying){
   cancelInput();resetGaze()
-  if(active){wake();stopGyro();flight=null;holdAltitude();$('#tip').hidden=true}
-  else releaseAltitude()
+  if(active){wake();stopGyro();flight=null;dist=armLength(dist);holdAltitude();$('#tip').hidden=true}
+  else{
+   if(cruise&&cam.position.y>6800){
+    dist=clamp(6800+cam.position.y-focusHeight()-6800*sin(pitch),6800,maxZoom)
+   }
+   releaseAltitude()
+  }
  }
  flying=active
  resetSpeed()
@@ -2838,24 +2832,6 @@ droneButton.onclick=async()=>{
  cv.focus({preventScroll:true})
 }
 let keyboard,modes,drag
-function groundMode(id){
- keyboard.stop();stopMotion();wake();stopGyro();guide(false)
- if(document.body.classList.contains("theater"))toggleScreen()
- flight=cruise=settling=drag=null
- if(id&&!modes.select(id)){
-  $('#tip').hidden=false
-  $('#tip').textContent='Выберите свободное место на карте'
-  return
- }
- if(!id){
-  modes.select('drone')
-  pitch=.42;dist=100
- }
- document.body.classList.toggle('walking',!!id)
- $('#walkBar').hidden=!id
- $('#cameraPad').classList.toggle('guided',!!id)
- cv.focus({preventScroll:true});refresh()
-}
 function syncScreen(){
  const expanded=expandedMap()
  fpsBadge.hidden=!expanded
@@ -2976,7 +2952,6 @@ function playbackControls(){
    if(e.repeat)e.preventDefault()
    return
   }
-  if(modes?.ground&&e.key==='Escape'){groundMode(null);return}
   wake()
   if(e.key==='Escape'&&(restoreViewport||document.body.classList.contains('theater')))toggleScreen()
   else if(e.key==='Escape'&&!e.target.closest('input,dialog'))clearSight()
@@ -2990,17 +2965,21 @@ function interact(){
  for(const b of document.querySelectorAll('[data-pan]')){
   const [dx,dy]=b.dataset.pan.split(',').map(Number)
   b.onclick=()=>{
-   const step=dist*.12,v=dy/max(.33,sin(pitch))
+   const step=armLength(dist)*.12,v=dy/max(.33,sin(pitch))
    const x=clamp(X-step*(dx*cos(yaw)+v*sin(yaw)),-6050,6820)
    const z=clamp(Z-step*(v*cos(yaw)-dx*sin(yaw)),-7300,6250)
-   stopMotion();flight=null
-   glide={x:x-X,z:z-Z,a:0,b:0,log:0,last:performance.now(),tau:145,rest:1}
+   fly(x,z,dist)
+   if(flight){flight.duration=360;flight.arc=0;flight.local=true}
   }
  }
- const turn=a=>fly(X,Z,dist,(flight?.local?flight.to[3]:yaw)+a)
- $('#leftTurn').onclick=()=>turn(-PI/6)
- $('#rightTurn').onclick=()=>turn(PI/6)
- $('#tilt').onclick=()=>fly(X,Z,dist,yaw,pitch<.42?.72:pitch<.9?1.12:.32)
+ function adjust(a,p){
+  fly(X,Z,dist,a,p)
+  if(flight)flight.duration=420
+ }
+ const turn=a=>adjust((flight?.local?flight.to[3]:yaw)+a,pitch)
+ $('#leftTurn').onclick=()=>turn(PI/6)
+ $('#rightTurn').onclick=()=>turn(-PI/6)
+ $('#tilt').onclick=()=>adjust(yaw,pitch<.42?.72:pitch<.9?1.12:.32)
  if(touchDevice)$('#tip').textContent='Один палец — вращение и наклон · Два пальца — сдвиг и масштаб'
  const points=new Map(),history=gestureHistory();let start,rot,moved,remaining,pair
  for(const type of ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture','wheel','dblclick']){
@@ -3103,14 +3082,11 @@ function interact(){
    write(view){({X,Z,dist,yaw,pitch}=view);bound()}
   }
  }
- modes=movement(world,{drone,walk})
+ modes=movement(world,{drone})
  keyboard=keyboardNavigation({$,cv,modes,attitude,refresh,flying:()=>flying,
   busy:()=>flight||demo||(glide&&!glide.rotation),wake,beam,lit:()=>searchLight.visible,
   begin(){stopMotion();finishLayerTransition();flight=null},holdAltitude})
- $('#walk').onclick=()=>groundMode('walk')
- $('#mapBack').onclick=()=>groundMode(null)
- $('#takeOff').onclick=()=>{groundMode(null);droneButton.click()}
- window.onresize=resize;window.onhashchange=()=>{if(modes.ground)groundMode(null);restore()}
+ window.onresize=resize;window.onhashchange=()=>restore()
 }
 async function start(){
  if(!cv.getContext('webgl2',{antialias:true})){location.replace('flat.html'+location.hash);return}
