@@ -1,5 +1,5 @@
-import {movement,keyboardNavigation} from './movement.js?v=111'
-import {drone,MACH} from './drone.js?v=111'
+import {movement,keyboardNavigation} from './movement.js?v=112'
+import {drone,MACH,groundSpeed} from './drone.js?v=112'
 import {walk} from './walk.js?v=110'
 import {clearance} from './clearance.js?v=110'
 import {landscape} from './landscape.js?v=111'
@@ -10,7 +10,8 @@ import {horizon} from './horizon.js?v=52'
 let updateEarth
 let sky,weather,pins,winter=false
 import {register} from './catalog.js?v=44'
-import {studio} from './studio.js?v=37'
+import {studio} from './studio.js?v=112'
+import {cottage} from './cottage.js?v=112'
 import {dress} from './architecture.js?v=19'
 import {ranges,lakeBed,borgustan} from './ranges.js?v=111'
 import {waterfront} from './waterfront.js?v=37'
@@ -1350,7 +1351,9 @@ async function setup(){
  scene.add(sun,sun.target,ambient,searchLight,searchLight.target)
  art=studio(scene);terrain();mountains=ranges(scene,ridgeData,height)
  await paintStep(72)
- buildings();waters=waterfront(scene,art,lake);ringCliff=landmarks(art,atlas,height,scene);trackwork();art.finish()
+ buildings();waters=waterfront(scene,art,lake);ringCliff=landmarks(art,atlas,height,scene);trackwork()
+ cottage(art,height)
+ art.finish()
  relays=studio(scene);borgustan(relays,height)
  await paintStep(83)
  forest();traffic();trains=railway();complex=plaza(scene)
@@ -1385,8 +1388,10 @@ function frame(t){
  const changing=!!lightingChange
  if(changing)advanceLighting(t)
  if(following&&!dirty)drawTags(t)
+ if(dirty){pins(on.lights?night:0);grow();camera()}
+ if(speedVisible)showSpeed(sampleSpeed(t,cam.position))
  if(!changing&&!dirty&&(cam.position.y<10120&&!on.cars&&abs(X)>dist*2+1600&&hypot(X+2184,Z+1482)>1000||t-last<40))return
- if(dirty){pins(on.lights?night:0);grow();camera();updateNear();lights();drawTags(t)}
+ if(dirty){updateNear();lights();drawTags(t)}
  if(dirty||changing)art.update(X,Z,dist,on,night,exposure.buildingLight,exposure.late,viewRange)
  dirty=false
  trains(t*.001)
@@ -1626,6 +1631,13 @@ function movableMenu(){
 }
 const meter=$('#airspeed'),digits=meter.querySelector('strong')
 const speedText=k=>k>=MACH?'1 Мах':k+' км/ч'
+const sampleSpeed=groundSpeed()
+let speedVisible=false
+function resetSpeed(){
+ sampleSpeed(0,null)
+ showSpeed(0)
+}
+document.addEventListener('visibilitychange',resetSpeed)
 function showSpeed(value){
  const k=clamp(Math.round(value),0,MACH)
  if(digits.textContent===speedText(k))return
@@ -1806,6 +1818,7 @@ function menu(){
  }
 }
 function restore(initial=false){
+ resetSpeed()
  cruise=settling=null
  stopMotion()
  wake()
@@ -2089,6 +2102,8 @@ function beam(enabled){
  refresh()
 }
 function guide(active){
+ speedVisible=active
+ resetSpeed()
  $('#cameraPad').classList.toggle('guided',active);refresh()
  droneButton.setAttribute('aria-pressed',String(active))
  droneButton.setAttribute('aria-label',active?'Вернуть навигацию':'Полёт')
@@ -2356,7 +2371,7 @@ function interact(){
  modes=movement(world,{drone,walk})
  keyboard=keyboardNavigation({$,cv,modes,attitude,rotatesMap,refresh,expandedMap,
   busy:()=>flight||demo||(glide&&!glide.rotation),wake,beam,lit:()=>searchLight.visible,
-  begin(){stopMotion();finishLayerTransition();flight=null},holdAltitude,showSpeed})
+  begin(){stopMotion();finishLayerTransition();flight=null},holdAltitude})
  $('#walk').onclick=()=>groundMode('walk')
  $('#mapBack').onclick=()=>groundMode(null)
  $('#takeOff').onclick=()=>{groundMode(null);droneButton.click()}

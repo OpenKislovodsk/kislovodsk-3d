@@ -42,7 +42,7 @@ export function studio(scene){
  function finish(){
   for(let {geo,layer,far,lit,finishPart,matrices,rgb} of batches.values()){
    // Separate building windows from lamps even if they use the same tint.
-   const indoor=layer==='spa'||layer==='hotel'||layer==='public'
+   const indoor=layer==='private'||layer==='spa'||layer==='hotel'||layer==='public'
    const key=indoor?-lit:lit
    if(!materials.has(key))materials.set(key,new T.MeshLambertMaterial({color:0xffffff}))
    let surface=materials.get(key)
@@ -55,7 +55,7 @@ export function studio(scene){
   batches.clear()
  }
  function update(x,z,d,on,night,buildingLight,late,range=1){
-  const show={land:true,water:true,trees:on.trees,lamps:on.lights,spa:on.houses&&on.spa,hotel:on.houses&&on.hotel,public:on.houses&&on.public}
+  const show={land:true,water:true,trees:on.trees,lamps:on.lights,private:on.houses&&on.private,spa:on.houses&&on.spa,hotel:on.houses&&on.hotel,public:on.houses&&on.public}
   for(let [key,m] of materials)if(key){
    const warm=Math.abs(key)%10===2
    m.emissive.set(warm?'#ffcd70':'#ffe6b4')
