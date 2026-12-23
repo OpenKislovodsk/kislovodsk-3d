@@ -1,5 +1,9 @@
+import {rose,roseBays,paintRose,marketAccess} from './rose.js?v=1'
+import {roseMarket} from './roseMarket.js?v=1'
+import {roseBend} from './roseBend.js?v=1'
+import {roseSouth} from './roseSouth.js?v=1'
 import {chkalov,chkalovBays,paintChkalov} from './chkalov.js?v=1'
-import {chkalovNorth} from './chkalovNorth.js?v=1'
+import {chkalovNorth} from './chkalovNorth.js?v=2'
 import {chkalovMiddle} from './chkalovMiddle.js?v=1'
 import {chkalovSouth} from './chkalovSouth.js?v=1'
 import {yanChannel,yanBays,paintYan,yanovsky} from './yanovsky.js?v=2'
@@ -418,6 +422,17 @@ function markings(c,roads,junctions,x,z,b,real,fine){
    }
   }
   const singleCentre=(r.a===d.r[10][2] && r.a[0]===-327 && r.a[1]===-770)||r.a===d.r[423][2]||r.a===d.r[1002][2]||r.a===d.r[1001][2]||r.a===d.r[422][2]||r.a===d.r[2922][2]||r.a===d.r[2503][2]||r.a===d.r[1995][2]||r.a===d.r[239][2]
+  if(r.a===d.r[61][2]){
+   // Keep the zebra and junction cutouts. Short dashes near the forks.
+   c.save();c.beginPath()
+   for(const [from,to] of [[-948,-935],[-805,-785],[-692,-645],[-594,-550],[-225,-193]])c.rect(-1030,from,350,to-from)
+   c.save();c.clip()
+   stroke(stripe(r,0),.15,'#faf6e9',[.65,.94])
+   c.restore();c.rect(x-b,z-b,2*b,2*b);c.clip('evenodd')
+   stroke(stripe(r,0),.16,'#faf6e9')
+   c.restore()
+   continue
+  }
   if((major||/Победы/.test(r.name))&&w>=5.8){
    c.save()
    if(singleCentre){
@@ -628,6 +643,7 @@ function roads(){
    c.restore()
   }
   if(span<=384&&abs(x+674)<b+22&&abs(z-120)<b+145)paintChkalov(c,real)
+  if(span<=384&&abs(x+836)<b+150&&abs(z+610)<b+385)paintRose(c,real)
   paintPostOffice(c,x,z,b,real)
   if(abs(x+510)<b+170&&abs(z-150)<b+220)paintYan(c,d.r,real)
   if(abs(x+470)<b+170&&abs(z-393)<b+270)paintBend(c,d.r,real)
@@ -1028,6 +1044,10 @@ function buildings(){
   if(id===7945)a[0]=a[8]=a[2]=-602
   if(id===7948){a[2]=-597;a[4]=-598}
   if(id===14561){a[0]=a[8]=-593.5;a[2]=-594;city.b[id][2]=f=1;city.b[id][1]=h=3.7}
+  if(id===7263){city.b[id][2]=f=2;city.b[id][1]=h=6.8}
+  if(id===4305){city.b[id][2]=f=3;city.b[id][1]=h=10.2}
+  if(id===12010){city.b[id][2]=f=1;city.b[id][1]=h=4.1} // Water utility
+  if(id===2857){city.b[id][2]=f=2;city.b[id][1]=h=7.6} // Central market
   if(id===7953||id===7947){city.b[id][2]=f=3;city.b[id][1]=h=10} // Chkalova 1 and 6
   if(id===3528){city.b[id][2]=f=3;city.b[id][1]=h=9.8} // Krasnoarmeyskaya 9
   let entry=atlas.facades.get(id)
@@ -1221,7 +1241,7 @@ function traffic(){
  trafficControl=trafficPlan(roadRoutes,conflicts)
  signalUpdate=signalLights(trafficControl.signals,carGroup,T,batch,put,upload,bridgeGround,touchDevice)
  nearCars=createVehicles(carGroup,touchDevice,prepareFade)
- parking=createParking(carGroup,touchDevice,lampSites,zebraSites,hotelBays(d.r[10][2]).concat(mallBays(),hallBays(),shopBays(),lyceumBays(),bays94(d.r),bays151(d.r),rebrovaBays(),stationBays(),slopeBays(d.r),firstBays(),birchBays(),miraBays(),herzenBays(),libraryBays(),yanBays(),chkalovBays()))
+ parking=createParking(carGroup,touchDevice,lampSites,zebraSites,hotelBays(d.r[10][2]).concat(mallBays(),hallBays(),shopBays(),lyceumBays(),bays94(d.r),bays151(d.r),rebrovaBays(),stationBays(),slopeBays(d.r),firstBays(),birchBays(),miraBays(),herzenBays(),libraryBays(),yanBays(),chkalovBays(),roseBays()))
  let cap=8400
  tail=batch(box,new T.MeshBasicMaterial({color:0xff351a}),cap*2,carGroup)
  targets=[batch(box,matte(0xffffff),cap*4,carGroup),batch(box,matte('#354960'),cap,carGroup),batch(box,matte('#212635'),cap*2,carGroup)]
@@ -1691,7 +1711,7 @@ async function setup(){
  birchWalk(art,height,d.r)
  for(const build of [miraNorth,miraMiddle,miraSouth])build(art,height,d.r)
  mira(art,height,zebraSites)
- for(const build of [herzenWest,herzenMiddle,herzenEast,herzen,krasLibrary,krasSouth,berezovskaya,birchBend,yanovsky,yanHotel,shaumNorth,shaumSouth,chkalovNorth,chkalovMiddle,chkalovSouth,chkalov])build(art,height,d.r)
+ for(const build of [herzenWest,herzenMiddle,herzenEast,herzen,krasLibrary,krasSouth,berezovskaya,birchBend,yanovsky,yanHotel,shaumNorth,shaumSouth,chkalovNorth,chkalovMiddle,chkalovSouth,chkalov,roseMarket,roseBend,roseSouth,rose])build(art,height,d.r)
  venice(art,height)
  entry(art,height)
  gate161(art,height)
@@ -2754,6 +2774,7 @@ async function start(){
  postOfficeJunction(d,city)
  birchChannel(d)
  yanChannel(d)
+ marketAccess(d.r)
  const triumph=d.p.find(([, , a])=>a.join()==='-320,-725,-319,-709,-318,-678,-318,-667,-310,-617,-308,-610')
  if(triumph)triumph[2].splice(8,0,-318,-660,-317,-645)
  d.p=d.p.filter(([, , a])=>a.join()!=='-65,-307,-74,-266')
