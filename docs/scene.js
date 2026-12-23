@@ -403,9 +403,10 @@ import {stationStreet,forecourtHeight} from './vokzalnaya.js?v=2'
 import {addParkPaths,parkPaint,plantPark,parkShrubs} from './park.js?v=1'
 import {railwayScenery,railwayTraffic} from './railway.js?v=2'
 import {updateBoulevard,boulevardClear} from './boulevard.js?v=2'
-import {movement,keyboardNavigation} from './movement.js?v=111'
+import {movement,keyboardNavigation} from './movement.js?v=112'
 import {drone} from './drone.js?v=110'
-import {walk} from './walk.js?v=110'
+import {walk} from './walk.js?v=111'
+import {walkerRadius,walkingHorn} from './walkTraffic.js?v=1'
 import {clearance} from './clearance.js?v=113'
 import {buildBridges,postOfficeJunction,paintPostOffice} from './bridges.js?v=18'
 let riverDecks
@@ -417,14 +418,14 @@ import {pedestrians} from './pedestrians.js?v=15'
 import {fountainSound} from './fountainSound.js?v=1'
 import {isZmkBuilding,paintZmk,zmk} from './zmk.js?v=2'
 import {boulevardPair} from './boulevardPair.js?v=5'
-import {vehicles as createVehicles} from './vehicles.js?v=6'
-import {createParking} from './parking.js?v=35'
+import {vehicles as createVehicles} from './vehicles.js?v=7'
+import {createParking} from './parking.js?v=36'
 let parking
-import {trafficPlan,signalLights} from './junctions.js?v=26'
+import {trafficPlan,signalLights} from './junctions.js?v=27'
 let trafficControl,signalUpdate
 import conflicts from './conflicts.js?v=9'
 import {trafficRoutes,demand} from './traffic.js?v=12'
-let obstacles,walkers,nearCars,updateBoulevardPair,fountainAmbience
+let obstacles,walkers,nearCars,updateBoulevardPair,fountainAmbience,horn
 import {orbitPath} from './orbit.js?v=12'
 import {atmosphere,seasonMaterials,lightPins} from './atmosphere.js?v=51'
 import {horizon} from './horizon.js?v=52'
@@ -1913,7 +1914,7 @@ function traffic(){
  lampSites=lampSites.filter(([x,z])=>!herzenLamp(x,z))
  lampSites=zaryaLights(lampSites,d.r).filter(a=>!forestLamp(a,d.r))
  roadRoutes=routes;carGroup=new T.Group();scene.add(carGroup)
- trafficControl=trafficPlan(roadRoutes,conflicts)
+ trafficControl=trafficPlan(roadRoutes,conflicts,bridgeGround)
  signalUpdate=signalLights(trafficControl.signals,carGroup,T,batch,put,upload,bridgeGround,touchDevice)
  nearCars=createVehicles(carGroup,touchDevice,prepareFade)
  parking=createParking(carGroup,touchDevice,lampSites,zebraSites,hotelBays(d.r[10][2]).concat(mallBays(),hallBays(),shopBays(),lyceumBays(),bays94(d.r),bays151(d.r),rebrovaBays(),stationBays(),slopeBays(d.r),firstBays(),birchBays(),miraBays(),herzenBays(),libraryBays(),yanBays(),chkalovBays(),roseBays(),museumBays(),hillBays(),cascadeBays(d.r),volBays(d.r),pruBays(d.r),kirovBays(d.r),gateBays(),riseBays(d.r),aviationBays(d.r),zhBays(d.r),dzBays(d.r),perBays(d.r),sanBays(d.r),geBays(d.r),kolBays(d.r),lerBays(d.r),darBays(d.r),marketBays(d.r),oktBays(d.r),interBays(d.r),kurgBays(d.r),katBays(d.r),ermBays(d.r),zetBays(d.r),velBays(d.r),mosBays(d.r),shirBays(d.r),kubBays(d.r),rubBays(d.r),krupBays(d.r),telBays(d.r),kutBays(d.r),ozBays(d.r),kuiBays(d.r),gubBays(d.r),linBays(d.r),dekBays(d.r),dobBays(d.r),zhukBays(d.r),profBays(d.r),pikBays(d.r),olBays(d.r),pruBays(d.r),voyBays(d.r),podBays(d.r),lomBays(d.r),erBays(d.r),octBays(d.r),medBays(d.r),zanBays(d.r),kirBays(d.r),ostBays(d.r),lakeBays(d.r),woodBays(d.r),safBays(d.r),luchBays(d.r),gorBays(d.r),rowBays(d.r),shaRowBays(d.r),eskRowBays(d.r),mirWallBays(d.r),plazaBays(),clinicDriveBays(d.r),clinicBays(),fortYardBays(d.r),climbBays(),ravineBays(),forestBays()))
@@ -2018,7 +2019,9 @@ function populate(){
  refresh()
 }
 function drive(t){
- trafficControl.advance(fleet,t)
+ const player=modes?.ground?{x:X,z:Z,y:obstacles.ground(X,Z)}:null
+ const waiting=trafficControl.advance(fleet,t,player)
+ horn?.update(t,waiting,X,Z,yaw)
  signalUpdate(t,cam.position.x,cam.position.z)
  nearCars.begin(cam)
  for(let m of [...targets,headlights,beams,tail])m.count=0
@@ -2269,7 +2272,7 @@ function camera(){
  if(modes?.ground){
   cam.clearViewOffset()
   cam.fov=68;cam.updateProjectionMatrix()
-  cam.position.set(X,obstacles.ground(X,Z)+1.65,Z)
+  cam.position.set(X,obstacles.ground(X,Z)+1.65+modes.lift,Z)
   cam.rotation.set(-pitch,yaw,0,'YXZ')
  }
  const nearClip=modes?.ground ? .18 : .65
@@ -2476,7 +2479,7 @@ async function setup(){
  const imagery=landscape(ground,near,mountains,refresh)
  updateEarth=horizon(scene,cam,refresh,height,imagery)
 }
-let last=-1,controlsReady=false
+let last=-1,walkFrame,controlsReady=false
 const embedded=window.parent!==window&&new URLSearchParams(location.search).get('embed')==='1'
 let running=!embedded,visible=true,frameId
 const fpsBadge=$('#fps')
@@ -2495,6 +2498,8 @@ function countFrame(t){
 document.addEventListener('visibilitychange',()=>{sampleStart=frameCount=averageFPS=0})
 function frame(t){
  if(!visible)return
+ if(modes?.ground&&walkFrame!=null&&modes.tick(min(.085,max(0,(t-walkFrame)/1000))))refresh()
+ walkFrame=t
  if(running){frameId=requestAnimationFrame(frame);keyboard?.step(t);idleFrame(t)}
  if(settling)refresh()
  if(flight)flyFrame(t)
@@ -2513,6 +2518,7 @@ function frame(t){
  fountainAmbience?.update(cam.position,yaw,winter)
  updateBoulevardPair(t*.001,cam,walkers.enabled)
  if(on.cars)drive(t*.001)
+ else horn?.update(t*.001,null)
  if(needsShadow){gl.shadowMap.needsUpdate=true;needsShadow=false}
  updateEarth.tick(t,exposure.solar,night);waters.update(t*.001,night,exposure.snow);gl.render(scene,cam);last=t;countFrame(t)
  // A drag, scroll or shared link can skip the introductory flight.
@@ -3310,7 +3316,7 @@ droneButton.onclick=async()=>{
 }
 let keyboard,modes,drag
 function groundMode(id){
- keyboard.stop();stopMotion();wake();stopGyro();guide(false)
+ keyboard.stop();keyboard.resetRun();stopMotion();wake();stopGyro();guide(false)
  if(document.body.classList.contains("theater"))toggleScreen()
  flight=cruise=settling=drag=null
  if(id&&!modes.select(id)){
@@ -3325,6 +3331,8 @@ function groundMode(id){
  document.body.classList.toggle('walking',!!id)
  $('#walkBar').hidden=!id
  fountainAmbience?.mode(!!id)
+ if(id)horn?.wake()
+ else horn?.update(0,null)
  $('#cameraPad').classList.toggle('guided',!!id)
  cv.focus({preventScroll:true});refresh()
 }
@@ -3557,7 +3565,15 @@ function interact(){
  window.addEventListener('blur',cancelGesture)
  document.addEventListener('visibilitychange',cancelGesture)
  const world={
-  terrain:obstacles.ground,blocked:obstacles.blocked,buildings:city.b,roads:d.r,paths:d.p,
+  terrain:obstacles.ground,buildings:city.b,roads:d.r,paths:d.p,
+  blocked(x,z){return obstacles.blocked(x,z)},
+  blockedOnFoot(x,z){
+   if(obstacles.blocked(x,z))return true
+   if(!on.cars)return false
+   const y=obstacles.ground(x,z)
+   return !trafficControl.clear(x,z,walkerRadius,p=>abs(bridgeGround(p.x,p.z)-y)<1.65)||
+    parking.blocked(x,z,y,obstacles,overBridge,nearCars.parkedFootprint)
+  },
   pilot,attitude,
   camera:{
    read:()=>({X,Z,dist,yaw,pitch,cruise,fov:cam.fov}),
@@ -3569,6 +3585,7 @@ function interact(){
   busy:()=>flight||demo||(glide&&!glide.rotation),wake,beam,lit:()=>searchLight.visible,
   begin(){stopMotion();finishLayerTransition();flight=null},holdAltitude})
  fountainAmbience=fountainSound($('#walkAudio'))
+ horn=walkingHorn($('#walkWarning'))
  $('#walk').onclick=()=>groundMode('walk')
  $('#mapBack').onclick=()=>groundMode(null)
  $('#takeOff').onclick=()=>{groundMode(null);droneButton.click()}

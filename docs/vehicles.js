@@ -140,12 +140,19 @@ export function vehicles(parent,mobile,prepareFade){
   clip.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
   for(const mesh of cache.values())mesh.count=0
  }
+ function modelOf(car){
+  return car.bus?services.bus:car.truck?services.truck:car.taxi?services.taxi:list?chooseModel(list,car.rankModel):null
+ }
+ function parkedFootprint(car){
+  const model=modelOf(car)
+  return [Math.max(2.2,(model?.[1]??0)/2),Math.max(.97,(model?.[3]??0)/2)]
+ }
  function draw(car,eye,x,y,z,yaw,slope,alpha){
   if(!list)return
   bounds.center.set(x,y+.85,z)
   const dist=bounds.center.distanceToSquared(eye)
   if(dist>350*350||!clip.intersectsSphere(bounds))return
-  const model=car.bus?services.bus:car.truck?services.truck:car.taxi?services.taxi:chooseModel(list,car.rankModel)
+  const model=modelOf(car)
   const [name,length]=model
   const roll=car.parked?car.roll||0:0
   if(alpha>.2){
@@ -186,7 +193,7 @@ export function vehicles(parent,mobile,prepareFade){
    load(requested.get(name).model)
   }
  }
- return {begin,draw,finish,ready,pick}
+ return {begin,draw,finish,ready,pick,parkedFootprint}
 }
 
 // Fit the heading to a wheelbase either side of the centre. Averaging

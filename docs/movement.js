@@ -12,6 +12,9 @@ export function movement(world,factories){
    active=next
    return true
   },
+  get lift(){return active.lift??0},
+  jump:()=>active.jump?.(),
+  tick:dt=>active.tick?.(dt),
   move:input=>active.move(input),
   look:(dx,dy)=>active.look?.(dx,dy)
  }
@@ -28,13 +31,19 @@ export function keyboardNavigation({$,cv,modes,attitude,rotatesMap,refresh,expan
  }
  const pad=$('#flightGuide'),buttons=new Map([...pad.querySelectorAll('button')].map(b=>[b.dataset.key,b]))
  const touches=new Map()
+ const run=$('#walkRun'),jump=$('#walkJump'),shift=new Set()
+ let runToggle=false
+ function showRun(){run?.setAttribute('aria-pressed',String(runToggle||shift.size>0))}
+ if(run)run.onclick=()=>{runToggle=!runToggle;showRun();cv.focus({preventScroll:true})}
+ if(jump)jump.onclick=()=>{modes.jump();cv.focus({preventScroll:true})}
  let last=null,pace=0
- function stop(){
+ function stop(releaseShift=true){
   for(const b of buttons.values())b.classList.remove('pressed')
   touches.clear();pace=0
   if(last!==null||attitude.nose||attitude.bank)refresh()
   attitude.nose=attitude.bank=0
   keys.clear();velocity.fill(0);last=null
+  if(releaseShift){shift.clear();showRun()}
  }
  function step(now){
   if(last===null)return
@@ -57,15 +66,26 @@ export function keyboardNavigation({$,cv,modes,attitude,rotatesMap,refresh,expan
    velocity[i]+=delta*amount
    return v*dt-delta*tau*amount
   })
-  modes.move({right,forward,lift,turn,tilt,zoom,velocity,target,dt})
+  modes.move({right,forward,lift,turn,tilt,zoom,velocity,target,dt,sprint:modes.ground&&(runToggle||shift.size>0)})
   refresh()
-  if(!keys.size&&velocity.every(v=>abs(v)<.001)&&hypot(attitude.nose,attitude.bank)<.0001)stop()
+  if(!keys.size&&velocity.every(v=>abs(v)<.001)&&hypot(attitude.nose,attitude.bank)<.0001)stop(false)
  }
  function down(e){
   const code=e.code||e.key
   if((!modes.ground&&!expandedMap())||e.altKey||e.ctrlKey||e.metaKey||e.isComposing||e.defaultPrevented||
    e.target.isContentEditable||e.target.closest?.('input,textarea,select,dialog,[role="slider"]')||$('dialog[open]'))return
-  if(modes.ground&&!/^(Key[WASDQE]|Arrow(Up|Down|Left|Right))$/.test(code))return
+  if(modes.ground){
+   if(code==='Space'){
+    if(e.target.closest?.('button'))return
+    e.preventDefault()
+    if(!e.repeat)modes.jump()
+    return
+   }
+   if(code==='ShiftLeft'||code==='ShiftRight'){
+    shift.add(code);showRun();return
+   }
+   if(!/^(Key[WASDQE]|Arrow(Up|Down|Left|Right))$/.test(code))return
+  }
   buttons.get(code)?.classList.add('pressed')
   if(['KeyZ','KeyX','KeyC'].includes(code)){
    e.preventDefault()
@@ -87,11 +107,12 @@ export function keyboardNavigation({$,cv,modes,attitude,rotatesMap,refresh,expan
   step(t);last=t
   if(!modes.ground)holdAltitude()
   const a=actions[code]
-  keys.set(code,e.shiftKey&&code.startsWith('Arrow')?[0,0,0,-a[0],a[1]]:a)
+  keys.set(code,!modes.ground&&e.shiftKey&&code.startsWith('Arrow')?[0,0,0,-a[0],a[1]]:a)
  }
  window.addEventListener('keydown',down)
  function up(e){
   const code=e.code||e.key
+  if(shift.delete(code))showRun()
   buttons.get(code)?.classList.remove('pressed')
   if(!keys.has(code))return
   step(performance.now());keys.delete(code)
@@ -117,5 +138,5 @@ export function keyboardNavigation({$,cv,modes,attitude,rotatesMap,refresh,expan
  for(const name of ['blur','wheel','pagehide','hashchange'])
   window.addEventListener(name,stop,{capture:true,passive:true})
  document.addEventListener('visibilitychange',stop)
- return {step,stop,get moving(){return last!==null}}
+ return {step,stop,resetRun(){runToggle=false;showRun()},get moving(){return last!==null}}
 }

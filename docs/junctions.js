@@ -1,5 +1,6 @@
 import {roadLinks} from './links.js?v=10'
-import {roadPose} from './vehicles.js?v=6'
+import {roadPose} from './vehicles.js?v=7'
+import {meetsVehicle} from './walkTraffic.js?v=1'
 // Signals here represent a simulated traffic plan, not surveyed light positions.
 const {min,max,hypot,abs,round,sqrt,floor,atan2}=Math
 const red=0,amber=1,green=2
@@ -114,13 +115,13 @@ function occupancy(){
   else heads[cell(a.x,a.z)&131071]=a.link
   if(a.link)a.link.prev=a.prev
  }
- function clear(x,z,radius){
+ function clear(x,z,radius,onLevel){
   const k=cell(x,z),n=Math.ceil((radius+4)/10)
   for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++){
    for(let a=heads[(k+i*4099+j)&131071];a;a=a.link){
     if(a.crossing)continue
-    const u=x-a.x,v=z-a.z
-    if(abs(u*a.dx+v*a.dz)<a.half+radius&&abs(u*a.dz-v*a.dx)<a.w+radius)return false
+    if(onLevel?meetsVehicle(x,z,a,radius)&&onLevel(a):abs((x-a.x)*a.dx+(z-a.z)*a.dz)<a.half+radius&&
+       abs((x-a.x)*a.dz-(z-a.z)*a.dx)<a.w+radius)return false
    }
   }
   return true
@@ -309,7 +310,7 @@ function release(c,s){
   if(a.end>=c.travel&&a.end<s)a.count--
  }
 }
-export function trafficPlan(routes,rows=[]){
+export function trafficPlan(routes,rows=[],ground){
  const zones=passages(rows)
  const signals=junctions(routes),grid=occupancy()
  // Stop upstream of a shared section, so a waiting car never owns
@@ -342,7 +343,22 @@ export function trafficPlan(routes,rows=[]){
   if(stop.approach)stop.gap=stop.approach.gap
  const stops=routes.flatMap(r=>r.controls.flat())
  const lanes=new Map(),next={}
- let last,serial=0
+ let last,serial=0,walker
+ const probe={}
+ function walkerBlocks(p){
+  return walker&&meetsVehicle(walker.x,walker.z,p)&&(!ground||abs(ground(p.x,p.z)-walker.y)<1.65)
+ }
+ function walkerRoom(c){
+  const p=c.pose
+  if(!walker||(p.x-walker.x)**2+(p.z-walker.z)**2>23**2)return Infinity
+  const look=min(c.end-c.travel,18)
+  probe.half=p.half;probe.w=p.w
+  for(let step=.75;step<look+.75;step+=.75){
+   const ahead=min(step,look)
+   if(walkerBlocks(locate(c,c.travel+ahead,probe)))return max(0,ahead-1)
+  }
+  return Infinity
+ }
  const requests=[],crossingSpace=[]
  function reserveCrossing(x,z,dx,dz,half,until){
   // Keep every part within the same hash neighbourhood as a car.
@@ -359,7 +375,7 @@ export function trafficPlan(routes,rows=[]){
  }
  function admit(c){
   const p=locate(c,c.travel,c.pose)
-  if(!freePath(c,c.travel)||grid.blocked(p))return false
+  if(!freePath(c,c.travel)||walkerBlocks(p)||grid.blocked(p))return false
   occupy(c,c.travel)
   grid.add(p);c.active=true
   return true
@@ -435,7 +451,7 @@ export function trafficPlan(routes,rows=[]){
   const path=r.paths[+b.reverse]
   next.half=p.half;next.w=p.w
   roadPose(path.segments,b.reverse?r.len-b.travel:b.travel,b.lane,b.reverse,next)
-  if(grid.blocked(next,p))return false
+  if(walkerBlocks(next)||grid.blocked(next,p))return false
   release(c,Infinity)
   grid.remove(p)
   c.active=false
@@ -485,11 +501,11 @@ export function trafficPlan(routes,rows=[]){
    const n=Math.ceil(sweep/.65)
    for(let i=1;i<n;i++){
     locate(c,c.travel+step*i/n,next)
-    if(grid.blocked(next,p))return false
+    if(walkerBlocks(next)||grid.blocked(next,p))return false
    }
    locate(c,c.travel+step,next)
   }
-  if(grid.blocked(next,p))return false
+  if(walkerBlocks(next)||grid.blocked(next,p))return false
   release(c,c.travel+step)
   occupy(c,c.travel+step)
   grid.remove(p)
@@ -498,7 +514,9 @@ export function trafficPlan(routes,rows=[]){
   c.travel+=step
   return true
  }
- function advance(fleet,t){
+ function advance(fleet,t,player){
+  walker=player
+  let waitingDriver=null,waitingDistance=Infinity
   const dt=last===undefined?0:min(.15,max(0,t-last))
   last=t;serial++
   for(let i=crossingSpace.length-1;i>=0;i--){
@@ -556,9 +574,10 @@ export function trafficPlan(routes,rows=[]){
      if(gap>32)break
      if(gap>=-.001&&!canEnter(c,stop,t,gap,room))room=min(room,gap)
     }
+    const playerRoom=walkerRoom(c)
     // Brake toward an occupied passage before attempting the final
     // displacement. The commit check below covers simultaneous arrivals.
-    const mayRequest=room>.01
+    const mayRequest=min(room,playerRoom)>.01
     if(c.ticket!=null&&c.travel>=c.ticket)c.ticket=null
     c.priority=c.ticket==null?0:c.priority+dt
     for(let k=c.zone;k<c.zones.length;k++){
@@ -574,6 +593,12 @@ export function trafficPlan(routes,rows=[]){
      if(distance>0&&c.leader&&c.leader.travel<zone.end+7&&c.leader.velocity<1&&c.wait<5)
       room=min(room,distance-.25)
     }
+    const waiting=playerRoom<=.2&&playerRoom<=room&&c.velocity<.6
+    if(waiting){
+     const distance=(walker.x-c.pose.x)**2+(walker.z-c.pose.z)**2
+     if(distance<waitingDistance){waitingDriver=c.pose;waitingDistance=distance}
+    }
+    room=min(room,playerRoom)
     const target=room<.0001?0:min(free,sqrt(6*room))
     const v=min(target,c.velocity+dt*3.2)
     c.braking=v<.35||v<c.velocity-.01
@@ -627,6 +652,7 @@ export function trafficPlan(routes,rows=[]){
    q.splice(i,0,c)
   }
   transfers.length=0
+  return waitingDriver
  }
  function canWalk(j,t){
   const elapsed=(t+j.offset)%(j.seconds*j.groups+j.pedestrian)-j.seconds*j.groups
