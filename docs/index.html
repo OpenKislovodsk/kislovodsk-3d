@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
 <title>Кисловодск · Объёмная карта города</title>
-<link rel="stylesheet" href="style.css?v=12"><link rel="stylesheet" href="scene.css?v=111">
+<link rel="stylesheet" href="style.css?v=12"><link rel="stylesheet" href="scene.css?v=113">
 <body>
 <canvas tabindex="0" aria-label="Карта Кисловодска. В полноэкранном режиме стрелки или WASD перемещают карту, R и F или Page Up и Page Down меняют высоту, Q и E поворачивают камеру на месте."></canvas>
 <div id="cityLoad">
@@ -56,10 +56,11 @@
 <input id="flow" aria-label="Плотность трафика" type="range" min="0" max="500" value="10" step="5"><div class="scale" aria-hidden="true"><span>0</span><span>100%</span><span>500%</span></div>
 </section>
 <section id="pilot" hidden>
+ <button id="walk" type="button">Пешком</button>
  <label for="leanPower">Наклон в полёте <output id="leanValue"></output></label>
  <input id="leanPower" type="range" min="0" max="100" step="5" aria-label="Наклон в полёте">
- <label for="flightSpeed">Предел скорости <output id="speedValue"></output></label>
- <input id="flightSpeed" type="range" min="5" max="1235" step="5" aria-label="Предел скорости, км/ч">
+ <label for="flightSpeed">Газ <output id="speedValue"></output></label>
+ <input id="flightSpeed" type="range" min="5" max="1235" step="5" aria-label="Газ, км/ч">
  <label class="toggle">Поменять кнопки мыши местами<input id="swapMouse" type="checkbox" role="switch"></label>
  <label class="toggle">Инверсия по горизонтали<input id="reverseX" type="checkbox" role="switch"></label>
  <label class="toggle">Инверсия по вертикали<input id="reverseY" type="checkbox" role="switch"></label>
@@ -97,30 +98,14 @@
   <button id="share" data-icon="share" aria-label="Поделиться картой"></button>
   <button id="north" aria-label="На север"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 5 15 12 12 19 9 12Z"/><path fill="currentColor" d="M12 5 15 12H9Z"/></svg></button>
   <button id="home" data-icon="home" aria-label="Вернуться к Плаза СПА"></button>
-  <button id="walk" aria-label="Пешком">🚶</button>
-  <button id="drone" aria-pressed="false" aria-label="Полёт"><svg aria-hidden="true"
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="none"
-  stroke="currentColor"
-  stroke-width="2"
-  stroke-linecap="round"
-  stroke-linejoin="round"
->
-  <path d="m8 2 1.88 1.88" />
-  <path d="M14.12 3.88 16 2" />
-  <path d="M9 7V6a3 3 0 1 1 6 0v1" />
-  <path d="M5 7a3 3 0 1 0 2.2 5.1C9.1 10 12 7 12 7s2.9 3 4.8 5.1A3 3 0 1 0 19 7Z" />
-  <path d="M7.56 12h8.87" />
-  <path d="M7.5 17h9" />
-  <path d="M15.5 10.7c.9.9 1.4 2.1 1.5 3.3 0 5.8-5 8-5 8s-5-2.2-5-8c.1-1.2.6-2.4 1.5-3.3" />
-</svg></button>
+  <button id="drone" aria-pressed="false" aria-label="Полёт"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+   <path d="M6 4h15m-7.5 0v4M2 7v5l7 1m-7-3 7 1m3 5-1 3m7-3 1 3M8 19h12l2-1"/>
+   <path d="M9 12a4 4 0 0 1 4-4h3c3 0 6 4 6 6 0 1.4-1.6 2-4 2h-5a4 4 0 0 1-4-4Zm7-4v5h5"/>
+  </svg></button>
   <button id="mode" aria-label="Изменить вид"></button>
  </div>
  <div id="cameraPad" role="group" aria-label="Управление камерой">
-  <div id="airspeed" class="instrument"><i aria-hidden="true"></i><span>Скорость</span><strong>0 км/ч</strong></div>
+  <div id="airspeed" class="instrument"><i aria-hidden="true"></i><span>Газ <b id="speedLimit"></b></span><strong>0 км/ч</strong></div>
   <button class="instrument" type="button" id="altitude" aria-pressed="false" title="Показать высоту над землёй"><i aria-hidden="true"></i><span>Над уровнем моря</span><strong>— м</strong></button>
   <div id="flightGuide">
    <button type="button" data-key="KeyQ" aria-label="Q · Поворот влево"><kbd>Q</kbd><span aria-hidden="true">↶</span></button>
@@ -131,8 +116,8 @@
    <button type="button" data-key="KeyS" aria-label="S · Назад"><kbd>S</kbd><span aria-hidden="true">↓</span></button>
    <button type="button" data-key="KeyD" aria-label="D · Вправо"><kbd>D</kbd><span aria-hidden="true">→</span></button>
    <button type="button" data-key="KeyF" aria-label="F · Снизиться"><kbd>F</kbd><span aria-hidden="true">⇊</span></button>
-   <button type="button" data-key="KeyZ" aria-label="Z · Сбавить скорость"><kbd>Z</kbd><span aria-hidden="true">−</span></button>
-   <button type="button" data-key="KeyX" aria-label="X · Прибавить скорость"><kbd>X</kbd><span aria-hidden="true">+</span></button>
+   <button type="button" data-key="KeyZ" aria-label="Z · Убавить газ"><kbd>Z</kbd><span aria-hidden="true">−</span></button>
+   <button type="button" data-key="KeyX" aria-label="X · Прибавить газ"><kbd>X</kbd><span aria-hidden="true">+</span></button>
    <button type="button" data-key="KeyC" aria-label="C · Прожектор ночью"><kbd>C</kbd><span aria-hidden="true">☼</span></button>
   </div>
   <button id="plus" data-icon="plus" aria-label="Приблизить"></button>
@@ -183,7 +168,7 @@
     <dt>R или Page Up</dt><dd>Вертикально вверх</dd>
     <dt>F или Page Down</dt><dd>Вертикально вниз</dd>
     <dt>Q / E или Shift + ← / →</dt><dd>Поворот на месте влево и вправо</dd>
-    <dt>Z / X</dt><dd>Изменить горизонтальную скорость от 5 до 1 235 км/ч (1 Мах). Спидометр показывает скорость над землёй.</dd>
+    <dt>Z / X</dt><dd>Газ от 5 до 1 235 км/ч (1 Мах). Шаг до 50 — 10, до 300 — 50, затем 100 км/ч. Спидометр показывает скорость над землёй.</dd>
     <dt>C</dt><dd>Включить или выключить прожектор ночью. Свет направлен по взгляду камеры.</dd>
     <dt>Shift + ↑ / ↓</dt><dd>Наклон</dd>
    </dl>
@@ -218,7 +203,7 @@
   </details>
  </div>
  <div class="helpContact"><a target="_blank" rel="noopener noreferrer" href="https://github.com/OpenKislovodsk/kislovodsk-3d">Проект на GitHub</a></div>
-</dialog><script src="icons.js"></script><script type="module" src="scene.js?v=112"></script></body></html>
+</dialog><script src="icons.js"></script><script type="module" src="scene.js?v=113"></script></body></html>
 
 
 

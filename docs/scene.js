@@ -1,4 +1,4 @@
-import {movement,keyboardNavigation} from './movement.js?v=112'
+import {movement,keyboardNavigation} from './movement.js?v=113'
 import {drone,MACH,groundSpeed} from './drone.js?v=112'
 import {walk} from './walk.js?v=110'
 import {clearance} from './clearance.js?v=110'
@@ -11,7 +11,7 @@ let updateEarth
 let sky,weather,pins,winter=false
 import {register} from './catalog.js?v=44'
 import {studio} from './studio.js?v=112'
-import {cottage} from './cottage.js?v=112'
+import {cottage} from './cottage.js?v=113'
 import {dress} from './architecture.js?v=19'
 import {ranges,lakeBed,borgustan} from './ranges.js?v=111'
 import {waterfront} from './waterfront.js?v=37'
@@ -1638,13 +1638,16 @@ function resetSpeed(){
  showSpeed(0)
 }
 document.addEventListener('visibilitychange',resetSpeed)
+let measuredKph=0
 function showSpeed(value){
+ measuredKph=value
  const k=clamp(Math.round(value),0,MACH)
- if(digits.textContent===speedText(k))return
+ if(digits.textContent===speedText(k)&&meter.dataset.limit===String(pilot.kph))return
+ meter.dataset.limit=pilot.kph
  digits.textContent=speedText(k)
- meter.style.setProperty('--angle',(288*k/MACH-144)+'deg')
+ meter.style.setProperty('--angle',(288*min(1,k/pilot.kph)-144)+'deg')
 }
-const pilot={lean:0.5,kph:110,x:1,y:1,swap:false}
+const pilot={lean:0.5,kph:100,x:1,y:1,swap:false}
 function rotatesMap(e){
  return e.pointerType==='touch'||e.shiftKey||e.button===1||e.button===(pilot.swap?2:0)
 }
@@ -1654,7 +1657,7 @@ function pilotSettings(){
  try{saved=JSON.parse(localStorage.getItem(storageKey))||{}}catch{}
  const power=$('#leanPower'),speed=$('#flightSpeed'),x=$('#reverseX'),y=$('#reverseY')
  power.value=Number.isFinite(saved.lean)?saved.lean:matchMedia('(prefers-reduced-motion: reduce)').matches?0:50
- speed.value=Number.isFinite(saved.kph)?saved.kph:110+3*((saved.speed||100)-100)
+ speed.value=Number.isFinite(saved.kph)?saved.kph:100+3*((saved.speed||100)-100)
  const swap=$('#swapMouse')
  swap.checked=saved.swap===true
  x.checked=saved.x===true;y.checked=saved.y===true
@@ -1666,6 +1669,8 @@ function pilotSettings(){
   if(!touchDevice)$('#tip').textContent=(pilot.swap?'Правая кнопка — вращение и наклон · Левая':'Левая кнопка — вращение и наклон · Правая')+' — сдвиг · Колесо — масштаб'
   pilot.lean=power.valueAsNumber/100
   pilot.kph=speed.valueAsNumber
+  $('#speedLimit').textContent=speedText(pilot.kph)
+  showSpeed(measuredKph)
   pilot.x=x.checked?-1:1;pilot.y=y.checked?-1:1
   $('#leanValue').textContent=power.value+'%'
   $('#speedValue').textContent=speedText(pilot.kph)
