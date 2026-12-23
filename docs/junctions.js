@@ -388,11 +388,12 @@ export function trafficPlan(routes,rows=[]){
  function bind(c,t){
    const route=routes[c.seed-1]
    c.segments=route.paths?.[c.reverse?1:0].segments||route.segments
-   // The raised strip on the continuation of Yermolova is at z=1457.
+   // Yermolova at z=1457 and the school approach on Ostrovskogo at x=-1304.
+   const school=route.segments[0].x===-1375&&route.segments[0].z===-1804
    // Measure it in travel coordinates for both directions and reset on transfer.
    const hump=route.segments[0].x===-1073&&route.segments[0].z===1316
-    ?route.segments.find(g=>g.x===-1185&&g.z===1430):null
-   const station=hump?hump.start+(1457-hump.z)/hump.dz:0
+    ?route.segments.find(g=>g.x===-1185&&g.z===1430):school?route.segments.find(g=>g.x===-1364&&g.z===-1814):null
+   const station=hump?hump.start+(school?(-1304-hump.x)/hump.dx:(1457-hump.z)/hump.dz):0
    c.hump=hump?(c.reverse?route.len-station:station):null
    c.end??=c.len
    c.link=c.destination?null:link(c)

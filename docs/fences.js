@@ -112,6 +112,7 @@ export function fences(scene,mobile){
    if([8052,8055,8056,8067,8069,8070,16270,16271,16272,7643,8047,8049,16232,5381,7635,7638,7639].includes(row[0]))continue
    // Custom walls and gates on Suvorova and Kubanskaya.
    if([7326,15709,7329,12487,15700,15702,15705].includes(row[0]))continue // Lineynaya
+   if([1254,1272,4076].includes(row[0]))continue // Ostrovskogo
    if(row[0]===2617||row[0]===2636)continue // Northern Kirova
    if([12283,12267,12271,15985,15986,12272,16002,16001].includes(row[0]))continue // Heroes of Medicine
    if([15586,15594,2390,15592,2384,2385,2388,2389,2391,1271,263].includes(row[0]))continue // 40 Let Oktyabrya
