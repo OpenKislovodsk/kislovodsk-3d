@@ -190,6 +190,25 @@ export function railRoute(lines,ids,railY){
  }
  return {length,point,pose}
 }
+const terminusPlatforms=[[56,7,3.93],[58,8,3.86]]
+export function terminusPlatformOffset(id,z){
+ for(const [terminal,extension,offset] of terminusPlatforms){
+  if(id===terminal||id===extension&&z> -292)return offset
+ }
+ return 0
+}
+export function stationPlatformWalks(lines,railY){
+ return terminusPlatforms.map(([terminal,extension,offset])=>{
+  const track=railRoute(lines,[terminal,extension],railY),points=[]
+  for(let s=10;s<track.length;s+=2){
+   const {x,z,yaw}=track.pose(s,2)
+   if(z< -286)break
+   points.push([x+offset*cos(yaw),z-offset*sin(yaw)])
+  }
+  // The same graded rail head as the slab, whose top is .61 m above it.
+  return {points,y:(x,z)=>railY(x,z)+.61,width:2.15,spacing:19,platform:true}
+ })
+}
 const suburban=[56,7,39,62,64,51,32,37,36,31,28,19,20,1,53,21]
 const intercity=[55,9]
 function catenary(art,route,limit,height,side){

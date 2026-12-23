@@ -7,6 +7,7 @@ const siblings=[[-.36,0],[.36,.06],[-.31,1.02,'child'],[.31,1.17,'child']]
 const dog=[[0,0,'owner']]
 const mother=[[-.37,0,'mother'],[.37,.26,'child']]
 export function party(walk,k,chance){
+ if(walk.platform)return k%3===1?pair:single
  if(walk.deck!=null)return [family,dog,pair,friends,single][k]
  if(walk.prom&&walk.width>=2.6)return [mother,family,dog,friends,pair,single,siblings][(walk.seed+k)%7]
  if(walk.width<1.35||chance>(walk.park?.64:.43))return single

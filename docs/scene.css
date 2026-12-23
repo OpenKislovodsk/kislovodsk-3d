@@ -428,8 +428,18 @@ body.walking #flightGuide button{left:0}
 }
 #walkBar button{background:#fff2;color:white;border-radius:11px;padding:12px 16px}
 #walkBar button:is(:hover,:focus-visible){background:var(--gold);color:#241f16}
-#walkBar span{padding:0 10px}
-@media(max-width:540px){#walkBar span{display:none}}
+#walkBar .walk-help{padding:0 8px;color:var(--map-ink)}
+#walkView{display:none;position:fixed;z-index:3;top:50%;left:50%;width:6px;height:6px;
+ transform:translate(-50%,-50%);border:1px solid white;border-radius:50%;box-shadow:0 0 3px #181915;pointer-events:none}
+body.walking #walkView{display:block}
+#walkWarning{position:fixed;z-index:5;top:max(78px,calc(env(safe-area-inset-top) + 74px));left:50%;
+ transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);text-align:center;
+ padding:7px 12px;border-radius:var(--map-radius,10px);color:#2c2417;background:#f4dcaa;pointer-events:none}
+@media(max-width:720px){#walkBar .walk-help{display:none}}
+@media(max-width:480px){
+ #walkBar:not([hidden]){top:max(8px,env(safe-area-inset-top));left:8px;gap:4px}
+ #walkBar:not([hidden]) .ds-button{min-width:44px;padding:0 8px}
+}
 
 /* Settings live separately from the movable places panel. */
 #settingsButton{
