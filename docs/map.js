@@ -1,3 +1,4 @@
+import {copyView} from './share.js?v=116'
 const $=q=>document.querySelector(q),canvas=$('canvas'),ctx=canvas.getContext('2d'),mobile=matchMedia('(max-width:980px)')
 const paths={
 search:'M17 17l5 5 M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 1 1 17 0',
@@ -15,7 +16,7 @@ flower:'M12 11C1 8 9 0 12 5c4-5 10 4 0 6C22 5 25 17 18 15c2 6-7 6-6-4 1 10-9 10-
 const colors={museum:'#c55b36',park:'#917747',train:'#5266ac',mount:'#995285',water:'#147cb4',pin:'#70542b',flower:'#c7496a'}
 const svg=k=>'<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
 document.querySelectorAll('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',svg(el.dataset.icon)))
-let W,H,dpr,X,Y,S,tilt=true,chosen=-1,places=[],data,queued=false,markers=[],timer
+let W,H,dpr,X,Y,S,tilt=true,chosen=-1,places=[],data,queued=false,markers=[]
 const clamp=(v,l,h)=>Math.max(l,Math.min(v,h)),cx=()=>W/2+(mobile.matches||$('aside').classList.contains('hide')?0:160),cy=()=>H*.54,sy=()=>S*(tilt?.68:1)
 function resize(){
  W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio,2)
@@ -31,17 +32,10 @@ function fold(hide){
 }
 $('#fold').onclick=()=>fold(!$('aside').classList.contains('hide'))
 fold(mobile.matches)
-function toast(msg){
- clearTimeout(timer);$('#status').hidden=false;$('#status').textContent=msg
- timer=setTimeout(()=>$('#status').hidden=true,2600)
-}
 $('#share').onclick=async()=>{
  const url=new URL(location.href)
  url.hash=[Math.round(X),Math.round(Y),S.toFixed(3),+tilt,chosen].join(',')
- try{
- if(navigator.share&&mobile.matches)await navigator.share({title:document.title,url:url.href})
- else{await navigator.clipboard.writeText(url.href);toast('Ссылка скопирована')}
- }catch(e){if(e.name!=='AbortError')prompt('Скопируйте ссылку',url.href)}
+ await copyView($('#share'),url)
 }
 $('#info').onclick=()=>$('dialog').showModal()
 $('#close').onclick=()=>$('dialog').close()
@@ -240,7 +234,7 @@ function draw(){
  }
  }
 }
-onresize=resize;resize();reset()
+window.onresize=resize;resize();reset()
 Promise.all(['map','places'].map(k=>fetch(k+'.json').then(r=>r.json()))).then(([raw,p])=>{
  places=p;places[6][0]='Плаза СПА';data=prepare(raw)
  chosen=6;X=p[6][1];Y=p[6][2];S=mobile.matches?1.8:3.2
