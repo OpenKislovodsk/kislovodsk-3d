@@ -455,7 +455,6 @@ function district(studio,at){
   if(n)o.sign(0,4.28,d/2+1.46,min(w*.68,18),1.81,n,cream,ink)
   return o
  }
- block(-400.5,-579,-1.272,54,19.5,11,3,'УНИВЕРМАГ','#e7d8bd','#574740')
  block(-700,-900.5,-2.564,44,21,11,3,'МИР','#e5c4a0','#96352f')
  const mall=block(-148,-1025,1.84,50,71,10,2,'','#cad0d0','#354452')
  // Two retail levels with a glazed upper storey and a continuous fascia.
@@ -512,17 +511,6 @@ function district(studio,at){
   h.box(0,3.8,d/2+1,w,.28,2.1,'#834234')
   h.sign(0,4.64,d/2+2.1,14,1.53,label,cream,'#7c3e30')
  }
- const snow=at(-277,-621,-.11)
- snow.box(0,3,0,17.8,11,17.7,'#e4e6e5')
- for(let j=0;j<4;j++){
-  const face=snow.frame(0,0,0,j*PI/2)
-  for(let h of [1.73,5.79]){
-   for(let k=-4;k<=4;k++)face.box(k*1.94,h,8.94,1.83,3.16,.19,'#405f77',0,0,1)
-   face.box(0,h+1.85,9,18.6,.27,.87,'#699bc0')
-  }
- }
- snow.box(0,8.56,0,18.7,.32,18.7,silver)
- snow.sign(0,4.24,9.52,12,1.7,'СНЕЖИНКА','#f4faff','#2773a1')
  const sun=block(2436,10,-.143,21,10,5.8,1,'КРАСНОЕ СОЛНЫШКО','#a16e48','#783e2d')
  sun.part('pyr',0,7,0,23,3.5,12,'#694a3e')
  sun.box(0,-.8,7.8,21,2,5.6,'#a68463')

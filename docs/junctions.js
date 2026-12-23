@@ -35,8 +35,8 @@ export function junctions(routes){
   // The standalone crossings on Pobedy have a pedestrian phase
   // but only one vehicle axis. Rechnoy is an unsignalled side street.
   const boulevard=hypot(x+243,z+334)<.05
-  const crossingOnly=arms.length===2&&(boulevard||(x===-122&&z===-1358)||(x===-49&&z===-1639)||(hypot(x-83,z+2139)<.05))
-  const unsignalled=(x===-149&&z===-1258)||(x===-89&&z===-1486)
+  const crossingOnly=arms.length===2&&(boulevard||(x===-406&&z===-418)||(x===-122&&z===-1358)||(x===-49&&z===-1639)||(hypot(x-83,z+2139)<.05))
+  const unsignalled=(x===-342&&z===-691)||(x===-149&&z===-1258)||(x===-89&&z===-1486)
   if(arms.length<3&&!crossingOnly)continue
   // Keep the marked roundabout free of signal poles.
   const circle=hypot(x+341,z+616)<26
