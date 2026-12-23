@@ -1,3 +1,4 @@
+import {voyBays,prepareVoy} from '../docs/voyStreet.js'
 import {pruBays} from '../docs/pruStreet.js'
 import {olBays} from '../docs/olStreet.js'
 import {pikBays} from '../docs/pikStreet.js'
@@ -46,18 +47,20 @@ import {roadPose} from '../docs/vehicles.js'
 const read=name=>readFileSync(new URL('../docs/'+name,import.meta.url),'utf8')
 const tags=JSON.parse(read('scene.js').match(/const roadTags=(.*)/)[1])
 const city=JSON.parse(read('city.json')),map=JSON.parse(read('map.json'))
+prepareVoy(map,city)
 postOfficeJunction(map,city)
 const streets=new Map(map.r.map(([w,name,path],i)=>{
  const [count,back]=tags[i]||[],lanes=count||Math.max(1,Math.round(w/3.2))
  return [path.join(),{w,lanes,walk:tags[i]?.[3],split:back??Math.max(1,Math.floor(lanes/2))}]
 }))
 const routes=trafficRoutes(map,city,streets)
+assert.ok(routes.some(r=>r.footOnly&&r.name==='улица Войкова'&&r.segments[0].x===1820))
 const descent=routes.find(route=>route.name==='Эльбрусская улица'&&route.segments[0].x===-786)
 const lastHill=descent.segments.at(-1)
 assert.ok(Math.hypot(lastHill.x+lastHill.dx*(lastHill.end-lastHill.start)+891,
  lastHill.z+lastHill.dz*(lastHill.end-lastHill.start)+334)<.01,'Through route must end at the paved fork')
 const fleet=new Map(demand(routes,18,5).map(c=>[c.key,{...c,to:1}]))
-assert.equal(routes.filter(r=>r.footOnly).length,2)
+assert.equal(routes.filter(r=>r.footOnly).length,3)
 assert.ok(routes.some(r=>r.footOnly&&r.name==="Клубная улица"))
 assert.ok([...fleet.values()].every(c=>!routes[c.seed-1].footOnly))
 const plan=trafficPlan(routes,conflicts)
@@ -98,7 +101,7 @@ for(const [x,z] of [[-545,-1567],[-598,-1295]]){
 console.log('crossings',crossings.length)
 plan.arrange(fleet,0)
 const grid=spacing(),steps=Number(process.env.STEPS||120)
-const parked=JSON.parse(read('parking.json')).concat(zhBays(map.r),dzBays(map.r),perBays(map.r),sanBays(map.r),geBays(map.r),kolBays(map.r),lerBays(map.r),darBays(map.r),marketBays(map.r),oktBays(map.r),interBays(map.r),kurgBays(map.r),katBays(map.r),ermBays(map.r),zetBays(map.r),velBays(map.r),mosBays(map.r),shirBays(map.r),kubBays(map.r),rubBays(map.r),krupBays(map.r),telBays(map.r),kutBays(map.r),ozBays(map.r),kuiBays(map.r),gubBays(map.r),linBays(map.r),dekBays(map.r),dobBays(map.r),zhukBays(map.r),profBays(map.r),pikBays(map.r),olBays(map.r),pruBays(map.r)).flatMap(([x,z,a],i)=>excludedBays.has(i)||replacedBay(i)?[]:[{x,z,dx:Math.sin(a),dz:Math.cos(a),required:5.65}])
+const parked=JSON.parse(read('parking.json')).concat(zhBays(map.r),dzBays(map.r),perBays(map.r),sanBays(map.r),geBays(map.r),kolBays(map.r),lerBays(map.r),darBays(map.r),marketBays(map.r),oktBays(map.r),interBays(map.r),kurgBays(map.r),katBays(map.r),ermBays(map.r),zetBays(map.r),velBays(map.r),mosBays(map.r),shirBays(map.r),kubBays(map.r),rubBays(map.r),krupBays(map.r),telBays(map.r),kutBays(map.r),ozBays(map.r),kuiBays(map.r),gubBays(map.r),linBays(map.r),dekBays(map.r),dobBays(map.r),zhukBays(map.r),profBays(map.r),pikBays(map.r),olBays(map.r),pruBays(map.r),voyBays(map.r)).flatMap(([x,z,a],i)=>excludedBays.has(i)||replacedBay(i)?[]:[{x,z,dx:Math.sin(a),dz:Math.cos(a),required:5.65}])
 const visited=new Set()
 let transfers=0,multiple=0
 let red=0,passed=0,walks=0,contacts=0,exits=0

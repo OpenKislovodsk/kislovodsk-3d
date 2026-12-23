@@ -71,7 +71,8 @@ export function trafficRoutes(d,city,streetsByPath,lampSites=[]){
   // Retain the seed slot for the surveyed foot passage, since signal
   // conflicts and links use stable one-based positions in this array.
   const gatedClub=a[0]===1202&&a[1]===-500&&a.at(-2)===1392&&a.at(-1)===-432
-  const footOnly=gatedClub||a[0]===-283&&a[1]===933&&a.at(-2)===-215&&a.at(-1)===937
+  const dirtLane=name==="улица Войкова"&&a[0]===1820&&a[1]===-379
+  const footOnly=dirtLane||gatedClub||a[0]===-283&&a[1]===933&&a.at(-2)===-215&&a.at(-1)===937
   routes.push({name,segments,len,one,road,central,main,footOnly,seed:routes.length+1})
  }
  return exits(routes)
@@ -120,6 +121,9 @@ export function demand(roadRoutes,time,flow){
     if(!one&&lanes===2)lane=max(1.58,lane)
    }
    const path=route.paths[+reverse]
+   // Shevchenko now ends at the dirt lane. Generate departures only,
+   // avoiding trips that would terminate inside its final junction.
+   if(!reverse&&route.name==="переулок Шевченко"&&route.segments[0].x===1764&&!path.extra)continue
    vehicles.push({end:len+path.extra,lane,rankModel:mixSeed(seed*7331+i*47),rank:mixSeed(seed*8192+i),key:seed+"-"+i+"-"+total,segments:path.segments,len,reverse,offset:(sub+mixSeed(seed+Number(reverse)))*len/total,speed,length,color,bus,truck,taxi,jam,seed})
   }
  }
