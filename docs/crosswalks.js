@@ -1,4 +1,4 @@
-import {entrySurface} from './podkumok.js?v=1'
+import {entrySurface} from './podkumok.js?v=2'
 const {abs,sin,cos,hypot,min,max,floor,ceil,atan2,PI}=Math
 const tile=32,key=(i,j)=>i*2048+j
 

@@ -1,4 +1,5 @@
-import {podkumokRails} from './podkumok.js?v=1'
+import {overpassRails} from './northExit.js?v=1'
+import {podkumokRails} from './podkumok.js?v=2'
 import {squareSurface} from './liebknecht.js?v=3'
 import * as T from './three.module.min.js'
 
@@ -53,6 +54,11 @@ export function paintPostOffice(c,x,z,b,real){
 // each road segment only checks watercourses in the cells it traverses.
 export function crossings(map){
  const grid=new Map(),all=[]
+ if(map.r[2005]?.[2][0]===769&&map.r[2005][2][1]===-4827){
+  const length=hypot(19,96)
+  all.push({x:770.55,z:-4812,dx:19/length,dz:-96/length,width:20.2,
+   road:true,pobeda:true,overpass:true,walk:2.1,half:48})
+ }
  function cells(x,z,u,v,visit){
   for(let i=floor(min(x,u)/64);i<=floor(max(x,u)/64);i++)
    for(let j=floor(min(z,v)/64);j<=floor(max(z,v)/64);j++)visit(i*1024+j)
@@ -145,6 +151,7 @@ export function buildBridges(scene,art,map,height){
   const base=terrain(height,52,822)
   b.level=(x,z,s)=>{
    const ground=terrain(height,x,z)
+   if(b.overpass)return ground+.033+5.75*(1-(s/half)**2)**2
    if(special){
     if(x<52)return ground+.17*max(0,min(8,1+floor((x-49.4)*8/2.6)))
     const t=min(1,max(0,(x-52)/10))
@@ -159,7 +166,7 @@ export function buildBridges(scene,art,map,height){
    const strip=(u,v,h,c)=>quad(point(b,a,u,h),point(b,e,u,h),point(b,e,v,h),point(b,a,v,h),c)
    const sections=ceil(width/2.1)
    for(let i=0;i<sections;i++)strip(-r+width*i/sections,-r+width*(i+1)/sections,0,road?0x616467:special?0x685951:j%2?0xa58059:0xb08c67)
-   if(b.podkumok){
+   if(b.podkumok||b.overpass){
     for(const side of [-1,1]){
      strip(side*.1,side*.28,.018,0xf8f6eb)
      if(j%6<2)strip(side*4.41,side*4.59,.018,0xf8f6eb)
@@ -175,10 +182,15 @@ export function buildBridges(scene,art,map,height){
      strip(side*(r-1.18),side*(r-1.05),.012,0xf5f2e4)
     }
     const w=side*r,top=b.pobeda?.12:0
+    if(b.overpass&&(a< -22||a>=10)){
+     const foot=s=>{const [x,y,z]=point(b,s,w);return [x,terrain(height,x,z)-.34,z]}
+     quad(point(b,a,w),point(b,e,w),foot(e),foot(a),0xaba698)
+    }
     quad(point(b,a,w,top),point(b,e,w,top),point(b,e,w,-.44),point(b,a,w,-.44),road?0x898784:0x383d41)
    }
   }
   if(special){lady(art,b,point,height);continue}
+  if(b.overpass){overpassRails(art,b,point);continue}
   if(b.podkumok){podkumokRails(art,b,point);continue}
   if(b.belaya){belayaRails(art,b,point);continue}
   if(b.pobeda){pobedaRails(art,b,point);continue}

@@ -1,5 +1,5 @@
 import {crossingLights} from './walk-signals.js?v=2'
-import {carriageway,crosswalks,stepCrossing} from './crosswalks.js?v=5'
+import {carriageway,crosswalks,stepCrossing} from './crosswalks.js?v=6'
 import * as T from './three.module.min.js'
 
 import {party,companion} from './companions.js?v=1'

@@ -1,4 +1,8 @@
-import {entry,paintEntry} from './podkumok.js?v=1'
+import {northExit,paintExit} from './northExit.js?v=1'
+import {fuel1b,paintFuel1b} from './fuel1b.js?v=1'
+import {kurortNorth,paintKurortNorth} from './kurortNorth.js?v=1'
+import {venice} from './venice.js?v=1'
+import {entry,paintEntry} from './podkumok.js?v=2'
 import {gate161,paintGate161} from './gate161.js?v=1'
 import {chapel163,paintChapel163} from './chapel163.js?v=1'
 import {palace140,paintPalace140} from './palace140.js?v=1'
@@ -37,13 +41,13 @@ import {movement,keyboardNavigation} from './movement.js?v=111'
 import {drone} from './drone.js?v=110'
 import {walk} from './walk.js?v=110'
 import {clearance} from './clearance.js?v=113'
-import {buildBridges,postOfficeJunction,paintPostOffice} from './bridges.js?v=9'
+import {buildBridges,postOfficeJunction,paintPostOffice} from './bridges.js?v=10'
 let riverDecks
 function bridgeGround(x,z){return riverDecks?.deck(x,z,true)??height(x,z)}
 function overBridge(x,z){return !!riverDecks?.at(x,z,2)}
 import {landscape} from './landscape.js?v=46'
 import {setupSettings} from './settings.js?v=112'
-import {pedestrians} from './pedestrians.js?v=8'
+import {pedestrians} from './pedestrians.js?v=9'
 import {vehicles as createVehicles} from './vehicles.js?v=5'
 import {createParking} from './parking.js?v=6'
 let parking
@@ -580,11 +584,16 @@ function roads(){
   if(abs(x-522)<b+39&&abs(z+3749)<b+48)paintGrand94(c)
   if(abs(x-560)<b+49&&abs(z+3910)<b+107)paintDom98(c)
   if(abs(x-627)<b+122&&abs(z+4230)<b+255)paint151(c,d.r,real?surfaces['#919599']:'#919599')
-  if(abs(x-738)<b+100&&abs(z+4645)<b+200){
+  if(abs(x+257)<b+54&&abs(z+505)<b+75)paintKurortNorth(c)
+  if(abs(x-738)<b+100&&abs(z+4680)<b+246){
    paintEntry(c,real?surfaces['#919599']:'#919599')
    paintGate161(c)
    paintChapel163(c)
    paintPalace140(c)
+  }
+  if(abs(x-822)<b+72&&abs(z+4940)<b+106){
+   paintExit(c,d.r,real?surfaces['#919599']:'#919599')
+   paintFuel1b(c)
   }
   if(abs(x-606)<b+49&&abs(z+4082)<b+48)paintOver151(c)
   if(abs(x-574)<b+42&&abs(z+4154)<b+34)paintFuel151(c)
@@ -901,7 +910,7 @@ function buildings(){
   let [k,h,f,src,title,a]=city.b[id],pts=[]
   if(id===147||id===195||id===12664||id===1788||id===238||id===286||id===1625||id===2289||id===3462||id===1781||id===1540||id===2288||id===1636||id===1724||id===1711)continue
   if(title==="Плаза"&&k==="spa"||[1592,1535,1585,2273,3139,15076,2565,2678,4300,5501,15070,15069,1802,290,288,207,1593,3592,5360,5357,1794,2793,12670,2276,137].includes(id))continue
-  if([11266,3455,3456,13849,8,3452,3671,11546,11547,11548,11549,17507,5369,11394].includes(id))continue
+  if([1678,1675,15276,106,11266,3455,3456,13849,8,3452,3671,11546,11547,11548,11549,17507,5369,11394].includes(id))continue
   if(id===11545){
    k=city.b[id][0]='apart'
    f=city.b[id][2]=9
@@ -1035,6 +1044,8 @@ function grow(){
  for(let pass=0;pass<2;pass++)for(let i=0;i<a.length;i+=2){
   let x=a[i],z=a[i+1],r=(x-X)**2+(z-Z)**2
   if(pass===0?r>520**2:r<=520**2||r>outer||i%max(1,floor(r/620000)))continue
+  if(x===-261&&z===-492||x===-259&&(z===-511||z===-486))continue
+  if(x===846&&z===-4985||x===821&&z===-4969||x===834&&z===-4995||z===-5014&&(x===839||x===843)||x===850&&z===-5029)continue
   if(x===207&&z===-2558||x===752&&z===-4568)continue
   if(x>600&&x<630&&z< -4062&&z> -4098||x>545&&x<605&&z< -4129&&z> -4178)continue
   if(abs(x+46)<60&&abs(z+1820)<65&&lyceumPaving(x,z))continue
@@ -1098,7 +1109,8 @@ function traffic(){
   lamp[1]-=8.71
  }
  lampSites.unshift(...city.lamps)
- lampSites=lampSites.filter(([x,z])=>!riverDecks.at(x,z,2,true)?.pobeda&&!spans.some(b=>abs((x-b.x)*b.dx+(z-b.z)*b.dz)<b.half+2&&abs((x-b.x)*b.dz-(z-b.z)*b.dx)<(b.z===-4720?16:7)))
+ lampSites=lampSites.filter(([x,z])=>!(z===-557&&(x===-248||x===-272)||x===-271&&z===-515))
+ lampSites=lampSites.filter(([x,z])=>!(abs(x-787)<6&&abs(z+4921)<8)&&!(z< -4854&&z> -4904&&abs(x-786+.26*(z+4880))<13)&&!riverDecks.at(x,z,2,true)?.pobeda&&!spans.some(b=>abs((x-b.x)*b.dx+(z-b.z)*b.dz)<b.half+2&&abs((x-b.x)*b.dz-(z-b.z)*b.dx)<(b.z===-4720?16:7)))
  roadRoutes=routes;carGroup=new T.Group();scene.add(carGroup)
  trafficControl=trafficPlan(roadRoutes,conflicts)
  signalUpdate=signalLights(trafficControl.signals,carGroup,T,batch,put,upload,bridgeGround,touchDevice)
@@ -1548,6 +1560,10 @@ async function setup(){
  fuel151(art,height)
  euro157(art,height)
  pobedy151(art,height,d.r)
+ northExit(art,height,d.r)
+ fuel1b(art,height)
+ kurortNorth(art,height)
+ venice(art,height)
  entry(art,height)
  gate161(art,height)
  chapel163(art,height)

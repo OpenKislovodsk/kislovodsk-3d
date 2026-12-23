@@ -38,7 +38,7 @@ export function podkumokRails(art,b,point){
  }
 }
 
-const axis=[[4417,684.1],[4431,689],[4464,698.3],[4480,703.8],[4500,709],[4529,716],[4598,730.5],[4759,760.35],[4827,773]]
+const axis=[[4417,684.1],[4431,689],[4464,698.3],[4480,703.8],[4500,709],[4529,716],[4598,730.5],[4759,760.35],[4827,773],[4856,779.5],[4886,787],[4906,793.6],[4917,798],[4930,803]]
 export const entrySurface=[15.95,"",axis.flatMap(([n,x])=>[x,-n])]
 function edge(n,w){
  const j=axis.findIndex(([v])=>v>=n),[v,x]=axis[j],[u,y]=axis[j-1]
@@ -53,10 +53,10 @@ export function paintEntry(c,asphalt='#64666a'){
   c.lineWidth=w?.17:15.95
   c.setLineDash(Math.abs(w)>1?[3,6]:[])
   c.beginPath()
-  for(const [n] of axis)c.lineTo(...edge(Math.max(n,4417.01),w).slice(0,2))
+  for(const [n] of axis.slice(0,-2))c.lineTo(...edge(Math.max(n,4417.01),w).slice(0,2))
   c.stroke()
  }
- for(const side of [-1,1])for(let n=4420;n<4826;n+=2){
+ for(const side of [-1,1])for(let n=4420;n<4766;n+=2){
   if(side<0&&(n>=4472&&n<=4480||n>=4518&&n<=4548||n>=4748&&n<=4772))continue
   const [x,z,t]=edge(n,8*side)
   c.save();c.translate(x,z);c.rotate(t)
@@ -88,20 +88,6 @@ export function entry(art,height){
  const board=site(4743,-10,-Math.PI/2)
  board.cyl(0,1.2,0,.08,2.7,steel)
  board.sign(0,2.52,.045,1.88,.87,'↓ ↓ ↑ ↑',white,'#215594')
- for(const side of [-1,1]){
-  for(let n=4782;n<=4820;n+=2){
-   const p=site(n,side*9.68)
-   p.box(0,.1,0,2.04,.088,.09,white)
-   p.box(0,1.14,0,2.04,.09,.09,white)
-   for(let i=-4;i<4;i++)p.box(i*.25,.55,0,.04,1.21,.05,white)
-   if((n-4782)%38)continue
-   p.cyl(0,1.82,0,.13,3.76,steel)
-   for(const i of [-1,0,1]){
-    p.rod(0,3.12,0,i*.53,3.68,0,.071,steel)
-    p.part('orb',i*.53,3.91,0,.46,.46,.46,white,0,0,.83)
-   }
-  }
- }
  art.level('trees',900)
  for(const s of [-1,1])for(let i=0;i<13;i++){
   const n=4624+i*7
