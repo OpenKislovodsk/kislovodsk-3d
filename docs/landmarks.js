@@ -913,7 +913,7 @@ function kursaal(studio,height){
   }
  }
 }
-import {stationPlaza} from './railway.js?v=1'
+import {stationPlaza} from './railway.js?v=2'
 function station16(studio,height){
  const wall='#e9d8c8',trim='#fff1cd',roof='#647079',window='#30414c',iron='#b08556'
  studio.level('public',1850)
@@ -1283,7 +1283,7 @@ function surbVardan(studio,height){
 import {narzan,smallCascade,redStones,cranes} from './heritage.js?v=2'
 import {boulevard} from './boulevard.js?v=2'
 import {staircase} from './staircase.js?v=1'
-import {restoreModel} from './model-library.js?v=4'
+import {restoreModel} from './model-library.js?v=5'
 import {krugozor} from './krugozor.js?v=1'
 import {citySites,cityCodes,stadiumDetails} from './civic.js?v=3'
 export const sites=[

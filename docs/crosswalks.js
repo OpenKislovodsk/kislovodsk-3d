@@ -46,6 +46,10 @@ export function crosswalks(control,zebras,roads,terrain){
   if(j.crossingOnly){
    const stripe=zebras.find(([x,z])=>hypot(x-j.x,z-j.z)<1)
    if(stripe)add(...stripe.slice(0,4),j,true)
+   if(hypot(j.x+243,j.z+334)<.05){
+    const west=zebras.find(([x,z])=>x===-260&&z===-333)
+    if(west)add(...west.slice(0,4),j,true)
+   }
    continue
   }
   if(gap<j.width/2+1.1)continue

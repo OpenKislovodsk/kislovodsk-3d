@@ -34,7 +34,8 @@ export function junctions(routes){
   const {arms,x,z,width}=junction
   // The standalone crossings on Pobedy have a pedestrian phase
   // but only one vehicle axis. Rechnoy is an unsignalled side street.
-  const crossingOnly=arms.length===2&&((x===-122&&z===-1358)||(x===-49&&z===-1639)||(hypot(x-83,z+2139)<.05))
+  const boulevard=hypot(x+243,z+334)<.05
+  const crossingOnly=arms.length===2&&(boulevard||(x===-122&&z===-1358)||(x===-49&&z===-1639)||(hypot(x-83,z+2139)<.05))
   const unsignalled=(x===-149&&z===-1258)||(x===-89&&z===-1486)
   if(arms.length<3&&!crossingOnly)continue
   // Keep the marked roundabout free of signal poles.
@@ -58,7 +59,7 @@ export function junctions(routes){
    const {route,reverse,dx,dz,s}=a
    const travel=reverse?1:0
    // Stop before the three surveyed crossings at Karla Libknekhta.
-   const setback=crossingOnly?4.7:x===-178&&z===-1171?(abs(dx)>.8?16:dz>0?17:15):width/2+4.9
+   const setback=boulevard?(dx>0?22:5):crossingOnly?4.7:x===-178&&z===-1171?(abs(dx)>.8?16:dz>0?17:15):width/2+4.9
    const gap=min(route.len*.34,setback)
    const stop={s,group:a.group,junction,gap,dx,dz,left:abs(s-route.len)<.001&&route.paths?route.paths[travel].turn<-.31:classify(route,reverse,s,dx,dz)}
    if(!reverse||!route.one){

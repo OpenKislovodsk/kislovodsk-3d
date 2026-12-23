@@ -222,6 +222,7 @@ export function register(city,places){
   for(const id of ids)facades.set(id,{rec:keys.get(code),civic:true})
  }
  locate('alexChapel','Алексеевская часовня',-192,-22,'sight',38,-1.29,'сквер Реброва Алексеевская часовня',10,.39)
+ locate('sighBridge','Мостик вздохов',-70,-283,'sight',77,1.3,'Вокзальная',9,.43)
  return {keys,index,hidden,facades,aliasTo,records}
 }
 

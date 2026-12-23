@@ -110,21 +110,25 @@ export function stationPlaza(art,height){
  control.box(0,4.28,0,13.12,.43,12.43,green)
  control.box(0,5.47,5.59,16.65,2.01,.41,trim)
  nameplate(control.frame(0,4.52,5.8))
- // Low chapel on the square and covered passage, footprint 1540.
+ // Two-storey station wing facing the descent to the boulevard.
  const hall=at(46,-125,.79)
- hall.box(0,2,0,23.8,8.65,9.12,cream)
- hall.part('mansard',0,7,0,24.55,1.67,9.94,green)
- for(let j=-3;j<=3;j++){
-  const q=hall.frame(3.1*j,0,4.56)
-  q.box(0,3,.1,2.17,4.16,.15,glass)
-  q.part('cyl',0,5.05,.14,2.17,.15,2.17,glass,0,0,0,PI/2)
-  q.box(1.54,3.1,.1,.4,6.44,.4,trim)
+ hall.box(0,3,0,23.8,11,9.12,'#e1bcae')
+ for(const y of [.36,4.26,8.41])hall.box(0,y,0,24.3,.35,9.62,trim)
+ hall.part('mansard',0,9.43,0,24.55,1.86,9.94,'#56636d')
+ for(const side of [-1,1])for(const end of [true,false]){
+  const face=end?hall.frame(side*11.9,0,0,-side*PI/2):hall.frame(0,0,side*4.56,side<0?PI:0)
+  const count=end?1:3
+  for(let i=-count;i<=count;i++){
+   for(const y of [2.27,6.31]){
+    face.box(3*i,y,0,1.87,2.93,.27,trim)
+    face.box(3*i,y,.14,1.47,2.59,.11,end&&y<4?'#dbb6a2':glass)
+    face.box(3*i,y,.21,.08,2.6,.08,trim)
+    face.box(3*i,y+.64,.21,1.52,.09,.08,trim)
+   }
+  }
  }
- hall.cyl(-7,8,0,3.07,2.32,cream)
- hall.part('orb',-7,9.36,0,3.59,2.76,3.59,gold)
- hall.part('spire',-7,10.53,0,1.88,1.92,1.88,gold)
- hall.box(-7,12,0,.095,1.44,.095,gold)
- hall.box(-7,12.13,0,.79,.094,.094,gold)
+ hall.part('spire',-8,11,0,1.37,3.15,1.37,'#536372')
+ hall.cyl(-8,12.8,0,.075,1.9,gold)
  // Paving follows the slope towards Vokzalnaya. Tile courses form steps
  // along the steeper part, rather than a floating horizontal slab.
  art.level('land',1350)

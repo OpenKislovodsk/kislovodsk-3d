@@ -82,7 +82,7 @@ function recess(p){
  p.box(0,.48,.21,4.2,.16,.58,'#b49b7b')
  railing(p,6,4.1,white)
 }
-function noStop(p){
+export function noStop(p){
  p.cyl(0,1.36,0,.068,2.84,'#818386')
  for(const [z,d,c] of [[.04,.71,white],[.07,.67,'#c12d2b'],[.1,.56,'#295589']])
   p.part('cyl',0,2.67,z,d,.033,d,c,0,0,0,PI/2)

@@ -1,7 +1,11 @@
+import {vokzalSlope,paintSlope,slopeBays} from './vokzalSlope.js?v=1'
+import {sighBridge} from './sighBridge.js?v=1'
+import {vokzalShops} from './vokzalShops.js?v=1'
+import {stationDrive,paintStationDrive,stationBays} from './stationDrive.js?v=1'
 import {marksWalk,paintMarks} from './marksWalk.js?v=1'
 import {marksArcade} from './marksArcade.js?v=1'
 import {narzanHotel} from './narzanHotel.js?v=1'
-import {rebrova,paintRebrova,rebrovaBays} from './rebrova.js?v=1'
+import {rebrova,paintRebrova,rebrovaBays} from './rebrova.js?v=2'
 import {kurortBeds,paintKurortBeds} from './kurortBeds.js?v=1'
 import {lowerWalk,paintLowerWalk,walkClear} from './lowerWalk.js?v=2'
 import {resortFronts} from './resortFronts.js?v=1'
@@ -43,23 +47,23 @@ import {hotelFront} from './bristol.js?v=1'
 import {bridgeGrove,pobedyStreet,paintPobedy,hotelBays,hotelGrade} from './pobedy.js?v=11'
 import {stationStreet,forecourtHeight} from './vokzalnaya.js?v=2'
 import {addParkPaths,parkPaint,plantPark,parkShrubs} from './park.js?v=1'
-import {railwayScenery,railwayTraffic} from './railway.js?v=1'
+import {railwayScenery,railwayTraffic} from './railway.js?v=2'
 import {updateBoulevard,boulevardClear} from './boulevard.js?v=2'
 import {movement,keyboardNavigation} from './movement.js?v=111'
 import {drone} from './drone.js?v=110'
 import {walk} from './walk.js?v=110'
 import {clearance} from './clearance.js?v=113'
-import {buildBridges,postOfficeJunction,paintPostOffice} from './bridges.js?v=10'
+import {buildBridges,postOfficeJunction,paintPostOffice} from './bridges.js?v=11'
 let riverDecks
 function bridgeGround(x,z){return riverDecks?.deck(x,z,true)??height(x,z)}
 function overBridge(x,z){return !!riverDecks?.at(x,z,2)}
 import {landscape} from './landscape.js?v=46'
 import {setupSettings} from './settings.js?v=112'
-import {pedestrians} from './pedestrians.js?v=9'
+import {pedestrians} from './pedestrians.js?v=10'
 import {vehicles as createVehicles} from './vehicles.js?v=5'
 import {createParking} from './parking.js?v=7'
 let parking
-import {trafficPlan,signalLights} from './junctions.js?v=11'
+import {trafficPlan,signalLights} from './junctions.js?v=12'
 let trafficControl,signalUpdate
 import conflicts from './conflicts.js?v=3'
 import {trafficRoutes,demand} from './traffic.js?v=4'
@@ -69,13 +73,13 @@ import {atmosphere,seasonMaterials,lightPins} from './atmosphere.js?v=51'
 import {horizon} from './horizon.js?v=52'
 let updateEarth
 let sky,weather,pins,winter=false
-import {register} from './catalog.js?v=47'
+import {register} from './catalog.js?v=48'
 import {studio} from './studio.js?v=41'
 import {dress} from './architecture.js?v=19'
 import {ranges,lakeBed,borgustan} from './ranges.js?v=51'
 import {waterfront} from './waterfront.js?v=37'
-import {landmarks,sportsGrade,sites} from './landmarks.js?v=53'
-import {loadModels} from './model-library.js?v=4'
+import {landmarks,sportsGrade,sites} from './landmarks.js?v=54'
+import {loadModels} from './model-library.js?v=5'
 let relays,atlas,art,lake,waters,ridgeData,mountains
 import * as T from './three.module.min.js'
 import {plaza} from './plaza.js?v=41'
@@ -346,7 +350,7 @@ function markings(c,roads,junctions,x,z,b,real,fine){
   let rad=n.w*.55+.6
   mask.moveTo(n.x+rad,n.z);mask.arc(n.x,n.z,rad,0,PI*2,true)
  }
- const crossings=zebraSites.filter(([u,v])=>abs(u-x)<b&&abs(v-z)<b)
+ const crossings=zebraSites.filter(([u,v])=>abs(u-x)<b+(u===-243?21:0)&&abs(v-z)<b+5)
  for(let [u,v,w,a] of crossings){
   let q=new Path2D()
   q.rect(-2.3,-w/2,4.6,w)
@@ -445,6 +449,13 @@ function markings(c,roads,junctions,x,z,b,real,fine){
  c.restore()
  for(let [u,v,w,a,dual] of crossings){
   c.save();c.translate(u,v);c.rotate(a)
+  if(u===-260&&v===-333){c.restore();continue}
+  if(u===-243&&v===-334){
+   c.fillStyle='#e7b648';c.fillRect(-2,-w/2,21,w)
+   c.fillStyle='#fff9ed'
+   for(let i=0;i<7;i++)c.fillRect(-2,-w/2+.22+i*w/7,21,w/14)
+   c.restore();continue
+  }
   let n=max(3,round(w/1.03)),step=(w-.45)/n
   for(let j=0;j<n;j++){
    let edge=-w*.5+.225+j*step
@@ -595,6 +606,8 @@ function roads(){
   if(abs(x+239)<b+75&&abs(z+133)<b+167)paintLowerWalk(c)
   if(abs(x+117)<b+108&&abs(z-60)<b+158)paintRebrova(c,d.r)
   if(abs(x+100)<b+125&&abs(z+105)<b+38)paintMarks(c,d.r)
+  if(abs(x-99)<b+76&&abs(z+96)<b+49)paintStationDrive(c,d.r)
+  if(abs(x+176)<b+252&&abs(z+231)<b+141)paintSlope(c,d.r)
   if(abs(x+248)<b+33&&abs(z+278)<b+177)paintKurortBeds(c)
   if(abs(x+257)<b+54&&abs(z+505)<b+75)paintKurortNorth(c)
   if(abs(x-738)<b+100&&abs(z+4680)<b+246){
@@ -922,7 +935,7 @@ function buildings(){
   let [k,h,f,src,title,a]=city.b[id],pts=[]
   if(id===147||id===195||id===12664||id===1788||id===238||id===286||id===1625||id===2289||id===3462||id===1781||id===1540||id===2288||id===1636||id===1724||id===1711)continue
   if(title==="Плаза"&&k==="spa"||[1592,1535,1585,2273,3139,15076,2565,2678,4300,5501,15070,15069,1802,290,288,207,1593,3592,5360,5357,1794,2793,12670,2276,137].includes(id))continue
-  if([3225,3226,3227,15484,1542,1543,1544,1620,2269,2270,15447,1541,16929,1586,2364,2365,1686,1678,1675,15276,106,11266,3455,3456,13849,8,3452,3671,11546,11547,11548,11549,17507,5369,11394].includes(id))continue
+  if([3998,1670,1584,1578,1581,17508,3225,3226,3227,15484,1542,1543,1544,1620,2269,2270,15447,1541,16929,1586,2364,2365,1686,1678,1675,15276,106,11266,3455,3456,13849,8,3452,3671,11546,11547,11548,11549,17507,5369,11394].includes(id))continue
   if(id===11545){
    k=city.b[id][0]='apart'
    f=city.b[id][2]=9
@@ -1130,7 +1143,7 @@ function traffic(){
  trafficControl=trafficPlan(roadRoutes,conflicts)
  signalUpdate=signalLights(trafficControl.signals,carGroup,T,batch,put,upload,bridgeGround,touchDevice)
  nearCars=createVehicles(carGroup,touchDevice,prepareFade)
- parking=createParking(carGroup,touchDevice,lampSites,zebraSites,hotelBays(d.r[10][2]).concat(mallBays(),hallBays(),shopBays(),lyceumBays(),bays94(d.r),bays151(d.r),rebrovaBays()))
+ parking=createParking(carGroup,touchDevice,lampSites,zebraSites,hotelBays(d.r[10][2]).concat(mallBays(),hallBays(),shopBays(),lyceumBays(),bays94(d.r),bays151(d.r),rebrovaBays(),stationBays(),slopeBays(d.r)))
  let cap=8400
  tail=batch(box,new T.MeshBasicMaterial({color:0xff351a}),cap*2,carGroup)
  targets=[batch(box,matte(0xffffff),cap*4,carGroup),batch(box,matte('#354960'),cap,carGroup),batch(box,matte('#212635'),cap*2,carGroup)]
@@ -1572,6 +1585,7 @@ async function setup(){
  grand94(art,height)
  dom98(art,height)
  d.walkDecks=over151(art,height)
+ d.walkDecks.push(sighBridge(art,height,d.r))
  fuel151(art,height)
  euro157(art,height)
  pobedy151(art,height,d.r)
@@ -1586,6 +1600,9 @@ async function setup(){
  marksArcade(art,height)
  narzanHotel(art,height)
  rebrova(art,height,d.r)
+ stationDrive(art,height,d.r)
+ vokzalSlope(art,height,d.r)
+ vokzalShops(art,height)
  venice(art,height)
  entry(art,height)
  gate161(art,height)
@@ -2646,6 +2663,7 @@ async function start(){
  ;[survey,city,d,raw,dem,roofs,lake,ridgeData,gardens]=await Promise.all([images,...downloads])
  await paintStep(58)
  postOfficeJunction(d,city)
+ d.p=d.p.filter(([, , a])=>a.join()!=='-65,-307,-74,-266')
  lakeBed(lake,dem,city)
  levelHallLot(dem)
  shopWalk(d)

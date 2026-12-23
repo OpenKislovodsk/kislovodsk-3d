@@ -107,11 +107,13 @@ export function crossings(map){
      }
      const belaya=avenue&&r.name==='Белая'&&hypot(X-65,Z+2072)<1
      const pobeda=belaya||avenue&&hypot(X-11.4,Z+1868.1)<1
-     const walk=belaya?3.9:pobeda?3.5:0
-     const width=pobeda?w+2*walk:road?w+2.15:max(1.8,w)
+     const vokzal=road&&name==='Вокзальная улица'&&hypot(X+323,Z+332)<2
+     if(!road&&hypot(X+323,Z+332)<9)continue
+     const walk=vokzal?4.15:belaya?3.9:pobeda?3.5:0
+     const width=pobeda||vokzal?w+2*walk:road?w+2.15:max(1.8,w)
      if(!road&&all.some(b=>b.pobeda&&abs((X-b.x)*b.dx+(Z-b.z)*b.dz)<=b.half&&abs((Z-b.z)*b.dx-(X-b.x)*b.dz)<=b.width/2))continue
      if(all.some(b=>hypot(b.x-X,b.z-Z)<max(4,(width+b.width)/2)))continue
-     all.push({x:X,z:Z,dx:u/L,dz:v/L,width,road,pobeda,belaya,walk,half:belaya?14:pobeda?17:(r.name==='Подкумок'?12:road?7:5.2)/cross})
+     all.push({x:X,z:Z,dx:u/L,dz:v/L,width,road,pobeda,belaya,walk,vokzal,half:vokzal?10:belaya?14:pobeda?17:(r.name==='Подкумок'?12:road?7:5.2)/cross})
     }
    })
   }
@@ -173,7 +175,7 @@ export function buildBridges(scene,art,map,height){
     }
    }else if(road&&width>8&&(b.pobeda||j%4<2))strip(-.067,.067,.014,0xf7f3dc)
    for(const side of [-1,1]){
-    if(b.pobeda){
+    if(b.pobeda||b.vokzal){
      const curb=side*(r-b.walk)
      strip(curb,side*r,.12,0xc6bfb2)
      quad(point(b,a,curb),point(b,e,curb),point(b,e,curb,.12),point(b,a,curb,.12),0xaaa394)
@@ -181,7 +183,7 @@ export function buildBridges(scene,art,map,height){
      strip(side*(r-1),side*r,.075,0xc6bfb2)
      strip(side*(r-1.18),side*(r-1.05),.012,0xf5f2e4)
     }
-    const w=side*r,top=b.pobeda?.12:0
+    const w=side*r,top=b.pobeda||b.vokzal?.12:0
     if(b.overpass&&(a< -22||a>=10)){
      const foot=s=>{const [x,y,z]=point(b,s,w);return [x,terrain(height,x,z)-.34,z]}
      quad(point(b,a,w),point(b,e,w),foot(e),foot(a),0xaba698)
@@ -194,6 +196,10 @@ export function buildBridges(scene,art,map,height){
   if(b.podkumok){podkumokRails(art,b,point);continue}
   if(b.belaya){belayaRails(art,b,point);continue}
   if(b.pobeda){pobedaRails(art,b,point);continue}
+  if(b.vokzal)for(const side of [-1,1])for(let i=0;i<10;i++){
+   const p=art.place(...point(b,-9+i*2,side*4,.12),atan2(b.dz,b.dx))
+   p.box(0,.3,0,2,.61,.43,i%3?'#efeae1':'#555456')
+  }
   const n=ceil(2*half/2.3)
   for(const side of [-1,1]){
    const w=side*(r-.11)
@@ -233,7 +239,7 @@ export function buildBridges(scene,art,map,height){
   }
   const b=at(x,z,0,roadsOnly)
   if(b){
-   const sidewalk=b.pobeda&&!roadsOnly&&abs((z-b.z)*b.dx-(x-b.x)*b.dz)>b.width/2-b.walk
+   const sidewalk=(b.pobeda||b.vokzal)&&!roadsOnly&&abs((z-b.z)*b.dx-(x-b.x)*b.dz)>b.width/2-b.walk
    return b.level(x,z,(x-b.x)*b.dx+(z-b.z)*b.dz)+(sidewalk?.12:0)
   }
  }
