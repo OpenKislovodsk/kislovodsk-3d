@@ -1,3 +1,7 @@
+import {pobedy94,paint94,bays94} from './pobedy94.js?v=1'
+import {grill76,paintGrill76} from './grill76.js?v=1'
+import {grand94,paintGrand94} from './grand94.js?v=1'
+import {dom98,paintDom98} from './dom98.js?v=1'
 import {market68,paintMarket68} from './market68.js?v=1'
 import {pobedy77,paint77} from './pobedy77.js?v=1'
 import {cafe77,paintCafe77} from './cafe77.js?v=1'
@@ -359,11 +363,11 @@ function markings(c,roads,junctions,x,z,b,real,fine){
     }
    }
   }
-  const singleCentre=(r.a===d.r[10][2] && r.a[0]===-327 && r.a[1]===-770)||r.a===d.r[423][2]||r.a===d.r[1002][2]||r.a===d.r[1001][2]||r.a===d.r[422][2]
+  const singleCentre=(r.a===d.r[10][2] && r.a[0]===-327 && r.a[1]===-770)||r.a===d.r[423][2]||r.a===d.r[1002][2]||r.a===d.r[1001][2]||r.a===d.r[422][2]||r.a===d.r[2922][2]||r.a===d.r[2503][2]||r.a===d.r[1995][2]||r.a===d.r[239][2]
   if((major||/Победы/.test(r.name))&&w>=5.8){
    c.save()
    if(singleCentre){
-    c.beginPath();c.rect(x-b,z-b,2*b,2*b);c.rect(-40,-3335,460,1545);c.clip('evenodd')
+    c.beginPath();c.rect(x-b,z-b,2*b,2*b);c.rect(-40,-3970,630,2180);c.clip('evenodd')
    }
    c.clip(shoulder,'evenodd')
    for(let k of [-1,1])stroke(stripe(r,k*(w/2-.29)),.135,'#ebe9dc')
@@ -373,7 +377,7 @@ function markings(c,roads,junctions,x,z,b,real,fine){
   // Surveyed stretches of Pobedy have one centre line.
   if(singleCentre){
    c.save()
-   c.beginPath();c.rect(-350,-3335,770,2552);c.clip()
+   c.beginPath();c.rect(-350,-3970,940,3187);c.clip()
    stroke(stripe(r,0),.16,'#faf6e9',[3,5])
    // Leave a broken line at Rechnoy and the access to the square.
    c.beginPath()
@@ -391,11 +395,16 @@ function markings(c,roads,junctions,x,z,b,real,fine){
    c.rect(112,-2391,60,87)
    c.rect(195,-2730,60,78)
    c.rect(292,-3124,72,89)
+   c.rect(378,-3387,48,46)
+   c.rect(434,-3609,48,70)
+   c.rect(453,-3682,50,40)
+   c.rect(486,-3800,55,42)
+   c.rect(510,-3850,35,32)
    c.clip()
    stroke(stripe(r,0),.16,'#faf6e9')
    c.restore()
    c.save()
-   c.beginPath();c.rect(-350,-3335,770,2552);c.rect(x-b,z-b,2*b,2*b);c.clip('evenodd')
+   c.beginPath();c.rect(-350,-3970,940,3187);c.rect(x-b,z-b,2*b,2*b);c.clip('evenodd')
   }
   for(let i=1;i<lanes;i++){
    let offset=w*(i/lanes-.5)
@@ -551,6 +560,10 @@ function roads(){
   if(abs(x-207)<b+16&&abs(z+2664)<b+28)paintCafe77(c)
   if(abs(x-256)<b+34&&abs(z+2905)<b+46)paintKit85(c)
   if(abs(x-335)<b+42&&abs(z+3088)<b+58)paintMarket68(c)
+  if(abs(x-478)<b+115&&abs(z+3652)<b+327)paint94(c,d.r)
+  if(abs(x-445)<b+34&&abs(z+3560)<b+144)paintGrill76(c)
+  if(abs(x-522)<b+39&&abs(z+3749)<b+48)paintGrand94(c)
+  if(abs(x-560)<b+49&&abs(z+3910)<b+107)paintDom98(c)
   tx.needsUpdate=true
   return tx
  }
@@ -863,6 +876,12 @@ function buildings(){
   let [k,h,f,src,title,a]=city.b[id],pts=[]
   if(id===147||id===195||id===12664||id===1788||id===238||id===286||id===1625||id===2289||id===3462||id===1781||id===1540||id===2288||id===1636||id===1724||id===1711)continue
   if(title==="Плаза"&&k==="spa"||[1592,1535,1585,2273,3139,15076,2565,2678,4300,5501,15070,15069,1802,290,288,207,1593,3592,5360,5357,1794,2793,12670,2276,137].includes(id))continue
+  if(id===3135||id===2709||id===3667||id===3458||id===3669)continue
+  if(id===2788||id===2787){
+   k=city.b[id][0]='apart'
+   f=city.b[id][2]=8
+   h=city.b[id][1]=25.9
+  }
   if(id===11973||id===2745||id===2834||id===3451||id===3664||id===14799||id===2511||id===10760)continue
   if(id===2856||id===5505||id===1591)continue
   if(id===5500||id===5502)continue
@@ -1027,7 +1046,7 @@ function traffic(){
  adjustMallLights(lampSites)
  for(const lamp of lampSites){
   const [x,z,dx,dz]=lamp
-  if(z< -2580&&z> -3335&&abs(x-211+(z+2633)*.26)<10&&abs(dz)>.9)lamp[4]=true
+  if(z< -2580&&z> -3970&&abs(x-211+(z+2633)*.26)<13&&abs(dz)>.9)lamp[4]=true
  }
  // The double-arm lamp stands just behind the crossing signal, away from the driveway.
  for(const lamp of lampSites)if(hypot(lamp[0]+47.04,lamp[1]+1617.29)<.5){
@@ -1051,7 +1070,7 @@ function traffic(){
  trafficControl=trafficPlan(roadRoutes,conflicts)
  signalUpdate=signalLights(trafficControl.signals,carGroup,T,batch,put,upload,bridgeGround,touchDevice)
  nearCars=createVehicles(carGroup,touchDevice,prepareFade)
- parking=createParking(carGroup,touchDevice,lampSites,zebraSites,hotelBays(d.r[10][2]).concat(mallBays(),hallBays(),shopBays(),lyceumBays()))
+ parking=createParking(carGroup,touchDevice,lampSites,zebraSites,hotelBays(d.r[10][2]).concat(mallBays(),hallBays(),shopBays(),lyceumBays(),bays94(d.r)))
  let cap=8400
  tail=batch(box,new T.MeshBasicMaterial({color:0xff351a}),cap*2,carGroup)
  targets=[batch(box,matte(0xffffff),cap*4,carGroup),batch(box,matte('#354960'),cap,carGroup),batch(box,matte('#212635'),cap*2,carGroup)]
@@ -1488,6 +1507,10 @@ async function setup(){
  cafe77(art,height)
  kit85(art,height)
  market68(art,height)
+ pobedy94(art,height,d.r)
+ grill76(art,height)
+ grand94(art,height)
+ dom98(art,height)
  arcade(art,height)
  driveDetails(art,height,[[-110.415,-1373.373],[-99.835,-1414.176]])
  mallStreet(art,height)
