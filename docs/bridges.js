@@ -1,3 +1,4 @@
+import {yanRails} from './yanBridge.js?v=1'
 import {overpassRails} from './northExit.js?v=1'
 import {podkumokRails} from './podkumok.js?v=2'
 import {squareSurface} from './liebknecht.js?v=3'
@@ -236,6 +237,7 @@ export function buildBridges(scene,art,map,height){
    }
   }
   if(special){lady(art,b,point,height);continue}
+  if(b.road&&hypot(b.x+452,b.z-90)<5){yanRails(art,b,point);continue}
   if(b.overpass){overpassRails(art,b,point);continue}
   if(b.podkumok){podkumokRails(art,b,point);continue}
   if(b.belaya){belayaRails(art,b,point);continue}
