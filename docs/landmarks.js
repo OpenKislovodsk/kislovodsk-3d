@@ -1,3 +1,4 @@
+import {landau} from './landau.js?v=1'
 import {cathedralSDF} from './plaza.js?v=41'
 import {cupola} from './architecture.js?v=19'
 const {abs,min,max,floor,cos,sin,PI,hypot,atan2}=Math
@@ -1478,11 +1479,13 @@ export function landmarks(studio,atlas,height,scene,models=new Map()){
     }
    }
    for(let k=0;k<17;k++)f.box(-3.31-k*.068,-.61+k*.139,0,2.2-k*.082,.16,.19,skin)
-  }else if(i===33||i===86){
+  }else if(i===86){
+   landau(p)
+   Object.assign(rec,{r:15,a:-.9,p:.31,top:2.6})
+  }else if(i===33){
    for(let k of [-1,1])for(let j of [-1,1])p.part('cyl',j,.78,k,.99,.31,.99,metal,0,0,0,PI/2)
-   p.box(0,1,0,3.87,1.15,1.89,i===33?leaf:bronze)
-   if(i===86)animal(p.frame(3,0,0),1.4,bronze)
-   else p.rod(0,1.53,0,5,2.3,0,.31,leaf)
+   p.box(0,1,0,3.87,1.15,1.89,leaf)
+   p.rod(0,1.53,0,5,2.3,0,.31,leaf)
   }else if(i===58){
    const f=p.frame(0,.82,0,-2.74),steel='#c0c6c4',gold='#e3ad42',white='#fffcf2'
    f.box(0,-1.95,0,27,4.6,6,'#888884')

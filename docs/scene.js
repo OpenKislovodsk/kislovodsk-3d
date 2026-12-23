@@ -1,4 +1,8 @@
-import {hillPaths,hillBays,paintHill,hillSigns,leninSix} from './hillStreets.js?v=1'
+import {cascadePaths,paintCascade,cascadeBays,cascadeSigns} from './cascadeWalk.js?v=1'
+import {leninSouth} from './leninSouth.js?v=1'
+import {solzhenitsyn} from './solzhenitsyn.js?v=1'
+import {dzerzhinsky} from './dzerzhinsky.js?v=1'
+import {hillPaths,hillBays,paintHill,hillSigns,leninSix} from './hillStreets.js?v=2'
 import {stopani} from './stopani.js?v=1'
 import {uritsky} from './uritsky.js?v=1'
 import {leninGarden} from './leninGarden.js?v=1'
@@ -118,7 +122,7 @@ import {studio} from './studio.js?v=41'
 import {dress} from './architecture.js?v=19'
 import {ranges,lakeBed,borgustan} from './ranges.js?v=51'
 import {waterfront} from './waterfront.js?v=37'
-import {landmarks,sportsGrade,sites} from './landmarks.js?v=55'
+import {landmarks,sportsGrade,sites} from './landmarks.js?v=56'
 import {loadModels} from './model-library.js?v=5'
 let relays,atlas,art,lake,waters,ridgeData,mountains
 import * as T from './three.module.min.js'
@@ -382,6 +386,7 @@ function markings(c,roads,junctions,x,z,b,real,fine){
  }
  c.lineCap='butt'
  if(b<=212&&abs(x-245)<b+120&&abs(z+515)<b+135)paintHill(c,d.r,real,fine)
+ if(b<=212&&abs(x-495)<b+184&&abs(z+269)<b+178)paintCascade(c,d.r,real,fine)
  // Cut the paint back at intersections; curbs are already joined by stroke order.
  const mask=new Path2D()
  mask.rect(x-b,z-b,2*b,2*b)
@@ -1020,7 +1025,7 @@ function buildings(){
   // Keep the west corners clear of the bend at Saperny Lane.
   if(id===7995)a[10]=-541.8
   if(id===7996){a[0]=a[8]=-544.3;a[6]=-545.15}
-  if(id===147||id===195||id===12664||id===1788||id===238||id===286||id===1625||id===2289||id===3462||id===1781||id===1540||id===2288||id===1636||id===1724||id===1711)continue
+  if(id===1691||id===147||id===195||id===12664||id===1788||id===238||id===286||id===1625||id===2289||id===3462||id===1781||id===1540||id===2288||id===1636||id===1724||id===1711)continue
   if(title==="Плаза"&&k==="spa"||[1592,1535,1585,2273,3139,15076,2565,2678,4300,5501,15070,15069,1802,290,288,207,1593,3592,5360,5357,1794,2793,12670,2276,137].includes(id))continue
   if([2367,7930,2859,4028,17,3660,1679,2801,190,1677,1608,3514,3515,1674,3516,3518,3998,1670,1584,1578,1581,17508,3225,3226,3227,15484,1542,1543,1544,1620,2269,2270,15447,1541,16929,1586,2364,2365,1686,1678,1675,15276,106,11266,3455,3456,13849,8,3452,3671,11546,11547,11548,11549,17507,5369,11394].includes(id))continue
   if(id===11545){
@@ -1259,7 +1264,7 @@ function traffic(){
  trafficControl=trafficPlan(roadRoutes,conflicts)
  signalUpdate=signalLights(trafficControl.signals,carGroup,T,batch,put,upload,bridgeGround,touchDevice)
  nearCars=createVehicles(carGroup,touchDevice,prepareFade)
- parking=createParking(carGroup,touchDevice,lampSites,zebraSites,hotelBays(d.r[10][2]).concat(mallBays(),hallBays(),shopBays(),lyceumBays(),bays94(d.r),bays151(d.r),rebrovaBays(),stationBays(),slopeBays(d.r),firstBays(),birchBays(),miraBays(),herzenBays(),libraryBays(),yanBays(),chkalovBays(),roseBays(),museumBays(),hillBays()))
+ parking=createParking(carGroup,touchDevice,lampSites,zebraSites,hotelBays(d.r[10][2]).concat(mallBays(),hallBays(),shopBays(),lyceumBays(),bays94(d.r),bays151(d.r),rebrovaBays(),stationBays(),slopeBays(d.r),firstBays(),birchBays(),miraBays(),herzenBays(),libraryBays(),yanBays(),chkalovBays(),roseBays(),museumBays(),hillBays(),cascadeBays(d.r)))
  let cap=8400
  tail=batch(box,new T.MeshBasicMaterial({color:0xff351a}),cap*2,carGroup)
  targets=[batch(box,matte(0xffffff),cap*4,carGroup),batch(box,matte('#354960'),cap,carGroup),batch(box,matte('#212635'),cap*2,carGroup)]
@@ -1729,7 +1734,7 @@ async function setup(){
  birchWalk(art,height,d.r)
  for(const build of [miraNorth,miraMiddle,miraSouth])build(art,height,d.r)
  mira(art,height,zebraSites)
- for(const build of [herzenWest,herzenMiddle,herzenEast,herzen,krasLibrary,krasSouth,berezovskaya,birchBend,yanovsky,yanHotel,shaumNorth,shaumSouth,chkalovNorth,chkalovMiddle,chkalovSouth,chkalov,roseMarket,roseBend,roseSouth,rose,semashko,khmel,shalStreet,museumSigns,stopani,uritsky,leninGarden,hillSigns])build(art,height,d.r)
+ for(const build of [herzenWest,herzenMiddle,herzenEast,herzen,krasLibrary,krasSouth,berezovskaya,birchBend,yanovsky,yanHotel,shaumNorth,shaumSouth,chkalovNorth,chkalovMiddle,chkalovSouth,chkalov,roseMarket,roseBend,roseSouth,rose,semashko,khmel,shalStreet,museumSigns,stopani,uritsky,leninGarden,hillSigns,leninSouth,solzhenitsyn,dzerzhinsky,cascadeSigns])build(art,height,d.r)
  venice(art,height)
  entry(art,height)
  gate161(art,height)
@@ -1748,7 +1753,7 @@ async function setup(){
  forest();traffic();trains=railway();complex=plaza(scene)
  sky=atmosphere(scene);pins=lightPins(scene,lampSites,height);weather=seasonMaterials(scene,ground,near,mountains,complex,carGroup)
  obstacles=clearance(scene,blocks,complex,ringCliff,height,riverDecks,spans)
- walkers=pedestrians(scene,hillPaths(walkingMap(d)),obstacles,touchDevice,complex.entrance,trafficControl,zebraSites)
+ walkers=pedestrians(scene,cascadePaths(hillPaths(walkingMap(d))),obstacles,touchDevice,complex.entrance,trafficControl,zebraSites)
  const imagery=landscape(ground,near,mountains,refresh)
  updateEarth=horizon(scene,cam,refresh,height,imagery)
 }

@@ -37,9 +37,6 @@ export function hillPaths(map){
   }
   p[id]=[w,n,b]
  }
- // Keep the ordinary sidewalks on the southern continuation.
- const south=r[1757][2].slice(0,36)
- for(const d of [-4.04,4.04])p.push([1.5,'',parallel(south,d)])
  return {...map,r,p}
 }
 export function paintHill(c,r,real,fine){
