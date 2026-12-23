@@ -31,7 +31,7 @@ export function paintVashMarkings(c,roads){
  c.restore()
 }
 
-// Signs on the 2025 approach to Shcherbakova Street.
+// Signs on the 2025 approaches to Shcherbakova and Vashkevicha.
 export function vashApproach(art,height){
  function post(x,z,angle){
   const p=art.place(x,height(x,z),z,angle)
@@ -39,7 +39,7 @@ export function vashApproach(art,height){
   return p
  }
  art.level('public',320)
- for(const [x,z,angle] of [[1757,-1204.2,2.08],[1775,-1202.1,5.22]]){
+ for(const [x,z,angle] of [[1757,-1204.2,2.08],[1775,-1202.1,5.22],[1583,-1295,.52]]){
   const priority=post(x,z,angle)
   for(let i=0;i<18;i++){
    const y=i*.036

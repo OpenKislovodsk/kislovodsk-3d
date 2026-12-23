@@ -22,6 +22,12 @@ assert.equal(trafficPlan([vash,shcher]).signals.length,0)
 for(const controls of vash.controls)assert.equal(controls[0].yield,true)
 for(const controls of shcher.controls)assert.equal(controls[0].yield,false)
 
+const mainVash=route([1514,-1345,1584,-1305,1654,-1265],{w:5.5})
+const krasno=route([1544,-1235,1584,-1305,1624,-1375],{w:5.5})
+assert.equal(trafficPlan([mainVash,krasno]).signals.length,0)
+for(const controls of mainVash.controls)assert.equal(controls[0].yield,false)
+for(const controls of krasno.controls)assert.equal(controls[0].yield,true)
+
 const roads=[route([-70,0,0,0,70,0]),route([0,-70,0,0,0,70])]
 const plan=trafficPlan(roads)
 assert.equal(plan.signals.length,4)

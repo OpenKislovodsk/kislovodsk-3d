@@ -38,7 +38,8 @@ export function junctions(routes){
   const crossingOnly=arms.length===2&&(boulevard||(x===-406&&z===-418)||(x===-122&&z===-1358)||(x===-49&&z===-1639)||(hypot(x-83,z+2139)<.05))
   const herzen=x===586&&z===-131
   const shcherbakova=x===1766&&z===-1203
-  const unsignalled=herzen||shcherbakova||(x===-342&&z===-691)||(x===-149&&z===-1258)||(x===-89&&z===-1486)
+  const krasnogvardeyskaya=x===1584&&z===-1305
+  const unsignalled=herzen||shcherbakova||krasnogvardeyskaya||(x===-342&&z===-691)||(x===-149&&z===-1258)||(x===-89&&z===-1486)
   if(arms.length<3&&!crossingOnly)continue
   // Keep the marked roundabout free of signal poles.
   const circle=hypot(x+341,z+616)<26
@@ -67,6 +68,7 @@ export function junctions(routes){
    if(!reverse||!route.one){
     route.controls[travel].push(stop)
     if(herzen||shcherbakova)stop.yield=abs(dx)>.7
+    if(krasnogvardeyskaya)stop.yield=abs(dx)<.7
     junction.entries.push(stop)
     if(junction.lit){
      const lateral=a.width/2+.75
