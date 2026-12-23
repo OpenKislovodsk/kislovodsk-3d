@@ -1320,6 +1320,7 @@ export function landmarks(studio,atlas,height,scene,models=new Map()){
  for(let rec of atlas.records){
   const {code,x,z}=rec
   if(['p9','s16','s46','smallCascade'].includes(code))continue
+  if(x===-1124&&z===-1541)continue // Tsandera memorial is built by zanPark
   if(code==='s113')Object.assign(rec,{top:2.6,r:42,a:-.68,p:.24})
   if(code==='s25')Object.assign(rec,{top:3,r:42,a:-1.31,p:.21,alias:'Грот любви Уголок поцелуев'})
   if(code==='s25'||code==='s113'||rec.ring||covered.has(code)||rec.k==='spa'||code==='view'||code==='lake')continue
