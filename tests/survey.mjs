@@ -61,7 +61,7 @@ pobedyStreet(studio(null,{
   directions.push(text[0])
  }
 }),()=>0,roads[10])
-assert.equal(trunks.length,47)
+assert.equal(trunks.length,64)
 assert.equal(limits.length,3)
 assert.ok(limits.every(([x,z])=>z< -1245&&z> -1310))
 assert.deepEqual(directions,['↑','←','←'])
@@ -224,3 +224,18 @@ circusSquare(studio(null,{
 assert.deepEqual(approach,['40','P'])
 assert.ok(circusPaving(-51,-1507))
 assert.ok(!circusPaving(-84,-1505))
+
+import {pobedy37} from '../docs/pobedy37.js'
+const board=[]
+pobedy37(studio(null,{
+ part(geo,shape,m){
+  assert.ok(m.every(Number.isFinite))
+  const offset=Math.cos(-1.317)*(m[14]+1687)-Math.sin(-1.317)*(m[12]+36)
+  assert.ok(Math.abs(offset)>6.4,'Keep the carriageway clear')
+ },
+ sign(layer,far,x,y,z,a,w,h,title){
+  board.push(title)
+  if(title==='40')assert.ok(Math.cos(a)<-.9)
+ }
+}),()=>0)
+assert.deepEqual(board,['ЦВЕТЫ   24/7','ГИРОС','КОФЕ','А','40'])
