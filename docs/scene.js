@@ -10,7 +10,8 @@ import {horizon} from './horizon.js?v=52'
 let updateEarth
 let sky,weather,pins,winter=false
 import {register} from './catalog.js?v=44'
-import {studio} from './studio.js?v=37'
+import {studio} from './studio.js?v=112'
+import {cottage} from './cottage.js?v=112'
 import {dress} from './architecture.js?v=19'
 import {ranges,lakeBed,borgustan} from './ranges.js?v=111'
 import {waterfront} from './waterfront.js?v=37'
@@ -1350,7 +1351,9 @@ async function setup(){
  scene.add(sun,sun.target,ambient,searchLight,searchLight.target)
  art=studio(scene);terrain();mountains=ranges(scene,ridgeData,height)
  await paintStep(72)
- buildings();waters=waterfront(scene,art,lake);ringCliff=landmarks(art,atlas,height,scene);trackwork();art.finish()
+ buildings();waters=waterfront(scene,art,lake);ringCliff=landmarks(art,atlas,height,scene);trackwork()
+ cottage(art,height)
+ art.finish()
  relays=studio(scene);borgustan(relays,height)
  await paintStep(83)
  forest();traffic();trains=railway();complex=plaza(scene)
