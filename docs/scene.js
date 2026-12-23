@@ -1,3 +1,7 @@
+import {mosStreet,mosBays,mosWalks,paintMos} from './mosStreet.js?v=1'
+import {mosRail} from './mosRail.js?v=1'
+import {mosEdge} from './mosEdge.js?v=1'
+import {rechEdge} from './rechEdge.js?v=1'
 import {velStreet,velBays,velWalks,paintVel} from './velStreet.js?v=1'
 import {velEdge} from './velEdge.js?v=1'
 import {lazEdge} from './lazEdge.js?v=1'
@@ -206,10 +210,10 @@ import {pedestrians} from './pedestrians.js?v=10'
 import {vehicles as createVehicles} from './vehicles.js?v=6'
 import {createParking} from './parking.js?v=18'
 let parking
-import {trafficPlan,signalLights} from './junctions.js?v=19'
+import {trafficPlan,signalLights} from './junctions.js?v=20'
 let trafficControl,signalUpdate
 import conflicts from './conflicts.js?v=9'
-import {trafficRoutes,demand} from './traffic.js?v=8'
+import {trafficRoutes,demand} from './traffic.js?v=9'
 let obstacles,walkers,nearCars
 import {orbitPath} from './orbit.js?v=12'
 import {atmosphere,seasonMaterials,lightPins} from './atmosphere.js?v=51'
@@ -506,6 +510,7 @@ function markings(c,roads,junctions,x,z,b,real,fine){
  if(abs(x+470)<b+286&&abs(z-770)<b+292)paintErm(c,d.r,real,fine&&b<=212)
  if(abs(x-495)<b+247&&abs(z+1034)<b+415)paintZet(c,d.r,real,fine&&b<=212)
  if(abs(x-780)<b+552&&abs(z+902)<b+235)paintVel(c,d.r,real,fine&&b<=212)
+ if(abs(x-70)<b+158&&abs(z+1563)<b+356)paintMos(c,d.r,real,fine&&b<=212)
  // Cut the paint back at intersections; curbs are already joined by stroke order.
  const mask=new Path2D()
  mask.rect(x-b,z-b,2*b,2*b)
@@ -554,6 +559,7 @@ function markings(c,roads,junctions,x,z,b,real,fine){
     }
    }
   }
+  if(r.a===d.r[876][2]||r.a===d.r[421][2])continue
   if(r.a===d.r[54][2]||r.a===d.r[55][2])continue
   if(r.a===d.r[53][2]){
    c.save();c.beginPath();c.rect(295,-1040,341,159);c.clip()
@@ -1464,6 +1470,7 @@ function halo(){
 }
 function traffic(){
  const routes=trafficRoutes(d,city,streetsByPath,lampSites)
+ for(const lamp of lampSites)if(hypot(lamp[0]-71.51,lamp[1]+1325.37)<.3){lamp[0]=67.2;lamp[1]=-1332.6}
  adjustMallLights(lampSites)
  for(const lamp of lampSites){
   const [x,z,dx,dz]=lamp
@@ -1508,7 +1515,7 @@ function traffic(){
  trafficControl=trafficPlan(roadRoutes,conflicts)
  signalUpdate=signalLights(trafficControl.signals,carGroup,T,batch,put,upload,bridgeGround,touchDevice)
  nearCars=createVehicles(carGroup,touchDevice,prepareFade)
- parking=createParking(carGroup,touchDevice,lampSites,zebraSites,hotelBays(d.r[10][2]).concat(mallBays(),hallBays(),shopBays(),lyceumBays(),bays94(d.r),bays151(d.r),rebrovaBays(),stationBays(),slopeBays(d.r),firstBays(),birchBays(),miraBays(),herzenBays(),libraryBays(),yanBays(),chkalovBays(),roseBays(),museumBays(),hillBays(),cascadeBays(d.r),volBays(d.r),kirovBays(d.r),gateBays(),riseBays(d.r),aviationBays(d.r),zhBays(d.r),dzBays(d.r),perBays(d.r),sanBays(d.r),geBays(d.r),kolBays(d.r),lerBays(d.r),darBays(d.r),marketBays(d.r),oktBays(d.r),interBays(d.r),kurgBays(d.r),katBays(d.r),ermBays(d.r),zetBays(d.r),velBays(d.r)))
+ parking=createParking(carGroup,touchDevice,lampSites,zebraSites,hotelBays(d.r[10][2]).concat(mallBays(),hallBays(),shopBays(),lyceumBays(),bays94(d.r),bays151(d.r),rebrovaBays(),stationBays(),slopeBays(d.r),firstBays(),birchBays(),miraBays(),herzenBays(),libraryBays(),yanBays(),chkalovBays(),roseBays(),museumBays(),hillBays(),cascadeBays(d.r),volBays(d.r),kirovBays(d.r),gateBays(),riseBays(d.r),aviationBays(d.r),zhBays(d.r),dzBays(d.r),perBays(d.r),sanBays(d.r),geBays(d.r),kolBays(d.r),lerBays(d.r),darBays(d.r),marketBays(d.r),oktBays(d.r),interBays(d.r),kurgBays(d.r),katBays(d.r),ermBays(d.r),zetBays(d.r),velBays(d.r),mosBays(d.r)))
  let cap=8400
  tail=batch(box,new T.MeshBasicMaterial({color:0xff351a}),cap*2,carGroup)
  targets=[batch(box,matte(0xffffff),cap*4,carGroup),batch(box,matte('#354960'),cap,carGroup),batch(box,matte('#212635'),cap*2,carGroup)]
@@ -1979,6 +1986,7 @@ async function setup(){
  for(const build of [miraNorth,miraMiddle,miraSouth])build(art,height,d.r)
  mira(art,height,zebraSites)
  for(const build of [herzenWest,herzenMiddle,herzenEast,herzen,krasLibrary,krasSouth,berezovskaya,birchBend,yanovsky,yanHotel,shaumNorth,shaumSouth,chkalovNorth,chkalovMiddle,chkalovSouth,chkalov,roseMarket,roseBend,roseSouth,rose,semashko,khmel,shalStreet,museumSigns,stopani,uritsky,leninGarden,hillSigns,leninSouth,solzhenitsyn,dzerzhinsky,cascadeSigns,volNorth,volBend,dzSouth,volEast,kirovStreet,kirovFront,kirovArch,shalGrove])build(art,height,d.r)
+ for(const build of [mosStreet,mosRail,mosEdge,rechEdge])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [velStreet,velEdge,lazEdge,terrEdge])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [zetStreet,zetNorth,zetMid,zetEast])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [ermStreet,fortEdge,ermEdge,podEdge])build(art,height,d.r,d.p,city.b,lampSites)
@@ -2021,7 +2029,7 @@ async function setup(){
  forest();traffic();trains=railway();complex=plaza(scene)
  sky=atmosphere(scene);pins=lightPins(scene,lampSites,height);weather=seasonMaterials(scene,ground,near,mountains,complex,carGroup)
  obstacles=clearance(scene,blocks,complex,ringCliff,height,riverDecks,spans)
- walkers=pedestrians(scene,sanWalks(perWalks(zhWalks(lunaWalks(aviationWalks(riseWalks(fitnessWalks(recreationalWalks(kirovPaths(volPaths(cascadePaths(hillPaths(walkingMap(lerWalks(marketWalks(oktWalks(kurgWalks(katWalks(ermWalks(zetWalks(velWalks(d))))))))))))))))))))),obstacles,touchDevice,complex.entrance,trafficControl,zebraSites)
+ walkers=pedestrians(scene,sanWalks(perWalks(zhWalks(lunaWalks(aviationWalks(riseWalks(fitnessWalks(recreationalWalks(kirovPaths(volPaths(cascadePaths(hillPaths(walkingMap(lerWalks(marketWalks(oktWalks(kurgWalks(katWalks(ermWalks(zetWalks(velWalks(mosWalks(d)))))))))))))))))))))),obstacles,touchDevice,complex.entrance,trafficControl,zebraSites)
  const imagery=landscape(ground,near,mountains,refresh)
  updateEarth=horizon(scene,cam,refresh,height,imagery)
 }

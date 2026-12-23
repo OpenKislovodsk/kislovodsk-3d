@@ -11,6 +11,12 @@ export function trafficRoutes(d,city,streetsByPath,lampSites=[]){
   // No through traffic in the park, on the Cascade service drive or
   // in the blind branches of Moskovskaya.
   if(name==='Московская улица'&&(a[1]===-1993||a.at(-1)===-922))continue
+  // Through trips leave Moskovskaya at Rechnoy. The remaining service
+  // spur has no through connection. Retain its geometry for pedestrians.
+  if(name==='Московская улица'&&a[0]===53&&a[1]===-1188){
+   const fork=a.findIndex((x,i)=>!(i%2)&&x===74&&a[i+1]===-1333)
+   if(fork>0)a=a.slice(fork)
+  }
   if(name==='улица Володарского'||a[0]===576&&a[1]===43&&a.at(-1)===120)continue
   if(road?.walk)continue
   // The last bend at the gallery is a pedestrian terrace. Keep the
