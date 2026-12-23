@@ -127,7 +127,38 @@ function colonnade(studio,at){
    f.part('orb',x,7.63,z,.62,.62,.62,plaster)
   }
  }
- fountain(c.frame(-5,.48,0),4.8)
+ // Concentric paving bands on the apron above the covered river.
+ for(let i=0;i<80;i++){
+  const p=c.frame(0,0,0,2*PI*i/80)
+  p.box(16,.478,0,.58,.047,1.32,'#af8570')
+  p.box(17,.474,0,1.29,.039,1.4,i%2?'#eddbc0':'#c5af97')
+  if(i%5===0)p.box(10.71,.476,0,9.95,.043,.093,'#b29175')
+ }
+ for(const a of [-.16,3.24]){
+  const p=c.frame(20*sin(a),0,20*cos(a),-a)
+  for(let j=0;j<6;j++)p.box(-3.1-j*.34,.29-j*.14,0,.41,.79,6.85,'#ded1bb')
+ }
+ // Flush jet plates, splash rings and flower urns along the arcade.
+ for(let i=0;i<36;i++){
+  const f=c.frame(0,.48,0,i*PI/18)
+  const r=i%2?3.84:2.59,h=i%2?1.22:2.05
+  f.box(4.5,.013,0,.41,.034,.81,'#a69c8d')
+  f.cyl(r,.046,0,.33,.038,metal)
+  f.cyl(r,.052+h*.5,0,.066,h,'#9edcdd')
+  f.part('orb',r,h+.05,0,.106,.17,.116,'#caf6fa')
+  if(i%3===0)f.cyl(1.41,1.43,0,.084,2.78,'#bce7eb')
+ }
+ for(let i=0;i<16;i++){
+  const f=c.frame(0,.49,0,-PI*.5+(i+.5)*PI/16)
+  if(i===7||i===8)continue
+  f.part('cup',15.06,.39,0,1.11,.82,1.11,'#c6b397')
+  f.cyl(15.06,.82,0,1.19,.11,plaster)
+  for(let j=0;j<9;j++){
+   const a=j*PI*2/9
+   f.part('hedge',15.06+.44*cos(a),.98,.44*sin(a),.5,.36,.51,leaf)
+   f.part('hedge',15.06+.44*cos(a),1.13,.44*sin(a),.43,.31,.42,j%3?'#b82733':'#e94c46')
+  }
+ }
  for(let j=0;j<7;j++){
   const a=1.09+(j+.5)*.96/7
   const f=upper.frame(20*sin(a),0,20*cos(a),-a)
@@ -137,41 +168,6 @@ function colonnade(studio,at){
   }
   f.box(0,4.24,0,3.46,.12,4.71,'#849689')
  }
-}
-function cascade(studio,at,height){
- studio.level('public',3100)
- // Cascades rise south from the lower entrance to the twin colonnades.
- for(let j=0;j<106;j++){
-  let z=79+j,o=at(561+.024*j,z)
-  for(let x of [-7.7,7.7]){
-   // 85 pairs of treads and 21 level landings.
-   const landing=(j%26>=21||j===105)
-   for(const dz of landing?[0]:[-.25,.25]){
-    const rise=height(561+.024*j,z+dz)-height(561+.024*j,z)
-    o.box(x,.13+rise,dz,4,.85,landing?1.01:.51,stone)
-    o.box(x,.55+rise,dz-(landing?.47:.22),4,.07,.11,plaster)
-   }
-   for(let m of [-1,1])o.box(x+2*m,.62,0,.47,1.49,1.07,plaster)
-   if(j%6===0)for(let m of [-1,1])o.part('orb',x+2*m,1.48,0,.63,.66,.63,plaster)
-  }
-  o.box(0,.14,0,9,.72,1.07,'#b4ac8b');o.box(0,.56,0,7.1,.27,1.08,water)
-  if(j%13===4)fountain(o.frame(0,.64,0),3.41)
-  if(j%3===0)for(let k of [-1,1]){
-   studio.level('trees',1950)
-   o.part('hedge',k*12,.89,0,3.37,2.34,3.61,leaf)
-   o.part('hedge',k*11,.82,0,1.59,1.61,2.58,j%2?'#e67568':'#ffb74c')
-   if(j%6===0){if(k<0||z<124||z>153){
-    o.cyl(k*15.3,1.5,0,.36,3,'#635044')
-    for(let tier=0;tier<6;tier++){
-     const w=4.2-.48*tier
-     o.part('spire',k*15.3,2.75+tier*1.12,0,w,3.76,w,tier%2?'#426e4a':'#375e46',tier)
-    }
-   }
-   if(k<0?z>128:z<122||z>154)o.part('hedge',k*21,4.67,1.7,7.26,12.12,7.13,'#659046')}
-   studio.level('public',3100)
-  }
- }
- for(let k of [-1,1])arcade(at(563+7*k,180),9,k===1?-.04:-1.64,k===1?1.64:.04,6,6)
 }
 function main(studio,at,height){
  studio.level('public',3100)
@@ -248,12 +244,7 @@ function main(studio,at,height){
  src.part('orb',0,5.63,0,11.67,5.33,10.79,slate);src.box(0,1.45,5.54,2.83,3,.22,bronze)
  for(let x of [-3,-1.85,1.85,3])col(src,x,6.75,4.53,.25)
  src.part('pyr',0,5.32,6.32,8,1.72,3.5,plaster)
- let clk=at(-116,353,.12)
- clk.box(0,.72,0,17,1.72,10,leaf,0,0,0,-.17)
- let now=new Date(Date.now()+10800000)
- clk.sign(0,2.46,4.84,15,2.69,now.toLocaleString('ru-RU',{timeZone:'UTC',day:'numeric',month:'long'}).toUpperCase(),'#fff3c9','#497442')
- for(let i=-5;i<=5;i++)for(let j=-3;j<=3;j++)clk.part('hedge',i*1.4,1.9+j*.21,j*1.31,1.52,.68,1.33,(i+j)%2?'#ca4649':'#f3d37e')
- fountain(at(-190,-278),8.6,true);fountain(at(-172,-303),3.5);fountain(at(122,584),4.3)
+ fountain(at(122,584),4.3)
  gazebo(at(-269,48),2.46,3.61)
  cupola(at(1696,-3581),2.8)
  cable(studio,height);roses(studio,at)
@@ -312,11 +303,12 @@ export function sportsGrade(x,z,y){
  }
  return y
 }
-function sports(studio){
+function sports(studio,lowerHeight){
  const white='#edece0',rail='#9ea9b0',blue='#366292'
  for(let [cx,cz,a,l,w,d,track] of pitches){
+  if((cx===210)!==(lowerHeight!==undefined))continue
   studio.level('land',2100)
-  const o=studio.place(cx,l+.45,cz,a)
+  const o=studio.place(cx,(lowerHeight??l)+.45,cz,a)
   const b=o.box
   b(0,-2.14,0,w*2,4.2,d*2,'#748159')
   function line(x,z,X,Z,r=.16,h=.18,c=white){o.rod(x,h,z,X,h,Z,r,c)}
@@ -374,6 +366,7 @@ function sports(studio){
    stand.rod(i*7.3,5,-6.4,i*7.3,8.7,2,.22,rail)
   }
   stand.box(0,8.73,-2,77,.38,12,'#e1e6e9')
+  if(cx===210)stadiumDetails(studio,o,f,g,d)
  }
 }
 function postOffice(studio,at){
@@ -438,35 +431,6 @@ function district(studio,at){
  postOffice(studio,at)
  const cream='#eeeae1',silver='#b8c2c8',glass='#476579',red='#a53b2c'
  studio.level('public',1850)
- const c=at(-24,-1552,1.81)
- c.cyl(0,0,0,45,7,'#adaca1')
- c.cyl(0,7,0,44.9,10,glass)
- c.cyl(0,12,0,47,.9,cream)
- c.part('orb',0,12,0,46.6,22,46.6,silver)
- for(let j=0;j<48;j++){
-  const p=c.frame(0,0,0,j*PI/24)
-  for(let n=0;n<9;n++){
-   let point=i=>[0,12+11.1*sin(i*PI/18),23.4*cos(i*PI/18)]
-   p.rod(...point(n),...point(n+1),.115,'#edf2f2')
-  }
-  p.rod(0,1,21.8,0,11.9,23.5,.44,cream)
-  p.box(0,7,22.53,2.52,6,.24,['#476c80','#5d8390','#41627c'][j%3],0,0,1)
-  for(let y of [4,9.9])p.box(0,y,22.75,3,.18,.28,silver)
-  if(j%2)p.rod(0,1,22.4,2.7,11.8,23,.34,cream)
- }
- c.cyl(0,23,0,6,1.2,'#90989c')
- c.box(0,3.8,23.4,24,.65,6,cream)
- for(let j=-4;j<=4;j++){
-  c.box(j*2.35,1.46,22.8,2.17,3.78,1.3,glass,0,0,1)
-  c.box(j*2.35+1.1,1.8,23.6,.19,3.8,.22,silver)
- }
- for(let j=0;j<6;j++)c.box(0,-.17*j,24+j*.54,25,1,.62,'#bab5a9')
- c.sign(0,4.76,26.48,22,1.55,'КИСЛОВОДСКИЙ ГОСУДАРСТВЕННЫЙ ЦИРК','#ffedac',red)
- for(let j=0;j<4;j++){
-  let x=(j-1.5)*2.65
-  c.box(x,21,13,.15,4,.2,silver)
- }
- c.sign(0,23.1,14.4,11.4,3.8,'Ц И Р К','#ffea91','#be2726')
  function block(x,z,a,w,d,h,floors,n,color=cream,ink=red){
   const o=at(x,z,a),b=o.box
   b(0,h/2-3,0,w,h+6,d,color)
@@ -490,28 +454,6 @@ function district(studio,at){
   for(let j of [-1,1])b(j*w*.19,1.4,d/2+2,.26,4,.26,silver)
   if(n)o.sign(0,4.28,d/2+1.46,min(w*.68,18),1.81,n,cream,ink)
   return o
- }
- const a=block(-208.5,-1381,-1.315,56,15.4,17.4,5,'АДМИНИСТРАЦИЯ','#f0efea','#3c5a77')
- for(let j=-3;j<=3;j++)a.box(j*1.72,8.7,8.37,.46,17.2,1.21,cream)
- a.box(0,10.7,9,6.6,11.8,.27,'#e1ded2')
- a.part('orb',0,13,9.21,3.15,3.21,.4,'#a77c3f')
- a.rod(-.71,12.34,9.5,.65,13.7,9.5,.21,gold)
- a.rod(.24,14.01,9.5,1.05,13.2,9.5,.37,gold)
- for(let j=0;j<12;j++){
-  const t=-.2+j*.24
-  a.rod(-.95*cos(t),13.3-.92*sin(t),9.54,-.95*cos(t+.24),13.3-.92*sin(t+.24),9.54,.18,gold)
- }
- for(let s of [-1,1])for(let j=0;j<4;j++){
-  let t=a.frame(s*23,0,11+j*5)
-  t.cyl(0,1,0,.4,3,bronze)
-  for(let k=0;k<3;k++)t.part('spire',0,3.5+k*1.6,0,4.7-k,6.8-k,4.7-k,'#35594d')
- }
- a.cyl(0,20,0,.14,6,metal)
- for(let j=0;j<3;j++)a.box(1.43,22.6-.57*j,0,2.9,.58,.09,[cream,'#24559b',red][j])
- for(let j=0;j<6;j++)a.box(0,-.19*j,10+j*.55,15,1,.61,'#98948d')
- for(let k of [-1,1])for(let i=0;i<4;i++){
-  a.box(k*16,-.45,14+i*6,7,1,3.5,'#677f45')
-  a.box(k*16,.14,14+i*6,5,.31,2,i%2?red:'#df9a52')
  }
  block(-400.5,-579,-1.272,54,19.5,11,3,'УНИВЕРМАГ','#e7d8bd','#574740')
  block(-700,-900.5,-2.564,44,21,11,3,'МИР','#e5c4a0','#96352f')
@@ -960,14 +902,21 @@ function kursaal(studio,height){
   }
  }
 }
+import {stationPlaza} from './railway.js?v=1'
 function station16(studio,height){
  const wall='#e9d8c8',trim='#fff1cd',roof='#647079',window='#30414c',iron='#b08556'
  studio.level('public',1850)
  const o=studio.place(12,height(12,-210),-210,1.269)
  // Forecourt, access paving and four lanterns terminate at the station clock.
- o.box(4,-.17,11.3,87,1.19,16.3,'#c7b9a4')
- for(let x of [-32,-12,9,29]){
-  const lamp=o.frame(x,0,17)
+ // Taper the apron along the kerb of Vokzalnaya.
+ const edge=x=>Math.min(14,11+x*.26)
+ for(let x=-28;x<39;x++){
+  const d=edge(x)-3.15
+  o.box(x+.5,-.17,3.15+d/2,1.002,1.19,d,'#c7b9a4')
+ }
+ o.sign(1,7.7,4.97,10,1.22,'КИСЛОВОДСК','#6e4733',trim)
+ for(let x of [-22,-12,9,29]){
+  const lamp=o.frame(x,0,edge(x)-.48)
   lamp.cyl(0,2.4,0,.15,4.6,metal)
   lamp.cyl(0,.84,0,.39,1.1,metal)
   for(const s of [-1,1]){
@@ -1022,19 +971,7 @@ function station16(studio,height){
  const plaza=o.frame(46,0,0)
  plaza.box(0,-.21,0,14.2,1.67,28,'#b4a895')
  for(let i=0;i<7;i++)plaza.box(i*1.88-6,.64,0,.16,.03,28,trim)
- const clock=o.frame(48,0,5)
- clock.box(0,7,0,3.74,16,3.74,wall)
- clock.box(0,16.3,0,5.46,5.3,5.46,trim)
- clock.part('pyr',0,20.55,0,6.32,3.55,6.32,'#66543e')
- clock.cyl(0,23,0,.12,3,iron)
- for(let i=0;i<4;i++){
-  const q=clock.frame(0,0,0,i*PI/2)
-  q.box(0,16.4,2.75,3.49,3.49,.24,roof)
-  q.part('cyl',0,16.4,2.94,3,.18,3,'#fff7e2',0,0,0,PI/2)
-  q.rod(0,16.4,3.07,.89,17,3.07,.14,window)
-  q.rod(0,16.4,3.08,-.64,16.94,3.08,.14,window)
-  q.box(0,11.6,1.89,1.19,3,.14,window)
- }
+ stationPlaza(studio,height)
  // Copper-coloured lattice braces, lights and standing seams above the main platform.
  studio.level('public',1050)
  for(let i=-13;i<6;i++){
@@ -1332,13 +1269,18 @@ function surbVardan(studio,height){
  for(let x of [-6.19,6.19])for(let z=-10;z<=14;z+=3)o.part('hedge',x,.69,z,1.1,1.64,1.1,leaf)
 }
 
-import {narzan,smallCascade,redStones,cranes} from './heritage.js?v=1'
-import {restoreModel} from './model-library.js?v=1'
+import {narzan,smallCascade,redStones,cranes} from './heritage.js?v=2'
+import {boulevard} from './boulevard.js?v=1'
+import {staircase} from './staircase.js?v=1'
+import {restoreModel} from './model-library.js?v=2'
 import {krugozor} from './krugozor.js?v=1'
+import {citySites,cityCodes,stadiumDetails} from './civic.js?v=1'
 export const sites=[
+ ...citySites,
+ ['olympic',210,-2274,(s,h)=>sports(s,h(210,-2274))],
  ['krugozor',702,-730,krugozor],
  ['colonnade',-264,151,(s,h)=>colonnade(s,(x,z,a)=>s.place(x,h(x,z),z,a))],
- ['cascade',562,130,(s,h)=>cascade(s,(x,z)=>s.place(x,h(x,z),z),h)],
+ ['cascade',562,130,staircase],
  ['narzan',-239,-8,narzan],
  ['small-cascade',645,-262,smallCascade],
  ['philharmonic',-55,-164,kursaal],
@@ -1361,7 +1303,7 @@ export function landmarks(studio,atlas,height,scene,models=new Map()){
   }
   ridge.part('stone',x,base-.5,6.1+cos(i*4),2.9,1.8,2.4,'#bb966c',i)
  }
- const codes={krugozor:'r43',colonnade:'p1',cascade:'p2',narzan:'p0','small-cascade':'smallCascade',
+ const codes={...cityCodes,krugozor:'r43',colonnade:'p1',cascade:'p2',narzan:'p0','small-cascade':'smallCascade',
   philharmonic:'p14',station:'p5',cathedral:'p15',mosque:'mosque','red-stones':'p9',cranes:'s16'}
  for(const [name,x,z,build] of sites){
   studio.identify(atlas.keys.get(codes[name]).n)
@@ -1372,6 +1314,7 @@ export function landmarks(studio,atlas,height,scene,models=new Map()){
  }
  let at=(x,z,a=0)=>studio.place(x,height(x,z),z,a)
  main(studio,at,height)
+ boulevard(studio,scene,height)
  for(let [key,h] of Object.entries({p1:14,p2:12,p7:6,p8:10,p10:10,p12:8,p13:12,p17:26,p18:10,s83:10,r44:28}))atlas.keys.get(key).top=h
  let covered=new Set([...atlas.facades.values()].map(e=>e.rec.code))
  for(let rec of atlas.records){

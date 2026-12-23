@@ -505,3 +505,8 @@ body:not(.theater) #fps{right:calc(max(18px,env(safe-area-inset-right)) + 58px);
  #settingsPanel #info{margin:0;height:34px}
 }
 @media(prefers-reduced-transparency:reduce){#settingsPanel{background:var(--paper)}}
+
+#trafficViews{display:grid;grid-template-columns:1fr 1.28fr .87fr;gap:5px;margin:0 0 12px}
+#trafficViews button{height:34px;font-size:13px;background:var(--surface);border:1px solid var(--line);border-radius:11px}
+#trafficViews button:hover{background:var(--gold);color:#241f16}
+#settingsPanel{height:544px}

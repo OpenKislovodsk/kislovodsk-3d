@@ -3,15 +3,25 @@ const {sin,cos,PI}=Math
 const ivory='#f8ead0',iron='#293a40',water='#70bccc',brass='#d6ab62',stone='#bd9383'
 export function narzan(s,height){
  s.level('public',2300)
- const y=height(-239,-8),wall='#e5c186',roof='#397367',shadow='#b08c61'
+ const y=height(-239,-8),wall='#e2bd86',roof='#c4c9c6',shadow='#af865a'
  // Long shaft of the key, twin rounded wings and south spring pavilion.
  function wing(x,z,w,d,h){
-  const p=s.place(x,y,z)
+  const p=s.place(x,z===-57?height(-240,-68):y,z)
   p.box(0,h/2-2,0,w,h+4,d,wall)
   for(const [v,a,b,c] of [[.32,1.12,.4,shadow],[1,.19,.55,ivory],[h-.43,.23,.37,ivory],[h,.34,.65,ivory]])
    p.box(0,v,0,w+a,b,d+a,c)
   p.part('mansard',0,h+1.04,0,w+.74,2.12,d+.74,roof)
-  p.box(0,h+2.12,0,w*.67,.16,d*.67,'#285950')
+  p.box(0,h+2.12,0,w*.67,.16,d*.67,'#a3b4b4')
+  // Standing seams, gutters, ventilated ridge and projecting stone corbels.
+  for(const side of [-1,1]){
+   p.box(side*(w/2+.35),h+.07,0,.16,.13,d+.64,'#8a9190')
+   for(let j=-d*.31;j<d*.32;j+=1.62)
+    p.rod(side*(w/2+.35),h+.027,j,side*(w*.333),h+2.17,j,.062,'#8b999a')
+   for(let j=-d*.46;j<d*.48;j+=1.05)
+    p.box(side*(w/2+.09),h-.21,j,.59,.23,.18,ivory)
+   for(let j=-w*.31;j<w*.32;j+=1.32)
+    p.rod(j,h+.02,side*(d/2+.34),j,h+2.19,side*d*.332,.06,'#8b999a')
+  }
   return p
  }
  function bay(p,door=false){
@@ -30,7 +40,27 @@ export function narzan(s,height){
   }
   p.box(0,4,.15,.1,5.62,.09,ivory)
   for(const v of [1.15,3.33,5])p.box(0,v,.14,3.09,.11,.09,ivory)
-  if(door)for(let j=0;j<6;j++)p.box(0,.12+j*.18,2.19-j*.36,4.4,.27+.36*j,.4,shadow)
+  for(const side of [-1,1]){
+   // Tracery and recessed white mullions around the lancets.
+   for(const d of [-1,1]){
+    p.rod(.67*side,4.98,.17,.67*side+d*.58,5.43,.17,.074,ivory)
+    p.rod(.67*side+d*.58,5.43,.17,.67*side,6.07,.17,.074,ivory)
+   }
+   p.box(side*1.57,1.21,.19,.42,.41,.62,ivory)
+   p.box(side*1.57,1.46,.19,.49,.14,.73,ivory)
+   p.box(side*.73,2.24,.15,1.34,.067,.09,ivory)
+   if(door){
+    p.box(side*.72,2.27,.145,1.14,1.72,.11,'#523928')
+    p.box(side*.72,3.92,.145,1.14,1.24,.11,'#415b63')
+    p.box(side*.11,2.28,.26,.064,.63,.13,brass)
+   }
+  }
+  p.part('orb',0,6.26,.23,.42,.42,.15,ivory)
+  p.part('orb',0,6.26,.32,.263,.263,.066,iron)
+  if(door)for(let j=0;j<6;j++){
+   p.box(0,-.24+j*.09,2.19-j*.36,4.4,.68+.18*j,.412,shadow)
+   p.box(0,.113+j*.18,2.19-j*.36,4.45,.073,.438,ivory)
+  }
  }
  function turret(p){
   p.box(0,4.45,0,2.26,10.9,2.26,wall)
@@ -40,7 +70,12 @@ export function narzan(s,height){
    q.box(0,8.48,1.14,.65,1.15,.12,iron)
    q.box(.89,4.9,1.12,.23,7.54,.21,ivory)
   }
-  p.part('pyr',0,11.58,0,2.78,3.37,2.78,roof)
+  p.part('pyr',0,11.58,0,2.78,3.37,2.78,'#829498')
+  for(const i of [-1,1])for(const j of [-1,1]){
+   p.box(1.09*i,10.36,1.09*j,.34,1.13,.34,ivory)
+   p.part('pyr',1.09*i,11.24,1.09*j,.48,.78,.48,'#879a97')
+   p.part('orb',1.09*i,11.64,1.09*j,.115,.166,.115,brass)
+  }
   p.cyl(0,13.62,0,.085,1.14,brass)
   p.part('orb',0,14.12,0,.26,.31,.26,brass)
  }
@@ -62,12 +97,35 @@ export function narzan(s,height){
  for(let side of [-1,1]){
   const q=north.frame(side*17,0,0)
   q.cyl(0,2.01,0,27.7,11.31,wall)
-  q.cyl(0,7.62,0,28.27,.41,ivory)
+  for(const [v,r] of [[1.13,28.01],[7.18,27.99],[7.62,28.27]])q.cyl(0,v,0,r,v===7.62?.41:.22,ivory)
   q.part('spire',0,9.6,0,28.6,3.74,28.6,roof)
-  for(let i=-4;i<=4;i++)bay(q.frame(0,0,0,-side*PI/2+i*PI/9).frame(0,0,13.77))
+  for(let i=-4;i<=4;i++){
+   const arc=q.frame(0,0,0,-side*PI/2+i*PI/9)
+   bay(arc.frame(0,0,13.77))
+   const buttress=arc.frame(0,0,0,PI/18).frame(0,0,13.73)
+   buttress.box(0,3.99,0,.54,7.63,.85,wall)
+   buttress.box(0,7.8,0,.73,.22,.99,ivory)
+   buttress.part('pyr',0,8.34,0,.72,.91,.97,ivory)
+   for(let j=-2;j<=2;j++){
+    const rail=arc.frame(0,0,0,j*PI/45)
+    rail.box(0,8.35,13.91,1.011,.075,.09,iron)
+    rail.box(0,7.99,13.91,.058,.76,.064,iron)
+   }
+  }
   for(const k of [-1,1])turret(north.frame(side*16,0,14*k))
  }
- for(let j=-3;j<=3;j++)bay(north.frame(j*4.45,0,-14.5,PI),j===0)
+ for(const j of [-3,-2,2,3])bay(north.frame(j*4.45,0,-14.5,PI))
+ const portico=north.frame(0,0,-15.31,PI)
+ portico.box(0,4.26,0,15.36,9.28,2.04,wall)
+ portico.box(0,8.86,0,15.89,.34,2.41,ivory)
+ for(const k of [-1,0,1])bay(portico.frame(k*4.21,0,1.09),k===0)
+ for(const side of [-1,1])turret(portico.frame(side*7.64,0,.38))
+ portico.sign(0,7.95,1.05,10.34,.83,'НАРЗАННАЯ ГАЛЕРЕЯ','#4c463b',ivory)
+ for(let i=-22;i<=22;i++){
+  portico.box(.32*i,9.43,.98,.047,.91,.052,iron)
+  if(i%3===0)portico.part('spire',.32*i,9.99,.98,.126,.34,.126,iron)
+ }
+ portico.box(0,9.83,.98,14.13,.069,.081,iron)
  const f=wing(-237,45,15,16,8.2)
  for(const k of [-1,1]){
   turret(f.frame(k*7,0,7.73))
@@ -75,6 +133,27 @@ export function narzan(s,height){
   for(let j of [-3,0,3])end.box(j,2.94,2.74,1.93,3.26,.19,iron)
  }
  for(const j of [-4,0,4])bay(f.frame(j,0,8),j===0)
+ // Octagonal pool and paired flower beds in the western garden.
+ const garden=s.place(-264,height(-264,-9)+.25,-9)
+ for(let i=0;i<8;i++){
+  const q=garden.frame(0,0,0,i*PI/4)
+  q.box(0,.39,5.07,4.58,.92,.53,'#e6d3b5')
+  q.box(0,.89,5.07,4.66,.145,.61,ivory)
+  q.box(0,.29,0,4.04,.8,9.83,'#3887a5')
+  for(let j=0;j<9;j++){
+   const h=t=>1+2.12*sin(PI*t)-.23*t
+   q.rod(0,h(j/9),j*.46,0,h((j+1)/9),(j+1)*.46,.091,'#bef6f1')
+  }
+ }
+ garden.cyl(0,1.26,0,.89,1.58,ivory)
+ garden.part('cup',0,2.13,0,2.08,.58,2.08,ivory)
+ for(const dir of [-1,1])for(let i=0;i<10;i++){
+  const z=-9+dir*(7+i*1.51),p=s.place(-264,height(-264,z),z)
+  p.box(0,.03,0,10,.47,1.52,'#617f42')
+  for(let j=-5;j<=5;j++){
+   p.part('hedge',j*.84,.34,0,.94,.42,1.34,Math.abs(j)===5?'#315b36':(j+i)%2?'#efb757':'#bd3f53')
+  }
+ }
 }
 export function smallCascade(s,height){
  s.level('public',1300)

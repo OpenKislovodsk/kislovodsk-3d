@@ -211,6 +211,16 @@ export function register(city,places){
  Object.assign(keys.get('p9'),{top:9,r:53,a:2.66,p:.36})
  Object.assign(keys.get('p15'),{r:105,a:-1.12,p:.33})
  Object.assign(keys.get('p2'),{r:153,a:-3.11,p:.5})
+ locate('ferris','Колесо обозрения',-104,-357,'sight',77,-1.1,'Парк аттракционов Вокзальная',35,.26)
+ locate('pyatachok','Пятачок',-237,-89,'sight',68,2.86,'Курортный бульвар Карла Маркса',2,.5)
+ locate('congress','Конгресс-центр «Россия»',-70,-1373,'sight',214,-1.78,'Концертный зал кинотеатр Россия проспект Победы',25,.41)
+ locate('baisad','Фабрика «Байсад»',484,-2364,'sight',163,-1.74,'Промышленная 24 макаронная фабрика',18,.46)
+ locate('narzanWorks','Завод «Нарзан»',204,-1578,'sight',273,1.05,'Кирова 43 производство минеральной воды',16,.58)
+ Object.assign(keys.get('r6'),{x:273,z:-2539,r:143,a:-1.71,p:.38,top:22,alias:'Санаторий МЧС реабилитационный центр'})
+ places[keys.get('r6').i].splice(1,2,273,-2539)
+ for(const [code,ids] of [['congress',[17498]],['baisad',[19]],['narzanWorks',[3175,3176,3177]],['r6',[1803]],['p17',[1585]],['cityhall',[290]],['lower',[1802]]]){
+  for(const id of ids)facades.set(id,{rec:keys.get(code),civic:true})
+ }
  return {keys,index,hidden,facades,aliasTo,records}
 }
 

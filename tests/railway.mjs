@@ -1,0 +1,61 @@
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import * as T from '../docs/three.module.min.js'
+import {studio} from '../docs/studio.js'
+import {railwayScenery,railwayTraffic,stationPlaza,trip,railRoute} from '../docs/railway.js'
+const read=name=>readFileSync(new URL('../docs/'+name,import.meta.url))
+const lines=JSON.parse(read('map.json')).t
+const dem=new Int16Array(Uint8Array.from(read('elevation.bin')).buffer)
+function height(x,z){
+ const u=x/20+400,v=z/20+450,i=Math.floor(u)+801*Math.floor(v),s=u%1,t=v%1
+ return ((1-t)*(dem[i]*(1-s)+dem[i+1]*s)+t*(dem[i+801]*(1-s)+dem[i+802]*s))/10-880
+}
+const scene=new T.Scene()
+const updater=railwayTraffic(T,scene,lines,height)
+const local=()=>scene.children.filter(m=>m.name==='Ласточка ЭС1')
+const coaches=scene.children.find(m=>m.name==='Пассажирский вагон')
+const locomotive=scene.children.find(m=>m.name==='ЭП1М')
+const count=cars=>cars.reduce((sum,m)=>sum+m.count,0)
+const matrix=(m,i=0)=>Array.from(m.instanceMatrix.array.slice(16*i,16*i+16))
+updater(0,44,-200,220,1)
+assert.equal(coaches.count,10)
+assert.equal(locomotive.count,1)
+assert.equal(count(local()),5)
+const stationary=matrix(locomotive),initial=matrix(local()[0])
+for(const m of scene.children){
+ assert.ok(m.count<=m.instanceMatrix.count)
+ assert.ok(m.geometry.attributes.position.array.every(Number.isFinite))
+ assert.ok(m.instanceMatrix.array.every(Number.isFinite))
+}
+updater(30,44,-200,220,0)
+assert.deepEqual(matrix(local()[0]),initial)
+updater(52,44,-200,220,0)
+assert.notDeepEqual(matrix(local()[0]),initial)
+assert.deepEqual(matrix(locomotive),stationary)
+updater(85,430,-2530,190,1)
+assert.equal(coaches.count,21)
+let previous=6
+for(let t=0;t<=730;t+=.5){
+ const s=trip(t)
+ assert.ok(Math.abs(s.offset-previous)<=11)
+ assert.ok(s.offset>=6&&s.offset<=6486)
+ previous=s.offset
+ updater(t,310,-2600,1400,1)
+ for(const m of scene.children){
+  assert.ok(m.count<=m.instanceMatrix.count)
+  assert.ok(m.instanceMatrix.array.every(Number.isFinite))
+ }
+}
+updater(730,44,-200,220,0)
+assert.deepEqual(matrix(local()[0]),initial)
+const route=railRoute(lines,[55,9],height)
+assert.equal(route.point(-1).x,47)
+assert.equal(route.point(route.length+2).z,-632)
+let parts=0
+const labels=[]
+const art=studio(null,{part(geo,g,m){assert.ok(g&&m.every(Number.isFinite));parts++},sign(a,b,x,y,z,yaw,w,h,text){labels.push(text)}})
+railwayScenery(art,lines,height,height)
+stationPlaza(art,height)
+assert.ok(parts>1800)
+assert.ok(labels.includes('МИНУТКА'))
+console.log('Station square, Minutka, 5-car ES1, 10 stationary coaches with EP1M, 21 parked coaches, 730s cycle passed')

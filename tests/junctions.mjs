@@ -113,3 +113,27 @@ for(const swap of [true,false]){
  assert.ok(cars[5].travel>70)
 }
 console.log('Oncoming priority, queue of six, full stop and ordered restart passed')
+
+// A folded lane meets a second road twice. The queue tail occupies
+// the first passage while the head needs permission for the second.
+{
+ const a='1:false:1.5',b='2:false:1.5'
+ const sim=trafficPlan([route([0,0,140,0]),route([0,40,140,40])],[
+  [a,49,60,b,51,65],[a,68,78,b,51,65]
+ ])
+ const front={...car(1,61.1),speed:2.6},tail=car(1,47),side=car(2,47)
+ const queue=new Map([[0,front],[1,tail],[2,side]])
+ sim.arrange(queue,0)
+ let held=false
+ for(let i=0;i<154;i++){
+  sim.advance(queue,i/10)
+  if(front.wait>1&&side.wait>1)held=true
+  if(side.travel>=49.25&&side.travel<=66){
+   for(const c of [front,tail]){
+    assert.ok(c.travel<47.25||c.travel>61)
+    assert.ok(c.travel<66.25||c.travel>79)
+   }
+  }
+ }
+ assert.ok(held&&front.travel>79&&tail.travel>61&&side.travel>66)
+}

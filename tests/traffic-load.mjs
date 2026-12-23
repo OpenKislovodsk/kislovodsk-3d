@@ -1,10 +1,11 @@
+import {carriageway,crosswalks,stepCrossing} from '../docs/crosswalks.js'
 import conflicts,{excludedBays} from '../docs/conflicts.js'
 import {spacing} from './check-footprints.js'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {trafficRoutes,demand} from '../docs/traffic.js'
 import {postOfficeJunction} from '../docs/bridges.js'
-import {trafficPlan} from '../docs/junctions.js'
+import {trafficPlan,phase} from '../docs/junctions.js'
 import {roadPose} from '../docs/vehicles.js'
 const read=name=>readFileSync(new URL('../docs/'+name,import.meta.url),'utf8')
 const tags=JSON.parse(read('scene.js').match(/const roadTags=(.*)/)[1])
@@ -12,25 +13,46 @@ const city=JSON.parse(read('city.json')),map=JSON.parse(read('map.json'))
 postOfficeJunction(map,city)
 const streets=new Map(map.r.map(([w,name,path],i)=>{
  const [count,back]=tags[i]||[],lanes=count||Math.max(1,Math.round(w/3.2))
- return [path.join(),{w,lanes,split:back??Math.max(1,Math.floor(lanes/2))}]
+ return [path.join(),{w,lanes,walk:tags[i]?.[3],split:back??Math.max(1,Math.floor(lanes/2))}]
 }))
 const routes=trafficRoutes(map,city,streets)
 const fleet=new Map(demand(routes,18,5).map(c=>[c.key,{...c,to:1}]))
 const plan=trafficPlan(routes,conflicts)
-assert.equal(fleet.size,19205)
+assert.ok(fleet.size>18000)
 assert.ok(conflicts.length>7000)
+const zebras=JSON.parse(read('scene.js').match(/const zebraSites=(.*)/)[1])
+const crossings=crosswalks(plan,zebras,carriageway(map),{ground:()=>0,blocked:()=>false})
+console.log('crossings',crossings.length)
 plan.arrange(fleet,0)
 const grid=spacing(),steps=Number(process.env.STEPS||120)
 const parked=JSON.parse(read('parking.json')).flatMap(([x,z,a],i)=>excludedBays.has(i)?[]:[{x,z,dx:Math.sin(a),dz:Math.cos(a),required:5.65}])
+let red=0,passed=0,walks=0,contacts=0,exits=0
+let lowWater=Infinity,minActive=Infinity
 let checks=0,restarts=0,moving=0,active=0,stopped=0,maxIdle=0
 for(let i=0;i<steps;i++){
  plan.advance(fleet,i/10)
+ for(const w of crossings)for(const a of w.walkers){
+  stepCrossing(w,a,plan,i/10)
+  if(a.idle)continue
+  if(a.elapsed===0)walks++
+  if(!plan.clear(a.x,a.z,.26))contacts++
+ }
  grid.reset()
  moving=active=stopped=0
  for(const b of parked)assert.ok(grid.reserve(b.x,b.z,b.dx,b.dz,b))
  for(const c of fleet.values()){
   if(!c.active)continue
   active++
+  if(c.travel>c.len&&c.travel-c.step<=c.len)exits++
+  if(c.step>0&&c.velocity>0)for(let k=c.next;k<c.stops.length;k++){
+   const stop=c.stops[k]
+   const line=stop.s-stop.gap-c.required/2
+   if(line>c.travel)break
+   if(stop.junction.lit&&line>=c.travel-c.step-1e-8&&c.travel>line+.00001){
+    if(phase(stop,i/10)!==2)red++
+    else passed++
+   }
+  }
   const {x,z,dx,dz}=roadPose(c.segments,c.reverse?c.len-c.travel:c.travel,c.lane,c.reverse,{})
   assert.ok(x===c.pose.x&&z===c.pose.z)
   if(!grid.reserve(x,z,dx,dz,c))assert.fail('Contact at step '+i+' for '+c.key)
@@ -45,7 +67,23 @@ for(let i=0;i<steps;i++){
   }
   checks++
  }
- assert.ok(active>fleet.size*.85&&moving>fleet.size*.62)
+ if(i%600===599)console.log('seconds',(i+1)/10,{active,moving,stopped,red,contacts,maxIdle:maxIdle/10})
+ lowWater=Math.min(lowWater,moving);minActive=Math.min(minActive,active)
 }
-assert.ok(restarts>0)
+console.log({red,passed,walks,contacts,exits,minActive,lowWater})
+assert.equal(red,0);assert.equal(contacts,0)
+assert.ok(restarts>0&&passed>0&&exits>0&&walks>0)
 console.log({steps,cars:fleet.size,parked:parked.length,checks,active,moving,restarts,stoppedOver40s:stopped,longestStop:maxIdle/10})
+assert.ok(minActive>fleet.size*.85&&lowWater>fleet.size*.62)
+if(stopped){
+ const queues=new Map()
+ for(const c of fleet.values()){
+  if(!c.active||c.idle<=400)continue
+  const head=c.queue.find(v=>v.idle>400)
+  queues.set(head,(queues.get(head)||0)+1)
+ }
+ console.table([...queues].sort((a,b)=>b[1]-a[1]).slice(0,10).map(([head,count])=>({
+  street:routes[head.seed-1].name||head.seed,x:Math.round(head.pose.x),z:Math.round(head.pose.z),
+  count,seconds:head.idle/10
+ })))
+}

@@ -3,10 +3,20 @@ const clamp=(x,a,b)=>min(b,max(a,x))
 export function trafficRoutes(d,city,streetsByPath,lampSites=[]){
  let routes=[]
  let streets=new Map(d.r.map(([w,n,a])=>[a.slice(0,4).join(),n]))
+ const lines=[]
  for(let [one,a] of city.lines){
-  let segments=[],len=0,next=12
   const road=streetsByPath.get(a.join())
+  const name=streets.get(a.slice(0,4).join())||''
   if(road&&(road.split===0||road.w<4.8))one=1
+  // No through traffic in the park, on the Cascade service drive or
+  // in the blind branches of Moskovskaya.
+  if(name==='Московская улица'&&(a[1]===-1993||a.at(-1)===-922))continue
+  if(name==='улица Володарского'||a[0]===576&&a[1]===43&&a.at(-1)===120)continue
+  if(road?.walk)continue
+  lines.push({points:a,road,one,name,width:road?.w||6,join:[]})
+ }
+ for(const {points:a,road,one,name} of continuous(lines)){
+  let segments=[],len=0,next=12
   for(let i=2;i<a.length;i+=2){
    let x=a[i-2],z=a[i-1],dx=a[i]-x,dz=a[i+1]-z,s=hypot(dx,dz)
    if(!s)continue
@@ -19,11 +29,10 @@ export function trafficRoutes(d,city,streetsByPath,lampSites=[]){
   }
   if(len<22)continue
   let mid=segments[floor(segments.length/2)],central=clamp(1.48-hypot(mid.x+220,mid.z+560)/1120,0,1)
-  let name=streets.get(a.slice(0,4).join())||streets.get([a.at(-2),a.at(-1),a.at(-4),a.at(-3)].join())||''
   let main=/Первомайский|Кирова|Куйбышева|Победы|Вокзальная|проспект Ленина|Дзержинского|Желябова|проспект Мира|40 лет Октября/.test(name)
-  routes.push({segments,len,one,road,central,main,seed:routes.length+1})
+  routes.push({name,segments,len,one,road,central,main,seed:routes.length+1})
  }
- return routes
+ return exits(routes)
 }
 
 function mixSeed(n){let a=Math.sin(n*127.1+319.9)*43758.5453;return a-floor(a)}
@@ -31,13 +40,28 @@ export function demand(roadRoutes,time,flow){
  let morning=clamp(1-abs(time-8.5)/1.8,0,1),evening=clamp(1-abs(time-18)/2.3,0,1)
  let peak=max(morning*.88,evening),normal=clamp(min(time-5,23-time)/2,0,1)
  let density=flow
- const vehicles=[]
+ // Redistribute excess rush-hour demand to longer feeder streets.
+ // Keep the requested fleet size, even when short links fill up.
+ const vehicles=[],counts=[]
+ let excess=0,capacity=0
+
  for(let route of roadRoutes){
   let {len,segments,seed,one,central,main}=route
   let jam=peak*central*(main?1:.06)
   let amount=density*len*((1+central*2.15+(main?.85:0))/142+jam*.088)
   let n=min(floor(len/(one?12:7)),floor(amount+mixSeed(seed+11)))
-  let speed=(7+mixSeed(seed)*4)*(1-.94*jam)
+  const limit=floor(len/(one?22:12))
+  const spare=max(0,limit-n)*(len>400?1:0)
+  excess+=max(0,n-limit);capacity+=spare
+  counts.push({route,n:min(n,limit),spare,jam})
+ }
+ let share=0
+ for(const {route,n:base,spare,jam} of counts){
+  let {len,seed,one,main}=route
+  share+=spare*excess/max(1,capacity)
+  const n=base+round(share)
+  share-=round(share)
+  let speed=(main?8+mixSeed(seed)*3:4.5+mixSeed(seed)*2.5)*(1-.55*jam)
   for(let i=0;i<n;i++){
    let reverse=!one&&i%2===1,sub=one?i:floor(i/2),total=one?n:reverse?floor(n/2):Math.ceil(n/2)
    let r=mixSeed(seed*103+i),u=mixSeed(seed*211+i),bus=main&&r<.095,truck=r>=.095&&r<.127,taxi=r>.94
@@ -52,7 +76,8 @@ export function demand(roadRoutes,time,flow){
     lane=one?w*(.5-.5/lanes):w*(.5-(sub%max(1,count)+.5)/lanes)
     if(!one&&lanes===2)lane=max(1.58,lane)
    }
-   vehicles.push({lane,rankModel:mixSeed(seed*7331+i*47),rank:mixSeed(seed*8192+i),key:seed+"-"+i+"-"+total,segments,len,reverse,offset:(sub+mixSeed(seed+Number(reverse)))*len/total,speed,length,color,bus,truck,taxi,jam,seed})
+   const path=route.paths[+reverse]
+   vehicles.push({end:len+path.extra,lane,rankModel:mixSeed(seed*7331+i*47),rank:mixSeed(seed*8192+i),key:seed+"-"+i+"-"+total,segments:path.segments,len,reverse,offset:(sub+mixSeed(seed+Number(reverse)))*len/total,speed,length,color,bus,truck,taxi,jam,seed})
   }
  }
  if(normal<1){
@@ -62,4 +87,93 @@ export function demand(roadRoutes,time,flow){
   vehicles.length=keep
  }
  return vehicles
+}
+
+// Map lines split at changes of road attributes. Match compatible ends
+// first, keeping one-way geometry in the mapped direction.
+function continuous(lines){
+ const ends=new Map()
+ for(const l of lines){
+  for(const end of [0,1]){
+   const p=l.points,i=end?p.length-2:0,j=end?i-2:2
+   const x=p[i],z=p[i+1],key=x+','+z
+   const length=hypot(x-p[j],z-p[j+1])
+   if(!length)continue
+   if(!ends.has(key))ends.set(key,[])
+   ends.get(key).push({l,end,dx:(x-p[j])/length,dz:(z-p[j+1])/length})
+  }
+ }
+ for(const list of ends.values()){
+  const pairs=[]
+  for(const a of list)for(const b of list){
+   if(a.l.points.length+b.l.points.length>200||a.l===b.l||!!a.l.one!==!!b.l.one||a.l.one&&(!a.end||b.end))continue
+   const dot=-a.dx*b.dx-a.dz*b.dz
+   const same=a.l.name&&a.l.name===b.l.name
+   if(!same||dot<.7||abs(a.l.width-b.l.width)>.6)continue
+   pairs.push({a,b,score:dot+(same?1:0)})
+  }
+  for(const {a,b} of pairs.sort((a,b)=>b.score-a.score)){
+   if(a.l.join[a.end]||b.l.join[b.end])continue
+   a.l.join[a.end]=b;b.l.join[b.end]=a
+  }
+ }
+ const result=[]
+ function chain(l,end){
+  const first=l,points=[]
+  while(l&&!l.seen){
+   l.seen=true
+   const p=l.points
+   if(end)for(let i=p.length-(points.length?4:2);i>=0;i-=2)points.push(p[i],p[i+1])
+   else points.push(...p.slice(points.length?2:0))
+   const next=l.join[1-end]
+   l=next?.l;end=next?.end
+  }
+  result.push({...first,points})
+ }
+ for(const l of lines)if(!l.seen){
+  if(!l.join[0])chain(l,0)
+  else if(!l.one&&!l.join[1])chain(l,1)
+ }
+ for(const l of lines)if(!l.seen)chain(l,0)
+ return result
+}
+
+// Continue an arriving car along the best legal outgoing arm to a
+// mid-block destination. Keep the original arclength at the junction.
+function exits(routes){
+ const nodes=new Map(),key=(x,z)=>round(x*10)+','+round(z*10)
+ function link(x,z,dx,dz,length,r){
+  const k=key(x,z)
+  if(!nodes.has(k))nodes.set(k,[])
+  nodes.get(k).push({x,z,dx,dz,length,r})
+ }
+ for(const r of routes)for(const g of r.segments){
+  const {x,z,dx,dz}=g,l=g.end-g.start
+  link(x,z,dx,dz,l,r)
+  if(!r.one)link(x+l*dx,z+l*dz,-dx,-dz,l,r)
+ }
+ for(const r of routes){
+  r.paths=[]
+  for(const reverse of [false,true]){
+   const p=r.segments.slice(),g=reverse?p[0]:p.at(-1)
+   let dx=reverse?-g.dx:g.dx,dz=reverse?-g.dz:g.dz
+   let x=reverse?g.x:g.x+dx*(g.end-g.start),z=reverse?g.z:g.z+dz*(g.end-g.start)
+   let extra=0,turn=0
+   while(extra<13){
+    const arms=nodes.get(key(x,z))||[]
+    const possible=arms.filter(a=>a.r!==r&&a.dx*dx+a.dz*dz>-.5)
+    if(!possible.length||extra&&possible.length>1)break
+    const score=a=>a.dx*dx+a.dz*dz+(a.r.name&&a.r.name===r.name?.6:0)
+    const a=possible.sort((a,b)=>score(b)-score(a))[0]
+    if(!extra)turn=dx*a.dz-dz*a.dx
+    const d=min(13-extra,a.length)
+    dx=a.dx;dz=a.dz
+    if(reverse)p.unshift({x:x+d*dx,z:z+d*dz,dx:-dx,dz:-dz,start:-extra-d,end:-extra})
+    else p.push({x,z,dx,dz,start:r.len+extra,end:r.len+extra+d})
+    x+=d*dx;z+=d*dz;extra+=d
+   }
+   r.paths.push({segments:p,extra,turn})
+  }
+ }
+ return routes
 }

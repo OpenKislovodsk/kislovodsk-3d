@@ -1,3 +1,5 @@
+import {crossingLights} from './walk-signals.js?v=1'
+import {carriageway,crosswalks,stepCrossing} from './crosswalks.js?v=1'
 import * as T from './three.module.min.js'
 
 import {party,companion} from './companions.js?v=1'
@@ -14,7 +16,7 @@ const skin=[0xe6ac88,0xf0bda1,0xf1c6ab,0xe2a783,0xeac0a2]
 // Split long polylines into local sections. On roads, offset vertices to
 // the pavement using the bisector so the route follows the bends.
 const cell=128
-function routeIndex(map,entrance){
+function routeIndex(map,entrance,controlled){
  const grid=new Map()
  let id=0
  function index(points,road,width,deck){
@@ -56,8 +58,9 @@ function routeIndex(map,entrance){
  }
  for(const [w,,a] of map.p)if(w>=1)add(a,0,w)
  for(const [w,name,a] of map.r)if(w>=5&&name){
-  add(a,w/2+.72,w)
-  add(a,-w/2-.72,w)
+  const offset=w/2+(controlled?1.29:.72)
+  add(a,offset,w)
+  add(a,-offset,w)
  }
  if(entrance)index(entrance.map(p=>[p.x,p.z]),false,4,entrance[0].y)
  return grid
@@ -65,7 +68,7 @@ function routeIndex(map,entrance){
 
 // Only sample nearby sections. Invalid terrain, walls and steep drops
 // end a walk; nobody teleports through a building to finish a route.
-function sample(section,{blocked,ground}){
+function sample(section,{blocked,ground},roads){
  const {points,road,id,width,deck}=section
  const walks=[]
  let path=[],length=0
@@ -83,7 +86,7 @@ function sample(section,{blocked,ground}){
   const [x,z]=points[i-1],[u,v]=points[i],n=ceil(hypot(u-x,v-z))
   for(let j=i===1?0:1;j<=n;j++){
    const a=x+(u-x)*j/n,b=z+(v-z)*j/n
-   if(deck==null&&blocked(a,b)){finish();continue}
+   if(deck==null&&(blocked(a,b)||roads?.(a,b))){finish();continue}
    const y=deck??ground(a,b)
    if(path.length){
     const [px,pz,py]=path.at(-1),step=hypot(a-px,b-pz)
@@ -113,14 +116,17 @@ function shape(){
  const profile=[[0,-.5],[.29,-.48],[.45,-.36],[.50,.21],[.46,.38],[.31,.48],[0,.5]]
  return new T.LatheGeometry(profile.map(([x,y])=>new T.Vector2(x,y)),8)
 }
-export function pedestrians(scene,map,obstacles,touchDevice=false,entrance){
+export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,control,zebras=[]){
  let closePeople
  // The map remains usable on slow connections or a failed model request.
  const ready=typeof window==='undefined'?null:fetch(new URL('./walk.bin?v=1',import.meta.url))
   .then(response=>{if(!response.ok)throw Error(response.status);return response.arrayBuffer()})
   .then(bytes=>{closePeople=crowd(scene,touchDevice,decodeWalks(bytes))})
   .catch(error=>console.warn('Упрощённые модели пешеходов',error))
- const grid=routeIndex(map,entrance),limit=touchDevice?68:148,radius=touchDevice?225:345
+ const roads=control&&carriageway(map)
+ const crossings=control?crosswalks(control,zebras,roads,obstacles):[]
+ const signals=crossingLights(scene,crossings,control,obstacles)
+ const grid=routeIndex(map,entrance,control),limit=touchDevice?68:148,radius=touchDevice?225:345
  const material=new T.MeshLambertMaterial()
  const bodies=new T.InstancedMesh(shape(),material,limit*72)
  const shadows=new T.InstancedMesh(new T.CircleGeometry(1,12).rotateX(-PI/2),
@@ -141,7 +147,7 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance){
   const dx=sin(yaw),dz=cos(yaw),size=w.child?.59+hash(seed+1)*.17:.89+hash(seed+1)*.17
   const pick=(a,i)=>a[floor(hash(seed+i)*a.length)]
   const top=pick(coats,2),legs=pick(pants,3),face=pick(skin,4),head=pick(hair,5)
-  const phase=t*speed/(1.33*size)+hash(seed+6)
+  const phase=w.idle?.25:(w.elapsed??t)*speed/(1.33*size)+hash(seed+6)
   const bob=-.023*cos(4*PI*phase),hip=.878+bob
   const cap=hash(seed+7)<.37,pack=hash(seed+8)<(walk.park?.57:.23)
   const trekking=w.solo&&walk.park&&hash(seed+12)<.19
@@ -205,8 +211,8 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance){
    // Stance lasts half a stride. The planted foot travels backwards
    // at walking speed, the trailing foot lifts and swings through.
    const u=(phase+(side<0?.5:0))%1,step=u*2-1
-   const foot=step<0?-.3325-step*.665:.665*(step*step*(6-4*step)-step-.5)
-   const lift=step<0?0:.145*sin(PI*step)
+   const foot=w.idle?0:step<0?-.3325-step*.665:.665*(step*step*(6-4*step)-step-.5)
+   const lift=w.idle||step<0?0:.145*sin(PI*step)
    const r=side*.096
    const fy=walk.deck??obstacles.ground(x+size*(dz*r+dx*foot),z+size*(-dx*r+dz*foot))
    const ankle=.096+lift+(fy-y)/size
@@ -219,7 +225,7 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance){
    part(r,ankle-.035,foot+.049,.136,.118,.283,shoe)
    if(close)part(r,ankle-.078,foot+.049,.14,.046,.289,0xd6d2c9)
    const holding=w.owner&&side===1
-   const swing=holding?-.19+.06*sin(phase*4*PI):.43*cos(u*2*PI),arm=side*.237
+   const swing=w.idle?0:holding?-.19+.06*sin(phase*4*PI):.43*cos(u*2*PI),arm=side*.237
    const elbowH=hip+.493-.305*cos(swing),elbowF=.021-.305*sin(swing)
    part(arm,(elbowH+hip+.493)/2,(elbowF+.021)/2,.142,.39,.155,top,swing)
    const low=swing-(holding?1.01:trekking?1.16:.43),handH=elbowH-.282*cos(low),handF=elbowF-.282*sin(low)
@@ -252,10 +258,26 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance){
  function update(t,camera,hour=13,cold=false){
   visible.length=0
   const eye=camera.position
-  if(this.enabled&&eye.y-obstacles.ground(eye.x,eye.z)<radius){
+  const nearby=eye.y-obstacles.ground(eye.x,eye.z)<radius
+  signals?.(t,eye,nearby&&this.enabled)
+  if(this.enabled&&nearby){
    camera.updateMatrixWorld()
    clip.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
    const daylight=clamp(min(hour-5,23-hour)/2,.09,1)
+   for(const walk of crossings){
+    if((walk.x-eye.x)**2+(walk.z-eye.z)**2>(radius+12)**2)continue
+    for(const agent of walk.walkers){
+     if(hash(agent.seed+11)>daylight)continue
+     stepCrossing(walk,agent,control,t)
+     p.set(agent.x,obstacles.ground(agent.x,agent.z)+.86,agent.z)
+     const range=p.distanceTo(eye)
+     if(range<.85||range>radius||!clip.intersectsSphere(sphere))continue
+     const w=pool[visible.length]??={}
+     Object.assign(w,{walk,range,x:p.x,y:p.y-.86,z:p.z,seed:agent.seed,yaw:agent.yaw,speed:agent.speed,
+      idle:agent.idle,elapsed:agent.elapsed,solo:true,child:false,owner:false,family:-1})
+     visible.push(w)
+    }
+   }
    const ix=floor(eye.x/cell),iz=floor(eye.z/cell),span=ceil(radius/cell)+1
    for(let i=ix-span;i<=ix+span;i++)for(let j=iz-span;j<=iz+span;j++){
     const sections=grid.get(i*1024+j)
@@ -265,7 +287,7 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance){
      if((a-eye.x)**2+(b-eye.z)**2>(radius+cell)**2)continue
      if(!cache.has(section)){
       if(cache.size>=1200)cache.delete(cache.keys().next().value)
-      cache.set(section,sample(section,obstacles))
+      cache.set(section,sample(section,obstacles,roads))
      }
      for(const walk of cache.get(section)){
       const {path,length,count,lane}=walk
@@ -305,7 +327,7 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance){
         const along=s+dir*(lead+(front-lead)*pass+(role==='child'?.12*sin(t*1.7+seed+m):0))
         position(path,along,p)
         const ox=cos(angle)*(laneOffset+side*(1-pass)),oz=-sin(angle)*(laneOffset+side*(1-pass))
-        if(walk.deck==null&&obstacles.blocked(p.x+ox,p.z+oz)){
+        if(walk.deck==null&&(obstacles.blocked(p.x+ox,p.z+oz)||roads?.(p.x+ox,p.z+oz))){
          if(obstacles.blocked(p.x,p.z))continue
          // File behind the leader if a wall takes up part of the pavement.
          if(m)position(path,clamp(s-dir*m*.75,0,length),p)
@@ -315,6 +337,7 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance){
         const range=p.distanceTo(eye)
         if(range<.85||range>radius||!clip.intersectsSphere(sphere))continue
         const w=pool[visible.length]??={}
+        w.idle=false;w.elapsed=null
         w.x=p.x;w.y=p.y-.86;w.z=p.z;w.yaw=yaw;w.speed=speed;w.range=range;w.seed=seed+m*101;w.walk=walk
         w.family=group.length===3&&group[1][2]==='child'?m:-1
         w.child=role==='child';w.owner=role==='owner';w.solo=group.length===1&&!role

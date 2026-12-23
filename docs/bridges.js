@@ -82,6 +82,9 @@ export function crossings(map){
      const cross=abs(det)/(L*hypot(r.dx,r.dz))
      const X=x+f*u,Z=z+f*v
      if(cross<.58||Z< -7300||Z>6250||abs(X)>6800)continue
+     // The Olkhovka passes beneath the paved colonnade forecourt.
+     // A footpath on top of this slab requires no separate span or railings.
+     if(!road&&hypot(X+264,Z-151)<21)continue
      const width=road?w+2.15:max(1.8,w)
      if(all.some(b=>hypot(b.x-X,b.z-Z)<max(4,(width+b.width)/2)))continue
      all.push({x:X,z:Z,dx:u/L,dz:v/L,width,road,half:(r.name==='Подкумок'?12:road?7:5.2)/cross})

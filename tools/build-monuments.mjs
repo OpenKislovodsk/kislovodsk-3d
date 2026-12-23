@@ -11,7 +11,9 @@ function height(x,z){
  const edge=Math.max(Math.abs(x-34-(z+210)*.31)-39,Math.abs(z+241)-98)
  return y+(-45.15+(z+210)*.009-y)*(1-T.MathUtils.smoothstep(edge,0,30))
 }
+const selected=process.argv.slice(2)
 for(const [name,x,z,build] of sites){
+ if(selected.length&&!selected.includes(name))continue
  const y=height(x,z),groups=new Map(),signs=[],chunks=[],shapes=new Map()
  const v=new T.Vector3(),q=new T.Quaternion(),s=new T.Vector3(),m=new T.Matrix4()
  build(studio(null,{

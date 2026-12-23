@@ -6,7 +6,8 @@ const red=0,amber=1,green=2
 export function phase(stop,time){
  const j=stop.junction
  const slot=j.seconds
- const elapsed=(time+j.offset+slot*(j.groups-stop.group))%(slot*j.groups)
+ const elapsed=(time+j.offset)%(slot*j.groups+(j.pedestrian||0))-slot*stop.group
+ if(elapsed<0)return red
  return elapsed<slot-5?green:elapsed<slot-3?amber:red
 }
 
@@ -45,12 +46,13 @@ export function junctions(routes){
   junction.groups=axes.length
   junction.lit=!circle&&(width>=7.5||width>=6&&arms.length>=4)&&arms.filter(a=>a.width>=4.8).length>=3
   junction.seconds=junction.lit?17:10
+  junction.pedestrian=0
   junction.offset=abs(round(x*3+z*7))%(junction.seconds*axes.length)
   for(const a of arms){
    const {route,reverse,dx,dz,s}=a
    const travel=reverse?1:0
    const gap=min(route.len*.34,width/2+4.9)
-   const stop={s,group:a.group,junction,gap,dx,dz,left:classify(route,reverse,s,dx,dz)}
+   const stop={s,group:a.group,junction,gap,dx,dz,left:abs(s-route.len)<.001&&route.paths?route.paths[travel].turn<-.31:classify(route,reverse,s,dx,dz)}
    if(!reverse||!route.one){
     route.controls[travel].push(stop)
     junction.entries.push(stop)
@@ -86,6 +88,17 @@ function occupancy(){
   else heads[cell(a.x,a.z)&131071]=a.link
   if(a.link)a.link.prev=a.prev
  }
+ function clear(x,z,radius){
+  const k=cell(x,z),n=Math.ceil((radius+4)/10)
+  for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++){
+   for(let a=heads[(k+i*4099+j)&131071];a;a=a.link){
+    if(a.crossing)continue
+    const u=x-a.x,v=z-a.z
+    if(abs(u*a.dx+v*a.dz)<a.half+radius&&abs(u*a.dz-v*a.dx)<a.w+radius)return false
+   }
+  }
+  return true
+ }
  function blocked(a,except){
   const key=cell(a.x,a.z),{x,z,dx,dz,half,w}=a
   for(let i=-4099;i<=4099;i+=4099)for(let j=-1;j<=1;j++){
@@ -103,7 +116,7 @@ function occupancy(){
   }
   return false
  }
- return {add,remove,blocked,clear:()=>heads.fill(null)}
+ return {add,remove,blocked,vacant:clear,clear:()=>heads.fill(null)}
 }
 
 // The x,z plane points east and south. A negative cross product is a left turn.
@@ -116,12 +129,12 @@ function classify(route,reverse,s,dx,dz){
 
 function canEnter(c,stop,time,gap,room){
  const j=stop.junction
- if(j.lit&&phase(stop,time)!==green){
-  if(phase(stop,time)!==amber||gap>=c.velocity*c.velocity/8)return false
- }
+ if(j.lit&&phase(stop,time)!==green)return false
  // Leave the box clear when a stationary queue extends past its exit.
- if(room<gap+2*stop.gap+c.required&&c.leader?.velocity<1)return false
+ if(room<gap+2*stop.gap+c.required&&c.leader?.velocity<1&&c.wait<3)return false
  if(gap>14)return true
+ if(!j.lit&&c.zones.some(a=>a.start<=c.travel&&a.end>=c.travel))return true
+ if(!j.lit&&!stop.left&&c.zones.length)return true
  for(const other of j.entries){
   const b=other.first
   if(!b||b===c||other===stop)continue
@@ -130,9 +143,10 @@ function canEnter(c,stop,time,gap,room){
   if(distance<=-b.required/2-1)continue
   const inside=distance<other.gap+b.required/2-.01
   if(inside){
+   if(b.wait>2)continue
    if(other.group!==stop.group||opposite&&(stop.left||other.left))return false
   }else if(stop.left&&opposite&&!other.left&&distance<=other.gap+3+max(4,b.velocity*3.5)){
-   if(!j.lit||phase(other,time)===green)return false
+   if((b.wait||0)<3&&(!j.lit||phase(other,time)===green))return false
   }
  }
  if(j.lit||gap>3)return true
@@ -150,7 +164,7 @@ function passages(rows){
  const byLane=new Map()
  function arm(key,start,end){
   if(!byLane.has(key))byLane.set(key,[])
-  const a={start,end,count:0}
+  const a={start:start-1.75,end:end+1,count:0}
   byLane.get(key).push(a)
   return a
  }
@@ -161,16 +175,37 @@ function passages(rows){
  for(const list of byLane.values())list.sort((a,b)=>a.start-b.start)
  return byLane
 }
+// A queue may span multiple crossings. Follow the actual blocking
+// cars and priority requests. If they lead back to the waiting driver,
+// let that driver clear the queue. Red lights and occupied gates still
+// veto the move independently. Traversal stamps break unrelated cycles.
+let traversal=0
+function needsExit(head,driver,stamp){
+ if(head===driver)return true
+ if(!head?.active||head.visited===stamp||head.velocity>1)return false
+ head.visited=stamp
+ const front=head.leader
+ if(front&&front.travel-head.travel<9&&needsExit(front,driver,stamp))return true
+ for(const a of head.zones){
+  if(a.start<head.travel||a.start-head.travel>1)continue
+  const b=a.other
+  if(b.count)for(const owner of b.queue){
+   if(owner.travel<b.start)break
+   if(owner.travel<=b.end&&needsExit(owner,driver,stamp))return true
+  }
+  if(b.request>head.priority&&needsExit(b.requester,driver,stamp))return true
+ }
+ return false
+}
 function freePath(c,s){
  const list=c.zones
  for(let i=c.zone;i<list.length&&list[i].start<=s;i++){
-  if(list[i].end<s)continue
-  if(list[i].other.count)return false
-  if(!c.active||list[i].start>c.travel){
-   for(let j=i+1;j<list.length&&list[j].start<=list[i].end+2;j++){
-    if(list[j].end>=s&&list[j].other.count)return false
-   }
+  if(list[i].end<s||c.active&&c.travel>=list[i].start)continue
+  const other=list[i].other
+  if(other.request>max(1,c.priority||0)){
+   if(!(c.wait>2&&needsExit(other.requester,c,++traversal)))return false
   }
+  if(list[i].other.count)return false
  }
  return true
 }
@@ -196,12 +231,18 @@ export function trafficPlan(routes,rows=[]){
  // the entry it is supposed to leave clear for cross traffic.
  for(const [key,list] of zones){
   const [id,reverse]=key.split(':')
+  for(let i=0;i<list.length;){
+   const start=list[i].start
+   let end=list[i].end,k=i+1
+   while(k<list.length&&list[k].start<end+2)end=max(end,list[k++].end)
+   for(;i<k;i++){list[i].start=start;list[i].end=end}
+  }
   for(const stop of routes[id-1].controls[reverse==='true'?1:0]){
    if(stop.s<20)continue
    const line=stop.s-stop.gap-2.8
    for(const a of list){
-    if(a.start<=line+.5&&a.end>=line-1&&a.end>stop.s-6&&stop.s-a.start<19){
-     const extra=line-a.start+.7
+    if(a.start<=line+1&&a.end>=line-1&&a.start>0&&stop.s-a.start<80){
+     const extra=line-a.start+1.55
      stop.gap+=extra
      const head=signals.find(h=>h.stop===stop)
      if(head){head.x-=head.dx*extra;head.z-=head.dz*extra}
@@ -213,6 +254,16 @@ export function trafficPlan(routes,rows=[]){
  const stops=routes.flatMap(r=>r.controls.flat())
  const lanes=new Map(),next={}
  let last,serial=0
+ const requests=[],crossingSpace=[]
+ function reserveCrossing(x,z,dx,dz,half,until){
+  // Keep every part within the same hash neighbourhood as a car.
+  const n=Math.ceil(half/2.8)
+  for(let i=0;i<n;i++){
+   const d=half*((2*i+1)/n-1)
+   const a={x:x+d*dx,z:z+d*dz,dx,dz,half:half/n,w:.93,crossing:true,until}
+   crossingSpace.push(a);grid.add(a)
+  }
+ }
  function locate(c,s,p){
   return roadPose(c.segments,c.reverse?c.len-s:s,c.lane,c.reverse,p)
  }
@@ -225,21 +276,24 @@ export function trafficPlan(routes,rows=[]){
  }
  function arrange(fleet,t){
   grid.clear();lanes.clear()
+  for(const a of crossingSpace)grid.add(a)
   for(const c of fleet.values()){
    if(!c.to&&!c.active)continue
    const route=routes[c.seed-1]
-   c.segments=route.segments
+   c.segments=route.paths?.[c.reverse?1:0].segments||route.segments
+   c.end??=c.len
    c.stops=route.controls[c.reverse?1:0]
    c.travel??=(t*c.speed+c.offset)%c.len
    c.velocity??=c.speed
    c.required=max(c.length,c.bus||c.truck?0:5.65)
    c.pose??={half:c.required/2+.14,w:1.18}
-   c.entry=min(c.len*.3,c.stops[0]?.s===0?c.stops[0].gap+3:c.stops[0]?.s<20?0:7)
+   c.entry=min(c.len*.5,c.stops[0]?.s===0?c.stops[0].gap+17:c.stops[0]?.s<20?0:7)
    c.next=0
    const key=c.seed+':'+c.reverse+':'+c.lane
    if(!lanes.has(key))lanes.set(key,[])
    c.queue=lanes.get(key)
    c.zones=zones.get(key)||[]
+   for(const a of c.zones)a.queue=c.queue
    c.zone=0
    if(c.active)while(c.zone<c.zones.length&&c.zones[c.zone].end<c.travel)c.zone++
    if(c.active){grid.add(c.pose);c.queue.push(c)}
@@ -247,7 +301,7 @@ export function trafficPlan(routes,rows=[]){
   for(const c of fleet.values()){
    if(!c.to||c.active)continue
    // Wait off the road for a free entry instead of popping into a jam.
-   if(c.travel>c.entry&&!c.stops.some(s=>abs(s.s-c.travel)<s.gap+c.required/2)&&admit(c))c.queue.push(c)
+   if(c.travel>c.entry&&!c.zones.some(a=>a.start<=c.travel&&a.end>=c.travel)&&!c.stops.some(s=>abs(s.s-c.travel)<s.gap+c.required/2)&&admit(c))c.queue.push(c)
    else{c.travel=c.entry;c.velocity=0;c.active=false}
   }
   for(const q of lanes.values())q.sort((a,b)=>b.travel-a.travel)
@@ -279,6 +333,10 @@ export function trafficPlan(routes,rows=[]){
  function advance(fleet,t){
   const dt=last===undefined?0:min(.15,max(0,t-last))
   last=t;serial++
+  for(let i=crossingSpace.length-1;i>=0;i--){
+   const a=crossingSpace[i]
+   if(t>=a.until){grid.remove(a);crossingSpace.splice(i,1)}
+  }
   for(const s of stops)s.first=null
   for(const c of fleet.values()){
    if(!c.active){
@@ -292,7 +350,9 @@ export function trafficPlan(routes,rows=[]){
     const tail=c.queue.at(-1)
     if(tail&&tail.travel<c.entry+(tail.required+c.required)*.5+1.25)continue
     const first=c.queue[0]
-    if(first&&first.travel>c.len+c.entry-(first.required+c.required)*.5-1.25)continue
+    if(first&&!routes[c.seed-1].paths&&first.travel>c.len+c.entry-(first.required+c.required)*.5-1.25)continue
+    if(c.zones.some(a=>a.start<=c.entry&&a.end>=c.entry&&a.other.count))continue
+    if(c.zones.some(a=>a.start<=c.entry&&a.end>=c.entry&&a.other.request))continue
     if(!admit(c))continue
     c.queue.push(c)
    }
@@ -304,12 +364,14 @@ export function trafficPlan(routes,rows=[]){
     if(!stop.first||stop.first.travel<c.travel)stop.first=c
    }
   }
+  for(const a of requests){a.request=0;a.requester=null}
+  requests.length=0
   for(const q of lanes.values()){
    let leader=null
    for(const c of q){
     c.leader=leader
     const free=max(2.6,c.speed),half=c.required*.5
-    const ahead=leader||(q.length>1?q.at(-1):null)
+    const ahead=leader||(!routes[c.seed-1].paths&&q.length>1?q.at(-1):null)
     let room=ahead?ahead.travel+(leader?0:c.len)-c.travel-half-ahead.required*.5-1.23:Infinity
     leader=c
     for(let i=c.next;i<c.stops.length;i++){
@@ -319,13 +381,23 @@ export function trafficPlan(routes,rows=[]){
     }
     // Brake toward an occupied passage before attempting the final
     // displacement. The commit check below covers simultaneous arrivals.
+    const mayRequest=room>.01
+    if(c.ticket!=null&&c.travel>=c.ticket)c.ticket=null
+    c.priority=c.ticket==null?0:c.priority+dt
     for(let k=c.zone;k<c.zones.length;k++){
      const zone=c.zones[k],distance=zone.start-c.travel
-     if(distance>min(24,room+.25))break
+     if(distance>24)break
+     if(distance>0&&distance<1&&mayRequest){
+      // Retain priority during takeoff until the front car enters.
+      if(c.ticket==null){c.ticket=zone.start;c.priority=c.wait||0}
+      if(c.priority>1){zone.request=c.priority;zone.requester=c;requests.push(zone)}
+     }
      if(distance>0&&zone.other.count)room=min(room,distance-.25)
+     if(distance>0&&c.leader&&c.leader.travel<zone.end+7&&c.leader.velocity<1&&c.wait<5)
+      room=min(room,distance-.25)
     }
     const target=room<.0001?0:min(free,sqrt(6*room))
-    const v=min(target,c.velocity+dt*2.4)
+    const v=min(target,c.velocity+dt*3.2)
     c.braking=v<.35||v<c.velocity-.01
     c.velocity=v
     c.step=min(max(0,room),v*dt)
@@ -335,10 +407,10 @@ export function trafficPlan(routes,rows=[]){
    let kept=0
    for(const c of q){
     const leaving=!c.to&&t-c.start>=3
-    if(leaving||c.travel+c.step>=c.len){
+    if(leaving||c.travel+c.step>=c.end){
      release(c,Infinity);c.zone=0
      grid.remove(c.pose)
-     c.active=false;c.next=0;c.wait=0;c.velocity=0;c.travel=c.entry
+     c.active=false;c.priority=0;c.ticket=null;c.next=0;c.wait=0;c.velocity=0;c.travel=c.entry
      continue
     }
     if(c.step&&!move(c,c.step)){
@@ -350,7 +422,11 @@ export function trafficPlan(routes,rows=[]){
    q.length=kept
   }
  }
- return {signals,arrange,advance}
+ function canWalk(j,t){
+  const elapsed=(t+j.offset)%(j.seconds*j.groups+j.pedestrian)-j.seconds*j.groups
+  return j.lit&&elapsed>=3&&elapsed<7
+ }
+ return {signals,arrange,advance,canWalk,reserveCrossing,clear:grid.vacant}
 }
 
 export function signalLights(sites,group,T,batch,put,upload,height,mobile){
@@ -381,7 +457,7 @@ export function signalLights(sites,group,T,batch,put,upload,height,mobile){
    }
    // Painted stop line covers only the approaching side.
    const w=a.width*.45
-   part(frame,-.75-w*.5,.104,-.3,w,.035,.33,0xe4e0c9)
+   part(frame,.75+w*.5,.104,-.3,w,.035,.33,0xe4e0c9)
   }
   upload(frame,pole)
  }

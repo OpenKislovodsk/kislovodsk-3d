@@ -25,3 +25,11 @@
 Фотографии в поставку не включены. Архитектурные детали смоделированы по [фотогалерее «Кругозора»](https://www.krugozor.su/gallery.html), описаниям города — [Нарзанная галерея](https://adm-kislovodsk.ru/site/item?id=919), [мечеть](https://adm-kislovodsk.ru/site/item?id=918), [«Журавли»](https://adm-kislovodsk.ru/site/item?id=915), [Малая Каскадная лестница](https://kislovodsk-kurort.org/o-gorode-kurorte/putevoditel/dostoprimechatelnosti1547716151/malaia-kaskadnaia-lestnitsa) и [маршруту по парку](https://kavkaz.travel/touristRoutes/12). Для подбора растений использованы [материалы национального парка](https://kispark.ru/upload/iblock/28a/28abb40935b91074a3b8be5347f8b304.pdf). Схема проезда у почтамта сопоставлена со [снимком Esri World Imagery](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/95416/162176).
 
 Ограды, стоянки, сигналы, расположение отдельных деревьев, очертания крыш и профиль переправ оценочные. Интенсивность и очередность движения моделируются. Эти данные не подходят для навигации.
+
+### Городские объекты и парк
+
+Ориентиры для моделей и покрытия дорожек взяты из описаний [Национального парка](https://kispark.ru/about/), [терренкура № 1](https://kispark.ru/routes/terrenkur-1/), [Нарзанной галереи](https://kispark.ru/places/narzannaya-galereya/), [Каскадной лестницы](https://www.kommersant.ru/doc/8336118), [музыкального фонтана](https://kislovodsk-kurort.org/o-gorode-kurorte/putevoditel/dostoprimechatelnosti1547716151/tsvetomuzykalnyi-fontan) и [цирка](https://kislovodsk-kurort.org/o-gorode-kurorte/putevoditel/dostoprimechatelnosti1547716151/kislovodskii-gosudarstvennyi-tsirk-im-gm-trahtenberga).
+
+Дополнительные ориентиры дают [фотографии центра МЧС](https://www.kurort26.ru/sanatorium/kislovodsk/fgbu_sanatorno_reabilitatsionnyy_tsentr_mchs_rossii/gallery/), материалы о [заводе «Нарзан»](https://stavexport.ru/exporters/akcionernoe-obshhestvo-narzan/), [концертном центре](https://atvmedia.ru/news/culture/82307) и [пригородных поездах КМВ](https://travel.yandex.ru/journal/na-elektrichke-po-kurortam-kavkazskih-mineralnyh-vod/).
+
+Геометрия создана для карты. Фасады, герб, озеленение, размещение корпусов «Байсада» и составы поездов реконструированы приблизительно. Фазы светофоров и маршруты транспорта условные.

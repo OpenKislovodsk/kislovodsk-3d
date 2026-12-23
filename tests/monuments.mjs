@@ -19,7 +19,7 @@ const atlas=register(city,places)
 globalThis.document={createElement:()=>({getContext:()=>({fillText(){},fillRect(){}})})}
 globalThis.fetch=async url=>({ok:true,arrayBuffer:async()=>Uint8Array.from(readFileSync(url)).buffer})
 const data=await loadModels(sites)
-assert.equal(data.size,11)
+assert.equal(data.size,sites.length)
 assert.throws(()=>decodeModel(new ArrayBuffer(20)))
 for(const [name,x,z,build] of sites){
  const record=run=>{
@@ -42,6 +42,6 @@ const scene=new T.Scene(),art=studio(scene)
 landmarks(art,atlas,height,scene,data)
 art.finish()
 const labels=new Set(scene.children.flatMap(o=>o.userData.labels||[]).filter(Boolean))
-for(const id of ['r43','p0','p1','p2','p5','p9','p14','p15','s16','mosque','smallCascade'])
+for(const id of ['r43','p0','p1','p2','p5','p9','p14','p15','s16','mosque','smallCascade','congress','r6','lower','cityhall','p17','baisad','narzanWorks'])
  assert.ok(labels.has(atlas.keys.get(id).n),id)
-console.log('All 11 GLBs, fallback dimensions, catalog and selection passed')
+console.log('All',data.size,'GLBs, fallback dimensions, catalog and selection passed')

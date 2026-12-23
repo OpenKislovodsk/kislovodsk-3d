@@ -1,34 +1,37 @@
+import {addParkPaths,parkPaint,plantPark,parkShrubs} from './park.js?v=1'
+import {railwayScenery,railwayTraffic} from './railway.js?v=1'
+import {updateBoulevard,boulevardClear} from './boulevard.js?v=1'
 import {movement,keyboardNavigation} from './movement.js?v=111'
 import {drone} from './drone.js?v=110'
 import {walk} from './walk.js?v=110'
 import {clearance} from './clearance.js?v=112'
-import {buildBridges,postOfficeJunction,paintPostOffice} from './bridges.js?v=1'
+import {buildBridges,postOfficeJunction,paintPostOffice} from './bridges.js?v=2'
 let riverDecks
 function bridgeGround(x,z){return riverDecks?.deck(x,z,true)??height(x,z)}
 function overBridge(x,z){return !!riverDecks?.at(x,z,2)}
 import {landscape} from './landscape.js?v=46'
 import {setupSettings} from './settings.js?v=111'
-import {pedestrians} from './pedestrians.js?v=3'
+import {pedestrians} from './pedestrians.js?v=4'
 import {vehicles as createVehicles} from './vehicles.js?v=4'
-import {createParking} from './parking.js?v=2'
+import {createParking} from './parking.js?v=3'
 let parking
-import {trafficPlan,signalLights} from './junctions.js?v=2'
+import {trafficPlan,signalLights} from './junctions.js?v=3'
 let trafficControl,signalUpdate
-import conflicts from './conflicts.js?v=1'
-import {trafficRoutes,demand} from './traffic.js?v=1'
+import conflicts from './conflicts.js?v=2'
+import {trafficRoutes,demand} from './traffic.js?v=2'
 let obstacles,walkers,nearCars
 import {orbitPath} from './orbit.js?v=12'
 import {atmosphere,seasonMaterials,lightPins} from './atmosphere.js?v=51'
 import {horizon} from './horizon.js?v=52'
 let updateEarth
 let sky,weather,pins,winter=false
-import {register} from './catalog.js?v=45'
-import {studio} from './studio.js?v=38'
+import {register} from './catalog.js?v=46'
+import {studio} from './studio.js?v=39'
 import {dress} from './architecture.js?v=19'
 import {ranges,lakeBed,borgustan} from './ranges.js?v=51'
 import {waterfront} from './waterfront.js?v=37'
-import {landmarks,sportsGrade,sites} from './landmarks.js?v=48'
-import {loadModels} from './model-library.js?v=1'
+import {landmarks,sportsGrade,sites} from './landmarks.js?v=49'
+import {loadModels} from './model-library.js?v=2'
 let relays,atlas,art,lake,waters,ridgeData,mountains
 import * as T from './three.module.min.js'
 import {plaza} from './plaza.js?v=41'
@@ -199,79 +202,8 @@ function trackwork(){
 }
 let trains
 function railway(){
- // Connected OSM ways, starting at the buffers. Distance is in metres.
- const paths=[[55,9,38,6,17,25,35,34,22,4],[56,7,39,62,64,51,32,37,36,31,28]]
- const routes=paths.map(ids=>{
-  const points=[]
-  for(const id of ids){
-   const line=d.t[id]
-   const reverse=id===6||id===17
-   for(let j=0;j<line.length;j+=2){
-    const i=reverse?line.length-2-j:j
-    const x=line[i],z=line[i+1],last=points.at(-1),length=last?hypot(x-last.x,z-last.z):0
-    if(!last||length)points.push({x,z,s:(last?.s||0)+length})
-   }
-  }
-  return s=>{
-   let i=1
-   while(i<points.length-1&&points[i].s<s)i++
-   const a=points[i-1],b=points[i],f=(s-a.s)/(b.s-a.s)
-   const x=a.x+(b.x-a.x)*f,z=a.z+(b.z-a.z)*f
-   return {x,z,y:railY(x,z)}
-  }
- })
- const cars=batch(box,matte(0xffffff),1300),shine=batch(box,new T.MeshBasicMaterial(),460)
- const red='#cd2933',silver='#ced3d5',dark='#303944',ink='#21384a'
- function train(track,t,express){
-  const n=express?9:6,step=express?24:21.5,period=express?282:242
-  const sec=(t+(express?period-31:8))%period,leaving=sec<period/2
-  const travel=max(0,min(sec,period-sec)-12)
-  const offset=19+3600*(1-cos(PI*travel/(period/2-12)))/2
-  for(let i=0;i<n;i++){
-   const s=offset+i*step,a=track(s-step*.42),b=track(s+step*.42)
-   const dx=b.x-a.x,dz=b.z-a.z,angle=Math.atan2(dx,dz),slope=Math.atan2(b.y-a.y,hypot(dx,dz))
-   const center=track(s),base=max(center.y,(a.y+b.y)*.5)
-   function part(u,y,v,w,h,l,c,light=false,tilt=0){
-    put(light?shine:cars,(a.x+b.x)/2+cos(angle)*u+sin(angle)*v,base+y+sin(slope)*v,(a.z+b.z)/2-sin(angle)*u+cos(angle)*v,w,h,l,c,angle,slope+tilt)
-   }
-   const loco=express&&i===n-1,cab=loco||!express&&(i===0||i===n-1),dir=i===0?-1:1,end=step/2-.23
-   part(0,.71,0,2.52,.62,step-.1,dark)
-   part(0,2.39,0,3.18,2.95,end*2,loco?red:silver)
-   part(0,3.99,0,2.92,.34,end*2-.18,'#8e999f')
-   part(0,4.24,0,1.52,.23,step*.42,'#667179')
-   part(0,1.38,0,3.23,.38,end*2,loco?'#dde1df':red)
-   part(0,3.61,0,3.21,.13,end*2,red)
-   for(const side of [-1,1]){
-    part(0,.43,side*(end-2.7),2.84,.81,3.68,'#232a30')
-    for(let k=0;k<10;k++){
-     let warm=!loco&&night>.34&&(k+i)%4
-     part(side*1.6,2.69,(k-4.5)*(step-7)/10,.06,loco?.57:1.04,loco?.48:(step-9)/10,warm?'#ffdc96':ink,!!warm)
-    }
-    for(const sign of [-1,1]){
-     let z=sign*(end-1.6)
-     part(side*1.61,2.27,z,.06,2.58,express?1.12:1.83,red)
-     part(side*1.65,2.78,z,.05,.91,express?.76:1.43,ink)
-    }
-   }
-   if(cab){
-    part(0,2.44,dir*(end-.34),3.22,2.94,.76,red)
-    part(0,2.98,dir*(end+.07),2.95,1.19,.1,ink)
-    part(0,2.98,dir*(end+.13),.1,1.2,.06,silver)
-    for(const side of [-1,1])part(side,1.84,dir*(end+.12),.44,.27,.15,leaving===(dir===1)?'#fff5ca':'#ff3434',true)
-   }
-   if(loco||!express&&(i===1||i===4)){
-    for(let k=0;k<2;k++)for(let side of [-1,1])part(side*.45,4.56+k*.53,4,.075,.09,1.66,red,false,side*(k?-.35:.35))
-    part(0,5.4,4,2.15,.095,.16,dark)
-   }
-  }
- }
- return t=>{
-  cars.count=shine.count=0
-  if(dist<5400&&abs(X)<dist*2+1600&&Z<dist*2+200){
-   train(routes[0],t,false);train(routes[1],t,true)
-   upload(cars,shine)
-  }
- }
+ const update=railwayTraffic(T,scene,d.t,railY)
+ return t=>update(t,X,Z,dist,night)
 }
 // OSM tags matched by the complete polylines in map.json (see lane-data.cjs).
 const roadTags={"0":[0,0,1,0],"1":[0,0,1,0],"3":[0,null,1,0],"4":[0,0,1,0],"6":[0,0,1,0],"7":[2,null,0,0],"10":[4,null,1,0],"11":[0,0,1,0],"12":[0,0,1,0],"13":[0,0,1,0],"14":[0,0,1,0],"15":[0,null,1,0],"16":[0,null,1,0],"18":[2,0,0,0],"19":[0,null,1,0],"20":[0,null,1,0],"21":[0,null,1,0],"24":[0,null,1,0],"25":[0,null,1,0],"26":[2,null,0,0],"27":[0,0,1,0],"28":[0,null,1,0],"29":[0,null,1,0],"30":[0,null,1,0],"31":[0,null,1,0],"32":[0,null,1,0],"34":[0,null,1,0],"35":[0,null,1,0],"36":[2,null,1,0],"38":[2,0,1,0],"39":[2,0,1,0],"40":[2,0,1,0],"41":[3,0,1,0],"42":[0,null,0,1],"43":[0,null,0,1],"47":[2,null,0,0],"56":[0,null,1,0],"61":[0,null,1,0],"64":[0,null,1,0],"66":[2,null,0,0],"68":[0,null,1,0],"69":[2,null,0,0],"75":[1,null,1,0],"79":[2,null,0,0],"84":[1,null,0,0],"97":[2,null,0,0],"98":[2,0,0,0],"99":[2,null,0,0],"116":[0,null,1,0],"117":[0,null,1,0],"120":[2,null,0,0],"140":[0,null,1,0],"141":[0,null,1,0],"159":[0,null,0,1],"174":[0,null,1,0],"175":[1,null,0,0],"178":[0,null,1,0],"180":[2,null,1,0],"182":[2,null,1,0],"183":[2,null,0,0],"184":[0,null,1,0],"188":[2,0,1,0],"189":[0,0,1,0],"190":[2,0,1,0],"191":[2,0,1,0],"192":[2,0,1,0],"193":[0,0,1,0],"194":[0,0,1,0],"204":[0,0,0,0],"214":[0,0,0,0],"216":[0,0,0,0],"236":[0,0,1,0],"237":[0,0,0,0],"239":[4,null,1,0],"253":[2,0,1,0],"256":[2,0,1,0],"258":[0,0,0,0],"261":[0,0,0,0],"290":[0,null,1,0],"292":[2,0,0,0],"294":[0,null,1,0],"295":[2,null,0,0],"304":[2,null,1,0],"347":[0,0,0,0],"348":[0,0,0,0],"354":[0,null,1,0],"357":[0,0,0,0],"375":[0,null,1,0],"376":[0,null,1,0],"380":[2,null,0,0],"384":[2,null,0,0],"385":[0,0,0,0],"396":[0,0,0,0],"397":[0,null,1,0],"398":[0,null,1,0],"399":[3,1,1,0],"401":[3,1,1,0],"404":[2,null,1,0],"406":[2,null,0,0],"411":[0,0,1,0],"412":[0,0,1,0],"413":[0,0,1,0],"414":[0,0,1,0],"417":[2,null,0,0],"422":[4,null,1,0],"423":[4,null,1,0],"425":[2,null,1,0],"435":[2,null,0,0],"438":[0,null,1,0],"441":[0,null,1,0],"454":[0,null,1,0],"455":[2,null,1,0],"457":[0,null,1,0],"483":[2,null,0,0],"511":[2,null,1,0],"518":[0,0,1,0],"519":[0,0,1,0],"524":[2,null,0,0],"525":[2,null,0,0],"526":[2,null,0,0],"588":[2,null,0,0],"591":[2,null,1,0],"596":[0,0,0,0],"625":[0,0,1,0],"626":[0,null,1,0],"627":[0,0,1,0],"628":[2,null,1,0],"630":[0,null,1,0],"631":[0,0,0,0],"772":[2,null,1,0],"774":[0,0,1,0],"775":[0,0,0,0],"776":[2,0,1,0],"841":[2,null,1,0],"842":[0,null,1,0],"846":[0,0,0,0],"870":[0,0,0,0],"940":[0,null,1,0],"941":[0,null,1,0],"956":[2,null,0,0],"957":[2,null,0,0],"1001":[4,null,1,0],"1002":[4,null,1,0],"1006":[2,null,1,0],"1010":[0,null,1,0],"1011":[0,null,1,0],"1013":[2,0,0,0],"1014":[2,null,0,0],"1017":[0,null,1,0],"1018":[0,null,1,0],"1019":[0,null,0,1],"1040":[2,0,1,0],"1041":[2,0,1,0],"1044":[2,null,0,0],"1083":[0,0,1,0],"1084":[0,0,1,0],"1088":[0,0,1,0],"1089":[0,null,1,0],"1090":[0,0,0,0],"1098":[2,null,1,0],"1099":[2,null,1,0],"1101":[0,0,0,0],"1104":[1,null,0,0],"1105":[0,0,1,0],"1106":[0,null,1,0],"1109":[2,null,1,0],"1110":[0,null,1,0],"1122":[0,0,1,0],"1124":[0,null,1,0],"1134":[4,null,1,0],"1135":[4,null,1,0],"1234":[0,0,1,0],"1235":[0,0,1,0],"1390":[0,null,1,0],"1391":[0,null,1,0],"1398":[2,null,0,0],"1399":[0,0,1,0],"1400":[0,null,1,0],"1401":[2,0,0,0],"1408":[2,null,1,0],"1432":[2,null,0,0],"1441":[0,0,0,0],"1442":[0,0,0,0],"1443":[0,0,0,0],"1447":[0,0,0,0],"1448":[0,0,0,0],"1454":[0,0,0,0],"1455":[0,0,0,0],"1456":[0,0,1,0],"1459":[0,0,1,0],"1470":[0,0,1,0],"1471":[0,0,1,0],"1472":[0,0,1,0],"1473":[0,0,1,0],"1474":[0,0,1,0],"1475":[0,0,1,0],"1476":[0,0,1,0],"1477":[0,0,1,0],"1478":[0,0,1,0],"1479":[0,0,1,0],"1480":[0,0,1,0],"1481":[0,0,1,0],"1482":[0,0,1,0],"1483":[0,0,1,0],"1484":[0,0,1,0],"1485":[0,null,1,0],"1573":[0,0,0,0],"1590":[0,0,0,0],"1591":[0,0,0,0],"1592":[0,0,0,0],"1685":[0,null,0,1],"1694":[0,0,0,0],"1695":[0,0,0,0],"1696":[0,0,0,0],"1697":[0,null,1,0],"1727":[0,0,0,0],"1728":[0,0,0,0],"1729":[0,0,0,0],"1730":[2,null,0,0],"1797":[4,null,1,0],"1798":[4,null,1,0],"1799":[4,null,1,0],"1896":[0,null,0,1],"1968":[0,null,1,0],"1969":[0,null,1,0],"1970":[1,null,0,0],"1971":[1,null,0,0],"1974":[0,null,1,0],"1976":[0,null,1,0],"1981":[1,null,1,0],"1982":[1,null,1,0],"1983":[0,null,1,0],"1984":[0,null,1,0],"1986":[0,null,1,0],"1987":[2,null,0,0],"1988":[0,null,1,0],"1989":[2,null,0,0],"1992":[0,0,1,0],"1993":[0,0,1,0],"1994":[0,null,1,0],"1995":[4,null,1,0],"2001":[2,null,0,0],"2004":[2,null,0,0],"2005":[2,0,1,0],"2011":[2,0,1,0],"2012":[0,null,1,0],"2015":[0,null,1,0],"2016":[0,null,1,0],"2017":[2,null,1,0],"2018":[0,null,1,0],"2020":[0,null,1,0],"2022":[0,0,0,0],"2262":[0,null,1,0],"2265":[2,null,1,0],"2266":[0,0,0,0],"2274":[0,null,1,0],"2275":[0,null,1,0],"2276":[2,null,1,0],"2277":[0,0,1,0],"2278":[0,0,1,0],"2314":[2,null,1,0],"2320":[2,null,1,0],"2324":[0,null,1,0],"2334":[0,null,1,0],"2364":[0,null,0,1],"2365":[0,null,0,1],"2366":[0,null,0,1],"2367":[0,null,0,1],"2369":[0,null,0,1],"2473":[0,0,0,0],"2476":[0,0,1,0],"2477":[0,0,1,0],"2478":[0,0,1,0],"2479":[0,0,1,0],"2480":[2,0,1,0],"2481":[2,0,1,0],"2484":[2,0,1,0],"2485":[2,0,1,0],"2486":[2,0,1,0],"2489":[2,0,1,0],"2491":[0,0,0,0],"2492":[0,0,0,0],"2493":[0,0,1,0],"2494":[0,0,1,0],"2495":[2,0,1,0],"2496":[2,0,1,0],"2497":[2,0,1,0],"2498":[2,0,1,0],"2499":[2,0,1,0],"2500":[2,0,1,0],"2501":[3,0,1,0],"2502":[2,0,1,0],"2503":[4,null,1,0],"2505":[0,0,0,0],"2506":[0,0,0,0],"2508":[0,null,1,0],"2509":[0,null,1,0],"2537":[2,null,1,0],"2538":[2,null,1,0],"2539":[2,null,1,0],"2540":[0,0,1,0],"2541":[0,0,1,0],"2569":[2,null,0,0],"2625":[0,null,1,0],"2647":[2,null,1,0],"2659":[0,0,0,0],"2678":[0,0,0,0],"2690":[0,0,0,0],"2710":[0,null,1,0],"2719":[1,0,1,0],"2720":[1,0,1,0],"2721":[0,null,1,0],"2722":[1,0,1,0],"2731":[0,0,0,0],"2733":[0,null,0,1],"2734":[0,null,0,1],"2735":[0,null,0,1],"2759":[1,0,1,0],"2760":[1,0,1,0],"2800":[2,0,1,0],"2801":[0,0,0,0],"2802":[2,0,1,0],"2803":[0,0,1,0],"2804":[2,0,1,0],"2805":[2,0,1,0],"2806":[2,0,1,0],"2807":[2,0,1,0],"2808":[0,null,1,0],"2815":[2,null,1,0],"2816":[2,0,1,0],"2817":[2,0,1,0],"2823":[2,0,1,0],"2824":[3,0,1,0],"2825":[2,0,1,0],"2826":[2,0,1,0],"2828":[2,0,1,0],"2829":[2,0,1,0],"2830":[0,0,0,0],"2831":[2,0,1,0],"2832":[2,0,1,0],"2833":[2,0,1,0],"2834":[2,0,1,0],"2835":[2,0,1,0],"2836":[2,0,1,0],"2837":[2,0,1,0],"2838":[2,0,1,0],"2839":[2,0,1,0],"2840":[2,0,1,0],"2841":[2,0,1,0],"2842":[2,0,1,0],"2843":[2,0,1,0],"2844":[0,null,1,0],"2846":[2,0,1,0],"2847":[2,0,1,0],"2848":[2,0,1,0],"2849":[2,0,1,0],"2850":[2,0,1,0],"2853":[2,0,1,0],"2854":[0,null,1,0],"2856":[0,0,0,0],"2857":[0,0,0,0],"2858":[0,0,0,0],"2859":[0,0,0,0],"2860":[0,0,0,0],"2861":[2,0,1,0],"2862":[2,0,1,0],"2863":[2,0,1,0],"2864":[2,0,1,0],"2865":[0,null,1,0],"2866":[2,0,1,0],"2922":[4,null,1,0],"2945":[1,0,1,0],"2960":[2,null,1,0],"2961":[0,null,0,1],"2962":[0,null,1,0],"2963":[0,null,1,0],"2965":[2,null,1,0],"2972":[0,null,1,0],"2974":[2,null,1,0],"2983":[0,null,1,0],"2984":[0,null,1,0],"2985":[0,0,1,0],"3025":[0,0,0,0],"3062":[1,0,1,0],"3063":[1,0,1,0]}
@@ -340,7 +272,7 @@ function stripe(r,offset){
 }
 function markings(c,roads,junctions,x,z,b,real,fine){
  function stroke(p,w,color,dash=[]){
-  c.strokeStyle=color;c.lineWidth=w;c.setLineDash(dash);c.stroke(p)
+  c.strokeStyle=color;c.lineWidth=max(w,.84/c.getTransform().a);c.setLineDash(dash);c.stroke(p)
  }
  const asphalt=real?'#606267':'#878b90'
  roads.sort((a,b)=>a.w-b.w)
@@ -361,7 +293,7 @@ function markings(c,roads,junctions,x,z,b,real,fine){
  const mask=new Path2D()
  mask.rect(x-b,z-b,2*b,2*b)
  for(let n of junctions){
-  if(abs(x-n.x)>b||abs(z-n.z)>b)continue
+  if(abs(x-n.x)>b+20||abs(z-n.z)>b+20)continue
   if(n.main===2)continue
   let rad=n.w*.55+.6
   mask.moveTo(n.x+rad,n.z);mask.arc(n.x,n.z,rad,0,PI*2,true)
@@ -403,13 +335,13 @@ function markings(c,roads,junctions,x,z,b,real,fine){
     }
    }
   }
-  if(major&&w>=5.8){
+  if((major||/Победы/.test(r.name))&&w>=5.8){
    c.save()
    c.clip(shoulder,'evenodd')
    for(let k of [-1,1])stroke(stripe(r,k*(w/2-.29)),.135,'#ebe9dc')
    c.restore()
   }
-  if(!marked)continue
+  if(!marked&&!/Победы/.test(r.name))continue
   for(let i=1;i<lanes;i++){
    let offset=w*(i/lanes-.5)
    if(i===split&&lanes>=4){
@@ -510,7 +442,7 @@ function roads(){
    add(a,color,w);items.at(-1).p=water
   }
  }
- for(let [w,n,a] of d.p)add(a,'#f4e3ba',max(w,1.9))
+ addParkPaths(add,d.p,city.woods)
  for(let a of d.t)add(a,'#686358',3.6)
  for(let [w,n,a] of d.r)add(a,'#fcf3dc',w+3.4)
  for(let [w,n,a] of d.r)add(a,w<4?'#bcb8ae':'#919599',w+.45)
@@ -531,10 +463,10 @@ function roads(){
    if(!real&&(o.fill==="#8b8971"||o.fill==="#517e82"))continue
    if(o.r<x-b||o.l>x+b||o.b<z-b||o.t>z+b)continue
    const tint=real?(surfaces[o.fill]??o.fill):o.fill
-   if(o.width){c.lineWidth=real&&o.fill==='#fcf3dc'?o.width-1.6:o.width;c.strokeStyle=tint;if(o.dash)c.setLineDash([3,5]);c.stroke(o.p);if(o.dash)c.setLineDash([])}
+   if(o.width){c.lineWidth=real&&o.fill==='#fcf3dc'?o.width-1.6:o.width;c.strokeStyle=parkPaint(c,tint,s);if(o.dash)c.setLineDash([3,5]);c.stroke(o.p);if(o.dash)c.setLineDash([])}
    else{c.fillStyle=tint;c.fill(o.p,'evenodd')}
   }
-  if(span<=384)markings(c,network.filter(r=>r.right>=x-b&&r.left<=x+b&&r.bottom>=z-b&&r.top<=z+b),junctions,x,z,b,real,span<=112)
+  if(span<=3200)markings(c,network.filter(r=>(span<=384||r.major||/Победы/.test(r.name))&&r.right>=x-b&&r.left<=x+b&&r.bottom>=z-b&&r.top<=z+b),junctions,x,z,b,real,span<=112)
   paintPostOffice(c,x,z,b,real)
   tx.needsUpdate=true
   return tx
@@ -846,9 +778,10 @@ function buildings(){
  const groups=new Map()
  for(let id=0;id<city.b.length;id++){
   let [k,h,f,src,title,a]=city.b[id],pts=[]
-  if(id===147||id===195||id===12664||id===1788||id===238||id===286||id===1625||id===1636||id===1724||id===1711)continue
+  if(id===147||id===195||id===12664||id===1788||id===238||id===286||id===1625||id===2289||id===3462||id===1781||id===1540||id===2288||id===1636||id===1724||id===1711)continue
   if(title==="Плаза"&&k==="spa"||[1592,1535,1585,2273,3139,15076,2565,2678,4300,5501,15070,15069,1802,290,288,207,1593,3592,5360,5357,1794,2793,12670,2276,137].includes(id))continue
   let entry=atlas.facades.get(id)
+  if(entry?.civic)continue
   if(entry){
    k=entry.district||entry.clinic||entry.rec.k==='sight'?'public':entry.rec.k
    city.b[id][0]=k
@@ -946,7 +879,8 @@ function grow(){
    if(v>-6&&v<52&&abs(u)<max(6,19-.26*v))continue
   }
   // Keep generated crowns off the MiG pedestal and the pavilion pool.
-  if(sportsGrade(x,z,null)||hypot(x-230,z+123)<8||hypot(x+248,z+256)<5)continue
+  if(x>15&&x<107&&z> -160&&z< -112)continue
+  if(boulevardClear(x,z)||sportsGrade(x,z,null)||hypot(x-230,z+123)<8||hypot(x+248,z+256)<5)continue
   if((x+1902)**2+(z+1490)**2<12**2||(x-30)**2+(z-737)**2<15**2)continue
   if((x+239)**2+(z-712)**2<27**2||(x+453)**2+(z-604)**2<19**2)continue
   if(spans.some(b=>abs(z-b.z)<b.ramp&&abs((x-b.x)*b.dz-(z-b.z)*b.dx)<(b.z===-4720?17:8)))continue
@@ -1076,7 +1010,7 @@ function drive(t){
   if(!car.to&&t-car.start>=3){fleet.delete(car.key);continue}
   if(!car.active||alpha<.002)continue
   const {len,length:L,color,bus,truck,taxi}=car
-  alpha*=min(1,(car.travel-car.entry)/2,(len-car.travel)/2)
+  alpha*=min(1,(car.travel-car.entry)/2,(car.end-car.travel)/2)
   if(alpha<.002)continue
   const {x,z,dx,dz}=car.pose
   let r=(X-x)**2+(Z-z)**2
@@ -1388,6 +1322,8 @@ async function setup(){
  art=studio(scene);terrain();mountains=ranges(scene,ridgeData,height)
  await paintStep(72)
  buildings();waters=waterfront(scene,art,lake);ringCliff=landmarks(art,atlas,height,scene,await models);trackwork()
+ railwayScenery(art,d.t,height,railY)
+ parkShrubs(art,city,height)
  riverDecks=buildBridges(scene,art,d,height)
  art.finish()
  relays=studio(scene);borgustan(relays,height)
@@ -1395,7 +1331,7 @@ async function setup(){
  forest();traffic();trains=railway();complex=plaza(scene)
  sky=atmosphere(scene);pins=lightPins(scene,lampSites,height);weather=seasonMaterials(scene,ground,near,mountains,complex,carGroup)
  obstacles=clearance(scene,blocks,complex,ringCliff,height,riverDecks,spans)
- walkers=pedestrians(scene,d,obstacles,touchDevice,complex.entrance)
+ walkers=pedestrians(scene,d,obstacles,touchDevice,complex.entrance,trafficControl,zebraSites)
  const imagery=landscape(ground,near,mountains,refresh)
  updateEarth=horizon(scene,cam,refresh,height,imagery)
 }
@@ -1431,6 +1367,7 @@ function frame(t){
  dirty=false
  trains(t*.001)
  complex.detailView(cam,t*.001)
+ updateBoulevard(t*.001,time,night,X,Z,dist)
  walkers.update(t*.001,cam,time,winter)
  if(on.cars)drive(t*.001)
  if(needsShadow){gl.shadowMap.needsUpdate=true;needsShadow=false}
@@ -1724,6 +1661,14 @@ function menu(){
  const field=$('input[type=search]').parentElement
  $('#tabs').after(field,$('#results'))
  setupSettings(groups)
+ for(const b of document.querySelectorAll('#trafficViews button'))b.onclick=()=>{
+  $('#settingsPanel').close()
+  if(modes?.ground)groundMode(null)
+  chosen=-1
+  $('#card').hidden=true
+  wake()
+  fly(...b.dataset.camera.split(',').map(Number))
+ }
  const pedestriansOn=$('#pedestrianToggle')
  try{walkers.enabled=pedestriansOn.checked=localStorage.getItem('plaza.city.pedestrians')!=='off'}catch{}
  pedestriansOn.onchange=()=>{
@@ -2412,7 +2357,15 @@ async function start(){
  function completed(value,i){loaded+=weights[i];progress(loaded);return value}
  const images=landCover().catch(()=>null).then(img=>completed(img,0))
  const downloads=data.map(async(n,i)=>{
-  const response=await fetch(n==='city.json'?n+'?v=12':n)
+  const url=n==='city.json'?n+'?v=12':n
+  let response
+  for(let attempt=0;attempt<3;attempt++){
+   try{
+    response=await fetch(url)
+    if(response.ok||response.status<500)break
+   }catch(error){if(attempt===2)throw error}
+   if(attempt<2)await new Promise(done=>setTimeout(done,350*(attempt+1)))
+  }
   if(!response.ok)throw Error(n)
   const value=n==='ridges.bin'?await response.arrayBuffer():n.endsWith('.bin')?new Int16Array(await response.arrayBuffer()):await response.json()
   return completed(value,i+1)
@@ -2422,6 +2375,7 @@ async function start(){
  postOfficeJunction(d,city)
  lakeBed(lake,dem,city)
  city.trees.push(...gardens)
+ plantPark(city,d,raw)
  places=raw.map(([n,x,z,k],i)=>[n,x,z,i===6?'spa':i<22?'sight':k==='pin'?'pin':'sight'])
  for(let p of city.poi)if(!places.slice(0,22).some(q=>hypot(q[1]-p[1],q[2]-p[2])<45&&q[3]===p[3]))places.push([...p])
  let roads=new Set([...d.r,...d.p].map(r=>r[1]))

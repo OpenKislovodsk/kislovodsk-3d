@@ -8,7 +8,7 @@ const city=JSON.parse(read('city.json')),map=JSON.parse(read('map.json'))
 postOfficeJunction(map,city)
 const streets=new Map(map.r.map(([w,name,path],i)=>{
  const [count,back]=tags[i]||[],lanes=count||Math.max(1,Math.round(w/3.2))
- return [path.join(),{w,lanes,split:back??Math.max(1,Math.floor(lanes/2))}]
+ return [path.join(),{w,lanes,walk:tags[i]?.[3],split:back??Math.max(1,Math.floor(lanes/2))}]
 }))
 const routes=trafficRoutes(map,city,streets)
 import {writeFileSync,appendFileSync} from 'node:fs'
@@ -18,14 +18,16 @@ const cells=new Map(),pairs=new Map()
 const vehicles=demand(routes,18,5)
 const lanes=new Map(vehicles.map(c=>[c.seed+':'+c.reverse+':'+c.lane,c]))
 for(const [key,c] of lanes){
- const count=Math.ceil(c.len/1.5)
+ const count=Math.ceil(c.end/1.5)
  for(let i=0;i<=count;i++){
-  const s=i*c.len/count
+  const s=i*c.end/count
   const {x,z,dx,dz}=roadPose(c.segments,c.reverse?c.len-s:s,c.lane,c.reverse,{})
   const cell=Math.floor(x/8)*4099+Math.floor(z/8)
   for(let k=-4099;k<=4099;k+=4099)for(let l=-1;l<=1;l++){
    for(let b=cells.get(cell+k+l);b;b=b.next){
-    if(b.key===key)continue
+    // Keep internal self-crossings. Adjacent samples and the seam of a
+    // closed loop share a queue and must not reserve against themselves.
+    if(b.key===key&&(s-b.s<20||s-b.s>c.len-32))continue
     const u=x-b.x,v=z-b.z
     if(u*u+v*v>55)continue
     const dot=Math.abs(dx*b.dx+dz*b.dz),cross=Math.abs(dx*b.dz-dz*b.dx)
@@ -35,7 +37,7 @@ for(const [key,c] of lanes){
     const id=key+' '+b.key
     if(!pairs.has(id))pairs.set(id,[])
     const list=pairs.get(id)
-    const gap=key.split(':')[0]===b.key.split(':')[0]?14:5
+    const gap=key.split(':')[0]===b.key.split(':')[0]?42:5
     let r=list.find(a=>s-a[2]<gap&&b.s<a[5]+gap&&b.s>a[4]-gap)
     if(!r)list.push(r=[key,s,s,b.key,b.s,b.s])
     r[2]=s;r[4]=Math.min(r[4],b.s);r[5]=Math.max(r[5],b.s)
