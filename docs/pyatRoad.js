@@ -3,7 +3,7 @@
 export function pyatRoad(art,height,roads){
  const {atan2,ceil,cos,hypot,sin}=Math
  const road=roads[264][2]
- const corrugate='#a7a79c',plinth='#bbb6a5',concrete='#bdbab0'
+ const corrugate='#a7a79c',plinth='#bbb6a5',concrete='#bdbab0',ironColor='#444742'
  const stone=['#ab9777','#b9a481','#a78f6f','#b3a083']
  function along(x,offset){
   let i=0
@@ -54,5 +54,67 @@ export function pyatRoad(art,height,roads){
    }
   })
  }
+ // The taller retaining wall starts beyond the sanatorium entrance.
+ // Its face is set back from the southwest footpath.
+ const retainingSections=[
+  [1089,1160,1.26,'block'],[1160,1239,1.55,'block'],
+  [1239,1283,2.12,'block'],[1283,1365,2.75,'concrete'],
+  [1365,1437,3.14,'concrete'],[1437,1480,3.4,'concrete'],[1480,1515,2.9],
+  [1515,1530,3.05],[1530,1546,3.48],
+  [1546,1563,3.83],[1563,1585,4.12],[1585,1608,4.34]
+ ]
+ for(const [start,end,top,finish] of retainingSections){
+  bays(start,end,8.6,4.5,(part,length,rise,bay)=>{
+   const pitch=atan2(rise,length),span=hypot(length,rise)
+   const body=finish==='concrete'?'#858579':finish==='block'?'#a49d88':'#9e9987'
+   const cap=finish==='concrete'?'#989585':'#afa996'
+   part.part('box',0,top*.5-.19,0,span+.045,top+.38,.58,body,0,pitch)
+   part.part('box',0,top+.07,0,span+.045,.14,.76,cap,0,pitch)
+   if(finish==='block'){
+    for(let y=.32;y<top-.13;y+=.32){
+     part.part('box',0,y,-.295,span,.024,.02,'#777467',0,pitch)
+     const columns=ceil(length/.67)
+     for(let j=0;j<columns;j++){
+      const t=(j+(Math.round(y/.32)%2 ? .32 : .72))/columns-.5
+      part.box(length*t,y-.16+rise*t,-.295,.025,.31,.02,'#777467')
+     }
+    }
+    if(start===1239)part.rod(-length/2,1.32-rise/2,-.37,length/2,1.32+rise/2,-.37,.08,'#c8a74e')
+    return
+   }
+   part.part('box',0,top-.36,-.035,span+.045,.72,.65,cap,0,pitch)
+   const grooves=ceil(length/.19)
+   for(let j=0;j<grooves;j++){
+    const t=(j+.5)/grooves-.5
+    const stain=finish==='concrete'&&((j+bay)%5===0)
+    part.box(length*t,top*.5-.41+rise*t,-.297,stain ? .07 : .027,top-.66,.023,stain?'#727569':'#918c7a')
+   }
+   if(start===1480&&bay%2===0){
+    part.box(0,top+.56,0,length,.055,.06,ironColor)
+    for(const t of [-.46,.46])part.box(length*t,top+.34+rise*t,0,.053,.55,.054,ironColor)
+    if(bay%4===0){
+     part.cyl(0,top+.69,0,.07,1.24,ironColor)
+     part.part('orb',0,top+1.34,0,.22,.22,.22,'#f1e8cb')
+    }
+   }
+  })
+ }
  art.level('land')
+}
+
+export function paintPyatBump(c){
+ // Draw the narrow rubber plates on the terrain texture so they follow the grade.
+ c.save()
+ c.translate(1136,-1216.625)
+ c.rotate(Math.atan2(30,64))
+ for(let i=-5;i<=5;i++){
+  const offset=i*.454
+  c.fillStyle='#41413d'
+  c.fillRect(-.19,offset-.218,.38,.436)
+  if(i%2===0){
+   c.fillStyle='#c3bd9e'
+   c.fillRect(-.095,offset-.061,.19,.122)
+  }
+ }
+ c.restore()
 }
