@@ -52,3 +52,32 @@ for(const mobile of [true,false]){
  }
 }
 console.log('Ten animated models, feet, loop continuity, mobile/desktop loading, seasons and visibility passed')
+
+delete globalThis.window
+delete globalThis.fetch
+const promenade = new T.Scene()
+const plazaWalkers = pedestrians(promenade, {
+ p: [],
+ r: [[3, 'Курортный бульвар', [-251,-325,-251,-200]]],
+}, {
+ ground: () => 0,
+ // Conservative footprint of the bowl, including its clearance margin.
+ blocked: (x,z) => Math.abs(x+190)<12 && Math.abs(z+278)<12,
+})
+const shadows=promenade.getObjectByName('Тени пешеходов')
+const transform=new T.Matrix4()
+camera.position.set(-220,80,-245)
+camera.lookAt(-220,0,-245)
+for (let t=0;t<160;t+=.5) {
+ plazaWalkers.update(t,camera)
+ let boulevard=0,fountain=0
+ for (let i=0;i<shadows.count;i++) {
+  shadows.getMatrixAt(i,transform)
+  const x=transform.elements[12],z=transform.elements[14]
+  assert.ok(Number.isFinite(x+z))
+  assert.ok(Math.abs(x+190)>=12 || Math.abs(z+278)>=12)
+  if (x< -245) boulevard++
+  if (Math.hypot(x+190,z+278)<24) fountain++
+ }
+ assert.ok(boulevard>=3 && fountain>=6, 'Both sites should retain pedestrians throughout the loop')
+}

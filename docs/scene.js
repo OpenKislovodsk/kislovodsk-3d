@@ -399,7 +399,7 @@ function bridgeGround(x,z){return riverDecks?.deck(x,z,true)??height(x,z)}
 function overBridge(x,z){return !!riverDecks?.at(x,z,2)}
 import {landscape} from './landscape.js?v=46'
 import {setupSettings} from './settings.js?v=112'
-import {pedestrians} from './pedestrians.js?v=10'
+import {pedestrians} from './pedestrians.js?v=13'
 import {boulevardPair} from './boulevardPair.js?v=5'
 import {vehicles as createVehicles} from './vehicles.js?v=6'
 import {createParking} from './parking.js?v=35'
@@ -2140,6 +2140,7 @@ function changeLighting(animate=true,scrubbing=false){
  finishLayerTransition()
  const to=lightingTarget()
  document.body.classList.toggle('night',to.day<.5)
+ document.body.dataset.colorScheme=to.day<.5?'dark':'light'
  document.body.classList.toggle('tagGlow',to.day<.5||to.dusk>.5&&!to.morning)
  document.querySelectorAll('[data-season]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.season==='winter')===winter))
  document.querySelectorAll('[data-hour]').forEach(b=>b.setAttribute('aria-pressed',round(+b.dataset.hour*60)===to.minute))
@@ -2477,6 +2478,7 @@ function hide(v){
  aside.classList.toggle('hide',v)
  $('#foldArea').inert=v
  $('#fold').setAttribute('aria-expanded',!v)
+ $('#fold').setAttribute('aria-label',v?'Открыть меню карты':'Свернуть меню карты')
  refresh()
 }
 let flight=null
@@ -2654,12 +2656,12 @@ function movableMenu(){
  const handle=aside.querySelector('header')
  handle.title='Перетащите панель за заголовок'
  let drag
- const panel=$('#content'),pad=$('#cameraPad'),bar=$('#bar')
+ const panel=$('#content'),pad=$('#cameraPad'),bar=$('#bar'),tools=$('#full').parentElement
  function available(x){
   const limit=pad.getBoundingClientRect(),ruler=bar.getBoundingClientRect()
   let bottom=innerHeight-8
-  if(x<limit.right+8)bottom=min(bottom,limit.top-10)
-  if(x<ruler.right+8&&x+aside.offsetWidth>ruler.left-8)bottom=min(bottom,ruler.top-10)
+  if(limit.width&&x<limit.right+8&&x+aside.offsetWidth>limit.left-8)bottom=min(bottom,limit.top-10)
+  if(ruler.width&&x<ruler.right+8&&x+aside.offsetWidth>ruler.left-8)bottom=min(bottom,ruler.top-10)
   return bottom
  }
  function constrain(){
@@ -2668,9 +2670,12 @@ function movableMenu(){
   panel.style.maxHeight=max(0,available(aside.offsetLeft)-aside.offsetTop-chrome)+'px'
  }
  function position(x,y){
-  aside.style.left=round(clamp(x,6,max(6,innerWidth-aside.offsetWidth-74)))+'px'
+  const top=$('nav').getBoundingClientRect().top
+  const left=pad.getBoundingClientRect().left||top
+  const right=tools.getBoundingClientRect().left||innerWidth
+  aside.style.left=round(clamp(x,left,max(left,right-aside.offsetWidth-8)))+'px'
   const bottom=available(aside.offsetLeft)
-  aside.style.top=round(clamp(y,6,max(6,bottom-max(aside.offsetHeight,180))))+'px'
+  aside.style.top=round(clamp(y,top,max(top,bottom-handle.offsetHeight-20)))+'px'
   constrain()
   refresh()
  }
@@ -2740,7 +2745,7 @@ function menu(){
    defaults[id]=on[id]=!isTag
    let label=document.createElement('label')
    label.className='toggle'
-   label.innerHTML='<i style="--ink:'+(ink[key]||'#b9cec5')+'"></i>'+names[key]+(isTag?' ('+(counts.get(key)||0)+')':'')+'<input type="checkbox" role="switch" id="'+id+'" '+(on[id]?'checked':'')+'>'
+   label.innerHTML='<i style="--ink:'+(ink[key]||'#b9cec5')+'"></i>'+names[key]+(isTag?' ('+(counts.get(key)||0)+')':'')+'<input class="ds-input" type="checkbox" role="switch" id="'+id+'" '+(on[id]?'checked':'')+'>'
    label.lastChild.onchange=e=>switchLayer(id,e.target.checked)
    root.append(label)
   }

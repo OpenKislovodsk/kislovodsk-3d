@@ -19,14 +19,14 @@ const cell=128
 function routeIndex(map,entrance,controlled){
  const grid=new Map()
  let id=0
- function index(points,road,width,deck){
+ function index(points,road,width,deck,spacing,loop=false){
   const [x,z]=points[0]
   if(abs(x)>7000||z< -7500||z>6400)return
   const key=floor(x/cell)*1024+floor(z/cell)
   if(!grid.has(key))grid.set(key,[])
-  grid.get(key).push({points,road,width,deck,id:++id})
+  grid.get(key).push({points,road,width,deck,spacing,loop,id:++id})
  }
- function add(a,offset,width){
+ function add(a,offset,width,spacing){
   let x=a[0],z=a[1],nx,nz,chain=[],length=0
   function vertex(u,v){
    if(chain.length){
@@ -34,7 +34,7 @@ function routeIndex(map,entrance,controlled){
     const span=hypot(u-px,v-pz)
     if(span<.1)return
     if(length+span>cell&&length>20){
-     index(chain,!!offset,width)
+     index(chain,!!offset,width,undefined,spacing)
      chain=[[px,pz]];length=0
     }
     length+=span
@@ -54,14 +54,22 @@ function routeIndex(map,entrance,controlled){
   }
   if(nx===undefined)return
   vertex(x+nx*offset,z+nz*offset)
-  if(length>=20)index(chain,!!offset,width)
+  if(length>=20)index(chain,!!offset,width,undefined,spacing)
  }
  for(const [w,,a] of map.p)if(w>=1)add(a,0,w)
- for(const [w,name,a] of map.r)if(w>=5&&name){
+ for(const [w,name,a] of map.r)if(name==='Курортный бульвар'&&w<3.5){
+  add(a,0,w,17)
+ }else if(w>=5&&name){
   const offset=w/2+(controlled?1.29:.72)
   add(a,offset,w)
   add(a,-offset,w)
  }
+ // Follow the edge of the paving, with chamfered corners and room
+ // between the bowl and the side-by-side groups.
+ const square=[[-203.5,-291.1],[-176.5,-291.1],[-174.6,-289.2],[-174.6,-266.8],
+  [-176.5,-264.9],[-203.5,-264.9],[-205.4,-266.8],[-205.4,-289.2],[-203.5,-291.1]]
+ index(square,false,3.1,undefined,11,true)
+ add([-237,-263,-226,-262,-215,-263,-209,-267],0,3.1,13)
  if(entrance)index(entrance.map(p=>[p.x,p.z]),false,4,entrance[0].y)
  for(const {points,y} of map.walkDecks||[])index(points,false,2.4,y)
  return grid
@@ -73,13 +81,13 @@ function sample(section,{blocked,ground},roads){
  const {points,road,id,width,deck}=section
  const walks=[]
  let path=[],length=0
- function finish(){
+ function finish(loop=false){
   if(length>=16){
    const [x,z]=path[0],park=x> -430&&x<3100&&z> -210&&z<2100
-   const spacing=road?126:park?26:49
+   const spacing=section.spacing??(road?126:park?26:49)
    const seed=id*317+walks.length
    const count=deck!=null?5:floor(length/spacing+hash(seed))
-   if(count)walks.push({path,length,count,seed,road,deck,width:road?1.45:width,park:park&&deck==null,lane:road ? .12 : min(width*.19,.46)})
+   if(count)walks.push({path,length,count,seed,road,deck,loop,width:road?1.45:width,park:park&&deck==null,lane:road ? .12 : min(width*.19,.46)})
   }
   path=[];length=0
  }
@@ -97,7 +105,7 @@ function sample(section,{blocked,ground},roads){
    path.push([a,b,y,length])
   }
  }
- finish()
+ finish(section.loop&&!walks.length&&hypot(path[0]?.[0]-path.at(-1)?.[0],path[0]?.[1]-path.at(-1)?.[1])<.05)
  return walks
 }
 
@@ -291,7 +299,7 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,contr
       cache.set(section,sample(section,obstacles,roads))
      }
      for(const walk of cache.get(section)){
-      const {path,length,count,lane}=walk
+      const {path,length,count,lane,loop}=walk
       const speed=1.07+hash(walk.seed+3)*.48
       for(let k=0;k<count;k++){
        const seed=walk.seed*37+k*13
@@ -300,15 +308,16 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,contr
        // Leave room to turn around with the dog or children in front.
        const margin=1.65
        const span=length-2*margin
-       const offset=2*span*(k+hash(walk.seed+7))/count
-       const distance=(offset+t*speed)%(2*span)
-       const s=margin+min(distance,2*span-distance)
+       const cycle=loop?length:2*span
+       const offset=cycle*(k+hash(walk.seed+7))/count
+       const distance=(offset+t*speed)%cycle
+       const s=loop?distance:margin+min(distance,2*span-distance)
        position(path,s,p)
        if((eye.x-p.x)**2+(eye.z-p.z)**2>(radius+2)**2)continue
-       position(path,max(0,s-.83),before)
-       position(path,min(length,s+.83),after)
+       position(path,loop?(s-.83+length)%length:max(0,s-.83),before)
+       position(path,loop?(s+.83)%length:min(length,s+.83),after)
        const angle=Math.atan2(after.x-before.x,after.z-before.z)
-       const turn=clamp((distance-span+.9)/1.8,0,1)+clamp((distance-2*span+.9)/1.8,0,1)+clamp((distance-.9)/1.8,-.5,0)
+       const turn=loop?0:clamp((distance-span+.9)/1.8,0,1)+clamp((distance-2*span+.9)/1.8,0,1)+clamp((distance-.9)/1.8,-.5,0)
        const yaw=angle-PI*turn,dir=cos(PI*turn)
        const half=group.length>1?abs(group[0][0]):0
        const gutter=min(walk.width/4,max(0,walk.width/2-half-.28))
@@ -317,7 +326,7 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,contr
        const step=2*span/count
        const opposite=Math.round(2*distance/step)
        const gap=abs(2*distance-opposite*step)
-       const pass=opposite%count&&walk.width<3.95?clamp((5-gap)/2.2,0,1):0
+       const pass=!loop&&opposite%count&&walk.width<3.95?clamp((5-gap)/2.2,0,1):0
        const normal=group.length>1?gutter:group[0][2]?gutter-.22:max(lane,min(.94,gutter))
        const file=min(.8,walk.width/4)
        const laneOffset=dir*(normal+(file-normal)*pass)
@@ -326,13 +335,15 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,contr
         const rank=group.length===4?[1,0,3,2][m]:group.length===3?[1,2,0][m]:m
         const front=(rank-(group.length-1)/2)*.85
         const along=s+dir*(lead+(front-lead)*pass+(role==='child'?.12*sin(t*1.7+seed+m):0))
-        position(path,along,p)
+        position(path,loop?(along+length)%length:along,p)
         const ox=cos(angle)*(laneOffset+side*(1-pass)),oz=-sin(angle)*(laneOffset+side*(1-pass))
         if(walk.deck==null&&(obstacles.blocked(p.x+ox,p.z+oz)||roads?.(p.x+ox,p.z+oz))){
-         if(obstacles.blocked(p.x,p.z))continue
          // File behind the leader if a wall takes up part of the pavement.
-         if(m)position(path,clamp(s-dir*m*.75,0,length),p)
-         if(obstacles.blocked(p.x,p.z))continue
+         if(m){
+          const fileS=s-dir*m*.75
+          position(path,loop?(fileS+length)%length:clamp(fileS,0,length),p)
+         }
+         if(obstacles.blocked(p.x,p.z)||roads?.(p.x,p.z))continue
         }else{p.x+=ox;p.z+=oz}
         p.y=(walk.deck??obstacles.ground(p.x,p.z))+.86
         const range=p.distanceTo(eye)

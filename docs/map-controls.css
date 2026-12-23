@@ -1,0 +1,155 @@
+/* Map layout and sizes for the shared Designsystemet components. */
+html.city-map {
+ --ds-border-radius-base: .5rem;
+ --ds-border-radius-default: var(--ds-border-radius-md);
+}
+body {
+ --map-gutter: 1rem;
+ --map-top: max(var(--map-gutter), env(safe-area-inset-top));
+ --map-right: max(var(--map-gutter), env(safe-area-inset-right));
+ --map-bottom: max(var(--map-gutter), env(safe-area-inset-bottom));
+ --map-left: max(var(--map-gutter), env(safe-area-inset-left));
+ --map-radius: var(--ds-border-radius-md);
+ --map-surface: var(--ds-color-neutral-surface-default);
+ --map-ink: var(--ds-color-neutral-text-default);
+ --map-border: var(--ds-color-neutral-border-subtle);
+}
+
+:is(aside, nav > div, #settingsButton, #walkBar, dialog) {
+ color: var(--map-ink);
+ background: var(--map-surface);
+ border: 1px solid var(--map-border);
+ border-radius: var(--map-radius);
+ box-shadow: var(--ds-shadow-sm);
+ -webkit-backdrop-filter: none;
+ backdrop-filter: none;
+}
+
+aside, aside.hide, .ipad aside {
+ top: var(--map-top);
+ left: var(--map-left);
+ width: min(20rem, calc(100vw - var(--map-left) - var(--map-right) - 3.75rem));
+ padding: 4px;
+}
+aside header { min-height: 42px; padding-inline-start: 12px; }
+aside header h1 { font-size: clamp(1rem, 4.6vw, 1.375rem); letter-spacing: -.02em; }
+#fold { width: 42px; height: 42px; flex: none; }
+#content { margin: 4px 4px 0; }
+aside #content, aside.hide #content { scrollbar-width: thin; }
+#content::-webkit-scrollbar { display: initial; }
+
+nav {
+ --size: clamp(34px, calc((100dvh - 115px) / 9), 44px);
+ top: var(--map-top);
+ right: var(--map-right);
+ gap: 6px;
+ max-height: calc(100dvh - var(--map-top) - var(--map-bottom) - 54px);
+}
+nav > div:not(#cameraPad) {
+ padding: 2px;
+ border-radius: var(--map-radius);
+}
+nav > div:not(#cameraPad) .ds-button:is(:first-child, :last-child) {
+ border-radius: var(--map-radius);
+}
+nav #cameraPad, nav #cameraPad.guided {
+ left: var(--map-left);
+ bottom: var(--map-bottom);
+ padding: 2px;
+}
+#bar { left: calc(var(--map-left) + 146px); bottom: var(--map-bottom); }
+#settingsButton, #settingsPanel { right: var(--map-right); bottom: var(--map-bottom); }
+#settingsButton { width: 46px; height: 46px; }
+#settingsPanel {
+ border-radius: var(--map-radius);
+ max-width: calc(100vw - var(--map-left) - var(--map-right));
+ max-height: calc(100dvh - var(--map-top) - var(--map-bottom));
+}
+#settingsPanel::backdrop { background: #14203245; }
+
+:where(aside, nav, dialog, #walkBar) .ds-button {
+ --dsc-button-size: 0px;
+}
+:is(aside, nav, dialog, #walkBar) .ds-button,
+nav > div:not(#cameraPad) .ds-button,
+#cameraPad #flightGuide .ds-button,
+#settingsButton {
+ color: var(--map-ink);
+ border-radius: var(--map-radius);
+}
+:is(aside, nav, dialog, #walkBar) .ds-button,
+#cameraPad #flightGuide .ds-button {
+ background: transparent;
+ box-shadow: none;
+}
+:is(aside, nav, dialog, #walkBar) .ds-button:hover,
+#cameraPad #flightGuide .ds-button:hover,
+#settingsButton:hover {
+ background: var(--ds-color-surface-hover);
+ color: var(--ds-color-text-default);
+}
+:is(aside, nav, dialog, #walkBar) .ds-button:is([aria-pressed=true], .pressed),
+#cameraPad #flightGuide .ds-button:is([aria-pressed=true], .pressed),
+#settingsButton[aria-expanded=true] {
+ background: var(--ds-color-base-default);
+ color: var(--ds-color-base-contrast-default);
+}
+:is(aside, nav, dialog, #walkBar) :is(.ds-button, .ds-input, input[type=range]):focus-visible,
+#cameraPad #altitude:focus-visible, #settingsButton:focus-visible {
+ outline: 2px solid var(--ds-color-focus-outer);
+ outline-offset: -3px;
+ box-shadow: inset 0 0 0 1px var(--ds-color-focus-inner);
+}
+:is(aside, dialog) input[type=range] { accent-color: var(--ds-color-base-default); }
+.toggle .ds-input { flex: none; margin: 0 0 0 auto; cursor: pointer; }
+:is(#tabs, #options, #clock, #content > label, #favorites .row, #results .row) {
+ border-radius: var(--map-radius);
+}
+#content > label {
+ background: var(--ds-color-neutral-background-tinted);
+ border-color: var(--map-border);
+ color: var(--map-ink);
+}
+#content > label .ds-input { width: 100%; min-width: 0; }
+#graphics #quality {
+ border-color: var(--ds-color-border-default);
+ border-radius: var(--map-radius);
+ background-color: var(--map-surface);
+ padding-inline-end: 2.4em;
+}
+#trafficViews .ds-button {
+ width: 100%;
+ border: 1px solid var(--ds-color-border-default);
+}
+nav button::after, #settingsButton::after {
+ background: var(--map-surface);
+ color: var(--map-ink);
+ border-color: var(--map-border);
+ border-radius: var(--map-radius);
+ box-shadow: var(--ds-shadow-sm);
+}
+#walkBar:not([hidden]) { background: var(--map-surface); }
+#walkBar .ds-button { width: auto; min-width: 60px; }
+
+@media (max-width: 720px), (max-height: 540px) {
+ body { --map-gutter: .625rem; }
+ nav { --size: clamp(28px, calc((100dvh - 98px) / 9), 42px); }
+}
+@media (max-height: 460px) {
+ nav { overflow-x: hidden; }
+ nav > div { flex: none; }
+}
+@media (max-width: 540px), (max-height: 755px) {
+ #bar {
+  left: var(--map-left);
+  bottom: calc(var(--map-bottom) + 3 * clamp(28px, calc((100dvh - 98px) / 9), 44px) + 14px);
+ }
+}
+@media (max-width: 630px) {
+ body:not(.theater,.walking):has(#cameraPad.guided) #settingsButton {
+  bottom: calc(var(--map-bottom) + 3 * clamp(34px, 5.6dvh, 46px) + 36px);
+ }
+}
+@media (prefers-reduced-motion: reduce) {
+ #fold, #foldArea, nav button::after, #settingsButton::after { transition: none; }
+}
