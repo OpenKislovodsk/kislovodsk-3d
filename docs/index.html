@@ -3,7 +3,7 @@
 <title>Кисловодск · Объёмная карта города</title>
 <link rel="stylesheet" href="survey-ui/ds.css">
 <link rel="stylesheet" href="survey-ui/theme.css">
-<link rel="stylesheet" href="style.css?v=13"><link rel="stylesheet" href="scene.css?v=116">
+<link rel="stylesheet" href="style.css?v=13"><link rel="stylesheet" href="scene.css?v=117">
 <link rel="stylesheet" href="map-controls.css?v=3">
 <body data-color-scheme="light" data-color="accent">
 <canvas tabindex="0" aria-label="Карта Кисловодска. Чтобы начать прогулку, нажмите «Пешком». В полноэкранном режиме стрелки или WASD перемещают карту, R и F или Page Up и Page Down меняют высоту, Q и E поворачивают камеру на месте."></canvas>
@@ -45,6 +45,8 @@
    <button class="ds-button" data-variant="tertiary" type="button" data-key="KeyZ" aria-label="Z · Сбавить скорость"><kbd>Z</kbd><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg#ri-subtract-line"></use></svg></button>
    <button class="ds-button" data-variant="tertiary" type="button" data-key="KeyX" aria-label="X · Прибавить скорость"><kbd>X</kbd><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg#ri-add-line"></use></svg></button>
    <button class="ds-button" data-variant="tertiary" type="button" data-key="KeyC" aria-label="C · Прожектор ночью"><kbd>C</kbd><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg#ri-sun-line"></use></svg></button>
+   <button class="ds-button walk-action" data-variant="tertiary" type="button" id="walkRun" aria-keyshortcuts="R" aria-pressed="false"><kbd>R</kbd> Бег</button>
+   <button class="ds-button walk-action" data-variant="tertiary" type="button" id="walkJump" aria-keyshortcuts="Space"><kbd>␣</kbd> Прыжок</button>
    <output id="throttle" aria-label="Скорость полёта"></output>
   </div>
   <button class="ds-button" data-variant="tertiary" id="plus" aria-label="Приблизить"><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg#ri-add-line"></use></svg></button>
@@ -59,7 +61,7 @@
 
   <button class="ds-button" data-variant="tertiary" id="demo" aria-label="Запустить демонстрацию" aria-pressed="false"><svg class="controlIcon iconOff" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg#ri-play-circle-line"></use></svg><svg class="controlIcon iconOn" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg#ri-pause-circle-line"></use></svg></button>
  </div>
-</nav><div id="walkBar" hidden><button class="ds-button" data-variant="tertiary" id="mapBack">Карта</button><button class="ds-button" data-variant="tertiary" id="takeOff">Дрон</button><button class="ds-button" data-variant="tertiary" id="walkAudio" aria-label="Звук фонтанов" aria-pressed="true"><svg class="controlIcon iconOn" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg#ri-volume-up-line"></use></svg><svg class="controlIcon iconOff" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg#ri-volume-mute-line"></use></svg></button><button class="ds-button" data-variant="tertiary" id="walkRun" aria-pressed="false">Бег</button><button class="ds-button" data-variant="tertiary" id="walkJump">Прыжок</button><span class="walk-help">WASD · Shift — бег · Пробел — прыжок</span></div>
+</nav><div id="walkBar" hidden><button class="ds-button" data-variant="tertiary" id="mapBack">Карта</button><button class="ds-button" data-variant="tertiary" id="takeOff">Дрон</button><button class="ds-button" data-variant="tertiary" id="walkAudio" aria-label="Звук фонтанов" aria-pressed="true"><svg class="controlIcon iconOn" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg#ri-volume-up-line"></use></svg><svg class="controlIcon iconOff" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg#ri-volume-mute-line"></use></svg></button><span class="walk-help">WASD · R — бег · Пробел — прыжок</span></div>
 <div id="walkView" aria-hidden="true"></div><div id="walkWarning" role="status" hidden>Машина ждёт. Освободи проезд.</div><div id="sensorNotice" role="status" hidden></div>
 <span id="fps" hidden></span><div id="bar"></div><div id="tip">Левая кнопка — вращение и наклон · Правая — сдвиг · Колесо — масштаб</div><div id="card" hidden></div><div id="objectHint" aria-hidden="true" hidden></div><footer><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · <a href="cars/" target="_blank" rel="noopener">Автомобили</a></footer>
 <button class="ds-button" data-variant="tertiary" id="settingsButton" aria-haspopup="dialog" aria-controls="settingsPanel" aria-expanded="false" aria-label="Настройки"><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg#ri-equalizer-line"></use></svg></button>
@@ -168,7 +170,7 @@
 <a id="surveyLink" style="display:block;text-align:center;color:inherit;padding:9px;font-size:14px" href="./survey.html" target="_blank" rel="noopener">Сверка улиц</a>
 <button class="ds-button" data-variant="tertiary" id="info"><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg#ri-information-line"></use></svg>О карте</button>
 </dialog>
-<script src="icons.js"></script><script type="module" src="scene.js?v=262"></script></body></html>
+<script src="icons.js"></script><script type="module" src="scene.js?v=263"></script></body></html>
 
 
 

@@ -422,6 +422,11 @@ body.walking #cameraPad.guided #altitude,
 body.walking #cameraPad #flightGuide>:is(:nth-child(4),:nth-child(n+8)){display:none}
 body.walking #flightGuide{grid-template-columns:repeat(3,var(--key));padding:8px}
 body.walking #flightGuide button{left:0}
+#cameraPad #flightGuide .walk-action{display:none}
+body.walking #cameraPad #flightGuide .walk-action{display:flex;width:auto;justify-content:flex-start;
+ grid-column:1/-1;padding-inline:8px}
+body.walking #cameraPad #flightGuide .walk-action:after{display:none}
+#cameraPad #flightGuide .walk-action kbd{min-width:16px}
 #walkBar:not([hidden]){
  position:fixed;top:16px;left:16px;z-index:5;display:flex;align-items:center;
  gap:8px;padding:6px;border-radius:16px;background:#24251fe6;color:white;font:14px system-ui

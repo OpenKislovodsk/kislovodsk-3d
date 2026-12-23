@@ -29,12 +29,13 @@ export function keyboardNavigation({$,cv,modes,attitude,rotatesMap,refresh,expan
   KeyQ:[0,0,0,1],KeyE:[0,0,0,-1],
   Equal:[0,0,0,0,0,-1],Minus:[0,0,0,0,0,1],NumpadAdd:[0,0,0,0,0,-1],NumpadSubtract:[0,0,0,0,0,1]
  }
- const pad=$('#flightGuide'),buttons=new Map([...pad.querySelectorAll('button')].map(b=>[b.dataset.key,b]))
+ const pad=$('#flightGuide'),buttons=new Map([...pad.querySelectorAll('button[data-key]')].map(b=>[b.dataset.key,b]))
  const touches=new Map()
  const run=$('#walkRun'),jump=$('#walkJump'),shift=new Set()
  let runToggle=false
  function showRun(){run?.setAttribute('aria-pressed',String(runToggle||shift.size>0))}
- if(run)run.onclick=()=>{runToggle=!runToggle;showRun();cv.focus({preventScroll:true})}
+ function toggleRun(){runToggle=!runToggle;showRun();cv.focus({preventScroll:true})}
+ if(run)run.onclick=toggleRun
  if(jump)jump.onclick=()=>{modes.jump();cv.focus({preventScroll:true})}
  let last=null,pace=0
  function stop(releaseShift=true){
@@ -75,8 +76,13 @@ export function keyboardNavigation({$,cv,modes,attitude,rotatesMap,refresh,expan
   if((!modes.ground&&!expandedMap())||e.altKey||e.ctrlKey||e.metaKey||e.isComposing||e.defaultPrevented||
    e.target.isContentEditable||e.target.closest?.('input,textarea,select,dialog,[role="slider"]')||$('dialog[open]'))return
   if(modes.ground){
-   if(code==='Space'){
-    if(e.target.closest?.('button'))return
+   if(code==='KeyR'){
+    e.preventDefault()
+    if(!e.repeat)toggleRun()
+    return
+   }
+   if(code==='Space'||e.key===' '){
+    if(e.target.closest?.('button')&&!pad.contains(e.target))return
     e.preventDefault()
     if(!e.repeat)modes.jump()
     return
