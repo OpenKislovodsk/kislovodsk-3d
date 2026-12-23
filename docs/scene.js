@@ -1,5 +1,9 @@
+import {marksWalk,paintMarks} from './marksWalk.js?v=1'
+import {marksArcade} from './marksArcade.js?v=1'
+import {narzanHotel} from './narzanHotel.js?v=1'
+import {rebrova,paintRebrova,rebrovaBays} from './rebrova.js?v=1'
 import {kurortBeds,paintKurortBeds} from './kurortBeds.js?v=1'
-import {lowerWalk,paintLowerWalk,walkClear} from './lowerWalk.js?v=1'
+import {lowerWalk,paintLowerWalk,walkClear} from './lowerWalk.js?v=2'
 import {resortFronts} from './resortFronts.js?v=1'
 import {beshtau} from './beshtau.js?v=1'
 import {northExit,paintExit} from './northExit.js?v=1'
@@ -53,19 +57,19 @@ import {landscape} from './landscape.js?v=46'
 import {setupSettings} from './settings.js?v=112'
 import {pedestrians} from './pedestrians.js?v=9'
 import {vehicles as createVehicles} from './vehicles.js?v=5'
-import {createParking} from './parking.js?v=6'
+import {createParking} from './parking.js?v=7'
 let parking
-import {trafficPlan,signalLights} from './junctions.js?v=10'
+import {trafficPlan,signalLights} from './junctions.js?v=11'
 let trafficControl,signalUpdate
 import conflicts from './conflicts.js?v=3'
-import {trafficRoutes,demand} from './traffic.js?v=3'
+import {trafficRoutes,demand} from './traffic.js?v=4'
 let obstacles,walkers,nearCars
 import {orbitPath} from './orbit.js?v=12'
 import {atmosphere,seasonMaterials,lightPins} from './atmosphere.js?v=51'
 import {horizon} from './horizon.js?v=52'
 let updateEarth
 let sky,weather,pins,winter=false
-import {register} from './catalog.js?v=46'
+import {register} from './catalog.js?v=47'
 import {studio} from './studio.js?v=41'
 import {dress} from './architecture.js?v=19'
 import {ranges,lakeBed,borgustan} from './ranges.js?v=51'
@@ -589,6 +593,8 @@ function roads(){
   if(abs(x-560)<b+49&&abs(z+3910)<b+107)paintDom98(c)
   if(abs(x-627)<b+122&&abs(z+4230)<b+255)paint151(c,d.r,real?surfaces['#919599']:'#919599')
   if(abs(x+239)<b+75&&abs(z+133)<b+167)paintLowerWalk(c)
+  if(abs(x+117)<b+108&&abs(z-60)<b+158)paintRebrova(c,d.r)
+  if(abs(x+100)<b+125&&abs(z+105)<b+38)paintMarks(c,d.r)
   if(abs(x+248)<b+33&&abs(z+278)<b+177)paintKurortBeds(c)
   if(abs(x+257)<b+54&&abs(z+505)<b+75)paintKurortNorth(c)
   if(abs(x-738)<b+100&&abs(z+4680)<b+246){
@@ -916,7 +922,7 @@ function buildings(){
   let [k,h,f,src,title,a]=city.b[id],pts=[]
   if(id===147||id===195||id===12664||id===1788||id===238||id===286||id===1625||id===2289||id===3462||id===1781||id===1540||id===2288||id===1636||id===1724||id===1711)continue
   if(title==="Плаза"&&k==="spa"||[1592,1535,1585,2273,3139,15076,2565,2678,4300,5501,15070,15069,1802,290,288,207,1593,3592,5360,5357,1794,2793,12670,2276,137].includes(id))continue
-  if([1541,16929,1586,2364,2365,1686,1678,1675,15276,106,11266,3455,3456,13849,8,3452,3671,11546,11547,11548,11549,17507,5369,11394].includes(id))continue
+  if([3225,3226,3227,15484,1542,1543,1544,1620,2269,2270,15447,1541,16929,1586,2364,2365,1686,1678,1675,15276,106,11266,3455,3456,13849,8,3452,3671,11546,11547,11548,11549,17507,5369,11394].includes(id))continue
   if(id===11545){
    k=city.b[id][0]='apart'
    f=city.b[id][2]=9
@@ -1050,7 +1056,7 @@ function grow(){
  for(let pass=0;pass<2;pass++)for(let i=0;i<a.length;i+=2){
   let x=a[i],z=a[i+1],r=(x-X)**2+(z-Z)**2
   if(pass===0?r>520**2:r<=520**2||r>outer||i%max(1,floor(r/620000)))continue
-  if(walkClear(x,z))continue
+  if(walkClear(x,z)||hypot(x+192,z+22)<8)continue
   if(x===-261&&z===-492||x===-259&&(z===-511||z===-486))continue
   if(x===846&&z===-4985||x===821&&z===-4969||x===834&&z===-4995||z===-5014&&(x===839||x===843)||x===850&&z===-5029)continue
   if(x===207&&z===-2558||x===752&&z===-4568)continue
@@ -1115,6 +1121,8 @@ function traffic(){
   lamp[0]+=2.27
   lamp[1]-=8.71
  }
+ // The gallery walk has its own lanterns.
+ lampSites=lampSites.filter(([x,z])=>!(z> -40&&z<16&&abs(x+208)<6||z>=16&&z<202&&abs(x+218-.88*z)<10))
  lampSites.unshift(...city.lamps)
  lampSites=lampSites.filter(([x,z])=>!walkClear(x,z)&&!(z===-557&&(x===-248||x===-272)||x===-271&&z===-515))
  lampSites=lampSites.filter(([x,z])=>!(abs(x-787)<6&&abs(z+4921)<8)&&!(z< -4854&&z> -4904&&abs(x-786+.26*(z+4880))<13)&&!riverDecks.at(x,z,2,true)?.pobeda&&!spans.some(b=>abs((x-b.x)*b.dx+(z-b.z)*b.dz)<b.half+2&&abs((x-b.x)*b.dz-(z-b.z)*b.dx)<(b.z===-4720?16:7)))
@@ -1122,7 +1130,7 @@ function traffic(){
  trafficControl=trafficPlan(roadRoutes,conflicts)
  signalUpdate=signalLights(trafficControl.signals,carGroup,T,batch,put,upload,bridgeGround,touchDevice)
  nearCars=createVehicles(carGroup,touchDevice,prepareFade)
- parking=createParking(carGroup,touchDevice,lampSites,zebraSites,hotelBays(d.r[10][2]).concat(mallBays(),hallBays(),shopBays(),lyceumBays(),bays94(d.r),bays151(d.r)))
+ parking=createParking(carGroup,touchDevice,lampSites,zebraSites,hotelBays(d.r[10][2]).concat(mallBays(),hallBays(),shopBays(),lyceumBays(),bays94(d.r),bays151(d.r),rebrovaBays()))
  let cap=8400
  tail=batch(box,new T.MeshBasicMaterial({color:0xff351a}),cap*2,carGroup)
  targets=[batch(box,matte(0xffffff),cap*4,carGroup),batch(box,matte('#354960'),cap,carGroup),batch(box,matte('#212635'),cap*2,carGroup)]
@@ -1574,6 +1582,10 @@ async function setup(){
  lowerWalk(art,height)
  resortFronts(art,height)
  beshtau(art,height)
+ marksWalk(art,height)
+ marksArcade(art,height)
+ narzanHotel(art,height)
+ rebrova(art,height,d.r)
  venice(art,height)
  entry(art,height)
  gate161(art,height)

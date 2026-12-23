@@ -38,7 +38,7 @@ export function lowerWalk(art,height){
  for(let i=0;i<5;i++){
   bench(site(-271,4+i*8,PI/2))
   lamp(site(-271,8+i*8))
-  for(const x of [-263,-212])bench(site(x,78+i*5,x===-263?-PI/2:PI/2))
+  bench(site(-263,78+i*5,-PI/2))
  }
  for(let j=0;j<16;j++){
   const a=(j-7.5)*.15,p=site(-257-15*cos(a),57+15*sin(a),a)

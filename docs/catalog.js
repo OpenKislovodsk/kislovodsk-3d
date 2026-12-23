@@ -221,6 +221,7 @@ export function register(city,places){
  for(const [code,ids] of [['congress',[17498]],['baisad',[19]],['narzanWorks',[3175,3176,3177]],['r6',[1803]],['p17',[1585]],['cityhall',[290]],['lower',[1802]]]){
   for(const id of ids)facades.set(id,{rec:keys.get(code),civic:true})
  }
+ locate('alexChapel','Алексеевская часовня',-192,-22,'sight',38,-1.29,'сквер Реброва Алексеевская часовня',10,.39)
  return {keys,index,hidden,facades,aliasTo,records}
 }
 

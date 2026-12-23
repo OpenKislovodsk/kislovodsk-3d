@@ -13,6 +13,12 @@ export function trafficRoutes(d,city,streetsByPath,lampSites=[]){
   if(name==='Московская улица'&&(a[1]===-1993||a.at(-1)===-922))continue
   if(name==='улица Володарского'||a[0]===576&&a[1]===43&&a.at(-1)===120)continue
   if(road?.walk)continue
+  // The last bend at the gallery is a pedestrian terrace. Keep the
+  // original centreline for walkers and stop the vehicle path before it.
+  if(name==='улица Алексея Реброва'&&a.at(-2)===-212&&a.at(-1)===-86){
+   const end=a.findIndex((x,i)=>i%2===0&&x===-207&&a[i+1]===-44)
+   if(end>0)a=[...a.slice(0,end),-207.2,-35]
+  }
   lines.push({points:a,road,one,name,width:road?.w||6,join:[]})
  }
  for(const {points:a,road,one,name} of continuous(lines)){

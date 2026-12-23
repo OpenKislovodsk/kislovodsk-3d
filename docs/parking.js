@@ -59,7 +59,7 @@ export function createParking(group,mobile,lights,crossings,extraBays=[]){
   return response.json()
  }).then(rows=>{
   for(const [i,[x,z,yaw,kind]] of rows.concat(extraBays).entries()){
-   if(excludedBays.has(i))continue
+   if(excludedBays.has(i)||x===-25.07&&z===-111.75)continue
    const k=key(x,z)
    if(!cells.has(k))cells.set(k,[])
    // One fixed appearance and heading per bay, irrespective of day/night.
