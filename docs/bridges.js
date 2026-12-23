@@ -1,3 +1,4 @@
+import {podkumokRails} from './podkumok.js?v=1'
 import {squareSurface} from './liebknecht.js?v=3'
 import * as T from './three.module.min.js'
 
@@ -90,6 +91,14 @@ export function crossings(map){
      if(r.name==='Берёзовая'&&(hypot(X+208,Z+1017)<3||hypot(X+187,Z+1062)<3))continue
      // Both Pobedy bridges carry their mapped footways on the road deck.
      const avenue=road&&name==='проспект Победы'
+     if(avenue&&r.name==='Подкумок'&&hypot(X-745.2,Z+4676.3)<6){
+      if(!all.some(b=>b.podkumok)){
+       const length=hypot(42,229)
+       all.push({x:745.9,z:-4680,dx:42/length,dz:-229/length,width:23.4,
+        road:true,pobeda:true,podkumok:true,walk:3.7,half:54})
+      }
+      continue
+     }
      const belaya=avenue&&r.name==='Белая'&&hypot(X-65,Z+2072)<1
      const pobeda=belaya||avenue&&hypot(X-11.4,Z+1868.1)<1
      const walk=belaya?3.9:pobeda?3.5:0
@@ -150,7 +159,12 @@ export function buildBridges(scene,art,map,height){
    const strip=(u,v,h,c)=>quad(point(b,a,u,h),point(b,e,u,h),point(b,e,v,h),point(b,a,v,h),c)
    const sections=ceil(width/2.1)
    for(let i=0;i<sections;i++)strip(-r+width*i/sections,-r+width*(i+1)/sections,0,road?0x616467:special?0x685951:j%2?0xa58059:0xb08c67)
-   if(road&&width>8&&(b.pobeda||j%4<2))strip(-.067,.067,.014,0xf7f3dc)
+   if(b.podkumok){
+    for(const side of [-1,1]){
+     strip(side*.1,side*.28,.018,0xf8f6eb)
+     if(j%6<2)strip(side*4.41,side*4.59,.018,0xf8f6eb)
+    }
+   }else if(road&&width>8&&(b.pobeda||j%4<2))strip(-.067,.067,.014,0xf7f3dc)
    for(const side of [-1,1]){
     if(b.pobeda){
      const curb=side*(r-b.walk)
@@ -165,6 +179,7 @@ export function buildBridges(scene,art,map,height){
    }
   }
   if(special){lady(art,b,point,height);continue}
+  if(b.podkumok){podkumokRails(art,b,point);continue}
   if(b.belaya){belayaRails(art,b,point);continue}
   if(b.pobeda){pobedaRails(art,b,point);continue}
   const n=ceil(2*half/2.3)

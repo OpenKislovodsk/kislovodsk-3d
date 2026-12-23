@@ -1,3 +1,4 @@
+import {entrySurface} from './podkumok.js?v=1'
 const {abs,sin,cos,hypot,min,max,floor,ceil,atan2,PI}=Math
 const tile=32,key=(i,j)=>i*2048+j
 
@@ -5,7 +6,11 @@ const tile=32,key=(i,j)=>i*2048+j
 // including the places where a side street interrupts a pavement.
 export function carriageway(map){
  const grid=new Map()
- for(const [width,,line] of map.r){
+ // The links north of Chapaeva are two halves of a single road.
+ // A sidewalk inferred on their inside edges would follow the double line.
+ const entry=map.r[191]?.[2]
+ const roads=entry?.[0]===735&&entry[1]===-4597?[...map.r,entrySurface]:map.r
+ for(const [width,,line] of roads){
   if(width<3.5)continue
   for(let j=2;j<line.length;j+=2){
    const x=line[j-2],z=line[j-1],dx=line[j]-x,dz=line[j+1]-z
@@ -66,7 +71,7 @@ export function crosswalks(control,zebras,roads,terrain){
  function add(x,z,w,angle,j,existing){
   const u=-sin(angle),v=cos(angle),reach=w*.5+1.2
   if(!roads(x,z)||control.signals.some(a=>a.stop.junction!==j&&hypot(x-a.stop.junction.x,z-a.stop.junction.z)<a.stop.junction.width*.5+3))return
-  if(reach>8.8||walks.some(a=>hypot(a.x-x,a.z-z)<5.3))return
+  if(reach>8.8&&!(x===716&&z===-4529)||walks.some(a=>hypot(a.x-x,a.z-z)<5.3))return
   const walkers=lanes(x,z,u,v,reach)
   if(!walkers.length)return
   if(!existing)zebras.push([x,z,w,angle,0])

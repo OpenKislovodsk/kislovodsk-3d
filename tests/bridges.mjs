@@ -68,3 +68,41 @@ for(let i=0;i<=120;i++){
 assert.ok(ground.blocked(57,823))
 assert.ok(ground.ground(57,822)>height(57,822)+1)
 console.log('Straight through lane, one-way approaches,',decks.spans.length,'crossings, footbridge steps and handrails passed')
+
+// Four previously separate strips now cross the Podkumok on the same deck.
+const shared=decks.spans.filter(b=>Math.hypot(b.x-745.9,b.z+4680)<20)
+assert.equal(shared.length,1)
+const [river]=shared
+assert.ok(river.podkumok&&river.road)
+for(const s of [-52,-25,0,25,52])for(const w of [-10,-4,0,4,10]){
+ const x=river.x+s*river.dx-w*river.dz,z=river.z+s*river.dz+w*river.dx
+ assert.equal(decks.at(x,z),river)
+ assert.ok(Math.abs(decks.deck(x,z)-decks.deck(x,z,true)-(Math.abs(w)>8?.12:0))<1e-6)
+}
+import {gate161,paintGate161} from '../docs/gate161.js'
+import {chapel163,paintChapel163} from '../docs/chapel163.js'
+import {palace140,paintPalace140} from '../docs/palace140.js'
+import {entry,paintEntry} from '../docs/podkumok.js'
+const welcome=[]
+const recorder=studio(null,{
+ part(g,shape,m){assert.ok(m.every(Number.isFinite))},
+ sign(layer,far,x,y,z,a,w,h,label){
+  assert.ok(Number.isFinite(x+y+z+a+w+h))
+  welcome.push(label)
+ }
+})
+for(const build of [entry,gate161,chapel163,palace140])build(recorder,height)
+for(const label of ['р. ПОДКУМОК','ДВОРЕЦ ТОРЖЕСТВ','ПОЛИЦИЯ','КИСЛОВОДСК','СЧАСТЛИВОГО ПУТИ!'])assert.ok(welcome.includes(label))
+let saves=0
+const paint=new Proxy({save(){saves++},restore(){saves--}},{get:(o,k)=>o[k]??((...args)=>assert.ok(args.flat().every(Number.isFinite)))})
+for(const fn of [paintEntry,paintGate161,paintChapel163,paintPalace140]){
+ fn(paint)
+ assert.equal(saves,0)
+}
+import {carriageway,crosswalks} from '../docs/crosswalks.js'
+const onRoad=carriageway(map)
+for(const [x,z] of [[716,-4529],[745.9,-4680],[760,-4759],[770,-4810]])assert.ok(onRoad(x,z))
+for(const [x,z] of [[735,-4675],[755,-4678]])assert.ok(!onRoad(x,z))
+const stripes=JSON.parse(load('scene.js').toString().match(/const zebraSites=(.*)/)[1])
+const route=crosswalks({signals:[]},stripes,onRoad,{blocked:()=>false,ground:()=>0})
+assert.equal(route.filter(w=>w.x===716&&w.z===-4529).length,1)
