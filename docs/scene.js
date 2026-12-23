@@ -385,6 +385,7 @@ function overBridge(x,z){return !!riverDecks?.at(x,z,2)}
 import {landscape} from './landscape.js?v=46'
 import {setupSettings} from './settings.js?v=112'
 import {pedestrians} from './pedestrians.js?v=10'
+import {boulevardPair} from './boulevardPair.js?v=1'
 import {vehicles as createVehicles} from './vehicles.js?v=6'
 import {createParking} from './parking.js?v=35'
 let parking
@@ -392,7 +393,7 @@ import {trafficPlan,signalLights} from './junctions.js?v=24'
 let trafficControl,signalUpdate
 import conflicts from './conflicts.js?v=9'
 import {trafficRoutes,demand} from './traffic.js?v=12'
-let obstacles,walkers,nearCars
+let obstacles,walkers,nearCars,updateBoulevardPair
 import {orbitPath} from './orbit.js?v=12'
 import {atmosphere,seasonMaterials,lightPins} from './atmosphere.js?v=51'
 import {horizon} from './horizon.js?v=52'
@@ -2380,6 +2381,7 @@ async function setup(){
  sky=atmosphere(scene);pins=lightPins(scene,lampSites,height);weather=seasonMaterials(scene,ground,near,mountains,complex,carGroup)
  obstacles=clearance(scene,blocks,complex,ringCliff,height,riverDecks,spans)
  walkers=pedestrians(scene,climbWalks(valleyWalks(sanTrailWalks(sanWalks(perWalks(zhWalks(lunaWalks(aviationWalks(riseWalks(fitnessWalks(recreationalWalks(kirovPaths(volPaths(cascadePaths(hillPaths(walkingMap(lerWalks(marketWalks(oktWalks(kurgWalks(katWalks(ermWalks(zetWalks(velWalks(mosWalks(shirWalks(kubWalks(rubWalks(krupWalks(telWalks(kutWalks(ozWalks(kuiWalks(gubWalks(linWalks(lakeWalks(ostWalks(kirWalks(zanWalks(medWalks(octWalks(erWalks(lomWalks(podWalks(voyWalks(pruWalks(olWalks(pikWalks(profWalks(zhukWalks(dobWalks(dekWalks(d)))))))))))))))))))))))))))))))))))))))))))))))))))),obstacles,touchDevice,complex.entrance,trafficControl,zebraSites)
+ updateBoulevardPair=boulevardPair(scene,height)
  const imagery=landscape(ground,near,mountains,refresh)
  updateEarth=horizon(scene,cam,refresh,height,imagery)
 }
@@ -2417,6 +2419,7 @@ function frame(t){
  complex.detailView(cam,t*.001)
  updateBoulevard(t*.001,time,night,X,Z,dist)
  walkers.update(t*.001,cam,time,winter)
+ updateBoulevardPair(t*.001,cam,walkers.enabled)
  if(on.cars)drive(t*.001)
  if(needsShadow){gl.shadowMap.needsUpdate=true;needsShadow=false}
  updateEarth.tick(t,exposure.solar,night);waters.update(t*.001,night,exposure.snow);gl.render(scene,cam);last=t;countFrame(t)
