@@ -63,6 +63,8 @@ export function createParking(group,mobile,lights,crossings,extraBays=[]){
    if(x>=412&&x<=517&&Math.abs(z+55+(x-401)*76/116)<11||x>871&&x<892&&z>-48&&z<-40)continue
    // Keep the Semashko pergolas and the spruce fence at Kavkaz clear.
    if(i>=2420&&i<=2429||i>=5627&&i<=5630)continue
+   // Stopani's retaining walls, planted sidewalk and the Uritsky fence.
+   if(i>=2568&&i<=2583||i===2597||i>=5631&&i<=5635)continue
    if(excludedBays.has(i)||x===-25.07&&z===-111.75)continue
    const k=key(x,z)
    if(!cells.has(k))cells.set(k,[])
@@ -78,7 +80,10 @@ export function createParking(group,mobile,lights,crossings,extraBays=[]){
   for(const [u,v] of lights)if((x-u)**2+(z-v)**2<8.6)return false
   const y=terrain.ground(x,z)
   const grade=(terrain.ground(x+2*dx,z+2*dz)-terrain.ground(x-2*dx,z-2*dz))*.25
-  if(Math.abs(grade)>.1)return false
+  // The surveyed perpendicular row on Uritsky pitches downhill.
+  // Keep checking the contact patch against the fitted plane below.
+  const garden=b.surveyed&&x>=222&&x<=274&&z<-534&&z>-538
+  if(Math.abs(grade)>(garden?.17:.1))return false
   for(const f of [-2.5,0,2.5])for(const s of [-1,0,1]){
    const u=x+f*dx+s*dz,v=z+f*dz-s*dx
    // The flight grid includes tree crowns and the bounding boxes of

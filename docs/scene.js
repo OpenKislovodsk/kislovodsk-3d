@@ -1,3 +1,7 @@
+import {hillPaths,hillBays,paintHill,hillSigns,leninSix} from './hillStreets.js?v=1'
+import {stopani} from './stopani.js?v=1'
+import {uritsky} from './uritsky.js?v=1'
+import {leninGarden} from './leninGarden.js?v=1'
 import {museumBays,museumSigns,paintMuseum,walkingMap} from './museumWalk.js?v=1'
 import {semashko} from './semashko.js?v=1'
 import {khmel} from './khmel.js?v=1'
@@ -97,7 +101,7 @@ import {landscape} from './landscape.js?v=46'
 import {setupSettings} from './settings.js?v=112'
 import {pedestrians} from './pedestrians.js?v=10'
 import {vehicles as createVehicles} from './vehicles.js?v=5'
-import {createParking} from './parking.js?v=10'
+import {createParking} from './parking.js?v=11'
 let parking
 import {trafficPlan,signalLights} from './junctions.js?v=15'
 let trafficControl,signalUpdate
@@ -377,6 +381,7 @@ function markings(c,roads,junctions,x,z,b,real,fine){
   }
  }
  c.lineCap='butt'
+ if(b<=212&&abs(x-245)<b+120&&abs(z+515)<b+135)paintHill(c,d.r,real,fine)
  // Cut the paint back at intersections; curbs are already joined by stroke order.
  const mask=new Path2D()
  mask.rect(x-b,z-b,2*b,2*b)
@@ -1075,6 +1080,7 @@ function buildings(){
   let g=groups.get(key)
   if(!g)groups.set(key,g={k,p:[],uv:[],rgb:[],roofs:[],ids:[]})
   let heights=pts.map(p=>height(p.x,p.y)),base=heights.reduce((s,v)=>s+v,0)/pts.length,top=max(base+h,max(...heights)+1),low=min(...heights)-2
+  if(id===2792)leninSix(art,height,base)
   if(rounded){
    base=-78.25+.96
    top=base+h
@@ -1253,7 +1259,7 @@ function traffic(){
  trafficControl=trafficPlan(roadRoutes,conflicts)
  signalUpdate=signalLights(trafficControl.signals,carGroup,T,batch,put,upload,bridgeGround,touchDevice)
  nearCars=createVehicles(carGroup,touchDevice,prepareFade)
- parking=createParking(carGroup,touchDevice,lampSites,zebraSites,hotelBays(d.r[10][2]).concat(mallBays(),hallBays(),shopBays(),lyceumBays(),bays94(d.r),bays151(d.r),rebrovaBays(),stationBays(),slopeBays(d.r),firstBays(),birchBays(),miraBays(),herzenBays(),libraryBays(),yanBays(),chkalovBays(),roseBays(),museumBays()))
+ parking=createParking(carGroup,touchDevice,lampSites,zebraSites,hotelBays(d.r[10][2]).concat(mallBays(),hallBays(),shopBays(),lyceumBays(),bays94(d.r),bays151(d.r),rebrovaBays(),stationBays(),slopeBays(d.r),firstBays(),birchBays(),miraBays(),herzenBays(),libraryBays(),yanBays(),chkalovBays(),roseBays(),museumBays(),hillBays()))
  let cap=8400
  tail=batch(box,new T.MeshBasicMaterial({color:0xff351a}),cap*2,carGroup)
  targets=[batch(box,matte(0xffffff),cap*4,carGroup),batch(box,matte('#354960'),cap,carGroup),batch(box,matte('#212635'),cap*2,carGroup)]
@@ -1723,7 +1729,7 @@ async function setup(){
  birchWalk(art,height,d.r)
  for(const build of [miraNorth,miraMiddle,miraSouth])build(art,height,d.r)
  mira(art,height,zebraSites)
- for(const build of [herzenWest,herzenMiddle,herzenEast,herzen,krasLibrary,krasSouth,berezovskaya,birchBend,yanovsky,yanHotel,shaumNorth,shaumSouth,chkalovNorth,chkalovMiddle,chkalovSouth,chkalov,roseMarket,roseBend,roseSouth,rose,semashko,khmel,shalStreet,museumSigns])build(art,height,d.r)
+ for(const build of [herzenWest,herzenMiddle,herzenEast,herzen,krasLibrary,krasSouth,berezovskaya,birchBend,yanovsky,yanHotel,shaumNorth,shaumSouth,chkalovNorth,chkalovMiddle,chkalovSouth,chkalov,roseMarket,roseBend,roseSouth,rose,semashko,khmel,shalStreet,museumSigns,stopani,uritsky,leninGarden,hillSigns])build(art,height,d.r)
  venice(art,height)
  entry(art,height)
  gate161(art,height)
@@ -1742,7 +1748,7 @@ async function setup(){
  forest();traffic();trains=railway();complex=plaza(scene)
  sky=atmosphere(scene);pins=lightPins(scene,lampSites,height);weather=seasonMaterials(scene,ground,near,mountains,complex,carGroup)
  obstacles=clearance(scene,blocks,complex,ringCliff,height,riverDecks,spans)
- walkers=pedestrians(scene,walkingMap(d),obstacles,touchDevice,complex.entrance,trafficControl,zebraSites)
+ walkers=pedestrians(scene,hillPaths(walkingMap(d)),obstacles,touchDevice,complex.entrance,trafficControl,zebraSites)
  const imagery=landscape(ground,near,mountains,refresh)
  updateEarth=horizon(scene,cam,refresh,height,imagery)
 }
