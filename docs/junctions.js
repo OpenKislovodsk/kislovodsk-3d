@@ -388,6 +388,12 @@ export function trafficPlan(routes,rows=[]){
  function bind(c,t){
    const route=routes[c.seed-1]
    c.segments=route.paths?.[c.reverse?1:0].segments||route.segments
+   // The raised strip on the continuation of Yermolova is at z=1457.
+   // Measure it in travel coordinates for both directions and reset on transfer.
+   const hump=route.segments[0].x===-1073&&route.segments[0].z===1316
+    ?route.segments.find(g=>g.x===-1185&&g.z===1430):null
+   const station=hump?hump.start+(1457-hump.z)/hump.dz:0
+   c.hump=hump?(c.reverse?route.len-station:station):null
    c.end??=c.len
    c.link=c.destination?null:link(c)
    if(blockedLinks.has(c.link))c.link=null
@@ -531,7 +537,12 @@ export function trafficPlan(routes,rows=[]){
    let leader=null
    for(const c of q){
     c.leader=leader
-    const free=max(2.6,c.speed),half=c.required*.5
+    let free=max(2.6,c.speed)
+    const half=c.required*.5
+    if(c.hump!=null){
+     const before=c.hump-c.travel
+     if(before>=-half)free=min(free,sqrt(9+4*max(0,before-half)))
+    }
     const ahead=leader||(!routes[c.seed-1].paths&&q.length>1?q.at(-1):null)
     let room=ahead?ahead.travel+(leader?0:c.len)-c.travel-half-ahead.required*.5-1.23:Infinity
     leader=c

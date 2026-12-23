@@ -1,5 +1,5 @@
 import {estimate,weeklyGoal} from './estimate.js?v=2'
-import {samples,totals,newestFirst,progressRecords,panorama,view,format} from '../survey.js?v=3'
+import {samples,totals,newestFirst,progressRecords,panorama,view,format} from '../survey.js?v=4'
 
 const get=id=>document.getElementById(id)
 const key='kislovodsk-survey-1',size=20

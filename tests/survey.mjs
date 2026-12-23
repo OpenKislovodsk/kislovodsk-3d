@@ -6,6 +6,7 @@ import {studio} from '../docs/studio.js'
 import {excludedBays} from '../docs/conflicts.js'
 const read=name=>JSON.parse(readFileSync(new URL('../docs/'+name,import.meta.url)))
 const roads=read('map.json').r,points=samples(roads)
+assert.ok(points.filter(p=>p.id.startsWith("3138-")).every(p=>p.name==="Продолжение улицы Ермолова"))
 assert.equal(new Set(points.map(p=>p.id)).size,points.length)
 assert.equal(new Set(points.map(p=>p.id.split('-')[0])).size,roads.filter(a=>a[2].length>=4).length)
 for(const p of points){

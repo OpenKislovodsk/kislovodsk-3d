@@ -1,3 +1,4 @@
+import {erBays} from '../docs/erStreet.js'
 import {lomBays} from '../docs/lomStreet.js'
 import {podBays} from '../docs/podStreet.js'
 import {voyBays,prepareVoy} from '../docs/voyStreet.js'
@@ -105,7 +106,7 @@ assert.ok(crossings.some(a=>a.x===-1556&&a.walkers.length),'Lomonosova near Kryl
 console.log('crossings',crossings.length)
 plan.arrange(fleet,0)
 const grid=spacing(),steps=Number(process.env.STEPS||120)
-const parked=JSON.parse(read('parking.json')).concat(zhBays(map.r),dzBays(map.r),perBays(map.r),sanBays(map.r),geBays(map.r),kolBays(map.r),lerBays(map.r),darBays(map.r),marketBays(map.r),oktBays(map.r),interBays(map.r),kurgBays(map.r),katBays(map.r),ermBays(map.r),zetBays(map.r),velBays(map.r),mosBays(map.r),shirBays(map.r),kubBays(map.r),rubBays(map.r),krupBays(map.r),telBays(map.r),kutBays(map.r),ozBays(map.r),kuiBays(map.r),gubBays(map.r),linBays(map.r),dekBays(map.r),dobBays(map.r),zhukBays(map.r),profBays(map.r),pikBays(map.r),olBays(map.r),pruBays(map.r),voyBays(map.r),podBays(map.r),lomBays(map.r)).flatMap(([x,z,a],i)=>excludedBays.has(i)||replacedBay(i)?[]:[{x,z,dx:Math.sin(a),dz:Math.cos(a),required:5.65}])
+const parked=JSON.parse(read('parking.json')).concat(zhBays(map.r),dzBays(map.r),perBays(map.r),sanBays(map.r),geBays(map.r),kolBays(map.r),lerBays(map.r),darBays(map.r),marketBays(map.r),oktBays(map.r),interBays(map.r),kurgBays(map.r),katBays(map.r),ermBays(map.r),zetBays(map.r),velBays(map.r),mosBays(map.r),shirBays(map.r),kubBays(map.r),rubBays(map.r),krupBays(map.r),telBays(map.r),kutBays(map.r),ozBays(map.r),kuiBays(map.r),gubBays(map.r),linBays(map.r),dekBays(map.r),dobBays(map.r),zhukBays(map.r),profBays(map.r),pikBays(map.r),olBays(map.r),pruBays(map.r),voyBays(map.r),podBays(map.r),lomBays(map.r),erBays(map.r)).flatMap(([x,z,a],i)=>excludedBays.has(i)||replacedBay(i)?[]:[{x,z,dx:Math.sin(a),dz:Math.cos(a),required:5.65}])
 const visited=new Set()
 let transfers=0,multiple=0
 let red=0,passed=0,walks=0,contacts=0,exits=0
@@ -114,6 +115,7 @@ let red=0,passed=0,walks=0,contacts=0,exits=0
 const watched=['137-16-20','137-18-20','137-19-19','137-21-19','137-23-19','302-1-2','302-3-2']
 let localMax=0,localLong=0
 let lowWater=Infinity,minActive=Infinity
+const humpDirections=new Set()
 let checks=0,restarts=0,moving=0,active=0,stopped=0,maxIdle=0
 for(let i=0;i<steps;i++){
  plan.advance(fleet,i/10)
@@ -141,6 +143,10 @@ for(let i=0;i<steps;i++){
   if(c.link&&c.end-c.travel<2){
    c.pending=c.link
    c.lastX=c.pose.x;c.lastZ=c.pose.z
+  }
+  if(i>0&&c.hump!=null&&Math.abs(c.travel-c.hump)<2){
+   assert.ok(c.velocity<=3.001,'Yermolova speed hump')
+   humpDirections.add(c.reverse)
   }
   if(i%10===0)visited.add(c.seed)
   active++
@@ -180,6 +186,7 @@ assert.ok(transfers>0)
 console.log({red,passed,walks,contacts,exits,minActive,lowWater})
 assert.equal(red,0);assert.equal(contacts,0)
 assert.ok(restarts>0&&passed>0&&exits>0&&walks>0)
+if(steps>=600)assert.equal(humpDirections.size,2)
 console.log({steps,cars:fleet.size,parked:parked.length,checks,active,moving,restarts,stoppedOver40s:stopped,longestStop:maxIdle/10})
 if(steps>=6100){
  console.log({podgornayaLongest:localMax/10,podgornayaOver40:localLong})

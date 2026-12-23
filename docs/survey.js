@@ -16,7 +16,7 @@ export function samples(roads){
    const s=(j+.5)*distance/count
    while(k+1<edges.length&&edges[k+1].start<=s)k++
    const {x,z,dx,dz,len,start}=edges[k],t=(s-start)/len
-   out.push({id:id+'-'+j,name:name||'Без названия',width,x:x+dx*t,z:z+dz*t,az:Math.atan2(dx,-dz)*180/Math.PI})
+   out.push({id:id+'-'+j,name:name||(id===3138&&path[0]===-1073&&path[1]===1316?'Продолжение улицы Ермолова':'Без названия'),width,x:x+dx*t,z:z+dz*t,az:Math.atan2(dx,-dz)*180/Math.PI})
   }
  }
  return out
