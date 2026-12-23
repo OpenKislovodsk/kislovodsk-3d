@@ -1,3 +1,4 @@
+import {squareSurface} from './liebknecht.js?v=1'
 import * as T from './three.module.min.js'
 
 const {abs,min,max,hypot,ceil,floor,atan2,cos,sin,PI}=Math
@@ -187,10 +188,15 @@ export function buildBridges(scene,art,map,height){
   }
  }
  function deck(x,z,roadsOnly=false){
+  if(!roadsOnly){
+   const level=squareSurface(x,z)
+   if(level!==undefined)return level
+  }
   const b=at(x,z,0,roadsOnly)
   if(b)return b.level(x,z,(x-b.x)*b.dx+(z-b.z)*b.dz)
  }
  function passage(x,z){
+  if(squareSurface(x,z)!==undefined)return true
   const b=at(x,z)??at(x,z,1.65)
   if(!b)return
   const w=abs((z-b.z)*b.dx-(x-b.x)*b.dz)

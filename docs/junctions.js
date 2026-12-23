@@ -52,7 +52,9 @@ export function junctions(routes){
   for(const a of arms){
    const {route,reverse,dx,dz,s}=a
    const travel=reverse?1:0
-   const gap=min(route.len*.34,width/2+4.9)
+   // Stop before the three surveyed crossings at Karla Libknekhta.
+   const setback=x===-178&&z===-1171?(abs(dx)>.8?16:dz>0?17:15):width/2+4.9
+   const gap=min(route.len*.34,setback)
    const stop={s,group:a.group,junction,gap,dx,dz,left:abs(s-route.len)<.001&&route.paths?route.paths[travel].turn<-.31:classify(route,reverse,s,dx,dz)}
    if(!reverse||!route.one){
     route.controls[travel].push(stop)

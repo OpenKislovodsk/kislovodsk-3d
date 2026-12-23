@@ -1,6 +1,7 @@
+import {squareGrade,squareDeck,intersection,roundedFront,paintSquare} from './liebknecht.js?v=1'
 import {mallGrade,mallBays,mallStreet,paintMall,adjustMallLights} from './city-centre.js?v=1'
 import {hotelFront} from './bristol.js?v=1'
-import {pobedyStreet,paintPobedy,hotelBays,hotelGrade} from './pobedy.js?v=3'
+import {pobedyStreet,paintPobedy,hotelBays,hotelGrade} from './pobedy.js?v=4'
 import {stationStreet,forecourtHeight} from './vokzalnaya.js?v=2'
 import {addParkPaths,parkPaint,plantPark,parkShrubs} from './park.js?v=1'
 import {railwayScenery,railwayTraffic} from './railway.js?v=1'
@@ -9,7 +10,7 @@ import {movement,keyboardNavigation} from './movement.js?v=111'
 import {drone} from './drone.js?v=110'
 import {walk} from './walk.js?v=110'
 import {clearance} from './clearance.js?v=112'
-import {buildBridges,postOfficeJunction,paintPostOffice} from './bridges.js?v=3'
+import {buildBridges,postOfficeJunction,paintPostOffice} from './bridges.js?v=4'
 let riverDecks
 function bridgeGround(x,z){return riverDecks?.deck(x,z,true)??height(x,z)}
 function overBridge(x,z){return !!riverDecks?.at(x,z,2)}
@@ -19,7 +20,7 @@ import {pedestrians} from './pedestrians.js?v=5'
 import {vehicles as createVehicles} from './vehicles.js?v=5'
 import {createParking} from './parking.js?v=6'
 let parking
-import {trafficPlan,signalLights} from './junctions.js?v=5'
+import {trafficPlan,signalLights} from './junctions.js?v=6'
 let trafficControl,signalUpdate
 import conflicts from './conflicts.js?v=3'
 import {trafficRoutes,demand} from './traffic.js?v=3'
@@ -59,6 +60,7 @@ function height(x,z){
   original+=(-45.15+(z+210)*.009-original)*(1-T.MathUtils.smoothstep(edge,0,30))
  }
  let u0=(x-994)*.966+(z+92)*.259,v0=-(x-994)*.259+(z+92)*.966
+ original=squareGrade(x,z,original)
  original=mallGrade(x,z,hotelGrade(x,z,original))
  original=forecourtHeight(x,z,original)
  original=sportsGrade(x,z,original)
@@ -353,11 +355,11 @@ function markings(c,roads,junctions,x,z,b,real,fine){
   const singleCentre=r.a===d.r[10][2] && r.a[0]===-327 && r.a[1]===-770
   if(singleCentre){
    c.save()
-   c.beginPath();c.rect(-350,-1101,170,318);c.clip()
+   c.beginPath();c.rect(-350,-1220,210,437);c.clip()
    stroke(stripe(r,0),.16,'#faf6e9',[3,5])
    c.restore()
    c.save()
-   c.beginPath();c.rect(-350,-1101,170,318);c.rect(x-b,z-b,2*b,2*b);c.clip('evenodd')
+   c.beginPath();c.rect(-350,-1220,210,437);c.rect(x-b,z-b,2*b,2*b);c.clip('evenodd')
   }
   for(let i=1;i<lanes;i++){
    let offset=w*(i/lanes-.5)
@@ -497,6 +499,7 @@ function roads(){
    c.restore()
   }
   paintPostOffice(c,x,z,b,real)
+  if(abs(x+178)<b+63&&abs(z+1171)<b+70)paintSquare(c)
   if(abs(x+211)<b+62&&abs(z+1050)<b+65)paintMall(c)
   if(abs(x+280)<b+55&&abs(z+940)<b+72)paintPobedy(c,d.r[10][2])
   tx.needsUpdate=true
@@ -811,6 +814,12 @@ function buildings(){
   let [k,h,f,src,title,a]=city.b[id],pts=[]
   if(id===147||id===195||id===12664||id===1788||id===238||id===286||id===1625||id===2289||id===3462||id===1781||id===1540||id===2288||id===1636||id===1724||id===1711)continue
   if(title==="Плаза"&&k==="spa"||[1592,1535,1585,2273,3139,15076,2565,2678,4300,5501,15070,15069,1802,290,288,207,1593,3592,5360,5357,1794,2793,12670,2276,137].includes(id))continue
+  const rounded=id===5519
+  if(rounded){
+   k=city.b[id][0]='public'
+   f=city.b[id][2]=2
+   h=city.b[id][1]=8
+  }
   const hotelBlock=id===3138||id===3662
   if(hotelBlock){
    k=id===3138?'hotel':'public'
@@ -833,6 +842,11 @@ function buildings(){
   let g=groups.get(key)
   if(!g)groups.set(key,g={k,p:[],uv:[],rgb:[],roofs:[],ids:[]})
   let heights=pts.map(p=>height(p.x,p.y)),base=heights.reduce((s,v)=>s+v,0)/pts.length,top=max(base+h,max(...heights)+1),low=min(...heights)-2
+  if(rounded){
+   base=-78.25+.96
+   top=base+h
+   roundedFront(art,a)
+  }
   if(hotelBlock){
    if(id===3662){
     base=height(-293,-930)+.62
@@ -853,7 +867,7 @@ function buildings(){
   function vertex(p,y,u,v,col){g.p.push(p.x,y,p.y);g.uv.push(u,v);g.rgb.push(col.r,col.g,col.b)}
   let begin=g.rgb.length
   const tris=T.ShapeUtils.triangulateShape(pts,[])
-  if(entry){
+  if(entry||rounded){
    for(const tri of tris)for(const j of tri)vertex(pts[j],top,0,0,roof)
   }else{
    roofscape(pts,tris,id,k,f,(p,h)=>vertex(p,top+h,0,0,roof))
@@ -864,7 +878,7 @@ function buildings(){
   for(let j=0;j<pts.length;j++){
    let p=pts[j],q=pts[(j+1)%pts.length],len=p.distanceTo(q),w=round(len/3.6)/8
    if(!len)continue
-   for(let [a1,u,y,v] of [[p,0,base,0],[q,w,base,0],[q,w,top,f/8],[q,w,top,f/8],[p,0,top,f/8],[p,0,base,0]])vertex(a1,y,entry?0:seed+u,entry?0:seed+v,color)
+   for(let [a1,u,y,v] of [[p,0,base,0],[q,w,base,0],[q,w,top,f/8],[q,w,top,f/8],[p,0,top,f/8],[p,0,base,0]])vertex(a1,y,entry||rounded?0:seed+u,entry||rounded?0:seed+v,color)
    for(let [a1,y] of [[p,low],[q,low],[q,base],[q,base],[p,base],[p,low]])vertex(a1,y,0,0,roof)
    g.ids.push(id,id,id,id)
   }
@@ -951,6 +965,11 @@ function halo(){
 function traffic(){
  const routes=trafficRoutes(d,city,streetsByPath,lampSites)
  adjustMallLights(lampSites)
+ // Keep the north landing of the Karla Libknekhta crossing clear.
+ for(const lamp of lampSites)if(hypot(lamp[0]+189.18,lamp[1]+1176.92)<.5){
+  lamp[0]+=5.5*lamp[2]
+  lamp[1]+=5.5*lamp[3]
+ }
  lampSites.unshift(...city.lamps)
  lampSites=lampSites.filter(([x,z])=>!spans.some(b=>abs((x-b.x)*b.dx+(z-b.z)*b.dz)<b.half+2&&abs((x-b.x)*b.dz-(z-b.z)*b.dx)<(b.z===-4720?16:7)))
  roadRoutes=routes;carGroup=new T.Group();scene.add(carGroup)
@@ -1379,6 +1398,8 @@ async function setup(){
  stationStreet(art,height)
  pobedyStreet(art,height,d.r[10])
  mallStreet(art,height)
+ squareDeck(art)
+ intersection(art,height)
  parkShrubs(art,city,height)
  riverDecks=buildBridges(scene,art,d,height)
  art.finish()

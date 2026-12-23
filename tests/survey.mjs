@@ -60,7 +60,7 @@ pobedyStreet(studio(null,{
   directions.push(text[0])
  }
 }),()=>0,roads[10])
-assert.equal(trunks.length,12)
+assert.equal(trunks.length,20)
 assert.deepEqual(directions,['↑','←','←'])
 
 import {hotelBays} from '../docs/pobedy.js'
@@ -140,3 +140,18 @@ adjustMallLights(lampSample)
 assert.ok(lampSample[0][4])
 assert.deepEqual(lampSample[1],[0,0,1,0])
 for(const [x,z] of mallSlots)assert.ok(Math.hypot(x-lampSample[0][0],z-lampSample[0][1])>3)
+import {squareGrade,squareDeck,squareSurface,intersection,roundedFront} from '../docs/liebknecht.js'
+const site=studio(null,{part(g,geo,m){assert.ok(m.every(Number.isFinite))},sign(){}})
+squareDeck(site)
+intersection(site,()=>-78.25)
+roundedFront(site,read('city.json').b[5519][5])
+const squareAt=(u,w)=>squareSurface(-178+(4*u+10*w)/Math.hypot(4,10),-1171+(-10*u+4*w)/Math.hypot(4,10))
+assert.equal(squareAt(16,0),undefined)
+assert.equal(squareGrade(0,0,123),123)
+let lastY=-78.25
+for(let i=0;i<320;i++){
+ const y=squareAt(16,16.61+i*.1)
+ assert.ok(y>=lastY&&y-lastY<.17)
+ lastY=y
+}
+assert.ok(Math.abs(lastY+76.09)<.001)
