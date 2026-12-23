@@ -11,7 +11,7 @@ let riverDecks
 function bridgeGround(x,z){return riverDecks?.deck(x,z,true)??height(x,z)}
 function overBridge(x,z){return !!riverDecks?.at(x,z,2)}
 import {landscape} from './landscape.js?v=46'
-import {setupSettings} from './settings.js?v=111'
+import {setupSettings} from './settings.js?v=112'
 import {pedestrians} from './pedestrians.js?v=5'
 import {vehicles as createVehicles} from './vehicles.js?v=5'
 import {createParking} from './parking.js?v=5'
@@ -1675,7 +1675,7 @@ function menu(){
  groups[0].prepend($('#real').parentElement)
  const field=$('input[type=search]').parentElement
  $('#tabs').after(field,$('#results'))
- setupSettings(groups)
+ setupSettings(groups,d.r)
  for(const b of document.querySelectorAll('#trafficViews button'))b.onclick=()=>{
   $('#settingsPanel').close()
   if(modes?.ground)groundMode(null)

@@ -30,3 +30,27 @@ export function panorama({x,z,az},turn=0){
 export function view({x,z,az}){
  return './#v3,'+[Math.round(x),Math.round(z),45,(-az*Math.PI/180).toFixed(3),.7,780,-1,'1111110000000111111',100,0].join(',')
 }
+
+export function totals(points,records){
+ let done=0,missing=0
+ for(const p of points){
+  if(records[p.id]==='done')done++
+  if(records[p.id]==='missing')missing++
+ }
+ return {total:points.length,done,missing,left:points.length-done-missing,remaining:points.length-done}
+}
+export function queue(points,records){
+ const priority=p=>p.name==='проспект Победы'?0:p.name==='Курортный бульвар'?1:Math.hypot(p.x,p.z)<1600?2:3
+ const pending=points.filter(p=>!['done','missing'].includes(records[p.id]))
+ const origin=pending.sort((a,b)=>priority(a)-priority(b)||Math.hypot(a.x,a.z)-Math.hypot(b.x,b.z))[0]
+ if(!origin)return []
+ const distance=p=>Math.hypot(p.x-origin.x,p.z-origin.z)
+ return pending.sort((a,b)=>priority(a)-priority(b)||Number(a.name!==origin.name)-Number(b.name!==origin.name)||distance(a)-distance(b))
+}
+
+export async function progressRecords(){
+ const response=await fetch(new URL('./survey-progress.json',import.meta.url),{cache:'no-store'})
+ if(!response.ok)throw Error('Survey '+response.status)
+ return response.json()
+}
+export function format(n){return n.toLocaleString('ru-RU')}

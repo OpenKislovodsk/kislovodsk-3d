@@ -1,6 +1,17 @@
 // Layer switches are created in URL flag order by scene.js. Move the existing
 // elements so toggles, restored values and listeners stay attached.
-export function setupSettings([city, ,buildings]){
+import {samples,totals,progressRecords,format} from './survey.js?v=2'
+export function setupSettings([city, ,buildings],roads){
+ const link=document.getElementById('surveyLink')
+ let points
+ async function updateSurvey(){
+  try{
+   const records=await progressRecords()
+   points??=samples(roads)
+   const s=totals(points,records)
+   link.textContent='Сверка улиц · осталось '+format(s.remaining)+' из '+format(s.total)
+  }catch{link.textContent='Открыть журнал сверки улиц'}
+ }
  const panel=document.getElementById('settingsPanel')
  const trigger=document.getElementById('settingsButton')
  const body=document.getElementById('settingsBody')
@@ -21,6 +32,7 @@ export function setupSettings([city, ,buildings]){
  }
  trigger.onclick=()=>{
   panel.showModal()
+  updateSurvey()
   trigger.setAttribute('aria-expanded','true')
   panel.querySelector('#options [aria-pressed="true"]').focus({preventScroll:true})
  }

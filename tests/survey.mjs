@@ -32,3 +32,15 @@ for(const [x,z] of bays.slice(-12)){
  assert.ok(Math.abs(forecourtHeight(x+1,z,0)-h)<.099)
 }
 assert.equal(forecourtHeight(900,-90,31),31)
+const {totals,queue}=await import('../docs/survey.js')
+const records=read('survey-progress.json')
+const known=new Set(points.map(p=>p.id))
+for(const [id,status] of Object.entries(records)){
+ assert.ok(known.has(id))
+ assert.ok(['done','missing'].includes(status))
+}
+const demo=points.slice(0,3),state={[demo[0].id]:'done',[demo[2].id]:'missing'}
+assert.deepEqual(totals(demo,state),{total:3,done:1,missing:1,left:1,remaining:2})
+assert.deepEqual(queue(demo,state),[demo[1]])
+assert.equal(queue(points,records).length,totals(points,records).left)
+assert.deepEqual(queue([],{}),[])
