@@ -1,3 +1,7 @@
+import {riseBays,risePaths,riseWalks,riseSurface,riseSigns} from './chkalovRise.js?v=1'
+import {kuibWall} from './kuibWall.js?v=1'
+import {kuibEast} from './kuibEast.js?v=1'
+import {chkalovSlope} from './chkalovSlope.js?v=1'
 import {fitnessLane,prepareFitness,addFitness,fitnessWalks,meadow,gateBays,trailFurniture} from './dvushka.js?v=1'
 import {parkBarrier} from './parkBarrier.js?v=1'
 import {ropeGrove} from './ropeGrove.js?v=1'
@@ -113,7 +117,7 @@ import {movement,keyboardNavigation} from './movement.js?v=111'
 import {drone} from './drone.js?v=110'
 import {walk} from './walk.js?v=110'
 import {clearance} from './clearance.js?v=113'
-import {buildBridges,postOfficeJunction,paintPostOffice} from './bridges.js?v=13'
+import {buildBridges,postOfficeJunction,paintPostOffice} from './bridges.js?v=14'
 let riverDecks
 function bridgeGround(x,z){return riverDecks?.deck(x,z,true)??height(x,z)}
 function overBridge(x,z){return !!riverDecks?.at(x,z,2)}
@@ -406,6 +410,7 @@ function markings(c,roads,junctions,x,z,b,real,fine){
  if(b<=212&&abs(x-495)<b+184&&abs(z+269)<b+178)paintCascade(c,d.r,real,fine)
  if(b<=212&&abs(x-485)<b+173&&abs(z-53)<b+182)paintVol(c,d.r,real,fine)
  if(b<=212&&abs(x+165)<b+164&&abs(z+552)<b+170)paintKirov(c,d.r,real,fine)
+ if(b<=212&&abs(x+468)<b+123&&abs(z+585)<b+252)riseSurface(c,d.r,real)
  // Cut the paint back at intersections; curbs are already joined by stroke order.
  const mask=new Path2D()
  mask.rect(x-b,z-b,2*b,2*b)
@@ -480,17 +485,22 @@ function markings(c,roads,junctions,x,z,b,real,fine){
    for(let k of [-1,1])stroke(stripe(r,k*(w/2-.29)),.135,'#ebe9dc')
    c.restore()
   }
+  if(r.a===d.r[1485][2]){
+   stroke(stripe(r,0),.16,'#faf6e9')
+   stroke(stripe(r,3.08),.14,'#f6f5eb',[3,5])
+   continue
+  }
   // Use the existing junction and crossing masks for Chkalova.
   if(r.name==='улица Чкалова'){
    if(r.a===d.r[476][2]||r.a===d.r[2963][2])continue
    const north=r.a===d.r[2275][2]
    if(north){
-    c.save();c.beginPath();c.rect(-735,-330,148,620);c.clip()
+    c.save();c.beginPath();c.rect(-735,-826,365,1116);c.clip()
    }
    stroke(stripe(r,0),.16,'#faf6e9')
    if(north){
     c.restore()
-    c.save();c.beginPath();c.rect(-735,-330,148,620);c.rect(x-b,z-b,2*b,2*b);c.clip('evenodd')
+    c.save();c.beginPath();c.rect(-735,-826,365,1116);c.rect(x-b,z-b,2*b,2*b);c.clip('evenodd')
     stroke(stripe(r,0),.14,'#f6f5eb',[3,6])
     c.restore()
    }
@@ -1289,7 +1299,7 @@ function traffic(){
  trafficControl=trafficPlan(roadRoutes,conflicts)
  signalUpdate=signalLights(trafficControl.signals,carGroup,T,batch,put,upload,bridgeGround,touchDevice)
  nearCars=createVehicles(carGroup,touchDevice,prepareFade)
- parking=createParking(carGroup,touchDevice,lampSites,zebraSites,hotelBays(d.r[10][2]).concat(mallBays(),hallBays(),shopBays(),lyceumBays(),bays94(d.r),bays151(d.r),rebrovaBays(),stationBays(),slopeBays(d.r),firstBays(),birchBays(),miraBays(),herzenBays(),libraryBays(),yanBays(),chkalovBays(),roseBays(),museumBays(),hillBays(),cascadeBays(d.r),volBays(d.r),kirovBays(d.r),gateBays()))
+ parking=createParking(carGroup,touchDevice,lampSites,zebraSites,hotelBays(d.r[10][2]).concat(mallBays(),hallBays(),shopBays(),lyceumBays(),bays94(d.r),bays151(d.r),rebrovaBays(),stationBays(),slopeBays(d.r),firstBays(),birchBays(),miraBays(),herzenBays(),libraryBays(),yanBays(),chkalovBays(),roseBays(),museumBays(),hillBays(),cascadeBays(d.r),volBays(d.r),kirovBays(d.r),gateBays(),riseBays(d.r)))
  let cap=8400
  tail=batch(box,new T.MeshBasicMaterial({color:0xff351a}),cap*2,carGroup)
  targets=[batch(box,matte(0xffffff),cap*4,carGroup),batch(box,matte('#354960'),cap,carGroup),batch(box,matte('#212635'),cap*2,carGroup)]
@@ -1760,6 +1770,7 @@ async function setup(){
  for(const build of [miraNorth,miraMiddle,miraSouth])build(art,height,d.r)
  mira(art,height,zebraSites)
  for(const build of [herzenWest,herzenMiddle,herzenEast,herzen,krasLibrary,krasSouth,berezovskaya,birchBend,yanovsky,yanHotel,shaumNorth,shaumSouth,chkalovNorth,chkalovMiddle,chkalovSouth,chkalov,roseMarket,roseBend,roseSouth,rose,semashko,khmel,shalStreet,museumSigns,stopani,uritsky,leninGarden,hillSigns,leninSouth,solzhenitsyn,dzerzhinsky,cascadeSigns,volNorth,volBend,dzSouth,volEast,kirovStreet,kirovFront,kirovArch,shalGrove])build(art,height,d.r)
+ for(const build of [chkalovSlope,kuibWall,kuibEast,riseSigns])build(art,height,d.r,d.p,city.b)
  for(const build of [dvushkaPines,ropeGrove,parkBarrier,trailFurniture])build(art,height,d.r,d.p,city.b)
  parkCanopy(art,height,d.r,d.p,city.b)
  parkIron(art,height,d.r,d.p)
@@ -1782,7 +1793,7 @@ async function setup(){
  forest();traffic();trains=railway();complex=plaza(scene)
  sky=atmosphere(scene);pins=lightPins(scene,lampSites,height);weather=seasonMaterials(scene,ground,near,mountains,complex,carGroup)
  obstacles=clearance(scene,blocks,complex,ringCliff,height,riverDecks,spans)
- walkers=pedestrians(scene,fitnessWalks(recreationalWalks(kirovPaths(volPaths(cascadePaths(hillPaths(walkingMap(d))))))),obstacles,touchDevice,complex.entrance,trafficControl,zebraSites)
+ walkers=pedestrians(scene,riseWalks(fitnessWalks(recreationalWalks(kirovPaths(volPaths(cascadePaths(hillPaths(walkingMap(d)))))))),obstacles,touchDevice,complex.entrance,trafficControl,zebraSites)
  const imagery=landscape(ground,near,mountains,refresh)
  updateEarth=horizon(scene,cam,refresh,height,imagery)
 }
@@ -2823,6 +2834,7 @@ async function start(){
  })
  ;[survey,city,d,raw,dem,roofs,lake,ridgeData,gardens]=await Promise.all([images,...downloads])
  await paintStep(58)
+ risePaths(d)
  prepareFitness(d,city.b)
  prepareParkLane(d,city.b)
  postOfficeJunction(d,city)

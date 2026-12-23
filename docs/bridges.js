@@ -41,10 +41,29 @@ export function paintPostOffice(c,x,z,b,real){
  const points=[[-353,-648],[-338,-633],[-328,-633],[-321,-613],[-317,-601],[-311,-593],[-318,-582],[-345,-589],[-359,-587],[-373,-576],[-379,-581]]
  for(const p of points)c.lineTo(...p)
  c.closePath();c.fill()
- c.strokeStyle='#efece0';c.lineWidth=.22
- c.beginPath();c.arc(-341,-616,10.45,0,PI*2);c.stroke()
- c.setLineDash([.7,.6]);c.lineWidth=.68
- c.beginPath();c.arc(-341,-616,9.7,0,PI*2);c.stroke()
+ // Flat painted island. Keep the centre asphalt and hatch the annulus.
+ c.strokeStyle='#efece0';c.lineWidth=.21
+ for(const radius of [8.12,10.72]){
+  c.beginPath();c.arc(-341,-616,radius,0,PI*2);c.stroke()
+ }
+ c.beginPath();c.lineWidth=.4
+ for(let j=0;j<26;j++){
+  const t=j*PI/13
+  c.moveTo(-341+8.12*cos(t),-616+8.12*sin(t))
+  c.lineTo(-341+10.72*cos(t+.13),-616+10.72*sin(t+.13))
+ }
+ c.stroke()
+ // Guide cars around the island and mark the two yield approaches.
+ c.setLineDash([1.1,2.2]);c.lineWidth=.155
+ c.beginPath();c.arc(-341,-616,15.7,0,PI*2);c.stroke()
+ c.fillStyle='#f4f0dd'
+ for(const [u,v,a] of [[-318,-600,-1.31],[-353.8,-636,3.48],[-354,-589,.35]]){
+  c.save();c.translate(u,v);c.rotate(a)
+  for(let j=-3;j<=3;j++){
+   c.beginPath();c.moveTo(j-.33,0);c.lineTo(j+.33,0);c.lineTo(j,.82);c.fill()
+  }
+  c.restore()
+ }
  c.setLineDash([3,5]);c.lineWidth=.14
  c.beginPath();c.moveTo(-349.5,-648);c.lineTo(-375.2,-582);c.stroke()
  c.restore()
