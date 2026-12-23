@@ -1,4 +1,5 @@
-import {pobedyStreet} from './pobedy.js?v=1'
+import {hotelFront} from './bristol.js?v=1'
+import {pobedyStreet,paintPobedy,hotelBays,hotelGrade} from './pobedy.js?v=2'
 import {stationStreet,forecourtHeight} from './vokzalnaya.js?v=2'
 import {addParkPaths,parkPaint,plantPark,parkShrubs} from './park.js?v=1'
 import {railwayScenery,railwayTraffic} from './railway.js?v=1'
@@ -15,7 +16,7 @@ import {landscape} from './landscape.js?v=46'
 import {setupSettings} from './settings.js?v=112'
 import {pedestrians} from './pedestrians.js?v=5'
 import {vehicles as createVehicles} from './vehicles.js?v=5'
-import {createParking} from './parking.js?v=5'
+import {createParking} from './parking.js?v=6'
 let parking
 import {trafficPlan,signalLights} from './junctions.js?v=5'
 let trafficControl,signalUpdate
@@ -57,6 +58,7 @@ function height(x,z){
   original+=(-45.15+(z+210)*.009-original)*(1-T.MathUtils.smoothstep(edge,0,30))
  }
  let u0=(x-994)*.966+(z+92)*.259,v0=-(x-994)*.259+(z+92)*.966
+ original=hotelGrade(x,z,original)
  original=forecourtHeight(x,z,original)
  original=sportsGrade(x,z,original)
  return original+(12-original)*clamp(min(u0+19,144-u0,v0+19,80-v0)/19,0,1)
@@ -350,11 +352,11 @@ function markings(c,roads,junctions,x,z,b,real,fine){
   const singleCentre=r.a===d.r[10][2] && r.a[0]===-327 && r.a[1]===-770
   if(singleCentre){
    c.save()
-   c.beginPath();c.rect(-350,-875,80,92);c.clip()
+   c.beginPath();c.rect(-350,-984,115,201);c.clip()
    stroke(stripe(r,0),.16,'#faf6e9',[3,5])
    c.restore()
    c.save()
-   c.beginPath();c.rect(-350,-875,80,92);c.rect(x-b,z-b,2*b,2*b);c.clip('evenodd')
+   c.beginPath();c.rect(-350,-984,115,201);c.rect(x-b,z-b,2*b,2*b);c.clip('evenodd')
   }
   for(let i=1;i<lanes;i++){
    let offset=w*(i/lanes-.5)
@@ -494,6 +496,7 @@ function roads(){
    c.restore()
   }
   paintPostOffice(c,x,z,b,real)
+  if(abs(x+280)<b+55&&abs(z+940)<b+72)paintPobedy(c,d.r[10][2])
   tx.needsUpdate=true
   return tx
  }
@@ -806,6 +809,15 @@ function buildings(){
   let [k,h,f,src,title,a]=city.b[id],pts=[]
   if(id===147||id===195||id===12664||id===1788||id===238||id===286||id===1625||id===2289||id===3462||id===1781||id===1540||id===2288||id===1636||id===1724||id===1711)continue
   if(title==="Плаза"&&k==="spa"||[1592,1535,1585,2273,3139,15076,2565,2678,4300,5501,15070,15069,1802,290,288,207,1593,3592,5360,5357,1794,2793,12670,2276,137].includes(id))continue
+  const hotelBlock=id===3138||id===3662
+  if(hotelBlock){
+   k=id===3138?'hotel':'public'
+   city.b[id][0]=k
+   f=id===3138?4:3
+   h=f===4?15.1:11.8
+   city.b[id][1]=h
+   city.b[id][2]=f
+  }
   let entry=atlas.facades.get(id)
   if(entry?.civic)continue
   if(entry){
@@ -819,6 +831,13 @@ function buildings(){
   let g=groups.get(key)
   if(!g)groups.set(key,g={k,p:[],uv:[],rgb:[],roofs:[],ids:[]})
   let heights=pts.map(p=>height(p.x,p.y)),base=heights.reduce((s,v)=>s+v,0)/pts.length,top=max(base+h,max(...heights)+1),low=min(...heights)-2
+  if(hotelBlock){
+   if(id===3662){
+    base=height(-293,-930)+.62
+    top=base+h
+   }
+   hotelFront(art,id,base)
+  }
   let color=new C(ink[k]).lerp(new C('#fff2d6'),.48+(id%4)*.06)
   let roof=new C(ink[k]).multiplyScalar(.8+id%5*.08)
   if(entry){
@@ -935,7 +954,7 @@ function traffic(){
  trafficControl=trafficPlan(roadRoutes,conflicts)
  signalUpdate=signalLights(trafficControl.signals,carGroup,T,batch,put,upload,bridgeGround,touchDevice)
  nearCars=createVehicles(carGroup,touchDevice,prepareFade)
- parking=createParking(carGroup,touchDevice,lampSites,zebraSites)
+ parking=createParking(carGroup,touchDevice,lampSites,zebraSites,hotelBays(d.r[10][2]))
  let cap=8400
  tail=batch(box,new T.MeshBasicMaterial({color:0xff351a}),cap*2,carGroup)
  targets=[batch(box,matte(0xffffff),cap*4,carGroup),batch(box,matte('#354960'),cap,carGroup),batch(box,matte('#212635'),cap*2,carGroup)]

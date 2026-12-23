@@ -1,16 +1,21 @@
+function position(a,z,offset){
+  let i=2
+  while(a[i+1]>z)i+=2
+  const dx=a[i]-a[i-2],dz=a[i+1]-a[i-1],angle=Math.atan2(dz,dx)
+  const x=a[i]+(z-a[i+1])*dx/dz-offset*Math.sin(angle)
+  z+=offset*Math.cos(angle)
+ return [x,z,angle]
+}
 // Southern stretch of Pobedy. Chainage follows the existing road, with
 // negative offsets towards the retaining wall and positive towards the river.
 export function pobedyStreet(art,height,road){
  const [,name,a]=road
  if(name!=='проспект Победы'||a[0]!==-327||a[1]!==-770)return
  function roadside(z,offset){
-  let i=2
-  while(a[i+1]>z)i+=2
-  const dx=a[i]-a[i-2],dz=a[i+1]-a[i-1],angle=Math.atan2(dz,dx)
-  const x=a[i]+(z-a[i+1])*dx/dz-offset*Math.sin(angle)
-  z+=offset*Math.cos(angle)
-  return art.place(x,height(x,z),z,angle)
+  const [x,Z,angle]=position(a,z,offset)
+  return art.place(x,height(x,Z),Z,angle)
  }
+
  art.level('public',520)
  const blocks=['#a6927a','#978672','#b4a48e','#968472','#ab9d88']
  for(let i=0;i<20;i++){
@@ -40,7 +45,8 @@ export function pobedyStreet(art,height,road){
    }
   }
  }
- for(const z of [-828,-840,-853]){
+ art.level('trees',740)
+ for(const z of [-828,-840,-853,-886,-898,-931,-941,-951,-971,-980]){
   const p=roadside(z,15.6)
   p.rod(0,-.5,0,.65,4,.5,.62,'#645746')
   for(let i=0;i<9;i++){
@@ -54,9 +60,49 @@ export function pobedyStreet(art,height,road){
    }
   }
  }
+ art.level('public',520)
  const sign=roadside(-848,-8.4).frame(0,0,0,-Math.PI/2)
  for(const x of [-.8,.8])sign.cyl(x,1.65,-.1,.09,3.9,'#909595')
  sign.box(0,2.9,0,2.76,1.59,.1,'#333838')
  const labels=['↑  Жемчужина Кавказа','←  Целебный Нарзан','←  им. Г. К. Орджоникидзе']
  labels.forEach((text,i)=>sign.sign(0,3.42-i*.52,.055,2.7,.49,text,'#181a1d','#fafaf6'))
+}
+
+// Use the same road normals for the promenade, the parking strip and cars.
+export function paintPobedy(c,a){
+ c.save()
+ function strip(from,to,inner,outer,tint){
+  const section=[from,-910,-944,to].filter(z=>z<=from&&z>=to)
+  c.beginPath()
+  for(const z of section)c.lineTo(...position(a,z,inner).slice(0,2))
+  for(const z of section.reverse())c.lineTo(...position(a,z,outer).slice(0,2))
+  c.closePath();c.fillStyle=tint;c.fill()
+ }
+ strip(-899,-980,-6.4,-17.9,'#cfc0aa')
+ strip(-899,-980,-6.4,-9.8,'#92908c')
+ strip(-899,-980,6.4,19.7,'#cbbda6')
+ strip(-899,-980,6.4,9.8,'#969490')
+ strip(-899,-980,9.8,10.05,'#eee4d0')
+ c.restore()
+}
+export function hotelBays(a){
+ const bays=[]
+ for(const side of [-1,1]){
+  for(const z of side<0?[-908,-917,-924,-932,-940,-953,-960,-968,-975]:[-908,-931,-938,-945,-953,-960,-968,-975]){
+   const [x,v,angle]=position(a,z,8.05*side)
+   bays.push([x,v,Math.PI/2-angle+(side<0?Math.PI:0),0])
+  }
+ }
+ return bays
+}
+
+// The coarse elevation grid includes the hillside behind the hotels.
+// Give the road and paved forecourts a common grade, blending at the edges.
+export function hotelGrade(x,z,y){
+ if(z< -1050||z> -830||x< -380||x> -180)return y
+ const across=(x+278)*.93+(z+940)*.37
+ const along=(x+278)*.37-(z+940)*.93
+ const edge=Math.max(Math.abs(along)-55,Math.abs(across+3)-30,0)
+ const t=Math.min(1,edge/30)
+ return y+(-75.25-.013*along-.008*across-y)*(1-t*t*(3-2*t))
 }

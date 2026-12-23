@@ -34,7 +34,7 @@ function silhouette(){
  return g
 }
 
-export function createParking(group,mobile,lights,crossings){
+export function createParking(group,mobile,lights,crossings,extraBays=[]){
  const limit=mobile?126:300,radius=mobile?205:338,cells=new Map()
  const matrix=new T.Matrix4(),rotation=new T.Euler(),color=new T.Color()
  const clip=new T.Frustum(),sphere=new T.Sphere(new T.Vector3(),3.3)
@@ -58,14 +58,14 @@ export function createParking(group,mobile,lights,crossings){
   if(!response.ok)throw Error(response.status)
   return response.json()
  }).then(rows=>{
-  for(const [i,[x,z,yaw,kind]] of rows.entries()){
+  for(const [i,[x,z,yaw,kind]] of rows.concat(extraBays).entries()){
    if(excludedBays.has(i))continue
    const k=key(x,z)
    if(!cells.has(k))cells.set(k,[])
    // One fixed appearance and heading per bay, irrespective of day/night.
    const random=i*0.61803398875%1
    const rankModel=random*.92
-   cells.get(k).push({x,z,yaw,kind,rankModel,parked:true,tint:palette[i%palette.length]})
+   cells.get(k).push({x,z,yaw,kind,surveyed:i>=rows.length,rankModel,parked:true,tint:palette[i%palette.length]})
   }
  }).catch(error=>console.warn('Стоянки недоступны',error))
  function surface(b,terrain,overBridge){
@@ -77,7 +77,9 @@ export function createParking(group,mobile,lights,crossings){
   if(Math.abs(grade)>.1)return false
   for(const f of [-2.5,0,2.5])for(const s of [-1,0,1]){
    const u=x+f*dx+s*dz,v=z+f*dz-s*dx
-   if(terrain.blocked(u,v)||Math.abs(terrain.ground(u,v)-y-grade*f)>.099)return false
+   // The flight grid includes tree crowns and the bounding boxes of
+   // rotated hotel walls. The surveyed bays have separate footprint tests.
+   if((!b.surveyed&&terrain.blocked(u,v))||Math.abs(terrain.ground(u,v)-y-grade*f)>.099)return false
   }
   b.y=y+.071;b.slope=Math.atan(grade)
   return true
@@ -106,7 +108,7 @@ export function createParking(group,mobile,lights,crossings){
   for(let i=0;i<Math.min(limit,nearby.length);i++){
    const b=nearby[i],{x,y,z,yaw,slope,kind}=b
    if(!draw(b,eye,x,y,z,yaw,slope,1))put(fallback,x,y,z,yaw,slope,1,1,1,b.tint)
-   put(paint,x,y-.098,z,yaw,slope,kind?2.86:2.75,.176,kind?5.68:6.27,kind?0x807f7d:0x707377)
+   if(!b.surveyed)put(paint,x,y-.098,z,yaw,slope,kind?2.86:2.75,.176,kind?5.68:6.27,kind?0x807f7d:0x707377)
    if(kind&&b.d<150*150)for(const side of [-1,1]){
     const offset=side*1.388
     put(paint,x+Math.cos(yaw)*offset,y,z-Math.sin(yaw)*offset,yaw,slope,.065,.014,5.24,0xe5dfcf)

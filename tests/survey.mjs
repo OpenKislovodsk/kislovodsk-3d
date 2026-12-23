@@ -59,3 +59,40 @@ pobedyStreet(studio(null,{
 }),()=>0,roads[10])
 assert.equal(trunks.length,6)
 assert.deepEqual(directions,['↑','←','←'])
+
+import {hotelBays} from '../docs/pobedy.js'
+import {hotelFront} from '../docs/bristol.js'
+const guestCars=hotelBays(roads[10][2])
+assert.equal(guestCars.length,17)
+for(const [i,[x,z,yaw]] of guestCars.entries()){
+ assert.ok(Number.isFinite(x+z+yaw))
+ for(const [u,v] of guestCars.slice(i+1))assert.ok(Math.hypot(x-u,z-v)>6.3)
+}
+const hotelSigns=[]
+const hotels=studio(null,{part(g,geo,m){assert.ok(m.every(Number.isFinite))},
+ sign(layer,far,x,y,z,a,w,h,text){hotelSigns.push(text)}})
+for(const id of [3662,3138])hotelFront(hotels,id,0)
+assert.deepEqual(hotelSigns,['Le Bristol','ОТЕЛЬ'])
+import {hotelGrade} from '../docs/pobedy.js'
+assert.equal(hotelGrade(0,0,23),23)
+for(const [x,z] of guestCars){
+ const h=hotelGrade(x,z,-65)
+ assert.ok(Math.abs(h+75.25)<1)
+ assert.ok(Math.abs(hotelGrade(x+1,z,-69)-h)<.03)
+}
+
+// Check the full parking rectangles against the carriageway and the
+// closest projecting stair/terrace edge, independently of the flight grid.
+for(const [x,z,a] of guestCars){
+ for(const l of [-2.6,0,2.6])for(const w of [-1,1]){
+  const u=x+l*Math.sin(a)+w*Math.cos(a),v=z+l*Math.cos(a)-w*Math.sin(a)
+  const path=roads[10][2]
+  let i=2
+  while(path[i+1]>v)i+=2
+  const dx=path[i]-path[i-2],dz=path[i+1]-path[i-1]
+  assert.ok(Math.abs((u-path[i])*dz-(v-path[i+1])*dx)/Math.hypot(dx,dz)>6.4)
+  for(const [bx,bz,du,dv,reach] of [[-297,-931.5,10,-27,5.85],[-285,-964.5,12,-31,5.5]]){
+   assert.ok(((v-bz)*du-(u-bx)*dv)/Math.hypot(du,dv)>reach+.4)
+  }
+ }
+}
