@@ -110,7 +110,7 @@ export function roundedFront(art,outline){
  }
  art.identify(null)
 }
-function crossing(p){
+export function crossing(p){
  p.cyl(0,1.47,0,.063,3.52,'#bfc4bb')
  p.box(0,2.84,0,1.04,1.04,.066,'#838985')
  p.box(0,2.84,.04,1.03,1.03,.03,'#e5ef22')

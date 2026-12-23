@@ -61,7 +61,7 @@ pobedyStreet(studio(null,{
   directions.push(text[0])
  }
 }),()=>0,roads[10])
-assert.equal(trunks.length,30)
+assert.equal(trunks.length,32)
 assert.equal(limits.length,3)
 assert.ok(limits.every(([x,z])=>z< -1245&&z> -1310))
 assert.deepEqual(directions,['↑','←','←'])
@@ -158,3 +158,31 @@ for(let i=0;i<320;i++){
  lastY=y
 }
 assert.ok(Math.abs(lastY+76.09)<.001)
+
+import {hallBays,driveDetails,clearDrive,levelHallLot} from '../docs/administration.js'
+import {carriageway} from '../docs/crosswalks.js'
+driveDetails(site,()=>-81,[[-110.415,-1373.373],[-99.835,-1414.176]])
+const forecourtBays=hallBays()
+assert.equal(forecourtBays.length,11)
+const pavedRoad=carriageway({r:roads})
+const grid=new Int16Array(readFileSync(new URL('../docs/elevation.bin',import.meta.url)).buffer)
+levelHallLot(grid)
+function lotHeight(x,z){
+ const u=Math.floor(x/20)*20,v=Math.floor(z/20)*20,a=(x-u)/20,b=(z-v)/20
+ const i=400+u/20+801*(450+v/20)
+ return (a+b<=1?grid[i]*(1-a-b)+grid[i+1]*a+grid[i+801]*b:
+  grid[i+802]*(a+b-1)+grid[i+1]*(1-b)+grid[i+801]*(1-a))/10-880
+}
+for(const [i,[x,z,yaw]] of forecourtBays.entries()){
+ assert.ok(clearDrive(x,z))
+ const dx=Math.sin(yaw),dz=Math.cos(yaw)
+ const grade=(lotHeight(x+2*dx,z+2*dz)-lotHeight(x-2*dx,z-2*dz))/4
+ assert.ok(Math.abs(grade)<=.1)
+ assert.ok(Math.hypot(x+127,z+1390)>8.1)
+ for(const [u,v] of forecourtBays.slice(i+1))assert.ok(Math.hypot(x-u,z-v)>2.95)
+ for(const f of [-2.5,0,2.5])for(const side of [-1,0,1]){
+  const u=x+Math.sin(yaw)*f+Math.cos(yaw)*side,v=z+Math.cos(yaw)*f-Math.sin(yaw)*side
+  assert.ok(Math.abs(lotHeight(u,v)-lotHeight(x,z)-grade*f)<=.099)
+  assert.ok(!pavedRoad(u,v),`bay ${i} encroaches on road at ${u},${v}`)
+ }
+}

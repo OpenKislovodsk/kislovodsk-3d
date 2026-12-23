@@ -1,7 +1,8 @@
-import {squareGrade,squareDeck,intersection,roundedFront,paintSquare} from './liebknecht.js?v=2'
+import {paintDrive,driveDetails,hallBays,clearDrive,levelHallLot} from './administration.js?v=1'
+import {squareGrade,squareDeck,intersection,roundedFront,paintSquare} from './liebknecht.js?v=3'
 import {mallGrade,mallBays,mallStreet,paintMall,adjustMallLights} from './city-centre.js?v=1'
 import {hotelFront} from './bristol.js?v=1'
-import {pobedyStreet,paintPobedy,hotelBays,hotelGrade} from './pobedy.js?v=5'
+import {pobedyStreet,paintPobedy,hotelBays,hotelGrade} from './pobedy.js?v=6'
 import {stationStreet,forecourtHeight} from './vokzalnaya.js?v=2'
 import {addParkPaths,parkPaint,plantPark,parkShrubs} from './park.js?v=1'
 import {railwayScenery,railwayTraffic} from './railway.js?v=1'
@@ -10,7 +11,7 @@ import {movement,keyboardNavigation} from './movement.js?v=111'
 import {drone} from './drone.js?v=110'
 import {walk} from './walk.js?v=110'
 import {clearance} from './clearance.js?v=113'
-import {buildBridges,postOfficeJunction,paintPostOffice} from './bridges.js?v=5'
+import {buildBridges,postOfficeJunction,paintPostOffice} from './bridges.js?v=6'
 let riverDecks
 function bridgeGround(x,z){return riverDecks?.deck(x,z,true)??height(x,z)}
 function overBridge(x,z){return !!riverDecks?.at(x,z,2)}
@@ -355,18 +356,19 @@ function markings(c,roads,junctions,x,z,b,real,fine){
   const singleCentre=r.a===d.r[10][2] && r.a[0]===-327 && r.a[1]===-770
   if(singleCentre){
    c.save()
-   c.beginPath();c.rect(-350,-1376,260,593);c.clip()
+   c.beginPath();c.rect(-350,-1432,270,649);c.clip()
    stroke(stripe(r,0),.16,'#faf6e9',[3,5])
    // Leave a broken line at Rechnoy and the access to the square.
    c.beginPath()
    c.rect(-190,-1252,65,46)
    c.rect(-175,-1310,80,48)
    c.rect(-153,-1376,63,39)
+   c.rect(-153,-1432,73,35)
    c.clip()
    stroke(stripe(r,0),.16,'#faf6e9')
    c.restore()
    c.save()
-   c.beginPath();c.rect(-350,-1376,260,593);c.rect(x-b,z-b,2*b,2*b);c.clip('evenodd')
+   c.beginPath();c.rect(-350,-1432,270,649);c.rect(x-b,z-b,2*b,2*b);c.clip('evenodd')
   }
   for(let i=1;i<lanes;i++){
    let offset=w*(i/lanes-.5)
@@ -509,6 +511,7 @@ function roads(){
   if(abs(x+178)<b+63&&abs(z+1171)<b+70)paintSquare(c)
   if(abs(x+211)<b+62&&abs(z+1050)<b+65)paintMall(c)
   if(abs(x+280)<b+55&&abs(z+940)<b+72||abs(x+148)<b+57&&abs(z+1297)<b+91)paintPobedy(c,d.r[10][2])
+  if(abs(x+144)<b+65&&abs(z+1405)<b+56)paintDrive(c)
   tx.needsUpdate=true
   return tx
  }
@@ -948,7 +951,7 @@ function grow(){
   }
   // Keep generated crowns off the MiG pedestal and the pavilion pool.
   if(x>15&&x<107&&z> -160&&z< -112)continue
-  if(boulevardClear(x,z)||sportsGrade(x,z,null)||hypot(x-230,z+123)<8||hypot(x+248,z+256)<5)continue
+  if(clearDrive(x,z)||boulevardClear(x,z)||sportsGrade(x,z,null)||hypot(x-230,z+123)<8||hypot(x+248,z+256)<5)continue
   if((x+1902)**2+(z+1490)**2<12**2||(x-30)**2+(z-737)**2<15**2)continue
   if((x+239)**2+(z-712)**2<27**2||(x+453)**2+(z-604)**2<19**2)continue
   if(spans.some(b=>abs(z-b.z)<b.ramp&&abs((x-b.x)*b.dz-(z-b.z)*b.dx)<(b.z===-4720?17:8)))continue
@@ -983,7 +986,7 @@ function traffic(){
  trafficControl=trafficPlan(roadRoutes,conflicts)
  signalUpdate=signalLights(trafficControl.signals,carGroup,T,batch,put,upload,bridgeGround,touchDevice)
  nearCars=createVehicles(carGroup,touchDevice,prepareFade)
- parking=createParking(carGroup,touchDevice,lampSites,zebraSites,hotelBays(d.r[10][2]).concat(mallBays()))
+ parking=createParking(carGroup,touchDevice,lampSites,zebraSites,hotelBays(d.r[10][2]).concat(mallBays(),hallBays()))
  let cap=8400
  tail=batch(box,new T.MeshBasicMaterial({color:0xff351a}),cap*2,carGroup)
  targets=[batch(box,matte(0xffffff),cap*4,carGroup),batch(box,matte('#354960'),cap,carGroup),batch(box,matte('#212635'),cap*2,carGroup)]
@@ -1404,6 +1407,7 @@ async function setup(){
  railwayScenery(art,d.t,height,railY)
  stationStreet(art,height)
  pobedyStreet(art,height,d.r[10])
+ driveDetails(art,height,[[-110.415,-1373.373],[-99.835,-1414.176]])
  mallStreet(art,height)
  squareDeck(art)
  intersection(art,height)
@@ -2458,6 +2462,7 @@ async function start(){
  await paintStep(58)
  postOfficeJunction(d,city)
  lakeBed(lake,dem,city)
+ levelHallLot(dem)
  city.trees.push(...gardens)
  plantPark(city,d,raw)
  places=raw.map(([n,x,z,k],i)=>[n,x,z,i===6?'spa':i<22?'sight':k==='pin'?'pin':'sight'])

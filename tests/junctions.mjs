@@ -192,3 +192,11 @@ const facade=studio(null,{sign(){},part(id,g,m){
 citySites.find(([id])=>id==='congress')[3](facade,()=>0)
 const terrain=clearance(buildingScene,[],{site:new T.Group()},new T.Mesh(new T.BoxGeometry()),()=>0)
 assert.equal(crosswalks({signals:congressHeads},stripes,carriageway(map),terrain).length,1)
+
+// The paired roadside signs must not make the driveway zebra impassable.
+import {driveDetails} from '../docs/administration.js'
+driveDetails(facade,()=>0)
+const driveTerrain=clearance(buildingScene,[],{site:new T.Group()},new T.Mesh(new T.BoxGeometry()),()=>0)
+const driveWalks=crosswalks({signals:[]},[[-127,-1390,3.5,-2.8799,0]],carriageway(map),driveTerrain)
+assert.equal(driveWalks.length,1)
+assert.equal(driveWalks[0].walkers.length,2)
