@@ -186,3 +186,26 @@ for(const [i,[x,z,yaw]] of forecourtBays.entries()){
   assert.ok(!pavedRoad(u,v),`bay ${i} encroaches on road at ${u},${v}`)
  }
 }
+
+import {shopFront,shopBays,shopWalk,arcade} from '../docs/pobedy29.js'
+shopFront(site,lotHeight)
+arcade(site,lotHeight)
+const shopMap=read('map.json')
+const pavement=shopMap.p.find(([,,a])=>a[4]===-114&&a[5]===-1438&&a[6]===-100)
+shopWalk(shopMap)
+shopWalk(shopMap)
+assert.equal(pavement[2].length,16)
+const sidewalk=carriageway({r:[[3.5,'',pavement[2]]]})
+const angled=shopBays()
+assert.equal(angled.length,8)
+for(const [i,[x,z,yaw]] of angled.entries()){
+ const dx=Math.sin(yaw),dz=Math.cos(yaw)
+ const grade=(lotHeight(x+2*dx,z+2*dz)-lotHeight(x-2*dx,z-2*dz))/4
+ assert.ok(Math.abs(grade)<.1)
+ for(const [a,b] of angled.slice(i+1))assert.ok(Math.abs((x-a)*dz-(z-b)*dx)>3)
+ for(const f of [-2.5,0,2.5])for(const k of [-1,0,1]){
+  const u=x+dx*f+dz*k,v=z+dz*f-dx*k
+  assert.ok(!pavedRoad(u,v)&&!sidewalk(u,v),`bay ${i} touches road or walk`)
+  assert.ok(Math.abs(lotHeight(u,v)-lotHeight(x,z)-grade*f)<.099)
+ }
+}

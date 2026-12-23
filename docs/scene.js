@@ -1,3 +1,4 @@
+import {shopBays,shopFront,shopWalk,paintShop,arcade} from './pobedy29.js?v=1'
 import {paintDrive,driveDetails,hallBays,clearDrive,levelHallLot} from './administration.js?v=1'
 import {squareGrade,squareDeck,intersection,roundedFront,paintSquare} from './liebknecht.js?v=3'
 import {mallGrade,mallBays,mallStreet,paintMall,adjustMallLights} from './city-centre.js?v=1'
@@ -356,19 +357,19 @@ function markings(c,roads,junctions,x,z,b,real,fine){
   const singleCentre=r.a===d.r[10][2] && r.a[0]===-327 && r.a[1]===-770
   if(singleCentre){
    c.save()
-   c.beginPath();c.rect(-350,-1432,270,649);c.clip()
+   c.beginPath();c.rect(-350,-1481,280,698);c.clip()
    stroke(stripe(r,0),.16,'#faf6e9',[3,5])
    // Leave a broken line at Rechnoy and the access to the square.
    c.beginPath()
    c.rect(-190,-1252,65,46)
    c.rect(-175,-1310,80,48)
    c.rect(-153,-1376,63,39)
-   c.rect(-153,-1432,73,35)
+   c.rect(-153,-1481,83,84)
    c.clip()
    stroke(stripe(r,0),.16,'#faf6e9')
    c.restore()
    c.save()
-   c.beginPath();c.rect(-350,-1432,270,649);c.rect(x-b,z-b,2*b,2*b);c.clip('evenodd')
+   c.beginPath();c.rect(-350,-1481,280,698);c.rect(x-b,z-b,2*b,2*b);c.clip('evenodd')
   }
   for(let i=1;i<lanes;i++){
    let offset=w*(i/lanes-.5)
@@ -512,6 +513,7 @@ function roads(){
   if(abs(x+211)<b+62&&abs(z+1050)<b+65)paintMall(c)
   if(abs(x+280)<b+55&&abs(z+940)<b+72||abs(x+148)<b+57&&abs(z+1297)<b+91)paintPobedy(c,d.r[10][2])
   if(abs(x+144)<b+65&&abs(z+1405)<b+56)paintDrive(c)
+  if(abs(x+102)<b+37&&abs(z+1453)<b+46)paintShop(c)
   tx.needsUpdate=true
   return tx
  }
@@ -986,7 +988,7 @@ function traffic(){
  trafficControl=trafficPlan(roadRoutes,conflicts)
  signalUpdate=signalLights(trafficControl.signals,carGroup,T,batch,put,upload,bridgeGround,touchDevice)
  nearCars=createVehicles(carGroup,touchDevice,prepareFade)
- parking=createParking(carGroup,touchDevice,lampSites,zebraSites,hotelBays(d.r[10][2]).concat(mallBays(),hallBays()))
+ parking=createParking(carGroup,touchDevice,lampSites,zebraSites,hotelBays(d.r[10][2]).concat(mallBays(),hallBays(),shopBays()))
  let cap=8400
  tail=batch(box,new T.MeshBasicMaterial({color:0xff351a}),cap*2,carGroup)
  targets=[batch(box,matte(0xffffff),cap*4,carGroup),batch(box,matte('#354960'),cap,carGroup),batch(box,matte('#212635'),cap*2,carGroup)]
@@ -1407,6 +1409,8 @@ async function setup(){
  railwayScenery(art,d.t,height,railY)
  stationStreet(art,height)
  pobedyStreet(art,height,d.r[10])
+ shopFront(art,height)
+ arcade(art,height)
  driveDetails(art,height,[[-110.415,-1373.373],[-99.835,-1414.176]])
  mallStreet(art,height)
  squareDeck(art)
@@ -2463,6 +2467,7 @@ async function start(){
  postOfficeJunction(d,city)
  lakeBed(lake,dem,city)
  levelHallLot(dem)
+ shopWalk(d)
  city.trees.push(...gardens)
  plantPark(city,d,raw)
  places=raw.map(([n,x,z,k],i)=>[n,x,z,i===6?'spa':i<22?'sight':k==='pin'?'pin':'sight'])
