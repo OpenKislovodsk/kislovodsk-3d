@@ -1,3 +1,7 @@
+import {lowerAlley,paintLowerAlley,lowerClear} from './lowerAlley.js?v=1'
+import {fortYard,paintFortYard,fortYardBays} from './fortYard.js?v=1'
+import {parkCafe,paintParkCafe} from './parkCafe.js?v=1'
+import {parkGate,paintParkGate,prepareParkGate} from './parkGate.js?v=1'
 import {kolWest} from './kolWest.js?v=1'
 import {kolPost} from './kolPost.js?v=1'
 import {kolEast,prepareKolEast} from './kolEast.js?v=1'
@@ -339,7 +343,7 @@ import {movement,keyboardNavigation} from './movement.js?v=111'
 import {drone} from './drone.js?v=110'
 import {walk} from './walk.js?v=110'
 import {clearance} from './clearance.js?v=113'
-import {buildBridges,postOfficeJunction,paintPostOffice} from './bridges.js?v=17'
+import {buildBridges,postOfficeJunction,paintPostOffice} from './bridges.js?v=18'
 let riverDecks
 function bridgeGround(x,z){return riverDecks?.deck(x,z,true)??height(x,z)}
 function overBridge(x,z){return !!riverDecks?.at(x,z,2)}
@@ -1113,6 +1117,12 @@ function roads(){
   if(abs(x+470)<b+170&&abs(z-393)<b+270)paintBend(c,d.r,real)
   if(abs(x-680)<b+290&&abs(z+90)<b+76)paintHerzen(c,d.r,real)
   if(abs(x+278)<b+165&&abs(z-454)<b+336)paintMira(c,d.r,real)
+  if(abs(x+123)<b+182&&abs(z-747)<b+194){
+   paintLowerAlley(c,d.r,real,span<=112)
+   paintParkGate(c,d.r,real,span<=112)
+   paintParkCafe(c,d.r,real,span<=112)
+   paintFortYard(c,d.r,real,span<=112)
+  }
   if(abs(x+385)<b+105&&abs(z-701)<b+79)paintKolWalk(c,d.r,real,span<=112)
   if(abs(x+420)<b+120&&abs(z-560)<b+103){
    paintClinicDrive(c,d.r,real,span<=112)
@@ -1582,7 +1592,7 @@ function buildings(){
    else if(entry.clinic)hospitalDetails(entry,city.b[id],base,top)
    else dress(art,entry,city.b[id],id,base,top,height,d.r,city.b)
   }
-  const localRoof=id===3578?'#684537':id===3524?'#777974':lakeRoof[id]??ostRoof[id]??kirRoof[id]??zanRoof[id]??medRoof[id]??octRoof[id]??erRoof[id]??lomRoof[id]??podRoof[id]??voyRoof(id),localWall=kolColors[id]??clinicColors[id]??mirColors[id]??(id===7918?'#dd9a67':id===15662?'#d6b061':id===1642?'#e4d9bf':lakeWall[id]??ostWall[id]??kirWall[id]??zanWall[id]??medWall[id]??octWall[id]??erWall[id]??lomWall[id]??podWall[id]??voyWall(id))
+  const localRoof=id===1752?'#74665e':id===3578?'#684537':id===3524?'#777974':lakeRoof[id]??ostRoof[id]??kirRoof[id]??zanRoof[id]??medRoof[id]??octRoof[id]??erRoof[id]??lomRoof[id]??podRoof[id]??voyRoof(id),localWall=id===1752?'#f3ede4':kolColors[id]??clinicColors[id]??mirColors[id]??(id===7918?'#dd9a67':id===15662?'#d6b061':id===1642?'#e4d9bf':lakeWall[id]??ostWall[id]??kirWall[id]??zanWall[id]??medWall[id]??octWall[id]??erWall[id]??lomWall[id]??podWall[id]??voyWall(id))
   if(localRoof)roof.set(localRoof)
   if(localWall)color.set(localWall)
   const wallTone=['#e3dbca','#c4b8aa','#e4dfd4','#cac1ae','#d2b7a0','#d3cabe','#ded6c9']
@@ -1643,7 +1653,7 @@ function put(m,x,y,z,w,h,d,color,angle=0,slope=0){
 const matte=color=>new T.MeshLambertMaterial({color,flatShading:true}),box=new T.BoxGeometry()
 function upload(...arr){for(let m of arr){m.instanceMatrix.needsUpdate=true;m.instanceMatrix.clearUpdateRanges();if(m.count)m.instanceMatrix.addUpdateRange(0,16*m.count);if(m.instanceColor){m.instanceColor.clearUpdateRanges();if(m.count)m.instanceColor.addUpdateRange(0,3*m.count);m.instanceColor.needsUpdate=true}}}
 import {canopyBatches,speciesAt} from './canopy.js?v=1'
-import {fences} from './fences.js?v=28'
+import {fences} from './fences.js?v=29'
 let showFences,canopy,px=Infinity,pz=Infinity,pd=0,treeEyeX=Infinity,treeEyeZ=Infinity
 function forest(){
  showFences=fences(scene,touchDevice)
@@ -1686,6 +1696,8 @@ function grow(){
   // Keep generated crowns off the MiG pedestal and the pavilion pool.
   if(x>15&&x<107&&z> -160&&z< -112)continue
   if(abs(x+347)<7.5&&abs(z-543)<9.6)continue
+  if(x>-12&&x<30&&z>616&&z<886&&lowerClear(x,z))continue
+  if(x>25&&x<42&&z>890&&z<913)continue
   // Keep generated garden trees outside the fenced basketball court.
   if(abs(x+81)<21&&abs(z+1672)<18){
    const u=x+36,v=z+1687
@@ -1768,7 +1780,7 @@ function traffic(){
  trafficControl=trafficPlan(roadRoutes,conflicts)
  signalUpdate=signalLights(trafficControl.signals,carGroup,T,batch,put,upload,bridgeGround,touchDevice)
  nearCars=createVehicles(carGroup,touchDevice,prepareFade)
- parking=createParking(carGroup,touchDevice,lampSites,zebraSites,hotelBays(d.r[10][2]).concat(mallBays(),hallBays(),shopBays(),lyceumBays(),bays94(d.r),bays151(d.r),rebrovaBays(),stationBays(),slopeBays(d.r),firstBays(),birchBays(),miraBays(),herzenBays(),libraryBays(),yanBays(),chkalovBays(),roseBays(),museumBays(),hillBays(),cascadeBays(d.r),volBays(d.r),pruBays(d.r),kirovBays(d.r),gateBays(),riseBays(d.r),aviationBays(d.r),zhBays(d.r),dzBays(d.r),perBays(d.r),sanBays(d.r),geBays(d.r),kolBays(d.r),lerBays(d.r),darBays(d.r),marketBays(d.r),oktBays(d.r),interBays(d.r),kurgBays(d.r),katBays(d.r),ermBays(d.r),zetBays(d.r),velBays(d.r),mosBays(d.r),shirBays(d.r),kubBays(d.r),rubBays(d.r),krupBays(d.r),telBays(d.r),kutBays(d.r),ozBays(d.r),kuiBays(d.r),gubBays(d.r),linBays(d.r),dekBays(d.r),dobBays(d.r),zhukBays(d.r),profBays(d.r),pikBays(d.r),olBays(d.r),pruBays(d.r),voyBays(d.r),podBays(d.r),lomBays(d.r),erBays(d.r),octBays(d.r),medBays(d.r),zanBays(d.r),kirBays(d.r),ostBays(d.r),lakeBays(d.r),woodBays(d.r),safBays(d.r),luchBays(d.r),gorBays(d.r),rowBays(d.r),shaRowBays(d.r),eskRowBays(d.r),mirWallBays(d.r),plazaBays(),clinicDriveBays(d.r),clinicBays()))
+ parking=createParking(carGroup,touchDevice,lampSites,zebraSites,hotelBays(d.r[10][2]).concat(mallBays(),hallBays(),shopBays(),lyceumBays(),bays94(d.r),bays151(d.r),rebrovaBays(),stationBays(),slopeBays(d.r),firstBays(),birchBays(),miraBays(),herzenBays(),libraryBays(),yanBays(),chkalovBays(),roseBays(),museumBays(),hillBays(),cascadeBays(d.r),volBays(d.r),pruBays(d.r),kirovBays(d.r),gateBays(),riseBays(d.r),aviationBays(d.r),zhBays(d.r),dzBays(d.r),perBays(d.r),sanBays(d.r),geBays(d.r),kolBays(d.r),lerBays(d.r),darBays(d.r),marketBays(d.r),oktBays(d.r),interBays(d.r),kurgBays(d.r),katBays(d.r),ermBays(d.r),zetBays(d.r),velBays(d.r),mosBays(d.r),shirBays(d.r),kubBays(d.r),rubBays(d.r),krupBays(d.r),telBays(d.r),kutBays(d.r),ozBays(d.r),kuiBays(d.r),gubBays(d.r),linBays(d.r),dekBays(d.r),dobBays(d.r),zhukBays(d.r),profBays(d.r),pikBays(d.r),olBays(d.r),pruBays(d.r),voyBays(d.r),podBays(d.r),lomBays(d.r),erBays(d.r),octBays(d.r),medBays(d.r),zanBays(d.r),kirBays(d.r),ostBays(d.r),lakeBays(d.r),woodBays(d.r),safBays(d.r),luchBays(d.r),gorBays(d.r),rowBays(d.r),shaRowBays(d.r),eskRowBays(d.r),mirWallBays(d.r),plazaBays(),clinicDriveBays(d.r),clinicBays(),fortYardBays(d.r)))
  let cap=8400
  tail=batch(box,new T.MeshBasicMaterial({color:0xff351a}),cap*2,carGroup)
  targets=[batch(box,matte(0xffffff),cap*4,carGroup),batch(box,matte('#354960'),cap,carGroup),batch(box,matte('#212635'),cap*2,carGroup)]
@@ -2252,7 +2264,7 @@ async function setup(){
  for(const build of [ermStreet,fortEdge,ermEdge,podEdge])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [katStreet,katEast,katMid,katWest])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [depotWalk,depotLot,depotEdge,spaGate])build(art,height,d.r,d.p,city.b,lampSites)
- for(const build of [clinicDrive,clinicCourt,chapelGate,ermGate,mirWall,mirGarden,sapLane,mirPlaza,rowStreet,rowShops,rowSha,rowEsk,gorGate,gorLane,gorSouth,gorWalk,luchTunnel,luchBend,luchCanopy,luchGrove,safCourt,safIron,safNorth,safPost,galleryCourt,hotelCourt,hallCourt,rebDetail])build(art,height,d.r,d.p,city.b)
+ for(const build of [parkGate,lowerAlley,parkCafe,fortYard,clinicDrive,clinicCourt,chapelGate,ermGate,mirWall,mirGarden,sapLane,mirPlaza,rowStreet,rowShops,rowSha,rowEsk,gorGate,gorLane,gorSouth,gorWalk,luchTunnel,luchBend,luchCanopy,luchGrove,safCourt,safIron,safNorth,safPost,galleryCourt,hotelCourt,hallCourt,rebDetail])build(art,height,d.r,d.p,city.b)
  for(const build of [kurgStreet,kurgWest,kurgMid,kurgEast])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [interStreet,interEdge,elbrEdge,oktFront,odesFront,liebFront,oktStreet])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [marketFront,gubinEdge,kuibEdge,marketStreet])build(art,height,d.r,d.p,city.b,lampSites)
@@ -3336,6 +3348,7 @@ async function start(){
  prepareLuch(d)
  prepareGor(d)
  prepareSap(d)
+ prepareParkGate(city)
  prepareKol(city)
  prepareKolEast(city)
  prepareChapel(d)

@@ -1,3 +1,4 @@
+import {lowerRails} from './lowerAlley.js?v=1'
 import {prudRails} from './prudBridge.js?v=1'
 import {yanRails} from './yanBridge.js?v=1'
 import {overpassRails} from './northExit.js?v=1'
@@ -241,6 +242,7 @@ export function buildBridges(scene,art,map,height){
    }
   }
   if(special){lady(art,b,point,height);continue}
+  if(road&&hypot(b.x-22,b.z-619)<3){lowerRails(art,b,point);continue}
   if(b.road&&hypot(b.x+452,b.z-90)<5){yanRails(art,b,point);continue}
   if(prof){
    const t=atan2(b.dz,b.dx),n=8,delta=2*half/n
