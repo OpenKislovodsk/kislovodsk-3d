@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js'
-import {boulevardSound,quietRange} from './boulevardSound.js?v=1'
+import {boulevardSound,quietRange} from './boulevardSound.js?v=3'
 
 const {smoothstep}=T.MathUtils
 const up=new T.Vector3(0,1,0)
