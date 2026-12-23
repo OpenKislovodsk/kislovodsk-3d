@@ -1,3 +1,4 @@
+import {indexStreetLabels,layoutStreetLabels} from './street-labels.js?v=1'
 import {prepareForest,forestRoad,forestLamp,paintForestRoad} from './forestRoad.js?v=1'
 import {forestSlope} from './forestSlope.js?v=1'
 import {pyatRoad,paintPyatBump} from './pyatRoad.js?v=2'
@@ -2783,7 +2784,7 @@ function menu(){
    defaults[id]=on[id]=!isTag
    let label=document.createElement('label')
    label.className='toggle'
-   label.innerHTML='<i style="--ink:'+(ink[key]||'#b9cec5')+'"></i>'+names[key]+(isTag?' ('+(counts.get(key)||0)+')':'')+'<input class="ds-input" type="checkbox" role="switch" id="'+id+'" '+(on[id]?'checked':'')+'>'
+   label.innerHTML='<i style="--ink:'+(ink[key]||'#b9cec5')+'"></i>'+names[key]+(isTag&&key!=='street'?' ('+(counts.get(key)||0)+')':'')+'<input class="ds-input" type="checkbox" role="switch" id="'+id+'" '+(on[id]?'checked':'')+'>'
    label.lastChild.onchange=e=>switchLayer(id,e.target.checked)
    root.append(label)
   }
@@ -2956,6 +2957,51 @@ function eligibleTag(i){
 }
 const staticLabels=matchMedia('(prefers-reduced-motion: reduce)')
 let tagIndex,tagTime,following=false
+let streetIndex
+const streetNames=new Map()
+const streetMeasure=document.createElement('canvas').getContext('2d')
+streetMeasure.font='600 12px system-ui'
+const streetWidths=new Map()
+
+function drawStreetNames(layer,W,H,markers){
+ let labels=[]
+ if(on.tagstreet&&dist<=2300&&!modes?.ground){
+  streetIndex??=indexStreetLabels(d.r,d.p)
+  function project(x,z){
+   vector.set(x,height(x,z)+.2,z).project(cam)
+   if(vector.z<=-1||vector.z>=1)return null
+   return {x:(1+vector.x)*W/2,y:(1-vector.y)*H/2}
+  }
+  function measure(name){
+   if(!streetWidths.has(name))streetWidths.set(name,Math.ceil(streetMeasure.measureText(name).width))
+   return streetWidths.get(name)
+  }
+  const avoid=[...document.querySelectorAll('aside,nav,#bar,#settingsButton')].map(el=>el.getBoundingClientRect())
+  for(const {n,u,v} of markers.values()){
+   const halfWidth=min(215,22+n.length*8)/2+6
+   avoid.push({left:u-halfWidth,right:u+halfWidth,top:v-34,bottom:v+5})
+  }
+  labels=layoutStreetLabels(streetIndex,{x:X,z:Z,distance:dist,width:W,height:H,project,measure,avoid})
+ }
+ const next=new Set()
+ for(const {name,key,x,y,angle} of labels){
+  next.add(key)
+  let label=streetNames.get(key)
+  if(!label){
+   label=document.createElement('span')
+   label.className='street-name'
+   label.textContent=name
+   label.setAttribute('aria-hidden','true')
+   streetNames.set(key,label)
+   layer.prepend(label)
+  }
+  label.style.transform='translate3d('+x+'px,'+y+'px,0) translate(-50%,-50%) rotate('+angle+'rad)'
+ }
+ for(const [key,label] of streetNames)if(!next.has(key)){
+  label.remove()
+  streetNames.delete(key)
+ }
+}
 function drawTags(t){
  const elapsed=t-tagTime
  tagTime=t
@@ -2982,7 +3028,7 @@ function drawTags(t){
   })
  }
  if(chosen>=0&&places[chosen]&&places[chosen][3]!=='view'&&(chosen!==6||on.tagspa))ids.push(chosen)
- for(const [k,list] of tagIndex)if(on['tag'+k])for(const i of list)if(i!==chosen)ids.push(i)
+ for(const [k,list] of tagIndex)if(k!=='street'&&on['tag'+k])for(const i of list)if(i!==chosen)ids.push(i)
  for(let i of ids){
   const [n,x,z,k]=places[i],rec=atlas.index.get(i)
   if(k==='view'||n==='Достопримечательность')continue
@@ -3004,6 +3050,7 @@ function drawTags(t){
   }
   next.set(i,{n,u,v,ax,ay,k,d:hypot(ax-mx,ay-my)})
  }
+ drawStreetNames(layer,W,H,next)
  layer.classList.toggle('dense',next.size>45)
  let changed=[...activeTags].filter(([i,b])=>!next.has(i)&&!b.leaving).map(([i,b])=>b.rad)
  for(let [i,o] of next)if(!activeTags.has(i)||activeTags.get(i).leaving)changed.push(o.d)
@@ -3032,12 +3079,11 @@ function drawTags(t){
   b.rad=d;b.u=u;b.v=v
   const depth=String(i===chosen?places.length+1:i+1)
   if(b.style.zIndex!==depth)b.style.zIndex=depth
-  const labelClass='tag'+(k==='street'&&i!==chosen?' street':'')+(i===chosen?' active':'')+(overview?' mini':'')
+  const labelClass='tag'+(i===chosen?' active':'')+(overview?' mini':'')
   if(b.className!==labelClass)b.className=labelClass
   if(start)b.style.setProperty('--tag-color',({sight:'#fa4448',spa:'#efac24',hotel:'#ad66fa'}[k]||ink[k]))
   b.style.transform='translate3d('+u+'px,'+v+'px,0) translate(-50%,-100%)'
   const line=b.line,base=v,dy=ay-base
-  line.hidden=k==='street'&&i!==chosen
   if(start)line.style.setProperty('--ink',ink[k])
   line.style.width=hypot(ax-u,dy)+'px'
   line.style.transform='translate('+u+'px,'+base+'px) rotate('+Math.atan2(dy,ax-u)+'rad)'
