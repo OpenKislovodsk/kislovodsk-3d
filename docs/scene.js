@@ -22,6 +22,9 @@ import {ordzhWest} from './ordzhWest.js?v=1'
 import {ordzhEast,paintOrdzhEast} from './ordzhEast.js?v=1'
 import {belorechWest} from './belorechWest.js?v=1'
 import {belorechEast} from './belorechEast.js?v=1'
+import {martaWest} from './martaWest.js?v=1'
+import {martaMiddle} from './martaMiddle.js?v=1'
+import {martaEast} from './martaEast.js?v=1'
 import {engels,engelsCrossings,engelsFront,engelsFrontStyle,engelsWalks,paintEngels} from './engels.js?v=2'
 import {paintVashMarkings,vashApproach} from './vashMarkings.js?v=3'
 import {veselayaCourt,paintVeselayaCourt} from './veselayaCourt.js?v=1'
@@ -716,7 +719,8 @@ function markings(c,roads,junctions,x,z,b,real,fine){
     if(extra===0)stroke(r.p,r.w+.28,real?'#888684':'#bcb8ae')
     continue
    }
-   stroke(r.p,r.w+extra,color)
+   const marta=r.a===d.r[47][2]||r.a===d.r[1989][2]||r.a===d.r[183][2]
+   stroke(r.p,r.w+extra,!extra&&marta?(real?'#777577':'#9a9998'):color)
   }
  }
  c.lineCap='butt'
@@ -871,6 +875,24 @@ function markings(c,roads,junctions,x,z,b,real,fine){
   if(r.a===d.r[2946][2]||r.a===d.r[1428][2])continue
   if(r.a===d.r[37][2]||r.a===d.r[48][2]||r.a===d.r[928][2]||r.a===d.r[2957][2])continue
   if(r.a===d.r[33][2]||r.a===d.r[378][2]||r.a===d.r[381][2]||r.a===d.r[973][2])continue
+  if(r.a===d.r[47][2]||r.a===d.r[1989][2]||r.a===d.r[183][2]){
+   const solid=r.a===d.r[47][2]?[[292,339]]:r.a===d.r[1989][2]?[[424,455],[625,660]]:[[676,725],[800,819]]
+   const line=stripe(r,0)
+   c.save()
+   c.beginPath()
+   c.rect(x-b,z-b,2*b,2*b)
+   for(const [left,right] of solid)c.rect(left,-1880,right-left,360)
+   c.clip('evenodd')
+   stroke(line,.14,'#eeece5',[3.1,4.9])
+   c.restore()
+   for(const [left,right] of solid){
+    c.save()
+    c.beginPath();c.rect(left,-1880,right-left,360);c.clip()
+    stroke(line,.14,'#eeece5')
+    c.restore()
+   }
+   continue
+  }
   if(r.a===d.r[19][2]){
    stroke(stripe(r,0),.143,'#ede9dc',[3,4.8])
    for(const [i,j] of [[0,12],[18,36],[44,50],[60,70]])stroke(stripe({a:r.a.slice(i,j),lines:new Map()},0),.15,'#ede9dc')
@@ -2435,6 +2457,9 @@ async function setup(){
  engels(art,height,d)
  belorechWest(art,height,d)
  belorechEast(art,height,d)
+ martaWest(art,height,d)
+ martaMiddle(art,height,d)
+ martaEast(art,height,d)
  zmk(art,height)
  vashEast(art,height,d.r)
  osipEast(art,height,d.r)
