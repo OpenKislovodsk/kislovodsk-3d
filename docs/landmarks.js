@@ -1284,9 +1284,9 @@ function surbVardan(studio,height){
 import {narzan,smallCascade,redStones,cranes} from './heritage.js?v=2'
 import {boulevard} from './boulevard.js?v=1'
 import {staircase} from './staircase.js?v=1'
-import {restoreModel} from './model-library.js?v=2'
+import {restoreModel} from './model-library.js?v=3'
 import {krugozor} from './krugozor.js?v=1'
-import {citySites,cityCodes,stadiumDetails} from './civic.js?v=1'
+import {citySites,cityCodes,stadiumDetails} from './civic.js?v=2'
 export const sites=[
  ...citySites,
  ['olympic',210,-2274,(s,h)=>sports(s,h(210,-2274))],

@@ -38,6 +38,11 @@ assert.ok(Math.abs(cars.instanceMatrix.array[1])<1e-7)
 assert.ok(Math.abs(cars.instanceMatrix.array[5]-.82)<1e-6)
 updateBoulevard(35,13.5,.7,-2400,4200,175)
 for(const group of [fountain,wheel,dial])assert.ok(!group.visible)
+const circus=decodeModel(Uint8Array.from(read('monuments/circus.glb')).buffer)
+assert.ok(circus.groups.some(g=>g.info.geo==='ringRoof'))
+for(const {pos,rot,size} of circus.groups){
+ assert.ok(pos.every(Number.isFinite)&&rot.every(Number.isFinite)&&size.every(Number.isFinite))
+}
 const stairs=decodeModel(Uint8Array.from(read('monuments/cascade.glb')).buffer)
 let columns=0,steps=0
 for(const {info,size} of stairs.groups)for(let i=0;i<size.length;i+=3){

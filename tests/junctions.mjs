@@ -165,6 +165,7 @@ console.log('Oncoming priority, queue of six, full stop and ordered restart pass
 const congressHeads=simulation.signals.filter(({stop:{junction:j}})=>j.x===-122&&j.z===-1358)
 assert.equal(congressHeads.length,2)
 assert.ok(!simulation.signals.some(({stop:{junction:j}})=>j.x===-149&&j.z===-1258))
+assert.ok(!simulation.signals.some(({stop:{junction:j}})=>j.x===-89&&j.z===-1486))
 const walkNode=congressHeads[0].stop.junction
 assert.equal(walkNode.groups,1)
 assert.equal(walkNode.pedestrian,20)

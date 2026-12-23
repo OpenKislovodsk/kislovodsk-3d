@@ -35,7 +35,7 @@ export function junctions(routes){
   // The crossing by the congress centre has a pedestrian phase
   // but only one vehicle axis. Rechnoy is an unsignalled side street.
   const crossingOnly=x===-122&&z===-1358&&arms.length===2
-  const rechnoy=x===-149&&z===-1258
+  const unsignalled=(x===-149&&z===-1258)||(x===-89&&z===-1486)
   if(arms.length<3&&!crossingOnly)continue
   // Keep the marked roundabout free of signal poles.
   const circle=hypot(x+341,z+616)<26
@@ -50,7 +50,7 @@ export function junctions(routes){
   junction.entries=[]
   junction.groups=axes.length
   junction.crossingOnly=crossingOnly
-  junction.lit=crossingOnly||!rechnoy&&!circle&&(width>=7.5||width>=6&&arms.length>=4)&&arms.filter(a=>a.width>=4.8).length>=3
+  junction.lit=crossingOnly||!unsignalled&&!circle&&(width>=7.5||width>=6&&arms.length>=4)&&arms.filter(a=>a.width>=4.8).length>=3
   junction.seconds=junction.lit?17:10
   junction.pedestrian=crossingOnly?20:0
   junction.offset=abs(round(x*3+z*7))%(junction.seconds*axes.length)

@@ -63,53 +63,57 @@ function star(o,x,y,z,r,color){
 }
 function circus(studio,h){
  const c=origin(studio,h,-24,-1552,1.81)
- c.cyl(0,-1,0,45.4,5.4,'#978b7d')
- c.cyl(0,6.58,0,44.5,10.3,glass)
- c.cyl(0,11.87,0,47,.71,cream)
- c.part('orb',0,11.86,0,46.86,22.54,46.86,'#bbc4ca')
- for(let i=0;i<48;i++){
-  const f=c.frame(0,0,0,i*PI/24)
-  const ribs=j=>[0,11.97+11.28*sin(j*PI/24),23.57*cos(j*PI/24)]
-  for(let j=0;j<11;j++)f.rod(...ribs(j),...ribs(j+1),.123,cream)
-  f.box(0,11.8,23.33,3.09,.75,.87,cream)
-  f.box(0,11.36,23.41,3.09,.13,.58,gold)
-  f.box(0,3.86,22.45,3.05,.44,.91,'#d4cfc6')
-  f.box(0,7.65,22.27,2.94,7.16,.19,pane[i%4],0,0,1)
-  f.box(0,2.51,22.34,2.8,2.42,.23,glass)
-  for(const y of [5.09,8.47,10.73])f.box(0,y,22.5,2.97,.082,.12,steel)
-  f.rod(-1.46,1.1,22.41,-1.53,11.6,23.14,.19,cream)
-  f.rod(i%2?1.42:-1.42,1,22.44,i%2?-1.5:1.5,11.68,23.16,.41,cream)
-  if(i%4===1){
-   const t=f.frame(.39,8.35,22.57)
-   arc(t,0,0,0,.93,0,2*PI,.12,gold)
-   star(t,0,0,.05,.81,i%8===1?'#fdc238':'#e87655')
-  }
+ const white='#f0eee5',alloy='#979c9f',roof='#b1b0a9'
+ // Shallow segmented roof with a ventilated drum and an open sign frame.
+ c.cyl(0,-.73,0,44.6,3.35,'#998d7b')
+ c.cyl(0,6.1,0,44,10.82,glass)
+ c.part('ringRoof',0,15,0,47.2,7,47.2,roof)
+ for(let i=0;i<16;i++){
+  const f=c.frame(0,0,0,i*PI/8)
+  f.rod(0,11.55,23.61,0,18.58,8.5,.121,alloy)
+  f.box(0,6.16,22.01,8.89,10.72,.14,pane[i%4],0,0,1)
+  for(const y of [3.3,5.91,8.38,10.95])f.box(0,y,22.15,8.9,.095,.14,steel)
+  for(let j=-3;j<=3;j++)f.box(j*1.19,5.97,22.15,.059,10.9,.15,steel)
+  doors(f.frame(0,.64,22.2),2,2.28,2.67)
+  // Inverted white infill between the triangular glass openings.
+  const panel=f.frame(0,0,0,PI/16)
+  panel.part('pyr',0,6.15,22.98,9.24,11.08,1.13,white,0,PI)
+  for(const k of [-1,1])panel.rod(0,.53,22.92,k*4.58,11.76,23.24,.52,cream)
+  panel.box(0,.51,22.91,1.17,.47,1.18,stone)
+  panel.box(0,11.54,23.19,9.28,.31,.78,white)
  }
- c.cyl(0,23.02,0,6.38,1.3,dark)
- c.cyl(0,23.72,0,6.72,.27,steel)
- c.cyl(0,25.41,0,.09,3.63,steel)
- for(let i=0;i<3;i++)c.box(.95,27.08-i*.38,0,1.93,.39,.07,[cream,blue,red][i])
+ for(let j=0;j<6;j++)c.cyl(0,18.49+j*.21,0,16.99+j*.32,.17,j%2?alloy:'#696760')
+ for(let i=0;i<32;i++){
+  const f=c.frame(0,0,0,i*PI/16)
+  f.rod(0,19.46,9,0,22.19,9.65,.061,steel)
+  for(const y of [19.78,21.24])f.box(0,y,9+(y-19.46)*.24,1.92,.049,.064,steel)
+ }
  const entry=c.frame(0,.8,21)
  entry.box(0,1.75,-.5,21.5,4.27,4.7,'#c4bcae')
  doors(entry.frame(0,.06,1.91),12,19.4,3.39)
  awning(entry.frame(0,0,1.19),23,4.28)
  flight(entry.frame(0,.13,2.4),22,10)
- entry.box(0,4.41,5.14,23,1.52,.6,red)
- entry.sign(0,4.41,5.47,22.72,1.49,'КИСЛОВОДСКИЙ ГОСУДАРСТВЕННЫЙ ЦИРК','#ffe8a0',red)
- for(let i=-3;i<=3;i++)entry.box(i*3.24,5.25,5.25,2.88,.073,.16,gold,0,0,2)
+ entry.box(0,4.41,5.14,23,1.52,.6,white)
+ entry.sign(0,4.41,5.47,22.72,1.49,'КИСЛОВОДСКИЙ ГОСУДАРСТВЕННЫЙ ЦИРК',cream,'#373a54')
  // Free-standing channel letters above the dome.
  const word=[[[0,4,0,0],[0,0,2.5,0],[2.5,0,2.5,4],[2.5,.1,2.5,-.6]],
  [[0,0,0,4],[0,0,2.5,4],[2.5,0,2.5,4]],
  [[0,0,0,4],[0,4,2.26,4],[2.26,4,2.26,2],[2.26,2,0,2]],
  [[0,0,0,4],[0,1.9,2.47,4],[0,2.18,2.47,0]]]
- for(let j=0;j<4;j++){
-  const t=c.frame(-6.7+j*3.63,19.85,17.1)
-  for(const x of [.22,2.25])t.rod(x,0,0,x,-2.2,-1.6,.13,dark)
-  for(const [x,y,u,v] of word[j]){
-   t.rod(x,y,0,u,v,0,.73,'#bf2930')
-   t.rod(x,y,.33,u,v,.33,.34,'#ffda67',2)
+ function letters(frame,scale,tint){
+  for(let j=0;j<4;j++)for(const [x,y,u,v] of word[j]){
+   const start=j*3.6-6.63
+   frame.rod((x+start)*scale,y*scale,0,(u+start)*scale,v*scale,0,.56*scale,tint)
   }
  }
+ for(let j=0;j<8;j++){
+  const f=c.frame(0,0,0,j*PI/4)
+  letters(f.frame(0,20.09+.24*sin(j*PI/2),9.6),.332,j%2?'#cb3035':'#f6c132')
+ }
+ const front=c.frame(0,0,0,-PI/4)
+ for(const x of [-2,2])front.rod(x,10.5,22.68,x,13.05,23.96,.11,steel)
+ front.box(0,12.02,23.96,6.87,2.32,.19,'#493741')
+ letters(front.frame(0,11.14,24.18),.47,'#ffd454')
 }
 function shield(o){
  // Azure shield, golden sun and a silver bowl with three spring jets.

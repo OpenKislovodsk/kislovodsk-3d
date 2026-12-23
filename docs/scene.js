@@ -1,9 +1,10 @@
+import {paintCircus,circusSquare,circusPaving} from './circus-square.js?v=1'
 import {shopBays,shopFront,shopWalk,paintShop,arcade} from './pobedy29.js?v=1'
 import {paintDrive,driveDetails,hallBays,clearDrive,levelHallLot} from './administration.js?v=1'
 import {squareGrade,squareDeck,intersection,roundedFront,paintSquare} from './liebknecht.js?v=3'
 import {mallGrade,mallBays,mallStreet,paintMall,adjustMallLights} from './city-centre.js?v=1'
 import {hotelFront} from './bristol.js?v=1'
-import {pobedyStreet,paintPobedy,hotelBays,hotelGrade} from './pobedy.js?v=6'
+import {pobedyStreet,paintPobedy,hotelBays,hotelGrade} from './pobedy.js?v=7'
 import {stationStreet,forecourtHeight} from './vokzalnaya.js?v=2'
 import {addParkPaths,parkPaint,plantPark,parkShrubs} from './park.js?v=1'
 import {railwayScenery,railwayTraffic} from './railway.js?v=1'
@@ -22,7 +23,7 @@ import {pedestrians} from './pedestrians.js?v=6'
 import {vehicles as createVehicles} from './vehicles.js?v=5'
 import {createParking} from './parking.js?v=6'
 let parking
-import {trafficPlan,signalLights} from './junctions.js?v=7'
+import {trafficPlan,signalLights} from './junctions.js?v=8'
 let trafficControl,signalUpdate
 import conflicts from './conflicts.js?v=3'
 import {trafficRoutes,demand} from './traffic.js?v=3'
@@ -33,12 +34,12 @@ import {horizon} from './horizon.js?v=52'
 let updateEarth
 let sky,weather,pins,winter=false
 import {register} from './catalog.js?v=46'
-import {studio} from './studio.js?v=40'
+import {studio} from './studio.js?v=41'
 import {dress} from './architecture.js?v=19'
 import {ranges,lakeBed,borgustan} from './ranges.js?v=51'
 import {waterfront} from './waterfront.js?v=37'
-import {landmarks,sportsGrade,sites} from './landmarks.js?v=50'
-import {loadModels} from './model-library.js?v=2'
+import {landmarks,sportsGrade,sites} from './landmarks.js?v=51'
+import {loadModels} from './model-library.js?v=3'
 let relays,atlas,art,lake,waters,ridgeData,mountains
 import * as T from './three.module.min.js'
 import {plaza} from './plaza.js?v=41'
@@ -357,7 +358,7 @@ function markings(c,roads,junctions,x,z,b,real,fine){
   const singleCentre=r.a===d.r[10][2] && r.a[0]===-327 && r.a[1]===-770
   if(singleCentre){
    c.save()
-   c.beginPath();c.rect(-350,-1481,280,698);c.clip()
+   c.beginPath();c.rect(-350,-1565,310,782);c.clip()
    stroke(stripe(r,0),.16,'#faf6e9',[3,5])
    // Leave a broken line at Rechnoy and the access to the square.
    c.beginPath()
@@ -365,11 +366,12 @@ function markings(c,roads,junctions,x,z,b,real,fine){
    c.rect(-175,-1310,80,48)
    c.rect(-153,-1376,63,39)
    c.rect(-153,-1481,83,84)
+   c.rect(-108,-1565,68,56)
    c.clip()
    stroke(stripe(r,0),.16,'#faf6e9')
    c.restore()
    c.save()
-   c.beginPath();c.rect(-350,-1481,280,698);c.rect(x-b,z-b,2*b,2*b);c.clip('evenodd')
+   c.beginPath();c.rect(-350,-1565,310,782);c.rect(x-b,z-b,2*b,2*b);c.clip('evenodd')
   }
   for(let i=1;i<lanes;i++){
    let offset=w*(i/lanes-.5)
@@ -514,6 +516,7 @@ function roads(){
   if(abs(x+280)<b+55&&abs(z+940)<b+72||abs(x+148)<b+57&&abs(z+1297)<b+91)paintPobedy(c,d.r[10][2])
   if(abs(x+144)<b+65&&abs(z+1405)<b+56)paintDrive(c)
   if(abs(x+102)<b+37&&abs(z+1453)<b+46)paintShop(c)
+  if(abs(x+50)<b+66&&abs(z+1536)<b+70)paintCircus(c)
   tx.needsUpdate=true
   return tx
  }
@@ -826,6 +829,7 @@ function buildings(){
   let [k,h,f,src,title,a]=city.b[id],pts=[]
   if(id===147||id===195||id===12664||id===1788||id===238||id===286||id===1625||id===2289||id===3462||id===1781||id===1540||id===2288||id===1636||id===1724||id===1711)continue
   if(title==="Плаза"&&k==="spa"||[1592,1535,1585,2273,3139,15076,2565,2678,4300,5501,15070,15069,1802,290,288,207,1593,3592,5360,5357,1794,2793,12670,2276,137].includes(id))continue
+  if(id===5500||id===5502)continue
   const rounded=id===5519
   if(rounded){
    k=city.b[id][0]='public'
@@ -953,6 +957,7 @@ function grow(){
   }
   // Keep generated crowns off the MiG pedestal and the pavilion pool.
   if(x>15&&x<107&&z> -160&&z< -112)continue
+  if(abs(x+50)<82&&abs(z+1536)<76&&circusPaving(x,z))continue
   if(clearDrive(x,z)||boulevardClear(x,z)||sportsGrade(x,z,null)||hypot(x-230,z+123)<8||hypot(x+248,z+256)<5)continue
   if((x+1902)**2+(z+1490)**2<12**2||(x-30)**2+(z-737)**2<15**2)continue
   if((x+239)**2+(z-712)**2<27**2||(x+453)**2+(z-604)**2<19**2)continue
@@ -1410,6 +1415,7 @@ async function setup(){
  stationStreet(art,height)
  pobedyStreet(art,height,d.r[10])
  shopFront(art,height)
+ circusSquare(art,height)
  arcade(art,height)
  driveDetails(art,height,[[-110.415,-1373.373],[-99.835,-1414.176]])
  mallStreet(art,height)

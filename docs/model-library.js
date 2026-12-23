@@ -30,7 +30,7 @@ export async function loadModels(sites){
   while(next<sites.length){
    const [name]=sites[next++]
    try{
-    const res=await fetch(new URL('./monuments/'+name+'.glb?v=2',import.meta.url),{signal:AbortSignal.timeout(6500)})
+    const res=await fetch(new URL('./monuments/'+name+'.glb?v='+(name==='circus'?3:2),import.meta.url),{signal:AbortSignal.timeout(6500)})
     if(!res.ok)throw Error(res.status)
     assets.set(name,decodeModel(await res.arrayBuffer()))
    }catch(e){console.warn('Встроенная модель',name,e)}

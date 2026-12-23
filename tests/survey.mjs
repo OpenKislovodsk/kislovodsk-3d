@@ -61,7 +61,7 @@ pobedyStreet(studio(null,{
   directions.push(text[0])
  }
 }),()=>0,roads[10])
-assert.equal(trunks.length,32)
+assert.equal(trunks.length,38)
 assert.equal(limits.length,3)
 assert.ok(limits.every(([x,z])=>z< -1245&&z> -1310))
 assert.deepEqual(directions,['↑','←','←'])
@@ -209,3 +209,18 @@ for(const [i,[x,z,yaw]] of angled.entries()){
   assert.ok(Math.abs(lotHeight(u,v)-lotHeight(x,z)-grade*f)<.099)
  }
 }
+
+import {circusSquare,circusPaving} from '../docs/circus-square.js'
+const approach=[]
+circusSquare(studio(null,{
+ part(){},
+ sign(layer,far,x,y,z,angle,width,h,text){
+  if(text==='40'||text==='P'){
+   assert.ok(Math.cos(angle)>.9)
+   approach.push(text)
+  }
+ }
+}),()=>0)
+assert.deepEqual(approach,['40','P'])
+assert.ok(circusPaving(-51,-1507))
+assert.ok(!circusPaving(-84,-1505))
