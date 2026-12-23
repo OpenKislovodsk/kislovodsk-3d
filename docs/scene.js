@@ -1,10 +1,10 @@
-import {paintCircus,circusSquare,circusPaving} from './circus-square.js?v=1'
+import {paintCircus,circusSquare,circusPaving} from './circus-square.js?v=2'
 import {shopBays,shopFront,shopWalk,paintShop,arcade} from './pobedy29.js?v=1'
 import {paintDrive,driveDetails,hallBays,clearDrive,levelHallLot} from './administration.js?v=1'
 import {squareGrade,squareDeck,intersection,roundedFront,paintSquare} from './liebknecht.js?v=3'
 import {mallGrade,mallBays,mallStreet,paintMall,adjustMallLights} from './city-centre.js?v=1'
 import {hotelFront} from './bristol.js?v=1'
-import {pobedyStreet,paintPobedy,hotelBays,hotelGrade} from './pobedy.js?v=7'
+import {pobedyStreet,paintPobedy,hotelBays,hotelGrade} from './pobedy.js?v=8'
 import {stationStreet,forecourtHeight} from './vokzalnaya.js?v=2'
 import {addParkPaths,parkPaint,plantPark,parkShrubs} from './park.js?v=1'
 import {railwayScenery,railwayTraffic} from './railway.js?v=1'
@@ -38,8 +38,8 @@ import {studio} from './studio.js?v=41'
 import {dress} from './architecture.js?v=19'
 import {ranges,lakeBed,borgustan} from './ranges.js?v=51'
 import {waterfront} from './waterfront.js?v=37'
-import {landmarks,sportsGrade,sites} from './landmarks.js?v=51'
-import {loadModels} from './model-library.js?v=3'
+import {landmarks,sportsGrade,sites} from './landmarks.js?v=52'
+import {loadModels} from './model-library.js?v=4'
 let relays,atlas,art,lake,waters,ridgeData,mountains
 import * as T from './three.module.min.js'
 import {plaza} from './plaza.js?v=41'
@@ -358,7 +358,7 @@ function markings(c,roads,junctions,x,z,b,real,fine){
   const singleCentre=r.a===d.r[10][2] && r.a[0]===-327 && r.a[1]===-770
   if(singleCentre){
    c.save()
-   c.beginPath();c.rect(-350,-1565,310,782);c.clip()
+   c.beginPath();c.rect(-350,-1611,325,828);c.clip()
    stroke(stripe(r,0),.16,'#faf6e9',[3,5])
    // Leave a broken line at Rechnoy and the access to the square.
    c.beginPath()
@@ -366,12 +366,13 @@ function markings(c,roads,junctions,x,z,b,real,fine){
    c.rect(-175,-1310,80,48)
    c.rect(-153,-1376,63,39)
    c.rect(-153,-1481,83,84)
-   c.rect(-108,-1565,68,56)
+   c.rect(-108,-1563,68,54)
+   c.rect(-90,-1611,62,37)
    c.clip()
    stroke(stripe(r,0),.16,'#faf6e9')
    c.restore()
    c.save()
-   c.beginPath();c.rect(-350,-1565,310,782);c.rect(x-b,z-b,2*b,2*b);c.clip('evenodd')
+   c.beginPath();c.rect(-350,-1611,325,828);c.rect(x-b,z-b,2*b,2*b);c.clip('evenodd')
   }
   for(let i=1;i<lanes;i++){
    let offset=w*(i/lanes-.5)

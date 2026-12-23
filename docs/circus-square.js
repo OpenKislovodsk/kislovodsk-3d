@@ -2,19 +2,24 @@
 const angle=Math.atan2(-64,17),c=Math.cos(angle),s=Math.sin(angle)
 export function circusPaving(x,z){
  const u=c*(x+84)+s*(z+1505),w=c*(z+1505)-s*(x+84)
- return u>=-2&&u<=79&&w>=10&&w<=64
+ return u>=-2&&u<=88&&w>=10&&w<=64
 }
 export function paintCircus(ctx){
  ctx.save()
  ctx.translate(-84,-1505)
  ctx.rotate(angle)
  ctx.fillStyle='#c5bcaa'
- ctx.fillRect(2,10,77,54)
+ ctx.fillRect(2,10,86,54)
  ctx.fillRect(-21,10,24,7)
- ctx.fillRect(-16,-14,78,4)
+ ctx.fillRect(-16,-14,126,4)
+ ctx.fillRect(78,10,32,3)
+ ctx.fillStyle='#b6a188'
+ ctx.fillRect(46,13,31,8)
+ ctx.fillStyle='#b5afa0'
+ ctx.fillRect(62,-26,7,19.6)
  ctx.fillStyle='#ac9d88'
- for(let u=18;u<=78;u+=6)ctx.fillRect(u,10,.36,54)
- for(let w=12;w<64;w+=6)ctx.fillRect(18,w,61,.36)
+ for(let u=18;u<=87;u+=6)ctx.fillRect(u,10,.36,54)
+ for(let w=12;w<64;w+=6)ctx.fillRect(18,w,70,.36)
  ctx.fillStyle='#898884'
  ctx.fillRect(2,14,15,43)
  ctx.fillStyle='#767573'
@@ -34,6 +39,17 @@ export function circusSquare(art,height){
   p.box(0,.14,0,2.2,.8,.56,i%2?'#a99a85':'#b2a18c')
   p.box(0,.59,0,2.2,.11,.72,'#ded5be')
  }
+ for(let i=0;i<6;i++){
+  const p=at(77.5+1.9*i,14)
+  p.box(0,.17,0,1.9,.85,.57,'#aa9983')
+  p.box(0,.61,0,1.9,.12,.72,'#d6cebb')
+ }
+ for(let i=0;i<8;i++){
+  const p=at(86.8+i*2.5,7.05)
+  p.cyl(0,.51,0,.083,1.18,'#485251')
+  for(const y of [.18,.96])p.box(1.25,y,0,2.5,.052,.052,'#535f59')
+  for(const y of [.18,.96])p.rod(0,y,0,2.5,1.14-y,0,.044,'#535f59')
+ }
  const booth=at(37,19.7,Math.PI)
  booth.box(0,1.24,0,10,3.22,3.7,'#eeeae0')
  booth.box(0,2.96,0,10.8,.28,4.8,'#dad8ce')
@@ -41,7 +57,8 @@ export function circusSquare(art,height){
   booth.box(i,1.65,1.87,.92,1.48,.09,'#466472')
   booth.box(i,.89,2,.99,.08,.37,'#a59f95')
  }
- booth.sign(0,2.66,1.89,2.8,.49,'КАССА','#872b26','#eeeae0',true)
+ booth.box(0,2.85,2.39,3,.57,.14,'#eeeae0')
+ booth.sign(0,2.85,2.47,2.8,.49,'КАССА','#872b26','#eeeae0',true)
  const steel='#888a88'
  const limit=at(22,7.8,Math.PI/2)
  limit.cyl(0,1.72,0,.074,3.55,steel)
@@ -71,6 +88,23 @@ export function circusSquare(art,height){
  diamond.box(0,2.56,.08,.64,.64,.05,'#fff',0,Math.PI/4)
  diamond.box(0,2.56,.11,.49,.49,.02,'#f4c424',0,Math.PI/4)
  art.level('trees',620)
+ for(let i=0;i<8;i++){
+  const p=at(48+i*5.05,7.84)
+  p.cyl(0,.92,0,.096,1.94,'#705340')
+  p.part('orb',0,2.07,0,1.61,1.43,1.61,i%2?'#697536':'#656434')
+  for(let j=0;j<6;j++)p.part('hedge',.58*Math.cos(j*1.047),2.1,.58*Math.sin(j*1.047),.58,.73,.58,j%2?'#737638':'#686532')
+ }
+ for(let u=78;u<89;u+=2.7){
+  const p=at(u,15.8)
+  p.cyl(0,.94,0,.2,2.1,'#54432d')
+  p.part('orb',0,2.06,0,3,2.21,3,'#546429')
+ }
+ const poplar=at(93,9.18)
+ poplar.cyl(0,5.1,0,.5,10.35,'#64523a')
+ for(let i=0;i<17;i++){
+  const a=i*2.4,r=1.31-i*.065
+  poplar.part('hedge',r*Math.sin(a),5.1+i*.86,r*Math.cos(a),2.65-i*.073,5.6,2.65-i*.073,i%2?'#385c2c':'#486a32')
+ }
  for(let u=28;u<=43;u+=3){
   const p=at(u,15.6)
   p.cyl(0,.56,0,.14,1.15,'#635239')

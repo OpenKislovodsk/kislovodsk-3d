@@ -78,9 +78,20 @@ function circus(studio,h){
   // Inverted white infill between the triangular glass openings.
   const panel=f.frame(0,0,0,PI/16)
   panel.part('pyr',0,6.15,22.98,9.24,11.08,1.13,white,0,PI)
-  for(const k of [-1,1])panel.rod(0,.53,22.92,k*4.58,11.76,23.24,.52,cream)
   panel.box(0,.51,22.91,1.17,.47,1.18,stone)
   panel.box(0,11.54,23.19,9.28,.31,.78,white)
+  // Raised tips of the white A-frames and a scalloped roof edge.
+  for(const k of [-1,1]){
+   f.rod(k*4.46,.56,22.68,k*.18,13.44,23.61,.57,cream)
+   f.rod(k*.18,13.44,23.61,k*.18,12.54,21.12,.45,white)
+   for(let j=0;j<8;j++){
+    const t=(j+.5)/8,rise=1.86*t*t
+    const slope=k*3.72*t/4.56
+    // Tangent caps overlap the infill, keeping the silhouette continuous.
+    panel.box(k*t*4.56,11.31+rise/2,23.25,.59,.42+rise,.25,white)
+    panel.box(k*t*4.56,11.49+rise,23.25,.61*Math.hypot(1,slope),.4,.28,white,0,Math.atan(slope))
+   }
+  }
  }
  for(let j=0;j<6;j++)c.cyl(0,18.49+j*.21,0,16.99+j*.32,.17,j%2?alloy:'#696760')
  for(let i=0;i<32;i++){
@@ -88,13 +99,33 @@ function circus(studio,h){
   f.rod(0,19.46,9,0,22.19,9.65,.061,steel)
   for(const y of [19.78,21.24])f.box(0,y,9+(y-19.46)*.24,1.92,.049,.064,steel)
  }
- const entry=c.frame(0,.8,21)
- entry.box(0,1.75,-.5,21.5,4.27,4.7,'#c4bcae')
- doors(entry.frame(0,.06,1.91),12,19.4,3.39)
- awning(entry.frame(0,0,1.19),23,4.28)
- flight(entry.frame(0,.13,2.4),22,10)
- entry.box(0,4.41,5.14,23,1.52,.6,white)
- entry.sign(0,4.41,5.47,22.72,1.49,'КИСЛОВОДСКИЙ ГОСУДАРСТВЕННЫЙ ЦИРК',cream,'#373a54')
+ // The open canopy runs across the forecourt to the ticket office.
+ const entry=c.frame(0,0,27.9)
+ entry.box(3,4.29,0,35,.28,5.2,white)
+ entry.box(3,4.73,2.53,35,1.39,.29,white)
+ for(let i=0;i<35;i++)entry.box(i-14,4.74,2.68,.023,1.34,.02,'#c8c6c1')
+ for(const x of [-11,-3,5,13,20]){
+  const [px,,pz]=entry.world(x,0,0),base=h(px,pz)-h(-24,-1552)
+  const post=entry.frame(x,base,0)
+  for(const z of [-1.23,1.23])for(const dx of [-.12,.12]){
+   post.box(dx,(4.24-base)/2,z,.13,4.24-base,.14,'#664535')
+   post.box(dx,.09,z,.26,.32,.25,steel)
+  }
+  if(x===20)continue
+  for(const side of [-1,1]){
+   for(let j=0;j<4;j++)post.box(side*(.21+j*.114),.48,0,.103,.071,2.43,'#6e452f')
+   for(let j=0;j<3;j++)post.box(side*.19,.63+j*.14,0,.071,.115,2.41,'#744631')
+   for(const z of [-.88,.88])post.box(side*.38,.16,z,.12,.56,.12,steel)
+  }
+ }
+ doors(c.frame(0,.52,22.4),4,5.38,2.99)
+ for(let j=0;j<6;j++)c.box(0,.52-.142*j-.86,23+j*.37,6.2,1.72,.39,'#ccc1ac')
+ for(const side of [-1,1])for(let i=1;i<=3;i++){
+  const pot=c.frame(0,0,0,side*i*.24).frame(0,0,23.65)
+  const [x,,z]=pot.world(0,0,0),base=h(x,z)-h(-24,-1552)
+  pot.part('cup',0,base+.23,0,1.2,.52,1.2,'#b7a489')
+  for(let j=0;j<8;j++)pot.part('orb',.4*cos(j*.785),base+.54,.4*sin(j*.785),.36,.29,.36,j%2?'#b92939':'#dc5b51')
+ }
  // Free-standing channel letters above the dome.
  const word=[[[0,4,0,0],[0,0,2.5,0],[2.5,0,2.5,4],[2.5,.1,2.5,-.6]],
  [[0,0,0,4],[0,0,2.5,4],[2.5,0,2.5,4]],
