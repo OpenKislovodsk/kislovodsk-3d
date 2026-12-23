@@ -1,3 +1,4 @@
+import {katBays} from '../docs/katStreet.js'
 import {kurgBays} from '../docs/kurgStreet.js'
 import {interBays} from '../docs/interStreet.js'
 import {oktBays} from '../docs/oktStreet.js'
@@ -54,6 +55,7 @@ assert.ok(fleet.size>18000)
 assert.ok(conflicts.length>7000)
 const zebras=JSON.parse(read('scene.js').match(/const zebraSites=(.*)/)[1])
 const crossings=crosswalks(plan,zebras,carriageway(map),{ground:()=>0,blocked:()=>false})
+assert.ok(crossings.some(a=>a.x===-1116&&a.z===825.59&&a.walkers.length),'Katykhina bus stops')
 assert.ok(crossings.some(a=>a.x===-313.5&&a.z===114.25&&a.junction?.lit))
 const boulevard=plan.signals.filter(a=>a.stop.junction.x===-243&&a.stop.junction.z===-334)
 assert.deepEqual(boulevard.map(a=>a.stop.gap).sort((a,b)=>a-b),[5,22])
@@ -69,7 +71,7 @@ for(const z of [-780,-944])assert.ok(crossings.some(w=>w.z===z&&!w.junction&&w.w
 console.log('crossings',crossings.length)
 plan.arrange(fleet,0)
 const grid=spacing(),steps=Number(process.env.STEPS||120)
-const parked=JSON.parse(read('parking.json')).concat(zhBays(map.r),dzBays(map.r),perBays(map.r),sanBays(map.r),geBays(map.r),kolBays(map.r),lerBays(map.r),darBays(map.r),marketBays(map.r),oktBays(map.r),interBays(map.r),kurgBays(map.r)).flatMap(([x,z,a],i)=>excludedBays.has(i)||replacedBay(i)?[]:[{x,z,dx:Math.sin(a),dz:Math.cos(a),required:5.65}])
+const parked=JSON.parse(read('parking.json')).concat(zhBays(map.r),dzBays(map.r),perBays(map.r),sanBays(map.r),geBays(map.r),kolBays(map.r),lerBays(map.r),darBays(map.r),marketBays(map.r),oktBays(map.r),interBays(map.r),kurgBays(map.r),katBays(map.r)).flatMap(([x,z,a],i)=>excludedBays.has(i)||replacedBay(i)?[]:[{x,z,dx:Math.sin(a),dz:Math.cos(a),required:5.65}])
 const visited=new Set()
 let transfers=0,multiple=0
 let red=0,passed=0,walks=0,contacts=0,exits=0
