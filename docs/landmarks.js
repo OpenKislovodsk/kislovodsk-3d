@@ -1438,7 +1438,21 @@ export function landmarks(studio,atlas,height,scene,models=new Map()){
     }
    }
    else gazebo(p,i===131?4.26:i===70?3.6:2.59,i===131?5.76:4.15,i===12?'#ac4c3a':slate)
-  }else if([24,26,90,114,128,129].includes(i)){
+  }else if(i===24){
+   // Keep the patterned bed inside the wedge between the two paths.
+   studio.level('trees',750)
+   for(let j=0;j<=6;j++){
+    const count=Math.max(1,8*j)
+    for(let k=0;k<count;k++){
+     const t=2*PI*k/count,r=j*(.56+.075*cos(t*6))
+     const f=at(x+3+r*cos(t),z+r*.83*sin(t))
+     const c=j===6?'#48622d':j<=1?'#f2bb33':j===5?'#f5dfbf':cos(t*6)>.1?'#cb3846':'#a75891'
+     f.part('hedge',0,.11,0,.86,.49,.76,'#45662a')
+     f.part('stone',0,.37,0,.66,.35,.56,c)
+    }
+   }
+   rec.top=.7
+  }else if([26,90,114,128,129].includes(i)){
    
    if(i===114){
     studio.level('public',1800)

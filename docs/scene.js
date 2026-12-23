@@ -1,3 +1,7 @@
+import {parkLane,prepareParkLane,addParkLane,recreationalWalks} from './parkLane.js?v=1'
+import {parkTerraces} from './parkTerraces.js?v=1'
+import {parkIron} from './parkIron.js?v=1'
+import {parkCanopy} from './parkCanopy.js?v=1'
 import {kirovBays,kirovPaths,paintKirov,kirovStreet} from './kirov.js?v=1'
 import {kirovFront} from './kirovFront.js?v=1'
 import {kirovArch} from './kirovArch.js?v=1'
@@ -130,7 +134,7 @@ import {studio} from './studio.js?v=41'
 import {dress} from './architecture.js?v=19'
 import {ranges,lakeBed,borgustan} from './ranges.js?v=51'
 import {waterfront} from './waterfront.js?v=37'
-import {landmarks,sportsGrade,sites} from './landmarks.js?v=57'
+import {landmarks,sportsGrade,sites} from './landmarks.js?v=58'
 import {loadModels} from './model-library.js?v=5'
 let relays,atlas,art,lake,waters,ridgeData,mountains
 import * as T from './three.module.min.js'
@@ -343,6 +347,7 @@ function streetNetwork(){
  streetsByPath=new Map()
  const network=d.r.map(([w,name,a],id)=>{
   let [count,back,major,walk]=roadTags[id]||[]
+  if(parkLane(id))walk=1
   let lanes=count||max(1,round(w/3.2))
   let split=back??max(1,floor(lanes/2))
   let r={paved:w<4.5&&name&&motor.has(a.join()),w,name,a,lanes,split,major,walk,marked:!walk&&lanes>1&&(major||count||w>=6),lines:new Map()}
@@ -641,8 +646,9 @@ function roads(){
  add([56,-123,119,-123,155,-114,188,-99,188,-89,158,-98,129,-103,62,-105],'#d4b898')
  add([61,-107,130,-105,152,-98,137,-94,116,-80,100,-76,84,-82,61,-98],'#797979')
  add([152,-88,179,-80,183,-86,160,-97],'#cdb49a')
- for(let [w,n,a] of d.r)add(a,'#fcf3dc',w+3.4)
- for(let [w,n,a] of d.r)add(a,w<4?'#bcb8ae':'#919599',w+.45)
+ for(let [id,[w,n,a]] of d.r.entries())if(!parkLane(id))add(a,'#fcf3dc',w+3.4)
+ for(let [id,[w,n,a]] of d.r.entries())if(!parkLane(id))add(a,w<4?'#bcb8ae':'#919599',w+.45)
+ addParkLane(add,d.r)
  for(let r of network){
   r.p=path(r.a)
   let xs=r.a.filter((_,i)=>!(i%2)),zs=r.a.filter((_,i)=>i%2)
@@ -1749,6 +1755,9 @@ async function setup(){
  for(const build of [miraNorth,miraMiddle,miraSouth])build(art,height,d.r)
  mira(art,height,zebraSites)
  for(const build of [herzenWest,herzenMiddle,herzenEast,herzen,krasLibrary,krasSouth,berezovskaya,birchBend,yanovsky,yanHotel,shaumNorth,shaumSouth,chkalovNorth,chkalovMiddle,chkalovSouth,chkalov,roseMarket,roseBend,roseSouth,rose,semashko,khmel,shalStreet,museumSigns,stopani,uritsky,leninGarden,hillSigns,leninSouth,solzhenitsyn,dzerzhinsky,cascadeSigns,volNorth,volBend,dzSouth,volEast,kirovStreet,kirovFront,kirovArch,shalGrove])build(art,height,d.r)
+ parkCanopy(art,height,d.r,d.p,city.b)
+ parkIron(art,height,d.r,d.p)
+ parkTerraces(art,height,d.r)
  venice(art,height)
  entry(art,height)
  gate161(art,height)
@@ -1767,7 +1776,7 @@ async function setup(){
  forest();traffic();trains=railway();complex=plaza(scene)
  sky=atmosphere(scene);pins=lightPins(scene,lampSites,height);weather=seasonMaterials(scene,ground,near,mountains,complex,carGroup)
  obstacles=clearance(scene,blocks,complex,ringCliff,height,riverDecks,spans)
- walkers=pedestrians(scene,kirovPaths(volPaths(cascadePaths(hillPaths(walkingMap(d))))),obstacles,touchDevice,complex.entrance,trafficControl,zebraSites)
+ walkers=pedestrians(scene,recreationalWalks(kirovPaths(volPaths(cascadePaths(hillPaths(walkingMap(d)))))),obstacles,touchDevice,complex.entrance,trafficControl,zebraSites)
  const imagery=landscape(ground,near,mountains,refresh)
  updateEarth=horizon(scene,cam,refresh,height,imagery)
 }
@@ -2808,6 +2817,7 @@ async function start(){
  })
  ;[survey,city,d,raw,dem,roofs,lake,ridgeData,gardens]=await Promise.all([images,...downloads])
  await paintStep(58)
+ prepareParkLane(d,city.b)
  postOfficeJunction(d,city)
  birchChannel(d)
  yanChannel(d)
