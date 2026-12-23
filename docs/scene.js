@@ -1,3 +1,7 @@
+import {darFront} from './darFront.js?v=1'
+import {gagSouth} from './gagSouth.js?v=1'
+import {yarSouth} from './yarSouth.js?v=1'
+import {darStreet,darBays,paintDar} from './darStreet.js?v=1'
 import {lerFront} from './lerFront.js?v=1'
 import {gagFront} from './gagFront.js?v=1'
 import {yarFront} from './yarFront.js?v=1'
@@ -153,7 +157,7 @@ import {movement,keyboardNavigation} from './movement.js?v=111'
 import {drone} from './drone.js?v=110'
 import {walk} from './walk.js?v=110'
 import {clearance} from './clearance.js?v=113'
-import {buildBridges,postOfficeJunction,paintPostOffice} from './bridges.js?v=15'
+import {buildBridges,postOfficeJunction,paintPostOffice} from './bridges.js?v=16'
 let riverDecks
 function bridgeGround(x,z){return riverDecks?.deck(x,z,true)??height(x,z)}
 function overBridge(x,z){return !!riverDecks?.at(x,z,2)}
@@ -454,6 +458,7 @@ function markings(c,roads,junctions,x,z,b,real,fine){
  if(b<=212&&abs(x+720)<b+120&&abs(z-414)<b+284)paintGe(c,d.r,real,fine)
  if(b<=212&&abs(x+526)<b+245&&abs(z-498)<b+280)paintKol(c,d.r,real,fine)
  if(b<=212&&abs(x+218)<b+116&&abs(z-912)<b+210)paintLer(c,d.r,real,fine)
+ if(b<=212&&abs(x+266)<b+187&&abs(z-1194)<b+172)paintDar(c,d.r,real,fine)
  // Cut the paint back at intersections; curbs are already joined by stroke order.
  const mask=new Path2D()
  mask.rect(x-b,z-b,2*b,2*b)
@@ -501,6 +506,21 @@ function markings(c,roads,junctions,x,z,b,real,fine){
      stroke(line,.34,'#25293312')
     }
    }
+  }
+  if(r.a===d.r[434][2]||r.a===d.r[1014][2]||r.a===d.r[533][2]||r.a===d.r[520][2])continue
+  if(r.a===d.r[1013][2]||r.a===d.r[295][2]||r.a===d.r[435][2]||r.a===d.r[525][2]||r.a===d.r[524][2]){
+   stroke(stripe(r,0),.148,'#f7f3df')
+   continue
+  }
+  if(r.a===d.r[1408][2]){
+   // Leave the original shoulders and centre line south of the survey.
+   c.save();c.beginPath();c.rect(-580,1356,320,540);c.clip()
+   c.save();c.clip(shoulder,'evenodd')
+   for(const k of [-1,1])stroke(stripe(r,k*(w/2-.29)),.135,'#ebe9dc')
+   c.restore()
+   stroke(stripe(r,0),.14,'#f6f5eb',[3,6])
+   c.restore()
+   continue
   }
   if(r.a===d.r[396][2]||r.a===d.r[2970][2]||r.a===d.r[393][2]||r.a===d.r[2971][2])continue
   if(r.a===d.r[511][2]||r.a===d.r[292][2]){
@@ -1387,7 +1407,7 @@ function traffic(){
  trafficControl=trafficPlan(roadRoutes,conflicts)
  signalUpdate=signalLights(trafficControl.signals,carGroup,T,batch,put,upload,bridgeGround,touchDevice)
  nearCars=createVehicles(carGroup,touchDevice,prepareFade)
- parking=createParking(carGroup,touchDevice,lampSites,zebraSites,hotelBays(d.r[10][2]).concat(mallBays(),hallBays(),shopBays(),lyceumBays(),bays94(d.r),bays151(d.r),rebrovaBays(),stationBays(),slopeBays(d.r),firstBays(),birchBays(),miraBays(),herzenBays(),libraryBays(),yanBays(),chkalovBays(),roseBays(),museumBays(),hillBays(),cascadeBays(d.r),volBays(d.r),kirovBays(d.r),gateBays(),riseBays(d.r),aviationBays(d.r),zhBays(d.r),dzBays(d.r),perBays(d.r),sanBays(d.r),geBays(d.r),kolBays(d.r),lerBays(d.r)))
+ parking=createParking(carGroup,touchDevice,lampSites,zebraSites,hotelBays(d.r[10][2]).concat(mallBays(),hallBays(),shopBays(),lyceumBays(),bays94(d.r),bays151(d.r),rebrovaBays(),stationBays(),slopeBays(d.r),firstBays(),birchBays(),miraBays(),herzenBays(),libraryBays(),yanBays(),chkalovBays(),roseBays(),museumBays(),hillBays(),cascadeBays(d.r),volBays(d.r),kirovBays(d.r),gateBays(),riseBays(d.r),aviationBays(d.r),zhBays(d.r),dzBays(d.r),perBays(d.r),sanBays(d.r),geBays(d.r),kolBays(d.r),lerBays(d.r),darBays(d.r)))
  let cap=8400
  tail=batch(box,new T.MeshBasicMaterial({color:0xff351a}),cap*2,carGroup)
  targets=[batch(box,matte(0xffffff),cap*4,carGroup),batch(box,matte('#354960'),cap,carGroup),batch(box,matte('#212635'),cap*2,carGroup)]
@@ -1858,6 +1878,7 @@ async function setup(){
  for(const build of [miraNorth,miraMiddle,miraSouth])build(art,height,d.r)
  mira(art,height,zebraSites)
  for(const build of [herzenWest,herzenMiddle,herzenEast,herzen,krasLibrary,krasSouth,berezovskaya,birchBend,yanovsky,yanHotel,shaumNorth,shaumSouth,chkalovNorth,chkalovMiddle,chkalovSouth,chkalov,roseMarket,roseBend,roseSouth,rose,semashko,khmel,shalStreet,museumSigns,stopani,uritsky,leninGarden,hillSigns,leninSouth,solzhenitsyn,dzerzhinsky,cascadeSigns,volNorth,volBend,dzSouth,volEast,kirovStreet,kirovFront,kirovArch,shalGrove])build(art,height,d.r)
+ for(const build of [darFront,gagSouth,yarSouth,darStreet])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [lerFront,gagFront,yarFront,lerStreet])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [kolFront,sapFront,yanBridge,kolStreet])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [cherEdge,geNorth,geSouth,geStreet])build(art,height,d.r,d.p,city.b,lampSites)

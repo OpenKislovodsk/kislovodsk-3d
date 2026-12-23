@@ -1,3 +1,4 @@
+import {prudRails} from './prudBridge.js?v=1'
 import {yanRails} from './yanBridge.js?v=1'
 import {overpassRails} from './northExit.js?v=1'
 import {podkumokRails} from './podkumok.js?v=2'
@@ -140,11 +141,13 @@ export function crossings(map){
      const vokzal=road&&name==='Вокзальная улица'&&hypot(X+323,Z+332)<2
      const first=road&&name==='Первомайский проспект'&&hypot(X+409,Z+402)<2
      if(!road&&(hypot(X+323,Z+332)<9||hypot(X+409,Z+402)<11))continue
-     const walk=first?5.9:vokzal?4.15:belaya?3.9:pobeda?3.5:0
-     const width=pobeda||vokzal||first?w+2*walk:road?w+2.15:max(1.8,w)
+     const prud=road&&name==='Прудная улица'&&hypot(X+118,Z-1203)<2
+     if(!road&&all.some(b=>b.prud&&hypot(X-b.x,Z-b.z)<8))continue
+     const walk=prud?4.5:first?5.9:vokzal?4.15:belaya?3.9:pobeda?3.5:0
+     const width=prud||pobeda||vokzal||first?w+2*walk:road?w+2.15:max(1.8,w)
      if(!road&&all.some(b=>b.pobeda&&abs((X-b.x)*b.dx+(Z-b.z)*b.dz)<=b.half&&abs((Z-b.z)*b.dx-(X-b.x)*b.dz)<=b.width/2))continue
      if(all.some(b=>hypot(b.x-X,b.z-Z)<max(4,(width+b.width)/2)))continue
-     all.push({x:X,z:Z,dx:u/L,dz:v/L,width,road,pobeda,belaya,walk,vokzal,first,half:vokzal?10:belaya?14:pobeda?17:(r.name==='Подкумок'?12:road?7:5.2)/cross})
+     all.push({x:X,z:Z,dx:u/L,dz:v/L,width,road,pobeda,belaya,walk,vokzal,first,prud,half:prud?8.2:vokzal?10:belaya?14:pobeda?17:(r.name==='Подкумок'?12:road?7:5.2)/cross})
     }
    })
   }
@@ -211,9 +214,9 @@ export function buildBridges(scene,art,map,height){
    }else if(b.first){
     strip(-1.69,-1.51,.018,0xf8f6eb)
     if(j%4<2)strip(1.52,1.68,.018,0xf8f6eb)
-   }else if(road&&width>8&&(b.pobeda||j%4<2))strip(-.067,.067,.014,0xf7f3dc)
+   }else if(road&&width>8&&(b.prud||b.pobeda||j%4<2))strip(-.067,.067,.014,0xf7f3dc)
    for(const side of [-1,1]){
-    if(b.pobeda||b.vokzal||b.first||b.kirov){
+    if(b.prud||b.pobeda||b.vokzal||b.first||b.kirov){
      const curb=side*(r-b.walk)
      strip(curb,side*r,.12,0xc6bfb2)
      quad(point(b,a,curb),point(b,e,curb),point(b,e,curb,.12),point(b,a,curb,.12),0xaaa394)
@@ -221,7 +224,7 @@ export function buildBridges(scene,art,map,height){
      strip(side*(r-1),side*r,.075,0xc6bfb2)
      strip(side*(r-1.18),side*(r-1.05),.012,0xf5f2e4)
     }
-    const w=side*r,top=b.pobeda||b.vokzal||b.first||b.kirov?.12:0
+    const w=side*r,top=b.prud||b.pobeda||b.vokzal||b.first||b.kirov?.12:0
     if(b.overpass&&(a< -22||a>=10)){
      const foot=s=>{const [x,y,z]=point(b,s,w);return [x,terrain(height,x,z)-.34,z]}
      quad(point(b,a,w),point(b,e,w),foot(e),foot(a),0xaba698)
@@ -238,6 +241,7 @@ export function buildBridges(scene,art,map,height){
   }
   if(special){lady(art,b,point,height);continue}
   if(b.road&&hypot(b.x+452,b.z-90)<5){yanRails(art,b,point);continue}
+  if(b.prud){prudRails(art,b,point);continue}
   if(b.overpass){overpassRails(art,b,point);continue}
   if(b.podkumok){podkumokRails(art,b,point);continue}
   if(b.belaya){belayaRails(art,b,point);continue}
@@ -285,7 +289,7 @@ export function buildBridges(scene,art,map,height){
   }
   const b=at(x,z,0,roadsOnly)
   if(b){
-   const sidewalk=(b.pobeda||b.vokzal||b.first||b.kirov)&&!roadsOnly&&abs((z-b.z)*b.dx-(x-b.x)*b.dz)>b.width/2-b.walk
+   const sidewalk=(b.prud||b.pobeda||b.vokzal||b.first||b.kirov)&&!roadsOnly&&abs((z-b.z)*b.dx-(x-b.x)*b.dz)>b.width/2-b.walk
    return b.level(x,z,(x-b.x)*b.dx+(z-b.z)*b.dz)+(sidewalk?.12:0)
   }
  }
