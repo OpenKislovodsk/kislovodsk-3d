@@ -406,10 +406,10 @@ import {stationStreet,forecourtHeight} from './vokzalnaya.js?v=2'
 import {addParkPaths,parkPaint,plantPark,parkShrubs} from './park.js?v=1'
 import {railwayScenery,railwayTraffic,terminusPlatformOffset,stationPlatformWalks} from './railway.js?v=3'
 import {updateBoulevard,boulevardClear} from './boulevard.js?v=2'
-import {movement,keyboardNavigation} from './movement.js?v=112'
+import {movement,keyboardNavigation} from './movement.js?v=113'
 import {drone} from './drone.js?v=110'
-import {walk} from './walk.js?v=111'
-import {walkerRadius,walkingHorn} from './walkTraffic.js?v=1'
+import {walk} from './walk.js?v=112'
+import {walkerRadius,walkingHorn,carTop} from './walkTraffic.js?v=2'
 import {clearance} from './clearance.js?v=113'
 import {buildBridges,postOfficeJunction,paintPostOffice} from './bridges.js?v=18'
 let riverDecks
@@ -421,10 +421,10 @@ import {pedestrians} from './pedestrians.js?v=16'
 import {fountainSound} from './fountainSound.js?v=1'
 import {isZmkBuilding,paintZmk,zmk} from './zmk.js?v=2'
 import {boulevardPair} from './boulevardPair.js?v=5'
-import {vehicles as createVehicles} from './vehicles.js?v=7'
-import {createParking} from './parking.js?v=36'
+import {vehicles as createVehicles} from './vehicles.js?v=9'
+import {createParking} from './parking.js?v=37'
 let parking
-import {trafficPlan,signalLights} from './junctions.js?v=28'
+import {trafficPlan,signalLights} from './junctions.js?v=29'
 let trafficControl,signalUpdate
 import conflicts from './conflicts.js?v=9'
 import {trafficRoutes,demand} from './traffic.js?v=12'
@@ -2026,7 +2026,7 @@ function transitionFleet(next){
   v.keep=true
  }
  for(let v of fleet.values())if(!v.keep&&v.to!==0){v.from=opacity(v,now);v.to=0;v.start=now}
- trafficControl.arrange(fleet,now)
+ trafficControl.arrange(fleet,now,walkingPosition())
  fleetReady=true
 }
 let flow=5,tail
@@ -2035,9 +2035,11 @@ function populate(){
  transitionFleet(vehicles)
  refresh()
 }
+function walkingPosition(){
+ return modes?.ground?{x:X,z:Z,y:obstacles.ground(X,Z)}:null
+}
 function drive(t){
- const player=modes?.ground?{x:X,z:Z,y:obstacles.ground(X,Z)}:null
- const waiting=trafficControl.advance(fleet,t,player)
+ const waiting=trafficControl.advance(fleet,t,walkingPosition())
  horn?.update(t,waiting,X,Z,yaw)
  signalUpdate(t,cam.position.x,cam.position.z)
  nearCars.begin(cam)
@@ -3584,15 +3586,24 @@ function interact(){
  cv.onlostpointercapture=e=>{if(globeDrag?.id===e.pointerId||points.has(e.pointerId))cancelGesture()}
  window.addEventListener('blur',cancelGesture)
  document.addEventListener('visibilitychange',cancelGesture)
+ function vehicleTop(x,z){
+  if(!on.cars)return null
+  const y=obstacles.ground(x,z)
+  let top=parking.topAt(x,z,y,obstacles,overBridge,nearCars.parkedFootprint)
+  trafficControl.clear(x,z,walkerRadius,p=>{
+   const bottom=bridgeGround(p.x,p.z)
+   if(abs(bottom-y)<1.65)top=max(top??-Infinity,bottom+.05+carTop(x,z,p,nearCars.bodyHeight(p.body)))
+   return false
+  })
+  return top
+ }
  const world={
-  terrain:obstacles.ground,buildings:city.b,roads:d.r,paths:d.p,
+  terrain:obstacles.ground,buildings:city.b,roads:d.r,paths:d.p,vehicleTop,
   blocked(x,z){return obstacles.blocked(x,z)},
-  blockedOnFoot(x,z){
+  blockedOnFoot(x,z,feet){
    if(obstacles.blocked(x,z))return true
-   if(!on.cars)return false
-   const y=obstacles.ground(x,z)
-   return !trafficControl.clear(x,z,walkerRadius,p=>abs(bridgeGround(p.x,p.z)-y)<1.65)||
-    parking.blocked(x,z,y,obstacles,overBridge,nearCars.parkedFootprint)
+   const roof=vehicleTop(x,z)
+   return roof!=null&&(feet==null||feet+.12<roof)
   },
   pilot,attitude,
   camera:{
@@ -3603,7 +3614,7 @@ function interact(){
  modes=movement(world,{drone,walk})
  keyboard=keyboardNavigation({$,cv,modes,attitude,rotatesMap,refresh,expandedMap,
   busy:()=>flight||demo||(glide&&!glide.rotation),wake,beam,lit:()=>searchLight.visible,
-  begin(){stopMotion();finishLayerTransition();flight=null},holdAltitude})
+  begin(){stopMotion();finishLayerTransition();flight=null;if(modes.ground)horn?.wake()},holdAltitude})
  fountainAmbience=fountainSound($('#walkAudio'))
  horn=walkingHorn($('#walkWarning'))
  $('#walk').onclick=()=>groundMode('walk')

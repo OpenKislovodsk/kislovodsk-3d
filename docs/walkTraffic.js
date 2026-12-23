@@ -6,42 +6,49 @@ export function meetsVehicle(x,z,{x:u,z:v,dx,dz,half,w},radius=walkerRadius){
  return Math.hypot(Math.max(0,forward-half),Math.max(0,side-w))<radius
 }
 
+// Keep the bonnet and boot lower than the cabin. The obstacle still uses
+// the full footprint, including the clearance around both bumpers.
+export function carTop(x,z,p,height){
+ const u=x-p.x,v=z-p.z
+ const along=Math.abs(u*p.dx+v*p.dz)/p.half
+ const across=Math.abs(u*p.dz-v*p.dx)/p.w
+ const cabin=Math.max(0,Math.min(1,(.82-along)*4,(1.13-across)*4))
+ return height*(.67+.33*cabin)
+}
+
 export function walkingHorn(status){
- let audio,waiting,last=-Infinity
+ let audio,buffer,loading,waiting,last=-Infinity
  function wake(){
   const Audio=globalThis.AudioContext||globalThis.webkitAudioContext
   if(!Audio)return
   audio??=new Audio()
   if(audio.state==='suspended')audio.resume().catch(()=>{})
+  loading??=fetch(new URL('./car-horn.wav?v=1',import.meta.url))
+   .then(response=>{if(!response.ok)throw Error(response.status);return response.arrayBuffer()})
+   .then(bytes=>audio.decodeAudioData(bytes))
+   .then(sample=>{buffer=sample},()=>{loading=undefined})
  }
- function sound(pan){
-  if(audio?.state!=='running'||document.hidden)return
-  const at=audio.currentTime,gain=audio.createGain(),side=audio.createStereoPanner?.()
-  gain.gain.setValueAtTime(.001,at)
-  gain.gain.linearRampToValueAtTime(.047,at+.035)
-  gain.gain.setValueAtTime(.047,at+.15)
-  gain.gain.exponentialRampToValueAtTime(.001,at+.29)
+ function sound(pan,distance){
+  if(!buffer||audio?.state!=='running'||document.hidden)return false
+  const source=audio.createBufferSource(),gain=audio.createGain(),side=audio.createStereoPanner?.()
+  source.buffer=buffer
+  gain.gain.value=.38/(1+distance*.12)
+  source.connect(gain)
   if(side){
-   side.pan.value=pan
+   side.pan.value=pan*.78
    gain.connect(side).connect(audio.destination)
   }else gain.connect(audio.destination)
-  for(const [i,hz] of [392,466].entries()){
-   const tone=audio.createOscillator()
-   tone.type='triangle';tone.frequency.value=hz
-   tone.connect(gain);tone.start(at);tone.stop(at+.3)
-   tone.onended=()=>{
-    tone.disconnect()
-    if(i===1){gain.disconnect();side?.disconnect()}
-   }
-  }
+  source.onended=()=>{source.disconnect();gain.disconnect();side?.disconnect()}
+  source.start()
+  return true
  }
  function update(t,car,x,z,yaw){
   if(!car){waiting=undefined;status.hidden=true;return}
   waiting??=t
   if(t-waiting<.65||t-last<4)return
-  last=t;status.hidden=false
-  const dx=car.x-x,dz=car.z-z
-  sound((dx*Math.cos(yaw)-dz*Math.sin(yaw))/(Math.hypot(dx,dz)||1))
+  status.hidden=false
+  const dx=car.x-x,dz=car.z-z,distance=Math.hypot(dx,dz)
+  if(sound((dx*Math.cos(yaw)-dz*Math.sin(yaw))/(distance||1),distance))last=t
  }
  return {wake,update}
 }

@@ -1,6 +1,6 @@
 import {excludedBays} from './conflicts.js?v=9'
 import * as T from './three.module.min.js'
-import {meetsVehicle} from './walkTraffic.js?v=1'
+import {meetsVehicle,carTop} from './walkTraffic.js?v=2'
 
 // A small, always-available car for distant spaces and during GLB streaming.
 function silhouette(){
@@ -154,18 +154,19 @@ export function createParking(group,mobile,lights,crossings,extraBays=[]){
    }
   }
  }
- function blocked(x,z,y,terrain,overBridge,footprint){
+ function topAt(x,z,y,terrain,overBridge,footprint){
   const center=key(x,z)
   for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
    for(const b of cells.get(center+i*1024+j)||[]){
     if((x-b.x)**2+(z-b.z)**2>16)continue
     b.valid??=surface(b,terrain,overBridge)
     if(!b.valid||Math.abs(y-b.y)>1.65)continue
-    const [half,w]=footprint(b)
-    if(meetsVehicle(x,z,{x:b.x,z:b.z,dx:Math.sin(b.yaw),dz:Math.cos(b.yaw),half,w}))return true
+    const [half,w,height=1.5]=footprint(b)
+    const pose={x:b.x,z:b.z,dx:Math.sin(b.yaw),dz:Math.cos(b.yaw),half,w}
+    if(meetsVehicle(x,z,pose))return b.y+carTop(x,z,pose,height)
    }
   }
-  return false
+  return null
  }
- return {update,ready,blocked}
+ return {update,ready,topAt}
 }

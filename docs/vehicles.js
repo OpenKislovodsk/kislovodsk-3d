@@ -1,5 +1,6 @@
 import * as T from './three.module.min.js'
 import {serviceBody,services,sedan} from './serviceVehicles.js?v=1'
+import {driverGlazing,vehicleDetails,vehicleTrim} from './vehicle-details.js?v=2'
 
 // The traffic GLBs use a single indexed primitive with baked vertex colours.
 // The separate library includes other formats which never enter this loader.
@@ -82,6 +83,7 @@ export function carLabel(id){
 export function vehicles(parent,mobile,prepareFade){
  const retiring=[],cache=new Map(),pending=new Set(),failed=new Set(),requested=new Map()
  const budget=mobile?10:24,radius=mobile?76:125
+ const details=vehicleDetails(parent)
  const clip=new T.Frustum(),matrix=new T.Matrix4(),bounds=new T.Sphere(new T.Vector3(),3.4)
  const scale=new T.Vector3(),rotation=new T.Euler(0,0,0,'YXZ')
  let list,frame=0,hits=0
@@ -123,6 +125,9 @@ export function vehicles(parent,mobile,prepareFade){
    mesh.name=name;mesh.count=0;mesh.visible=false;mesh.frustumCulled=false
    mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
    prepareFade(mesh)
+   mesh.geometry.setAttribute('cabinVisible',new T.InstancedBufferAttribute(new Float32Array(mesh.instanceMatrix.count),1))
+   driverGlazing(material,model)
+   if(details)mesh.userData.trim=vehicleTrim(geometry,model)
    model.lights=lampPositions(geometry,model)
    mesh.userData.last=frame
    parent.add(mesh);cache.set(name,mesh)
@@ -130,6 +135,7 @@ export function vehicles(parent,mobile,prepareFade){
   finally{pending.delete(name)}
  }
  function begin(camera){
+  details?.begin()
   for(const old of retiring){
    parent.remove(old)
    old.geometry.dispose();old.material.dispose();old.dispose()
@@ -145,7 +151,7 @@ export function vehicles(parent,mobile,prepareFade){
  }
  function parkedFootprint(car){
   const model=modelOf(car)
-  return [Math.max(2.2,(model?.[1]??0)/2),Math.max(.97,(model?.[3]??0)/2)]
+  return [Math.max(2.2,(model?.[1]??0)/2),Math.max(.97,(model?.[3]??0)/2),model?.[2]??1.42]
  }
  function draw(car,eye,x,y,z,yaw,slope,alpha){
   if(!list)return
@@ -164,7 +170,19 @@ export function vehicles(parent,mobile,prepareFade){
   const priority=dist*(car.parked?1.8:(car.bus||car.taxi||car.truck) ? .1 : 1)
   if(priority<(requested.get(name)?.priority??Infinity))requested.set(name,{priority,model})
   const mesh=cache.get(name)
-  if(!mesh||mesh.count>=mesh.instanceMatrix.count)return
+  if(!mesh||mesh.count>=mesh.instanceMatrix.count){
+   if(details&&dist<52*52){
+    const length=car.parked?4.38:car.length
+    const width=car.parked?.945:car.bus||car.truck?1.08:length>4.6?1.045:.945
+    const axle=length*(car.parked?.315:.32)
+    const wheels=[[-width,.35,axle,.205,-1],[width,.35,axle,.205,1],
+     [-width,.35,-axle,.205,-1],[width,.35,-axle,.205,1]]
+    details.draw(car,x,y,z,yaw,slope,{wheels,end:[[-1,.56,-length/2-.018],[1,.56,length/2+.018]]},eye,alpha)
+   }
+   return
+  }
+  const occupant=mesh.userData.trim&&details.draw(car,x,y,z,yaw,slope,mesh.userData.trim,eye,alpha)
+  mesh.geometry.attributes.cabinVisible.setX(mesh.count,+!!occupant)
   matrix.makeRotationFromEuler(rotation.set(-slope,yaw,roll,'YXZ')).scale(scale.setScalar(length))
   matrix.setPosition(x,y,z)
   mesh.geometry.attributes.carOpacity.setX(mesh.count,alpha)
@@ -173,11 +191,12 @@ export function vehicles(parent,mobile,prepareFade){
   return model
  }
  function finish(){
+  details?.finish()
   const wanted=[...requested.keys()].sort((a,b)=>requested.get(a).priority-requested.get(b).priority).slice(0,budget)
   for(const [name,mesh] of cache){
    mesh.visible=mesh.count>0
    if(mesh.visible){
-    for(const a of [mesh.instanceMatrix,mesh.geometry.attributes.carOpacity]){
+    for(const a of [mesh.instanceMatrix,mesh.geometry.attributes.carOpacity,mesh.geometry.attributes.cabinVisible]){
      a.clearUpdateRanges();a.addUpdateRange(0,mesh.count*a.itemSize);a.needsUpdate=true
     }
    }
@@ -193,7 +212,7 @@ export function vehicles(parent,mobile,prepareFade){
    load(requested.get(name).model)
   }
  }
- return {begin,draw,finish,ready,pick,parkedFootprint}
+ return {begin,draw,finish,ready,pick,parkedFootprint,bodyHeight:car=>modelOf(car)?.[2]??(car.bus?2.72:car.truck?3.04:1.66)}
 }
 
 // Fit the heading to a wheelbase either side of the centre. Averaging

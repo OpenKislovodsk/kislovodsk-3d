@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import {readFileSync,readdirSync} from 'node:fs'
 import * as T from '../docs/three.module.min.js'
 import {vehicles,carGeometry,chooseModel} from '../docs/vehicles.js'
+import {vehicleDetails,vehicleTrim} from '../docs/vehicle-details.js'
 
 const root=new URL('../docs/cars/',import.meta.url)
 const catalog=JSON.parse(readFileSync(new URL('fleet.json',root)))
@@ -52,4 +53,32 @@ for(const mobile of [true,false]){
   assert.ok(Math.abs(mesh.geometry.attributes.carOpacity.getX(0)-.7)<.001)
  }
 }
+// The same parked car keeps its rim orientation. Movement changes its spin,
+ // with the mounted plate remaining fixed on the body.
+const sample=catalog.local[0]
+const body=carGeometry(read(new URL(sample[0]+'.glb',root)))
+const trim=vehicleTrim(body,sample)
+assert.equal(trim.wheels.length,4)
+assert.ok(trim.wheels.flat().every(Number.isFinite))
+globalThis.document={createElement:()=>({getContext:()=>({fillRect(){},fillText(){}})})}
+const rootNode=new T.Group()
+const decorations=vehicleDetails(rootNode)
+const [rims,,plates]=rootNode.children[0].children
+const matrix=new T.Matrix4()
+const transforms=wheelTravel=>{
+ decorations.begin()
+ decorations.draw({wheelTravel,rankModel:.5},0,0,2,0,0,trim,{x:0,z:0},1)
+ decorations.finish()
+ assert.equal(rims.count,4)
+ assert.equal(plates.count,2)
+ rims.getMatrixAt(0,matrix)
+ const rim=matrix.toArray()
+ plates.getMatrixAt(0,matrix)
+ return [rim,matrix.toArray()]
+}
+const [rim0,plate0]=transforms(0),[rim1,plate1]=transforms(.25)
+assert.notDeepEqual(rim0,rim1)
+assert.deepEqual(plate0,plate1)
+assert.deepEqual(transforms(.25)[0],rim1)
+delete globalThis.document
 console.log('144 credited GLBs, 126 traffic models, dimensions, orientation matrix, visibility and cache limits passed')

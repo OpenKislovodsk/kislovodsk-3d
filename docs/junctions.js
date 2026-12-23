@@ -1,6 +1,6 @@
 import {roadLinks} from './links.js?v=10'
-import {roadPose} from './vehicles.js?v=7'
-import {meetsVehicle} from './walkTraffic.js?v=1'
+import {roadPose} from './vehicles.js?v=9'
+import {meetsVehicle} from './walkTraffic.js?v=2'
 // Signals here represent a simulated traffic plan, not surveyed light positions.
 const {min,max,hypot,abs,round,sqrt,floor,atan2}=Math
 const red=0,amber=1,green=2
@@ -433,7 +433,7 @@ export function trafficPlan(routes,rows=[],ground){
    c.travel??=(t*c.speed+c.offset)%c.len
    c.velocity??=c.speed
    c.required=max(c.length,c.bus||c.truck?0:5.65)
-   c.pose??={half:c.required/2+.14,w:1.18}
+   c.pose??={half:c.required/2+.14,w:1.18,body:{rankModel:c.rankModel??0,bus:c.bus,truck:c.truck,taxi:c.taxi}}
    c.pose.velocity=c.velocity
    c.entry=min(c.len*.5,c.stops[0]?.s===0?c.stops[0].gap+17:c.stops[0]?.s<20?0:7)
    c.next=0
@@ -485,7 +485,8 @@ export function trafficPlan(routes,rows=[],ground){
   transfers.push(c)
   return true
  }
- function arrange(fleet,t){
+ function arrange(fleet,t,player){
+  walker=player
   grid.clear();lanes.clear()
   for(const a of crossingSpace)grid.add(a)
   for(const c of fleet.values()){
@@ -509,8 +510,10 @@ export function trafficPlan(routes,rows=[],ground){
   locate(c,c.travel+step,next)
   // Check intermediate orientations as well on tight bends and slow frames.
   const sweep=hypot(next.x-p.x,next.z-p.z)+3.6*hypot(next.dx-p.dx,next.dz-p.dz)
-  if(sweep>1.3){
-   const n=Math.ceil(sweep/.65)
+  const close=walker&&(p.x-walker.x)**2+(p.z-walker.z)**2<64
+  const interval=close?.28:.65
+  if(sweep>(close?interval:1.3)){
+   const n=Math.ceil(sweep/interval)
    for(let i=1;i<n;i++){
     locate(c,c.travel+step*i/n,next)
     if(walkerBlocks(next)||grid.blocked(next,p))return false
@@ -524,6 +527,7 @@ export function trafficPlan(routes,rows=[],ground){
   p.x=next.x;p.z=next.z;p.dx=next.dx;p.dz=next.dz
   grid.add(p)
   c.travel+=step
+  c.wheelTravel=((c.wheelTravel??0)+step)%100000
   return true
  }
  function advance(fleet,t,player){
@@ -605,7 +609,7 @@ export function trafficPlan(routes,rows=[],ground){
      if(distance>0&&c.leader&&c.leader.travel<zone.end+7&&c.leader.velocity<1&&c.wait<5)
       room=min(room,distance-.25)
     }
-    const waiting=playerRoom<=.2&&playerRoom<=room&&c.velocity<.6
+    const waiting=playerRoom<=.2&&playerRoom<=room&&c.velocity<.6&&!meetsVehicle(walker.x,walker.z,c.pose)
     if(waiting){
      const distance=(walker.x-c.pose.x)**2+(walker.z-c.pose.z)**2
      if(distance<waitingDistance){waitingDriver=c.pose;waitingDistance=distance}
