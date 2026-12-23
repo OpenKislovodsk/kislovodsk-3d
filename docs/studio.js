@@ -1,27 +1,36 @@
 import * as T from './three.module.min.js'
 const {cos,sin,PI,floor,hypot,max,min}=Math
 // Small architectural parts are batched by neighbourhood, material and level of detail.
-export function studio(scene){
- const geometries={mansard:new T.CylinderGeometry(.33,.5,1,4).rotateY(PI/4).scale(1.414,1,1.414),box:new T.BoxGeometry(),cyl:new T.CylinderGeometry(.5,.5,1,16),spire:new T.ConeGeometry(.5,1,12),pyr:new T.ConeGeometry(.5,1,4).rotateY(PI/4).scale(1.414,1,1.414),orb:new T.SphereGeometry(.5,12,8),stone:new T.DodecahedronGeometry(.5,0),hedge:new T.IcosahedronGeometry(.5,0),cup:new T.CylinderGeometry(.5,.32,1,16)}
+export function studio(scene,record){
+ const geometries={ringRoof:new T.CylinderGeometry(.18,.5,1,16),mansard:new T.CylinderGeometry(.33,.5,1,4).rotateY(PI/4).scale(1.414,1,1.414),box:new T.BoxGeometry(),cyl:new T.CylinderGeometry(.5,.5,1,16),spire:new T.ConeGeometry(.5,1,12),pyr:new T.ConeGeometry(.5,1,4).rotateY(PI/4).scale(1.414,1,1.414),orb:new T.SphereGeometry(.5,12,8),stone:new T.DodecahedronGeometry(.5,0),hedge:new T.IcosahedronGeometry(.5,0),cup:new T.CylinderGeometry(.5,.32,1,16)}
  const batches=new Map(),tmp=new T.Object3D(),materials=new Map(),signs=[]
- let litIndex=0
+ let litIndex=0,label=null
  let layer='land',far=1550
  function level(key,distance=1550){layer=key;far=distance}
- function place(x,y,z,a=0,scale=1,detail=null){
-  let co=cos(a),si=sin(a)
-  function world(u,v,w){return [x+(co*u-si*w)*scale,y+v*scale,z+(si*u+co*w)*scale]}
-  function part(geo,u,v,w,l,h,d,col,b=0,roll=0,lit=0,tilt=0){
-   if(!(l>0&&h>0&&d>0))return
-   let [px,py,pz]=world(u,v,w),size=far<=900?465:1180
+ function insert(geo,matrix,col,lit,detail){
+   const px=matrix[12],pz=matrix[14],size=far<=900?465:1180
+   if(record)return record.part(geo,geometries[geo],matrix,col,layer,far,lit,detail?.name)
    if(lit&&(layer==='spa'||layer==='hotel'||layer==='public')&&litIndex++%5)lit+=10
    let key=[geo,layer,lit,far,floor(px/size),floor(pz/size)].join('/')
    const finishPart=detail&&!lit&&(geo==='box'||geo==='orb')?detail:null
    if(finishPart)key+='/'+finishPart.name
    if(!batches.has(key))batches.set(key,{geo,layer,far,lit,finishPart,matrices:[],rgb:[]})
    let bucket=batches.get(key)
+   if(label){
+    bucket.labels??=[]
+    bucket.labels[bucket.matrices.length/16]=label
+   }
+   bucket.matrices.push(...matrix)
+   const c=new T.Color(col);bucket.rgb.push(c.r,c.g,c.b)
+ }
+ function place(x,y,z,a=0,scale=1,detail=null){
+  let co=cos(a),si=sin(a)
+  function world(u,v,w){return [x+(co*u-si*w)*scale,y+v*scale,z+(si*u+co*w)*scale]}
+  function part(geo,u,v,w,l,h,d,col,b=0,roll=0,lit=0,tilt=0){
+   if(!(l>0&&h>0&&d>0))return
+   let [px,py,pz]=world(u,v,w)
    tmp.position.set(px,py,pz);tmp.scale.set(l*scale,h*scale,d*scale);tmp.rotation.set(tilt,-a-b,roll,'YXZ');tmp.updateMatrix()
-   bucket.matrices.push(...tmp.matrix.elements)
-   let c=new T.Color(col);bucket.rgb.push(c.r,c.g,c.b)
+   insert(geo,tmp.matrix.elements,col,lit,detail)
   }
   const box=(...v)=>part('box',...v),cyl=(u,v,w,d,h,c,glow=0)=>part('cyl',u,v,w,d,h,d,c,0,0,glow)
   function rod(x1,y1,z1,x2,y2,z2,w,c,glow=0){
@@ -29,9 +38,10 @@ export function studio(scene){
    box((x1+x2)/2,(y1+y2)/2,(z1+z2)/2,hypot(dx,dy,dz)+.015,w,w,c,Math.atan2(dz,dx),Math.atan2(dy,hypot(dx,dz)),glow)
   }
   function frame(u,v,w,b=0){return place(...world(u,v,w),a+b,scale,detail)}
-  function sign(u,v,w,l,h,text,ink='#61412a',bg='#fff3d4'){
-   let can=document.createElement('canvas');can.width=512;can.height=96
-   let c=can.getContext('2d');c.fillStyle=bg;c.fillRect(0,0,512,96);c.fillStyle=ink;c.textAlign='center';c.font='600 63px Arial';c.fillText(text,256,69,485)
+  function sign(u,v,w,l,h,text,ink='#61412a',bg='#fff3d4',compact=false){
+   if(record)return record.sign(layer,far,...world(u,v,w),a,l,h,text,ink,bg)
+   let can=document.createElement('canvas');can.width=compact?Math.round(96*l/h):512;can.height=96
+   let c=can.getContext('2d');c.fillStyle=bg;c.fillRect(0,0,can.width,96);c.fillStyle=ink;c.textAlign='center';c.font='600 63px Arial';c.fillText(text,can.width/2,69,can.width*.947)
    let tx=new T.CanvasTexture(can);tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=4
    let m=new T.Mesh(new T.PlaneGeometry(l,h),new T.MeshBasicMaterial({map:tx}))
    m.position.set(...world(u,v,w));m.rotation.y=-a;scene.add(m);signs.push({m,layer})
@@ -40,7 +50,7 @@ export function studio(scene){
  }
  const groups=[]
  function finish(){
-  for(let {geo,layer,far,lit,finishPart,matrices,rgb} of batches.values()){
+  for(let {geo,layer,far,lit,finishPart,matrices,rgb,labels} of batches.values()){
    // Separate building windows from lamps even if they use the same tint.
    const indoor=layer==='private'||layer==='spa'||layer==='hotel'||layer==='public'
    const key=indoor?-lit:lit
@@ -49,6 +59,7 @@ export function studio(scene){
    if(finishPart){surface=surface.clone();finishPart(surface,geo)}
    const m=new T.InstancedMesh(geometries[geo],surface,matrices.length/16)
    m.instanceMatrix.array.set(matrices);m.instanceColor=new T.InstancedBufferAttribute(new Float32Array(rgb),3)
+   if(labels)m.userData.labels=labels
    m.castShadow=far>900&&layer!=='water'&&!lit;m.receiveShadow=true;m.computeBoundingSphere()
    scene.add(m);groups.push({m,layer,far})
   }
@@ -67,5 +78,5 @@ export function studio(scene){
   }
   for(let {m,layer} of signs)m.visible=show[layer]&&d<585&&hypot(x-m.position.x,z-m.position.z)<390
  }
- return {place,level,finish,update}
+ return {place,level,finish,update,insert,identify(name){label=name}}
 }
