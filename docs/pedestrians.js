@@ -2,7 +2,7 @@ import {crossingLights} from './walk-signals.js?v=2'
 import {carriageway,crosswalks,stepCrossing} from './crosswalks.js?v=7'
 import * as T from './three.module.min.js'
 
-import {party,companion} from './companions.js?v=2'
+import {party,companion} from './companions.js?v=3'
 import {boulevardSeats} from './kurortBeds.js?v=3'
 import {crowd,decodeWalks} from './walkers.js?v=2'
 
@@ -17,15 +17,16 @@ const skin=[0xe6ac88,0xf0bda1,0xf1c6ab,0xe2a783,0xeac0a2]
 // Split long polylines into local sections. On roads, offset vertices to
 // the pavement using the bisector so the route follows the bends.
 const cell=128
+const deckLevel=(deck,x,z)=>typeof deck==='function'?deck(x,z):deck
 function routeIndex(map,entrance,controlled){
  const grid=new Map()
  let id=0
- function index(points,road,width,deck,spacing,loop=false){
+ function index(points,road,width,deck,spacing,loop=false,platform=false){
   const [x,z]=points[0]
   if(abs(x)>7000||z< -7500||z>6400)return
   const key=floor(x/cell)*1024+floor(z/cell)
   if(!grid.has(key))grid.set(key,[])
-  grid.get(key).push({points,road,width,deck,spacing,loop,id:++id})
+  grid.get(key).push({points,road,width,deck,spacing,loop,platform,id:++id})
  }
  function add(a,offset,width,spacing){
   let x=a[0],z=a[1],nx,nz,chain=[],length=0
@@ -73,7 +74,7 @@ function routeIndex(map,entrance,controlled){
  add([-237,-263,-226,-262,-215,-263,-209,-267],0,3.1,9)
  add([-234,-278,-225,-281,-216,-281,-208,-280],0,3.3,8.5)
  if(entrance)index(entrance.map(p=>[p.x,p.z]),false,4,entrance[0].y)
- for(const {points,y} of map.walkDecks||[])index(points,false,2.4,y)
+ for(const {points,y,width=2.4,spacing,platform} of map.walkDecks||[])index(points,false,width,y,spacing,false,platform)
  return grid
 }
 
@@ -88,8 +89,8 @@ function sample(section,{blocked,ground},roads){
    const [x,z]=path[0],park=x> -430&&x<3100&&z> -210&&z<2100
    const spacing=section.spacing??(road?126:park?26:49)
    const seed=id*317+walks.length
-   const count=deck!=null?5:floor(length/spacing+hash(seed))
-   if(count)walks.push({path,length,count,seed,road,deck,loop,prom:section.spacing!=null,width:road?1.45:width,park:park&&deck==null,lane:road ? .12 : min(width*.19,.46)})
+   const count=deck!=null&&!section.platform?5:floor(length/spacing+hash(seed))
+   if(count)walks.push({path,length,count,seed,road,deck,loop,platform:section.platform,prom:section.spacing!=null,width:road?1.45:width,park:park&&deck==null,lane:road ? .12 : min(width*.19,.46)})
   }
   path=[];length=0
  }
@@ -98,7 +99,7 @@ function sample(section,{blocked,ground},roads){
   for(let j=i===1?0:1;j<=n;j++){
    const a=x+(u-x)*j/n,b=z+(v-z)*j/n
    if(deck==null&&(blocked(a,b)||roads?.(a,b))){finish();continue}
-   const y=deck??ground(a,b)
+   const y=deckLevel(deck,a,b)??ground(a,b)
    if(path.length){
     const [px,pz,py]=path.at(-1),step=hypot(a-px,b-pz)
     if(abs(y-py)>step*.44)finish()
@@ -247,7 +248,8 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,contr
    const foot=w.idle?0:step<0?-.3325-step*.665:.665*(step*step*(6-4*step)-step-.5)
    const lift=w.idle||step<0?0:.145*sin(PI*step)
    const r=side*.096
-   const fy=walk.deck??obstacles.ground(x+size*(dz*r+dx*foot),z+size*(-dx*r+dz*foot))
+   const fx=x+size*(dz*r+dx*foot),fz=z+size*(-dx*r+dz*foot)
+   const fy=deckLevel(walk.deck,fx,fz)??obstacles.ground(fx,fz)
    const ankle=.096+lift+(fy-y)/size
    const reach=hypot(foot,hip-ankle)
    const bend=Math.acos(min(1,reach/.91)),angle=Math.atan2(foot,hip-ankle)
@@ -380,7 +382,7 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,contr
          }
          if(obstacles.blocked(p.x,p.z)||roads?.(p.x,p.z))continue
         }else{p.x+=ox;p.z+=oz}
-        p.y=(walk.deck??obstacles.ground(p.x,p.z))+.86
+        p.y=(deckLevel(walk.deck,p.x,p.z)??obstacles.ground(p.x,p.z))+.86
         const range=p.distanceTo(eye)
         if(range<.85||range>radius||!clip.intersectsSphere(sphere))continue
         const w=pool[visible.length]??={}

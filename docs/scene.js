@@ -401,7 +401,7 @@ import {hotelFront} from './bristol.js?v=1'
 import {bridgeGrove,pobedyStreet,paintPobedy,hotelBays,hotelGrade} from './pobedy.js?v=11'
 import {stationStreet,forecourtHeight} from './vokzalnaya.js?v=2'
 import {addParkPaths,parkPaint,plantPark,parkShrubs} from './park.js?v=1'
-import {railwayScenery,railwayTraffic} from './railway.js?v=2'
+import {railwayScenery,railwayTraffic,terminusPlatformOffset,stationPlatformWalks} from './railway.js?v=3'
 import {updateBoulevard,boulevardClear} from './boulevard.js?v=2'
 import {movement,keyboardNavigation} from './movement.js?v=112'
 import {drone} from './drone.js?v=110'
@@ -414,7 +414,7 @@ function bridgeGround(x,z){return riverDecks?.deck(x,z,true)??height(x,z)}
 function overBridge(x,z){return !!riverDecks?.at(x,z,2)}
 import {landscape} from './landscape.js?v=46'
 import {setupSettings} from './settings.js?v=112'
-import {pedestrians} from './pedestrians.js?v=15'
+import {pedestrians} from './pedestrians.js?v=16'
 import {fountainSound} from './fountainSound.js?v=1'
 import {isZmkBuilding,paintZmk,zmk} from './zmk.js?v=2'
 import {boulevardPair} from './boulevardPair.js?v=5'
@@ -565,8 +565,8 @@ function trackwork(){
      part(side*.795,-.103,.122,.18,'#61544b')
      part(side*.795,-.006,.095,.052,'#cdd1d3')
     }
-    if(id===56||id===7&&b> -292||id===58||id===8&&b> -292){
-     const offset=id===56||id===7?3.93:3.86
+    const offset=terminusPlatformOffset(id,b)
+    if(offset){
      part(offset,.04,3.36,1.14,'#b8b2a7')
      for(let q of [-1,1])part(offset+q*1.39,.63,.17,.04,'#ffe273')
     }
@@ -2367,7 +2367,7 @@ async function setup(){
  grand94(art,height)
  dom98(art,height)
  d.walkDecks=over151(art,height)
- d.walkDecks.push(sighBridge(art,height,d.r))
+ d.walkDecks.push(sighBridge(art,height,d.r),...stationPlatformWalks(d.t,railY))
  fuel151(art,height)
  euro157(art,height)
  pobedy151(art,height,d.r)
