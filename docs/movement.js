@@ -28,10 +28,10 @@ export function keyboardNavigation({$,cv,modes,attitude,refresh,flying,busy,wake
  }
  const pad=$('#flightGuide'),buttons=new Map([...pad.querySelectorAll('button')].map(b=>[b.dataset.key,b]))
  const touches=new Map()
- let last=null,pace=0
+ let last=null
  function stop(){
   for(const b of buttons.values())b.classList.remove('pressed')
-  touches.clear();pace=0
+  touches.clear()
   if(last!==null||attitude.nose||attitude.bank)refresh()
   attitude.nose=attitude.bank=0
   keys.clear();velocity.fill(0);last=null
@@ -39,11 +39,7 @@ export function keyboardNavigation({$,cv,modes,attitude,refresh,flying,busy,wake
  function step(now){
   if(last===null)return
   if((!modes.ground&&!flying())||document.hidden||busy()){stop();return}
-  const seconds=(now-last)/1000,elapsed=clamp(seconds,0,.08)
-  // Smooth frame-time spikes without quantising movement to the FPS badge.
-  if(elapsed>0)pace=pace?pace+.22*(min(elapsed,max(.033,pace*1.65))-pace):clamp(elapsed,.012,.035)
-  const walkDt=elapsed?min(elapsed*1.5,pace):0
-  const dt=modes.ground?walkDt:clamp(seconds,0,.2)
+  const dt=clamp((now-last)/1000,0,.2)
   if(!dt)return
   last=now
   const target=velocity.map(()=>0)
@@ -66,7 +62,7 @@ export function keyboardNavigation({$,cv,modes,attitude,refresh,flying,busy,wake
   const code=e.code||e.key
   if((!modes.ground&&!flying())||e.altKey||e.ctrlKey||e.metaKey||e.isComposing||e.defaultPrevented||
    e.target.isContentEditable||e.target.closest?.('input,textarea,select,dialog,[role="slider"]')||$('dialog').open)return
-  if(modes.ground&&!/^(Key[WASDQE]|Arrow(Up|Down|Left|Right))$/.test(code))return
+  if(modes.ground&&!/^(Key[WASDQEZX]|Arrow(Up|Down|Left|Right))$/.test(code))return
   buttons.get(code)?.classList.add('pressed')
   if(['KeyZ','KeyX','KeyC'].includes(code)){
    e.preventDefault()
@@ -76,7 +72,7 @@ export function keyboardNavigation({$,cv,modes,attitude,refresh,flying,busy,wake
    else{
     const speed=$('#flightSpeed')
     const k=speed.valueAsNumber,up=code==='KeyX'
-    const step=up?(k<50?10:k<300?50:100):(k<=50?10:k<=300?50:100)
+    const step=modes.ground?Number(speed.step):up?(k<50?10:k<300?50:100):(k<=50?10:k<=300?50:100)
     speed.value=(up?Math.floor(k/step)+1:Math.ceil(k/step)-1)*step
     speed.dispatchEvent(new Event('input',{bubbles:true}))
    }

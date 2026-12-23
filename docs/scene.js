@@ -1,4 +1,4 @@
-import {copyView} from './share.js?v=116'
+import {copyView} from './share.js?v=118'
 import {velStreet,velWalks,paintVel} from './velStreet.js?v=1'
 import {velEdge} from './velEdge.js?v=1'
 import {lazEdge} from './lazEdge.js?v=1'
@@ -193,9 +193,10 @@ import {stationStreet,forecourtHeight} from './vokzalnaya.js?v=2'
 import {addParkPaths,parkPaint,plantPark,parkShrubs} from './park.js?v=1'
 import {railwayScenery} from './railway.js?v=2'
 import {updateBoulevard,boulevardClear} from './boulevard.js?v=2'
-import {movement,keyboardNavigation} from './movement.js?v=115'
+import {walk} from './walk.js?v=118'
+import {movement,keyboardNavigation} from './movement.js?v=118'
 import {drone,MACH,groundSpeed} from './drone.js?v=115'
-import {panels,sightList} from './panels.js?v=117'
+import {panels,sightList} from './panels.js?v=118'
 import {clearance} from './clearance.js?v=114'
 import {landscape} from './landscape.js?v=111'
 import {buildBridges,postOfficeJunction,paintPostOffice} from './bridges.js?v=16'
@@ -1897,7 +1898,7 @@ function camera(){
  if(modes?.ground){
   cam.clearViewOffset()
   cam.fov=68;cam.updateProjectionMatrix()
-  cam.position.set(X,obstacles.ground(X,Z)+1.65,Z)
+  cam.position.set(X,obstacles.ground(X,Z)+eyeHeight,Z)
   cam.rotation.set(-pitch,yaw,0,'YXZ')
  }
  cam.updateMatrixWorld()
@@ -2100,7 +2101,7 @@ function frame(t){
  if(changing)advanceLighting(t)
  if(following&&!dirty)drawTags(t)
  if(dirty){pins(on.lights?night:0);grow();camera()}
- if(flying)showSpeed(sampleSpeed(t,cam.position))
+ if(flying||modes?.ground)showSpeed(sampleSpeed(t,cam.position))
  if(!changing&&!dirty&&(!walkers.active&&cam.position.y<10120&&!on.cars&&abs(X)>dist*2+1600&&hypot(X+2184,Z+1482)>1000||t-last<40))return
  if(dirty){updateNear();lights();drawTags(t)}
  if(dirty||changing)art.update(X,Z,dist,on,night,exposure.buildingLight,exposure.late,viewRange)
@@ -2124,6 +2125,7 @@ function frame(t){
 const norm=s=>s.toLowerCase().replaceAll('ё','е').replace(/["«»,.]/g,'').replace(/\s+/g,' ').trim()
 function hide(v){
  aside.classList.toggle('hide',v)
+ $('#sights').setAttribute('aria-expanded',String(!v))
  $('#foldArea').inert=v
  $('#fold').setAttribute('aria-expanded',!v)
  refresh()
@@ -2157,6 +2159,7 @@ function approachFrame(f,t){
  refresh()
 }
 function fly(x,z,r,a=yaw,p=pitch){
+ leaveGround()
  if(flying){keyboard?.stop();resetGaze()}
  releaseAltitude()
  stopMotion()
@@ -2224,9 +2227,10 @@ function flyFrame(t){
  bound()
 }
 function choose(i,keepSearch=false){
+ leaveGround()
  chosen=i
  let [n,x,z,k]=places[i]
- if(mobile.matches&&!keepSearch)hide(true)
+ if(mobile.matches&&!keepSearch)$('#fold').click()
  const dest=atlas.index.get(i)
  if(i===6){chosen=6;fly(...plazaView())}
  else if(dest){
@@ -2318,7 +2322,7 @@ function movableMenu(){
   const chrome=handle.offsetHeight+parseFloat(style.paddingTop)+parseFloat(style.paddingBottom)+2
   const room=max(0,available(aside.offsetLeft)-aside.offsetTop-chrome)
   panel.style.maxHeight=room+'px'
-  panel.style.setProperty('--listSpace',max(76,room-175)+'px')
+  panel.style.setProperty('--listSpace',max(76,room-125)+'px')
  }
  function position(x,y){
   aside.style.left=round(clamp(x,6,max(6,innerWidth-aside.offsetWidth-74)))+'px'
@@ -2351,7 +2355,7 @@ function movableMenu(){
 const meter=$('#airspeed'),digits=meter.querySelector('strong')
 const speedText=k=>k>=MACH?'1 Мах':k+' км/ч'
 const sampleSpeed=groundSpeed()
-let flying=false
+let flying=false,eyeHeight=1.65,flightKph=100
 function resetSpeed(){
  sampleSpeed(0,null)
  showSpeed(0)
@@ -2389,12 +2393,13 @@ function pilotSettings(){
   if(!touchDevice)$('#tip').textContent=(pilot.swap?'Правая кнопка — вращение и наклон · Левая':'Левая кнопка — вращение и наклон · Правая')+' — сдвиг · Колесо — масштаб'
   pilot.lean=power.valueAsNumber/100
   pilot.kph=speed.valueAsNumber
+  if(!modes?.ground)flightKph=pilot.kph
   $('#speedLimit').textContent=speedText(pilot.kph)
   showSpeed(measuredKph)
   pilot.x=x.checked?-1:1;pilot.y=y.checked?-1:1
   $('#leanValue').textContent=power.value+'%'
   $('#speedValue').textContent=speedText(pilot.kph)
-  if(event)try{localStorage.setItem(storageKey,JSON.stringify({lean:power.valueAsNumber,kph:speed.valueAsNumber,x:x.checked,y:y.checked,swap:pilot.swap}))}catch{}
+  if(event)try{localStorage.setItem(storageKey,JSON.stringify({lean:power.valueAsNumber,kph:flightKph,x:x.checked,y:y.checked,swap:pilot.swap}))}catch{}
  }
  $('#pilot').addEventListener('input',update)
  update()
@@ -2420,32 +2425,25 @@ function menu(){
   }
  }
  lightPresets()
- const tabs=[...document.querySelectorAll('#tabs button')]
  const options=[...document.querySelectorAll('#options button')]
  // Keep URL flag order independent of the visual order.
  groups[0].prepend($('#real').parentElement)
  const field=$('input[type=search]').parentElement
- $('#tabs').after(field,$('#results'))
+ $('#controls').prepend(field,$('#results'))
  const prefs=$('#preferences')
- prefs.append($('#options'),$('#clock'),$('#traffic'),$('#graphics'),groups[0],groups[2],$('#pilot'),$('#info'))
+ prefs.append($('#options'),$('#clock'),$('#traffic'),$('#graphics'),groups[0],groups[2],$('#pilot'),$('#layers'),$('#info'))
  $('#info').hidden=$('#options').hidden=false
  function section(j){
   $('#clock').hidden=$('#traffic').hidden=j!==0
   $('#graphics').hidden=groups[0].hidden=groups[2].hidden=j!==1
   $('#pilot').hidden=j!==2
+  groups[1].hidden=j!==3
   options.forEach((b,k)=>b.setAttribute('aria-pressed',j===k))
   prefs.scrollTop=0
  }
  options.forEach((b,j)=>b.onclick=()=>section(j));section(0)
- function open(i){
-  const search=!!field.querySelector('input').value.trim()
-  $('#favorites').hidden=search||i!==0
-  groups[1].hidden=search||i!==1
-  $('#content').scrollTop=0
-  tabs.forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
- }
- tabs.forEach((b,i)=>b.onclick=()=>open(i));open(0)
- panels($)
+ $('#favorites').hidden=false
+ panels($,hide,travel)
  $('#flow').oninput=e=>{flow=Number(e.target.value)/100;$('#amount').textContent=e.target.value+'%';populate()}
 
  const input=$('input[type=search]'),results=$('#results')
@@ -2465,8 +2463,7 @@ function menu(){
  input.oninput=()=>{
   const raw=norm(input.value),spas=/^[сc]анаторий(?:\s|$)/.test(raw),q=raw.replace(/^[сc]анаторий(?:\s|$)/,'')
   results.hidden=!raw;results.replaceChildren()
-  fav.hidden=!!raw||tabs[0].getAttribute('aria-pressed')!=='true'
-  groups[1].hidden=!!raw||tabs[1].getAttribute('aria-pressed')!=='true'
+  fav.hidden=!!raw
   if(!raw)return
   const numbered=!spas&&/^\d+$/.test(q)?picks[Number(q)-1]:undefined
   if(numbered!==undefined)button(numbered,results,Number(q))
@@ -2477,7 +2474,6 @@ function menu(){
   if(!count)results.textContent='Ничего не найдено'
  }
  input.onkeydown=e=>{if(e.key==='Enter')results.firstElementChild?.click();if(e.key==='Escape'){input.value='';input.oninput()}}
- $('#fold').onclick=()=>hide(!aside.classList.contains('hide'))
  $('#info').onclick=()=>$('dialog').showModal()
  $('#close').onclick=()=>$('dialog').close()
  document.querySelectorAll('[data-season]').forEach(b=>b.onclick=()=>{
@@ -2489,6 +2485,7 @@ function menu(){
  clock.oninput=()=>{time=+clock.value/60;changeLighting(true,true)}
  document.querySelectorAll('[data-hour]').forEach(el=>el.onclick=()=>{if(time!==+el.dataset.hour){time=+el.dataset.hour;changeLighting()}})
  $('#home').onclick=()=>{
+ leaveGround()
   const offset=cam.position.y-focusHeight()-zoomLift(dist)-armLength(dist)*Math.tan(PI/8)/Math.tan(cam.fov*PI/360)*sin(pitch)
   const fov=cam.fov
   keyboard?.stop()
@@ -2503,10 +2500,33 @@ function menu(){
   Object.assign(flight,{start:performance.now(),duration:fromSpace?15000:3000,home:true,fromSpace,startAngle,offset,fov,progress:0})
   if(fromSpace)flight.path=arrival(flight)
  }
- $('#north').onclick=()=>fly(X,Z,dist,0,pitch)
- $('#mode').onclick=()=>fly(X,Z,dist,yaw,pitch>1.55?.68:PI/2-.0001)
+ $('#north').onclick=()=>{if(modes.ground){yaw=0;refresh()}else fly(X,Z,dist,0,pitch)}
+ $('#mode').onclick=()=>{leaveGround();if(flying)guide(false);fly(X,Z,dist,yaw,pitch>1.55?.68:PI/2-.0001)}
  const zoomTo=f=>fly(X,Z,clamp((flight?.local?flight.to[2]:dist)*f,42,maxZoom))
  $('#plus').onclick=()=>zoomTo(.7);$('#minus').onclick=()=>zoomTo(1.43)
+ $('#photo').onclick=()=>{
+  const note=$('#photoStatus')
+  function notify(message){
+   clearTimeout(photoTimer);note.textContent=message;note.hidden=false
+   photoTimer=setTimeout(()=>note.hidden=true,8500)
+  }
+  try{
+   // Capture immediately after drawing, before WebGL discards the frame.
+   gl.render(scene,cam)
+   cv.toBlob(blob=>{
+    if(!blob){notify('Не удалось создать снимок');return}
+    const link=document.createElement('a')
+    link.href=URL.createObjectURL(blob)
+    link.download='Kislovodsk-'+Date.now()+'.png'
+    setTimeout(()=>URL.revokeObjectURL(link.href),60000)
+    notify('Снимок готов · ')
+    link.textContent='Скачать PNG'
+    note.append(link)
+    link.click()
+   },'image/png')
+  }catch{notify('Не удалось создать снимок')}
+ }
+ let photoTimer
  $('#share').onclick=async()=>{
   let url=new URL(location.href);url.searchParams.delete('embed')
   const [x,z,r,a,p]=flight?.intro?flight.to:[X,Z,dist,yaw,pitch]
@@ -2515,6 +2535,7 @@ function menu(){
  }
 }
 function restore(initial=false){
+ leaveGround()
  resetSpeed()
  cruise=settling=null
  stopMotion()
@@ -2805,7 +2826,11 @@ function resetGaze(){
  drag=null
  gaze.yaw=gaze.pitch=0
 }
+function highlightTrip(id){
+ for(const b of document.querySelectorAll('[data-trip]'))b.setAttribute('aria-pressed',String(b.dataset.trip===id))
+}
 function guide(active){
+ highlightTrip(active?'drone':'map')
  if(active!==flying){
   cancelInput();resetGaze()
   if(active){wake();stopGyro();flight=null;dist=armLength(dist);holdAltitude();$('#tip').hidden=true}
@@ -2820,15 +2845,45 @@ function guide(active){
  resetSpeed()
  $('#cameraPad').classList.toggle('guided',active);refresh()
  droneButton.setAttribute('aria-pressed',String(active))
- droneButton.setAttribute('aria-label',active?'Вернуть навигацию':'Полёт')
+ droneButton.setAttribute('aria-label',active?'Полёт':'Передвижение')
  if(!active){keyboard?.stop();beam(false)}
  window.dispatchEvent(new Event("resize"))
 }
-droneButton.onclick=async()=>{
- const active=droneButton.getAttribute('aria-pressed')!=='true'
- if(active&&!expandedMap())await toggleScreen()
- if(!active&&document.body.classList.contains("theater"))await toggleScreen()
- guide(active&&expandedMap())
+const trips={walk:[5,1.65],bike:[10,1.55],moto:[50,1.35]}
+function groundPanel(id){
+ highlightTrip(id||'map')
+ const active=!!id,step=active?trips[id][0]:5
+ eyeHeight=active?trips[id][1]:1.65
+ const speed=$('#flightSpeed')
+ speed.min=speed.step=step;speed.max=active?step*3:MACH
+ speed.value=active?step:flightKph
+ speed.dispatchEvent(new Event('input',{bubbles:true}))
+ $('#cameraPad').classList.toggle('guided',active)
+ $('#cameraPad').classList.toggle('onGround',active)
+ droneButton.setAttribute('aria-pressed',String(active))
+ droneButton.setAttribute('aria-label',active?document.querySelector('[data-trip="'+id+'"]').firstChild.textContent.trim():'Передвижение')
+ resetSpeed();refresh()
+ window.dispatchEvent(new Event('resize'))
+}
+function leaveGround(){
+ if(!modes?.ground)return
+ keyboard.stop();resetGaze();modes.select('drone')
+ pitch=.52;dist=105
+ groundPanel(null)
+}
+async function travel(id){
+ wake();stopMotion();stopGyro()
+ if(flying)guide(false)
+ leaveGround()
+ if(id==='drone'){
+  if(!expandedMap())await toggleScreen()
+  guide(expandedMap())
+ }else if(trips[id]){
+  flight=cruise=settling=null
+  cancelInput();keyboard.stop()
+  if(modes.select('ground'))groundPanel(id)
+  else {alert('Нет свободного места. Выберите другую точку карты.');return}
+ }else if(document.body.classList.contains('theater'))await toggleScreen()
  cv.focus({preventScroll:true})
 }
 let keyboard,modes,drag
@@ -2899,6 +2954,7 @@ function wake(){
  refresh()
 }
 function startDemo(){
+ leaveGround()
  if(flying)guide(false)
  releaseAltitude()
  stopGyro()
@@ -2953,6 +3009,7 @@ function playbackControls(){
    return
   }
   wake()
+  if(e.key==='Escape'&&modes.ground){leaveGround();return}
   if(e.key==='Escape'&&(restoreViewport||document.body.classList.contains('theater')))toggleScreen()
   else if(e.key==='Escape'&&!e.target.closest('input,dialog'))clearSight()
  },true)
@@ -3082,7 +3139,7 @@ function interact(){
    write(view){({X,Z,dist,yaw,pitch}=view);bound()}
   }
  }
- modes=movement(world,{drone})
+ modes=movement(world,{drone,ground:w=>walk(w,null)})
  keyboard=keyboardNavigation({$,cv,modes,attitude,refresh,flying:()=>flying,
   busy:()=>flight||demo||(glide&&!glide.rotation),wake,beam,lit:()=>searchLight.visible,
   begin(){stopMotion();finishLayerTransition();flight=null},holdAltitude})
