@@ -26,7 +26,7 @@ export function uritsky(art,h,roads){
  }
  art.level('land',450)
  {
-  const a=94,b=199,d=-3.8
+  const a=114,b=199,d=-3.8
   const panels=Math.round((b-a)/5)
   for(let i=0;i<=panels;i++){
    const x=a+(b-a)*i/panels,p=at(x,d)
@@ -56,7 +56,7 @@ export function uritsky(art,h,roads){
     ochre?'#c49a63':x%2?'#a6977c':'#837963')
   }
  }
- for(const [a,b,d,y] of [[99,105,4.06,1],[111,120,4.06,1],[284,309,4.75,1.79]]){
+ for(const [a,b,d,y] of [[123,129,3.55,1],[284,309,4.75,1.79]]){
   const n=Math.ceil((b-a)/3.5)
   for(let i=0;i<=n;i++){
    const x=a+i*(b-a)/n
@@ -80,10 +80,56 @@ export function uritsky(art,h,roads){
   p.box(0,.72,.47,.76,.62,.07,'#717975')
   for(const s of [-1,1])p.box(.35*s,.091,.21,.13,.21,.17,'#313737')
  }
+ // Open leaves keep both traffic lanes clear. Hinge axis follows the alley.
+ for(const s of [-1,1]){
+  const d=3.8*s,p=at(114,d)
+  if(s>0){
+   p.box(0,.91,0,.48,2.18,.48,chalk)
+   p.box(0,1.97,0,.61,.12,.61,chalk)
+   light(p,0,2.39)
+  }
+  span(110.5,114,d,(leaf,l,dy)=>{
+   for(const y of [.18,.45,1.65])leaf.rod(0,y,0,l,y+dy,0,.079,rail)
+   for(let i=0;i<=18;i++){
+    const t=i/18,y=dy*t
+    leaf.box(l*t,y+.99,0,.051,1.71,.048,rail)
+    leaf.part('spire',l*t,y+1.91,0,.102,.19,.102,rail)
+    if(i%2===1)leaf.box(l*t,y+1.41,0,.16,.16,.055,rail,0,.785)
+   }
+  })
+ }
+ // Retaining wall on the uphill side with dressed stone coping.
+ for(let i=0;i<15;i++){
+  const x=95+i,p=at(x,3.88)
+  p.box(0,1,0,1.02,2.52,.43,'#847362')
+  p.box(0,2.3,0,1.03,.13,.52,'#ad9e8d')
+  for(let j=0;j<6;j++)p.box((j%2)*.25-.125,.18+.36*j,-.222,.96,.332,.056,(j+i)%3?'#9b886e':'#ae9577')
+  if(i%4===0)p.box(0,1.08,-.28,.42,2.35,.23,'#b9a380')
+  if(i%2===0)p.part('hedge',0,2.39,.32,2.85,1.49,1.43,'#466430')
+ }
+ // Three flags and the clipped garden beside the villa.
+ for(let i=0;i<3;i++){
+  const p=at(122+2.65*i,-7.4)
+  p.cyl(0,3.6,0,.088,7.32,chalk)
+  p.part('orb',0,7.28,0,.17,.17,.17,'#dfa940')
+  const colors=[['#f2f3ec','#2756af','#cc382e'],['#e2b735','#f4f2e5','#4784bd'],['#3477b1','#f2e290','#488765']][i]
+  for(let j=0;j<3;j++){
+   p.box(.49,6.94-j*.36,0,.98,.366,.04,colors[j])
+   p.box(1.37,6.89-j*.36,.105,.83,.366,.04,colors[j],.256,-.12)
+  }
+ }
+ for(let x=105;x<137;x+=2){
+  const z=-531.6-.13*(x-105)
+  if(x>117&&x<132)continue
+  const p=art.place(x,h(x,z),z,-.13)
+  p.box(0,.52,0,2.04,1.24,1.26,'#476338')
+  p.part('hedge',0,1.11,0,2.75,.94,1.55,'#5a763b')
+ }
  art.level('trees',550)
  for(let i=0;i<25;i++){
   const x=100+4.34*i
-  const d=x<112?-6.25:-7.6-1.2*(i%3),p=at(x,d)
+  if(x<138||x>181)continue
+  const d=-7.6-1.2*(i%3),p=at(x,d)
   p.cyl(0,2.62,0,.26,5.45,'#674a39')
   if(i%3===2){
    for(let j=0;j<5;j++){
@@ -102,4 +148,41 @@ export function uritsky(art,h,roads){
   }
  }
  art.level('land')
+}
+
+// The street panoramas stop at the gates. Dimensions behind the railings
+// are estimated from the visible facades and the existing footprints.
+export const villaWalls={1663:'#e6ca90',2775:'#f3f1e9',2291:'#f3f0e8',2292:'#f2dda7',14599:'#efe9e2'}
+export const villaRoofs={1663:'#a35e47',2775:'#627671',2291:'#9d523b',2292:'#a96242'}
+export function prepareVilla(city){
+ city.b[2775].splice(0,3,'public',9.3,2)
+ city.b[1663].splice(0,3,'public',5.6,1)
+}
+export function paintVilla(c,r,real,fine){
+ c.save()
+ c.setLineDash([])
+ c.lineCap='butt'
+ c.lineJoin='round'
+ function line(a,w,col){
+  c.beginPath()
+  for(let i=0;i<a.length;i+=2)c.lineTo(a[i],a[i+1])
+  c.strokeStyle=col;c.lineWidth=w;c.stroke()
+ }
+ const asphalt=real?'#79787a':'#89888a'
+ line(r[1081][2],4.6,asphalt)
+ line(r[2581][2],4.8,asphalt)
+ line([78,-524,115,-525],5.5,'#aba194')
+ line([108,-524.8,112,-530,116,-538],3,'#c8bdae')
+ line([112,-539,108,-542,105,-545],2.53,'#cfb591')
+ line([119,-539.3,124,-543,144,-546],1.65,'#d0bca9')
+ line([195,-544.5,195,-555],6.1,'#baaa9a')
+ line([186,-550,203,-550],7.8,'#bfae9f')
+ if(fine){
+  for(let i=0;i<72;i++){
+   const x=79+i*.5,z=-524-(x-78)/37
+   line([x,z-2.72,x+.085,z+2.72],.035,'#877f78')
+  }
+  for(let j=-7;j<=7;j++)line([79,-524+j*.35,115,-525+j*.35],.03,'#8e857d')
+ }
+ c.restore()
 }

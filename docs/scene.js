@@ -1,3 +1,7 @@
+import {healingCourt,paintHealing} from './healingCourt.js?v=1'
+import {villaFour} from './villaFour.js?v=1'
+import {villaTower} from './villaTower.js?v=1'
+import {villaWest} from './villaWest.js?v=1'
 import {lowerAlley,paintLowerAlley,lowerClear} from './lowerAlley.js?v=1'
 import {fortYard,paintFortYard,fortYardBays} from './fortYard.js?v=1'
 import {parkCafe,paintParkCafe} from './parkCafe.js?v=1'
@@ -250,7 +254,7 @@ import {solzhenitsyn} from './solzhenitsyn.js?v=1'
 import {dzerzhinsky} from './dzerzhinsky.js?v=1'
 import {hillPaths,hillBays,paintHill,hillSigns,leninSix} from './hillStreets.js?v=2'
 import {stopani} from './stopani.js?v=1'
-import {uritsky} from './uritsky.js?v=1'
+import {uritsky,paintVilla,prepareVilla,villaWalls,villaRoofs} from './uritsky.js?v=2'
 import {leninGarden} from './leninGarden.js?v=1'
 import {museumBays,museumSigns,paintMuseum,walkingMap} from './museumWalk.js?v=1'
 import {semashko} from './semashko.js?v=1'
@@ -1117,6 +1121,8 @@ function roads(){
   if(abs(x+470)<b+170&&abs(z-393)<b+270)paintBend(c,d.r,real)
   if(abs(x-680)<b+290&&abs(z+90)<b+76)paintHerzen(c,d.r,real)
   if(abs(x+278)<b+165&&abs(z-454)<b+336)paintMira(c,d.r,real)
+  if(abs(x-170)<b+75&&abs(z+731)<b+46)paintHealing(c,d.r,real,span<=112)
+  if(abs(x-126)<b+98&&abs(z+535)<b+42)paintVilla(c,d.r,real,span<=112)
   if(abs(x+123)<b+182&&abs(z-747)<b+194){
    paintLowerAlley(c,d.r,real,span<=112)
    paintParkGate(c,d.r,real,span<=112)
@@ -1592,7 +1598,7 @@ function buildings(){
    else if(entry.clinic)hospitalDetails(entry,city.b[id],base,top)
    else dress(art,entry,city.b[id],id,base,top,height,d.r,city.b)
   }
-  const localRoof=id===1752?'#74665e':id===3578?'#684537':id===3524?'#777974':lakeRoof[id]??ostRoof[id]??kirRoof[id]??zanRoof[id]??medRoof[id]??octRoof[id]??erRoof[id]??lomRoof[id]??podRoof[id]??voyRoof(id),localWall=id===1752?'#f3ede4':kolColors[id]??clinicColors[id]??mirColors[id]??(id===7918?'#dd9a67':id===15662?'#d6b061':id===1642?'#e4d9bf':lakeWall[id]??ostWall[id]??kirWall[id]??zanWall[id]??medWall[id]??octWall[id]??erWall[id]??lomWall[id]??podWall[id]??voyWall(id))
+  const localRoof=villaRoofs[id]??(id===1752?'#74665e':id===3578?'#684537':id===3524?'#777974':lakeRoof[id]??ostRoof[id]??kirRoof[id]??zanRoof[id]??medRoof[id]??octRoof[id]??erRoof[id]??lomRoof[id]??podRoof[id]??voyRoof(id)),localWall=villaWalls[id]??(id===1752?'#f3ede4':kolColors[id]??clinicColors[id]??mirColors[id]??(id===7918?'#dd9a67':id===15662?'#d6b061':id===1642?'#e4d9bf':lakeWall[id]??ostWall[id]??kirWall[id]??zanWall[id]??medWall[id]??octWall[id]??erWall[id]??lomWall[id]??podWall[id]??voyWall(id)))
   if(localRoof)roof.set(localRoof)
   if(localWall)color.set(localWall)
   const wallTone=['#e3dbca','#c4b8aa','#e4dfd4','#cac1ae','#d2b7a0','#d3cabe','#ded6c9']
@@ -1623,7 +1629,7 @@ function buildings(){
     if(j===3||j===10)q=q.clone().lerp(p,2.68/p.distanceTo(q))
     if(j===4||j===11)p=p.clone().lerp(q,2.68/p.distanceTo(q))
    }
-   const plain=entry||rounded||lakeWall[id]||(kolColors[id]&&q.x>p.x&&q.y>=p.y)
+   const plain=entry||(id===2775&&(j<=9||j>=20))||rounded||lakeWall[id]||(kolColors[id]&&q.x>p.x&&q.y>=p.y)
    let len=p.distanceTo(q),w=round(len/3.6)/8
    if(!len)continue
    for(let [a1,u,y,v] of [[p,0,base,0],[q,w,base,0],[q,w,top,f/8],[q,w,top,f/8],[p,0,top,f/8],[p,0,base,0]])vertex(a1,y,plain?0:seed+u,plain?0:seed+v,color)
@@ -1696,6 +1702,7 @@ function grow(){
   // Keep generated crowns off the MiG pedestal and the pavilion pool.
   if(x>15&&x<107&&z> -160&&z< -112)continue
   if(abs(x+347)<7.5&&abs(z-543)<9.6)continue
+  if(x>181&&x<207&&z>-570&&z< -548)continue
   if(x>-12&&x<30&&z>616&&z<886&&lowerClear(x,z))continue
   if(x>25&&x<42&&z>890&&z<913)continue
   // Keep generated garden trees outside the fenced basketball court.
@@ -2264,7 +2271,7 @@ async function setup(){
  for(const build of [ermStreet,fortEdge,ermEdge,podEdge])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [katStreet,katEast,katMid,katWest])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [depotWalk,depotLot,depotEdge,spaGate])build(art,height,d.r,d.p,city.b,lampSites)
- for(const build of [parkGate,lowerAlley,parkCafe,fortYard,clinicDrive,clinicCourt,chapelGate,ermGate,mirWall,mirGarden,sapLane,mirPlaza,rowStreet,rowShops,rowSha,rowEsk,gorGate,gorLane,gorSouth,gorWalk,luchTunnel,luchBend,luchCanopy,luchGrove,safCourt,safIron,safNorth,safPost,galleryCourt,hotelCourt,hallCourt,rebDetail])build(art,height,d.r,d.p,city.b)
+ for(const build of [healingCourt,villaFour,villaTower,villaWest,parkGate,lowerAlley,parkCafe,fortYard,clinicDrive,clinicCourt,chapelGate,ermGate,mirWall,mirGarden,sapLane,mirPlaza,rowStreet,rowShops,rowSha,rowEsk,gorGate,gorLane,gorSouth,gorWalk,luchTunnel,luchBend,luchCanopy,luchGrove,safCourt,safIron,safNorth,safPost,galleryCourt,hotelCourt,hallCourt,rebDetail])build(art,height,d.r,d.p,city.b)
  for(const build of [kurgStreet,kurgWest,kurgMid,kurgEast])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [interStreet,interEdge,elbrEdge,oktFront,odesFront,liebFront,oktStreet])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [marketFront,gubinEdge,kuibEdge,marketStreet])build(art,height,d.r,d.p,city.b,lampSites)
@@ -3348,6 +3355,7 @@ async function start(){
  prepareLuch(d)
  prepareGor(d)
  prepareSap(d)
+ prepareVilla(city)
  prepareParkGate(city)
  prepareKol(city)
  prepareKolEast(city)
