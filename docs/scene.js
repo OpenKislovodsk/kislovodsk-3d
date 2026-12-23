@@ -347,7 +347,9 @@ import {marksArcade} from './marksArcade.js?v=1'
 import {narzanHotel} from './narzanHotel.js?v=1'
 import {rebrova,paintRebrova,rebrovaBays} from './rebrova.js?v=2'
 import {kurortBeds,paintKurortBeds} from './kurortBeds.js?v=3'
-import {lowerWalk,paintLowerWalk,walkClear} from './lowerWalk.js?v=2'
+import {lowerWalk,paintLowerWalk,walkClear} from './lowerWalk.js?v=3'
+import {mainBaths} from './mainBaths.js?v=2'
+import {vysota,vysotaFootprints} from './vysota.js?v=2'
 import {resortFronts} from './resortFronts.js?v=1'
 import {beshtau} from './beshtau.js?v=1'
 import {northExit,paintExit} from './northExit.js?v=1'
@@ -416,7 +418,7 @@ import {atmosphere,seasonMaterials,lightPins} from './atmosphere.js?v=51'
 import {horizon} from './horizon.js?v=52'
 let updateEarth
 let sky,weather,pins,winter=false
-import {register} from './catalog.js?v=50'
+import {register} from './catalog.js?v=52'
 import {studio} from './studio.js?v=41'
 import {dress} from './architecture.js?v=19'
 import {ranges,lakeBed,borgustan} from './ranges.js?v=51'
@@ -1594,7 +1596,7 @@ function buildings(){
   if(id===1691||id===147||id===195||id===12664||id===1788||id===238||id===286||id===1625||id===2289||id===3462||id===1781||id===1540||id===2288||id===1636||id===1724||id===1711)continue
   if(title==="Плаза"&&k==="spa"||[1592,1535,1585,2273,3139,15076,2565,2678,4300,5501,15070,15069,1802,290,288,207,1593,3592,5360,5357,1794,2793,12670,2276,137].includes(id))continue
   if([2367,7930,2859,4028,17,3660,1679,2801,190,1677,1608,3514,3515,1674,3516,3518,3998,1670,1584,1578,1581,17508,3225,3226,3227,15484,1542,1543,1544,1620,2269,2270,15447,1541,16929,1586,2364,2365,1686,1678,1675,15276,106,11266,3455,3456,13849,8,3452,3671,11546,11547,11548,11549,17507,5369,11394].includes(id))continue
-  if(id===pyatCornerBuilding||isZmkBuilding(id))continue
+  if(id===pyatCornerBuilding||vysotaFootprints.has(id)||isZmkBuilding(id))continue
   if(id===3461)continue // Detailed gatehouse in safPost
   if(id===8629)continue // Rebuilt in olStreet
   if(id===189||id===201){k=city.b[id][0]='apart';f=city.b[id][2]=5;h=city.b[id][1]=15.9}
@@ -2340,6 +2342,8 @@ async function setup(){
  kurortNorth(art,height)
  kurortBeds(art,height)
  lowerWalk(art,height)
+ mainBaths(art,height)
+ vysota(art,height)
  resortFronts(art,height)
  beshtau(art,height)
  marksWalk(art,height)
