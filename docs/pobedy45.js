@@ -26,7 +26,7 @@ function shop(art,height){
  p.sign(2.05,3.52,8.725,7.9,.87,'АВТОЗАПЧАСТИ   FORMULA 1','#af261e','#ece8de',true)
  art.identify(null)
 }
-function children(p){
+export function children(p){
  p.box(0,3.64,.05,1.05,1.04,.06,'#ebeb46')
  for(let i=0;i<15;i++){
   const w=.99-i*.065

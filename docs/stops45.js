@@ -58,12 +58,7 @@ export function stops45(art,height){
   // A white field and relief bus icon on a blue stop sign facing traffic.
   const [sx,,sz]=p.world(-3.58,0,3.41)
   const sign=art.place(sx,height(sx,sz),sz,a-PI/2)
-  sign.cyl(0,1.35,0,.066,3.05,steel)
-  sign.box(0,2.66,.056,.78,1.08,.068,'#1458a2')
-  sign.box(0,2.78,.1,.64,.69,.026,'#fffef5')
-  sign.box(0,2.78,.128,.52,.21,.035,iron)
-  for(let i=0;i<5;i++)sign.box(-.195+i*.098,2.816,.152,.077,.079,.016,'#fffef5')
-  for(const u of [-.16,.16])sign.part('cyl',u,2.66,.14,.086,.043,.086,iron,0,0,0,PI/2)
+  busSign(sign)
  }
  // Follow the grade, leaving both boarding areas, crossing and driveway open.
  for(const [side,start,end] of [[-1,2090,2108],[-1,2126,2135],[-1,2144,2152],[1,2090,2131],[1,2144,2152]]){
@@ -83,4 +78,14 @@ export function stops45(art,height){
    }
   }
  }
+}
+
+export function busSign(sign){
+ const steel='#777f80',iron='#283239'
+  sign.cyl(0,1.35,0,.066,3.05,steel)
+  sign.box(0,2.66,.056,.78,1.08,.068,'#1458a2')
+  sign.box(0,2.78,.1,.64,.69,.026,'#fffef5')
+  sign.box(0,2.78,.128,.52,.21,.035,iron)
+  for(let i=0;i<5;i++)sign.box(-.195+i*.098,2.816,.152,.077,.079,.016,'#fffef5')
+  for(const u of [-.16,.16])sign.part('cyl',u,2.66,.14,.086,.043,.086,iron,0,0,0,PI/2)
 }
