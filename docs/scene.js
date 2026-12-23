@@ -3,6 +3,10 @@ import {forestSlope} from './forestSlope.js?v=1'
 import {pyatRoad,paintPyatBump} from './pyatRoad.js?v=2'
 import {pyatCorner,pyatCornerBuilding} from './pyatCorner.js?v=1'
 import {pyatEntry} from './pyatEntry.js?v=1'
+import {osipEast} from './osipEast.js?v=1'
+import {osipWest} from './osipWest.js?v=1'
+import {osipFront,osipFrontStyle} from './osipFront.js?v=1'
+import {sverdlovGreen} from './sverdlovGreen.js?v=1'
 import {forestWall} from './forestWall.js?v=1'
 import {forestLot,paintForestLot,forestBays} from './forestLot.js?v=1'
 import {zaryaRoad,paintZarya,zaryaLights} from './zaryaRoad.js?v=1'
@@ -1634,6 +1638,8 @@ function buildings(){
    city.b[id][0]=k
    if(entry.level&&src==='?'){f=entry.level;h=round((3.27*f+.76)*10)/10;city.b[id][1]=h;city.b[id][2]=f;city.b[id][3]='model'}
   }
+  const osipStyle=osipFrontStyle[id]
+  if(osipStyle?.height){h=city.b[id][1]=osipStyle.height;f=city.b[id][2]=osipStyle.floors}
   for(let i=0;i<a.length-2;i+=2)pts.push(new T.Vector2(a[i],a[i+1]))
   if(pts.length<3)continue
   let x=a[0],z=a[1],key=[k,floor(x/700),floor(z/700)].join(',')
@@ -1662,7 +1668,7 @@ function buildings(){
    else if(entry.clinic)hospitalDetails(entry,city.b[id],base,top)
    else if(id!==1569&&id!==1567)dress(art,entry,city.b[id],id,base,top,height,d.r,city.b)
   }
-  const localRoof=({12062:'#724335',7894:'#6f5651',7895:'#94374e',7896:'#756460',16435:'#777573',16436:'#85847c',7902:'#a4503c',1569:"#7d3036",1567:"#686568"})[id]??villaRoofs[id]??(id===1752?'#74665e':id===3578?'#684537':id===3524?'#777974':lakeRoof[id]??ostRoof[id]??kirRoof[id]??zanRoof[id]??medRoof[id]??octRoof[id]??erRoof[id]??lomRoof[id]??podRoof[id]??(id===16589?'#ad4134':voyRoof(id))),localWall=({12062:'#f5f2e4',7894:'#afa394',7895:'#eee7d8',7896:'#b8b5a7',16435:'#eee9e0',1569:"#b54d58",1567:"#bcb0a1"})[id]??villaWalls[id]??(id===1752?'#f3ede4':kolColors[id]??clinicColors[id]??mirColors[id]??(id===7918?'#dd9a67':id===15662?'#d6b061':id===1642?'#e4d9bf':lakeWall[id]??ostWall[id]??kirWall[id]??zanWall[id]??medWall[id]??octWall[id]??erWall[id]??lomWall[id]??podWall[id]??voyWall(id)))
+  const localRoof=osipStyle?.roof??({12062:'#724335',7894:'#6f5651',7895:'#94374e',7896:'#756460',16435:'#777573',16436:'#85847c',7902:'#a4503c',1569:"#7d3036",1567:"#686568"})[id]??villaRoofs[id]??(id===1752?'#74665e':id===3578?'#684537':id===3524?'#777974':lakeRoof[id]??ostRoof[id]??kirRoof[id]??zanRoof[id]??medRoof[id]??octRoof[id]??erRoof[id]??lomRoof[id]??podRoof[id]??(id===16589?'#ad4134':voyRoof(id))),localWall=osipStyle?.wall??({12062:'#f5f2e4',7894:'#afa394',7895:'#eee7d8',7896:'#b8b5a7',16435:'#eee9e0',1569:"#b54d58",1567:"#bcb0a1"})[id]??villaWalls[id]??(id===1752?'#f3ede4':kolColors[id]??clinicColors[id]??mirColors[id]??(id===7918?'#dd9a67':id===15662?'#d6b061':id===1642?'#e4d9bf':lakeWall[id]??ostWall[id]??kirWall[id]??zanWall[id]??medWall[id]??octWall[id]??erWall[id]??lomWall[id]??podWall[id]??voyWall(id)))
   if(localRoof)roof.set(localRoof)
   if(localWall)color.set(localWall)
   const wallTone=['#e3dbca','#c4b8aa','#e4dfd4','#cac1ae','#d2b7a0','#d3cabe','#ded6c9']
@@ -1677,6 +1683,7 @@ function buildings(){
   }
   for(let i=begin;i<g.rgb.length;i+=9)g.ids.push(id)
   g.roofs.push([begin,g.rgb.length,roof,new C(localRoof??(id===8659||id===8660||id===8684?'#a4a5a2':id===8617?'#764d3a':id===8561?'#797c7b':id===8556?'#938a7b':id===8831?'#ad4932':id===8832||id===8833?'#979da2':entry?roofs[id]||'#'+entry.roof:roofTone(id,a)))])
+  const osipEdges=osipStyle?osipFront(art,id,a,base,top,height):null
   const wallStart=g.rgb.length
   for(let j=0;j<pts.length;j++){
    let p=pts[j],q=pts[(j+1)%pts.length]
@@ -1693,7 +1700,7 @@ function buildings(){
     if(j===3||j===10)q=q.clone().lerp(p,2.68/p.distanceTo(q))
     if(j===4||j===11)p=p.clone().lerp(q,2.68/p.distanceTo(q))
    }
-   const plain=entry||(id===2775&&(j<=9||j>=20))||rounded||lakeWall[id]||(kolColors[id]&&q.x>p.x&&q.y>=p.y)
+   const plain=osipEdges?.has(j)||entry||(id===2775&&(j<=9||j>=20))||rounded||lakeWall[id]||(kolColors[id]&&q.x>p.x&&q.y>=p.y)
    let len=p.distanceTo(q),w=round(len/3.6)/8
    if(!len)continue
    for(let [a1,u,y,v] of [[p,0,base,0],[q,w,base,0],[q,w,top,f/8],[q,w,top,f/8],[p,0,top,f/8],[p,0,base,0]])vertex(a1,y,plain?0:seed+u,plain?0:seed+v,color)
@@ -2332,6 +2339,9 @@ async function setup(){
  birchWalk(art,height,d.r)
  pyatRoad(art,height,d.r)
  pyatEntry(art,height,d.r)
+ osipEast(art,height,d.r)
+ osipWest(art,height,d.r)
+ sverdlovGreen(art,height)
  pyatCorner(art,height,city.b)
  for(const build of [miraNorth,miraMiddle,miraSouth])build(art,height,d.r)
  mira(art,height,zebraSites)
