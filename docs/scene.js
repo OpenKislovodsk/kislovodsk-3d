@@ -1,3 +1,7 @@
+import {mira,miraBays,paintMira} from './mira.js?v=1'
+import {miraNorth} from './miraNorth.js?v=1'
+import {miraMiddle} from './miraMiddle.js?v=1'
+import {miraSouth} from './miraSouth.js?v=1'
 import {birchChannel,birchWalk,birchBays,paintBirch} from './birchWalk.js?v=1'
 import {chaika} from './chaika.js?v=1'
 import {eskova} from './eskova.js?v=1'
@@ -590,6 +594,7 @@ function roads(){
    c.restore()
   }
   paintPostOffice(c,x,z,b,real)
+  if(abs(x+278)<b+165&&abs(z-454)<b+336)paintMira(c,d.r,real)
   if(abs(x+567)<b+44&&abs(z+307)<b+11)paintEskovaSteps(c,d.r)
   if(abs(x+406)<b+110&&abs(z+97)<b+227)paintBirch(c,d.r,real)
   if(abs(x+366)<b+79&&abs(z+551)<b+228)paintFirst(c,real)
@@ -1157,11 +1162,16 @@ function traffic(){
   [-370,-624,0,1,true],[-369,-576,0,-1],[-384,-535,0,-1],[-387,-490,0,-1],[-394,-444,0,-1])
  lampSites=lampSites.filter(([x,z])=>!walkClear(x,z)&&!(z===-557&&(x===-248||x===-272)||x===-271&&z===-515))
  lampSites=lampSites.filter(([x,z])=>!(abs(x-787)<6&&abs(z+4921)<8)&&!(z< -4854&&z> -4904&&abs(x-786+.26*(z+4880))<13)&&!riverDecks.at(x,z,2,true)?.pobeda&&!spans.some(b=>abs((x-b.x)*b.dx+(z-b.z)*b.dz)<b.half+2&&abs((x-b.x)*b.dz-(z-b.z)*b.dx)<(b.z===-4720?16:7)))
+ // Keep generated lamps off the widened parking strips on Mira.
+ lampSites=lampSites.filter(([x,z])=>!(
+  z>201&&z<231&&abs(x+z+109)<10||
+  z>249&&z<278&&abs(x+z+115)<4||
+  z>498&&z<525&&abs(x+410)<5))
  roadRoutes=routes;carGroup=new T.Group();scene.add(carGroup)
  trafficControl=trafficPlan(roadRoutes,conflicts)
  signalUpdate=signalLights(trafficControl.signals,carGroup,T,batch,put,upload,bridgeGround,touchDevice)
  nearCars=createVehicles(carGroup,touchDevice,prepareFade)
- parking=createParking(carGroup,touchDevice,lampSites,zebraSites,hotelBays(d.r[10][2]).concat(mallBays(),hallBays(),shopBays(),lyceumBays(),bays94(d.r),bays151(d.r),rebrovaBays(),stationBays(),slopeBays(d.r),firstBays(),birchBays()))
+ parking=createParking(carGroup,touchDevice,lampSites,zebraSites,hotelBays(d.r[10][2]).concat(mallBays(),hallBays(),shopBays(),lyceumBays(),bays94(d.r),bays151(d.r),rebrovaBays(),stationBays(),slopeBays(d.r),firstBays(),birchBays(),miraBays()))
  let cap=8400
  tail=batch(box,new T.MeshBasicMaterial({color:0xff351a}),cap*2,carGroup)
  targets=[batch(box,matte(0xffffff),cap*4,carGroup),batch(box,matte('#354960'),cap,carGroup),batch(box,matte('#212635'),cap*2,carGroup)]
@@ -1629,6 +1639,8 @@ async function setup(){
  eskova(art,height,d.r)
  eskovaSteps(art,height,d.r)
  birchWalk(art,height,d.r)
+ for(const build of [miraNorth,miraMiddle,miraSouth])build(art,height,d.r)
+ mira(art,height,zebraSites)
  venice(art,height)
  entry(art,height)
  gate161(art,height)
