@@ -20,6 +20,8 @@ import {kollektivWest,paintKollektivWest} from './kollektivWest.js?v=1'
 import {paintOrdzhSurface} from './ordzhSurface.js?v=1'
 import {ordzhWest} from './ordzhWest.js?v=1'
 import {ordzhEast,paintOrdzhEast} from './ordzhEast.js?v=1'
+import {belorechWest} from './belorechWest.js?v=1'
+import {belorechEast} from './belorechEast.js?v=1'
 import {engels,engelsCrossings,engelsFront,engelsFrontStyle,engelsWalks,paintEngels} from './engels.js?v=2'
 import {paintVashMarkings,vashApproach} from './vashMarkings.js?v=3'
 import {veselayaCourt,paintVeselayaCourt} from './veselayaCourt.js?v=1'
@@ -694,6 +696,12 @@ function markings(c,roads,junctions,x,z,b,real,fine){
  for(let [extra,color] of [[1.94,real?'#aca698':'#e4dac3'],[1.04,'#827f77'],[.87,'#d1cdc0'],[.52,'#484a4b'],[.17,'#757579'],[0,asphalt]]){
   for(let r of roads){
    if(r.walk||r.a===d.r[396][2]||r.a===d.r[508][2])continue
+   if(r.a===d.r[101][2]){
+    if(extra===1.94)stroke(r.p,r.w+1.2,real?'#8f8678':'#b8ad99')
+    if(extra===1.04)stroke(r.p,r.w+.52,real?'#a29c90':'#c0b7a8')
+    if(extra===0)stroke(r.p,r.w,real?'#827a70':'#aaa297')
+    continue
+   }
    if(r.a===d.r[299][2]){
     if(extra===1.94)stroke(r.p,r.w,real?'#8e7c5e':'#ad9b7d')
     if(extra===0)stroke(r.p,r.w-.85,real?'#a69880':'#bead90')
@@ -2423,6 +2431,8 @@ async function setup(){
  ordzhWest(art,height,d)
  ordzhEast(art,height,d)
  engels(art,height,d)
+ belorechWest(art,height,d)
+ belorechEast(art,height,d)
  zmk(art,height)
  vashEast(art,height,d.r)
  osipEast(art,height,d.r)
