@@ -39,7 +39,11 @@ for(const [id,c] of lanes){
  if(b.reverse)reverse++
  if(Math.abs(routes[c.seed-1].paths[+c.reverse].turn)>.5)turns++
 }
-assert.ok(exits>=1500&&linked/exits>.92&&reverse>600&&turns>900)
+// The two single-track sections of Spokoyny previously contributed
+// four directed exits, all linked. Preserve every other exit and link.
+assert.equal(routes.filter(r=>r.name==='Спокойный переулок'&&r.footOnly).length,2)
+assert.ok([...lanes.values()].every(c=>routes[c.seed-1].name!=='Спокойный переулок'))
+assert.ok(exits>=1503-4&&linked>=1397-4&&linked/exits>.92&&reverse>600&&turns>900)
 console.log({lanes:lanes.size,exits,linked,worst,reverse,turns})
 
 // Geometry alone is insufficient on a short block with two independent

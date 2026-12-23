@@ -1,4 +1,4 @@
-import {roadLinks} from './links.js?v=9'
+import {roadLinks} from './links.js?v=10'
 import {roadPose} from './vehicles.js?v=6'
 // Signals here represent a simulated traffic plan, not surveyed light positions.
 const {min,max,hypot,abs,round,sqrt,floor,atan2}=Math

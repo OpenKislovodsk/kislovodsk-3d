@@ -72,7 +72,9 @@ export function trafficRoutes(d,city,streetsByPath,lampSites=[]){
   // conflicts and links use stable one-based positions in this array.
   const gatedClub=a[0]===1202&&a[1]===-500&&a.at(-2)===1392&&a.at(-1)===-432
   const dirtLane=name==="улица Войкова"&&a[0]===1820&&a[1]===-379
-  const footOnly=dirtLane||gatedClub||a[0]===-283&&a[1]===933&&a.at(-2)===-215&&a.at(-1)===937
+  // No simulated through trips along the narrow tracks of Spokoyny.
+  const spokoyny=name==='Спокойный переулок'&&(a[0]===-423||a[0]===-643)
+  const footOnly=spokoyny||dirtLane||gatedClub||a[0]===-283&&a[1]===933&&a.at(-2)===-215&&a.at(-1)===937
   routes.push({name,segments,len,one,road,central,main,footOnly,seed:routes.length+1})
  }
  return exits(routes)
