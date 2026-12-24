@@ -4,6 +4,7 @@
 
 | Файлы в docs | Источники и условия |
 | --- | --- |
+| travellers.js, excursion.js | Оригинальные процедурные модели версии 2, приборы и эффекты стекла проекта «Кисловодск 3D» (MIT). |
 | cars/ | [Модели автомобилей, авторы и лицензии](docs/cars/index.html) · Sketchfab / Objaverse. Геометрия упрощена, изменены масштаб и ориентация, материалы перенесены в цвета вершин. Отдельные файлы CC BY-SA сохраняют эту лицензию. |
 | cars/yard/ | [Модели автоколонны и условия распространения](docs/cars/yard/index.html) · Rail Island Factory, Tevy, Mint, JUFF, Lassi Kaukonen. |
 | monuments/ | Собственные стилизованные модели по схемам проекта. Исходные контуры © участники OpenStreetMap (ODbL). Геометрия пересобирается командой `node tools/build-monuments.mjs`. Использовано расширение EXT_mesh_gpu_instancing. |

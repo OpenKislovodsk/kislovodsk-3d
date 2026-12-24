@@ -25,7 +25,6 @@ export function buildingParts(scene,house,ground){
 // The flight clearance grid includes roofs, foliage and street furniture.
 // Ground travel tests actual outlines. Buckets only limit the search.
 const {min,max,floor,hypot,abs}=Math
-const pad=.28
 const key=(x,z)=>floor(x/32)*65536+floor(z/32)
 function passage(id,x,z){
  // Portals in the two facades cut by buildings() in scene.js.
@@ -33,7 +32,7 @@ function passage(id,x,z){
  if(id===1655)return abs(14*(x-607)+4*(z+1128))<2.35*hypot(14,4)&&abs(z+1119)<11
  return false
 }
-export function groundWalls(buildings,extras=[],gate=()=>false){
+export function groundWalls(buildings,extras=[],gate=()=>false,pad=.28){
  const cells=new Map()
  function add(a,id){
   let l=Infinity,r=-Infinity,t=Infinity,b=-Infinity
