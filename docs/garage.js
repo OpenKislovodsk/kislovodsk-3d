@@ -1,7 +1,7 @@
 import * as T from './three.module.min.js'
 import {readAsset} from './asset-store.js?v=1'
 import {carGeometry} from './vehicles.js?v=21'
-import {traveller} from './travellers.js?v=200'
+import {traveller} from './travellers.js?v=205'
 import {animateVehicleWheels,bindVehicleWheels} from './vehicle-wheels.js?v=1'
 import {articulateIkarus,bindIkarusWheels,ikarusModel,paintIkarus} from './ikarus.js?v=2'
 import {services} from './serviceVehicles.js?v=5'

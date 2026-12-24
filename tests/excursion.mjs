@@ -4,8 +4,8 @@ import {drone,margin,MACH} from '../docs/drone.js'
 import {mist} from '../docs/excursion.js'
 import {traveller} from '../docs/travellers.js'
 
-test('All six animated bodies stay finite, with a bounded number of draw calls',()=>{
- for(const id of ['walk','bike','moto','niva','plane','drone']){
+test('All seven animated bodies stay finite, with a bounded number of draw calls',()=>{
+ for(const id of ['walk','bike','moto','niva','plane','quad','drone']){
   const {body,animate}=traveller(id)
   let calls=0
   for(let i=0;i<64;i++){
@@ -52,7 +52,7 @@ test('Camera zoom preserves the pivot, clears previous models and restores map c
  t.after(()=>delete globalThis.document)
  const scene=new Scene(),cam=new PerspectiveCamera(45,1.6,.65,120000),view=excursion(scene)
  const pilot={x:100,y:145,z:230}
- for(const id of ['plane','drone','walk','bike','moto','niva']){
+ for(const id of ['plane','quad','drone','walk','bike','moto','niva']){
   const frame=time=>view.view(cam,id,pilot,0,{yaw:0,pitch:0},()=>0,()=>false,{bank:0,nose:0},10,0,time,100)
   frame(0)
   const d=cam.position.z
@@ -63,5 +63,36 @@ test('Camera zoom preserves the pivot, clears previous models and restores map c
   view.stop(cam)
   assert.equal(cam.near,.65)
   assert.ok(scene.children.every(o=>!o.visible))
+ }
+})
+
+import {mapRadius} from '../docs/minimap.js'
+import {addBlocks} from '../docs/city-corrections.js'
+import {readFileSync} from 'node:fs'
+test('Radar scales with actual speed and terrain-relative altitude',()=>{
+ assert.equal(mapRadius(0,0),75)
+ assert.ok(mapRadius(0,10)<mapRadius(200,10))
+ assert.ok(mapRadius(200,10)<mapRadius(200,400))
+ assert.equal(mapRadius(MACH,10000),8500)
+})
+test('Landmarks preserve existing indices and add two closed footprints',()=>{
+ const city=JSON.parse(readFileSync(new URL('../docs/city.json',import.meta.url)))
+ const n=city.b.length
+ addBlocks(city)
+ assert.equal(city.b[12639][2],9)
+ assert.equal(city.b.length,n+2)
+ for(const [,,levels,,,points] of city.b.slice(n)){
+  assert.equal(levels,9)
+  assert.deepEqual(points.slice(-2),points.slice(0,2))
+ }
+})
+test('Quad tilts forward during acceleration and raises nose on braking',()=>{
+ const v={cruise:{x:0,y:300,z:0,lens:1},yaw:0,pitch:.3,dist:80}
+ const attitude={nose:0,bank:0}
+ const m=drone({camera:{read:()=>v,write:p=>Object.assign(v,p)},pilot:{kph:200,lean:1},attitude,quad:()=>true})
+ for(const target of [1,0]){
+  for(let i=0;i<30;i++)m.move({dt:.05,cruising:false,turn:0,right:0,forward:.025,velocity:[0,.5],target:[0,target]})
+  assert.ok((target?1:-1)*attitude.nose>0)
+  assert.ok(Math.abs(attitude.nose)<=Math.PI/12)
  }
 })

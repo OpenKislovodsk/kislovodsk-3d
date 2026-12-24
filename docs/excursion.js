@@ -1,10 +1,10 @@
 import * as T from './three.module.min.js'
 import {driverCabin} from './cabins.js?v=202'
-import {traveller} from './travellers.js?v=200'
-import {margin,cloudBand} from './drone.js?v=200'
+import {traveller} from './travellers.js?v=205'
+import {margin,cloudBand} from './drone.js?v=205'
 const {sin,cos,min,max,hypot,random}=Math
 const {smoothstep:smooth,clamp}=T.MathUtils
-const distance={walk:3.4,bike:4.2,moto:4.6,niva:7.6,plane:32,drone:18}
+const distance={walk:3.4,bike:4.2,moto:4.6,niva:7.6,plane:32,drone:18,quad:2.9}
 const clouds=[[-3680,312,-2650],[2950,490,-3050],[-2650,618,3170],[4100,472,1800],[-7620,590,1350],[740,326,-5420]]
 
 export function mist(x,y,z,band=450){
@@ -99,7 +99,7 @@ export function excursion(scene,garage){
    drawCabin??=driverCabin()
    cabin.speed=speed;drawCabin(gl,cam,cabin,night,scene)
   },
-  get animating(){return id&&(id==='drone'||id==='plane'||zoom!==goal||Math.abs(turn)>.001)},
+  get animating(){return id&&(id==='quad'||id==='drone'||id==='plane'||zoom!==goal||Math.abs(turn)>.001)},
   get first(){return !!id&&!model.body.visible},
   get position(){return previous},
   wheel(delta){goal=clamp(goal+clamp(delta*.0018,-.52,.52),0,3.8)},
@@ -110,7 +110,7 @@ export function excursion(scene,garage){
     stop(cam);id=key;initialNear=cam.near
     if(!cache.has(modelKey)){
      const m=vehicle?garage.model:traveller(id)
-     if(id!=='plane'&&id!=='drone'){
+     if(id!=='plane'&&id!=='drone'&&id!=='quad'){
       const [c,map]=canvas(64,64),g=c.createRadialGradient(32,32,1,32,32,32)
       g.addColorStop(0,'#101420aa');g.addColorStop(1,'#10142000')
       c.fillStyle=g;c.fillRect(0,0,64,64)
@@ -119,12 +119,12 @@ export function excursion(scene,garage){
      }
      scene.add(m.body);cache.set(modelKey,m)
     }
-    model=cache.get(modelKey);last=time;goal=zoom=1;phase=turn=slope=0
+    model=cache.get(modelKey);last=time;goal=zoom=id==='quad'?0:1;phase=turn=slope=0
     dash?.reset()
    }
    const dt=clamp((time-last)/1000,0,.2)
    last=time
-   const air=id==='plane'||id==='drone',car=id==='niva',walk=id==='walk'
+   const quad=id==='quad',air=quad||id==='plane'||id==='drone',car=id==='niva',walk=id==='walk'
    const dx=previous?p.x-previous.x:0,dz=previous?p.z-previous.z:0
    const travel=hypot(dx,dz)*(-dx*sin(yaw)-dz*cos(yaw)<0?-1:1)
    const change=previous?yaw-previous.yaw:0
@@ -140,9 +140,9 @@ export function excursion(scene,garage){
    model.y=p.y
    slope+=(clamp(tilt,-.45,.45)-slope)*(dt?blend:air?0:1)
    const orbit=air?smooth(p.y,12000,150000):0
-   const bank=air?turn*(id==='plane'?.76:.23)-attitude.bank*.46:walk?0:turn*(car?-.042:.32)*min(1,speed/15)
+   const bank=quad?-attitude.bank:air?turn*(id==='plane'?.76:.23)-attitude.bank*.46:walk?0:turn*(car?-.042:.32)*min(1,speed/15)
    body.position.set(p.x,base+(walk?.044*Math.abs(sin(phase)):0),p.z)
-   body.rotation.set(walk?0:slope-orbit*1.3-(air?attitude.nose:0),yaw,bank,'YXZ')
+   body.rotation.set(walk?0:(quad?0:slope)-orbit*1.3-(air?attitude.nose:0),yaw,bank,'YXZ')
    model.animate(dt,turn,phase,slope,travel)
    if(id==='plane')flares?.step(dt,body,speed)
    cam.clearViewOffset()
@@ -167,12 +167,15 @@ export function excursion(scene,garage){
    model.paint.opacity=fade
    model.paint.transparent=fade<1
    cam.rotation.set(-elevation-.085*inside+(air?slope*.42:walk?0:slope)*inside,az,bank*(.09+.6*inside),'YXZ')
+   if(quad){
+    cam.rotation.set(-elevation-orbit*1.3-attitude.nose*inside,az,bank*(.09+.91*inside),'YXZ')
+   }
    const wet=air?mist(p.x,p.y,p.z,cloudBand(id==='plane',kph)):0
    if(air){
     sky??=weather(scene);sky.bank.visible=true
     sky.veil.position.copy(cam.position);sky.veil.material.opacity=wet;sky.veil.visible=wet>0
    }
-   if((air||car)&&inside>0){
+   if(!quad&&(air||car)&&inside>0){
     dash??=windshield(scene)
     const pane=dash.pane
     pane.visible=true;pane.material.opacity=inside

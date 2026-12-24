@@ -169,7 +169,7 @@ export function citySound($){
    play('cars',car.volume,car.rate,car.pan)
    play('birds',near*(1-night)*(.75-.6*travel))
    play('wind',air*min(1,.08+.65*travel+.18*unit(alt/300)+(dive ? .42:0)),.72+.57*travel+(dive ? .28:0))
-   play('rotor',mode==='drone' ? .84:0,.94+.15*travel)
+   play('rotor',mode==='quad' ? .33:mode==='drone' ? .84:0,mode==='quad'?2.1+.44*travel:.94+.15*travel)
    play('jet',mode==='plane' ? .72+.28*unit(speed/900):0,.77+.55*unit(speed/1050))
    play('moto',mode==='moto' ? .47+.51*travel:0,.72+.78*travel)
    play('bike',mode==='bike'?unit(speed/6):0,.7+.7*unit(speed/30))
