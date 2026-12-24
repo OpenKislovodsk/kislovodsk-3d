@@ -394,5 +394,5 @@ export function pineWalks(obstacles){
   }
  }
  obstacles.ground=(x,z)=>surface(x,z)??ground(x,z)
- obstacles.blocked=(x,z)=>surface(x,z)===undefined&&blocked(x,z)
+ obstacles.blocked=(x,z,driving)=>surface(x,z)===undefined&&blocked(x,z,driving)
 }

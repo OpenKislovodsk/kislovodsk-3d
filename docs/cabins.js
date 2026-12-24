@@ -217,7 +217,25 @@ function assembly(spec){
   }
  }
  function seat(x,z){
-  const cloth=bus?'#365872':fabric
+  if(bus){
+   const vinyl='#733a2c',trim='#b18b68',steel='#aea9a1'
+   const backrest=box(surround,x,-355,z,412,432,68,vinyl)
+   backrest.rotation.x=.09
+   box(surround,x,-598,z-170,423,79,409,vinyl)
+   box(surround,x,-563,z-180,402,15,395,'#875341')
+   for(const side of [-1,1]){
+    const u=x+side*184
+    rod(surround,[u,-805,z-272],[u,-640,z-272],13,steel)
+    rod(surround,[u,-805,z],[u,-636,z],13,steel)
+    rod(surround,[u,-286,z+34],[u,-119,z+34],13,steel)
+    rod(surround,[u,-126,z+34],[u,-126,z-31],13,steel)
+    rod(surround,[u,-541,z-50],[u,-151,z-16],4,trim)
+   }
+   rod(surround,[x-184,-119,z+34],[x+184,-119,z+34],13,steel)
+   for(let i=0;i<4;i++)box(surround,x,-490+78*i,z-48+7*i,352,4,8,'#512d23')
+   return
+  }
+  const cloth=fabric
   box(surround,x,-601,z-158,438,97,414,cloth)
   box(surround,x,-319,z,443,551,94,cloth).rotation.x=.1
   for(const d of [-1,1]){
@@ -228,16 +246,45 @@ function assembly(spec){
   sphere(surround,x,59,z,182,115,74,cloth)
  }
  if(bus){
+  // Ribbed floor, rubber entry treads and the service panels around the driver.
+  box(surround,0,-778,1240,2900,10,4160,'#514e45')
+  for(const x of [-537,537])box(surround,x,-770,1540,19,9,3290,'#aba391')
+  for(const x of [-391,-286,-175,-62,62,175,286,391])
+   box(surround,x,-770,1380,9,7,3650,'#343632')
+  for(const x of [-1034,1034]){
+   box(surround,x,605,1320,730,42,4120,'#e5dfcd')
+   for(const z of [-377,602,1581,2560]){
+    box(surround,x,571,z,284,30,545,'#3a3e3b')
+    box(surround,x,551,z,246,16,512,'#fff3cd')
+   }
+   for(const z of [260,1120,1980,2840]){
+    box(surround,Math.sign(x)*1440,294,z,48,550,56,'#dee0d5')
+    box(surround,Math.sign(x)*1432,330,z+420,28,21,797,'#a6a29a')
+   }
+  }
+  for(const x of [-264,-28,195]){
+   const pedal=box(surround,x,-695,-695,x===195?74:119,163,25,'#282a29')
+   pedal.rotation.x=-.66
+   rod(surround,[x,-770,-565],[x,-652,-710],13,'#5d605b')
+  }
+  box(surround,-450,-683,-609,312,170,145,'#4b4e48')
+  for(let i=0;i<6;i++)box(surround,-450,-622-i*21,-533,288,8,12,'#242525')
   // The driver's partition has a pale lower panel and a glazed upper half.
   box(surround,436,-490,-214,35,620,914,'#d1c9b7')
   for(const z of [-670,242])box(surround,436,214,z,42,782,38,'#d7d1c2')
   for(const y of [-174,596])box(surround,436,y,-214,46,38,948,'#c9c6bd')
   box(surround,436,183,-214,27,26,912,'#ceccbe')
   rod(surround,[400,-68,154],[400,59,154],10,'#676a63')
-  for(const x of [820,1310])rod(surround,[x,-810,246],[x,ceiling,246],16,post)
+  for(const x of [820,1310])rod(surround,[x,-775,246],[x,ceiling,246],16,post)
+  for(const z of [-578,-104,370]){
+   box(surround,1422,-417,z,56,616,452,'#b08338')
+   box(surround,1410,280,z,39,24,458,'#dcb46a')
+   box(surround,1410,176,z+224,36,757,36,'#343837')
+  }
   for(const z of [690,1600,2510]){
    for(const d of [-1,1]){
     seat(d*964,z)
+
     rod(surround,[d*655,-810,z],[d*655,ceiling,z],14,post)
     rod(surround,[d*655,164,z],[d*1180,164,z],14,post)
     box(surround,d*width,140,z,68,894,61,rubber)
@@ -245,6 +292,11 @@ function assembly(spec){
   }
   for(const d of [-1,1])rod(surround,[d*655,413,255],[d*655,413,back],18,post)
   box(surround,0,179,back,2530,172,80,rubber)
+  for(const x of [-633,633])rod(surround,[x,409,3020],[x,407,back],19,post)
+  for(const z of [910,1820,2730])for(const d of [-1,1]){
+   rod(surround,[d*655,409,z],[d*655,267,z],11,'#e2dbcb')
+   mesh(surround,new T.TorusGeometry(55,8,8,22),rubber,d*655,211,z)
+  }
  }else if(air){
   if(heli)seat(-625,145)
   box(surround,0,0,back,width*2,1600,86,rubber)
@@ -332,7 +384,7 @@ export function driverCabin(){
   model.reflect(gl,world,cam,state,scene)
   model.surround.visible=Math.abs(relative.w)<.994||cam.aspect>2.25
   eye.quaternion.copy(relative)
-  eye.aspect=cam.aspect;eye.updateProjectionMatrix()
+  eye.aspect=cam.aspect;eye.fov=cam.fov;eye.updateProjectionMatrix()
   // Keep the dials in frame in portrait as well as on wide desktops.
   const scale=Math.min(1,cam.aspect*1.35)
   root.scale.set(scale,scale,1)

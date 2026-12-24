@@ -83,10 +83,26 @@ body.night .toggle input:checked:before{background:#202725}
 #clock{background:var(--surface);border:1px solid var(--line);padding:9px 10px;border-radius:14px;margin-top:8px}
 output,#amount{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
 input[type=range]{accent-color:var(--gold);cursor:pointer;height:23px;margin:4px 0}
- #season{display:flex;border-top:1px solid var(--line);margin-top:7px;padding-top:6px;gap:3px}
-#season button[aria-pressed=true]{background:var(--accent);color:var(--paper);font-weight:600}
-#season button[aria-pressed=true]:hover{background:var(--deep)}
-#season button,#presets button,#pages button{height:29px;flex:1;border-radius:7px;font-size:14px}
+#pages button{height:29px;flex:1;border-radius:7px;font-size:14px}
+#clock>div:is(#presets,#season){
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;
+ margin-top:7px;padding:0;border:0
+}
+#clock :is(#presets,#season) button{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ min-width:0;width:100%;aspect-ratio:1;height:auto;gap:4px;padding:0;
+ border:1px solid var(--line);border-radius:8px;
+ background:var(--inside);color:var(--ink);font:500 12px/1.15 "Segoe UI",Arial,sans-serif
+}
+#clock :is(#presets,#season) button:hover{background:var(--hover)}
+#clock :is(#presets,#season) button[aria-pressed=true]{
+ background:var(--gold);color:#241f16;border-color:var(--deep);font-weight:600
+}
+#clock button svg{width:clamp(16px,5vw,23px);height:auto}
+@media(max-width:380px){
+ #clock :is(#presets,#season) button{font-size:10px;gap:2px}
+ #preferences #clock{padding-inline:5px}
+}
 #traffic{padding:10px 5px}
 #favorites .row{min-height:38px;padding:5px;font-size:14px;font-weight:500;border-radius:8px}
 #pages{margin:6px auto;max-width:210px}
@@ -683,6 +699,10 @@ body.tagGlow #tags .street-name{color:#f5f0e4;-webkit-text-stroke-color:#222824}
 body.night :is(#objectHint,#vehicleHint:not([hidden]),#pedestrianLine,#rideNotice){
  background:linear-gradient(145deg,#25272af0,#181c20de);color:#f1eee6
 }
+#cameraPad #flightGuide #driverView:not([hidden]){
+ display:flex;grid-column:1/-1;grid-row:5;width:auto;flex-direction:row;gap:6px;font-size:13px
+}
+#cameraPad #flightGuide #driverView[aria-pressed=true]{background:var(--gold);color:#241f16}
 #cameraPad #flightGuide .walk-action{display:none}
 body.walking #cameraPad #flightGuide .walk-action{display:flex;grid-column:1/-1;width:auto;flex-direction:row;gap:6px;font-size:13px}
 body.walking #flightGuide #walkRun{grid-row:5}
@@ -697,7 +717,17 @@ body.walking #flightGuide #walkJump{grid-row:6}
 #preferences #parkRoutes .toggle input{flex-shrink:0}
 #preferences #layers .toggle{font-size:14px}
 #content label:has(input[type=search]){display:flex;gap:8px;align-items:center;border-radius:8px;padding:6px 10px}
-#content input[type=search]{min-width:0;flex:1;background:transparent;color:inherit;border:0;outline-offset:2px}
+#content input[type=search]{min-width:0;flex:1;background:transparent;color:var(--ink);border:0;outline:none}
+#placeSearch input::-webkit-search-cancel-button{appearance:none}
+#placeSearch span,#placeSearch button{flex:none;display:grid;place-items:center}
+#placeSearch button{width:28px;height:28px;border-radius:6px}
+#placeSearch button[hidden]{display:none}
+#placeSearch button svg{width:18px;height:18px}
+#results{max-height:min(62dvh,520px);overscroll-behavior:contain;scrollbar-width:thin}
+#results .row{display:flex;flex-direction:column;align-items:flex-start;gap:3px;white-space:normal;text-align:left;border-radius:8px}
+#results .row small{font-size:12px;color:var(--muted)}
+#results .row[aria-pressed=true] small{color:inherit}
+#results .row:focus-visible{outline-offset:-3px}
 #content label:has(input[type=search]):focus-within{outline:2px solid var(--gold)}
 #cameraPad button,#tools button,#preferences,#travel,aside{border-radius:9px}
 

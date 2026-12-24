@@ -7,7 +7,7 @@ import {trafficRoutes,demand} from '../docs/traffic.js'
 import {trafficPlan,phase} from '../docs/junctions.js'
 import {bindIkarusWheels,ikarusRoute,ikarusTrip} from '../docs/ikarus.js'
 import {carGeometry} from '../docs/vehicles.js'
-import {plateRegion,plateTile} from '../docs/vehicle-details.js'
+import {plateRegion,plateTile,plateText} from '../docs/vehicle-details.js'
 
 const read=name=>readFileSync(new URL('../docs/'+name,import.meta.url),'utf8')
 const city=JSON.parse(read('city.json')),map=JSON.parse(read('map.json'))
@@ -86,4 +86,9 @@ for(let i=0;i<1024;i++){
 }
 assert.deepEqual(groups,new Set(['95','777']))
 for(const region of ['26','126','777','178','161','196','174','36'])assert.ok(ordinary.has(region),region)
+for(const rank of [0,.46,.99]){
+ const tile=plateTile('Ikarus-280',rank)
+ assert.equal(plateText(tile),'А001МР')
+ assert.equal(plateRegion(tile),'97')
+}
 console.log('Ikarus completes the trip with traffic lights and a Gagarina stop; plate regions validated')

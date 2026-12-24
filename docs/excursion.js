@@ -1,6 +1,6 @@
-import {vehicleSurface} from './walkTraffic.js?v=356'
+import {vehicleSurface} from './walkTraffic.js?v=364'
 import * as T from './three.module.min.js'
-import {driverCabin} from './cabins.js?v=361'
+import {driverCabin} from './cabins.js?v=364'
 import {traveller} from './travellers.js?v=356'
 import {margin,cloudBand} from './drone.js?v=205'
 const {sin,cos,min,max,hypot,random}=Math
@@ -80,7 +80,7 @@ function windshield(scene){
 
 export function excursion(scene,garage){
  const cache=new Map(),anchor=new T.Vector3(),axis=new T.Vector3()
- let drawCabin,cabin,flares
+ let drawCabin,cabin,flares,driver=false,cabinFov=68
  let id,model,sky,dash,goal=1,zoom=1,last,phase,turn,slope,previous,initialNear
  function stop(cam){
   if(!id)return
@@ -89,7 +89,7 @@ export function excursion(scene,garage){
   if(sky)sky.bank.visible=false
   if(dash)dash.pane.visible=false
   cam.near=initialNear;cam.updateProjectionMatrix()
-  id=null;previous=null;cabin=null
+  id=null;previous=null;cabin=null;driver=false;cabinFov=68
  }
  return {
   stop,
@@ -103,7 +103,13 @@ export function excursion(scene,garage){
   get animating(){return id&&(id==='quad'||id==='drone'||id==='plane'||zoom!==goal||Math.abs(turn)>.001)},
   get first(){return !!id&&!model.body.visible},
   get position(){return previous},
-  wheel(delta){goal=clamp(goal+clamp(delta*.0018,-.52,.52),0,id==='niva'?1.65:3.8)},
+  get driver(){return driver},
+  toggleDriver(){if(id==='niva')driver=!driver},
+  wheel(delta){
+   if(driver){cabinFov=clamp(cabinFov+delta*.025,54,82);return}
+   const minimum=id==='niva'?.56:0
+   goal=clamp(goal+clamp(delta*.0018,-.52,.52),minimum,id==='niva'?1.65:3.8)
+  },
   view(cam,key,p,yaw,gaze,ground,blocked,attitude,speed,steer,time,kph){
    const vehicle=key==='niva'?garage?.car:null
    const modelKey=vehicle?.key??key
@@ -150,18 +156,18 @@ export function excursion(scene,garage){
    model.animate(dt,turn,phase,slope,travel)
    if(id==='plane')flares?.step(dt,body,speed)
    cam.clearViewOffset()
-   cam.near=air?.32:.14;cam.fov=68;cam.updateProjectionMatrix()
+   cam.near=air?.32:.14;cam.fov=driver?cabinFov:68;cam.updateProjectionMatrix()
    const az=yaw+gaze.yaw,external=smooth(zoom,0,.94)
-   const elevation=clamp((vehicle?-slope:.24*external)+orbit*1.3-gaze.pitch,-1.42,1.55)
+   const offset=vehicle?(driver?0:.14)-slope:.24*external
+   const elevation=clamp(offset+orbit*1.3-gaze.pitch,-1.42,1.55)
    const follow=vehicle?Math.max(7.6,vehicle.length*1.42+2.2):distance[id]
-   const radius=follow*zoom*max(1,1.13/cam.aspect)
+   const radius=driver?0:follow*zoom*max(1,1.13/cam.aspect)
    axis.set(sin(az)*cos(elevation),sin(elevation),cos(az)*cos(elevation))
    anchor.set(p.x,p.y+(air?0:(base+.99-p.y)*external),p.z)
-   function driverAnchor(factor){
-    const seat=vehicle.length*.36*factor,left=vehicle.width*.24*factor
+   if(driver){
+    const seat=vehicle.length*.36,left=vehicle.width*.24
     anchor.set(p.x-seat*sin(yaw)-left*cos(yaw),base+vehicle.eye+seat*sin(slope),p.z-seat*cos(yaw)+left*sin(yaw))
-   }
-   if(vehicle)driverAnchor(1-external)
+   }else if(vehicle)anchor.y=base+vehicle.height+.7
    let reach=radius
    for(let d=.22;d<=radius+.4;d+=air?1:.32){
     const r=min(d,radius),x=anchor.x+r*axis.x,z=anchor.z+r*axis.z
@@ -169,19 +175,19 @@ export function excursion(scene,garage){
      reach=max(0,r-(air?1:.32));break
     }
    }
-   if(vehicle&&reach<vehicle.length*.5+1&&reach<radius){
-    // A sharp crest or a wall behind the vehicle can otherwise leave the
-    // view inside the rear body. Fall back to the driver's seat.
+   if(vehicle&&!driver&&reach<vehicle.length*.5+1){
+    // Keep the outside view above the roof when a wall shortens the boom.
+    // A camera obstruction must never change the selected driving mode.
     reach=0
-    driverAnchor(1)
+    anchor.y=base+vehicle.height+2.2
    }
    cam.position.copy(anchor).addScaledVector(axis,reach)
-   const fraction=reach/follow,inside=1-smooth(fraction,.02,.31)
-   const fade=smooth(fraction,air?.37:car?.26:.18,air?.65:.5)
+   const fraction=reach/follow,inside=vehicle?Number(driver):1-smooth(fraction,.02,.31)
+   const fade=vehicle?1-inside:smooth(fraction,air?.37:car?.26:.18,air?.65:.5)
    body.visible=fade>0
    model.paint.opacity=fade
    model.paint.transparent=fade<1
-   const pitch=vehicle?-.085:-.085*inside+(air?slope*.42:walk?0:slope)*inside
+   const pitch=vehicle?(driver?-.085:reach?-.025:-.72):-.085*inside+(air?slope*.42:walk?0:slope)*inside
    cam.rotation.set(-elevation+pitch,az,bank*(.09+.6*inside),'YXZ')
    if(quad){
     cam.rotation.set(-elevation-orbit*1.3-attitude.nose*inside,az,bank*(.09+.91*inside),'YXZ')

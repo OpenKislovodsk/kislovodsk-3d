@@ -1,7 +1,7 @@
 import {addBlocks,blockStyle,blockDetails} from './city-corrections.js?v=206'
 import {pedestrianSpeech} from './pedestrianSpeech.js?v=1'
 import {fountainSound} from './fountainSound.js?v=6'
-import {walkerRadius,walkingHorn,carTop,vehicleFootprint,vehicleSurface} from './walkTraffic.js?v=356'
+import {walkerRadius,walkingHorn,carTop,vehicleFootprint,vehicleSurface,twoWheelers} from './walkTraffic.js?v=364'
 import {addAtlasBuildings,addGastello} from './atlasBuildings.js?v=4'
 import {indexStreetLabels,layoutStreetLabels} from './street-labels.js?v=1'
 import {copyView} from './share.js?v=118'
@@ -449,17 +449,17 @@ import {glassStream,mirrorWaterAt,mirrorPondOutline} from './glass-stream.js?v=5
 import {parkRoutes} from './terrenkur.js?v=352'
 import {railwayScenery,railwayTraffic,terminusPlatformOffset,stationPlatformWalks} from './railway.js?v=5'
 import {updateBoulevard,boulevardClear} from './boulevard.js?v=350'
-import {garage} from './garage.js?v=360'
-import {excursion} from './excursion.js?v=361'
+import {garage} from './garage.js?v=365'
+import {excursion} from './excursion.js?v=364'
 let tripView,carPicker
 import {goldenEagle} from './eagle.js?v=350'
-import {walk,roadStart} from './walk.js?v=359'
+import {walk,roadStart} from './walk.js?v=366'
 import {groundWalls,buildingParts} from './ground-walls.js?v=200'
 import {handlebars} from './handlebars.js?v=202'
 import {movement,keyboardNavigation} from './movement.js?v=352'
 import {drone,MACH,groundSpeed,margin,cloudBand} from './drone.js?v=354'
-import {panels,sightList} from './panels.js?v=354'
-import {clearance,terrainSurface} from './clearance.js?v=350'
+import {panels,sightList} from './panels.js?v=364'
+import {clearance,terrainSurface} from './clearance.js?v=366'
 import {riverBarrier,riverPalette} from './riverbanks.js?v=2'
 import {alignParkCrossings,alignKislovodskayaBridgePaths,buildBridges,postOfficeJunction,paintPostOffice} from './bridges.js?v=24'
 let riverDecks
@@ -471,14 +471,14 @@ function bridgeGround(x,z){
 }
 function overBridge(x,z){return !!riverDecks?.at(x,z,2)}
 import {landscape} from './landscape.js?v=350'
-import {pedestrians} from './pedestrians.js?v=356'
+import {pedestrians} from './pedestrians.js?v=366'
 import {busDistrict,fleetYard,yardView,insideFleetYard,inspectionBays,prepareBusDistrict} from './bus-yard.js?v=350'
 import {boulevardPair} from './boulevardPair.js?v=6'
-import {vehicles as createVehicles} from './vehicles.js?v=360'
-import {createParking} from './parking.js?v=356'
+import {vehicles as createVehicles} from './vehicles.js?v=365'
+import {createParking} from './parking.js?v=364'
 let parking
 import {ikarusRoute,ikarusDisplay,ikarusTrip,ikarusStopSign,ikarusKey} from './ikarus.js?v=2'
-import {trafficPlan,signalLights} from './junctions.js?v=356'
+import {trafficPlan,signalLights} from './junctions.js?v=364'
 let trafficControl,signalUpdate,routeSign
 import conflicts from './conflicts.js?v=10'
 import {trafficRoutes,demand} from './traffic.js?v=15'
@@ -488,27 +488,34 @@ function streetBlocked(x,z,heading=yaw){
   const shells=buildingParts(scene,complex.house,obstacles.ground)
   streetWalls=groundWalls(city.b,shells,museumGatePassage)
  }
- if(!carTrip)return streetWalls(x,z)||mirrorWaterAt(x,z)||(obstacles.blocked(x,z)&&!museumGatePassage(x,z))
+ if(!carTrip)return streetWalls(x,z)||mirrorWaterAt(x,z)||(obstacles.blocked(x,z,!!rider)&&!museumGatePassage(x,z))
  carWalls??=groundWalls(city.b,buildingParts(scene,complex.house,obstacles.ground),museumGatePassage,1.35)
  return streetBlocked.turnBlocked(x,z,heading)
 }
 // Sample the full vehicle along its heading, especially the ends of the articulated bus.
 streetBlocked.camera=(x,z)=>streetWalls(x,z)
+function driverPose(x,z,heading,vehicle){
+ const pose=vehicleFootprint(x,z,heading,vehicle)
+ pose.y=bridgeGround(x,z)
+ return pose
+}
+function vehicleObstructed(pose){
+ return on.cars&&(trafficControl.vehicleBlocked(pose)||
+  parking.vehicleBlocked(pose,obstacles,overBridge,nearCars.parkedFootprint))
+}
 streetBlocked.turnBlocked=(x,z,heading)=>{
- if(!carTrip)return false
- const {length}=carPicker.car
- if(on.cars){
-  const pose=vehicleFootprint(x,z,heading,carPicker.car)
-  pose.y=bridgeGround(x,z)
-  if(trafficControl.vehicleBlocked(pose)||parking.vehicleBlocked(pose,obstacles,overBridge,nearCars.parkedFootprint))return true
- }
+ const vehicle=rider
+ if(!vehicle)return false
+ const {length}=vehicle
+ if(vehicleObstructed(driverPose(x,z,heading,vehicle)))return true
+ if(!carTrip)return streetBlocked(x,z)
  const steps=Math.ceil(length/1.1)
  const reach=length*.5-.7,u=sin(heading)*reach,v=cos(heading)*reach
  for(let i=0;i<=steps;i++){
   const t=2*i/steps-1
   const a=x+u*t,b=z+v*t
   if(carWalls(a,b)||mirrorWaterAt(a,b))return true
-  if(!obstacles.underpass(a,b)&&obstacles.blocked(a,b))return true
+  if(!obstacles.underpass(a,b)&&obstacles.blocked(a,b,true))return true
   if(walkers?.blocked(a,b,bridgeGround(a,b)))return true
  }
  return false
@@ -516,10 +523,7 @@ streetBlocked.turnBlocked=(x,z,heading)=>{
 streetBlocked.slide=(x,z,dx,dz,heading)=>{
  if(!carTrip){
   const [u,v]=streetWalls.slide(x,z,dx,dz)
-  if(on.cars&&vehicleAt(x+u,z+v)!=null)return [0,0]
-  if(!streetBlocked(x+u,z+v))return [u,v]
-  if(!streetBlocked(x+u,z))return [u,0]
-  return streetBlocked(x,z+v)?[0,0]:[0,v]
+  return streetBlocked.turnBlocked(x+u,z+v,heading)?[0,0]:[u,v]
  }
  return streetBlocked.turnBlocked(x+dx,z+dz,heading)?[0,0]:[dx,dz]
 }
@@ -534,10 +538,12 @@ import {busTerminal,busTerminalAlias,drawTerminal,prepareTerminal,terminalBays,t
 import {isZmkBuilding,paintZmk,zmk} from './zmk.js?v=2'
 import {airTour,eagleTour,groundTour} from './tour.js?v=131'
 import {orbitPath} from './orbit.js?v=12'
-import {atmosphere,seasonMaterials,lightPins} from './atmosphere.js?v=350'
-import {horizon} from './horizon.js?v=350'
+import {atmosphere,seasonMaterials,lightPins} from './atmosphere.js?v=364'
+import {horizon} from './horizon.js?v=366'
 let updateEarth
-let sky,weather,pins,winter=false
+const seasons=['summer','winter','spring','fall']
+const seasonMonths={spring:3,summer:6,fall:9,winter:0}
+let sky,weather,pins,season='summer',winter=false
 import {register} from './catalog.js?v=350'
 import {miraBuildings,miraQuarter,paintMiraQuarter} from './mira-quarter.js?v=2'
 import {krepostMuseum,museumGatePassage} from './krepost-museum.js?v=2'
@@ -567,7 +573,7 @@ import {waterfront} from './waterfront.js?v=37'
 import {landmarks,sportsGrade,sites} from './landmarks.js?v=362'
 import {approachView,approachStep} from './map-approach.js?v=2'
 import {stationHands,cityClocks} from './moscow-clock.js?v=134'
-import {pineWalks,middleParkClear,prepareMiddlePark,pineGrade} from './middle-park.js?v=3'
+import {pineWalks,middleParkClear,prepareMiddlePark,pineGrade} from './middle-park.js?v=368'
 import {raduga,radugaClear} from './raduga.js?v=2'
 import {prepareMoscowJinal,moscowJinalGround,moscowJinalGrade,moscowJinalClear} from './moscowJinal.js?v=8'
 import {jinalStreet,paintJinalStreet} from './jinalStreet.js?v=1'
@@ -2390,11 +2396,7 @@ function walkingGround(x,z){
  return obstacles.ground(x,z)+(x===X&&z===Z?modes.lift:0)
 }
 function walkingPosition(){
- if(carTrip&&modes?.ground){
-  const pose=vehicleFootprint(X,Z,yaw,carPicker.car)
-  pose.y=bridgeGround(X,Z)
-  return pose
- }
+ if(rider&&modes?.ground)return driverPose(X,Z,yaw,rider)
  return modes?.ground&&!modes.riding?{x:X,z:Z,y:obstacles.ground(X,Z)+modes.lift}:null
 }
 function drive(t){
@@ -2479,7 +2481,7 @@ function drive(t){
 // Fractional-year equation of time and solar declination, Moscow UTC+3.
 function solar(hour){
  const year=new Date().getUTCFullYear()
- const n=(Date.UTC(year,winter?0:6,15)-Date.UTC(year,0,1))/86400000
+ const n=(Date.UTC(year,seasonMonths[season],15)-Date.UTC(year,0,1))/86400000
  const g=2*PI*(n+(hour-12)/24)/((Date.UTC(year+1,0,1)-Date.UTC(year,0,1))/86400000)
  const eq=229.18*(.000075+.001868*cos(g)-.032077*sin(g)-.014615*cos(2*g)-.040849*sin(2*g))
  const dec=.006918-.399912*cos(g)+.070257*sin(g)-.006758*cos(2*g)+.000907*sin(2*g)-.002697*cos(3*g)+.00148*sin(3*g)
@@ -2511,7 +2513,7 @@ function lightingTarget(){
  const late=smooth(phase+23,21,23)*(1-smooth(phase+23,29,31))
  const buildingLight=T.MathUtils.lerp(street,min(street,sunsetLight),late)
  return {
-  minute:round(time*60),snow:+winter,day,dusk,morning,night:street,buildingLight,late,
+  minute:round(time*60),snow:+winter,spring:+(season==='spring'),fall:+(season==='fall'),day,dusk,morning,night:street,buildingLight,late,
   solar:new V(east,alt,south),moon,
   direction:new V(east,max(.012,alt),south).lerp(moon,moonlight).normalize(),
   intensity:clamp(alt/.08,0,1)*(1.12+max(0,alt)*1.2)+moonlight*.49,
@@ -2555,7 +2557,7 @@ function showLighting(state,scrubbing=false){
  const minute=scrubbing?round(time*60):round(state.minute)
  clock.value=minute
  $('#clock output').textContent=[floor(minute/60),minute%60].map(n=>String(n).padStart(2,'0')).join(':')
- weather(state.snow,state.buildingLight,on.real);pins(on.lights?night:0)
+ weather(state.snow,state.buildingLight,on.real,state.spring,state.fall);pins(on.lights?night:0)
  needsShadow=true
 }
 function changeLighting(animate=true,scrubbing=false){
@@ -2564,7 +2566,7 @@ function changeLighting(animate=true,scrubbing=false){
  const to=lightingTarget()
  document.body.classList.toggle('night',to.day<.5)
  document.body.classList.toggle('tagGlow',to.day<.5||to.dusk>.5&&!to.morning)
- document.querySelectorAll('[data-season]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.season==='winter')===winter))
+ document.querySelectorAll('[data-season]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.season===season))
  document.querySelectorAll('[data-hour]').forEach(b=>b.setAttribute('aria-pressed',round(+b.dataset.hour*60)===to.minute))
  if(animate&&exposure){
   // Interruptions start at the last displayed frame, never at the previous target.
@@ -2668,16 +2670,16 @@ function camera(){
  if(modes?.ground){
   cam.clearViewOffset()
   cam.fov=68;cam.updateProjectionMatrix()
-  cam.position.set(X,(carTrip?bridgeGround(X,Z):obstacles.ground(X,Z))+eyeHeight+modes.lift,Z)
+  cam.position.set(X,(rider?bridgeGround(X,Z):obstacles.ground(X,Z))+eyeHeight+modes.lift,Z)
   cam.rotation.set(-pitch,yaw,0,'YXZ')
  }
  const trip=modes?.riding?null:groundMode||(flying&&!eagleActive&&cruise&&!flight?airMode:null)
- if(trip)tripView.view(cam,trip,groundMode?cam.position:cruise,yaw,gaze,carTrip?bridgeGround:groundMode==='walk'?walkingGround:obstacles.ground,streetWalls,attitude,measuredKph,rider?(demo||keyboard?.moving?rider.steer:0):null,performance.now(),pilot.kph)
+ if(trip)tripView.view(cam,trip,groundMode?cam.position:cruise,yaw,gaze,rider?bridgeGround:groundMode==='walk'?walkingGround:obstacles.ground,streetWalls,attitude,measuredKph,rider?(demo||keyboard?.moving?rider.steer:0):null,performance.now(),pilot.kph)
  else tripView.stop(cam)
  if(eagleActive)eagle.view(cam,gaze,obstacles,on.trees)
  cam.updateMatrixWorld()
  showFences(cam.position,on,obstacles.ground,viewRange)
- updateEarth(night,!flight?.intro,flight?.fromSpace?flight.progress:0,eagleActive?cruise:tripView.position??cam.position)
+ updateEarth(night,!flight?.intro,flight?.fromSpace?flight.progress:0,eagleActive?cruise:tripView.position??cam.position,rider?bridgeGround:height)
  ringCliff.visible=hypot(X+2111,Z+4613)<dist+2600*viewRange
  if(searchLight.visible){
   searchLight.intensity=clamp(dist*dist*3.1,1500,44000)
@@ -2930,12 +2932,12 @@ async function setup(){
  obstacles.underpass=northDeck.underpass
  const {ground:baseGround,blocked:closed}=obstacles
  obstacles.ground=(x,z)=>northDeck.at(x,z)?.y??baseGround(x,z)
- obstacles.blocked=(x,z)=>{
+ obstacles.blocked=(x,z,driving=false)=>{
   const deck=northDeck.at(x,z)
   if(deck)return !deck.walk
   if(electronicsNarzanBlocked(x,z)||(x-261)**2+(z+718)**2<16)return true
   const open=parkWalkable(x,z)
-  return open===undefined?closed(x,z):!open
+  return open===undefined?closed(x,z,driving&&walkers?.roads(x,z)):!open
  }
  pineWalks(obstacles)
  walkers=pedestrians(scene,upperKutWalks(terminalWalks(engelsWalks(climbWalks(valleyWalks(sanTrailWalks(sanWalks(perWalks(zhWalks(lunaWalks(aviationWalks(riseWalks(fitnessWalks(recreationalWalks(kirovPaths(volPaths(cascadePaths(hillPaths(walkingMap(lerWalks(marketWalks(oktWalks(kurgWalks(katWalks(ermWalks(zetWalks(velWalks(mosWalks(shirWalks(kubWalks(rubWalks(krupWalks(telWalks(kutWalks(ozWalks(kuiWalks(gubWalks(linWalks(lakeWalks(ostWalks(kirWalks(zanWalks(medWalks(octWalks(erWalks(lomWalks(podWalks(voyWalks(pruWalks(olWalks(pikWalks(profWalks(zhukWalks(dobWalks(dekWalks(centreWalks(d)))))))))))))))))))))))))))))))))))))))))))))))))))))),obstacles.ground)),obstacles,touchDevice,complex.entrance,trafficControl,zebraSites,art.seats,
@@ -2989,10 +2991,10 @@ function frame(t){
  if(dirty){pins(on.lights?night:0);grow();camera()}
  else if(tripView.animating)camera()
  if(flying||modes?.ground){
-  showSpeed(sampleSpeed(t,eagleActive?cruise:tripView.position??cam.position))
+  showSpeed(sampleSpeed(t,eagleActive?cruise:tripView.position??cam.position,rider?bridgeGround:height))
   radar??=miniMap($('#miniMap'),city,d)
   const pos=cruise??tripView.position??cam.position
-  radar(t,pos.x,pos.z,yaw,measuredKph,pos.y-(carTrip?bridgeGround:obstacles.ground)(pos.x,pos.z))
+  radar(t,pos.x,pos.z,yaw,measuredKph,pos.y-(rider?bridgeGround:obstacles.ground)(pos.x,pos.z))
  }
  if(sound?.due(t)){
   const pos=eagleActive?cruise:tripView.position??cam.position
@@ -3167,7 +3169,7 @@ function choose(i,keepSearch=false){
  leaveGround()
  chosen=i
  let [n,x,z,k]=places[i]
- if(mobile.matches&&!keepSearch)$('#fold').click()
+ if(mobile.matches)$('#fold').click()
  const dest=atlas.index.get(i)
  const bus=dest?.code==='ikarus'?fleet.get(ikarusKey):null
  if(on.cars&&bus?.active){
@@ -3227,7 +3229,7 @@ function filters(){
   ground.material.map=paint(2048,0,-1000,16000,ground.material.map)
   westernGround.material.map=paint(1536,-10000,1600,4000,westernGround.material.map)
  }
- weather(exposure?.snow||0,exposure?.buildingLight||0,on.real)
+ weather(exposure?.snow||0,exposure?.buildingLight||0,on.real,exposure?.spring,exposure?.fall)
  for(let m of blocks){
   m.visible=on.houses&&on[m.userData.k]
   if(!!m.userData.real!==on.real){
@@ -3411,7 +3413,12 @@ function menu(){
   let el=document.createElement('button');el.className=i===6?'row plaza':'row'
   number=number||picks.indexOf(i)+1
   el.title=places[i][0]
-  el.textContent=(number?number+'. ':'')+places[i][0];el.dataset.place=i
+  el.textContent=(number&&parent===rows?number+'. ':'')+places[i][0];el.dataset.place=i
+  if(parent===results){
+   const note=document.createElement('small')
+   note.textContent=({sight:'Достопримечательность',spa:'Санаторий',hotel:'Гостиница',market:'Рынок',shop:'Магазин',food:'Кафе и рестораны'})[places[i][3]]||'Место'
+   el.append(note)
+  }
   el.onclick=()=>parent===rows&&chosen===i&&places[i][3]==='sight'?clearSight():choose(i,parent===results);parent.append(el)
  }
  const picks=[6,...['lake','view','p12','p5','p0','p1','p2','p3','p4','p7','p8','s34','p15','mosque','p10','p13','p14','p11','p21','p17','castle','honey-falls','smallCascade','s16','r43','p9','p16','s113'].map(k=>atlas.keys.get(k).i)]
@@ -3422,20 +3429,95 @@ function menu(){
  fav.append(rows,pages);pages.id='pages'
  picks.forEach((i,j)=>button(i,rows,j+1))
  sightList(rows,pages)
+ const clear=$('#clearSearch')
+ const streets=new Map()
+ for(const [,name,line] of d.r){
+  if(!name||line.length<4)continue
+  const key=norm(name)
+  if(!streets.has(key)||streets.get(key).line.length<line.length)streets.set(key,{name,line})
+ }
+ const placeIds=[...new Set([...picks,...atlas.records.map(t=>t.i)]),
+  ...places.map((p,i)=>i).filter(i=>!atlas.index.has(i)&&!atlas.hidden.has(i))]
+ const index=placeIds.map(i=>{
+  const rec=atlas.index.get(i),name=places[i][0]
+  const aliases=[rec?.alias||'']
+  if(/собор|церковь|часовня/i.test(name)&&!/мечеть/i.test(name))aliases.push('храм')
+  if(rec?.code==='lake')aliases.push('городское озеро старое озеро пляж')
+  if(rec?.code==='post')aliases.push('узел связи почтамт почта')
+  return {i,name: norm(name),text:norm([name,...aliases].join(' '))}
+ })
+ function showStreet({name,line}){
+  const mid=2*floor(line.length/4)
+  const x=line[mid],z=line[mid+1]
+  const from=max(0,mid-2),to=min(line.length-2,mid+2)
+  const angle=Math.atan2(line[from]-line[to],line[from+1]-line[to+1])
+  chosen=-1
+  if(mobile.matches)$('#fold').click()
+  input.blur()
+  fly(x,z,165,angle,.52)
+  $('#card').textContent=name
+  $('#card').hidden=false
+ }
+ function resetSearch(){
+  input.value=''
+  input.oninput()
+  input.focus({preventScroll:true})
+ }
+ clear.onclick=resetSearch
  input.oninput=()=>{
   const raw=norm(input.value),spas=/^[сc]анаторий(?:\s|$)/.test(raw),q=raw.replace(/^[сc]анаторий(?:\s|$)/,'')
+  clear.hidden=!input.value
   results.hidden=!raw;results.replaceChildren()
   fav.hidden=!!raw
   if(!raw)return
   const numbered=!spas&&/^\d+$/.test(q)?picks[Number(q)-1]:undefined
   if(numbered!==undefined)button(numbered,results,Number(q))
-  let count=results.childElementCount
-  for(let i of [...new Set([...picks,...atlas.records.map(t=>t.i)]),...places.map((p,i)=>i).filter(i=>!atlas.index.has(i)&&!atlas.hidden.has(i))])if(i!==numbered&&(!spas||places[i][3]==='spa')&&norm(places[i][0]+' '+(atlas.index.get(i)?.alias||'')+(/собор|церковь|часовня/i.test(places[i][0])&&!/мечеть/i.test(places[i][0])?' храм':'')+(atlas.index.get(i)?.code==='lake'?' городское озеро старое озеро пляж':'')).includes(q)){
-   button(i,results);if(++count===50)break
+  const words=q.split(' ').map(word=>({ул:'улица',пр:'проспект',пер:'переулок',бул:'бульвар'})[word]||word)
+  const score=(name,text)=>{
+   if(name===q)return 0
+   if(name.startsWith(q))return 1
+   if(words.every(w=>name.includes(w)))return 2
+   if(words.every(w=>text.includes(w)))return 3
+   return Infinity
   }
-  if(!count)results.textContent='Ничего не найдено'
+  const matches=[]
+  if(!spas)for(const [name,street] of streets){
+   const rank=score(name,name)
+   if(rank<Infinity)matches.push({rank,street})
+  }
+  for(const {i,name,text} of index){
+   if(i===numbered||spas&&places[i][3]!=='spa'||!spas&&streets.has(name))continue
+   const rank=score(name,text)
+   if(rank<Infinity)matches.push({rank,i})
+  }
+  matches.sort((a,b)=>a.rank-b.rank)
+  for(const {i,street} of matches.slice(0,50-results.childElementCount)){
+   if(street){
+    const el=document.createElement('button')
+    el.className='row';el.textContent=street.name
+    el.onclick=()=>showStreet(street)
+    const note=document.createElement('small')
+    note.textContent='Улица'
+    el.append(note);results.append(el)
+   }else button(i,results)
+  }
+  if(!results.childElementCount)results.textContent='Ничего не найдено. Попробуйте другое название.'
+  results.scrollTop=0
  }
- input.onkeydown=e=>{if(e.key==='Enter')results.firstElementChild?.click();if(e.key==='Escape'){input.value='';input.oninput()}}
+ input.onkeydown=e=>{
+  if(e.key==='Enter')results.firstElementChild?.click()
+  if(e.key==='ArrowDown'&&results.firstElementChild){e.preventDefault();results.firstElementChild.focus()}
+  if(e.key==='Escape'){
+   if(input.value)resetSearch()
+   else $('#fold').click()
+  }
+ }
+ results.onkeydown=e=>{
+  if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return
+  e.preventDefault()
+  const next=e.key==='ArrowDown'?e.target.nextElementSibling:e.target.previousElementSibling||input
+  next?.focus()
+ }
  $('#info').onclick=async()=>{
   $('dialog').showModal()
   const link=$('#surveyLink')
@@ -3447,9 +3529,10 @@ function menu(){
  }
  $('#close').onclick=()=>$('dialog').close()
  document.querySelectorAll('[data-season]').forEach(b=>b.onclick=()=>{
-  if((b.dataset.season==='winter')===winter)return
+  if(b.dataset.season===season)return
   let preset=document.querySelector('[data-hour][aria-pressed=true]')
-  winter=b.dataset.season==='winter';lightPresets();if(preset)time=+preset.dataset.hour
+  season=b.dataset.season;winter=season==='winter'
+  lightPresets();if(preset)time=+preset.dataset.hour
   changeLighting()
  })
  clock.oninput=()=>{time=+clock.value/60;changeLighting(true,true)}
@@ -3504,7 +3587,7 @@ function menu(){
  $('#share').onclick=async()=>{
   let url=new URL(location.href);url.searchParams.delete('embed')
   const [x,z,r,a,p]=flight?.intro?flight.to:[X,Z,dist,yaw,pitch]
-  url.hash=['v3',round(x),round(z),round(r),a.toFixed(3),p.toFixed(4),round(time*60),chosen,Object.keys(on).map(key=>(key==='tagsight'?'1':'')+Number(on[key])).join(''),round(flow*100),+winter].join(',')
+  url.hash=['v3',round(x),round(z),round(r),a.toFixed(3),p.toFixed(4),round(time*60),chosen,Object.keys(on).map(key=>(key==='tagsight'?'1':'')+Number(on[key])).join(''),round(flow*100),seasons.indexOf(season)].join(',')
   if(routes.selection())url.hash+=','+routes.selection()
   await copyView($('#share'),url)
  }
@@ -3518,7 +3601,8 @@ function restore(initial=false){
  wake()
  flight=null;let a=location.hash.slice(1).split(',')
  routes.restore(a[0]==='v3'?a[11]:'')
- winter=a[0]==='v3'&&a[10]==='1'
+ season=a[0]==='v3'?seasons[Number(a[10])]??'summer':'summer'
+ winter=season==='winter'
  lightPresets()
  if(!location.hash){
   flow=5;$('#flow').value=500;$('#amount').textContent='500%'
@@ -3544,7 +3628,7 @@ function restore(initial=false){
  }
  bound();filters();changeLighting(false)
  const atPlaza=chosen===6&&plazaView().every((n,i)=>n===[X,Z,dist,yaw,pitch][i])
- if(initial&&(!location.hash||atPlaza&&time===13&&!winter))approachPlaza()
+ if(initial&&(!location.hash||atPlaza&&time===13&&season==='summer'))approachPlaza()
 }
 const activeTags=new Map()
 let pulse=false
@@ -4047,6 +4131,14 @@ function guide(active){
  window.dispatchEvent(new Event("resize"))
 }
 const trips={walk:[5,1.65],bike:[10,1.55],moto:[50,1.35],niva:[20,1.31]}
+function changeDriverView(){
+ if(!carTrip)return
+ tripView.toggleDriver()
+ const button=$('#driverView')
+ button.setAttribute('aria-pressed',String(tripView.driver))
+ button.querySelector('span').textContent=tripView.driver?'Снаружи':'Кабина'
+ resetGaze();cv.focus({preventScroll:true});refresh()
+}
 function groundPanel(id){
  tripView.stop(cam)
  groundMode=id
@@ -4059,7 +4151,7 @@ function groundPanel(id){
  signalButton(id)
  sound.selectHorn(carTrip?carPicker.car.horn:undefined)
  highlightTrip(id||'map')
- rider=id==='niva'?{steer:0,length:carPicker.car.length}:id==='moto'||id==='bike'?{steer:0}:null
+ if(!id)rider=null
  if(id)$('#tip').hidden=true
  if(rider&&id!=='niva'){bars??=handlebars();bars.select(id)}
  cam.near=id ? .16 : .65;cam.updateProjectionMatrix()
@@ -4074,6 +4166,10 @@ function groundPanel(id){
  speed.dispatchEvent(new Event('input',{bubbles:true}))
  $('#cameraPad').classList.toggle('guided',active)
  $('#cameraPad').classList.toggle('onGround',active)
+ const button=$('#driverView')
+ button.hidden=!carTrip
+ button.setAttribute('aria-pressed','false')
+ button.querySelector('span').textContent='Кабина'
  droneButton.setAttribute('aria-pressed',String(active))
  droneButton.setAttribute('aria-label',carTrip?carPicker.car.label:active?document.querySelector('[data-trip="'+id+'"]').firstChild.textContent.trim():'Передвижение')
  resetSpeed();refresh()
@@ -4119,8 +4215,10 @@ async function travel(id){
   flight=cruise=settling=null
   cancelInput();keyboard.stop()
   carTrip=id==='niva'
+  const vehicle=carTrip?carPicker.car:twoWheelers[id]
+  rider=vehicle?{...vehicle,steer:0}:null
   if(modes.select('ground'))groundPanel(id)
-  else {carTrip=false;alert('Нет свободного места. Выберите другую точку карты.');return}
+  else {carTrip=false;rider=null;alert('Нет свободного места. Выберите другую точку карты.');return}
  }else if(document.body.classList.contains('theater'))await toggleScreen()
  cv.focus({preventScroll:true})
  // Leaving the garage button fires blur, which clears keyboard motion.
@@ -4278,6 +4376,13 @@ function playbackControls(){
  wake()
 }
 function interact(){
+ $('#driverView').onclick=changeDriverView
+ window.addEventListener('keydown',e=>{
+  if(!carTrip||e.repeat||e.code!=='KeyV'||e.ctrlKey||e.altKey||e.metaKey||e.isComposing||
+     e.target.closest('input,textarea,select,dialog')||$('dialog[open]'))return
+  e.preventDefault()
+  changeDriverView()
+ })
  setupGyro()
  for(const b of document.querySelectorAll('[data-pan]')){
   const [dx,dy]=b.dataset.pan.split(',').map(Number)
@@ -4314,6 +4419,7 @@ function interact(){
    if(type==='wheel'){
     const controller=eagleActive?eagle:tripView
     controller.wheel(e.deltaY*(e.deltaMode===1?32:e.deltaMode===2?innerHeight:1))
+    refresh()
     return
    }
    if(type==='pointerdown'){
@@ -4437,8 +4543,7 @@ function interact(){
 
   pilot,attitude,quad:()=>airMode==='quad',
   startCar(view){
-   if(!carTrip)return
-   return roadStart(view,roadRoutes,carPicker.car,streetBlocked,bridgeGround)
+   if(rider)return roadStart(view,roadRoutes,rider,streetBlocked,bridgeGround)
   },
   camera:{
    read:()=>({X,Z,dist,yaw,pitch,cruise,fov:cam.fov}),

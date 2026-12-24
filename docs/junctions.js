@@ -1,6 +1,6 @@
 import {roadLinks} from './links.js?v=14'
 import {roadPose} from './vehicles.js?v=21'
-import {meetsVehicle,vehicleOverlap} from './walkTraffic.js?v=356'
+import {meetsVehicle,vehicleOverlap,vehicleContact} from './walkTraffic.js?v=364'
 // Signals here represent a simulated traffic plan, not surveyed light positions.
 const {min,max,hypot,abs,round,sqrt,floor,atan2}=Math
 const red=0,amber=1,green=2
@@ -160,7 +160,7 @@ function occupancy(ground){
   const key=cell(a.x,a.z),{half}=a
   function overlaps(b){
    if(b===except||vehicleOnly&&b.crossing)return false
-   return vehicleOverlap(a,b)&&(!vehicleOnly||!ground||abs(ground(b.x,b.z)-a.y)<1.65)
+   return vehicleOnly?vehicleContact(a,b,ground):vehicleOverlap(a,b)
   }
   for(const b of longBodies)if(overlaps(b))return true
   const cells=half>4.5?2:1
@@ -356,7 +356,9 @@ export function trafficPlan(routes,rows=[],ground,makeTour){
  let last,serial=0,walker
  const probe={},rear={}
  function walkerBlocks(p){
-  return walker&&(walker.half?vehicleOverlap(walker,p):meetsVehicle(walker.x,walker.z,p))&&(!ground||abs(ground(p.x,p.z)-walker.y)<1.65)
+  if(!walker)return false
+  if(walker.half)return vehicleContact(walker,p,ground)
+  return meetsVehicle(walker.x,walker.z,p)&&(!ground||abs(ground(p.x,p.z)-walker.y)<1.65)
  }
  function walkerRoom(c){
   const p=c.pose
@@ -523,6 +525,12 @@ export function trafficPlan(routes,rows=[],ground,makeTour){
    if(!c.to&&!c.active)continue
    c.home??={seed:c.seed,lane:c.lane,reverse:c.reverse,len:c.len,end:c.end??c.len}
    bind(c,t)
+   if(c.active&&walker?.half&&walkerBlocks(c.pose)){
+    // A layer can be switched back on after driving through a hidden queue.
+    release(c,Infinity)
+    c.active=c.pose.active=false
+    c.travel=c.entry;c.velocity=0;c.zone=0;c.next=0
+   }
    if(c.active){grid.add(c.pose);c.queue.push(c)}
   }
   for(const c of fleet.values()){

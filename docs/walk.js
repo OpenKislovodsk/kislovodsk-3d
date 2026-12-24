@@ -14,7 +14,8 @@ export function roadStart(view,routes,car,blocked,ground,occupied){
    for(const sign of route.one?[1]:[1,-1]){
     const along=Math.max(sign>0?rear:front,Math.min(len-(sign>0?front:rear),projection))
     const dx=sign*s.dx,dz=sign*s.dz
-    const lane=route.one?0:Math.min(width/4,2.1)
+    const lanes=route.road?.lanes??(route.one?1:2)
+    const lane=Math.max(0,width*(.5-.5/lanes))
     const X=s.x+s.dx*along-dz*lane,Z=s.z+s.dz*along+dx*lane
     const score=Math.hypot(X-view.X,Z-view.Z)+6*(1-dx*lookX-dz*lookZ)
     options.push({X,Z,dx,dz,score,route,sign,lane,along:s.start+along})
@@ -24,7 +25,7 @@ export function roadStart(view,routes,car,blocked,ground,occupied){
  options.sort((a,b)=>a.score-b.score)
  for(const {X,Z,dx,dz,route,sign,lane,along} of options){
   const yaw=Math.atan2(-dx,-dz)
-  if(occupied?.(X,Z,car.length))continue
+  if(occupied?.(X,Z,car.length,yaw))continue
   let clear=true
   for(let m=0;m<=12;m++){
    if(blocked(X+dx*m,Z+dz*m,yaw)){clear=false;break}
@@ -206,7 +207,12 @@ export function walk({camera,blocked,ride=()=>null,startCar,blockedOnFoot=blocke
     if(steer||forward<0)guide=null
     const speedFactor=1/(1+Math.max(0,pilot.kph-25)*.008)
     const angle=steer*1.55*speedFactor*dt*Math.min(1,5/(vehicle.length||1))
-    if(!blocked.turnBlocked?.(v.X,v.Z,v.yaw+angle))v.yaw+=angle
+    const steps=Math.ceil(Math.abs(angle)*(vehicle.length||1)/.32)
+    for(let i=0;i<steps;i++){
+     const heading=v.yaw+angle/steps
+     if(blocked.turnBlocked?.(v.X,v.Z,heading))break
+     v.yaw=heading
+    }
     vehicle.steer=steer
     right=0
     if(forward<0)forward*=Math.min(1,5/pilot.kph)

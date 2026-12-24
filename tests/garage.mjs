@@ -42,6 +42,8 @@ test('Start on the closest clear lane, accounting for heading, length and camera
   assert.equal(pos.yaw,-Math.PI/2)
  }
  assert.equal(start(Math.PI/2).Z,4.5)
+ const oneWay={...route(0),one:true,road:{w:6.5,lanes:2}}
+ assert.equal(roadStart({X:40,Z:0,yaw:0},[oneWay],cars.at(-1),blocked,()=>0).Z,1.625)
  blocked.camera=(x,z)=>z<10
  assert.ok(start(0).Z>20)
  blocked.camera=()=>true

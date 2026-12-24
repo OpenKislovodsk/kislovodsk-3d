@@ -23,6 +23,11 @@ const labels=new Set(scene.children.flatMap(o=>o.userData.labels||[]))
 for(const key of keys.keys())assert.ok(labels.has(key))
 const obstacles=clearance(scene,[],{site:new T.Group()},new T.Mesh(new T.BoxGeometry()),height)
 pineWalks(obstacles)
+// A canopy over the road must not stop the bus at the bridge exit.
+const approach={ground:()=>0,blocked:(x,z,driving)=>!driving}
+pineWalks(approach)
+assert.ok(approach.blocked(-334.75,-332.64))
+assert.ok(!approach.blocked(-334.75,-332.64,true))
 let rise=0
 for(const id of [13,14,39,86,1672,1673,1674,1675,1676,1677,199,507]){
  const line=map.p[id][2]

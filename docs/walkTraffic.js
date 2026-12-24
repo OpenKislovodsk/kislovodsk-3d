@@ -19,6 +19,29 @@ export function vehicleOverlap(a,b){
   Math.abs(u*b.dz-v*b.dx)<=b.w+cross*half+dot*w
 }
 
+// Compare the two chassis at the contact, not at their centres. On a steep
+// street the two ends of a bus may be on different sides of a height step.
+export function vehicleContact(a,b,ground){
+ if(!vehicleOverlap(a,b))return false
+ if(!ground)return true
+ const baseA=a.y??ground(a.x,a.z),baseB=b.y??ground(b.x,b.z)
+ if(Math.abs(baseA-baseB)<1.65)return true
+ const x=(a.x*b.half+b.x*a.half)/(a.half+b.half)
+ const z=(a.z*b.half+b.z*a.half)/(a.half+b.half)
+ function contactHeight(p,y){
+  const offset=Math.max(-p.half,Math.min(p.half,(x-p.x)*p.dx+(z-p.z)*p.dz))
+  const slope=p.slope??Math.atan2(ground(p.x+p.dx*p.half,p.z+p.dz*p.half)-
+   ground(p.x-p.dx*p.half,p.z-p.dz*p.half),p.half*2)
+  return y+offset*Math.tan(slope)
+ }
+ return Math.abs(contactHeight(a,baseA)-contactHeight(b,baseB))<1.65
+}
+
+export const twoWheelers={
+ bike:{length:2.1,width:.8,height:1.8},
+ moto:{length:2.25,width:.94,height:1.8}
+}
+
 export function vehicleFootprint(x,z,yaw,car){
  return {x,z,dx:-Math.sin(yaw),dz:-Math.cos(yaw),half:car.length/2+.08,w:car.width/2+.06}
 }

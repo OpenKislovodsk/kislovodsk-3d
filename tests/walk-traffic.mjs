@@ -4,7 +4,8 @@ import {pedestrianSpacing} from '../docs/pedestrianSpacing.js'
 import {readFileSync} from 'node:fs'
 import {createParking} from '../docs/parking.js'
 import {trafficPlan} from '../docs/junctions.js'
-import {meetsVehicle,walkerRadius,walkingHorn,carTop,vehicleOverlap,vehicleFootprint,vehicleSurface} from '../docs/walkTraffic.js'
+import {cars} from '../docs/garage.js'
+import {twoWheelers,vehicleContact,meetsVehicle,walkerRadius,walkingHorn,carTop,vehicleOverlap,vehicleFootprint,vehicleSurface} from '../docs/walkTraffic.js'
 
 // Below the map datum, a driver still sits on the road, even after a descent.
 {
@@ -49,6 +50,32 @@ import {meetsVehicle,walkerRadius,walkingHorn,carTop,vehicleOverlap,vehicleFootp
  assert.ok(!plan.vehicleBlocked({...rear,y:-55}))
  for(let i=155;i<245;i++)plan.advance(fleet,i*.05,null)
  assert.ok(car.travel>82)
+}
+
+// A stopped player must be visible to every approaching driver, including
+// the ends of a long vehicle on a grade. A separate deck must stay open.
+for(const spec of [...cars,...Object.values(twoWheelers)]){
+ const ground=x=>x*.22
+ const route={len:150,road:{w:7},segments:[{x:-75,z:0,dx:1,dz:0,start:0,end:150}]}
+ const plan=trafficPlan([route],[],ground)
+ const car={seed:1,offset:50,speed:9,len:150,to:1,lane:1.5,length:4.5,reverse:false}
+ const fleet=new Map([[1,car]])
+ const player=vehicleFootprint(0,1.5,-Math.PI/2,spec)
+ plan.arrange(fleet,0)
+ for(let i=0;i<170;i++){
+  plan.advance(fleet,i*.05,player)
+  assert.ok(!vehicleOverlap(car.pose,player))
+ }
+ assert.ok(car.velocity<.1)
+ const rear={...player,x:car.pose.x+player.half+car.pose.half-.1}
+ assert.ok(plan.vehicleBlocked(rear))
+ assert.ok(!plan.vehicleBlocked({...rear,y:ground(rear.x)+5}))
+}
+{
+ const bus=vehicleFootprint(0,0,-Math.PI/2,cars.at(-1))
+ const car=vehicleFootprint(10,0,Math.PI/2,cars[0])
+ assert.ok(vehicleContact(bus,car,x=>x*.22))
+ assert.ok(!vehicleContact(bus,{...car,y:6},()=>0))
 }
 
 function walkingScenario(){

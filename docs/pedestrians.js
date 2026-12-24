@@ -461,7 +461,7 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,contr
   }
   this.active=closePeople?.finish()||bodies.visible
  }
- return {update,ready,enabled:true,active:false,
+ return {update,ready,roads,enabled:true,active:false,
   blocked(x,z,feet,from){return this.enabled&&contacts.blocked(x,z,feet,from)},
   speaker:contacts.speak}
 }

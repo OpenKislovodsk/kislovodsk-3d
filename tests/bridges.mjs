@@ -69,6 +69,7 @@ const ground=clearance(scene,[],{site:new T.Group()},new T.Mesh(new T.BoxGeometr
 for(const [x,z] of [[-195,290],[-342,51],[59,818]]){
  assert.ok(streams(x,z))
  assert.ok(ground.blocked(x,z))
+ assert.ok(ground.blocked(x,z,true))
 }
 assert.ok(streams(59,822)&&!ground.blocked(59,822))
 let view={X:49,Z:810,yaw:0,pitch:0}

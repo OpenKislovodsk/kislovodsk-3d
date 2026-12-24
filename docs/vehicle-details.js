@@ -12,13 +12,22 @@ const regions=[
  '78','98','178','198','66','96','196','74','174','45','72','36','136','31','46',
  '71','62','57','68','76','33','40','52','152','16','716'
 ]
-const ordinaryTiles=columns*rows-chironTiles
+const busTile=columns*rows-chironTiles-1
+const ordinaryTiles=busTile
 export function plateTile(model,rank=0){
+ if(model==='Ikarus-280')return busTile
  const seed=Math.max(0,Math.min(1-Number.EPSILON,rank))
- return model?.startsWith('Bugatti_CHIRON_')?ordinaryTiles+Math.floor(seed*chironTiles):Math.floor(seed*ordinaryTiles)
+ return model?.startsWith('Bugatti_CHIRON_')?busTile+1+Math.floor(seed*chironTiles):Math.floor(seed*ordinaryTiles)
 }
 export function plateRegion(tile){
- return tile>=ordinaryTiles?(tile%2?'777':'95'):regions[(tile*17)%regions.length]
+ if(tile===busTile)return '97'
+ return tile>busTile?(tile%2?'777':'95'):regions[(tile*17)%regions.length]
+}
+
+export function plateText(tile){
+ if(tile===busTile)return 'А001МР'
+ const number=String(1+(tile*313+437)%999).padStart(3,'0')
+ return letters[tile%12]+number+letters[(tile*7+3)%12]+letters[(tile*11+5)%12]
 }
 
 let atlas
@@ -37,8 +46,7 @@ function plateAtlas(){
   ctx.restore()
  }
  for(let i=0;i<columns*rows;i++){
-  const number=String(1+(i*313+437)%999).padStart(3,'0')
-  const text=letters[i%12]+number+letters[(i*7+3)%12]+letters[(i*11+5)%12]
+  const text=plateText(i)
   const region=plateRegion(i),three=region.length===3
   const main=three?[53,113,167,220,279,334]:[58,121,176,230,294,350]
   const code=three?[403,441,479]:[428,472]
@@ -124,7 +132,7 @@ export function plateMounts(geometry,[name,length,bodyHeight]){
  const end=[]
  for(const side of [-1,1]){
   if(name.endsWith('-motorcycle')&&side>0)continue
-  const y=name.endsWith('-motorcycle')?.61:name==='Ikarus-280'?.73:name==='minibus'||name==='delivery'?.52:max(.35,min(.58,bodyHeight*.34))
+  const y=name.endsWith('-motorcycle')?.61:name==='Ikarus-280'?(side<0?.94:.73):name==='minibus'||name==='delivery'?.52:max(.35,min(.58,bodyHeight*.34))
   let depth=0
   ray.ray.direction.set(0,0,-side)
   for(const x of [-.25,-.125,0,.125,.25])for(const offset of [-.054,0,.054]){

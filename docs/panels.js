@@ -111,6 +111,11 @@ export function panels($,hide,travel,section,garage){
     open(null);travel('map');return
    }
    open(current===b?null:b)
+   if(current===$('#sights')){
+    const search=aside.querySelector('input[type=search]')
+    search.focus({preventScroll:true})
+    search.select()
+   }
   }
  }
  const observer=new ResizeObserver(align)
