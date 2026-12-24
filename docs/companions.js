@@ -5,8 +5,12 @@ const family=[[-.65,0],[0,.37,'child'],[.65,-.08]]
 const parent=[[-.31,0],[.31,.24,'child']]
 const siblings=[[-.36,0],[.36,.06],[-.31,1.02,'child'],[.31,1.17,'child']]
 const dog=[[0,0,'owner']]
+const mother=[[-.37,0,'mother'],[.37,.26,'child']]
 export function party(walk,k,chance){
+ if(walk.platform)return k%3===1?pair:single
+ if(walk.terminal)return [single,pair,family,friends,mother,siblings,dog][(walk.seed+k)%7]
  if(walk.deck!=null)return [family,dog,pair,friends,single][k]
+ if(walk.prom&&walk.width>=2.6)return [mother,family,dog,friends,pair,single,siblings][(walk.seed+k)%7]
  if(walk.width<1.35||chance>(walk.park?.64:.43))return single
  if(chance<.12)return dog
  if(chance<.22)return parent
@@ -18,11 +22,16 @@ export function party(walk,k,chance){
 
 // Local coordinates relative to the handler. Alternate diagonal pairs
 // in a trot, with each paw grounded through its support phase.
-export function companion(part,t,phase,seed,hand,ground,width=4){
+export function companion(part,t,phase,seed,hand,ground,width=4,safe){
  const {sin,cos,PI,max}=Math
  const size=[.72,1,1.16][seed%3],fur=[0x985433,0xd6a466,0x57473e][seed%3]
  const cream=0xffe8c5,dark=0x231f21,trim=0xc83428
- const r=Math.min(.39,width*.14)+.08*sin(2*t+seed),f=.87+.14*sin(1.23*t+seed)
+ let r=Math.min(.39,width*.14)+.08*sin(2*t+seed),f=.87+.14*sin(1.23*t+seed)
+ if(safe&&!safe(r,f)){
+  for(const [u,v] of [[-r,f],[r,-f],[-r,-f],[.63,.14],[-.63,.14]]){
+   if(safe(u,v)){r=u;f=v;break}
+  }
+ }
  const y=ground(r,f),cycle=phase*1.33/(.86*size),beat=cycle*2*PI
  const h=.41-.022*cos(2*beat)
  function piece(x,b,z,w,l,d,c,tilt=0){

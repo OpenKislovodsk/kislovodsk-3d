@@ -455,9 +455,18 @@ let riverDecks
 function bridgeGround(x,z){return riverDecks?.deck(x,z,true)??height(x,z)}
 function overBridge(x,z){return !!riverDecks?.at(x,z,2)}
 import {landscape} from './landscape.js?v=111'
-import {pedestrians} from './pedestrians.js?v=10'
-let obstacles,walkers
-import {busDistrict,insideFleetYard,prepareBusDistrict} from './bus-yard.js?v=9'
+import {pedestrians} from './pedestrians.js?v=25'
+import {busDistrict,insideFleetYard,inspectionBays,prepareBusDistrict} from './bus-yard.js?v=124'
+import {boulevardPair} from './boulevardPair.js?v=6'
+import {vehicles as createVehicles} from './vehicles.js?v=21'
+import {createParking} from './parking.js?v=34'
+let parking
+import {ikarusRoute,ikarusDisplay,ikarusTrip,ikarusStopSign,ikarusKey} from './ikarus.js?v=2'
+import {trafficPlan,signalLights} from './junctions.js?v=36'
+let trafficControl,signalUpdate,routeSign
+import conflicts from './conflicts.js?v=10'
+import {trafficRoutes,demand} from './traffic.js?v=15'
+let obstacles,walkers,nearCars,updateBoulevardPair
 import {busTerminal,busTerminalAlias,drawTerminal,prepareTerminal,terminalBays,terminalBuilding,terminalView,terminalWalks} from './bus-terminal.js?v=1'
 import {isZmkBuilding,paintZmk,zmk} from './zmk.js?v=2'
 import {orbitPath} from './orbit.js?v=12'
@@ -465,7 +474,7 @@ import {atmosphere,seasonMaterials,lightPins} from './atmosphere.js?v=52'
 import {horizon} from './horizon.js?v=120'
 let updateEarth
 let sky,weather,pins,winter=false
-import {register} from './catalog.js?v=73'
+import {register,registerIkarus} from './catalog.js?v=124'
 import {miraBuildings,miraQuarter,paintMiraQuarter} from './mira-quarter.js?v=2'
 import {krepostMuseum,museumGatePassage} from './krepost-museum.js?v=2'
 import {krepostSanatorium,krepostBuildings} from './krepost-sanatorium.js?v=3'
@@ -2097,6 +2106,38 @@ function put(m,x,y,z,w,h,d,color,angle=0,slope=0){
  m.setMatrixAt(m.count++,tmp.matrix)
 }
 const matte=color=>new T.MeshLambertMaterial({color,flatShading:true}),box=new T.BoxGeometry()
+// The traffic proxy uses one instance for the two wheels on an axle.
+// Its hub pattern remains visible while the detailed mesh is loading.
+function fallbackAxle(){
+ const segments=12,positions=[],colours=[]
+ const rubber=new C('#26292c'),rim=new C('#87909a'),hub=new C('#454b51')
+ const point=(x,r,i)=>{
+  const az=i*2*PI/segments
+  return [x,cos(az)*r,sin(az)*r]
+ }
+ function triangle(color,a,b,c){
+  positions.push(...a,...b,...c)
+  for(let i=0;i<3;i++)colours.push(color.r,color.g,color.b)
+ }
+ for(const side of [-1,1]){
+  const outer=side*.5,inner=side*.386
+  const face=(color,a,b,c)=>side>0?triangle(color,a,b,c):triangle(color,c,b,a)
+  for(let i=0;i<segments;i++){
+   const a=point(outer,.5,i),b=point(outer,.5,i+1)
+   const c=point(inner,.5,i),d=point(inner,.5,i+1)
+   const u=point(outer,.324,i),v=point(outer,.324,i+1)
+   face(rubber,a,c,b);face(rubber,b,c,d)
+   face(rubber,a,b,u);face(rubber,b,v,u)
+   face(rubber,[inner,0,0],d,c)
+   face(i%2?hub:rim,[outer,0,0],u,v)
+  }
+ }
+ const geo=new T.BufferGeometry()
+ geo.setAttribute('position',new T.Float32BufferAttribute(positions,3))
+ geo.setAttribute('color',new T.Float32BufferAttribute(colours,3))
+ geo.computeVertexNormals()
+ return geo
+}
 function upload(...arr){for(let m of arr){m.instanceMatrix.needsUpdate=true;m.instanceMatrix.clearUpdateRanges();if(m.count)m.instanceMatrix.addUpdateRange(0,16*m.count);if(m.instanceColor){m.instanceColor.clearUpdateRanges();if(m.count)m.instanceColor.addUpdateRange(0,3*m.count);m.instanceColor.needsUpdate=true}}}
 import {canopyBatches,speciesAt} from './canopy.js?v=2'
 import {fences} from './fences.js?v=32'
@@ -2186,34 +2227,70 @@ function halo(){
  return new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide})
 }
 function traffic(){
- let routes=[]
- let streets=new Map(d.r.map(([w,n,a])=>[a.slice(0,4).join(),n]))
- for(let [one,a] of city.lines){
-  let segments=[],len=0,next=12
-  const road=streetsByPath.get(a.join())
-  if(road&&road.split===0)one=1
-  for(let i=2;i<a.length;i+=2){
-   let x=a[i-2],z=a[i-1],dx=a[i]-x,dz=a[i+1]-z,s=hypot(dx,dz)
-   if(!s)continue
-   dx/=s;dz/=s
-   segments.push({x,z,dx,dz,start:len,end:len+s})
-   while(next<len+s){
-    lampSites.push([x+(next-len)*dx-max(4,(road?.w||0)/2+.68)*dz,z+(next-len)*dz+max(4,(road?.w||0)/2+.68)*dx]);next+=42
-   }
-   len+=s
-  }
-  if(len<22)continue
-  let mid=segments[floor(segments.length/2)],central=clamp(1.48-hypot(mid.x+220,mid.z+560)/1120,0,1)
-  let name=streets.get(a.slice(0,4).join())||streets.get([a.at(-2),a.at(-1),a.at(-4),a.at(-3)].join())||''
-  let main=/Первомайский|Кирова|Куйбышева|Победы|Вокзальная|проспект Ленина|Дзержинского|Желябова|проспект Мира|40 лет Октября/.test(name)
-  routes.push({segments,len,one,road,central,main,seed:routes.length+1})
+ const routes=trafficRoutes(d,city,streetsByPath,lampSites)
+ for(const lamp of lampSites)if(hypot(lamp[0]-71.51,lamp[1]+1325.37)<.3){lamp[0]=67.2;lamp[1]=-1332.6}
+ adjustMallLights(lampSites)
+ // Leave the Lomonosova parking bay and crossing clear.
+ for(const lamp of lampSites){
+  if(hypot(lamp[0]+1074.24,lamp[1]-733.33)<.2){lamp[0]=-1082.46;lamp[1]=726.56}
+  if(hypot(lamp[0]+1556.78,lamp[1]-1098.79)<.2){lamp[0]=-1552.6;lamp[1]=1095.48}
  }
+ // Move the generated pole out of the north lane on Artyoma.
+ for(const lamp of lampSites)if(hypot(lamp[0]+458.34,lamp[1]-1263.77)<.25){lamp[0]=-458.15;lamp[1]=1261.49}
+ for(const lamp of lampSites){
+  const [x,z,dx,dz]=lamp
+  if(z< -4120&&z> -4440&&abs(x-603+(z+4133)*.28)<11&&abs(dz)>.9)lamp[4]=true
+  if(z< -2580&&z> -3970&&abs(x-211+(z+2633)*.26)<13&&abs(dz)>.9)lamp[4]=true
+ }
+ // The double-arm lamp stands just behind the crossing signal, away from the driveway.
+ for(const lamp of lampSites)if(hypot(lamp[0]+47.04,lamp[1]+1617.29)<.5){
+  lamp[0]=-42.24
+  lamp[1]=-1632.63
+  lamp[4]=true
+ }
+ // Keep the north landing of the Karla Libknekhta crossing clear.
+ for(const lamp of lampSites)if(hypot(lamp[0]+189.18,lamp[1]+1176.92)<.5){
+  lamp[0]+=5.5*lamp[2]
+  lamp[1]+=5.5*lamp[3]
+ }
+ // Keep the driveway of Pobedy 24 clear of street furniture.
+ for(const lamp of lampSites)if(hypot(lamp[0]-198,lamp[1]+2556)<6){
+  lamp[0]+=2.27
+  lamp[1]-=8.71
+ }
+ // The gallery walk has its own lanterns.
+ lampSites=lampSites.filter(([x,z])=>!(z> -40&&z<16&&abs(x+208)<6||z>=16&&z<202&&abs(x+218-.88*z)<10))
+ lampSites=lampSites.filter(lamp=>!woodLamp(lamp,d.r[483][2]))
  lampSites.unshift(...city.lamps)
- lampSites=lampSites.filter(([x,z])=>!spans.some(b=>abs((x-b.x)*b.dx+(z-b.z)*b.dz)<b.half+2&&abs((x-b.x)*b.dz-(z-b.z)*b.dx)<(b.z===-4720?16:7)))
+ // Keep the paved square and the surveyed parking shoulders clear of generated lamps.
+ lampSites=lampSites.filter(([x,z])=>!(
+  z> -705&&z< -580&&x> -356-Math.max(0,z+661)*.39&&x< -310||
+  z>=-580&&z< -537&&abs(x+375+(z+580)*.38)<11||
+  z>=-537&&z< -418&&abs(x+389+(z+537)*.15)<10))
+ lampSites.push([-351,-683,0,1,true],[-318,-659,0,-1,true],[-311,-619,0,-1,true],
+  [-370,-624,0,1,true],[-369,-576,0,-1],[-384,-535,0,-1],[-387,-490,0,-1],[-394,-444,0,-1])
+ lampSites=lampSites.filter(([x,z])=>!walkClear(x,z)&&!(z===-557&&(x===-248||x===-272)||x===-271&&z===-515))
+ lampSites=lampSites.filter(([x,z])=>!(abs(x-787)<6&&abs(z+4921)<8)&&!(z< -4854&&z> -4904&&abs(x-786+.26*(z+4880))<13)&&!riverDecks.at(x,z,2,true)?.pobeda&&!spans.some(b=>abs((x-b.x)*b.dx+(z-b.z)*b.dz)<b.half+2&&abs((x-b.x)*b.dz-(z-b.z)*b.dx)<(b.z===-4720?16:7)))
+ // Keep generated lamps off the widened parking strips on Mira.
+ lampSites=lampSites.filter(([x,z])=>!(
+  z>201&&z<231&&abs(x+z+109)<10||
+  z>249&&z<278&&abs(x+z+115)<4||
+  z>498&&z<525&&abs(x+410)<5))
+ lampSites=lampSites.filter(([x,z])=>!herzenLamp(x,z))
+ lampSites=zaryaLights(lampSites,d.r).filter(a=>!forestLamp(a,d.r))
  roadRoutes=routes;carGroup=new T.Group();scene.add(carGroup)
+ trafficControl=trafficPlan(roadRoutes,conflicts,bridgeGround,ikarusRoute)
+ routeSign=ikarusDisplay(carGroup)
+ signalUpdate=signalLights(trafficControl.signals,carGroup,T,batch,put,upload,bridgeGround,touchDevice)
+ nearCars=createVehicles(carGroup,touchDevice,prepareFade,false)
+ parking=createParking(carGroup,touchDevice,lampSites,zebraSites,hotelBays(d.r[10][2]).concat(mallBays(),hallBays(),shopBays(),lyceumBays(),bays94(d.r),bays151(d.r),rebrovaBays(),stationBays(),slopeBays(d.r),firstBays(),birchBays(),miraBays(),herzenBays(),libraryBays(),yanBays(),chkalovBays(),roseBays(),museumBays(),hillBays(),cascadeBays(d.r),volBays(d.r),pruBays(d.r),kirovBays(d.r),gateBays(),riseBays(d.r),aviationBays(d.r),zhBays(d.r),dzBays(d.r),perBays(d.r),sanBays(d.r),geBays(d.r),kolBays(d.r),lerBays(d.r),darBays(d.r),marketBays(d.r),oktBays(d.r),interBays(d.r),kurgBays(d.r),katBays(d.r),ermBays(d.r),zetBays(d.r),velBays(d.r),mosBays(d.r),shirBays(d.r),kubBays(d.r),rubBays(d.r),krupBays(d.r),telBays(d.r),kutBays(d.r),upperKutBays(),ozBays(d.r),kuiBays(d.r),gubBays(d.r),linBays(d.r),dekBays(d.r),dobBays(d.r),zhukBays(d.r),profBays(d.r),pikBays(d.r),olBays(d.r),pruBays(d.r),voyBays(d.r),podBays(d.r),lomBays(d.r),erBays(d.r),octBays(d.r),medBays(d.r),zanBays(d.r),kirBays(d.r),ostBays(d.r),lakeBays(d.r),woodBays(d.r),safBays(d.r),luchBays(d.r),gorBays(d.r),rowBays(d.r),shaRowBays(d.r),eskRowBays(d.r),mirWallBays(d.r),plazaBays(),clinicDriveBays(d.r),clinicBays(),fortYardBays(d.r),climbBays(),ravineBays(),forestBays()),insideFleetYard)
+ nearCars.ready.then(()=>{
+  const models=nearCars.inspectionModels(),minibus=models.find(([id])=>id==='minibus')
+  parking.fillInspection([...inspectionBays(models),...(minibus?terminalBays(minibus):[])])
+ })
  let cap=8400
  tail=batch(box,new T.MeshBasicMaterial({color:0xff351a}),cap*2,carGroup)
- targets=[batch(box,matte(0xffffff),cap*4,carGroup),batch(box,matte('#354960'),cap,carGroup),batch(box,matte('#212635'),cap*2,carGroup)]
+ targets=[batch(box,matte(0xffffff),cap*4,carGroup),batch(box,matte('#354960'),cap,carGroup),batch(fallbackAxle(),new T.MeshLambertMaterial({vertexColors:true}),cap*2,carGroup)]
  headlights=batch(box,new T.MeshBasicMaterial({color:'#fff8bd'}),cap*2,carGroup)
  beams=batch(new T.PlaneGeometry(1,1).rotateX(-PI/2),halo(),cap,carGroup)
  for(let m of [...targets,headlights,beams,tail])prepareFade(m)
@@ -2238,7 +2315,8 @@ function lights(){
 // by the body, glazing, wheels and both pairs of lamps for each car.
 let fleet=new Map(),fleetReady=false
 function prepareFade(m){
- m.geometry=m.geometry.clone()
+ // Only the proxy boxes reuse geometry. Loaded models own their buffers.
+ if(m.geometry===box)m.geometry=m.geometry.clone()
  let fade=new T.InstancedBufferAttribute(new Float32Array(m.instanceMatrix.count),1)
  m.geometry.setAttribute('carOpacity',fade)
  m.material.transparent=true
@@ -2271,82 +2349,81 @@ function transitionFleet(next){
   v.keep=true
  }
  for(let v of fleet.values())if(!v.keep&&v.to!==0){v.from=opacity(v,now);v.to=0;v.start=now}
+ trafficControl.arrange(fleet,now,walkingPosition())
  fleetReady=true
 }
 let flow=.1,tail
-function mixSeed(n){let a=Math.sin(n*127.1+319.9)*43758.5453;return a-floor(a)}
 function populate(){
- let morning=clamp(1-abs(time-8.5)/1.8,0,1),evening=clamp(1-abs(time-18)/2.3,0,1)
- let peak=max(morning*.88,evening),normal=clamp(min(time-5,23-time)/2,0,1)
- let density=flow
- vehicles=[]
- for(let route of roadRoutes){
-  let {len,segments,seed,one,central,main}=route
-  let jam=peak*central*(main?1:.06)
-  let amount=density*len*((1+central*2.15+(main?.85:0))/142+jam*.088)
-  let n=min(floor(len/(one?12:7)),floor(amount+mixSeed(seed+11)))
-  let speed=(7+mixSeed(seed)*4)*(1-.94*jam)
-  for(let i=0;i<n;i++){
-   let reverse=!one&&i%2===1,sub=one?i:floor(i/2),total=one?n:reverse?floor(n/2):Math.ceil(n/2)
-   let r=mixSeed(seed*103+i),u=mixSeed(seed*211+i),bus=main&&r<.062,truck=!bus&&r<.094&&r>=.062,taxi=r>.94
-   let length=bus?10.5:truck?7.2:3.72+u*1.6
-   let color=taxi?'#ffbf05':bus?'#e7ebee':u<.44?'#161921':u<.85?'#f7f6f2':u<.96?'#91979c':u<.992?'#324d6b':'#ab362d'
-   let lane=1.38
-   if(route.road){
-    const {w,split,lanes}=route.road
-    const count=one?lanes:reverse?split:lanes-split
-    lane=w*(.5-(sub%max(1,count)+.5)/lanes)
-   }
-   vehicles.push({lane,rank:mixSeed(seed*8192+i),key:seed+"-"+i+"-"+total,segments,len,reverse,offset:(sub+mixSeed(seed+Number(reverse)))*len/total,speed,length,color,bus,truck,taxi,jam,seed})
-  }
- }
- if(normal<1){
-  const keep=round(vehicles.length*(.1+.9*normal))
-  // Keep a stable subset while the clock is scrubbed.
-  vehicles.sort((a,b)=>a.rank-b.rank)
-  vehicles.length=keep
- }
+ vehicles=demand(roadRoutes,time,flow)
+ if(flow>0&&trafficControl.tour)vehicles.push(ikarusTrip(trafficControl.tour,!fleetReady))
  transitionFleet(vehicles)
  refresh()
 }
+function walkingPosition(){
+ return modes?.ground?{x:X,z:Z,y:obstacles.ground(X,Z)}:null
+}
 function drive(t){
+ signalUpdate(t,cam.position.x,cam.position.z)
+ nearCars.begin(cam)
+ routeSign.hide()
+ const radius2=clamp(dist*1.6,430,2100)**2
  for(let m of [...targets,headlights,beams,tail])m.count=0
  for(let car of fleet.values()){
-  let alpha=opacity(car,t)
-  if(!car.to&&t-car.start>=3){fleet.delete(car.key);continue}
+  let alpha=car.pose?.ridden?1:opacity(car,t)
+  if(!car.to&&t-car.start>=3&&!car.pose?.ridden){fleet.delete(car.key);continue}
+  if(!car.active||alpha<.002)continue
+  const {len,length:L,color,bus,truck,taxi}=car
+  if(!car.pose.ridden)alpha*=min(1,(t-(car.enteredAt??(t-1)))*3,car.link?1:(car.end-car.travel)/2)
   if(alpha<.002)continue
-  let {segments,len,reverse,offset,speed,length:L,color,bus,truck,taxi,jam,seed}=car
-  let phase=seed+t*.65
-  let s=((t+jam*1.45*(sin(phase)+1))*speed+offset)%len
-  if(reverse)s=len-s
-  let o=segments.find(g=>g.end>=s)
-  let dx=reverse?-o.dx:o.dx,dz=reverse?-o.dz:o.dz
-  let x=o.x+(s-o.start)*o.dx-dz*car.lane,z=o.z+(s-o.start)*o.dz+dx*car.lane
+  const {x,z,dx,dz}=car.pose
   let r=(X-x)**2+(Z-z)**2
-  if(r>clamp(dist*1.6,430,2100)**2)continue
-  let y=height(x,z)+.13,angle=Math.atan2(dx,dz),slope=Math.atan((height(x+dx*2,z+dz*2)-height(x-dx*2,z-dz*2))/4)
-  const part=(m,p,h,w,v,l,col,side=0)=>{
+  if(r>radius2)continue
+  const y=bridgeGround(x,z)+.05
+  if(!nearCars.visible(x,y,z,L))continue
+  const angle=Math.atan2(dx,dz),slope=Math.atan((bridgeGround(x+dx*2,z+dz*2)-bridgeGround(x-dx*2,z-dz*2))/4)
+  const tilt=sin(slope),flat=cos(slope)
+  const part=(m,p,h,w,v,l,col,side=0,spin=0)=>{
+   if(m.count>=m.instanceMatrix.count)return
+   const forward=p*flat-h*tilt
    m.geometry.attributes.carOpacity.setX(m.count,alpha)
-   put(m,x+dx*p+dz*side,y+h+p*slope,z+dz*p-dx*side,w,v,l,col,angle,slope)
+   put(m,x+dx*forward+dz*side,y+h*flat+p*tilt,z+dz*forward-dx*side,w,v,l,col,angle,slope-spin)
   }
-  let w=bus||truck?2.45:L>4.6?2.02:1.82
+  const braking=car.braking
+  const model=nearCars.draw(car,cam.position,x,y,z,angle,slope,alpha)
+  if(model){
+   const length=model[1]
+   if(car.tour)routeSign.draw(x,y,z,angle,slope,cam.position,alpha)
+   if(night||braking)for(const lamp of model.lights){
+    if(lamp.front){
+     if(night)part(headlights,lamp.z,lamp.y,.25,.107,.058,null,lamp.x)
+    }else if(tail.count<tail.instanceMatrix.count){
+     part(tail,lamp.z,lamp.y,.234,.105,.058,null,lamp.x)
+     if(!braking)tail.geometry.attributes.carOpacity.setX(tail.count-1,alpha*night)
+    }
+   }
+   if(night)part(beams,length/2+3.7,.35,6.6,1,11)
+   continue
+  }
+  let w=bus||truck?2.08:L>4.6?2.02:1.82
   part(targets[0],0,.79,w,.94,L,color)
+  const wheelRadius=bus||truck?.38:.33
+  const spin=(car.wheelTravel||0)/wheelRadius%(2*PI)
   for(let sign of [-1,1]){
-   part(targets[2],sign*L*.32,.37,w+.07,.66,.76)
-   if(night)part(headlights,L/2+.03,.87,.48,.32,.13,null,sign*w*.33)
-   if(night||jam>.4){
-    part(tail,-L/2-.04,.88,.4,.32,.14,null,sign*w*.33)
-    if(jam<=.4)tail.geometry.attributes.carOpacity.setX(tail.count-1,alpha*night)
+   part(targets[2],sign*L*.32,wheelRadius,w+.10,wheelRadius*2,wheelRadius*2,null,0,spin)
+   if(night)part(headlights,L/2+.007,.87,.48,.32,.13,null,sign*w*.33)
+   if((night||braking)&&tail.count<tail.instanceMatrix.count){
+    part(tail,-L/2-.007,.88,.4,.32,.14,null,sign*w*.33)
+    if(!braking)tail.geometry.attributes.carOpacity.setX(tail.count-1,alpha*night)
    }
   }
   if(bus){
-   part(targets[1],0,1.98,w-.04,1.48,L-.24)
-   part(targets[0],0,2.88,w,.37,L,color)
-   for(let p=-4;p<=4;p+=2)part(targets[0],p,1.95,w,.01+1.54,.12,color)
+   part(targets[1],-.36,1.87,w-.04,1.25,L-.82)
+   part(targets[0],-.36,2.5,w,.25,L-.74,color)
+   for(let p=-2.76;p<=2.3;p+=1.24)part(targets[0],p,1.86,w,1.24,.114,color)
   }else if(truck){
-   part(targets[0],-1.08,2.04,w,2.65,L-2.27,'#c7c9c4')
-   part(targets[1],2.42,1.76,2.26,1.1,2.13)
-   part(targets[0],2.42,2.36,2.35,.25,2.17,color)
+   part(targets[0],-1.08,1.85,w,2.38,L-2.27,'#c7c9c4')
+   part(targets[1],1.84,1.7,1.99,.99,1.48)
+   part(targets[0],1.84,2.24,2.04,.21,1.56,color)
   }else{
    part(targets[1],-.18,1.43,w-.22,L>4.6?.7:.54,L*.62)
    part(targets[0],-.21,L>4.6?1.8:1.72,w-.28,.14,L*.5,color)
@@ -2358,6 +2435,8 @@ function drive(t){
   const att=m.geometry.attributes.carOpacity
   if(m.count){att.clearUpdateRanges();att.addUpdateRange(0,m.count);att.needsUpdate=true}
  }
+ parking.update(cam,obstacles,overBridge,nearCars.draw)
+ nearCars.finish()
  upload(...targets,headlights,beams,tail)
 }
 // Solar position in the local east/up/south frame for Kislovodsk.
@@ -2786,6 +2865,7 @@ async function setup(){
  riverDecks=buildBridges(scene,art,d,height)
  const honeyBridges=honeyDecks(honeyData,height)
  honeyWaters=honeyComplex(scene,art,height,honeyData,honeyBridges)
+ ikarusStopSign(art,height)
  pioneersHouse(art,height)
  miraQuarter(art,height)
  krepostMuseum(art,height,atlas.keys.get('p8').n)
@@ -2808,7 +2888,9 @@ async function setup(){
   return open===undefined?closed(x,z):!open
  }
  pineWalks(obstacles)
- walkers=pedestrians(scene,sanWalks(perWalks(zhWalks(lunaWalks(aviationWalks(riseWalks(fitnessWalks(recreationalWalks(kirovPaths(volPaths(cascadePaths(hillPaths(walkingMap(lerWalks(marketWalks(oktWalks(kurgWalks(katWalks(ermWalks(zetWalks(velWalks(d))))))))))))))))))))),obstacles,touchDevice,complex.entrance)
+ walkers=pedestrians(scene,upperKutWalks(terminalWalks(engelsWalks(climbWalks(valleyWalks(sanTrailWalks(sanWalks(perWalks(zhWalks(lunaWalks(aviationWalks(riseWalks(fitnessWalks(recreationalWalks(kirovPaths(volPaths(cascadePaths(hillPaths(walkingMap(lerWalks(marketWalks(oktWalks(kurgWalks(katWalks(ermWalks(zetWalks(velWalks(mosWalks(shirWalks(kubWalks(rubWalks(krupWalks(telWalks(kutWalks(ozWalks(kuiWalks(gubWalks(linWalks(lakeWalks(ostWalks(kirWalks(zanWalks(medWalks(octWalks(erWalks(lomWalks(podWalks(voyWalks(pruWalks(olWalks(pikWalks(profWalks(zhukWalks(dobWalks(dekWalks(centreWalks(d)))))))))))))))))))))))))))))))))))))))))))))))))))))),obstacles.ground)),obstacles,touchDevice,complex.entrance,trafficControl,zebraSites,art.seats,
+  (x,z,y,radius)=>on.cars&&parking.topAt(x,z,y,obstacles,overBridge,nearCars.parkedFootprint,radius)!=null)
+ updateBoulevardPair=boulevardPair(scene,height)
  const imagery=landscape(ground,near,mountains,refresh)
  updateEarth=horizon(scene,cam,refresh,height,imagery)
 }
@@ -2854,13 +2936,25 @@ function frame(t){
  if(dirty){pins(on.lights?night:0);grow();camera()}
  if(flying||modes?.ground)showSpeed(sampleSpeed(t,eagleActive?cruise:cam.position))
  if(!changing&&!dirty&&(!walkers.active&&cam.position.y<10120&&!on.cars&&X> -8000&&abs(X)>dist*2+1600&&hypot(X+2184,Z+1482)>1000||t-last<40))return
+ if(on.cars)trafficControl.advance(fleet,t*.001,walkingPosition())
+ const bus=fleet.get(ikarusKey)
+ if(bus?.active&&on.cars){
+  const pin=atlas.keys.get('ikarus')
+  const moved=pin.x!==bus.pose.x||pin.z!==bus.pose.z
+  pin.x=places[pin.i][1]=bus.pose.x
+  pin.z=places[pin.i][2]=bus.pose.z
+  if(!dirty&&moved&&(chosen===pin.i||on.tagsight)&&t-tagTime>=80)drawTags(t)
+ }
  if(dirty){updateNear();lights();drawTags(t)}
  if(dirty||changing)art.update(X,Z,dist,on,night,exposure.buildingLight,exposure.late,viewRange)
  dirty=false
  trains(t*.001)
  complex.detailView(cam,t*.001)
  updateBoulevard(t*.001,time,night,X,Z,dist)
- walkers.update(t*.001,cam,time,winter)
+ const player=walkingPosition()
+ if(player)player.yaw=yaw
+ walkers.update(t*.001,cam,time,winter,player,player??{x:X,z:Z})
+ updateBoulevardPair(t*.001,cam,walkers.enabled)
  if(on.cars)drive(t*.001)
  if(needsShadow){gl.shadowMap.needsUpdate=true;needsShadow=false}
  updateCable(t*.001,on.public&&dist<6100)
@@ -2971,6 +3065,10 @@ function flyFrame(t){
  let f=flight,q=clamp((t-f.start)/f.duration,0,1),p=q*q*(3-2*q)
  if(f.fromSpace){approachCity(f,q);return}
  if(f.home)f.progress=p=q*q*q*(10+q*(-15+6*q))
+ if(f.bus?.active){
+  f.to[0]=f.bus.pose.x
+  f.to[1]=f.bus.pose.z
+ }
  let next=f.from.map((v,i)=>v+(f.to[i]-v)*p)
  if(max(f.from[2],f.to[2])>18000)next[2]=f.from[2]*(f.to[2]/f.from[2])**p
  ;[X,Z,dist,yaw,pitch]=next
@@ -2986,7 +3084,14 @@ function choose(i,keepSearch=false){
  let [n,x,z,k]=places[i]
  if(mobile.matches&&!keepSearch)$('#fold').click()
  const dest=atlas.index.get(i)
- if(i===6){chosen=6;fly(...plazaView())}
+ const bus=dest?.code==='ikarus'?fleet.get(ikarusKey):null
+ if(on.cars&&bus?.active){
+  const {x,z,dx,dz}=bus.pose
+  fly(x,z,48,Math.atan2(dx,-dz)+.63,.46)
+  if(flight)flight.bus=bus
+ }
+ else if(i===6){chosen=6;fly(...plazaView())}
+ else if(n===busTerminal||n===busTerminalAlias)fly(...terminalView)
  else if(dest){
   const margin=mobile.matches?0:334
   const factor=dest.code==='view'?1:clamp(innerHeight/max(245,innerWidth-margin),1,2.2)
@@ -3364,9 +3469,10 @@ function drawTags(t){
  for(let i of ids){
   const [n,x,z,k]=places[i],rec=atlas.index.get(i)
   if(k==='view'||n==='Достопримечательность')continue
+  if(rec?.code==='ikarus'&&(!on.cars||!fleet.get(ikarusKey)?.active))continue
   // A single world anchor, independent of neighbouring labels and camera angle.
   if(i===6&&on.houses&&on.spa)vector.set(1031,41,-24).project(cam)
-  else vector.set(x,height(x,z)+(on.houses&&rec?max(3,(rec.top||min(14,rec.r*.066))+1):5),z).project(cam)
+  else vector.set(x,(rec?.code==='ikarus'?bridgeGround(x,z):height(x,z))+(on.houses&&rec?max(3,(rec.top||min(14,rec.r*.066))+1):5),z).project(cam)
   const ax=(1+vector.x)*W/2,ay=(1-vector.y)*H/2
   if(vector.z>=1||vector.z<0||ax< -112||ay<0||ax>W+112||ay>H+42)continue
   let u=ax,v=ay-10
@@ -4042,6 +4148,7 @@ async function start(){
  registerHospitals()
  registerDistricts()
  registerHoney(atlas,places)
+ registerIkarus(atlas,places)
  if(embedded){
   // Fetch in the background, but keep the heavy geometry build off the first screen.
   await new Promise(resolve=>{

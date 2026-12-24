@@ -1,5 +1,6 @@
 import {resortViews} from './resortViews.js?v=1'
 import {groceryName,museumSquareName} from './mira-quarter.js?v=2'
+import {ikarusLabel,ikarusView} from './ikarus.js?v=2'
 import {pioneersName,pioneersView} from './pioneers.js?v=1'
 // OSM outlines use the stable building indices of this city.json release.
 // Each entry sets its own palette, facade, roof, main block, camera and secondary wings.
@@ -276,3 +277,13 @@ export function register(city,places){
  return {keys,index,hidden,facades,aliasTo,records}
 }
 
+
+// Append after the fixed landmarks to keep existing shared view IDs stable.
+export function registerIkarus(atlas,places){
+ const [x,z,r,a,p]=ikarusView
+ const record={code:'ikarus',n:ikarusLabel,x,z,k:'sight',r,a,p,i:places.length,top:4}
+ places.push([record.n,x,z,record.k])
+ atlas.records.push(record)
+ atlas.keys.set(record.code,record)
+ atlas.index.set(record.i,record)
+}
