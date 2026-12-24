@@ -435,10 +435,10 @@ import {mallGrade,mallBays,mallStreet,paintMall,adjustMallLights} from './city-c
 import {hotelFront} from './bristol.js?v=1'
 import {bridgeGrove,pobedyStreet,paintPobedy,hotelBays,hotelGrade} from './pobedy.js?v=11'
 import {stationStreet,forecourtHeight} from './vokzalnaya.js?v=2'
-import {addParkPaths,parkPaint,plantPark,parkShrubs} from './park.js?v=5'
+import {addParkPaths,parkPaint,plantPark,parkShrubs} from './park.js?v=6'
 import {prepareLowerPark,lowerParkCanopy,lowerParkClearing,paintLowerPark,lowerParkDetails,mirrorPondGrade} from './lower-park.js?v=5'
 import {glassStream,mirrorWaterAt,mirrorPondOutline} from './glass-stream.js?v=5'
-import {routeOverlay,setupTerrenkurExplorer,terrenkurWalkPaths} from './terrenkur.js?v=7'
+import {routeOverlay,setupTerrenkurExplorer,terrenkurWalkPaths} from './terrenkur.js?v=8'
 import {railwayScenery,railwayTraffic,terminusPlatformOffset,stationPlatformWalks} from './railway.js?v=3'
 import {updateBoulevard,boulevardClear} from './boulevard.js?v=2'
 import {movement,keyboardNavigation} from './movement.js?v=114'
@@ -479,12 +479,12 @@ import {krepostMuseum,museumGatePassage} from './krepost-museum.js?v=2'
 import {krepostSanatorium} from './krepost-sanatorium.js?v=2'
 import {pioneersBuilding,pioneersHouse} from './pioneers.js?v=1'
 import {studio} from './studio.js?v=42'
-import {dress} from './architecture.js?v=20'
+import {dress} from './architecture.js?v=22'
 import {ranges,lakeBed,borgustan} from './ranges.js?v=52'
 import {waterfront} from './waterfront.js?v=37'
-import {landmarks,sportsGrade,sites} from './landmarks.js?v=70'
-import {pineWalks,middleParkClear,prepareMiddlePark} from './middle-park.js?v=2'
-import {prepareResortCampus} from './resort-campus.js?v=1'
+import {landmarks,sportsGrade,sites} from './landmarks.js?v=71'
+import {pineWalks,middleParkClear,prepareMiddlePark,pineGrade} from './middle-park.js?v=3'
+import {prepareResortCampus,leonidovGrade,leonidovClear} from './resort-campus.js?v=3'
 import {readAsset,readImage} from './asset-store.js?v=1'
 import {cableway} from './cableway.js?v=1'
 let updateCable
@@ -524,6 +524,8 @@ function height(x,z){
  original=forecourtHeight(x,z,original)
  if(x>-27&&x<67&&z>695&&z<801)original=mirrorPondGrade(x,z,original)
  original=gradeHospital(x,z,gradeVardan(x,z,sportsGrade(x,z,original)))
+ original=pineGrade(x,z,original)
+ original=leonidovGrade(x,z,original)
  return original+(12-original)*clamp(min(u0+19,144-u0,v0+19,80-v0)/19,0,1)
 }
 function refresh(shadow=false){dirty=true;needsShadow||=shadow}
@@ -1321,7 +1323,7 @@ function roadDetail(mat){
 }
 function roads(){
  const {network,junctions}=streetNetwork()
- drawRoutes=routeOverlay(terrenkurWalkPaths(d),height)
+ drawRoutes=routeOverlay(terrenkurWalkPaths(d),height,places)
  let items=[]
  function add(a,fill,width=0,dash=false){
   let l=Infinity,r=-l,t=l,b=r
@@ -2061,7 +2063,7 @@ function grow(){
   if(x>15&&x<107&&z> -160&&z< -112)continue
   if(abs(x+347)<7.5&&abs(z-543)<9.6)continue
   if(x>181&&x<207&&z>-570&&z< -548)continue
-  if(x>-12&&x<30&&z>616&&z<886&&lowerClear(x,z)||x>-10&&x<55&&z>704&&z<790&&mirrorWaterAt(x,z)||lowerParkClearing(x,z)||middleParkClear(x,z))continue
+  if(x>-12&&x<30&&z>616&&z<886&&lowerClear(x,z)||x>-10&&x<55&&z>704&&z<790&&mirrorWaterAt(x,z)||lowerParkClearing(x,z)||middleParkClear(x,z)||leonidovClear(x,z))continue
   if(x>25&&x<42&&z>890&&z<913)continue
   // Keep generated garden trees outside the fenced basketball court.
   if(abs(x+81)<21&&abs(z+1672)<18){

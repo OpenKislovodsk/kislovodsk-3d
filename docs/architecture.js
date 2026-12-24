@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js'
-import {resortFacade} from './resort-campus.js?v=1'
+import {resortFacade} from './resort-campus.js?v=3'
 const {cos,sin,PI,min,max,hypot,floor,round,abs}=Math
 const white='#fff9ec',rail='#595751',glass='#648699',gold='#e3b354'
 function tower({cyl,part,rod},r,h,roof,wall,style){

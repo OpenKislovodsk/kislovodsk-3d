@@ -5,6 +5,7 @@ import {parkLane} from './parkLane.js?v=2'
 import {fitnessLane} from './dvushka.js?v=1'
 import {parkClimbLane} from './parkClimb.js?v=1'
 import {valleyLane} from './valleyLane.js?v=1'
+import {sanLane} from './sanTrail.js?v=1'
 
 const base='https://kispark.ru'
 const numbers={'1':'1','2':'2','2a':'2А','2b':'2Б','3':'3'}
@@ -20,6 +21,7 @@ export const terrenkurRoutes=officialTracks.map(([id,slug,km,gpx,tracks])=>{
   bounds[0]=min(bounds[0],line[i]);bounds[1]=min(bounds[1],line[i+1])
   bounds[2]=max(bounds[2],line[i]);bounds[3]=max(bounds[3],line[i+1])
  }
+ if(id==='trail'){bounds[2]=max(bounds[2],3823);bounds[3]=max(bounds[3],1722)}
  return {id,name:routeName(id),color:colors[id],km,tracks,bounds,source:base+'/routes/'+slug+'/',gpx:base+'/upload/iblock/'+gpx+'.gpx'}
 })
 const routeById=new Map(terrenkurRoutes.map(r=>[r.id,r]))
@@ -28,9 +30,9 @@ const envelope=terrenkurRoutes.reduce(([l,t,r,b],{bounds:[x,z,X,Z]})=>[min(l,x),
 // These riverside approaches are stored in the road table despite being
 // part of the pedestrian park. Include only verified connections and the
 // already designated car-free park lane.
-const parkWalks=new Set([389,391,1073,1074,9,72,82,1070,1076,73,1069,1071,1072,419,169,410,409,1056])
+const parkWalks=new Set([389,391,1073,1074,9,72,82,1070,2127,419,169,410,409,1056])
 export function terrenkurWalkPaths({p,r}){
- return [...p,...r.filter((road,id)=>parkWalks.has(id)||parkLane(id)||fitnessLane(id)||parkClimbLane(id)||valleyLane(id))]
+ return [...p,...r.filter((road,id)=>parkWalks.has(id)||parkLane(id)||fitnessLane(id)||parkClimbLane(id)||valleyLane(id)||sanLane(id))]
 }
 
 function boundsCross(a,b){
@@ -180,19 +182,69 @@ function reconnect(index,solid,gps,ways){
  return pending
 }
 
+// Surveyed junctions on the park paths. The station sequence in places.json
+// disambiguates parallel alleys and separates the ascent from the bypass.
+const lower=[[-218,13],[-226,66],[-209,129],[-174,209],[-177,265],[-197,262],[-164,369],[-62,540],
+  [-50,541],[-63,555],[-35,584],[18,623],[7,683],[-1,757],[13,786],[28,766],[34,730],[18,623],[25,616],
+  [76,516],[64,501],[58,494],[-42,368],[-145,285],[-151,270],[-174,209],[-209,129]]
+const entrance=[[-218,13],[-226,66],[-209,129],[-174,209],[-177,265],[-90,493],[-60,515],[-26,521],[76,516]]
+const sharedAscent=[[1471,142],[1586,143],[1588,167],[1924,184],[2032,103],[2059,67],[2087,87],[2149,98],
+  [2210,125],[2136,51],[2261,111],[2208,76],[2195,39],[2202,25],[2234,70],[2232,16],[2248,59],[2253,23],
+  [2300,-9],[2274,38],[2305,61],[2338,57],[2364,28],[2441,23],[2661,-22]]
+// Routes 2 and 2B both use the park staircase and the path by the tea house.
+// https://kispark.ru/upload/iblock/7bb/b1f9bjdvz3y1f2seao9cxl2qnjlgofj3.pdf
+// https://kispark.ru/upload/iblock/360/67rnngve0qcmsquaqd3dw72lvb4cepti.pdf
+const stairs=[[25,616],[18,623],[7,683],[-1,757],[13,786],[31,823],[52,822],[62,822],[67,841],[80,842],
+  [80,816],[98,819],[157,796],[255,770],[272,744],[313,705],[378,691],[417,675],[418,632],[588,529],
+  [627,488],[746,451],[746,416],[838,268],[878,255],[952,268],[996,274],[1032,300],[1131,268],[1220,176],
+  [1282,181],[1323,294],[1328,369],[1340,334]]
+// The GPS samples miss the trail's final climb to Maloye Sedlo. The
+// route passport supplies the destination, the map supplies its paths.
+// https://kispark.ru/upload/iblock/0a2/tdywuzr4g9cnxm21xe6mhcdcw0iop9i8.pdf
+const checkpoints={
+ 'trail':[[2261,111],[2346,123],[2472,104],[2577,87],[2658,63],[2766,133],[2838,139],[2813,171],
+  [2844,210],[2833,213],[2797,200],[2784,222],[2758,259],[2691,351],[2653,417],[2694,468],[2768,541],
+  [2881,585],[3031,616],[3140,633],[3281,653],[3383,676],[3379,692],[3350,746],[3419,816],[3481,861],
+  [3439,871],[3370,883],[3222,925],[3193,952],[3234,1011],[3267,1027],[3200,1055],[3160,1091],
+  [3103,1103],[3050,1130],[2972,1149],[2906,1153],[2810,1174],[2757,1185],[2692,1198],[2731,1208],
+  [2821,1221],[2919,1205],[2933,1204],[3050,1213],[3176,1230],[3285,1269],[3335,1272],[3387,1246],
+  [3512,1300],[3690,1350],[3735,1426],[3759,1513],[3775,1564],[3823,1606],[3816,1642],[3796,1722]],
+ '2b':[...entrance,...stairs,[1332,356],[1344,419],[1360,520],[1322,540],[1368,574],[1403,746],
+  [1401,818],[1401,823],[1397,902],[1369,961],[1404,1141],[1380,1200],[1288,1216],[1291,1250],
+  [1309,1274],[1401,1321],[1409,1340],[1400,1361],[1390,1402],[1366,1472],[1240,1631],[1356,1659],
+  [1494,1656],[1606,1635],[1769,1668],[1908,1629],[2019,1601],[2186,1542],[2222,1563],[2216,1608],
+  [2350,1644],[2558,1624],[2632,1654],[2724,1649],[2805,1631],[2870,1615],[2890,1603],[2911,1596],
+  [2917,1596],[2935,1585],[2935,1582],[2925,1569],[2690,1477],[2617,1436],[2530,1283],[2456,1196],
+  [2419,1055],[2424,1029],[2446,1031],[2558,1033],[2665,1018],[2766,997],[2866,1021],[2922,997],
+  [3038,938],[3085,889],[3162,813],[3171,790],[3139,763],[3118,754],[3081,758],[3040,778],[2996,784],
+  [2902,760],[2817,733],[2656,700],[2552,664],[2501,637],[2486,613],[2377,553],[2234,508],[2192,460],
+  [2168,492],[2025,532],[1823,533],[1570,572],[1368,574]],
+ '1':lower,
+ '2':[...entrance,...stairs,[1349,281],...sharedAscent],
+ '2a':[[959,-31],[960,-26],[985,1],[1044,25],[1011,42],[1052,59],[989,85],[1066,102],[1024,116],
+  [1068,122],[1038,136],[1138,158],[1145,154],[1253,139],[1318,145],[1327,147],[1349,281],[1340,334],
+  [1334,417]],
+ '3':[...entrance,[95,490],[275,554],[513,362],[603,330],[724,331],[683,286],[699,259],[734,216],
+  [804,238],[878,255],[952,268],[975,261],[1077,179],[1138,158],[1145,154],[1253,139],
+  [1318,145],...sharedAscent,[2817,45],[2849,58],[2839,42],[2812,15],[2805,-4],[2862,32],[2833,8],
+  [2836,-13],[2860,-12],[2876,-26],[2890,-29],[2874,7],[2904,-16],[2913,-6],[2926,-16],[2942,-24],
+  [2939,-17],[2921,6],[2938,35],[2958,49],[2994,73]]
+}
+function guidedRoute(index,stops){
+ const solid=[],ways=new Map()
+ for(let i=1;i<stops.length;i++){
+  const [x,z]=stops[i-1],[X,Z]=stops[i]
+  const a=nearest(index,x,z,null,null,.1),b=nearest(index,X,Z,null,null,.1)
+  if(!a||!b||!bridgeGPS(index,solid,ways,x,z,X,Z,a,b))return null
+ }
+ return {solid,gps:[],ways}
+}
+
 function align(route,index){
- // The lower circuit follows the valley walk, turns at the pond, then
- // climbs back along the upper alley. Use the same junctions as the
- // physical park paths instead of the noisy fixes around the river.
- if(route.id==='1'){
-  const stops=[[-226,66],[-209,129],[-174,209],[-177,265],[-197,262],[-164,369],[-62,540],[-50,541],[-63,555],[-35,584],[18,623],[7,683],[-1,757],[13,786],[28,766],[34,730],[18,623],[25,616],[76,516],[64,501],[58,494],[-42,368],[-145,285],[-151,270],[-174,209],[-209,129]]
-  const solid=[],ways=new Map()
-  for(let i=1;i<stops.length;i++){
-   const [x,z]=stops[i-1],[X,Z]=stops[i]
-   const a=nearest(index,x,z,null,null,.1),b=nearest(index,X,Z,null,null,.1)
-   if(!a||!b||!bridgeGPS(index,solid,ways,x,z,X,Z,a,b))break
-   if(i===stops.length-1)return {solid,gps:[],ways}
-  }
+ const stops=checkpoints[route.id]
+ if(stops){
+  const exact=guidedRoute(index,stops)
+  if(exact)return exact
  }
  const solid=[],gps=[],ways=new Map()
  for(const line of route.tracks){
@@ -296,12 +348,20 @@ export function paintTerrenkur(c,id,paths,x,z,b,span){
 
 // Keep route selection independent of road textures. Project the snapped
 // path onto the camera so its screen width stays legible above the canopy.
-export function routeOverlay(paths,height){
+export function routeOverlay(paths,height,places=[]){
  const canvas=document.createElement('canvas')
  canvas.id='routeOverlay';canvas.hidden=true
  canvas.setAttribute('aria-hidden','true')
  document.querySelector('canvas').after(canvas)
  const c=canvas.getContext('2d'),cache=new Map()
+ const signs=new Map()
+ for(const [name,x,z] of places){
+  const match=name.match(/^Ст\. (\d+), терренкур (2Б|2|3)$/)
+  if(!match)continue
+  const id=match[2]==='2Б'?'2b':match[2]
+  if(!signs.has(id))signs.set(id,[])
+  signs.get(id).push({x,z,number:match[1]})
+ }
  function prepare(id){
   if(cache.has(id))return cache.get(id)
   const lines=routeLines(id,paths,envelope)
@@ -332,24 +392,45 @@ export function routeOverlay(paths,height){
   c.setTransform(ratio,0,0,ratio,0,0)
   c.clearRect(0,0,w,h)
   const v=camera.matrixWorldInverse.elements,p=camera.projectionMatrix.elements
+  function project(x,y,z){
+   const depth=-(v[2]*x+v[6]*y+v[10]*z+v[14])
+   if(depth<camera.near||depth>camera.far)return
+   const sx=(v[0]*x+v[4]*y+v[8]*z+v[12])*p[0]/depth-p[8]
+   const sy=(v[1]*x+v[5]*y+v[9]*z+v[13])*p[5]/depth-p[9]
+   if(abs(sx)>1.5||abs(sy)>1.5)return
+   return [(sx+1)*w/2,(1-sy)*h/2]
+  }
   const lines=prepare(id).map(({route,segments,shared})=>{
    const projected=[]
    for(const line of segments){
     let row=null
     for(let i=0;i<line.length;i+=3){
      const x=line[i],y=line[i+1],z=line[i+2]
-     const depth=-(v[2]*x+v[6]*y+v[10]*z+v[14])
-     if(depth<camera.near||depth>camera.far){row=null;continue}
-     const sx=(v[0]*x+v[4]*y+v[8]*z+v[12])*p[0]/depth-p[8]
-     const sy=(v[1]*x+v[5]*y+v[9]*z+v[13])*p[5]/depth-p[9]
-     if(abs(sx)>1.5||abs(sy)>1.5){row=null;continue}
+     const screen=project(x,y,z)
+     if(!screen){row=null;continue}
      if(!row){row=[];projected.push(row)}
-     row.push((sx+1)*w/2,(1-sy)*h/2)
+     row.push(...screen)
     }
    }
    return {route,segments:projected,shared}
   })
   drawLines(c,lines,clamp(h/170,4.5,7.5))
+  // Station numbers are read from the map. Show them on a single route,
+  // only at walking scale, where they have enough room to be legible.
+  if(dist>1800||!signs.has(id))return
+  const shown=[]
+  c.font='bold 12px Arial,sans-serif';c.textAlign='center';c.textBaseline='middle'
+  for(const {x,z,number} of signs.get(id)){
+   const point=project(x,height(x,z)+1.5,z)
+   if(!point)continue
+   const [u,v]=point
+   if(shown.some(([a,b])=>hypot(a-u,b-v)<32))continue
+   shown.push(point)
+   c.beginPath();c.arc(u,v,11,0,Math.PI*2)
+   c.fillStyle=routeById.get(id).color;c.fill()
+   c.strokeStyle='#212429';c.lineWidth=2;c.stroke()
+   c.fillStyle='#141515';c.fillText(number,u,v+.5)
+  }
  }
 }
 

@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import {readFileSync as read} from "node:fs"
 import {register} from "../docs/catalog.js"
-import {prepareResortCampus} from "../docs/resort-campus.js"
+import {terrainSurface} from '../docs/clearance.js'
+import {prepareResortCampus,leonidovClear,leonidovGrade} from "../docs/resort-campus.js"
 import {studio} from "../docs/studio.js"
 import {dress} from "../docs/architecture.js"
 import * as T from "../docs/three.module.min.js"
@@ -9,6 +10,7 @@ const load=name=>read(new URL('../docs/'+name,import.meta.url))
 const city=JSON.parse(load('city.json')),map=JSON.parse(load('map.json')),places=JSON.parse(load('places.json'))
 const dem=new Int16Array(Uint8Array.from(load('elevation.bin')).buffer)
 function height(x,z){const u=x/20+400,v=z/20+450,i=Math.floor(u)+801*Math.floor(v),s=u%1,t=v%1;return ((1-t)*(dem[i]*(1-s)+dem[i+1]*s)+t*(dem[i+801]*(1-s)+dem[i+802]*s))/10-880}
+const grade=(x,z)=>leonidovGrade(x,z,height(x,z))
 const atlas=register(city,places)
 prepareResortCampus(city,atlas,places)
 const covered=new Set(),captions=[]
@@ -22,11 +24,16 @@ for(const [id,entry] of atlas.facades){
   part(geo,g,m,color,layer){
    assert.ok(g&&m.every(Number.isFinite),id)
    assert.equal(layer,'spa')
+   if(id===1548&&Math.hypot(m[12]-1537,m[14]+36)<10.8){
+    assert.ok(leonidovClear(m[12],m[14]))
+    const surface=terrainSurface(grade,m[12],m[14])+.05
+    assert.ok(m[13]+m[5]/2>surface,'Stair or landing buried in ground at '+[m[12],m[14],m[13]+m[5]/2,surface])
+   }
    parts++
   },
   sign(...a){captions.push(a[8])}
  })
- dress(art,entry,b,id,base,base+b[1],height,map.r,city.b)
+ dress(art,entry,b,id,base,base+b[1],grade,map.r,city.b)
  assert.ok(parts>20,id)
  assert.deepEqual(places[rec.i].slice(1,3),[rec.x,rec.z])
  covered.add(id)

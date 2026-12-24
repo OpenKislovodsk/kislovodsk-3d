@@ -9,6 +9,21 @@ const {sin,cos,hypot,atan2,PI,abs,min,max,round,ceil}=Math
 const rail='#a3a6a1',stone='#d5c2a0',wood='#634333'
 const clamp=t=>max(0,min(1,t))
 const teaXZ=(x,z)=>[(x-399)*cos(teaAngle)+(z-665)*sin(teaAngle),(z-665)*cos(teaAngle)-(x-399)*sin(teaAngle)]
+const smooth=t=>clamp(t)**2*(3-2*clamp(t))
+
+// The park gives the overlook as 930 m above sea level. The DEM smooths
+// the steep end of the ridge into the valley. Blend a local summit into
+// the height field before the terrain, stairs and clearance grid are built.
+// https://kispark.ru/places/smotrovaya-ploshchadka-na-gore-sosnovaya/
+export function pineGrade(x,z,original){
+ if(x<=130||x>=440||z<=680||z>=1040)return original
+ const influence=smooth((x-130)/140)*smooth((440-x)/120)*smooth((z-680)/140)*smooth((1040-z)/160)
+ const dx=max(0,abs(x-291)-18),dz=max(0,abs(z-857)-18)
+ // The near mesh is 5 cm above the DEM, the viewing deck another 20 cm.
+ const crest=49.75-.00025*dx*dx-.00028*dz*dz
+ return original+max(0,crest-original)*influence
+}
+
 const segments=axis.slice(1).map(([X,Z],i)=>{
  const [x,z]=axis[i],length=hypot(X-x,Z-z)
  return {x,z,length,dx:(X-x)/length,dz:(Z-z)/length}
@@ -48,20 +63,25 @@ export function middleParkClear(x,z){
 // sections and apportion treads by the local rise, including the last run.
 function flights(ground){
  const runs=[]
- let sum=0,previous=0
+ let sum=0,minimum=0,previous=0
  for(const s of segments){
   const parts=ceil(s.length/4)
   const sample=t=>ground(s.x+s.dx*t,s.z+s.dz*t)
   for(let i=0;i<parts;i++){
    const start=i*s.length/parts,end=(i+1)*s.length/parts
    const bottom=sample(start),top=sample(end)
-   sum+=max(0,top-bottom)+.04*(end-start)
-   runs.push({s,start,end,bottom,top,sum})
+   const rise=max(0,top-bottom)
+   const steps=ceil(rise/.195)
+   minimum+=steps
+   sum+=rise
+   runs.push({s,start,end,bottom,top,sum,steps})
   }
  }
  for(const r of runs){
-  const next=round(count*r.sum/sum)
-  r.steps=next-previous;previous=next
+  // The steeper local terrain needs at least this many treads. Spread
+  // the remainder by rise rather than placing extra steps on landings.
+  const next=sum?round(max(0,count-minimum)*r.sum/sum):0
+  r.steps+=next-previous;previous=next
  }
  return runs
 }
@@ -354,6 +374,9 @@ export function pineWalks(obstacles){
   if(hypot(x-291,z-857)<5.46)return platform
   if(abs(x-292)<1.45&&z>=845&&z<=853)return max(ground(x,z),platform)
   if(hypot(x-255,z-770)<6.3&&z>=768)return ground(x,z)
+  // The upper landing meets the path toward the tea house. On a slope
+  // its edge shares clearance cells with the first metres of the path.
+  if(x>=255&&x<=261&&z<770&&abs(26*(x-255)+17*(z-770))<42)return ground(x,z)
   if(x>670&&x<686&&z>=244&&z<=268){
    const u=(x-681)*cos(.25)+(z-248)*sin(.25),v=(z-248)*cos(.25)-(x-681)*sin(.25)
    if(abs(u)<1.33&&v>=-3.85&&v<-.55)return ground(681,248)+.12

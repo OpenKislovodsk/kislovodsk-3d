@@ -38,6 +38,19 @@ for(const id of ['all','1','2','2a','2b','3','trail']){
 }
 const motorRoads=new Set(city.lines.map(([,line])=>line.join(',')))
 assert.ok(extraPaths.every(([, ,line])=>!motorRoads.has(line.join(','))))
+for(const [id,{solid}] of aligned.byRoute){
+ for(let i=1;i<solid.length;i++){
+  const a=solid[i-1],b=solid[i]
+  assert.ok(Math.hypot(a.X-b.x,a.Z-b.z)<.01,id+' path continuity')
+ }
+}
+for(const id of ['2','2b']){
+ const ways=aligned.byRoute.get(id).ways
+ for(const key of [13,14,1834])assert.ok(ways.has(data.p[key][2]),id+' stairs and tea house')
+}
+assert.ok(aligned.byRoute.get('2a').ways.has(data.r[777][2]))
+assert.ok(aligned.byRoute.get('3').ways.has(data.p[199][2]))
+assert.ok(aligned.byRoute.get('trail').ways.has(data.p[1384][2]))
 const nearPond=terrenkurPathMatches(combined).byRoute.get('1')
 assert.ok(measure(nearPond.solid)>1440)
 assert.ok(measure(nearPond.gps)<280)

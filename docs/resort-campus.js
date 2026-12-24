@@ -1,5 +1,6 @@
 // Resort outlines follow city.b. The detailed facades use the same datum
 // as the terrain and building mesh rather than floating over the hill.
+import {terrainSurface} from './clearance.js?v=115'
 const {PI,cos,sin,atan2,hypot,sqrt,abs,round,max,min}=Math
 const ivory='#fff4dc',white='#f9f7ef',stone='#d9bea1',glass='#527484'
 const brass='#986244',wood='#60452f',bronze='#453e39',water='#54adb1'
@@ -7,8 +8,8 @@ const finishes={
  1611:['e3aa68','a8a29b'],1610:['e3aa68','a8a29b'],1613:['efa966','a8a29b'],1615:['efa966','a8a29b'],
  2874:['e8bb90','968674'],2875:['e9ba7c','948879'],2878:['a94d39','8d5d50'],2881:['e9c69d','a99888'],
  1779:['dfc392','ada496'],3244:['8b4035','98867b'],3245:['e8d4a3','a19c8d'],
- 285:['d5b77f','938477'],1548:['d8be91','a4a39a'],1568:['e4cb99','a2947b'],
- 1621:['e4d2ad','a19b89'],1689:['eddbc0','a75141'],1695:['e5ce9c','a4503b'],1697:['eddbb7','ac533f'],1701:['ead4aa','a55543'],
+ 285:['d5b77f','d8d6c8'],1548:['d8be91','a4a39a'],1568:['e4cb99','b5b5ac'],
+ 1621:['e4d2ad','c6c1ad'],1689:['eddbc0','a75141'],1695:['e5ce9c','a4503b'],1697:['eddbb7','ac533f'],1701:['ead4aa','a55543'],
  1690:['a68476','844235'],1556:['d4b998','9b4739'],1559:['dbb28a','924039'],1562:['c48169','933b32'],
  1693:['c1987f','9b453a'],3234:['b99481','9b4335'],3235:['c0a18f','a45441']
 }
@@ -296,6 +297,14 @@ function ordzhonikidze(art,b,id,base,top,height){
  const h=top-base
  if(id===1621){
   const f=art.place(1249,base,-259)
+  // The upper gallery closes the hexagon above the south entrance.
+  // Its open ground storey preserves the pedestrian approach.
+  const over=art.place(1246.5,base,-234.4,.065)
+  over.box(0,h-1.16,0,6.1,2.3,13.3,ivory)
+  for(const side of [-1,1]){
+   over.box(0,h-.11,side*6.48,6.35,.36,.4,stone)
+   for(const x of [-2,0,2])window(over,x,h-1.14,side*6.67,1.46,1.5,wood)
+  }
   // The three-storey portico follows the inner polygon, not its bounding box.
   edges(art,b,base,(side,l,e)=>{
    if(l<6)return
@@ -327,6 +336,12 @@ function ordzhonikidze(art,b,id,base,top,height){
   }
   fountain(f,0,ground+.33,0,2.67)
   f.part('box',-2.6,ground+.33-9.6*sin(slope),9.6,3.54,.19,12.3,'#ede2cd',0,0,0,slope)
+  for(let i=0;i<24;i++){
+   const a=i*PI/12,u=8.5*cos(a),v=8.5*sin(a)
+   const row=f.frame(u,height(1249+u,-259+v)-base+.31,v,-a)
+   row.part('hedge',0,.21,0,1.84,.46,1.36,'#465d36')
+   for(let j=-2;j<=2;j++)row.part('orb',j*.24,.47,.18*sin(j),.33,.26,.34,i%3===0?'#f4dad4':'#b83850')
+  }
   for(const s of [-1,1]){
    const x=s*7.8
    bench(f,x,height(1249+x,-265.6)-base+.2,-6.6)
@@ -341,6 +356,15 @@ function ordzhonikidze(art,b,id,base,top,height){
   drum.cyl(0,h+.72,0,18.8,.76,'#6d8991')
   drum.cyl(0,h+1.11,0,18.94,.13,white)
   drum.cyl(0,h+1.17,0,17.89,.11,'#a0c2c9')
+  // Satellite view shows a dark central lantern and a pale rim.
+  drum.cyl(0,h+1.29,0,14.8,.17,'#8f8f84')
+  drum.cyl(0,h+1.39,0,13.1,.08,'#354046')
+  for(let i=0;i<32;i++){
+   const a=PI*i/16
+   const panel=drum.frame(6.58*cos(a),h+1.41,6.58*sin(a),a+PI/2)
+   panel.box(0,.08,0,1.33,.22,.28,ivory)
+   panel.box(0,.23,0,1.33,.11,.32,'#77796f')
+  }
   for(let j=0;j<28;j++){
    const a=j*PI/14
    drum.box(9*cos(a),h+.79,9*sin(a),.23,1.02,.28,ivory)
@@ -350,6 +374,7 @@ function ordzhonikidze(art,b,id,base,top,height){
  edges(art,b,base,(f,l,e)=>{
   if(l<4.9)return
   const main=residence&&l>24,loggia=main&&(id===285?[10,16].includes(e):e===5)
+  const sunSide=id===285&&[10,16].includes(e)
   const n=round(l/(main?4.35:3.6)),pitch=l/n
   const step=h/b[2]
   f.box(0,h-.19,.12,l+.13,.48,.44,ivory)
@@ -370,7 +395,26 @@ function ordzhonikidze(art,b,id,base,top,height){
    }
    for(let k=0;k<b[2];k++){
     const y=(k+.57)*step
-    const balcony=main&&k&&j%2===0
+    const balcony=main&&k&&(sunSide||j%2===0)
+    if(sunSide&&k>0){
+     const span=pitch-.16,deep=k===3?1.45:1.76
+     f.box(x,y-1.49,deep/2,span,.28,deep,ivory)
+     f.box(x,y+1.63,deep/2,span,.23,deep,ivory)
+     col(f,x-pitch/2+.18,y-1.3,deep-.28,.3,2.84)
+     // On the southern elevation the parapets alternate convex and
+     // concave bays. The separation screens terminate in shallow niches.
+     const curve=j%2?.24:-.24
+     for(let m=0;m<9;m++){
+      const u=(m-4)/4,z=deep-.21+(1-u*u)*curve
+      const segment=f.frame(x+u*span*.44,y-1.3,z,atan2(-2*curve*u,span*.44))
+      segment.box(0,.13,0,span*.125+.035,.26,.15,stone)
+      segment.box(0,.97,0,span*.125+.035,.09,.1,ivory)
+      segment.box(0,.54,0,.05,.84,.06,wood)
+     }
+     f.box(x+pitch/2-.07,y,.64,.14,2.89,1.34,stone)
+     window(f,x,y,.19,pitch*.65,2.27,wood,(j+k)%5===0?1:0,3)
+     continue
+    }
     if(balcony){
      f.box(x,y,.08,pitch-.32,step-.6,.13,'#967856')
      f.box(x,y-1.48,.56,pitch-.22,.21,1.3,stone)
@@ -382,25 +426,128 @@ function ordzhonikidze(art,b,id,base,top,height){
   }
  })
  if(id!==1548)return
- // Descending, fan-shaped flights of Leonidov's stair reach the path
- // from the treatment terrace. Ground sampling follows the steep grade.
- const datum=height(1548,-47),axis=art.place(1548,datum,-47,.42)
- for(let i=0;i<27;i++){
-  const t=2.25+i*.54,[x,,z]=axis.world(0,0,t),y=.14+height(x,z)-datum
-  const width=3.6+i*.18
-  axis.box(0,y-.32,t,width,.64,.56,'#c1b19f')
-  for(const s of [-1,1])axis.box(s*width/2,y+.17,t,.29,.64,.59,'#d4c6b3')
+ leonidovStairs(art,height)
+}
+
+// Stair survey (2020): https://elima.ru/articles/?id=950
+// The plan fixes the angles and step counts. Elevations follow the terrain
+// mesh so the two flights meet the same round landing on the hillside.
+const stairX=1537,stairZ=-36,stairAngle=.46
+// Grade the hill before sampling the terrain triangles. The round landing
+// needs a level foundation, with the slope resuming beyond the two flights.
+export function leonidovGrade(x,z,original){
+ const dx=abs(x-stairX),dz=abs(z-stairZ)
+ if(dx>=60||dz>=60)return original
+ const blend=min(1,(60-dx)/32,(60-dz)/36)
+ const terrace=54+max(0,-60-z)*.22-max(0,z+20)*.15
+ return original+(terrace-original)*blend
+}
+export function leonidovClear(x,z){
+ const dx=x-stairX,dz=z-stairZ
+ if(abs(dx)>35||abs(dz)>30)return false
+ const u=dx*cos(stairAngle)+dz*sin(stairAngle),v=dz*cos(stairAngle)-dx*sin(stairAngle)
+ return hypot(u,v)<14||abs(u)<12&&v>=-22&&v<=-9||abs(u+v)<6&&v>0&&v<22
+}
+function leonidovStairs(art,height){
+ const x=stairX,z=stairZ,terrain=(px,pz)=>terrainSurface(height,px,pz)+.05
+ const datum=terrain(x,z)+2.4
+ const center=art.place(x,datum,z,stairAngle)
+ const paving='#c8bbab',edge='#f0e6d4',rock='#a69481'
+ const ground=(u,v)=>{
+  const [px,,pz]=center.world(u,0,v)
+  return terrain(px,pz)-datum
  }
- fountain(axis,0,.22,0,2.25)
- for(let i=0;i<13;i++){
-  const angle=PI*(i+.5)/13
-  const x=10*cos(angle),z=-10*sin(angle)
-  const [gx,,gz]=axis.world(x,0,z)
-  const y=height(gx,gz)-datum
-  const edge=axis.frame(x,y,z,angle-PI/2)
-  edge.box(0,.11,0,2.55,.42,1.02,stone)
-  col(edge,0,.29,0,.38,3.24)
-  edge.box(0,3.53,0,2.63,.23,.88,ivory)
+ const radius=5.3,step=.36
+ center.cyl(0,-1.32,0,radius*2,2.72,paving)
+ for(let i=0;i<32;i++){
+  const a=PI*i/16
+  center.frame(radius*sin(a),0,radius*cos(a),-a).box(0,.047,0,1.06,.036,.19,edge)
+ }
+ // Dragonfly mosaic at the acoustic focus of the circular landing.
+ center.box(0,.062,0,.11,.03,1.78,bronze)
+ center.cyl(0,.065,-.88,.24,.05,bronze)
+ for(const side of [-1,1])for(let k=0;k<2;k++){
+  const wing=center.frame(side*.12,.064,-.34+k*.3,side*(k?-.23:.31))
+  wing.part('orb',side*.54,0,0,1.14,.032,.24,'#6d8e8c')
+  wing.box(side*.55,.017,0,1,.013,.032,bronze)
+ }
+ // Two mirrored semicircles, the second turned west by 45 degrees.
+ for(const side of [-1,1]){
+  const flight=center.frame(0,0,0,side===1?PI/4:PI)
+  for(let i=0;i<15;i++){
+   const r=radius+(i+.5)*step
+   for(let j=0;j<30;j++){
+    const a=PI*(j+.5)/30-PI/2
+    const u=r*sin(a),v=r*cos(a)
+    const [px,,pz]=flight.world(u,0,v)
+    const y=side<0?.15*(i+1):-.15*(i+1)
+    const wide=2*(r+step*.5)*Math.tan(PI/60)
+    const support=max(.52,y-terrain(px,pz)+datum+.16)
+    flight.frame(u,0,v,-a).box(0,y-support/2,0,wide+.025,support,step+.023,i%2?paving:edge)
+   }
+  }
+ }
+ const wallZ=-17.4
+ const upper=2.55
+ const wall=center.frame(0,upper,wallZ)
+ wall.box(0,-1.6,0,18,3.52,2.8,paving)
+ wall.box(0,.49,-1.23,18,.98,.32,edge)
+ // Semicircular projecting balcony over the tiered fountain.
+ for(let j=-8;j<=8;j++){
+  const a=j*PI/18
+  const f=wall.frame(3.35*sin(a),0,3.35*cos(a),-a)
+  f.box(0,-.23,-1.5,.6,.51,3.35,edge)
+  f.box(0,.95,0,.62,.12,.17,edge)
+  f.box(0,.5,0,.09,.92,.12,stone)
+ }
+ const basin=center.frame(0,ground(0,-13.2)+.25,-13.2)
+ basin.cyl(0,.17,0,5.4,.38,edge)
+ basin.cyl(0,.38,0,5.12,.07,water)
+ for(let j=0;j<3;j++){
+  const r=1.76-.5*j,y=.6+.55*j
+  basin.cyl(0,y-.15,0,.47,.56,stone)
+  basin.part('cup',0,y+.1,0,r*2,.33,r*2,edge)
+  basin.cyl(0,y+.27,0,r*1.9,.05,water)
+  for(let k=0;k<8;k++){
+   const a=k*PI/4
+   basin.rod(r*sin(a),y+.25,r*cos(a),r*sin(a),y-.21,r*cos(a),.053,'#9fdce1')
+  }
+ }
+ // Twin exedras with flared columns and a curved stone canopy.
+ for(const side of [-1,1]){
+  const u=side*5.6,v=-13.52,base=ground(u,v)+.22
+  const niche=center.frame(u,base,v)
+  for(let j=-6;j<=6;j++){
+   const a=j*PI/13
+   const f=niche.frame(2.25*sin(a),0,-2.25*cos(a),a)
+   f.box(0,1.28,0,.58,2.63,.35,rock)
+   f.box(0,2.67,.96,.61,.29,2.13,edge)
+   if(j%3===0){
+    f.part('cup',0,.49,1.66,.27,1,.27,stone,0,0,0,PI)
+    f.part('cup',0,1.74,1.66,.31,1.51,.31,stone)
+    f.box(0,2.49,1.66,.44,.15,.44,edge)
+   }
+  }
+  // Flights converge on the centre at 45 degrees to one another.
+  const a=side*PI/8
+  const run=center.frame(0,0,0,a)
+  for(let j=0;j<17;j++){
+   const r=radius+.45*j
+   const y=.15*(j+1)
+   const support=y-ground(-r*sin(a),-r*cos(a))+.18
+   run.box(0,y-support/2,-r,1.85,support,.47,paving)
+   for(const sign of [-1,1])run.box(sign*.97,y-.035,-r,.18,.34,.46,edge)
+  }
+ }
+ // The surviving lower approach turns towards the park.
+ const path=center.frame(0,0,0,PI/4)
+ for(let j=0;j<25;j++){
+  const v=10.78+j*.62
+  const u=-v*sin(PI/4),w=v*cos(PI/4)
+  const base=ground(u,w),y=max(-2.25-.09*j,base+.14)
+  const support=y-base+.16
+  path.box(0,y-support/2,v,3.8,support,.64,paving)
+  for(const side of [-1,1])path.box(side*1.88,y+.045,v,.18,.21,.65,edge)
  }
 }
 
