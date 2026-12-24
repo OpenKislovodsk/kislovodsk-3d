@@ -1,6 +1,9 @@
 // Baked static versions of the licensed meshes listed in cars/yard/index.html.
 // Each row uses the same metre dimensions as the live fleet registry.
 export const yardAssets={
+ 'Haval-H6':['Haval H6','Haval-H6',4.703,1.73,1.886],
+ 'Chery-Tiggo-8-Pro':['Chery Tiggo 8 Pro','Chery-Tiggo-8-Pro',4.722,1.745,1.86],
+ 'Geely-Emgrand':['Geely Emgrand','Geely-Emgrand',4.638,1.46,1.822],
  'road-motorcycle':['Спортивный мотоцикл','sport-motorcycle',2.046,1.091,.702],
  'enduro-motorcycle':['Мотоцикл эндуро 250','dirt-bike',2.156,1.243,.848],
  'mountain-bicycle':['Горный велосипед','mountain-bicycle',1.979,1.077,.796],
@@ -20,6 +23,9 @@ export const yardAssets={
  'BYD-K9':['BYD K9 · Электробус','BYD-K9',12.38,3.36,2.69]
 }
 export const yardModels=Object.entries(yardAssets).map(([id,[,,length,height,width]])=>[id,length,height,width])
+const onRoad=new Set(['Haval-H6','Chery-Tiggo-8-Pro','Geely-Emgrand'])
+export const chineseCars=yardModels.filter(([id])=>onRoad.has(id))
+export const isChineseCar=id=>onRoad.has(id)
 
 // Keep one version of an exotic model. Everyday cars, including individual
 // variants from the fleet library, remain separately inspectable.

@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import {readFileSync,readdirSync} from 'node:fs'
 import * as T from '../docs/three.module.min.js'
 import {vehicles,carGeometry,chooseModel} from '../docs/vehicles.js'
-import {yardAssets,exoticFamily} from '../docs/yard-assets.js'
+import {detailKamazCab} from '../docs/kamaz-cab.js'
+import {yardAssets,exoticFamily,chineseCars,isChineseCar} from '../docs/yard-assets.js'
 import {insideFleetYard,inspectionBays} from '../docs/bus-yard.js'
 import {vehicleDetails,vehicleTrim} from '../docs/vehicle-details.js'
 
@@ -15,8 +16,11 @@ for(const f of files)assert.ok(credits.includes('href="'+f+'"'))
 assert.ok(!credits.includes('by-nc'))
 const read=url=>Uint8Array.from(readFileSync(url)).buffer
 const entries=Object.values(catalog).flat()
-assert.equal(catalog.local.length,9)
-assert.equal(entries.length,126)
+const brand=id=>id.startsWith('VAZ-')||id.startsWith('Lada-')?'Lada':
+ /^((?:Aston_Martin|Land_Rover)|[^_-]+)/.exec(id)[1]
+const passengerNames=[...entries,...chineseCars].map(([id])=>id)
+assert.equal(new Set(passengerNames.map(brand)).size,passengerNames.length)
+assert.deepEqual(passengerNames.filter(id=>id.startsWith('Honda_')),['Honda_ACCORD_2020_fea3914433'])
 for(const [name,len,h,w] of entries){
  const g=carGeometry(read(new URL(name+'.glb',root)))
  g.computeBoundingBox()
@@ -29,6 +33,7 @@ for(const [name,len,h,w] of entries){
 const ranks=Array.from({length:10000},(_,i)=>chooseModel(catalog,i/10000)[0])
 const exotic=ranks.filter(exoticFamily)
 assert.equal(exotic.length,30)
+assert.equal(ranks.filter(isChineseCar).length,200)
 assert.deepEqual(new Set(exotic.map(exoticFamily)),new Set(['Bugatti_CHIRON','Lamborghini_HURACAN']))
 assert.equal(new Set(exotic).size,2)
 const yardCredits=readFileSync(new URL('yard/index.html',root),'utf8')
@@ -40,6 +45,12 @@ for(const [id,[,file,length,height,width]] of Object.entries(yardAssets)){
  assert.ok(g.index.array.every(i=>i<g.attributes.position.count),id)
  assert.ok(Math.abs(size.z-1)<.001&&Math.abs(box.min.y)<.001&&Math.abs(size.x*length-width)<.01&&Math.abs(size.y*length-height)<.01,id)
 }
+const [,kamazFile,kamazLength]=yardAssets['KamAZ-54901']
+const kamaz=carGeometry(read(new URL('yard/'+kamazFile+'.glb',root)))
+const originalTriangles=kamaz.index.count
+const detailed=detailKamazCab(kamaz,kamazLength)
+assert.ok(detailed.index.count>originalTriangles)
+assert.ok(detailed.attributes.position.array.every(Number.isFinite))
 let loads=0
 globalThis.fetch=async url=>({ok:true,json:async()=>catalog,arrayBuffer:async()=>{loads++;return read(url)}})
 for(const mobile of [true,false]){
@@ -50,7 +61,11 @@ for(const mobile of [true,false]){
  const bays=inspectionBays(fleet.inspectionModels())
  const used=new Set(bays.map(b=>b.model[0]))
  assert.equal(used.size,bays.length)
- assert.ok(Object.keys(yardAssets).every(id=>used.has(id)))
+ assert.ok(Object.keys(yardAssets).filter(id=>id!=='KamAZ-5320').every(id=>used.has(id)))
+ assert.ok(passengerNames.every(id=>used.has(id)))
+ assert.equal([...used].filter(id=>id.startsWith('KamAZ')).length,1)
+ assert.equal([...used].filter(id=>id.startsWith('Honda')).length,1)
+ assert.ok(!used.has('taxi'))
  for(const bay of bays){
   assert.ok(insideFleetYard(bay.x,bay.z),bay.model[0])
   const yaw=.325,dx=Math.cos(yaw),dz=Math.sin(yaw)
@@ -72,8 +87,7 @@ for(const mobile of [true,false]){
  const before=loads
  await frame(.1,15);await frame(.2,-175)
  assert.equal(loads,before)
- for(let i=0;i<36;i++){
-  let rank=i/36
+ for(const rank of [...Array.from({length:36},(_,i)=>i/36),.954,.959,.968]){
   await frame(rank)
   const model=await frame(rank)
   assert.equal(model[0],chooseModel(catalog,rank)[0])

@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js'
-import {yardAssets} from './yard-assets.js?v=2'
+import {isChineseCar,yardAssets} from './yard-assets.js?v=3'
 
 export const busTerminal='Автовокзал Кисловодск'
 export const fleetYard='Автоколонна № 1721 · Осмотр автопарка'
@@ -20,13 +20,13 @@ export function insideFleetYard(x,z){
 
 const displayRow=[18,9.45,.9,-7.65,-16.2,-24.75,-33.3,-41.85,-50.4]
 const heavyRow=[50,42,34,26]
-const isEquipment=id=>Boolean(yardAssets[id])
+const displayPriority=id=>isChineseCar(id)?2:yardAssets[id]?1:0
 const bayWidth=4.7,heavyBayLength=20.1
 
 export function inspectionBays(models){
  const long=[],regular=[]
  for(const model of models)(model[1]>7?long:regular).push(model)
- regular.sort(([a],[b])=>Number(isEquipment(b))-Number(isEquipment(a))||a.localeCompare(b))
+ regular.sort(([a],[b])=>displayPriority(b)-displayPriority(a)||a.localeCompare(b))
  long.sort(([a],[b])=>a.localeCompare(b))
  return [
   ...long.map((model,i)=>{

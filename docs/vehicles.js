@@ -1,6 +1,7 @@
 import * as T from './three.module.min.js'
 import {serviceBody,services,sedan} from './serviceVehicles.js?v=3'
-import {exoticFamily,yardAssets,yardModels} from './yard-assets.js?v=2'
+import {detailKamazCab} from './kamaz-cab.js?v=1'
+import {chineseCars,exoticFamily,isChineseCar,yardAssets,yardModels} from './yard-assets.js?v=3'
 import {driverGlazing,vehicleDetails,vehicleTrim} from './vehicle-details.js?v=3'
 
 // The traffic GLBs use a single indexed primitive with baked vertex colours.
@@ -42,7 +43,7 @@ function fleetPools(list){
 }
 export function chooseModel(list,rank){
  const {exotic,infrequent}=fleetPools(list)
- const bands=[[.43,list.local],[.971,list.city],[.997,infrequent],[1,exotic]]
+ const bands=[[.43,list.local],[.951,list.city],[.971,chineseCars],[.997,infrequent],[1,exotic]]
  let start=0
  for(const [end,pool] of bands){
   if(rank<end&&pool.length)return pool[Math.floor((rank-start)/(end-start)*pool.length)]
@@ -133,7 +134,7 @@ export function vehicles(parent,mobile,prepareFade){
   if(!r.ok)throw Error(path)
   return r
  }
- const ready=get('fleet.json?v=3').then(r=>r.json()).then(data=>{list=data})
+ const ready=get('fleet.json?v=4').then(r=>r.json()).then(data=>{list=data})
   .catch(error=>console.warn('Упрощённые машины',error))
  async function load(model){
   const [name]=model
@@ -142,8 +143,9 @@ export function vehicles(parent,mobile,prepareFade){
    const asset=yardAssets[name],spec=asset?null:Object.values(services).find(a=>a[0]===name)
    const file=asset?'yard/'+asset[1]:spec?sedan:name
    const base=spec&&name!=='taxi'?null:carGeometry(await (await get(file+'.glb?v=3')).arrayBuffer())
-   const geometry=spec?serviceBody(spec,base):base
-   const material=new T.MeshLambertMaterial({vertexColors:true,flatShading:true,side:T.DoubleSide})
+   const geometry=spec?serviceBody(spec,base):name==='KamAZ-54901'?detailKamazCab(base,model[1]):base
+   const roadCar=isChineseCar(name)
+   const material=new T.MeshLambertMaterial({vertexColors:true,flatShading:!roadCar,side:T.DoubleSide})
    material.forceSinglePass=true
    const mesh=new T.InstancedMesh(geometry,material,32)
    mesh.name=name;mesh.count=0;mesh.visible=false;mesh.frustumCulled=false
@@ -151,7 +153,7 @@ export function vehicles(parent,mobile,prepareFade){
    prepareFade(mesh)
    mesh.geometry.setAttribute('cabinVisible',new T.InstancedBufferAttribute(new Float32Array(mesh.instanceMatrix.count),1))
    driverGlazing(material,model)
-   if(!asset){
+   if(!asset||roadCar){
     if(details)mesh.userData.trim=vehicleTrim(geometry,model)
     model.lights=lampPositions(geometry,model)
    }
@@ -240,7 +242,7 @@ export function vehicles(parent,mobile,prepareFade){
    load(requested.get(name).model)
   }
  }
- return {begin,draw,finish,ready,pick,parkedFootprint,inspectionModels:()=>list?[...list.local,...list.city,...fleetPools(list).infrequent,...fleetPools(list).exotic,...Object.values(services),...yardModels]:[],bodyHeight:car=>modelOf(car)?.[2]??(car.bus?2.72:car.truck?3.04:1.66)}
+ return {begin,draw,finish,ready,pick,parkedFootprint,inspectionModels:()=>list?[...list.local,...list.city,...fleetPools(list).infrequent,...fleetPools(list).exotic,services.bus,...yardModels.filter(([id])=>id!=='KamAZ-5320')]:[],bodyHeight:car=>modelOf(car)?.[2]??(car.bus?2.72:car.truck?3.04:1.66)}
 }
 
 // Fit the heading to a wheelbase either side of the centre. Averaging
