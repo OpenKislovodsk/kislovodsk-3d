@@ -59,8 +59,6 @@ aside{
 header{flex:none;padding-left:4px}h1{font-size:25px;letter-spacing:-.7px;font-weight:600}
 #content,#results{overflow:auto;scrollbar-width:none;padding:2px}
 #content::-webkit-scrollbar,#results::-webkit-scrollbar{display:none}
-#content>label{margin:10px 0 0;background:var(--inside);border:1px solid var(--line);color:var(--muted)}
-input[type=search]{height:40px;font-size:15px;color:var(--ink)}
 #tabs,#pages,#presets{display:flex;align-items:center;gap:2px}
 #tabs{background:var(--surface);padding:3px;border-radius:12px;border:1px solid var(--line)}
 #tabs button{flex:1;font-size:14px;min-width:0;height:32px;border-radius:9px;letter-spacing:-.3px;font-weight:500}
@@ -100,19 +98,12 @@ body.tagGlow #tags .street-name{color:#f5f0e4;-webkit-text-stroke-color:#222824}
 @media(max-width:1260px){#tip{display:none}}
 @media(max-width:850px){#card{left:50%}#share{width:46px;padding:0}#share span{display:none}h1{font-size:22px}}
 @media(max-width:540px){aside{padding:11px;width:calc(100vw - 80px)}#tabs button{font-size:13px}.toggle{font-size:14px;min-height:32px}#presets button{font-size:13px}#card{bottom:85px;max-width:70%;font-size:14px}}
-@media(max-width:375px){aside{width:calc(100vw - 68px);padding:8px}#tabs button{font-size:12px}#tabs{gap:0}.toggle{font-size:13px;gap:6px;padding:3px}input[type=search]{font-size:14px}}
-@media(max-height:700px){aside{padding:9px 12px}.toggle{min-height:30px;font-size:14px}#content>label{margin-top:6px}#clock{padding:6px 10px}#clock input{margin:0}#favorites .row{min-height:32px}}
+@media(max-width:375px){aside{width:calc(100vw - 68px);padding:8px}#tabs button{font-size:12px}#tabs{gap:0}.toggle{font-size:13px;gap:6px;padding:3px}}
+@media(max-height:700px){aside{padding:9px 12px}.toggle{min-height:30px;font-size:14px}#clock{padding:6px 10px}#clock input{margin:0}#favorites .row{min-height:32px}}
 @media(max-height:685px){#season{margin-top:4px;padding-top:4px}#season button{height:26px}.toggle{min-height:28px;padding-block:2px}}
 
 #tabs{margin:10px 0 3px;padding:4px;gap:4px;border-radius:15px}
-#tabs button{flex:1;height:39px;border-radius:11px;position:relative}
-#tabs svg{width:21px;height:21px;stroke-width:1.75}
-#tabs [aria-pressed=true] svg{stroke-width:2}
-.hint{position:absolute;z-index:8;top:calc(100% + 8px);left:50%;transform:translate(-50%,-5px);opacity:0;visibility:hidden;display:block;pointer-events:none;padding:8px 12px;border:1px solid var(--edge);border-radius:11px;white-space:nowrap;letter-spacing:0;font:500 14px 'Segoe UI',Arial;color:var(--ink);background:var(--glass);box-shadow:0 6px 21px #3a281c28;backdrop-filter:blur(19px);transition:opacity .17s,transform .18s,visibility .17s}
-#tabs button:first-child .hint{left:0;transform:translate(0,-5px)}
-#tabs button:last-child .hint{right:0;left:auto;transform:translate(0,-5px)}
-#tabs button:is(:hover,:focus-visible) .hint{visibility:visible;opacity:1;transform:translate(-50%,0)}
-#tabs button:is(:first-child,:last-child):is(:hover,:focus-visible) .hint{transform:none}
+#tabs button{height:39px}
 #ripple{position:fixed;opacity:0;pointer-events:none;background:radial-gradient(circle closest-side,transparent 71%,#fdf1c308 81%,#fff5cd7a 91%,#fff9dbad 92%,#eacda44a 94%,transparent 99%);border-radius:50%;mix-blend-mode:screen;will-change:transform}
 .tag{isolation:isolate;transform-origin:50% 100%}
 .tag:after{display:none}
@@ -162,7 +153,6 @@ aside header h1{flex:1;min-width:0}
  aside header h1{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 @media(prefers-reduced-transparency:reduce){aside,nav>div,#settingsButton{--glass:var(--paper)}}
 @media(max-height:650px){#tabs button{height:33px}#favorites .row{min-height:31px}}
-@media(prefers-reduced-motion:reduce){.hint{transition:none}}
 
 /* Keep the selected map label independent from the menu palette. */
 body:not(.night) :is(#tabs,#season,#presets,#pages) button[aria-pressed=true],
