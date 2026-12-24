@@ -1,4 +1,5 @@
 import * as T from './three.module.min.js'
+import {driverCabin} from './cabins.js?v=202'
 import {traveller} from './travellers.js?v=200'
 import {margin,cloudBand} from './drone.js?v=200'
 const {sin,cos,min,max,hypot,random}=Math
@@ -35,26 +36,26 @@ function weather(scene){
 }
 
 // Draw the canopy in vehicle coordinates so marks stay on the glass during a head turn.
-function cockpit(scene){
+function windshield(scene){
  const [c,map]=canvas(1024,512)
  map.generateMipmaps=false;map.minFilter=T.LinearFilter
  const pane=new T.Mesh(new T.PlaneGeometry(2.4,1.2),new T.MeshBasicMaterial({map,transparent:true,fog:false,depthWrite:false}))
  pane.renderOrder=9100;scene.add(pane)
  const marks=[]
- let next=0
+ let next=0,painted=0
  function circle(x,y,r,color){
   c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=color;c.fill()
  }
  function line(x,y,u,v,width,color){
   c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.lineWidth=width;c.strokeStyle=color;c.stroke()
  }
- return {pane,reset(){marks.length=0;next=0},draw(t,dt,id,speed,turn,wet,alt,limit){
-  const car=id==='niva',jet=id==='plane'
+ return {pane,reset(){marks.length=0;next=0},draw(t,dt,car,speed,wet,alt){
   if(!car&&marks.length<92&&random()<dt*(wet*54+min(1,speed/90)*(alt<320?1.1:.25))){
    marks.push({x:110+random()*804,y:70+random()*307,r:1.6+random()*4,start:t,bug:wet<.1&&random()<.29})
   }
-  if(t<next&&!car)return
-  next=t+1/24
+  // Resting drops are static for two seconds before the fade begins.
+  if(t<next||next&&marks.length===painted&&(!marks.length||t-marks[0].start<2))return
+  next=car?Infinity:t+1/18
   c.clearRect(0,0,1024,512)
   const tint=c.createLinearGradient(0,0,0,410)
   tint.addColorStop(0,'#4289ad62');tint.addColorStop(.52,'#addff414');tint.addColorStop(1,'#ffffff24')
@@ -71,53 +72,14 @@ function cockpit(scene){
    }
   }
   c.globalAlpha=1
-  const dark='#172431',rim='#53606a'
-  if(jet){
-   for(const [w,color] of [[30,dark],[4,rim]]){
-    c.beginPath();c.ellipse(512,407,378,372,0,Math.PI,2*Math.PI);c.strokeStyle=color;c.lineWidth=w;c.stroke()
-   }
-  }else{
-   for(const s of [-1,1])line(512+s*303,0,512+s*430,428,24,dark)
-   c.fillStyle=dark;c.fillRect(0,0,1024,25)
-   if(!car)line(512,0,512,408,9,dark)
-  }
-  c.save()
-  c.fillStyle=dark;c.fillRect(-220,404,1464,108)
-  c.fillStyle=rim;c.fillRect(-220,404,1464,5)
-  // Keep the panel clear of the lower-left instruments when there is room.
-  const right=document.getElementById('altitude').getBoundingClientRect().right
-  const factor=500/innerHeight
-  const end=min(495,innerWidth*.5*factor)-9
-  const start=max(-177,(right-innerWidth*.5)*factor+9)
-  const fit=clamp((end-start)/354,.54,1)
-  const offset=min(end-177*fit,start+177*fit)
-  c.translate(512+offset,444);c.scale(fit,fit);c.translate(-512,-444)
-  c.beginPath();c.roundRect(335,375,354,154,40);c.fillStyle=dark;c.fill()
-  for(let i=-2;i<=2;i++){
-   const x=512+i*66,y=425+Math.abs(i)*5
-   circle(x,y,31,rim);circle(x,y,28,'#0c141b')
-   for(let j=-10;j<=10;j++){
-    const a=j*.23
-    line(x+sin(a)*21,y-cos(a)*21,x+sin(a)*25,y-cos(a)*25,2,'#d7eae3')
-   }
-   const a=-2.3+4.6*(i===0?speed/(jet?1235:car?limit:300):i===1?min(1,alt/1000):.45+i*.08)
-   line(x,y,x+sin(a)*21,y-cos(a)*21,3,'#ff8151')
-   circle(x,y,4,'#ccc')
-  }
-  c.font='bold 16px monospace';c.textAlign='center';c.fillStyle='#9fffd5'
-  c.fillText(Math.round(speed)+' km/h',512,479)
-  if(car){
-   c.save();c.translate(512,522);c.rotate(-turn*.8)
-   c.beginPath();c.arc(0,0,143,0,Math.PI*2);c.lineWidth=18;c.strokeStyle='#11161a';c.stroke()
-   line(-142,-24,142,-24,17,'#272b30');circle(0,-24,26,dark);c.restore()
-  }
-  c.restore()
+  painted=marks.length
   map.needsUpdate=true
  }}
 }
 
 export function excursion(scene,garage){
  const cache=new Map(),anchor=new T.Vector3(),axis=new T.Vector3()
+ let drawCabin,cabin
  let id,model,sky,dash,goal=1,zoom=1,last,phase,turn,slope,previous,initialNear
  function stop(cam){
   if(!id)return
@@ -125,10 +87,16 @@ export function excursion(scene,garage){
   if(sky)sky.bank.visible=false
   if(dash)dash.pane.visible=false
   cam.near=initialNear;cam.updateProjectionMatrix()
-  id=null;previous=null
+  id=null;previous=null;cabin=null
  }
  return {
   stop,
+  renderCabin(gl,cam,speed,night){
+   gl.domElement.ownerDocument.body.classList.toggle('inCabin',!!cabin)
+   if(!cabin)return
+   drawCabin??=driverCabin()
+   cabin.speed=speed;drawCabin(gl,cam,cabin,night,scene)
+  },
   get animating(){return id&&(id==='drone'||id==='plane'||zoom!==goal||Math.abs(turn)>.001)},
   get first(){return !!id&&!model.body.visible},
   get position(){return previous},
@@ -202,14 +170,19 @@ export function excursion(scene,garage){
     sky.veil.position.copy(cam.position);sky.veil.material.opacity=wet;sky.veil.visible=wet>0
    }
    if((air||car)&&inside>0){
-    dash??=cockpit(scene)
+    dash??=windshield(scene)
     const pane=dash.pane
     pane.visible=true;pane.material.opacity=inside
     pane.rotation.set(-.085-orbit*1.3+(air?slope*.42:slope),yaw,bank*.69,'YXZ')
     pane.scale.setScalar(1+reach/.87)
     pane.position.set(0,0,-.87-reach).applyQuaternion(pane.quaternion).add(cam.position)
-    dash.draw(time/1000,dt,id,speed,turn,wet,p.y-ground(p.x,p.z),vehicle?.limit??120)
-   }else if(dash)dash.pane.visible=false
+    const alt=p.y-ground(p.x,p.z)
+    dash.draw(time/1000,dt,car,speed,wet,alt)
+    cabin={key:modelKey,orientation:pane.quaternion,opacity:inside,reverse:travel<0,speed,alt,yaw,bank,slope,turn,limit:vehicle?.limit??(id==='plane'?1235:300)}
+   }else{
+    cabin=null
+    if(dash)dash.pane.visible=false
+   }
   }
  }
 }

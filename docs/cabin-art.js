@@ -1,0 +1,473 @@
+// Original cockpit artwork. Coordinates describe the central 1600 × 1000 field.
+// Most surfaces are painted once. Only the small instrument insert changes in motion.
+export const interiors={
+ niva:{style:'niva',rim:231,hub:915,spokes:2,accent:'#bac4c8',badge:'ВАЗ',pillar:545,trim:'#383c40'},
+ 'VAZ-2101':{style:'classic',rim:227,hub:921,spokes:2,accent:'#eee0b9',badge:'ВАЗ',pillar:562,trim:'#875131'},
+ 'Volga-3110':{style:'volga',rim:213,hub:907,spokes:4,accent:'#b1baca',badge:'ГАЗ',pillar:502,trim:'#50535c'},
+ BMW_X5_2020_e0cb9b7d5f:{style:'bmw',rim:218,hub:917,spokes:3,accent:'#c9d4db',badge:'BMW',pillar:492,trim:'#624332'},
+ Dodge_CHALLENGER_2018_25a0a63d9c:{style:'dodge',rim:224,hub:918,spokes:3,accent:'#d83d36',badge:'DODGE',pillar:475,trim:'#373737'},
+ Lamborghini_HURACAN_2021_196187b593:{style:'lambo',rim:217,hub:913,spokes:3,accent:'#ff8a26',badge:'',pillar:428,trim:'#2e3238'},
+ 'UAZ-452':{style:'uaz',rim:244,hub:939,spokes:3,accent:'#b0bd98',badge:'УАЗ',pillar:635,trim:'#778263'},
+ minibus:{style:'gazelle',rim:227,hub:910,spokes:4,accent:'#b5c3cb',badge:'ГАЗ',pillar:590,trim:'#55595c'},
+ 'Ikarus-280':{style:'bus',rim:292,hub:902,spokes:2,accent:'#ffd056',badge:'IKARUS',pillar:676,trim:'#414347'},
+ plane:{style:'jet',trim:'#609499',accent:'#a6e9db'},
+ drone:{style:'heli',trim:'#454b4d',accent:'#e5e0c3'}
+}
+const dark='#11151a',black='#070a0d',steel='#9ca5ab',cream='#eee7d3',orange='#ff743d',mint='#99e7c7'
+const {sin,cos,PI,max,min}=Math
+
+function tools(c){
+ function grad(a,b,...stops){
+  const g=c.createLinearGradient(0,a,0,b)
+  stops.forEach((s,i)=>g.addColorStop(i/(stops.length-1),s));return g
+ }
+ function rect(x,y,w,h,fill,r=0){
+  c.fillStyle=fill;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()
+ }
+ function disc(x,y,r,fill){
+  c.fillStyle=fill;c.beginPath();c.arc(x,y,r,0,2*PI);c.fill()
+ }
+ function line(x,y,u,v,w,color){
+  c.strokeStyle=color;c.lineWidth=w;c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.stroke()
+ }
+ function poly(color,...p){
+  c.beginPath();c.moveTo(p[0],p[1])
+  for(let i=2;i<p.length;i+=2)c.lineTo(p[i],p[i+1])
+  c.closePath();c.fillStyle=color;c.fill()
+ }
+ function text(s,x,y,size,color=cream,family='Arial',weight=600){
+  c.font=weight+' '+size+'px '+family;c.fillStyle=color;c.textAlign='center';c.textBaseline='middle';c.fillText(s,x,y)
+ }
+ function screw(x,y){
+  disc(x,y,5,black);disc(x,y-1,4,steel);line(x-2,y+1,x+2,y-3,1.3,dark)
+ }
+ function bezel(x,y,w,h,r=8){
+  rect(x-2,y-2,w+4,h+5,grad(y,y+h,'#838687',black,'#57595c'),r+2)
+  rect(x,y,w,h,grad(y,y+h,'#252b2e','#0f1215'),r)
+ }
+ function vent(x,y,w,h,vertical=false){
+  bezel(x,y,w,h,7)
+  const n=Math.floor((vertical?w:h)/8)
+  for(let i=1;i<n;i++){
+   const k=i/n
+   if(vertical)line(x+w*k,y+4,x+w*k,y+h-4,3,'#454a4e')
+   else rect(x+4,y+h*k,w-8,4,grad(y+h*k,y+h*k+4,'#62666a','#202427'))
+  }
+  rect(x+w*.43,y+h*.47,w*.22,7,steel,2)
+ }
+ function knob(x,y,r=17){
+  disc(x,y+3,r+2,black);disc(x,y,r,grad(y-r,y+r,'#c6cdd0',dark,'#62686c'))
+  disc(x,y,r-3,grad(y-r,y+r,'#53575a','#101215'));line(x,y-r+4,x,y-r+10,2,cream)
+ }
+ function rocker(x,y,col=dark){
+  rect(x-2,y-2,24,39,black,4);rect(x,y,20,34,grad(y,y+34,'#707276',col,'#111215'),3)
+  rect(x+5,y+5,10,3,'#cdd4ce',1);rect(x+5,y+25,10,3,black)
+ }
+ function dial(x,y,r,value,top,label,step,color=cream,needle=orange){
+  const count=Math.round(top/step)
+  disc(x,y+2,r+3,'#0009');disc(x,y,r,grad(y-r,y+r,'#e1e3e1','#434b51','#161b1f','#9a9d9c'))
+  disc(x,y,r-3,black);disc(x,y,r-6,grad(y-r,y+r,'#30363a','#14171b','#090c0e'))
+  for(let i=0;i<=count*4;i++){
+   const a=-2.36+4.72*i/(count*4),u=sin(a),v=-cos(a),major=i%4===0
+   const len=major?.7:.805
+   line(x+u*r*len,y+v*r*len,x+u*r*.87,y+v*r*.87,major?1.95:1,top===8&&i>=count*3?'#ee5647':color)
+   if(major&&r>=45)text(Math.round(step*i/4),x+u*r*.565,y+v*r*.565,min(11,r*.175),color)
+  }
+  text(label,x,y+r*.4,max(7,min(r*.17,12)),color)
+  const a=-2.36+4.72*min(1,max(0,value/top)),u=sin(a),v=-cos(a)
+  line(x-u*r*.15,y-v*r*.15,x+u*r*.79,y+v*r*.79,2.5,needle)
+  disc(x,y,r*.09,black);disc(x,y,r*.052,steel)
+ }
+ return {rect,disc,line,poly,grad,text,screw,bezel,vent,knob,rocker,dial}
+}
+
+export function paintCabin(c,spec){
+ const {style:s,trim,accent}=spec
+ const {rect,disc,line,poly,grad,text,screw,bezel,vent,knob,rocker,dial}=tools(c)
+ const bus=s==='bus',jet=s==='jet',heli=s==='heli',old=['classic','uaz','niva'].includes(s)
+ const roof=grad(-15,95,'#16191d','#363a3c','#141719')
+ if(jet){
+  // Laminated canopy arch, fasteners, mirror housings and cockpit rails.
+  for(const [w,color] of [[75,black],[64,'#464f54'],[53,'#242b30'],[38,'#13181d'],[31,'#303b42']]){
+   c.beginPath();c.ellipse(800,725,642,702,0,PI,2*PI);c.lineWidth=w;c.strokeStyle=color;c.stroke()
+  }
+  for(let i=0;i<=30;i++)screw(800+642*cos(PI*i/30),725-702*sin(PI*i/30))
+  for(const x of [442,800,1158]){
+   c.save();c.translate(x,x===800?65:175);c.rotate((x-800)/590)
+   bezel(-76,-25,152,55,14);rect(-68,-18,136,39,grad(-20,21,'#aecada','#617f8f','#2b3c47'),9);c.restore()
+  }
+  for(const d of [-1,1]){
+   line(800+637*d,660,800+1050*d,975,94,'#263033')
+   line(800+637*d,650,800+1050*d,965,7,steel)
+  }
+ }else{
+  const roofY=bus?102:heli?52:s==='lambo'?107:68
+  rect(-620,-400,2840,roofY+400,roof)
+  line(-620,roofY,2220,roofY,7,black)
+  const pillar=spec.pillar||602
+  for(const d of [-1,1]){
+   const x=800+d*pillar,b=x+d*(bus?32:heli?127:old?195:268)
+   const w=bus?48:old?35:70
+   line(x,roofY-12,b,755,w+12,black);line(x,roofY-15,b,755,w,old?trim:'#44494d')
+   line(x+d*w*.32,roofY,b+d*w*.32,740,5,'#94989a')
+   line(b,730,800+d*1440,562,86,dark)
+   line(b,709,800+d*1440,541,5,steel)
+  }
+  if(bus||heli||s==='uaz'){
+   const x=bus?1117:heli?572:1056
+   line(x,roofY,x,700,heli?38:24,black);line(x-4,roofY,x-4,700,6,'#535c60')
+  }
+  if(bus){
+   // Passenger side door, partition and handrails of the articulated city bus.
+   for(const x of [1350,1490,1620,1850])line(x,90,x,1100,35,dark)
+   for(const x of [1328,1521]){
+    line(x+4,95,x+4,1060,25,'#4e3417');line(x,95,x,1060,22,'#d68c16')
+    line(x-4,95,x-4,1060,7,'#ffdb68')
+    for(const y of [145,559])rect(x-15,y,32,28,grad(y,y+28,steel,black),5)
+   }
+   for(const y of [375,610])line(1340,y,1510,y,14,'#f8b738')
+   rect(285,54,626,67,grad(54,121,'#302f2e','#131619'),7)
+   for(let i=0;i<46;i++)rect(300+i*13,63,5,49,'#090b0e')
+   bezel(967,26,174,75)
+   text('ВЫХОД',1054,64,23,'#ffd9a0')
+  }
+  if(heli){
+   for(const x of [650,1030])line(x,0,x,108,32,dark)
+   bezel(665,-20,348,110)
+   for(let i=0;i<11;i++)rocker(681+i*29,28,i===1?'#933525':dark)
+  }else{
+   const x=bus?1230:old?1110:1150,y=bus?154:125
+   line(x,50,x,y,17,black)
+   bezel(x-120,y-36,240,73,16)
+   rect(x-112,y-29,224,59,grad(y-29,y+30,'#88a4b8','#d0dee2','#687c7e','#34444c'),11)
+   poly('#20303db0',x-112,y+28,x-75,y-28,x-45,y-28,x-77,y+28)
+   if(bus){
+    bezel(105,245,105,229,19)
+    rect(114,255,87,209,grad(255,464,'#9cc0d8','#c0d0ce','#525959','#343b40'),11)
+    rect(179,257,17,205,'#d2a42c',3)
+   }
+  }
+  if(!heli){
+   const paint={classic:'#cbb990',niva:'#305794',volga:'#70353c',bmw:'#334f74',dodge:'#627964',lambo:'#214a84'}
+   if(paint[s]){
+    const v=s==='lambo'?637:670
+    poly(grad(v-43,v+13,'#b1bcc5',paint[s],'#1b2431'),202,v+14,409,v-31,1103,v-31,1470,v+14)
+    for(const d of [-1,1]){
+     line(765+305*d,v-29,790+432*d,v+7,2,'#d7e3eb96')
+     line(765+309*d,v-28,790+436*d,v+7,2,'#27303988')
+    }
+    if(s==='dodge')poly('#222622',609,v-5,662,v-23,900,v-23,967,v-5)
+   }
+   const y=bus?693:s==='lambo'?640:674
+   for(const x of [365,1050]){
+    line(x+230,y+22,x-32,y-17,7,'#15181a')
+    line(x-152,y-17,x+188,y-24,6,black)
+    line(x-149,y-19,x+185,y-26,1.6,'#879197')
+   }
+  }
+ }
+ if(heli){
+  // Raised instrument pedestal, stacked engine instruments and the radio column.
+  poly('#171b1f',175,1100,307,909,458,878,505,704,554,647,1044,647,1081,704,1160,987,1420,1100)
+  poly(grad(652,997,'#878980','#454b49','#272b2c'),407,1080,524,704,561,658,1034,658,1065,706,1140,1080)
+  bezel(564,670,468,309,20)
+  for(let i=0;i<13;i++)rect(606+30*i,684,26,13,i===3?'#388765':'#401c17',2)
+  for(let i=0;i<6;i++)rocker(511,781+i*38,i===4?'#973127':dark)
+  for(let i=0;i<5;i++)knob(1063,782+i*47,14)
+  for(const x of [561,1032])for(const v of [679,929])screw(x,v)
+  line(553,660,553,584,6,dark);disc(553,584,11,dark)
+  return
+ }
+ if(jet){
+  const w=445,y=638
+  poly('#171d21',-560,1080,-560,852,800-w-76,815,800-w,y+42,800-w+90,y,800+w-90,y,800+w,y+42,800+w+76,815,2170,852,2170,1200,-560,1200)
+  poly(grad(y,1120,trim,'#1a272b'),800-w-102,1120,800-w,y+56,800-w+90,y+11,800+w-90,y+11,800+w,y+56,800+w+102,1120)
+  for(const d of [-1,1]){
+   const x=800+d*(w-52)
+   for(let i=0;i<3;i++)dial(x,y+89+i*86,37,35+11*i,100,['V','°C','%'][i],20)
+   for(let i=0;i<5;i++)rocker(x-61+i*26,y+322,i===2?'#b6492c':dark)
+   for(let i=0;i<6;i++)screw(x+58*d,y+56+i*58)
+  }
+  for(const d of [-1,1]){
+   line(800+d*122,641,800+d*101,552,22,dark)
+   line(800+d*120,638,800+d*99,553,4,'#718786')
+  }
+  rect(667,601,266,45,grad(601,645,'#41474c',black),10)
+  rect(688,606,224,7,'#a5eac0',4)
+  return
+ }
+ const y=bus?698:s==='lambo'?641:676
+ const bg=grad(y,1050,'#5e6263',trim,'#25282b','#131518')
+ rect(-650,y,2950,650,bg,22)
+ rect(-650,y+4,2950,44,grad(y,y+48,'#54585a','#1a1e22'),10)
+ rect(-650,y+49,2950,6,'#0c0e11')
+ if(bus){
+  rect(242,699,1054,353,grad(699,1040,'#565b5b','#212427'),21)
+  bezel(472,670,631,276,24)
+  for(const x of [551,1049])for(const v of [694,914])screw(x,v)
+  for(let i=0;i<9;i++){
+   rect(488,692+i*26,45,21,black,3);rect(493,695+i*26,35,15,i===3?'#5ea95d':'#4a2421',3)
+  }
+  bezel(1081,709,194,284)
+  text('ДВЕРИ',1177,733,15)
+  for(let i=0;i<4;i++){
+   const x=1112+i*43
+   text(i+1,x,759,14)
+   for(let j=0;j<2;j++){
+    const v=792+j*42
+    disc(x,v,20,black);disc(x,v,16,j?'#8f1615':'#187947')
+    disc(x,v-3,13,j?'#e24532':'#4fc680')
+    line(x-6,v-10,x+6,v-10,2,'#ffffff99')
+   }
+   rocker(x-11,879);rocker(x-11,930)
+  }
+  for(let i=0;i<3;i++)for(let j=0;j<5;j++)rocker(337+i*38,749+j*49,j===1?'#9a4f20':dark)
+  for(const x of [265,456,1066,1282])for(const v of [724,968])screw(x,v)
+  return
+ }
+ if(s==='uaz'){
+  rect(-500,702,2800,320,grad(702,1010,'#b3b999','#7a8567','#48503f'))
+  for(let i=0;i<17;i++)screw(80+i*107,722)
+  bezel(590,725,429,155)
+  for(let i=0;i<5;i++)knob(1068+i*54,792,19)
+  for(let i=0;i<3;i++)rocker(1082+i*48,864)
+  rect(1261,744,264,180,'#3f4537',9);rect(1266,749,254,170,trim,6);knob(1390,778)
+  for(let i=0;i<27;i++)rect(400+i*6,758+sin(i*.1)*30,7,50,grad(758,838,steel,dark),2)
+  return
+ }
+ const sport=s==='lambo',lux=s==='bmw',muscle=s==='dodge',van=s==='gazelle'
+ if(s==='classic'){
+  rect(-300,745,2500,163,grad(745,908,'#6e391c','#a36334','#63351f'))
+  for(let i=0;i<77;i++)line(-230,750+i*2,1920,750+i*2+sin(i)*8,.9,'#30140644')
+  for(const v of [745,908])rect(-300,v,2500,4,steel)
+  bezel(565,710,470,164,22)
+ }else if(s==='niva'){
+  bezel(536,687,528,208,15)
+  for(let i=0;i<5;i++)rocker(1094+34*i,829)
+  for(const x of [1136,1228]){
+   disc(x,749,44,steel);disc(x,749,41,black)
+   for(let n=-3;n<=3;n++){
+    const w=Math.sqrt(35*35-(n*9)**2)
+    line(x-w,749+n*9,x+w,749+n*9,4,'#444a4c')
+   }
+  }
+ }else{
+  rect(-400,771,2300,75,grad(771,846,lux?'#865b3b':trim,lux?'#39251b':'#1f2429'))
+  line(-400,849,2050,849,sport?8:4,sport?accent:steel)
+  const lip=sport?608:lux?647:657
+  poly(grad(lip,874,'#51575b','#202428','#101316'),488,851,528,lip+52,601,lip,1000,lip,1079,lip+62,1113,854)
+  if(sport){
+   line(524,lip+54,601,lip,5,accent);line(601,lip,1000,lip,5,accent);line(1000,lip,1079,lip+62,5,accent)
+  }
+  if(muscle)bezel(1052,667,389,348,36)
+  if(van){vent(1065,693,77,215,true);vent(1390,693,77,215,true)}
+  if(s==='volga'){vent(1094,712,244,76);for(let i=0;i<6;i++)rocker(1112+39*i,808)}
+ }
+ vent(301,739,150,78,van);vent(1511,735,160,79)
+ if(lux||sport||muscle){
+  const x=lux?1072:1115,v=lux?629:sport?798:696,w=lux?373:sport?221:272,h=lux?153:193
+  bezel(x,v,w,h,13)
+  rect(x+9,v+9,w-18,h-18,grad(v,v+h,'#132431','#0c1016'),6)
+  if(lux){
+   text('COMFORT',x+71,v+40,16,'#e1f3ff')
+   text('X5',x+66,v+87,38,'#90ccff')
+   for(let i=0;i<6;i++)line(x+126,v+17+i*20,x+w-12,v+54+i*8,2,'#5ba9cf')
+   vent(x+5,805,w-10,54)
+   line(1010,865,1740,865,5,'#56bbff')
+  }else if(muscle){
+   text('D O D G E',x+w/2,v+73,24);line(x+36,v+105,x+w-36,v+105,3,'#ca332e')
+   text('S P O R T',x+w/2,v+134,12,'#fc7561')
+  }else{
+   for(let i=0;i<2;i++){
+    const a=1098+i*141
+    poly(accent,a,724,a+24,684,a+112,684,a+136,724,a+112,764,a+24,764)
+    vent(a+20,691,96,65)
+   }
+   text('HURACÁN',x+w/2,v+49,20,accent)
+   for(let i=0;i<5;i++)rocker(x+27+37*i,v+111,i===2?'#cb3021':dark)
+  }
+  if(!sport)for(let i=0;i<3;i++)knob(x+42+i*(w-84)/2,932,26)
+ }else{
+  const x=van?1163:1088,v=van?725:s==='classic'?779:877
+  bezel(x,v,211,74)
+  rect(x+45,v+15,120,31,van?'#143c35':'#352d21',3)
+  if(old){
+   for(let i=0;i<28;i++)line(x+49+i*4,v+21,x+49+i*4,v+(i%4?30:37),1,cream)
+   line(x+91,v+16,x+91,v+43,2,orange)
+  }else text('FM   88.4',x+105,v+31,17,mint,'monospace')
+  for(const n of [24,187])knob(x+n,v+34)
+  for(let i=0;i<6;i++)rect(x+47+20*i,v+52,15,12,'#656564',2)
+  if(van)for(let i=0;i<3;i++)knob(x+35+i*68,863,25)
+  if(s==='classic')for(let i=0;i<4;i++)rocker(1110+47*i,863)
+ }
+}
+
+// The map simulates motion, not engines. RPM is a visual approximation of gear changes.
+export function paintInstruments(c,spec,{speed,alt,yaw,bank,slope,limit,reverse}){
+ const {rect,disc,line,poly,grad,text,bezel,dial,screw}=tools(c)
+ const s=spec.style,jet=s==='jet',heli=s==='heli'
+ const k=Math.round(speed),rpm=k<1?.85:min(7.7,.85+speed/(1+Math.floor(speed/33)*.64)*.135)
+ const gear=k<1?'N':reverse?'R':String(min(7,1+Math.floor(k/33)))
+ const heading=((Math.round(-yaw*180/PI)%360)+360)%360
+ const course=String(heading).padStart(3,'0')+'°'
+ const height=Math.round(max(0,alt))
+ if(heli){
+  // Rotor and engine needles share the left-hand tachometer.
+  dial(654,767,58,100,120,'ROTOR',20,mint)
+  line(654,767,697,752,2,orange)
+  dial(784,767,57,k,350,'km/h',50,cream)
+  dial(914,767,57,height%1000,1000,'m',100,cream)
+  for(const x of [633,724,815,906]){
+   const i=(x-633)/91
+   dial(x,870,41,[48+speed*.11,72,61,45+slope*50][i],100,['TQ','TEMP','FUEL','V/S'][i],20)
+  }
+  for(const y of [749,815,881])dial(998,y,28,65,100,'%',25)
+  bezel(584,926,391,83)
+  for(const x of [608,951])disc(x,961,14,steel)
+  text(course,705,957,19,mint,'monospace')
+  text('ALT '+height,847,957,18,mint,'monospace')
+  return
+ }
+ if(jet){
+  const y=721,w=588
+  bezel(800-w/2,y-57,w,369,18)
+  const flightDial=(x,v,r,value,top,label,step)=>{bezel(x-r-3,v-r-3,r*2+6,r*2+6,10);dial(x,v,r,value,top,label,step,cream,'#f8f6df')}
+  const a=122,r=55
+  for(const d of [-1,1]){
+   flightDial(800+d*a,y,r,d<0?k:height%1000,d<0?1500:1000,d<0?'км/ч':'м',d<0?150:100)
+   flightDial(800+d*a,y+2*r+15,r,d<0?heading:50+slope*100,d<0?360:100,d<0?'КУРС':'V',d<0?45:20)
+   for(let i=0;i<4;i++){
+    const x=800+d*(a+r+51),v=y-7+i*85
+    flightDial(x,v,36,[speed/limit*80+15,55,72,48][i],100,['%','°C','V','%'][i],20)
+   }
+  }
+  disc(800,y+2,61,steel);disc(800,y+2,58,black)
+  c.save();c.beginPath();c.arc(800,y+2,50,0,2*PI);c.clip();c.translate(800,y+2);c.rotate(-bank);c.translate(0,slope*95)
+  rect(-110,-130,220,130,'#357698');rect(-110,0,220,130,'#825033')
+  for(let i=-5;i<=5;i++){const w=i===0?80:i%2?10:21;line(-w,i*10,w,i*10,1.3,cream)}
+  c.restore()
+  line(755,y+2,789,y+2,4,orange);line(811,y+2,845,y+2,4,orange);disc(800,y+2,4,orange)
+  bezel(742,790,116,112,8)
+  rect(749,798,102,96,'#102e25',10)
+  text(course,800,819,16,mint,'monospace')
+  text(height+' м',800,851,15,mint,'monospace')
+  text(k+' км/ч',800,875,12,mint)
+  poly('#63b69726',686,598,704,425,896,425,914,598)
+  line(704,425,896,425,2,'#b1ffdba3')
+  c.save();c.shadowColor='#103824';c.shadowBlur=3
+  text(course,800,451,16,'#a2ffb6','monospace')
+  text(k,731,488,18,'#afffbe','monospace')
+  text(height,867,488,17,'#afffbe','monospace')
+  for(let i=-4;i<=4;i++)line(800+i*15,464,800+i*15,464+(i%2?4:8),1.6,'#a2ffb6')
+  c.translate(800,535);c.rotate(-bank)
+  for(let i=-1;i<=1;i++)for(const d of [-1,1])line(14*d,i*21,48*d,i*21,1.5,'#a2ffb6')
+  c.restore()
+  return
+ }
+ if(s==='classic'){
+  bezel(614,730,372,124,18)
+  rect(625,744,350,74,'#181818',5)
+  for(let i=0;i<=32;i++){
+   const x=634+i*10.4
+   line(x,782,x,i%4?775:767,1.8,cream)
+   if(!(i%4))text(i*5,x,756,13,cream)
+  }
+  const pos=634+min(160,speed)*2.08
+  line(634,787,pos,787,7,'#ed4f28');line(pos,763,pos,804,3,'#ff6237')
+  text('км/ч',800,805,11)
+  for(let i=0;i<6;i++)rect(697+36*i,825,27,10,['#60302c','#67301d','#38855a','#493f24','#4e2c29','#612b29'][i],2)
+  return
+ }
+ if(s==='uaz'){
+  dial(773,794,63,speed,120,'КМ/Ч',20)
+  for(const x of [651,692,862,904,945])dial(x,793,19,55,100,'',25)
+  for(const x of [608,992])for(const y of [741,855])screw(x,y)
+  return
+ }
+ if(s==='bus'){
+  dial(800,769,74,k,120,'КМ/Ч',10,cream,'#faf2de')
+  for(const d of [-1,1]){
+   dial(800+d*134,745,45,d<0?65:78,100,d<0?'°C':'%',20)
+   dial(800+d*137,848,45,d<0?7:6.5,10,'bar',2)
+   dial(800+d*223,775,40,d<0?24:7,30,d<0?'V':'bar',5)
+   for(let i=0;i<4;i++){
+    const x=800+d*(51+i*25)
+    disc(x,881,10,black);disc(x,881,7,i===2?'#5ea95d':'#632a22')
+   }
+  }
+  return
+ }
+ if(s==='bmw'||s==='lambo'){
+  const bmw=s==='bmw',tone=bmw?'#ff7b37':'#ffb428'
+  bezel(581,681,438,180,13)
+  rect(590,689,420,163,grad(689,852,'#131e28','#06090c'),10)
+  if(bmw){
+   for(const d of [-1,1]){
+    const x=800+d*194,v=d<0?k/260:rpm/8
+    for(let i=0;i<=40;i++){
+     const y=834-i*3.35,u=x-d*Math.abs(i-20)*3.1
+     line(u,y,u-d*(i%5?7:14),y,2,i/40<=v?tone:'#576675')
+     if(i%10===0)text((d<0?65:2)*i/10,u-32*d,y,11,'#e3eaec')
+    }
+   }
+   text('COMFORT',800,734,11,steel)
+   text(course,800,806,13,'#8dc6eb');text(gear,905,763,25)
+  }else{
+   for(let i=0;i<60;i++){
+    const a=-2+i*.065
+    line(800+113*sin(a),808-103*cos(a),800+131*sin(a),808-116*cos(a),4,i<rpm*7.5?tone:i>49?'#b82e20':'#536069')
+   }
+   text(gear,800,731,22,tone);text('STRADA',653,825,12,tone)
+   text('×1000',952,825,12,cream)
+  }
+  text(k,800,766,43,'#ffffff');text('km/h',846,780,11,steel)
+  return
+ }
+ const van=s==='gazelle',muscle=s==='dodge',volga=s==='volga'
+ const ink=van?'#9eeeab':muscle?'#fff5ed':cream
+ const y=muscle?766:van?763:volga?774:785
+ const gap=muscle?117:van?105:volga?72:70
+ const r=muscle?79:van?73:volga?62:65
+ if(!muscle)bezel(580,y-86,440,174,22)
+ if(muscle)for(const d of [-1,1])disc(800+d*gap,y,86,'#8f292b')
+ dial(800-gap,y,r,rpm,8,'×1000',1,ink)
+ dial(800+gap,y,r,speed,muscle?280:van?200:volga?200:180,'км/ч',20,ink)
+ if(muscle||van){
+  rect(758,y-39,84,78,black,4);text(k,800,y-9,28,ink);text('km/h',800,y+16,12,ink)
+  text(gear,800,y+49,13,ink)
+ }else{
+  for(const d of [-1,1])for(let i=0;i<2;i++)dial(800+176*d,y+64*i-33,29,i?64:78,100,i?'%':'°C',20,ink)
+ }
+}
+export function paintHub(c,spec){
+ const {disc,poly,text,line,rect,grad}=tools(c)
+ const {style:s,badge}=spec
+ c.translate(100,100)
+ if(s==='bmw'){
+  disc(0,0,93,steel);disc(0,0,87,black);disc(0,0,60,'#fbfcff')
+  for(const a of [0,PI]){
+   c.beginPath();c.moveTo(0,0);c.arc(0,0,59,a,a+PI/2);c.fillStyle='#2789ce';c.fill()
+  }
+  for(const [i,t] of [...'BMW'].entries()){
+   c.save();c.rotate((i-1)*.66);text(t,0,-72,21,'white');c.restore()
+  }
+ }else if(s==='lambo'){
+  poly('#d5b251',-74,-68,0,-86,74,-68,62,28,0,89,-62,28)
+  poly('#0c0c0d',-67,-62,0,-79,67,-62,55,26,0,80,-55,26)
+  text('LAMBORGHINI',0,-43,15,'#edcf73')
+  poly('#d4ab4e',-43,-6,-29,1,-17,-3,19,-9,41,2,31,9,38,28,24,17,13,35,10,12,-11,15,-19,35,-22,13,-37,10)
+ }else if(s==='uaz'){
+  disc(0,0,72,steel);disc(0,0,62,'#142d29')
+  poly(steel,-94,-30,-24,-17,0,6,24,-17,94,-30,37,-1,0,27,-37,-1)
+ }else if(s==='bus'){
+  disc(0,0,86,steel);disc(0,0,79,black)
+  text('Ikarus',0,0,47,cream,'Georgia')
+ }else if(s==='dodge'){
+  text('D O D G E',-11,0,27,'#f3f5f7')
+  for(let i=0;i<2;i++)line(58+i*12,12,70+i*12,-12,8,'#e13531')
+ }else{
+  rect(-71,-52,142,104,grad(-52,52,'#d3d5d6','#6d7277'),17)
+  rect(-64,-45,128,90,s==='classic'?'#942b24':'#1c2b38',12)
+  text(badge,0,0,43,cream,'Georgia')
+ }
+}

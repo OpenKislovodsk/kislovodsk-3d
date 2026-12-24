@@ -61,11 +61,6 @@ function cockpit(moto){
    rod([x,.082,-.33],[x,.128,-.226],.126,dark)
    rod([x,.128,-.226],[x,.134,-.213],.118,steel)
    rod([x,.134,-.213],[x,.138,-.204],.105,0x18232a)
-   for(let i=0;i<=12;i++){
-    const a=-2.24+i*.375
-    const dial=r=>[x+Math.sin(a)*r,.14+Math.cos(a)*r*.91,-.20-Math.cos(a)*r*.41]
-    rod(dial(.075),dial(.094),.004,i>9?0xff634a:0xe9eeea)
-   }
   }
  }else{
   rod([0,-1.4,.05],[0,-.06,-.12],.061,enamel)
@@ -78,11 +73,54 @@ function cockpit(moto){
  const geometry=new T.BufferGeometry()
  for(const [name,data] of [['position',positions],['normal',normals],['color',colors]])geometry.setAttribute(name,new T.Float32BufferAttribute(data,3))
  const model=new T.Mesh(geometry,new T.MeshPhongMaterial({vertexColors:true,shininess:24}))
- if(moto)for(const x of [-.133,.133]){
-  const needle=new T.Mesh(new T.BoxGeometry(.009,.083,.008).translate(0,.036,0),new T.MeshBasicMaterial({color:0xff643b}))
-  needle.position.set(x,.145,-.191);needle.rotation.x=-.42;model.add(needle)
- }
+ model.userData.update=rideInstruments(model,moto)
  return model
+}
+
+// Instrument faces are generated at the handlebar scale, with no external assets.
+function rideInstruments(model,moto){
+ const faces=[]
+ for(const x of moto?[-.133,.133]:[0]){
+  const el=document.createElement('canvas')
+  el.width=el.height=256
+  const c=el.getContext('2d'),map=new T.CanvasTexture(el)
+  map.colorSpace=T.SRGBColorSpace
+  const face=new T.Mesh(moto?new T.CircleGeometry(.107,48):new T.PlaneGeometry(.184,.213),new T.MeshBasicMaterial({map,transparent:true}))
+  face.position.set(x,moto?.15:.04,moto?-.175:.049)
+  face.rotation.x=-.42;model.add(face)
+  faces.push({c,map,tach:x>0})
+ }
+ let last=-1
+ return speed=>{
+  const k=Math.round(speed)
+  if(last===k)return
+  last=k
+  for(const {c,map,tach} of faces){
+   c.fillStyle='#10171c';c.fillRect(0,0,256,256)
+   c.textAlign='center';c.textBaseline='middle'
+   if(moto){
+    c.fillStyle='#eee6d4';c.font='bold 22px Arial'
+    const a=tach?Math.min(1,.12+k*.0082):Math.min(1,k/120)
+    for(let i=0;i<13;i++){
+     const rad=-2.24+i*4.48/12,s=Math.sin(rad),v=-Math.cos(rad)
+     c.strokeStyle=tach&&i>9?'#ff6439':'#dedbd0'
+     c.lineWidth=4;c.beginPath();c.moveTo(128+98*s,128+98*v);c.lineTo(128+119*s,128+119*v);c.stroke()
+     if(i%2===0)c.fillText(i*(tach?1:10),128+78*s,128+78*v)
+    }
+    c.font='18px Arial';c.fillText(tach?'×1000':'km/h',128,180)
+    c.save();c.translate(128,128);c.rotate(-2.24+4.48*a)
+    c.fillStyle='#ff5231';c.fillRect(-3,-107,6,128);c.restore()
+    c.beginPath();c.arc(128,128,11,0,Math.PI*2);c.fillStyle='#cccccb';c.fill()
+   }else{
+    c.fillStyle='#b9ccae';c.fillRect(15,21,226,194)
+    c.fillStyle='#223429';c.font='bold 24px monospace';c.fillText('SPEED',128,51)
+    c.font='bold 108px monospace';c.fillText(k,128,126)
+    c.font='bold 24px monospace';c.fillText('km/h',128,190)
+    c.fillStyle='#697378';c.fillRect(43,228,68,11);c.fillRect(145,228,68,11)
+   }
+   map.needsUpdate=true
+  }
+ }
 }
 
 export function handlebars(){
@@ -98,16 +136,17 @@ export function handlebars(){
    model=models.get(id);scene.add(model)
    last=angle=0
   },
-  draw(gl,t,aspect,night,turn,kph){
+  draw(gl,t,aspect,night,turn,kph,gaze){
    const dt=last?Math.min(.1,(t-last)/1000):0
    last=t;angle+=(turn-angle)*(1-Math.exp(-dt*8))
    if(camera.aspect!==aspect){camera.aspect=aspect;camera.updateProjectionMatrix()}
+   camera.rotation.set(gaze.pitch,gaze.yaw,0,'YXZ')
    const scale=Math.min(.91,aspect*.94)
    model.scale.setScalar(scale)
    const room=Math.min(.65,Math.max(.39,410/gl.domElement.clientHeight))
    model.position.set(0,-1+room+.10*scale,-2)
    model.rotation.set(0,angle*.22,angle*.09)
-   for(const needle of model.children)needle.rotation.z=2.24-4.48*Math.min(1,kph/110)
+   model.userData.update(kph)
    sky.intensity=1.8-1.08*night;sun.intensity=2-1.7*night
    const auto=gl.autoClear
    gl.autoClear=false
