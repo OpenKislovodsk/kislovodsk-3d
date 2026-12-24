@@ -173,7 +173,7 @@ export function boulevardPair(scene,ground){
  const sound=boulevardSound()
  const lastCracks=[-Infinity,-Infinity]
  let animated=false
- return function update(t,camera,enabled=true){
+ function update(t,camera,enabled=true){
   const distance=camera.position.distanceToSquared(center)
   pair.visible=enabled&&distance<135**2
   const metres=Math.sqrt(distance)
@@ -205,4 +205,15 @@ export function boulevardPair(scene,ground){
    animated=false
   }
  }
+ update.blocked=(x,z,feet,from)=>actors.some(({person})=>{
+  const {x:u,y,z:v}=person.position
+  if(Math.abs((feet??y)-y)>.92)return false
+  const dx=x-u,dz=z-v,d=dx*dx+dz*dz
+  if(d>=.46**2)return false
+  if(!from)return true
+  const bx=from.X-u,bz=from.Z-v
+  return !(bx*bx+bz*bz<d&&bx*(x-from.X)+bz*(z-from.Z)>=0)
+ })
+ return update
+
 }

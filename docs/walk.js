@@ -1,7 +1,7 @@
 export function walk({camera,blocked,blockedOnFoot=blocked,terrain=()=>0,vehicleTop=()=>null,pilot},speed=1.65){
  let feet=0,vertical=0,grounded=true
  function stepTo(v,x,z){
-  if(blockedOnFoot(x,z,feet))return
+  if(blockedOnFoot(x,z,feet,v))return
   v.X=x;v.Z=z
   if(!grounded)return
   const top=vehicleTop(x,z),floor=top??terrain(x,z)
@@ -20,7 +20,7 @@ export function walk({camera,blocked,blockedOnFoot=blocked,terrain=()=>0,vehicle
     for(let i=0;i<count;i++){
      const angle=i*2*Math.PI/count
      const X=view.X+r*Math.sin(angle),Z=view.Z+r*Math.cos(angle)
-     if(!blockedOnFoot(X,Z)){
+     if(!blockedOnFoot(X,Z,terrain(X,Z))){
       feet=terrain(X,Z)
       camera.write({...view,X,Z,pitch:0,dist:60})
       return true

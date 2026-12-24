@@ -106,15 +106,23 @@ export function crosswalks(control,zebras,roads,terrain){
 
 // A start permission is latched once. A pedestrian already crossing
 // finishes the trip while car signals remain red for the clearance period.
-export function stepCrossing(walk,agent,control,t){
+export function stepCrossing(walk,agent,control,t,hold=0){
  const {u,v,reach,junction}=walk,{ox,oz,speed}=agent
  const duration=2*reach/speed
+ if(hold>0&&agent.start!=null){
+  agent.start+=hold
+  const until=agent.start+duration+.12
+  if(until>walk.until+.30||!walk.until){
+   control.reserveCrossing?.(walk.x,walk.z,u,v,reach,until)
+   walk.until=until
+  }
+ }
  if(agent.start!=null&&t>=agent.start+duration){
   agent.side*=-1
   agent.turn=agent.start+duration
   agent.start=null
  }
- if(agent.start==null&&(agent.turn==null||t-agent.turn>2)&&
+ if(!hold&&agent.start==null&&(agent.turn==null||t-agent.turn>2)&&
     (junction?control.canWalk(junction,t):t>=walk.next||t<walk.batchEnd)){
   const n=ceil(reach*2)
   let clear=true

@@ -414,7 +414,7 @@ import {railwayScenery,railwayTraffic,terminusPlatformOffset,stationPlatformWalk
 import {updateBoulevard,boulevardClear} from './boulevard.js?v=2'
 import {movement,keyboardNavigation} from './movement.js?v=113'
 import {drone} from './drone.js?v=111'
-import {walk} from './walk.js?v=112'
+import {walk} from './walk.js?v=113'
 import {walkerRadius,walkingHorn,carTop} from './walkTraffic.js?v=2'
 import {clearance} from './clearance.js?v=114'
 import {buildBridges,postOfficeJunction,paintPostOffice} from './bridges.js?v=19'
@@ -423,11 +423,11 @@ function bridgeGround(x,z){return riverDecks?.deck(x,z,true)??height(x,z)}
 function overBridge(x,z){return !!riverDecks?.at(x,z,2)}
 import {landscape} from './landscape.js?v=46'
 import {setupSettings} from './settings.js?v=112'
-import {pedestrians} from './pedestrians.js?v=19'
+import {pedestrians} from './pedestrians.js?v=20'
 import {busDistrict,busTerminal,fleetYard,insideFleetYard,inspectionBays,prepareBusDistrict,terminalBays,terminalView,terminalWalks,yardView} from './bus-yard.js?v=6'
 import {fountainSound} from './fountainSound.js?v=2'
 import {isZmkBuilding,paintZmk,zmk} from './zmk.js?v=2'
-import {boulevardPair} from './boulevardPair.js?v=5'
+import {boulevardPair} from './boulevardPair.js?v=6'
 import {vehicles as createVehicles} from './vehicles.js?v=15'
 import {createParking} from './parking.js?v=29'
 let parking
@@ -435,7 +435,8 @@ import {trafficPlan,signalLights} from './junctions.js?v=29'
 let trafficControl,signalUpdate
 import conflicts from './conflicts.js?v=9'
 import {trafficRoutes,demand} from './traffic.js?v=12'
-let obstacles,walkers,nearCars,updateBoulevardPair,fountainAmbience,horn
+import {pedestrianSpeech} from './pedestrianSpeech.js?v=1'
+let obstacles,walkers,nearCars,updateBoulevardPair,fountainAmbience,horn,passerbySpeech
 import {orbitPath} from './orbit.js?v=12'
 import {atmosphere,seasonMaterials,lightPins} from './atmosphere.js?v=52'
 import {horizon} from './horizon.js?v=52'
@@ -2599,7 +2600,9 @@ function frame(t){
  trains(t*.001)
  complex.detailView(cam,t*.001)
  updateBoulevard(t*.001,time,night,X,Z,dist)
- walkers.update(t*.001,cam,time,winter)
+ const player=modes?.ground?{x:X,z:Z,y:obstacles.ground(X,Z)+modes.lift,yaw}:null
+ walkers.update(t*.001,cam,time,winter,player,player??{x:X,z:Z})
+ passerbySpeech?.update(t*.001,player,walkers.speaker(t*.001))
  fountainAmbience?.update(cam.position,yaw,winter)
  honeyWaters.update(t*.001,night,cam.position)
  updateBoulevardPair(t*.001,cam,walkers.enabled)
@@ -3470,8 +3473,8 @@ function groundMode(id){
  document.body.classList.toggle('walking',!!id)
  $('#walkBar').hidden=!id
  fountainAmbience?.mode(!!id)
- if(id)horn?.wake()
- else horn?.update(0,null)
+ if(id){horn?.wake();passerbySpeech?.wake()}
+ else{horn?.update(0,null);passerbySpeech?.update(0,null)}
  $('#cameraPad').classList.toggle('guided',!!id)
  cv.focus({preventScroll:true});refresh()
 }
@@ -3729,8 +3732,9 @@ function interact(){
  const world={
   terrain:obstacles.ground,buildings:city.b,roads:d.r,paths:d.p,vehicleTop,
   blocked(x,z){return obstacles.blocked(x,z)},
-  blockedOnFoot(x,z,feet){
-   if(obstacles.blocked(x,z))return true
+  blockedOnFoot(x,z,feet,from){
+   if(obstacles.blocked(x,z)||walkers.blocked(x,z,feet,from))return true
+   if(walkers.enabled&&updateBoulevardPair?.blocked(x,z,feet,from))return true
    const roof=vehicleTop(x,z)
    return roof!=null&&(feet==null||feet+.12<roof)
   },
@@ -3743,9 +3747,10 @@ function interact(){
  modes=movement(world,{drone,walk})
  keyboard=keyboardNavigation({$,cv,modes,attitude,rotatesMap,refresh,expandedMap,
   busy:()=>flight||demo||(glide&&!glide.rotation),wake,beam,lit:()=>searchLight.visible,
-  begin(){stopMotion();finishLayerTransition();flight=null;if(modes.ground)horn?.wake()},holdAltitude})
+  begin(){stopMotion();finishLayerTransition();flight=null;if(modes.ground){horn?.wake();passerbySpeech?.wake()}},holdAltitude})
  fountainAmbience=fountainSound($('#walkAudio'),honeyFalls.map(({x,z,h})=>[x,z,h>15?100:52,h>15?.46:.21,3,false,'honey-water.mp3']))
  horn=walkingHorn($('#walkWarning'))
+ passerbySpeech=pedestrianSpeech($('#pedestrianLine'))
  $('#walk').onclick=()=>groundMode('walk')
  $('#mapBack').onclick=()=>groundMode(null)
  $('#takeOff').onclick=()=>{groundMode(null);droneButton.click()}
