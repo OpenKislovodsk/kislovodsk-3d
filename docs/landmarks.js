@@ -83,18 +83,6 @@ import {parkColonnade,chessHouse} from './parkDetails.js?v=2'
 function main(studio,at,height){
  studio.level('public',3100)
  district(studio,at)
- // Corrugated bus terminal with covered bays, on the forecourt.
- const terminal=at(1072,-5320,-.96)
- terminal.box(0,2.52,0,33,7.28,12,'#c7c9c7')
- terminal.box(0,6.17,0,33.66,.47,12.56,slate)
- terminal.box(0,3.77,9.78,34,.47,8.4,plaster)
- for(let i=-5;i<=5;i++){
-  terminal.box(i*2.83,1.86,6.09,2.59,3.19,.25,glass,0,0,i%3===0?1:0)
-  terminal.box(i*2.83,4.93,6.09,2.41,1.13,.18,glass)
-  for(let n=-4;n<=4;n++)terminal.box(i*2.83+n*.31,4.96,6.05,.08,2.31,.1,'#b3b3b0')
-  if(i%2!==0)col(terminal,i*2.83,13.07,3.56,.23,metal)
- }
- terminal.sign(0,7.19,5.87,18,1.83,'АВТОВОКЗАЛ','#bc452e','#f3eee5')
  let air=at(1328,331,1.6)
  gazebo(air,4.15,5.15,'#caae74',12)
  for(let s of [-1,1]){

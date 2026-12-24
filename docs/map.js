@@ -1,3 +1,4 @@
+import {busTerminal,terminalView} from './bus-terminal.js?v=1'
 import {flatResortPins} from './resortViews.js?v=1'
 const $=q=>document.querySelector(q),canvas=$('canvas'),ctx=canvas.getContext('2d'),mobile=matchMedia('(max-width:980px)')
 const paths={
@@ -247,6 +248,8 @@ function draw(){
 onresize=resize;resize();reset()
 Promise.all(['map','places'].map(k=>fetch(k+'.json').then(r=>r.json()))).then(([raw,p])=>{
  flatResortPins(p)
+ const terminal=p.find(([name])=>name===busTerminal)
+ if(terminal)terminal.splice(1,2,...terminalView.slice(0,2))
  places=p;places[6][0]='Плаза СПА';data=prepare(raw)
  chosen=6;X=p[6][1];Y=p[6][2];S=mobile.matches?1.8:3.2
  const hash=location.hash.slice(1).split(',').map(Number)
