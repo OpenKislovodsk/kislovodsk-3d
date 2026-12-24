@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
 <title>Кисловодск · Объёмная карта города</title>
-<link rel="stylesheet" href="style.css?v=12"><link rel="stylesheet" href="scene.css?v=136">
+<link rel="stylesheet" href="style.css?v=12"><link rel="stylesheet" href="scene.css?v=201">
 <body>
 <canvas tabindex="0" aria-label="Карта Кисловодска. Самолёт летит вперёд автоматически, A и D меняют курс. На вертолёте стрелки или WASD задают движение, R и F или Page Up и Page Down меняют высоту, Q и E меняют курс."></canvas>
 <div id="cityLoad">
@@ -149,18 +149,25 @@
  </div>
 </nav>
 <section id="travel" aria-label="Передвижение" hidden>
+ <div id="tripList">
  <strong>Передвижение</strong>
  <button data-trip="walk">Пешком <small>до 15 км/ч</small></button>
  <button data-trip="bike">Велосипед <small>до 30 км/ч</small></button>
  <button data-trip="moto">Мотоцикл <small>до 100 км/ч</small></button>
- <button data-trip="niva">Нива ВАЗ-2121 <small>до 120 км/ч</small></button>
+ <button id="chooseCar" aria-controls="garage"><span id="carLabel">Автомобиль</span><small>Выбрать ›</small></button>
  <button data-trip="eagle">Орёл <small>до 100 км/ч</small></button>
  <button data-trip="drone">Вертолёт <small>до 300 км/ч</small></button>
  <button data-trip="plane">Самолёт Су-27 <small>до 1 235 км/ч</small></button>
  <button data-trip="map">Вернуться к карте</button>
  <p>Орёл взлетает с памятника № 106 по W, ↑ или R. R — набор высоты, Page Down — снижение. Удерживайте F для пике, отпустите для выхода. Колесо меняет дистанцию во всех режимах. Прокрутите вперёд для вида от первого лица. Зажмите кнопку мыши для обзора.</p>
- <p>Пешком A и D — шаг в сторону, на велосипеде, мотоцикле и Ниве — поворот руля. W — вперёд, S — назад или торможение.</p>
+ <p>Пешком A и D — шаг в сторону, на велосипеде, мотоцикле и автомобиле — поворот руля. W — вперёд, S — назад или торможение.</p>
  <p>Z и X меняют скорость, самолёт летит вперёд автоматически. Поворот на самолёте — A и D, на вертолёте — Q и E.</p>
+ </div>
+ <div id="garage" hidden>
+  <button id="garageBack">‹ Передвижение</button>
+  <strong>Выберите машину</strong>
+  <div id="carGrid"></div>
+ </div>
 </section>
 <output id="photoStatus" hidden></output><section id="preferences" aria-labelledby="prefTitle" hidden><strong id="prefTitle"></strong></section><div id="sensorNotice" role="status" hidden></div>
 <span id="fps" hidden></span><div id="bar"></div><div id="tip">Левая кнопка — вращение и наклон · Правая — сдвиг · Колесо — масштаб</div><div id="card" hidden></div><footer><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></footer>
@@ -217,7 +224,7 @@
   </details>
  </div>
  <div class="helpContact"><a target="_blank" rel="noopener noreferrer" href="https://github.com/OpenKislovodsk/kislovodsk-3d">Проект на GitHub</a></div>
-</dialog><script src="icons.js?v=126"></script><script type="module" src="scene.js?v=200"></script></body></html>
+</dialog><script src="icons.js?v=126"></script><script type="module" src="scene.js?v=201"></script></body></html>
 
 
 

@@ -30,7 +30,8 @@ export function walk({camera,blocked,pilot,ride=()=>null},speed=1.65){
    if(vehicle&&dt){
     const steer=Math.max(-1,Math.min(1,turn/dt))
     const speedFactor=1/(1+Math.max(0,pilot.kph-25)*.008)
-    v.yaw+=steer*1.55*speedFactor*dt
+    const angle=steer*1.55*speedFactor*dt*Math.min(1,5/(vehicle.length||1))
+    if(!blocked.turnBlocked?.(v.X,v.Z,v.yaw+angle))v.yaw+=angle
     vehicle.steer=steer
     right=0
     if(forward<0)forward*=Math.min(1,5/pilot.kph)
@@ -42,7 +43,7 @@ export function walk({camera,blocked,pilot,ride=()=>null},speed=1.65){
    const steps=Math.ceil(Math.hypot(dx,dz)/.2)
    for(let i=0;i<steps;i++){
     if(blocked.slide){
-     const [u,w]=blocked.slide(v.X,v.Z,dx/steps,dz/steps)
+     const [u,w]=blocked.slide(v.X,v.Z,dx/steps,dz/steps,v.yaw)
      v.X+=u;v.Z+=w;continue
     }
     if(!blocked(v.X+dx/steps,v.Z))v.X+=dx/steps

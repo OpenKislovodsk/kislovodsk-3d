@@ -443,15 +443,16 @@ import {glassStream,mirrorWaterAt,mirrorPondOutline} from './glass-stream.js?v=5
 import {parkRoutes} from './terrenkur.js?v=127'
 import {railwayScenery,terminusPlatformOffset,stationPlatformWalks} from './railway.js?v=5'
 import {updateBoulevard,boulevardClear} from './boulevard.js?v=123'
-import {excursion} from './excursion.js?v=200'
-let tripView
+import {garage} from './garage.js?v=201'
+import {excursion} from './excursion.js?v=201'
+let tripView,carPicker
 import {goldenEagle} from './eagle.js?v=135'
-import {walk} from './walk.js?v=133'
+import {walk} from './walk.js?v=201'
 import {groundWalls,buildingParts} from './ground-walls.js?v=200'
 import {handlebars} from './handlebars.js?v=133'
 import {movement,keyboardNavigation} from './movement.js?v=200'
 import {drone,MACH,groundSpeed,margin,cloudBand} from './drone.js?v=200'
-import {panels,sightList} from './panels.js?v=136'
+import {panels,sightList} from './panels.js?v=201'
 import {clearance} from './clearance.js?v=122'
 import {riverBarrier,riverPalette} from './riverbanks.js?v=2'
 import {alignParkCrossings,alignKislovodskayaBridgePaths,buildBridges,postOfficeJunction,paintPostOffice} from './bridges.js?v=24'
@@ -476,10 +477,28 @@ function streetBlocked(x,z){
   const shells=buildingParts(scene,complex.house,obstacles.ground)
   streetWalls=groundWalls(city.b,shells,museumGatePassage)
  }
- if(carTrip)carWalls??=groundWalls(city.b,buildingParts(scene,complex.house,obstacles.ground),museumGatePassage,1.88)
- return (carTrip?carWalls:streetWalls)(x,z)
+ if(!carTrip)return streetWalls(x,z)
+ carWalls??=groundWalls(city.b,buildingParts(scene,complex.house,obstacles.ground),museumGatePassage,1.35)
+ return streetBlocked.turnBlocked(x,z,yaw)
 }
-streetBlocked.slide=(...args)=>(carTrip?carWalls:streetWalls).slide(...args)
+// Sample the full vehicle along its heading, especially the ends of the articulated bus.
+streetBlocked.turnBlocked=(x,z,heading)=>{
+ if(!carTrip)return false
+ const {length}=carPicker.car,steps=Math.ceil(length/1.1)
+ const reach=length*.5-.7,u=sin(heading)*reach,v=cos(heading)*reach
+ for(let i=0;i<=steps;i++){
+  const t=2*i/steps-1
+  if(carWalls(x+u*t,z+v*t))return true
+ }
+ return false
+}
+streetBlocked.slide=(x,z,dx,dz,heading)=>{
+ if(!carTrip)return streetWalls.slide(x,z,dx,dz)
+ const clear=(u,v)=>!streetBlocked.turnBlocked(x+u,z+v,heading)
+ if(clear(dx,dz))return [dx,dz]
+ if(clear(dx,0))return [dx,0]
+ return clear(0,dz)?[0,dz]:[0,0]
+}
 function renderStreet(){
  gl.render(scene,cam)
  if(rider&&groundMode!=='niva'&&tripView?.first)bars.draw(gl,performance.now(),cam.aspect,night,demo||keyboard?.moving?rider.steer:0,measuredKph)
@@ -2655,7 +2674,7 @@ function camera(){
   cam.rotation.set(-pitch,yaw,0,'YXZ')
  }
  const trip=groundMode||(flying&&!eagleActive&&cruise&&!flight?airMode:null)
- if(trip)tripView.view(cam,trip,groundMode?cam.position:cruise,yaw,gaze,obstacles.ground,streetBlocked,attitude,measuredKph,rider?(demo||keyboard?.moving?rider.steer:0):null,performance.now(),pilot.kph)
+ if(trip)tripView.view(cam,trip,groundMode?cam.position:cruise,yaw,gaze,obstacles.ground,streetWalls,attitude,measuredKph,rider?(demo||keyboard?.moving?rider.steer:0):null,performance.now(),pilot.kph)
  else tripView.stop(cam)
  if(eagleActive)eagle.view(cam,gaze,obstacles,on.trees)
  cam.updateMatrixWorld()
@@ -2716,7 +2735,8 @@ async function setup(){
  gl=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'})
  gl.setPixelRatio(min(devicePixelRatio,touchDevice?1.25:1.6));gl.shadowMap.enabled=true;gl.shadowMap.type=T.PCFSoftShadowMap;gl.shadowMap.autoUpdate=false
  scene=new T.Scene();scene.background=new C();scene.fog=new T.Fog(0xffffff,800,2300)
- tripView=excursion(scene)
+ carPicker=garage(gl,$)
+ tripView=excursion(scene,carPicker)
  cam=new T.PerspectiveCamera(45,1,.65,124000)
  sun=new T.DirectionalLight();sun.castShadow=true;sun.shadow.mapSize.setScalar(touchDevice?1024:2048);sun.shadow.bias=-.00015;sun.shadow.normalBias=.45
  ambient=new T.HemisphereLight(0xffffff,0xaaa4a0,1)
@@ -3346,7 +3366,7 @@ function menu(){
   prefs.scrollTop=0
  }
  $('#favorites').hidden=false
- panels($,hide,travel,section)
+ panels($,hide,travel,section,carPicker)
  $('#flow').oninput=e=>{flow=Number(e.target.value)/100;$('#amount').textContent=e.target.value+'%';populate()}
 
  const input=$('input[type=search]'),results=$('#results')
@@ -3737,6 +3757,7 @@ function resetGaze(){
  gaze.yaw=gaze.pitch=0
 }
 function highlightTrip(id){
+ carPicker.mark(id==='niva')
  for(const b of document.querySelectorAll('[data-trip]'))b.setAttribute('aria-pressed',String(b.dataset.trip===id))
 }
 let airMode='plane',heliKph=100
@@ -3786,7 +3807,7 @@ function groundPanel(id){
  tripView.stop(cam)
  groundMode=id
  highlightTrip(id||'map')
- rider=id==='niva'||id==='moto'||id==='bike'?{steer:0}:null
+ rider=id==='niva'?{steer:0,length:carPicker.car.length}:id==='moto'||id==='bike'?{steer:0}:null
  if(id)$('#tip').hidden=true
  if(rider&&id!=='niva'){bars??=handlebars();bars.select(id)}
  cam.near=id ? .16 : .65;cam.updateProjectionMatrix()
@@ -3794,15 +3815,15 @@ function groundPanel(id){
  $('#flightGuide [data-key=KeyD]').setAttribute('aria-label',rider?'D · Поворот вправо':'D · Вправо')
  $('#flightGuide [data-key=KeyS]').setAttribute('aria-label',rider?'S · Тормоз и медленный задний ход':'S · Назад')
  const active=!!id,step=active?trips[id][0]:5
- eyeHeight=active?trips[id][1]:1.65
+ eyeHeight=carTrip?carPicker.car.eye:active?trips[id][1]:1.65
  const speed=$('#flightSpeed')
- speed.min=speed.step=step;speed.max=active?(id==='niva'?120:id==='moto'?100:step*3):MACH
+ speed.min=speed.step=step;speed.max=active?(id==='niva'?carPicker.car.limit:id==='moto'?100:step*3):MACH
  speed.value=active?step:flightKph
  speed.dispatchEvent(new Event('input',{bubbles:true}))
  $('#cameraPad').classList.toggle('guided',active)
  $('#cameraPad').classList.toggle('onGround',active)
  droneButton.setAttribute('aria-pressed',String(active))
- droneButton.setAttribute('aria-label',active?document.querySelector('[data-trip="'+id+'"]').firstChild.textContent.trim():'Передвижение')
+ droneButton.setAttribute('aria-label',carTrip?carPicker.car.label:active?document.querySelector('[data-trip="'+id+'"]').firstChild.textContent.trim():'Передвижение')
  resetSpeed();refresh()
  window.dispatchEvent(new Event('resize'))
 }
