@@ -501,7 +501,8 @@ import {parkSanatoriumGrade,prepareParkSanatoria} from './parkSanatoria.js?v=1'
 import {dress} from './architecture.js?v=32'
 import {ranges,lakeBed,borgustan} from './ranges.js?v=122'
 import {waterfront} from './waterfront.js?v=37'
-import {landmarks,sportsGrade,sites} from './landmarks.js?v=125'
+import {landmarks,sportsGrade,sites} from './landmarks.js?v=128'
+import {stationHands,cityClocks} from './moscow-clock.js?v=128'
 import {pineWalks,middleParkClear,prepareMiddlePark,pineGrade} from './middle-park.js?v=3'
 import {raduga,radugaClear} from './raduga.js?v=2'
 import {prepareMoscowJinal,moscowJinalGround,moscowJinalGrade,moscowJinalClear} from './moscowJinal.js?v=8'
@@ -517,7 +518,7 @@ import {honeyElevation,westTerrain,honeyDetail,honeyGroundPaint,westLimit} from 
 import {honeyComplex,honeyDecks,registerHoney} from './honeyWaterfalls.js?v=1'
 let honeyData,westHeight,westernGround,honeyDetailGround,honeyWaters
 import {loadModels} from './model-library.js?v=13'
-let relays,atlas,art,lake,waters,glassJet,parkJets,resortJets,ridgeData,mountains
+let updateClocks,relays,atlas,art,lake,waters,glassJet,parkJets,resortJets,ridgeData,mountains
 import * as T from './three.module.min.js'
 import {plaza} from './plaza.js?v=114'
 let complex,roadRoutes=[]
@@ -2871,6 +2872,8 @@ async function setup(){
  krepostSanatorium(art,height,atlas.keys.get('r52').n)
  cottage(art,height)
  art.finish()
+ updateClocks=cityClocks(stationHands(scene,atlas.keys.get('p5').n),art.updateCalendar)
+ updateClocks()
  relays=studio(scene);borgustan(relays,height)
  await paintStep(83)
  forest();traffic();trains=railway();complex=plaza(scene)
@@ -2936,6 +2939,7 @@ function frame(t){
  if(dirty){pins(on.lights?night:0);grow();camera()}
  if(flying||modes?.ground)showSpeed(sampleSpeed(t,eagleActive?cruise:cam.position))
  if(!changing&&!dirty&&(!walkers.active&&cam.position.y<10120&&!on.cars&&X> -8000&&abs(X)>dist*2+1600&&hypot(X+2184,Z+1482)>1000||t-last<40))return
+ updateClocks()
  if(on.cars)trafficControl.advance(fleet,t*.001,walkingPosition())
  const bus=fleet.get(ikarusKey)
  if(bus?.active&&on.cars){
