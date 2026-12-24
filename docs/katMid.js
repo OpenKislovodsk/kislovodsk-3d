@@ -98,3 +98,72 @@ export function katMid(art,height,r,p,b){
  wall(-1118,818,-1134,832,sand,'#6d4334')
  art.level('land')
 }
+
+// Western approach to Krylov Street. Distances follow the existing road axis.
+export function katApproach(art,height,roads){
+ const [width,name,path]=roads[354]
+ if(name!=='улица Катыхина'||path[0]!==-1641||path[1]!==1297)return
+ const segments=[]
+ let length=0
+ for(let i=2;i<path.length;i+=2){
+  const x=path[i-2],z=path[i-1],dx=path[i]-x,dz=path[i+1]-z
+  const span=Math.hypot(dx,dz)
+  if(!span)continue
+  segments.push({x,z,dx:dx/span,dz:dz/span,span,start:length})
+  length+=span
+ }
+ const adjacent=roads.filter(([w,,line],id)=>id!==354&&w>=3&&
+  line.some((x,i)=>i%2===0&&x>-1700&&x<-1430&&line[i+1]>1190&&line[i+1]<1350))
+ const place=(along,offset,clearance=0)=>{
+
+  const e=segments.find(({start,span})=>along<=start+span)
+  const step=along-e.start,x=e.x+e.dx*step-e.dz*offset,z=e.z+e.dz*step+e.dx*offset
+  if(clearance)for(const [w,,line] of adjacent){
+   for(let i=2;i<line.length;i+=2){
+    const ax=line[i-2],az=line[i-1],dx=line[i]-ax,dz=line[i+1]-az
+    const length2=dx*dx+dz*dz
+    if(!length2)continue
+    const t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/length2))
+    if(Math.hypot(x-ax-t*dx,z-az-t*dz)<w/2+clearance)return null
+   }
+  }
+  return art.place(x,height(x,z),z,Math.atan2(e.dz,e.dx))
+ }
+ art.level('trees',460)
+ for(const [start,end,side] of [[14,43,-1],[23,48,1],[81,109,-1],[134,166,1],[144,163,-1]]){
+  for(let along=start;along<end;along+=3.2){
+   const hedge=place(along,side*(width/2+1.25),1.1)
+   if(!hedge)continue
+   hedge.part('hedge',0,.64,0,3.55,1.3+.39*Math.sin(along),2.15,
+    Math.cos(along)>.25?'#3d602f':'#52743b')
+  }
+ }
+ for(const [along,offset,h] of [[21,-6.0,9.4],[36,-6.2,12.1],[39,7.4,10.0],
+  [87,-6.3,9],[102,-6.8,10.6],[143,6.3,9.7],[153,-5.7,11.6],[158,6.1,12.1]]){
+  const t=place(along,offset,1.7)
+  if(!t)continue
+  t.cyl(0,h*.34,0,.33,h*.7,'#625145')
+  for(const [dx,f,dz] of [[0,.78,0],[-1.12,.71,.68],[1.02,.87,-.38]]){
+   t.part('stone',dx,h*f,dz,4.6,5.1,4.7,f>.8?'#638345':'#4b6e38',f)
+  }
+ }
+ art.level('land',440)
+ const post=place(length-6.3,width/2+.62).frame(0,0,0,Math.PI/2)
+ post.cyl(0,1.22,0,.07,2.66,'#88817a')
+ for(let row=0;row<17;row++){
+  const w=.05+row*.041,y=2.15+row*.035
+  post.box(0,y,.06,w,.035,.061,'#b43c36')
+  if(row>3&&row<15)post.box(0,y,.1,w-.14,.035,.026,'#eee9dd')
+ }
+ for(const [start,end,side,color] of [[56,72,1,'#714641'],[91,110,-1,'#928979'],
+  [128,149,1,'#baa873'],[151,163,1,'#c7b585']]){
+  for(let along=start;along<end;along+=2.7){
+   const panel=place(along,side*(width/2+1.5),.3)
+   if(!panel)continue
+   panel.box(0,.15,0,2.73,.39,.24,'#9b9283')
+   panel.box(0,1.02,0,2.73,1.6,.095,color)
+   panel.box(-1.35,1.04,0,.076,1.97,.105,'#766c5a')
+  }
+ }
+ art.level('land')
+}

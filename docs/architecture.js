@@ -1,4 +1,7 @@
 import * as T from './three.module.min.js'
+import {electronicsNarzanFacade} from './electronicsNarzan.js?v=4'
+import {moscowJinalFacade} from './moscowJinal.js?v=8'
+import {resortFacade} from './resort-campus.js?v=3'
 const {cos,sin,PI,min,max,hypot,floor,round,abs}=Math
 const white='#fff9ec',rail='#595751',glass='#648699',gold='#e3b354'
 function tower({cyl,part,rod},r,h,roof,wall,style){
@@ -233,6 +236,9 @@ function forecourt(studio,o,angle,code,L,port,height,roads,buildings){
  }
 }
 export function dress(studio,entry,b,id,base,top,height,roads,buildings){
+ if(electronicsNarzanFacade(studio,entry,b,id,base,top,height))return
+ if(moscowJinalFacade(studio,entry,b,id,base,top,height))return
+ if(resortFacade(studio,entry,b,id,base,top,height))return
  const code=entry.rec.code.startsWith('r')?Number(entry.rec.code.slice(1)):-1
  let {style,rec,main}=entry,wall='#'+entry.wall,roof='#'+entry.roof,[kind,,floors,,,a]=b
  let classic=['classic','arc','theater','gothic','orient','station','villa','dome'].includes(style)

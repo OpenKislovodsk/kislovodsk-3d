@@ -99,15 +99,16 @@ export function eskova(art,height,roads){
    if(x%6===0)north.box(0,.82,0,.45,3.23,.44,'#c6b298')
    north.box(0,2.29,0,2.15,.074,.32,metal?'#59312a':zinc)
   }
-  if(x<=-514||x>=-462||x===-490)continue
+  // Оставляем открытыми оба въезда во двор.
+  if(x<=-512||x>=-462||(x>=-492&&x<=-486))continue
   const p=at(...edge(x,4.46))
   if(x< -480||x> -477){
    p.box(0,.59,0,2.16,2.96,.29,x< -490?'#aa8a74':'#d89055')
    p.box(0,2.11,0,2.15,.13,.47,x< -490?zinc:red)
   }
-  if(x>=-488){
+  if(x>=-484){
    p.box(0,.09,-1.54,2.07,.23,.16,x%4?ivory:'#b1392e')
-   if(x===-478||x===-480)continue
+   if(x===-478||x===-480||x===-484)continue
    p.cyl(0,.58,-1.54,.061,1.07,'#deae45')
    const [u,v]=edge(x-2,2.92)
    for(const y of [.55,1.09])p.rod(0,y,-1.54,-2,y+height(u,v)-height(...edge(x,4.46)),-1.54,.055,'#deae45')

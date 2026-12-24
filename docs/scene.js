@@ -1,172 +1,418 @@
 import {copyView} from './share.js?v=118'
-import {velStreet,velWalks,paintVel} from './velStreet.js?v=1'
-import {velEdge} from './velEdge.js?v=1'
+import {prepareForest,forestRoad,forestLamp,paintForestRoad} from './forestRoad.js?v=1'
+import {forestSlope} from './forestSlope.js?v=1'
+import {pyatRoad,paintPyatBump} from './pyatRoad.js?v=2'
+import {pyatCorner,pyatCornerBuilding} from './pyatCorner.js?v=1'
+import {gaidarWest,paintGaidarWest} from './gaidarWest.js?v=1'
+import {gaidarEast,paintGaidarEast} from './gaidarEast.js?v=1'
+import {paintGaidarSurface} from './gaidarSurface.js?v=1'
+import {vashWest,paintVashWest} from './vashWest.js?v=2'
+import {vashEast,paintVashEast} from './vashEast.js?v=2'
+import {veselayaNorth,paintVeselayaNorth} from './veselayaNorth.js?v=1'
+import {krasnogvardeyskaya,paintKrasnogvardeyskaya} from './krasnogvardeyskaya.js?v=1'
+import {revolyutsiiEast,paintRevolyutsiiEast} from './revolyutsiiEast.js?v=1'
+import {revolyutsiiHomes,paintRevolyutsiiHomes} from './revolyutsiiHomes.js?v=1'
+import {revolyutsiiCemetery,paintRevolyutsiiCemetery} from './revolyutsiiCemetery.js?v=1'
+import {nelyubinaEast,paintNelyubinaEast} from './nelyubinaEast.js?v=1'
+import {nelyubinaWest} from './nelyubinaWest.js?v=1'
+import {kollektivEast,paintKollektivEast} from './kollektivEast.js?v=1'
+import {kollektivWest,paintKollektivWest} from './kollektivWest.js?v=1'
+import {paintOrdzhSurface} from './ordzhSurface.js?v=1'
+import {ordzhWest} from './ordzhWest.js?v=3'
+import {ordzhEast,paintOrdzhEast} from './ordzhEast.js?v=3'
+import {belorechWest} from './belorechWest.js?v=1'
+import {belorechEast} from './belorechEast.js?v=1'
+import {martaWest} from './martaWest.js?v=1'
+import {martaMiddle} from './martaMiddle.js?v=1'
+import {martaEast} from './martaEast.js?v=1'
+import {mineralFront} from './mineralFront.js?v=1'
+import {paintMineral} from './mineralSurface.js?v=1'
+import {engels,engelsCrossings,engelsFront,engelsFrontStyle,engelsWalks,paintEngels} from './engels.js?v=2'
+import {paintVashMarkings,vashApproach} from './vashMarkings.js?v=3'
+import {veselayaCourt,paintVeselayaCourt} from './veselayaCourt.js?v=1'
+import {pyatEntry} from './pyatEntry.js?v=1'
+import {osipEast} from './osipEast.js?v=1'
+import {osipWest} from './osipWest.js?v=1'
+import {osipFront,osipFrontStyle} from './osipFront.js?v=1'
+import {sverdlovGreen} from './sverdlovGreen.js?v=1'
+import {forestWall} from './forestWall.js?v=1'
+import {forestLot,paintForestLot,forestBays} from './forestLot.js?v=1'
+import {zaryaRoad,paintZarya,zaryaLights} from './zaryaRoad.js?v=1'
+import {zaryaEdge} from './zaryaEdge.js?v=1'
+import {zaryaPines} from './zaryaPines.js?v=1'
+import {prudPost,paintPrudPost} from './prudPost.js?v=1'
+import {birchRavine,ravineWater,paintRavine,ravineBays} from './birchRavine.js?v=1'
+import {birchSpan} from './birchSpan.js?v=1'
+import {birchHomes} from './birchHomes.js?v=1'
+import {birchGates} from './birchGates.js?v=1'
+import {kabLane,paintKabLane} from './kabLane.js?v=1'
+import {kabMid,paintKabMid} from './kabMid.js?v=1'
+import {kabEast} from './kabEast.js?v=1'
+import {kabWest} from './kabWest.js?v=1'
+import {cascadeCourt,paintCascadeCourt} from './cascadeCourt.js?v=1'
+import {herzenCourt,paintHerzenCourt} from './herzenCourt.js?v=1'
+import {volodCourt,paintVolodCourt} from './volodCourt.js?v=1'
+import {parkClimb,parkClimbLane,climbWalks,paintClimb,climbBays,prepareClimb} from './parkClimb.js?v=1'
+import {parkCrest,paintParkCrest} from './parkCrest.js?v=1'
+import {parkBend} from './parkBend.js?v=1'
+import {parkChestnuts} from './parkChestnuts.js?v=1'
+import {valleyLane,valleyWalks,prepareValley,paintValley,valleyLaneTrees} from './valleyLane.js?v=1'
+import {valleySouth,paintValleySouth} from './valleySouth.js?v=1'
+import {roseKiosk,paintRoseKiosk} from './roseKiosk.js?v=1'
+import {roseBirch} from './roseBirch.js?v=1'
+import {sanLane,sanTrail,sanTrailWalks,paintSanTrail} from './sanTrail.js?v=1'
+import {sanPines,paintSanPines} from './sanPines.js?v=1'
+import {sanRed} from './sanRed.js?v=1'
+import {sanWall} from './sanWall.js?v=1'
+import {healingCourt,paintHealing} from './healingCourt.js?v=1'
+import {villaFour} from './villaFour.js?v=1'
+import {villaTower} from './villaTower.js?v=1'
+import {villaWest} from './villaWest.js?v=1'
+import {lowerAlley,paintLowerAlley,lowerClear} from './lowerAlley.js?v=2'
+import {fortYard,paintFortYard,fortYardBays} from './fortYard.js?v=1'
+import {parkCafe,paintParkCafe} from './parkCafe.js?v=1'
+import {parkGate,paintParkGate,prepareParkGate} from './parkGate.js?v=1'
+import {dzerGate} from './dzerGate.js?v=1'
+import {greenStreet,paintGreenDrain} from './greenStreet.js?v=1'
+import {addReservoirBase,paintReservoir,paintReservoirCenter} from './reservoirRoad.js?v=1'
+import {reservoirNorth} from './reservoirNorth.js?v=1'
+import {addZelenogorskBase,paintZelenogorsk} from './zelenogorskRoad.js?v=1'
+import {zelenogorskEast} from './zelenogorskEast.js?v=1'
+import {addDonskayaBase,donskayaSurfaceIds,isDonskayaSurface,paintDonskayaSurface} from './donskayaSurface.js?v=1'
+import {donskayaCorner} from './donskayaCorner.js?v=1'
+import {addOlSouthBase,isOlSouthSurface,olSouthSurfaceIds,paintOlSouthSurface} from './olSouthSurface.js?v=1'
+import {addUpperDonBase,isUpperDonSurface,upperDonSurfaceIds,paintUpperDonSurface} from './upperDonSurface.js?v=1'
+import {kislovodskayaFrontages} from './kislovodskayaFrontages.js?v=1'
+import {adjPlantings} from './adjPlantings.js?v=1'
+import {adjarskayaSigns} from './adjarskayaSigns.js?v=1'
+import {addKislovodskayaBase,isKislovodskayaSurface,kislovodskayaSurfaceIds,paintKislovodskayaSurface} from './kislovodskayaSurface.js?v=1'
+import {schoolSigns} from './shkolnayaSigns.js?v=1'
+import {schoolPlantings} from './schoolPlantings.js?v=1'
+import {paintSchoolSurface,schoolBase,schoolRoadId,setBackSchoolHouse,splitSchoolLine} from './shkolnayaSurface.js?v=1'
+import {addAdjarskayaBase,adjarskayaSurfaceIds,isAdjarskayaSurface,narrowAdjarskayaDriveway,paintAdjarskayaSurface} from './adjarskayaSurface.js?v=1'
+import {addPruSouthBase,isPruSouthSurface,paintPruSouthSurface,pruSouthDefaultLine,pruSouthSurfaceIds} from './pruSouthSurface.js?v=1'
+import {olSouthFrontages} from './olSouthFrontages.js?v=1'
+import {pruSouthFrontages} from './pruSouthFrontages.js?v=1'
+import {pruSouthPlantings} from './pruSouthPlantings.js?v=1'
+import {pruParkBorder} from './pruParkBorder.js?v=1'
+import {upperDonFrontages} from './upperDonFrontages.js?v=1'
+import {upperDonPanels} from './upperDonPanels.js?v=1'
+import {kolWest} from './kolWest.js?v=1'
+import {kolPost} from './kolPost.js?v=1'
+import {kolEast,prepareKolEast} from './kolEast.js?v=1'
+import {kolWalk,kolColors,kolOpening,prepareKol,paintKolWalk} from './kolWalk.js?v=1'
+import {clinicDrive,paintClinicDrive,clinicDriveBays} from './clinicDrive.js?v=1'
+import {clinicCourt,paintClinicCourt,clinicBays,clinicColors} from './clinicCourt.js?v=1'
+import {prepareChapel,chapelGate,paintChapelGate} from './chapelGate.js?v=1'
+import {ermGate,paintErmGate} from './ermGate.js?v=1'
+import {mirWall,mirWallBays,paintMirWall} from './mirWall.js?v=1'
+import {mirGarden,paintGarden} from './mirGarden.js?v=1'
+import {prepareSap,sapLane,paintSap} from './sapLane.js?v=1'
+import {mirPlaza,plazaBays,paintMirPlaza,mirColors} from './mirPlaza.js?v=1'
+import {rowStreet,paintRow,rowBays} from './rowStreet.js?v=1'
+import {rowShops} from './rowShops.js?v=1'
+import {rowSha,shaRowBays} from './rowSha.js?v=1'
+import {rowEsk,eskRowBays} from './rowEsk.js?v=1'
+import {prepareGor,paintGorWalk,gorWalk} from './gorWalk.js?v=1'
+import {gorGate} from './gorGate.js?v=1'
+import {gorLane,gorBays,paintGorPark} from './gorLane.js?v=1'
+import {gorSouth} from './gorSouth.js?v=1'
+import {prepareLuch,paintLuch,luchBays} from './luchStreet.js?v=1'
+import {luchTunnel} from './luchTunnel.js?v=1'
+import {luchBend,luchCanopy} from './luchBend.js?v=2'
+import {luchGrove,luchService,paintLuchService} from './luchGrove.js?v=2'
+import {safCourt,paintSafCourt} from './safCourt.js?v=2'
+import {safIron} from './safIron.js?v=1'
+import {safNorth,paintSafNorth,safBays} from './safNorth.js?v=1'
+import {safPost} from './safPost.js?v=1'
+import {woodStreet,prepareWood,paintWood,woodLamp} from './woodStreet.js?v=2'
+import {woodWall} from './woodWall.js?v=1'
+import {woodGate,paintWoodGate,woodBays} from './woodGate.js?v=1'
+import {woodTrees} from './woodTrees.js?v=1'
+import {lakeBays,lakeWalks,paintLake,lakeRoof,lakeWall,prepareLake} from './lakeStreet.js?v=1'
+import {lakeEast} from './lakeEast.js?v=1'
+import {lakePark} from './lakePark.js?v=1'
+import {lakeTrees} from './lakeTrees.js?v=1'
+import {ostBays,ostWalks,paintOst,ostStreet,ostRoof,ostWall,prepareOst} from './ostStreet.js?v=1'
+import {ostWest} from './ostWest.js?v=1'
+import {ostMid} from './ostMid.js?v=1'
+import {ostEast} from './ostEast.js?v=1'
+import {kirBays,kirWalks,paintKir,kirStreet,kirRoof,kirWall,prepareKir} from './kirStreet.js?v=1'
+import {kirNorth} from './kirNorth.js?v=1'
+import {kirMid} from './kirMid.js?v=1'
+import {kirSouth} from './kirSouth.js?v=1'
+import {zanBays,zanWalks,paintZan,zanStreet,zanRoof,zanWall,prepareZan} from './zanStreet.js?v=1'
+import {zanWest} from './zanWest.js?v=1'
+import {zanPark} from './zanPark.js?v=1'
+import {zanCourt} from './zanCourt.js?v=1'
+import {medBays,medWalks,paintMed,medStreet,medRoof,medWall,prepareMed} from './medStreet.js?v=1'
+import {medNorth} from './medNorth.js?v=1'
+import {medMid} from './medMid.js?v=1'
+import {prepareMedSouth,medSouth} from './medSouth.js?v=1'
+import {octBays,octWalks,paintOct,octStreet,octRoof,octWall} from './octStreet.js?v=1'
+import {octNorth} from './octNorth.js?v=1'
+import {octMid} from './octMid.js?v=1'
+import {octSouth} from './octSouth.js?v=1'
+import {prepareEr,erBays,erWalks,paintEr,erStreet,erRoof,erWall} from './erStreet.js?v=1'
+import {erNorth} from './erNorth.js?v=1'
+import {erMid} from './erMid.js?v=1'
+import {erSouth} from './erSouth.js?v=1'
+import {prepareLom,lomBays,lomWalks,paintLom,lomStreet,lomRoof,lomWall} from './lomStreet.js?v=1'
+import {lomEast} from './lomEast.js?v=1'
+import {lomMid} from './lomMid.js?v=1'
+import {lomWest} from './lomWest.js?v=1'
+import {preparePod,podBays,podWalks,paintPod,podStreet,podRoof,podWall} from './podStreet.js?v=1'
+import {podNorth} from './podNorth.js?v=1'
+import {podSouth} from './podSouth.js?v=1'
+import {podArtem} from './podArtem.js?v=1'
+import {prepareVoy,voyBays,voyWalks,paintVoy,voyStreet,voyRoof,voyWall} from './voyStreet.js?v=1'
+import {voyWest} from './voyWest.js?v=1'
+import {voyGate} from './voyGate.js?v=1'
+import {voyGrove} from './voyGrove.js?v=1'
+import {preparePru,pruBays,pruWalks,paintPru,pruStreet} from './pruStreet.js?v=1'
+import {pruEast} from './pruEast.js?v=1'
+import {pruMid} from './pruMid.js?v=1'
+import {pruWest} from './pruWest.js?v=1'
+import {olBays,olWalks,paintOl,olStreet} from './olStreet.js?v=1'
+import {olNorth} from './olNorth.js?v=1'
+import {olHomes} from './olHomes.js?v=1'
+import {olRiver} from './olRiver.js?v=1'
+import {preparePik,pikBays,pikWalks,paintPik,pikStreet} from './pikStreet.js?v=1'
+import {pikSpa} from './pikSpa.js?v=1'
+import {pikMid} from './pikMid.js?v=1'
+import {pikWest} from './pikWest.js?v=1'
+import {prepareProf,profBays,profWalks,paintProf,profStreet} from './profStreet.js?v=1'
+import {profSpa} from './profSpa.js?v=1'
+import {profMid} from './profMid.js?v=1'
+import {profWest} from './profWest.js?v=1'
+import {prepareZhuk,zhukBays,zhukWalks,paintZhuk,zhukStreet} from './zhukStreet.js?v=1'
+import {zhukEast} from './zhukEast.js?v=1'
+import {zhukMid} from './zhukMid.js?v=1'
+import {zhukWest} from './zhukWest.js?v=1'
+import {dobBays,dobWalks,paintDob,dobStreet} from './dobStreet.js?v=1'
+import {dobEast} from './dobEast.js?v=1'
+import {dobCourt} from './dobCourt.js?v=1'
+import {dobCorner} from './dobCorner.js?v=1'
+import {dekNorth} from './dekNorth.js?v=1'
+import {dekEast} from './dekEast.js?v=1'
+import {dekClub} from './dekClub.js?v=1'
+import {dekBays,dekWalks,paintDek,dekTrees} from './dekStreet.js?v=1'
+import {linWest} from './linWest.js?v=1'
+import {linGast} from './linGast.js?v=1'
+import {linHill} from './linHill.js?v=1'
+import {linBays,linWalks,paintLin,linSigns} from './linStreet.js?v=1'
+import {gubNorth} from './gubNorth.js?v=1'
+import {gubMiddle} from './gubMiddle.js?v=1'
+import {gubSouth} from './gubSouth.js?v=1'
+import {gubBays,gubWalks,paintGub} from './gubStreet.js?v=1'
+import {kuiNorth} from './kuiNorth.js?v=1'
+import {kuiMiddle} from './kuiMiddle.js?v=1'
+import {kuiSouth} from './kuiSouth.js?v=1'
+import {kuiBays,kuiWalks,paintKui} from './kuiStreet.js?v=1'
+import {ozStreet,ozBays,ozWalks,paintOz} from './ozStreet.js?v=1'
+import {ozWest} from './ozWest.js?v=1'
+import {gastWest} from './gastWest.js?v=1'
+import {ozEast} from './ozEast.js?v=1'
+import {kutStreet,kutBays,kutWalks,paintKut} from './kutStreet.js?v=1'
+import {kutWest} from './kutWest.js?v=1'
+import {kutShops} from './kutShops.js?v=1'
+import {kutEast} from './kutEast.js?v=1'
+import {telStreet,telBays,telWalks,paintTel} from './telStreet.js?v=1'
+import {telEdge} from './telEdge.js?v=1'
+import {telBlock} from './telBlock.js?v=1'
+import {kutEdge} from './kutEdge.js?v=1'
+import {gradeVardan,paintUpperKut,upperKut,upperKutBays,upperKutFinishes,upperKutWalks} from './kutuzovaUpper.js?v=4'
+import {drawHospitalCampus,gradeHospital,hospitalBays,paintHospital,prepareHospitalPaths,registerHospitalCampus} from './hospitalCampus.js?v=1'
+import {krupStreet,krupBays,krupWalks,paintKrup} from './krupStreet.js?v=1'
+import {krupWest} from './krupWest.js?v=1'
+import {krupMid} from './krupMid.js?v=1'
+import {krupEast} from './krupEast.js?v=1'
+import {rubStreet,rubBays,rubWalks,paintRub} from './rubStreet.js?v=1'
+import {rubWest} from './rubWest.js?v=1'
+import {rubMid} from './rubMid.js?v=1'
+import {rubEast} from './rubEast.js?v=1'
+import {kubStreet,kubBays,kubWalks,paintKub} from './kubStreet.js?v=1'
+import {suvEdge} from './suvEdge.js?v=1'
+import {kubEdge} from './kubEdge.js?v=1'
+import {shirStreet,shirBays,shirWalks,paintShir} from './shirStreet.js?v=1'
+import {shirWest} from './shirWest.js?v=1'
+import {shirMid} from './shirMid.js?v=1'
+import {shirEast} from './shirEast.js?v=1'
+import {mosStreet,mosBays,mosWalks,paintMos} from './mosStreet.js?v=1'
+import {mosRail} from './mosRail.js?v=1'
+import {mosEdge} from './mosEdge.js?v=1'
+import {rechEdge} from './rechEdge.js?v=1'
+import {velStreet,velBays,velWalks,paintVel} from './velStreet.js?v=1'
+import {velEdge} from './velEdge.js?v=2'
 import {lazEdge} from './lazEdge.js?v=1'
 import {terrEdge} from './terrEdge.js?v=1'
-import {zetStreet,zetWalks,paintZet} from './zetStreet.js?v=1'
+import {zetStreet,zetBays,zetWalks,paintZet} from './zetStreet.js?v=1'
 import {zetNorth} from './zetNorth.js?v=1'
 import {zetMid} from './zetMid.js?v=1'
 import {zetEast} from './zetEast.js?v=1'
-import {ermStreet,ermWalks,paintErm} from './ermStreet.js?v=1'
-import {fortEdge} from './fortEdge.js?v=1'
+import {ermStreet,ermBays,ermWalks,paintErm} from './ermStreet.js?v=1'
+import {fortEdge} from './fortEdge.js?v=2'
 import {ermEdge} from './ermEdge.js?v=1'
 import {podEdge} from './podEdge.js?v=1'
-import {katStreet,katWalks,paintKat} from './katStreet.js?v=1'
-import {katEast} from './katEast.js?v=1'
-import {katMid} from './katMid.js?v=1'
-import {katWest} from './katWest.js?v=1'
+import {katStreet,katBays,katWalks,paintKat} from './katStreet.js?v=1'
+import {katEast,paintKatOldLane} from './katEast.js?v=2'
+import {katMid,katApproach} from './katMid.js?v=2'
+import {katWest,katWestVerge} from './katWest.js?v=2'
 import {depotWalk,paintDepot} from './depotWalk.js?v=1'
 import {depotLot} from './depotLot.js?v=1'
 import {depotEdge} from './depotEdge.js?v=1'
 import {spaGate} from './spaGate.js?v=1'
-import {galleryCourt,paintCourts} from './galleryCourt.js?v=1'
+import {galleryCourt,paintCourts} from './galleryCourt.js?v=2'
 import {hotelCourt} from './hotelCourt.js?v=1'
-import {hallCourt} from './hallCourt.js?v=1'
+import {kurzalCourt,kurzalBridge,kurzalDecks,kurzalWalks} from './kurzal.js?v=2'
 import {rebDetail} from './rebDetail.js?v=1'
-import {kurgStreet,paintKurg,kurgWalks} from './kurgStreet.js?v=1'
+import {kurgStreet,paintKurg,kurgBays,kurgWalks} from './kurgStreet.js?v=1'
 import {kurgWest} from './kurgWest.js?v=1'
 import {kurgMid} from './kurgMid.js?v=1'
 import {kurgEast} from './kurgEast.js?v=1'
-import {interStreet,paintInter} from './interStreet.js?v=1'
+import {interStreet,paintInter,interBays} from './interStreet.js?v=1'
 import {interEdge} from './interEdge.js?v=1'
 import {elbrEdge} from './elbrEdge.js?v=1'
 import {oktFront} from './oktFront.js?v=2'
 import {odesFront} from './odesFront.js?v=1'
 import {liebFront} from './liebFront.js?v=1'
-import {oktStreet,paintOkt,oktWalks} from './oktStreet.js?v=1'
+import {oktStreet,oktBays,paintOkt,oktWalks} from './oktStreet.js?v=1'
 import {marketFront} from './marketFront.js?v=1'
 import {gubinEdge} from './gubinEdge.js?v=1'
 import {kuibEdge} from './kuibEdge.js?v=1'
-import {marketStreet,paintMarket,marketWalks} from './marketStreet.js?v=1'
+import {marketStreet,marketBays,paintMarket,marketWalks} from './marketStreet.js?v=1'
 import {darFront} from './darFront.js?v=1'
 import {gagSouth} from './gagSouth.js?v=1'
 import {yarSouth} from './yarSouth.js?v=1'
-import {darStreet,paintDar} from './darStreet.js?v=1'
+import {darStreet,darBays,paintDar} from './darStreet.js?v=1'
 import {lerFront} from './lerFront.js?v=1'
 import {gagFront} from './gagFront.js?v=1'
 import {yarFront} from './yarFront.js?v=1'
-import {lerStreet,paintLer,lerWalks} from './lerStreet.js?v=1'
-import {kolFront} from './kolFront.js?v=1'
+import {lerStreet,lerBays,paintLer,lerWalks} from './lerStreet.js?v=1'
+import {kolFront} from './kolFront.js?v=2'
 import {sapFront} from './sapFront.js?v=1'
 import {yanBridge} from './yanBridge.js?v=1'
-import {kolStreet,paintKol} from './kolStreet.js?v=1'
+import {kolStreet,kolBays,paintKol} from './kolStreet.js?v=3'
 import {cherEdge} from './cherEdge.js?v=1'
 import {geNorth} from './geNorth.js?v=1'
 import {geSouth} from './geSouth.js?v=1'
-import {geStreet,paintGe} from './geStreet.js?v=1'
+import {geStreet,geBays,paintGe} from './geStreet.js?v=1'
 import {sanEdge} from './sanEdge.js?v=1'
 import {leninTerrace} from './leninTerrace.js?v=1'
 import {leninGrove} from './leninGrove.js?v=1'
-import {sanWalks,sanStreet,paintSan,addSan} from './sanWalk.js?v=1'
+import {sanWalks,sanBays,sanStreet,paintSan,addSan} from './sanWalk.js?v=1'
 import {perWest} from './perWest.js?v=1'
 import {perEast} from './perEast.js?v=1'
 import {leninFair} from './leninFair.js?v=1'
-import {preparePer,perWalks,perStreet,perPaint,addLenin} from './perovskaya.js?v=1'
+import {preparePer,perWalks,perBays,perStreet,perPaint,addLenin} from './perovskaya.js?v=1'
 import {dzCurve} from './dzCurve.js?v=1'
 import {dzCanopy} from './dzCanopy.js?v=1'
 import {dzTerrace} from './dzTerrace.js?v=1'
-import {prepareDz,dzNorth,paintDz} from './dzNorth.js?v=1'
-import {zhWest} from './zhWest.js?v=1'
-import {zhEast} from './zhEast.js?v=1'
+import {prepareDz,dzNorth,dzBays,paintDz} from './dzNorth.js?v=1'
+import {zhWest} from './zhWest.js?v=3'
+import {zhEast} from './zhEast.js?v=3'
 import {kirovNorth} from './kirovNorth.js?v=1'
-import {prepareZh,zhPaint,zhStreet,zhWalks} from './zhStreet.js?v=1'
+import {prepareZh,zhPaint,zhStreet,zhBays,zhWalks} from './zhStreet.js?v=2'
 import {lunaEast} from './lunaEast.js?v=1'
 import {lunaMid} from './lunaMid.js?v=1'
 import {lunaWest} from './lunaWest.js?v=1'
 import {lunaLane,addLuna,lunaWalks,lunaSteps} from './luna.js?v=1'
-import {prepareAviation,aviationWalks,addAviation,aviationStreet} from './aviation.js?v=1'
+import {prepareAviation,aviationWalks,addAviation,aviationStreet,aviationBays} from './aviation.js?v=1'
 import {aviaEast} from './aviaEast.js?v=1'
 import {aviaBend} from './aviaBend.js?v=1'
 import {aviaGarage} from './aviaGarage.js?v=1'
-import {risePaths,riseWalks,riseSurface,riseSigns} from './chkalovRise.js?v=1'
+import {riseBays,risePaths,riseWalks,riseSurface,riseSigns} from './chkalovRise.js?v=1'
 import {kuibWall} from './kuibWall.js?v=1'
 import {kuibEast} from './kuibEast.js?v=1'
 import {chkalovSlope} from './chkalovSlope.js?v=1'
-import {fitnessLane,prepareFitness,addFitness,fitnessWalks,meadow,trailFurniture} from './dvushka.js?v=1'
+import {fitnessLane,prepareFitness,addFitness,fitnessWalks,meadow,gateBays,trailFurniture} from './dvushka.js?v=1'
 import {parkBarrier} from './parkBarrier.js?v=1'
 import {ropeGrove} from './ropeGrove.js?v=1'
 import {dvushkaPines} from './dvushkaPines.js?v=1'
 import {parkLane,prepareParkLane,addParkLane,recreationalWalks} from './parkLane.js?v=2'
-import {parkTerraces} from './parkTerraces.js?v=1'
+import {parkGrade,parkWater,parkPlantings,parkWalkable} from './parkDetails.js?v=2'
+import {parkTerraces} from './parkTerraces.js?v=2'
 import {parkIron} from './parkIron.js?v=1'
 import {parkCanopy} from './parkCanopy.js?v=1'
-import {kirovPaths,paintKirov,kirovStreet} from './kirov.js?v=1'
+import {kirovBays,kirovPaths,paintKirov,kirovStreet} from './kirov.js?v=1'
 import {kirovFront} from './kirovFront.js?v=1'
 import {kirovArch} from './kirovArch.js?v=1'
-import {shalGrove} from './shalGrove.js?v=1'
-import {volPaths,paintVol,volEast} from './volodarsky.js?v=2'
+import {shalGrove} from './shalGrove.js?v=2'
+import {volBays,volPaths,paintVol,volEast} from './volodarsky.js?v=2'
 import {volNorth} from './volNorth.js?v=1'
-import {volBend} from './volBend.js?v=1'
-import {dzSouth} from './dzSouth.js?v=1'
-import {cascadePaths,paintCascade,cascadeSigns} from './cascadeWalk.js?v=2'
-import {leninSouth} from './leninSouth.js?v=1'
+import {volBend} from './volBend.js?v=2'
+import {dzSouth} from './dzSouth.js?v=2'
+import {cascadePaths,paintCascade,cascadeBays,cascadeSigns} from './cascadeWalk.js?v=2'
+import {leninSouth} from './leninSouth.js?v=2'
 import {solzhenitsyn} from './solzhenitsyn.js?v=1'
 import {dzerzhinsky} from './dzerzhinsky.js?v=1'
-import {hillPaths,paintHill,hillSigns,leninSix} from './hillStreets.js?v=2'
+import {hillPaths,hillBays,paintHill,hillSigns,leninSix} from './hillStreets.js?v=2'
 import {stopani} from './stopani.js?v=1'
-import {uritsky} from './uritsky.js?v=1'
+import {uritsky,paintVilla,prepareVilla,villaWalls,villaRoofs} from './uritsky.js?v=3'
 import {leninGarden} from './leninGarden.js?v=1'
-import {museumSigns,paintMuseum,walkingMap} from './museumWalk.js?v=1'
+import {museumBays,museumSigns,paintMuseum,walkingMap} from './museumWalk.js?v=1'
 import {semashko} from './semashko.js?v=1'
 import {khmel} from './khmel.js?v=1'
 import {shalStreet} from './shalStreet.js?v=1'
-import {rose,paintRose,marketAccess} from './rose.js?v=1'
+import {rose,roseBays,paintRose,marketAccess} from './rose.js?v=1'
 import {roseMarket} from './roseMarket.js?v=1'
 import {roseBend} from './roseBend.js?v=1'
 import {roseSouth} from './roseSouth.js?v=1'
-import {chkalov,paintChkalov} from './chkalov.js?v=1'
+import {chkalov,chkalovBays,paintChkalov} from './chkalov.js?v=1'
 import {chkalovNorth} from './chkalovNorth.js?v=2'
 import {chkalovMiddle} from './chkalovMiddle.js?v=1'
 import {chkalovSouth} from './chkalovSouth.js?v=1'
-import {yanChannel,paintYan,yanovsky} from './yanovsky.js?v=2'
+import {yanChannel,yanBays,paintYan,yanovsky} from './yanovsky.js?v=2'
 import {yanHotel} from './yanHotel.js?v=1'
 import {shaumNorth} from './shaumNorth.js?v=1'
 import {shaumSouth} from './shaumSouth.js?v=1'
-import {birchBend,paintBend} from './birchBend.js?v=1'
+import {birchBend,paintBend,libraryBays} from './birchBend.js?v=1'
 import {krasLibrary} from './krasLibrary.js?v=1'
 import {krasSouth} from './krasSouth.js?v=1'
 import {berezovskaya} from './berezovskaya.js?v=1'
-import {herzen,paintHerzen} from './herzen.js?v=1'
-import {herzenWest} from './herzenWest.js?v=1'
+import {herzen,paintHerzen,herzenBays,herzenLamp} from './herzen.js?v=1'
+import {herzenWest} from './herzenWest.js?v=2'
 import {herzenMiddle} from './herzenMiddle.js?v=1'
 import {herzenEast} from './herzenEast.js?v=1'
-import {mira,paintMira} from './mira.js?v=12'
-import {miraNorth} from './miraNorth.js?v=1'
-import {miraMiddle} from './miraMiddle.js?v=1'
+import {mira,miraBays,paintMira} from './mira.js?v=17'
+import {miraNorth} from './miraNorth.js?v=2'
+import {miraMiddle} from './miraMiddle.js?v=5'
 import {miraSouth} from './miraSouth.js?v=1'
-import {birchChannel,birchWalk,paintBirch} from './birchWalk.js?v=1'
+import {birchChannel,birchWalk,birchBays,paintBirch} from './birchWalk.js?v=2'
 import {chaika} from './chaika.js?v=1'
-import {eskova} from './eskova.js?v=1'
+import {eskova} from './eskova.js?v=2'
 import {eskovaSteps,paintEskovaSteps} from './eskovaSteps.js?v=1'
-import {firstAvenue,paintFirst} from './firstAvenue.js?v=1'
+import {firstAvenue,firstBays,paintFirst} from './firstAvenue.js?v=1'
 import {firstEast} from './firstEast.js?v=1'
 import {firstWest} from './firstWest.js?v=1'
 import {firstNorth} from './firstNorth.js?v=1'
-import {vokzalSlope,paintSlope} from './vokzalSlope.js?v=1'
-import {sighBridge} from './sighBridge.js?v=1'
-import {vokzalShops} from './vokzalShops.js?v=1'
-import {stationDrive,paintStationDrive} from './stationDrive.js?v=1'
+import {vokzalSlope,paintSlope,slopeBays} from './vokzalSlope.js?v=2'
+import {vokzalShops} from './vokzalShops.js?v=2'
+import {stationDrive,paintStationDrive,stationBays} from './stationDrive.js?v=1'
 import {marksWalk,paintMarks} from './marksWalk.js?v=1'
 import {marksArcade} from './marksArcade.js?v=1'
+import {narzanBlock,narzanBuildings,prepareNarzanBlock} from './narzanBlock.js?v=4'
 import {narzanHotel} from './narzanHotel.js?v=1'
-import {rebrova,paintRebrova} from './rebrova.js?v=2'
-import {kurortBeds,paintKurortBeds} from './kurortBeds.js?v=1'
-import {lowerWalk,paintLowerWalk,walkClear} from './lowerWalk.js?v=2'
+import {rebrova,paintRebrova,rebrovaBays} from './rebrova.js?v=2'
+import {kurortBeds,paintKurortBeds} from './kurortBeds.js?v=4'
+import {lowerWalk,paintLowerWalk,walkClear,centreWalks} from './lowerWalk.js?v=5'
+import {mainBaths} from './mainBaths.js?v=2'
+import {vysota,vysotaFootprints} from './vysota.js?v=2'
 import {resortFronts} from './resortFronts.js?v=1'
 import {beshtau} from './beshtau.js?v=1'
 import {northExit,paintExit} from './northExit.js?v=1'
 import {fuel1b,paintFuel1b} from './fuel1b.js?v=1'
-import {kurortNorth,paintKurortNorth} from './kurortNorth.js?v=2'
+import {kurortNorth,paintKurortNorth} from './kurortNorth.js?v=3'
 import {venice} from './venice.js?v=1'
 import {entry,paintEntry} from './podkumok.js?v=2'
 import {gate161,paintGate161} from './gate161.js?v=1'
 import {chapel163,paintChapel163} from './chapel163.js?v=1'
 import {palace140,paintPalace140} from './palace140.js?v=1'
-import {pobedy151,paint151,liftPaths151} from './pobedy151.js?v=1'
+import {pobedy151,paint151,bays151,liftPaths151} from './pobedy151.js?v=1'
 import {over151,paintOver151} from './over151.js?v=1'
 import {fuel151,paintFuel151} from './fuel151.js?v=1'
 import {euro157,paintEuro157} from './euro157.js?v=1'
-import {pobedy94,paint94} from './pobedy94.js?v=1'
+import {pobedy94,paint94,bays94} from './pobedy94.js?v=1'
 import {grill76,paintGrill76} from './grill76.js?v=1'
 import {grand94,paintGrand94} from './grand94.js?v=1'
 import {dom98,paintDom98} from './dom98.js?v=1'
@@ -179,48 +425,76 @@ import {stops45} from './stops45.js?v=2'
 import {sport14} from './sport14.js?v=1'
 import {fence43,mchsGate,paintGate} from './fence43.js?v=1'
 import {fuel43,paintFuel43} from './fuel43.js?v=1'
-import {lyceum,paintLyceum,lyceumPaving} from './lyceum.js?v=1'
+import {lyceum,paintLyceum,lyceumPaving,lyceumBays} from './lyceum.js?v=1'
 import {pobedy37,paintStop} from './pobedy37.js?v=1'
 import {crossingBlock,paintApproaches} from './pobedy-crossing.js?v=2'
 import {paintCircus,circusSquare,circusPaving} from './circus-square.js?v=2'
-import {shopFront,shopWalk,paintShop,arcade} from './pobedy29.js?v=1'
-import {paintDrive,driveDetails,clearDrive,levelHallLot} from './administration.js?v=1'
+import {shopBays,shopFront,shopWalk,paintShop,arcade} from './pobedy29.js?v=1'
+import {paintDrive,driveDetails,hallBays,clearDrive,levelHallLot} from './administration.js?v=1'
 import {squareGrade,squareDeck,intersection,roundedFront,paintSquare} from './liebknecht.js?v=3'
-import {mallGrade,mallStreet,paintMall} from './city-centre.js?v=1'
+import {mallGrade,mallBays,mallStreet,paintMall,adjustMallLights} from './city-centre.js?v=1'
 import {hotelFront} from './bristol.js?v=1'
-import {bridgeGrove,pobedyStreet,paintPobedy,hotelGrade} from './pobedy.js?v=11'
+import {bridgeGrove,pobedyStreet,paintPobedy,hotelBays,hotelGrade} from './pobedy.js?v=11'
 import {stationStreet,forecourtHeight} from './vokzalnaya.js?v=2'
-import {addParkPaths,parkPaint,plantPark,parkShrubs} from './park.js?v=1'
-import {railwayScenery} from './railway.js?v=2'
+import {addParkPaths,parkPaint,plantPark,parkShrubs} from './park.js?v=7'
+import {prepareLowerPark,lowerParkCanopy,lowerParkClearing,paintLowerPark,lowerParkDetails,mirrorPondGrade} from './lower-park.js?v=5'
+import {glassStream,mirrorWaterAt,mirrorPondOutline} from './glass-stream.js?v=5'
+import {paintTerrenkur,terrenkurWalkPaths} from './terrenkur.js?v=9'
+import {railwayScenery,terminusPlatformOffset,stationPlatformWalks} from './railway.js?v=3'
 import {updateBoulevard,boulevardClear} from './boulevard.js?v=2'
-import {goldenEagle} from './eagle.js?v=121'
-import {walk} from './walk.js?v=118'
+import {goldenEagle} from './eagle.js?v=122'
+import {walk} from './walk.js?v=122'
 import {movement,keyboardNavigation} from './movement.js?v=121'
-import {drone,MACH,groundSpeed} from './drone.js?v=115'
+import {drone,MACH,groundSpeed} from './drone.js?v=122'
 import {panels,sightList} from './panels.js?v=118'
-import {clearance} from './clearance.js?v=114'
-import {landscape} from './landscape.js?v=111'
-import {buildBridges,postOfficeJunction,paintPostOffice} from './bridges.js?v=16'
+import {clearance} from './clearance.js?v=122'
+import {riverBarrier,riverPalette} from './riverbanks.js?v=2'
+import {alignParkCrossings,alignKislovodskayaBridgePaths,buildBridges,postOfficeJunction,paintPostOffice} from './bridges.js?v=24'
 let riverDecks
 function bridgeGround(x,z){return riverDecks?.deck(x,z,true)??height(x,z)}
 function overBridge(x,z){return !!riverDecks?.at(x,z,2)}
+import {landscape} from './landscape.js?v=111'
 import {pedestrians} from './pedestrians.js?v=10'
 let obstacles,walkers
+import {busDistrict,insideFleetYard,prepareBusDistrict} from './bus-yard.js?v=9'
+import {busTerminal,busTerminalAlias,drawTerminal,prepareTerminal,terminalBays,terminalBuilding,terminalView,terminalWalks} from './bus-terminal.js?v=1'
+import {isZmkBuilding,paintZmk,zmk} from './zmk.js?v=2'
 import {orbitPath} from './orbit.js?v=12'
-import {atmosphere,seasonMaterials,lightPins} from './atmosphere.js?v=51'
+import {atmosphere,seasonMaterials,lightPins} from './atmosphere.js?v=52'
 import {horizon} from './horizon.js?v=120'
 let updateEarth
 let sky,weather,pins,winter=false
-import {register} from './catalog.js?v=114'
+import {register} from './catalog.js?v=69'
+import {miraBuildings,miraQuarter,paintMiraQuarter} from './mira-quarter.js?v=2'
+import {krepostMuseum,museumGatePassage} from './krepost-museum.js?v=2'
+import {krepostSanatorium} from './krepost-sanatorium.js?v=2'
+import {pioneersBuilding,pioneersHouse} from './pioneers.js?v=1'
 import {octoberSix} from './october-six.js?v=116'
-import {studio} from './studio.js?v=116'
+import {studio} from './studio.js?v=122'
 import {cottage} from './cottage.js?v=113'
-import {dress} from './architecture.js?v=19'
-import {ranges,lakeBed,borgustan} from './ranges.js?v=111'
+import {pobedy124} from './pobedy124.js?v=1'
+import {pobedy134} from './pobedy134.js?v=1'
+import {pobedy157Style,pobedy157Front,pobedy157Grade} from './pobedy157.js?v=1'
+import {dress} from './architecture.js?v=29'
+import {ranges,lakeBed,borgustan} from './ranges.js?v=122'
 import {waterfront} from './waterfront.js?v=37'
-import {landmarks,sportsGrade,sites} from './landmarks.js?v=114'
-import {loadModels} from './model-library.js?v=5'
-let relays,atlas,art,lake,waters,ridgeData,mountains
+import {landmarks,sportsGrade,sites} from './landmarks.js?v=80'
+import {pineWalks,middleParkClear,prepareMiddlePark,pineGrade} from './middle-park.js?v=3'
+import {raduga,radugaClear} from './raduga.js?v=2'
+import {prepareMoscowJinal,moscowJinalGround,moscowJinalGrade,moscowJinalClear} from './moscowJinal.js?v=8'
+import {jinalStreet,paintJinalStreet} from './jinalStreet.js?v=1'
+import {prepareElectronicsNarzan,paintElectronicsNarzan,electronicsNarzanClear,electronicsNarzanGrade,electronicsNarzanBlocked,electronicsNarzanWater} from './electronicsNarzan.js?v=4'
+import {prepareResortCampus,leonidovGrade,leonidovClear} from './resort-campus.js?v=3'
+import {readImage} from './asset-store.js?v=1'
+import {cableway} from './cableway.js?v=1'
+let updateCable
+import {ringClearing,isRingPath,addRingPaths,paintRingGround} from './ringMountain.js?v=2'
+import {castleBuildings,castleWater,castleTreeClear,castleCliff,castleComplex,addCastleGround} from './castleGorge.js?v=1'
+import {honeyElevation,westTerrain,honeyDetail,honeyGroundPaint,westLimit} from './honeyTerrain.js?v=1'
+import {honeyComplex,honeyDecks,registerHoney} from './honeyWaterfalls.js?v=1'
+let honeyData,westHeight,westernGround,honeyDetailGround,honeyWaters
+import {loadModels} from './model-library.js?v=9'
+let relays,atlas,art,lake,waters,glassJet,parkJets,resortJets,ridgeData,mountains
 import * as T from './three.module.min.js'
 import {plaza} from './plaza.js?v=114'
 let complex,roadRoutes=[]
@@ -234,9 +508,19 @@ let city,d,roofs,dem,places,scene,cam,gl,sun,ambient,ground,cover,near,facade,bl
 const touchDevice=navigator.maxTouchPoints>1&&(/iPad|iPhone|MacIntel|Macintosh|Android/.test(navigator.userAgent+' '+navigator.platform)||matchMedia('(pointer:coarse)').matches)
 const vector=new V(),tmp=new T.Object3D(),ray=new T.Raycaster(),clock=$('#hour'),aside=$('aside')
 const path=a=>{let p=new Path2D();for(let i=0;i<a.length;i+=2)p.lineTo(a[i],a[i+1]);return p}
+// Площадки под башнями. Уклон за пределами двора сохраняется.
+function houseGrade(x,z,original){
+ if(x<665||x>880||z< -4560||z> -4200)return original
+ const north=z< -4400
+ const dx=x-(north?831:727),dz=z+(north?4500:4263)
+ const edge=north?max(abs(dx),abs(dz))-20:max(abs(dx)-23,abs(dz)-29)
+ const target=north?-124:-120.5
+ return original+(target-original)*(1-T.MathUtils.smoothstep(edge,0,30))
+}
 function height(x,z){
  let u=clamp(x/20+400,0,799.9999),v=clamp(z/20+450,0,799.9999),i=floor(u)+801*floor(v),s=u%1,t=v%1
  let original=((1-t)*(dem[i]*(1-s)+dem[i+1]*s)+t*(dem[i+801]*(1-s)+dem[i+802]*s))/10-880
+ if(x< -7800)return westHeight(x,z,original)
  // The station platform is a single graded surface, not the sampled rooftop elevations.
  if(z> -382&&z< -109){
   const edge=max(abs(x-34-(z+210)*.31)-39,abs(z+241)-98)
@@ -246,7 +530,15 @@ function height(x,z){
  original=squareGrade(x,z,original)
  original=mallGrade(x,z,hotelGrade(x,z,original))
  original=forecourtHeight(x,z,original)
- original=sportsGrade(x,z,original)
+ if(x>-27&&x<67&&z>695&&z<801)original=mirrorPondGrade(x,z,original)
+ original=gradeHospital(x,z,gradeVardan(x,z,sportsGrade(x,z,original)))
+ original=pineGrade(x,z,original)
+ original=moscowJinalGrade(x,z,original)
+ original=electronicsNarzanGrade(x,z,original)
+ original=parkGrade(x,z,original)
+ original=leonidovGrade(x,z,original)
+ original=pobedy157Grade(x,z,original)
+ original=houseGrade(x,z,original)
  return original+(12-original)*clamp(min(u0+19,144-u0,v0+19,80-v0)/19,0,1)
 }
 function refresh(shadow=false){dirty=true;needsShadow||=shadow}
@@ -259,9 +551,7 @@ function texture(w,h=w){
 // adapting the dry vegetation to the summer scene. One sample per 10 m cell.
 let survey
 async function landCover(){
- const img=new Image()
- img.src='sentinel.jpg'
- await img.decode()
+ const img=await readImage(new URL('./sentinel.jpg?v=1',import.meta.url))
  const canvas=document.createElement('canvas')
  canvas.width=canvas.height=1600
  const c=canvas.getContext('2d')
@@ -347,8 +637,8 @@ function trackwork(){
      part(side*.795,-.103,.122,.18,'#61544b')
      part(side*.795,-.006,.095,.052,'#cdd1d3')
     }
-    if(id===56||id===7&&b> -292||id===58||id===8&&b> -292){
-     const offset=id===56||id===7?3.93:3.86
+    const offset=terminusPlatformOffset(id,b)
+    if(offset){
      part(offset,.04,3.36,1.14,'#b8b2a7')
      for(let q of [-1,1])part(offset+q*1.39,.63,.17,.04,'#ffe273')
     }
@@ -469,7 +759,8 @@ function railway(){
 }
 // OSM tags matched by the complete polylines in map.json (see lane-data.cjs).
 const roadTags={"81":[0,null,0,1],"597":[0,null,0,1],"598":[0,null,0,1],"771":[0,0,0,1],"0":[0,0,1,0],"1":[0,0,1,0],"3":[0,null,1,0],"4":[0,0,1,0],"6":[0,0,1,0],"7":[2,null,0,0],"10":[4,null,1,0],"11":[0,0,1,0],"12":[0,0,1,0],"13":[0,0,1,0],"14":[0,0,1,0],"15":[0,null,1,0],"16":[0,null,1,0],"18":[2,0,0,0],"19":[0,null,1,0],"20":[0,null,1,0],"21":[0,null,1,0],"24":[0,null,1,0],"25":[0,null,1,0],"26":[2,null,0,0],"27":[0,0,1,0],"28":[0,null,1,0],"29":[0,null,1,0],"30":[0,null,1,0],"31":[0,null,1,0],"32":[0,null,1,0],"34":[0,null,1,0],"35":[0,null,1,0],"36":[2,null,1,0],"38":[2,0,1,0],"39":[2,0,1,0],"40":[2,0,1,0],"41":[3,0,1,0],"42":[0,null,0,1],"43":[0,null,0,1],"47":[2,null,0,0],"56":[0,null,1,0],"61":[0,null,1,0],"64":[0,null,1,0],"66":[2,null,0,0],"68":[0,null,1,0],"69":[2,null,0,0],"75":[1,null,1,0],"79":[2,null,0,0],"84":[1,null,0,0],"97":[2,null,0,0],"98":[2,0,0,0],"99":[2,null,0,0],"116":[0,null,1,0],"117":[0,null,1,0],"120":[2,null,0,0],"140":[0,null,1,0],"141":[0,null,1,0],"159":[0,null,0,1],"174":[0,null,1,0],"175":[1,null,0,0],"178":[0,null,1,0],"180":[2,null,1,0],"182":[2,null,1,0],"183":[2,null,0,0],"184":[0,null,1,0],"188":[2,0,1,0],"189":[0,0,1,0],"190":[2,0,1,0],"191":[2,0,1,0],"192":[2,0,1,0],"193":[0,0,1,0],"194":[0,0,1,0],"204":[0,0,0,0],"214":[0,0,0,0],"216":[0,0,0,0],"236":[0,0,1,0],"237":[0,0,0,0],"239":[4,null,1,0],"253":[2,0,1,0],"256":[2,0,1,0],"258":[0,0,0,0],"261":[0,0,0,0],"290":[0,null,1,0],"292":[2,0,0,0],"294":[0,null,1,0],"295":[2,null,0,0],"304":[2,null,1,0],"347":[0,0,0,0],"348":[0,0,0,0],"354":[0,null,1,0],"357":[0,0,0,0],"375":[0,null,1,0],"376":[0,null,1,0],"380":[2,null,0,0],"384":[2,null,0,0],"385":[0,0,0,0],"396":[0,0,0,0],"397":[0,null,1,0],"398":[0,null,1,0],"399":[3,1,1,0],"401":[3,1,1,0],"404":[2,null,1,0],"406":[2,null,0,0],"411":[0,0,1,0],"412":[0,0,1,0],"413":[0,0,1,0],"414":[0,0,1,0],"417":[2,null,0,0],"422":[4,null,1,0],"423":[4,null,1,0],"425":[2,null,1,0],"435":[2,null,0,0],"438":[0,null,1,0],"441":[0,null,1,0],"454":[0,null,1,0],"455":[2,null,1,0],"457":[0,null,1,0],"483":[2,null,0,0],"511":[2,null,1,0],"518":[0,0,1,0],"519":[0,0,1,0],"524":[2,null,0,0],"525":[2,null,0,0],"526":[2,null,0,0],"588":[2,null,0,0],"591":[2,null,1,0],"596":[0,0,0,0],"625":[0,0,1,0],"626":[0,null,1,0],"627":[0,0,1,0],"628":[2,null,1,0],"630":[0,null,1,0],"631":[0,0,0,0],"772":[2,null,1,0],"774":[0,0,1,0],"775":[0,0,0,0],"776":[2,0,1,0],"841":[2,null,1,0],"842":[0,null,1,0],"846":[0,0,0,0],"870":[0,0,0,0],"940":[0,null,1,0],"941":[0,null,1,0],"956":[2,null,0,0],"957":[2,null,0,0],"1001":[4,null,1,0],"1002":[4,null,1,0],"1006":[2,null,1,0],"1010":[0,null,1,0],"1011":[0,null,1,0],"1013":[2,0,0,0],"1014":[2,null,0,0],"1017":[0,null,1,0],"1018":[0,null,1,0],"1019":[0,null,0,1],"1040":[2,0,1,0],"1041":[2,0,1,0],"1044":[2,null,0,0],"1083":[0,0,1,0],"1084":[0,0,1,0],"1088":[0,0,1,0],"1089":[0,null,1,0],"1090":[0,0,0,0],"1098":[2,null,1,0],"1099":[2,null,1,0],"1101":[0,0,0,0],"1104":[1,null,0,0],"1105":[0,0,1,0],"1106":[0,null,1,0],"1109":[2,null,1,0],"1110":[0,null,1,0],"1122":[0,0,1,0],"1124":[0,null,1,0],"1134":[4,null,1,0],"1135":[4,null,1,0],"1234":[0,0,1,0],"1235":[0,0,1,0],"1390":[0,null,1,0],"1391":[0,null,1,0],"1398":[2,null,0,0],"1399":[0,0,1,0],"1400":[0,null,1,0],"1401":[2,0,0,0],"1408":[2,null,1,0],"1432":[2,null,0,0],"1441":[0,0,0,0],"1442":[0,0,0,0],"1443":[0,0,0,0],"1447":[0,0,0,0],"1448":[0,0,0,0],"1454":[0,0,0,0],"1455":[0,0,0,0],"1456":[0,0,1,0],"1459":[0,0,1,0],"1470":[0,0,1,0],"1471":[0,0,1,0],"1472":[0,0,1,0],"1473":[0,0,1,0],"1474":[0,0,1,0],"1475":[0,0,1,0],"1476":[0,0,1,0],"1477":[0,0,1,0],"1478":[0,0,1,0],"1479":[0,0,1,0],"1480":[0,0,1,0],"1481":[0,0,1,0],"1482":[0,0,1,0],"1483":[0,0,1,0],"1484":[0,0,1,0],"1485":[0,null,1,0],"1573":[0,0,0,0],"1590":[0,0,0,0],"1591":[0,0,0,0],"1592":[0,0,0,0],"1685":[0,null,0,1],"1694":[0,0,0,0],"1695":[0,0,0,0],"1696":[0,0,0,0],"1697":[0,null,1,0],"1727":[0,0,0,0],"1728":[0,0,0,0],"1729":[0,0,0,0],"1730":[2,null,0,0],"1797":[4,null,1,0],"1798":[4,null,1,0],"1799":[4,null,1,0],"1896":[0,null,0,1],"1968":[0,null,1,0],"1969":[0,null,1,0],"1970":[1,null,0,0],"1971":[1,null,0,0],"1974":[0,null,1,0],"1976":[0,null,1,0],"1981":[1,null,1,0],"1982":[1,null,1,0],"1983":[0,null,1,0],"1984":[0,null,1,0],"1986":[0,null,1,0],"1987":[2,null,0,0],"1988":[0,null,1,0],"1989":[2,null,0,0],"1992":[0,0,1,0],"1993":[0,0,1,0],"1994":[0,null,1,0],"1995":[4,null,1,0],"2001":[2,null,0,0],"2004":[2,null,0,0],"2005":[2,0,1,0],"2011":[2,0,1,0],"2012":[0,null,1,0],"2015":[0,null,1,0],"2016":[0,null,1,0],"2017":[2,null,1,0],"2018":[0,null,1,0],"2020":[0,null,1,0],"2022":[0,0,0,0],"2262":[0,null,1,0],"2265":[2,null,1,0],"2266":[0,0,0,0],"2274":[0,null,1,0],"2275":[0,null,1,0],"2276":[2,null,1,0],"2277":[0,0,1,0],"2278":[0,0,1,0],"2314":[2,null,1,0],"2320":[2,null,1,0],"2324":[0,null,1,0],"2334":[0,null,1,0],"2364":[0,null,0,1],"2365":[0,null,0,1],"2366":[0,null,0,1],"2367":[0,null,0,1],"2369":[0,null,0,1],"2473":[0,0,0,0],"2476":[0,0,1,0],"2477":[0,0,1,0],"2478":[0,0,1,0],"2479":[0,0,1,0],"2480":[2,0,1,0],"2481":[2,0,1,0],"2484":[2,0,1,0],"2485":[2,0,1,0],"2486":[2,0,1,0],"2489":[2,0,1,0],"2491":[0,0,0,0],"2492":[0,0,0,0],"2493":[0,0,1,0],"2494":[0,0,1,0],"2495":[2,0,1,0],"2496":[2,0,1,0],"2497":[2,0,1,0],"2498":[2,0,1,0],"2499":[2,0,1,0],"2500":[2,0,1,0],"2501":[3,0,1,0],"2502":[2,0,1,0],"2503":[4,null,1,0],"2505":[0,0,0,0],"2506":[0,0,0,0],"2508":[0,null,1,0],"2509":[0,null,1,0],"2537":[2,null,1,0],"2538":[2,null,1,0],"2539":[2,null,1,0],"2540":[0,0,1,0],"2541":[0,0,1,0],"2569":[2,null,0,0],"2625":[0,null,1,0],"2647":[2,null,1,0],"2659":[0,0,0,0],"2678":[0,0,0,0],"2690":[0,0,0,0],"2710":[0,null,1,0],"2719":[1,0,1,0],"2720":[1,0,1,0],"2721":[0,null,1,0],"2722":[1,0,1,0],"2731":[0,0,0,0],"2733":[0,null,0,1],"2734":[0,null,0,1],"2735":[0,null,0,1],"2759":[1,0,1,0],"2760":[1,0,1,0],"2800":[2,0,1,0],"2801":[0,0,0,0],"2802":[2,0,1,0],"2803":[0,0,1,0],"2804":[2,0,1,0],"2805":[2,0,1,0],"2806":[2,0,1,0],"2807":[2,0,1,0],"2808":[0,null,1,0],"2815":[2,null,1,0],"2816":[2,0,1,0],"2817":[2,0,1,0],"2823":[2,0,1,0],"2824":[3,0,1,0],"2825":[2,0,1,0],"2826":[2,0,1,0],"2828":[2,0,1,0],"2829":[2,0,1,0],"2830":[0,0,0,0],"2831":[2,0,1,0],"2832":[2,0,1,0],"2833":[2,0,1,0],"2834":[2,0,1,0],"2835":[2,0,1,0],"2836":[2,0,1,0],"2837":[2,0,1,0],"2838":[2,0,1,0],"2839":[2,0,1,0],"2840":[2,0,1,0],"2841":[2,0,1,0],"2842":[2,0,1,0],"2843":[2,0,1,0],"2844":[0,null,1,0],"2846":[2,0,1,0],"2847":[2,0,1,0],"2848":[2,0,1,0],"2849":[2,0,1,0],"2850":[2,0,1,0],"2853":[2,0,1,0],"2854":[0,null,1,0],"2856":[0,0,0,0],"2857":[0,0,0,0],"2858":[0,0,0,0],"2859":[0,0,0,0],"2860":[0,0,0,0],"2861":[2,0,1,0],"2862":[2,0,1,0],"2863":[2,0,1,0],"2864":[2,0,1,0],"2865":[0,null,1,0],"2866":[2,0,1,0],"2922":[4,null,1,0],"2945":[1,0,1,0],"2960":[2,null,1,0],"2961":[0,null,0,1],"2962":[0,null,1,0],"2963":[0,null,1,0],"2965":[2,null,1,0],"2972":[0,null,1,0],"2974":[2,null,1,0],"2983":[0,null,1,0],"2984":[0,null,1,0],"2985":[0,0,1,0],"3025":[0,0,0,0],"3062":[1,0,1,0],"3063":[1,0,1,0]}
-const zebraSites=[[635,-902.67,5.5,0.32175,1],[1282,-737.17,5.5,-0.1651,0],[334,-818.24,5.5,0.593,1],[272.33,-913,5.5,1.654,0],[-1116,825.59,6,-0.723,0],[954,-32,5.5,0.2675,1],[-313.5,114.25,6.4,1.06,0],[-406,-418,9.6,1.713,0],[-969,-1206,6.5,0.5633,0],[-243,-334,6.5,3.1088,0],[1494,1652,6.4,-0.187,0],[2019,1601,6.4,0.0831,0],[716,-4529,16,1.7682,0],[-260,-333,6.5,3.1016,0],[730,-645,6.4,-0.7646,0],[-678,212,6,1.3832,0],[1000,-3063,5.5,-2.1421,0],[95,206,3.5,3.009,0],[-301,750,6,0.264,0],[1527,1645,6.4,-0.2268,0],[300,-1800,6.4,-0.4434,0],[-441,492,5.5,0.7266,0],[980,-119,8.1,1.8063,0],[-334,656,6,0.5533,0],[-3437,-4883,5.5,-1.1374,0],[148,-102,3.2,-2.9997,0],[-702,550,6,1.3826,0],[20,-743,6,-1.1802,0],[36,-714,6.4,0.1974,0],[198,-1148,6,-1.1071,0],[216,-1155,5.5,0.3029,0],[-184,-619,6,-0.5499,0],[346,-635,5.5,-1.344,0],[343,-646,6.4,0.2221,0],[-359,64,6.4,0.8124,0],[597,-128,5.5,-2.9148,0],[602,-223,5.5,-2.8633,0],[-430,-309,5.5,3.0585,0],[-940,-1190,6,0.3547,0],[-341,-1191,6.5,1.7819,0],[-182,-1161,12.8,-1.1659,0],[-173,-1183,12.8,-1.2298,0],[-953,-1181,6.5,-1.2315,0],[-822,-1302,6,-1.3423,0],[892,-2068,6,0.1329,0],[141,-2363,12.8,-1.3227,0],[1290,-1646,5.5,0.4636,0],[1304,-1656,6.4,2.0825,0],[83,-2139,12.8,-1.3102,0],[315,-546,5.5,-3.0419,0],[418,-642,5.5,-1.4289,0],[717,-645,5.5,0.6857,0],[-49,-1639,12.8,-1.3258,0],[-786,-1446,5.5,-1.2627,0],[1030,-1246,5.5,0.0384,0],[949,-1465,5.5,2.5213,0],[4239,88,6.4,0.661,0],[56,-3591,6.5,-2.5873,0],[-189,763,6.4,0.0907,0],[-204,762,6.4,0.086,0],[-198,772,6.4,-1.4653,0],[-285,677,3.5,-0.852,0],[923,-2962,6.5,-0.7999,0],[-710,540,5.5,0.2537,0],[-1674,-507,5.5,0.4366,0],[-1698,-428,5.5,-1.2194,0],[-1718,-128,5.5,0.0435,0],[-421,-300,6.4,1.5708,0],[-350,-340,3.5,1.5273,0],[-407,-330,9.6,3.1416,0],[-409,-820,6,-1.3258,0],[-413,-853,6.5,1.6857,0],[-562,-834,5.5,2.7271,0],[-587,-865,6.4,0.49,0],[-857,-997,6.4,0.2783,0],[-763,-969,6.4,0.4939,0],[-302,1038,6.4,1.7258,0],[-248,-1010,12.8,-1.1501,0],[-190,-1173,6.5,-2.9341,0],[-142,-1330,3.5,0.2615,0],[-127,-1390,3.5,-2.8799,0],[24,-1952,3.5,3.094,0],[219,-2697,5.5,-2.9617,0],[230,-2707,12.8,-1.3068,0],[235,-2694,6,-3.0585,0],[225,-2685,12.8,-1.3182,0],[320,-3084,5.5,-0.1419,0],[342,-3096,6.4,0.0624,0],[327,-3075,12.8,-1.3068,0],[336,-3107,12.8,-1.3258,0],[401,-3391,5.5,-0.5543,0],[404,-3406,5.5,0.9273,0],[459,-3618,6.5,0.3488,0],[465,-3638,6.5,-3.0962,0],[476,-3645,12.8,-1.3204,0],[513,-3786,12.8,-1.3156,0],[596,-4140,3.5,0.2838,0],[604,-4168,3.5,3.0648,0],[621,-4233,5.5,-2.8501,0],[938,-4108,5.5,-0.588,0],[937,-4096,6.5,-2.3127,0],[925,-4099,5.5,2.583,0],[926,-4112,6.5,-2.0899,0],[923,-4110,6.5,0.7419,0],[633,-4243,12.8,-1.2925,0],[696,-4412,5.5,-0.4939,0],[653,-4355,3.5,0.343,0],[-332,-726,7,-1.4322,0],[-338,-727,7,1.7212,0],[196,-106,5.5,-1.0563,1],[374,-48,6.4,-3.0342,1],[-1655,8,6.4,-1.7467,0],[-1708,-283,5.5,-0.1942,0],[-1580,-643,5.5,0.8903,0],[-1566,-644,5.5,-0.6909,0],[-1108,-973,5.5,-0.5476,0],[-1264,-1653,6.4,-0.4993,0],[-1179,-1676,6.4,0.4311,0],[-752,-1129,6,0.3267,0],[-655,-1096,6,0.3274,0],[-644,-1100,5.5,1.7682,0],[-640,-1090,6,0.316,0],[-649,-1086,5.5,-1.1071,0],[-393,-1011,6,0.3029,0],[-389,-981,6.5,1.7834,0],[-351,-1204,6,-2.8447,0],[-336,-1213,6,1.7682,0],[-330,-1199,6.5,-2.9442,0],[-258,-1615,5.5,0.2268,0],[-287,-1505,6,1.7484,0],[-278,-1619,5.5,0.1853,0],[-671,-2437,3.2,0.7497,0],[-265,-1622,6,1.7608,0],[-230,-1802,6,1.7682,0],[-402,-2054,6,0.2663,0],[-799,-1441,6.4,-2.8578,0],[-805,-1338,6,-2.8786,0],[-803,-1376,5.5,-1.3346,0],[-753,-1795,5.5,0.7584,0],[-672,-1931,5.5,-2.8753,0],[-763,-1792,5.5,-1.0883,0],[-765,-1805,5.5,0.7454,0],[-1010,-2002,5.5,-2.0344,0],[-685,-1924,5.5,-1.0475,0],[-457,-1885,5.5,1.8124,0],[-594,-1280,6,-2.8292,0],[-612,-1285,6,-2.8776,0],[574,-134,6.5,-2.8776,0],[590,-143,6.4,-1.2925,0],[584,-124,5.5,-1.249,0],[610,-211,6.4,-1.249,0],[667,-580,6.4,0.245,0],[296,-1008,5.5,-2.8357,0],[318,-1120,5.5,0.2992,0],[314,-1138,5.5,1.8417,0],[206,-1172,6.4,1.8546,0],[376,-1332,5.5,0.302,0],[308,-1109,5.5,1.7274,0],[360,-1337,5.5,-2.8387,0],[272,-1364,5.5,-2.8362,0],[279,-1425,6,-1.3135,0],[330,-2134,3.5,0.1974,0],[347,-2158,3.5,-1.3886,0],[387,-2160,6,0.2247,0],[797,-692,5.5,-2.4559,0],[842,-834,5.5,-2.705,0],[893,-916,6.4,-1.1577,0],[913,-928,5.5,0.3218,0],[884,-937,5.5,0.2709,0],[905,-942,6.4,-1.1568,0],[932,-1042,5.5,0.3588,0],[951,-1050,6.4,-1.212,0],[-1291,-1632,6.5,1.3854,0],[-1415,-1915,5.5,2.6012,0],[-1338,-2393,6.5,2.2988,0],[-1154,-2385,5.5,0.7198,0],[-1082,-2340,5.5,-0.7157,0],[-819,-2577,3.2,0.7266,0],[-806,-2565,3.2,0.7532,0],[-819,-2566,5.5,-0.661,0],[-809,-2575,5.5,-0.7086,0],[-739,-2649,3.2,0.7635,0],[-726,-2646,5.5,-0.7023,0],[-685,418,5.5,0.2094,0],[-672,277,5.5,-3.0343,0],[-607,333,5.5,1.9456,0],[-654,-51,5.5,0,0],[-663,-36,6,1.3258,0],[-687,-50,5.5,-2.9499,0],[-962,-656,5.5,2.9873,0],[-458,-579,6,-1.349,0],[-649,-319,5.5,-2.7543,0],[-643,-310,6,-1.0265,0],[-919,-664,5.5,2.2731,0],[-961,-684,6,0.9273,0],[-724,-356,6,1.2793,0],[-680,-78,6,-1.98,0],[-495,580,5.5,2.2368,0],[401,-46,3.5,-2.6779,0],[289,-479,5.5,-0.4324,0],[307,-428,5.5,2.2655,0],[381,-363,5.5,-2.2997,0],[468,-249,5.5,2.2318,0],[615,-225,6.4,-1.2692,0],[-1707,-150,5.5,-1.6775,0],[1040,-1256,6.4,0.6823,0],[1034,-1226,6.4,-1.0122,0],[1068,-1245,5.5,-3.0309,0],[1155,-1379,5.5,0.5191,0],[1143,-1385,5.5,0.5191,0],[1423,-2013,6,0.0918,0],[1435,-1999,6.5,1.7455,0],[1016,-2365,5.5,-1.0304,0],[1414,-2104,6.5,0.6005,0],[1423,-2112,5.5,-1.4114,0],[1954,-1875,6,0.3347,0],[1025,-2381,5.5,-1.1071,0],[1013,-2379,6.5,0.5468,0],[1093,-2326,6.5,0.6037,0],[627,-2629,6.5,0.6311,0],[616,-2633,6,2.3562,0],[1014,-3039,5.5,-2.191,0],[882,-2919,6.5,-0.8207,0],[996,-3040,6.5,-0.814,0],[1014,-3060,6.5,-0.8491,0],[1194,-3333,6.5,-1.0714,0],[1209,-3515,5.5,-0.7854,0],[1229,-3537,5.5,-0.7854,0],[1141,-3666,5.5,-0.6023,0],[1112,-3780,6.5,-1.7846,0],[1123,-3748,6.5,-1.9656,0],[1077,-3932,6.5,-2.0344,0],[1065,-3934,5.5,-0.6107,0],[1078,-3945,5.5,-0.7266,0],[1066,-3946,6.5,-2.2475,0],[1225,-3510,6.5,-1.9543,0],[1164,-3682,5.5,-0.5713,0],[1214,-3537,6.5,-1.9928,0],[1158,-3665,6.5,-1.9769,0],[1147,-3691,6.5,-1.9724,0],[1124,-3767,5.5,-0.6107,0],[324,-2180,6,1.6952,0],[655,-1012,5.5,0.3163,0],[607,-1148,5.5,0.3145,0],[684,-1669,6.4,0.4939,0],[948,-1435,6.4,1.0931,0],[268,-3600,6.5,2.8706,0],[-732,-3029,6,1.0122,0],[-945,-2849,3.2,0.8442,0],[-1249,-2492,6.5,2.2957,0],[-671,-3099,6.5,2.4062,0],[-743,-3048,6,1.0769,0],[-731,-3046,6.5,2.415,0],[-957,-2861,3.2,0.7854,0],[-1032,-2781,6.5,2.4117,0],[-1045,-2765,6.5,2.0019,0],[-958,-920,6,1.8004,0],[795,1210,5.5,-2.986,0],[1696,-1081,5.5,2.0969,0],[-425,-2012,5.5,1.826,0],[5079,-7921,6.4,-0.9166,0],[-432,-841,6.4,0.1171,0],[-3712,-5035,6.4,-0.0973,0],[-3093,-4791,6.4,0.4729,0],[-3490,-4999,6.4,0.4461,0],[-464,-1861,5.5,1.8355,0],[-2406,-4500,6.4,0.2747,0],[-510,584,6,0.5124,0],[-242,-3597,3.5,-2.1539,0],[137,-3965,3.5,0.7854,0],[91,-3922,3.5,0.5619,0],[108,-3938,3.5,1.759,0],[-1432,-1918,6.5,0.9995,0],[-6163,-5257,3.2,-2.9051,0],[-6165,-5248,3.2,0.225,0],[-401,533,6,1.4601,0],[-122,-1358,12.8,-1.3102,0],[2753,-5905,6.4,-0.5562,1],[2746,-5915,6.4,2.5608,1],[-466,-3317,6.5,2.2934,0],[-409,-3376,6.5,2.3562,0],[-492,599,6,0.7598,0],[403,-3367,12.8,-1.3087,0],[-958,-2849,6.5,2.3946,0],[280,-3794,5.5,-0.7328,0],[608,-204,6.4,-1.2649,0],[432,-305,5.5,-2.2764,0],[405,-336,5.5,-2.2873,0],[470,-262,5.5,-2.2655,0],[325,-427,5.5,-2.2993,0],[146,-96,3.2,0,0],[651,-510,6.4,-1.4601,0],[1153,-1389,6.4,2.075,0],[427,-4919,6.4,-0.04,0],[130,-4881,6.4,-0.3321,0],[-545,-3228,6.5,2.3259,0],[4879,934,6.4,1.4638,0],[31.29,-780,6,-1.3146,0],[74.61,-944,6,-1.315,0],[994,-211.91,5.5,0.2663,1],[-696,189,6,1.946,0],[-756,394,6,1.787,0],[-407.66,478,6,1.477,0],[-752,-749.7,5.5,2.744,0],[-913,-674,5.5,2.285,0]]
+const zebraSites=[[1019,1488.88235,6.4,0.23109,0],[-1305,-1272.89655,6.4,-0.42142,0],[282.32,-1699,6,-1.598,0],[289,-1766.11,3.5,0.838,0],[-545,-1567,5.5,0.73544,0],[-598,-1295,5.5,1.767,0],[635,-902.67,5.5,0.32175,1],[1282,-737.17,5.5,-0.1651,0],[334,-818.24,5.5,0.593,1],[272.33,-913,5.5,1.654,0],[-1116,825.59,6,-0.723,0],[954,-32,5.5,0.2675,1],[-313.5,114.25,6.4,1.06,0],[-406,-418,9.6,1.713,0],[-969,-1206,6.5,0.5633,0],[-243,-334,6.5,3.1088,0],[1494,1652,6.4,-0.187,0],[2019,1601,6.4,0.0831,0],[716,-4529,16,1.7682,0],[-260,-333,6.5,3.1016,0],[730,-645,6.4,-0.7646,0],[-678,212,6,1.3832,0],[1000,-3063,5.5,-2.1421,0],[95,206,3.5,3.009,0],[-301,750,6,0.264,0],[1527,1645,6.4,-0.2268,0],[300,-1800,6.4,-0.4434,0],[-441,492,5.5,0.7266,0],[980,-119,8.1,1.8063,0],[-334,656,6,0.5533,0],[-3437,-4883,5.5,-1.1374,0],[148,-102,3.2,-2.9997,0],[-702,550,6,1.3826,0],[20,-743,6,-1.1802,0],[36,-714,6.4,0.1974,0],[198,-1148,6,-1.1071,0],[216,-1155,5.5,0.3029,0],[-184,-619,6,-0.5499,0],[346,-635,5.5,-1.344,0],[343,-646,6.4,0.2221,0],[-359,64,6.4,0.8124,0],[597,-128,5.5,-2.9148,0],[602,-223,5.5,-2.8633,0],[-430,-309,5.5,3.0585,0],[-940,-1190,6,0.3547,0],[-341,-1191,6.5,1.7819,0],[-182,-1161,12.8,-1.1659,0],[-173,-1183,12.8,-1.2298,0],[-953,-1181,6.5,-1.2315,0],[-822,-1302,6,-1.3423,0],[892,-2068,6,0.1329,0],[141,-2363,12.8,-1.3227,0],[1290,-1646,5.5,0.4636,0],[1304,-1656,6.4,2.0825,0],[83,-2139,12.8,-1.3102,0],[315,-546,5.5,-3.0419,0],[418,-642,5.5,-1.4289,0],[717,-645,5.5,0.6857,0],[-49,-1639,12.8,-1.3258,0],[-786,-1446,5.5,-1.2627,0],[1030,-1246,5.5,0.0384,0],[949,-1465,5.5,2.5213,0],[4239,88,6.4,0.661,0],[56,-3591,6.5,-2.5873,0],[-189,763,6.4,0.0907,0],[-204,762,6.4,0.086,0],[-198,772,6.4,-1.4653,0],[-285,677,3.5,-0.852,0],[923,-2962,6.5,-0.7999,0],[-710,540,5.5,0.2537,0],[-1674,-507,5.5,0.4366,0],[-1698,-428,5.5,-1.2194,0],[-1718,-128,5.5,0.0435,0],[-421,-300,6.4,1.5708,0],[-350,-340,3.5,1.5273,0],[-407,-330,9.6,3.1416,0],[-409,-820,6,-1.3258,0],[-413,-853,6.5,1.6857,0],[-562,-834,5.5,2.7271,0],[-587,-865,6.4,0.49,0],[-857,-997,6.4,0.2783,0],[-763,-969,6.4,0.4939,0],[-302,1038,6.4,1.7258,0],[-248,-1010,12.8,-1.1501,0],[-190,-1173,6.5,-2.9341,0],[-142,-1330,3.5,0.2615,0],[-127,-1390,3.5,-2.8799,0],[24,-1952,3.5,3.094,0],[219,-2697,5.5,-2.9617,0],[230,-2707,12.8,-1.3068,0],[235,-2694,6,-3.0585,0],[225,-2685,12.8,-1.3182,0],[320,-3084,5.5,-0.1419,0],[342,-3096,6.4,0.0624,0],[327,-3075,12.8,-1.3068,0],[336,-3107,12.8,-1.3258,0],[401,-3391,5.5,-0.5543,0],[404,-3406,5.5,0.9273,0],[459,-3618,6.5,0.3488,0],[465,-3638,6.5,-3.0962,0],[476,-3645,12.8,-1.3204,0],[513,-3786,12.8,-1.3156,0],[596,-4140,3.5,0.2838,0],[604,-4168,3.5,3.0648,0],[621,-4233,5.5,-2.8501,0],[938,-4108,5.5,-0.588,0],[937,-4096,6.5,-2.3127,0],[925,-4099,5.5,2.583,0],[926,-4112,6.5,-2.0899,0],[923,-4110,6.5,0.7419,0],[633,-4243,12.8,-1.2925,0],[696,-4412,5.5,-0.4939,0],[653,-4355,3.5,0.343,0],[-332,-726,7,-1.4322,0],[-338,-727,7,1.7212,0],[196,-106,5.5,-1.0563,1],[374,-48,6.4,-3.0342,1],[-1655,8,6.4,-1.7467,0],[-1708,-283,5.5,-0.1942,0],[-1580,-643,5.5,0.8903,1],[-1566,-644,5.5,-0.6909,0],[-1108,-973,5.5,-0.5476,0],[-1264,-1653,6.4,-0.4993,0],[-1179,-1676,6.4,0.4311,1],[-752,-1129,6,0.3267,0],[-655,-1096,6,0.3274,0],[-644,-1100,5.5,1.7682,0],[-640,-1090,6,0.316,0],[-649,-1086,5.5,-1.1071,0],[-393,-1011,6,0.3029,0],[-389,-981,6.5,1.7834,0],[-351,-1204,6,-2.8447,0],[-336,-1213,6,1.7682,0],[-330,-1199,6.5,-2.9442,0],[-258,-1615,5.5,0.2268,0],[-287,-1505,6,1.7484,0],[-278,-1619,5.5,0.1853,0],[-671,-2437,3.2,0.7497,0],[-265,-1622,6,1.7608,0],[-230,-1802,6,1.7682,0],[-402,-2054,6,0.2663,0],[-799,-1441,6.4,-2.8578,0],[-805,-1338,6,-2.8786,0],[-803,-1376,5.5,-1.3346,0],[-753,-1795,5.5,0.7584,0],[-672,-1931,5.5,-2.8753,0],[-763,-1792,5.5,-1.0883,0],[-765,-1805,5.5,0.7454,0],[-1010,-2002,5.5,-2.0344,0],[-685,-1924,5.5,-1.0475,0],[-457,-1885,5.5,1.8124,0],[-594,-1280,6,-2.8292,0],[-612,-1285,6,-2.8776,0],[574,-134,6.5,-2.8776,0],[590,-143,6.4,-1.2925,0],[584,-124,5.5,-1.249,0],[610,-211,6.4,-1.249,0],[667,-580,6.4,0.245,0],[296,-1008,5.5,-2.8357,0],[318,-1120,5.5,0.2992,0],[314,-1138,5.5,1.8417,0],[206,-1172,6.4,1.8546,0],[376,-1332,5.5,0.302,0],[308,-1109,5.5,1.7274,0],[360,-1337,5.5,-2.8387,0],[272,-1364,5.5,-2.8362,0],[279,-1425,6,-1.3135,0],[330,-2134,3.5,0.1974,0],[347,-2158,3.5,-1.3886,0],[387,-2160,6,0.2247,0],[797,-692,5.5,-2.4559,0],[842,-834,5.5,-2.705,0],[893,-916,6.4,-1.1577,0],[913,-928,5.5,0.3218,0],[884,-937,5.5,0.2709,0],[905,-942,6.4,-1.1568,0],[932,-1042,5.5,0.3588,0],[951,-1050,6.4,-1.212,0],[-1291,-1632,6.5,1.3854,1],[-1415,-1915,5.5,2.6012,0],[-1338,-2393,6.5,2.2988,0],[-1154,-2385,5.5,0.7198,0],[-1082,-2340,5.5,-0.7157,0],[-819,-2577,3.2,0.7266,0],[-806,-2565,3.2,0.7532,0],[-819,-2566,5.5,-0.661,0],[-809,-2575,5.5,-0.7086,0],[-739,-2649,3.2,0.7635,0],[-726,-2646,5.5,-0.7023,0],[-685,418,5.5,0.2094,0],[-672,277,5.5,-3.0343,0],[-607,333,5.5,1.9456,0],[-654,-51,5.5,0,0],[-663,-36,6,1.3258,0],[-687,-50,5.5,-2.9499,0],[-962,-656,5.5,2.9873,0],[-458,-579,6,-1.349,0],[-649,-319,5.5,-2.7543,0],[-643,-310,6,-1.0265,0],[-919,-664,5.5,2.2731,0],[-961,-684,6,0.9273,0],[-724,-356,6,1.2793,0],[-680,-78,6,-1.98,0],[-495,580,5.5,2.2368,0],[401,-46,3.5,-2.6779,0],[289,-479,5.5,-0.4324,0],[307,-428,5.5,2.2655,0],[381,-363,5.5,-2.2997,0],[468,-249,5.5,2.2318,0],[615,-225,6.4,-1.2692,0],[-1707,-150,5.5,-1.6775,0],[1040,-1256,6.4,0.6823,0],[1034,-1226,6.4,-1.0122,0],[1068,-1245,5.5,-3.0309,0],[1155,-1379,5.5,0.5191,0],[1143,-1385,5.5,0.5191,0],[1423,-2013,6,0.0918,0],[1435,-1999,6.5,1.7455,0],[1016,-2365,5.5,-1.0304,0],[1414,-2104,6.5,0.6005,0],[1423,-2112,5.5,-1.4114,0],[1954,-1875,6,0.3347,0],[1025,-2381,5.5,-1.1071,0],[1013,-2379,6.5,0.5468,0],[1093,-2326,6.5,0.6037,0],[627,-2629,6.5,0.6311,0],[616,-2633,6,2.3562,0],[1014,-3039,5.5,-2.191,0],[882,-2919,6.5,-0.8207,0],[996,-3040,6.5,-0.814,0],[1014,-3060,6.5,-0.8491,0],[1194,-3333,6.5,-1.0714,0],[1209,-3515,5.5,-0.7854,0],[1229,-3537,5.5,-0.7854,0],[1141,-3666,5.5,-0.6023,0],[1112,-3780,6.5,-1.7846,0],[1123,-3748,6.5,-1.9656,0],[1077,-3932,6.5,-2.0344,0],[1065,-3934,5.5,-0.6107,0],[1078,-3945,5.5,-0.7266,0],[1066,-3946,6.5,-2.2475,0],[1225,-3510,6.5,-1.9543,0],[1164,-3682,5.5,-0.5713,0],[1214,-3537,6.5,-1.9928,0],[1158,-3665,6.5,-1.9769,0],[1147,-3691,6.5,-1.9724,0],[1124,-3767,5.5,-0.6107,0],[324,-2180,6,1.6952,0],[655,-1012,5.5,0.3163,0],[607,-1148,5.5,0.3145,0],[684,-1669,6.4,0.4939,0],[948,-1435,6.4,1.0931,0],[268,-3600,6.5,2.8706,0],[-732,-3029,6,1.0122,0],[-945,-2849,3.2,0.8442,0],[-1249,-2492,6.5,2.2957,0],[-671,-3099,6.5,2.4062,0],[-743,-3048,6,1.0769,0],[-731,-3046,6.5,2.415,0],[-957,-2861,3.2,0.7854,0],[-1032,-2781,6.5,2.4117,0],[-1045,-2765,6.5,2.0019,0],[-958,-920,6,1.8004,0],[795,1210,5.5,-2.986,0],[1696,-1081,5.5,2.0969,0],[-425,-2012,5.5,1.826,0],[5079,-7921,6.4,-0.9166,0],[-432,-841,6.4,0.1171,0],[-3712,-5035,6.4,-0.0973,0],[-3093,-4791,6.4,0.4729,0],[-3490,-4999,6.4,0.4461,0],[-464,-1861,5.5,1.8355,0],[-2406,-4500,6.4,0.2747,0],[-510,584,6,0.5124,0],[-242,-3597,3.5,-2.1539,0],[137,-3965,3.5,0.7854,0],[91,-3922,3.5,0.5619,0],[108,-3938,3.5,1.759,0],[-1432,-1918,6.5,0.9995,0],[-6163,-5257,3.2,-2.9051,0],[-6165,-5248,3.2,0.225,0],[-401,533,6,1.4601,0],[-122,-1358,12.8,-1.3102,0],[2753,-5905,6.4,-0.5562,1],[2746,-5915,6.4,2.5608,1],[-466,-3317,6.5,2.2934,0],[-409,-3376,6.5,2.3562,0],[-492,599,6,0.7598,0],[403,-3367,12.8,-1.3087,0],[-958,-2849,6.5,2.3946,0],[280,-3794,5.5,-0.7328,0],[608,-204,6.4,-1.2649,0],[432,-305,5.5,-2.2764,0],[405,-336,5.5,-2.2873,0],[470,-262,5.5,-2.2655,0],[325,-427,5.5,-2.2993,0],[146,-96,3.2,0,0],[651,-510,6.4,-1.4601,0],[1153,-1389,6.4,2.075,0],[427,-4919,6.4,-0.04,0],[130,-4881,6.4,-0.3321,0],[-545,-3228,6.5,2.3259,0],[4879,934,6.4,1.4638,0],[31.29,-780,6,-1.3146,0],[74.61,-944,6,-1.315,0],[994,-211.91,5.5,0.2663,1],[-696,189,6,1.946,0],[-756,394,6,1.787,0],[-407.66,478,6,1.477,0],[-752,-749.7,5.5,2.744,0],[-913,-674,5.5,2.285,0],[570,1847.28,6.4,0.74376,0],[-427.18,1077,5.5,1.63688,1],[-384,1288.5,5.5,0.46365,0],[-1556,1103.27,5.5,-0.67086,1]]
+zebraSites.push(...engelsCrossings,[-1589,312,5.5,0,0],[-1983,1683,5.5,-.852,0])
 const qualityFactors={low:.375,medium:.625,high:1}
 let quality='high',viewRange=1
 try{
@@ -502,7 +793,7 @@ function streetNetwork(){
  streetsByPath=new Map()
  const network=d.r.map(([w,name,a],id)=>{
   let [count,back,major,walk]=roadTags[id]||[]
-  if(parkLane(id)||fitnessLane(id))walk=1
+  if(parkLane(id)||fitnessLane(id)||sanLane(id)||valleyLane(id)||parkClimbLane(id))walk=1
   let lanes=count||max(1,round(w/3.2))
   let split=back??max(1,floor(lanes/2))
   let r={paved:w<4.5&&name&&motor.has(a.join()),w,name,a,lanes,split,major,walk,marked:!walk&&lanes>1&&(major||count||w>=6),lines:new Map()}
@@ -542,23 +833,94 @@ function markings(c,roads,junctions,x,z,b,real,fine){
  roads.sort((a,b)=>a.w-b.w)
  c.save()
  c.lineCap='round'
+ if(abs(x-1231)<b+183&&abs(z+1586)<b+345)paintKislovodskayaSurface(c,d.r,junctions,real,fine)
+ if(abs(x-1497)<b+100&&abs(z+2280)<b+370)paintAdjarskayaSurface(c,d.r,junctions,real,fine)
+ const schoolRoad=d.r[schoolRoadId]
+ const showSchool=abs(x-1355)<b+418&&abs(z+2595)<b+309
+ const schoolLines=showSchool?splitSchoolLine(schoolRoad[2]):null
+ const schoolWest=schoolLines?path(schoolLines[0]):null
+ if(schoolLines)paintSchoolSurface(c,schoolRoad,schoolLines[1],junctions,real,fine)
  for(let [extra,color] of [[1.94,real?'#aca698':'#e4dac3'],[1.04,'#827f77'],[.87,'#d1cdc0'],[.52,'#484a4b'],[.17,'#757579'],[0,asphalt]]){
   for(let r of roads){
-   if(r.walk||r.a===d.r[396][2]||r.a===d.r[508][2])continue
+   if(r.walk||r.a===d.r[396][2]||r.a===d.r[508][2]||r.a===d.r[530][2]||r.a===d.r[615][2]||r.a===d.r[1674][2]||isDonskayaSurface(r.a,d.r)||isOlSouthSurface(r.a,d.r)||isPruSouthSurface(r.a,d.r)||isUpperDonSurface(r.a,d.r)||isKislovodskayaSurface(r.a,d.r)||isAdjarskayaSurface(r.a,d.r))continue
+   if(schoolWest&&r.a===schoolRoad[2]){
+    c.lineCap='butt'
+    stroke(schoolWest,r.w+extra,color)
+    c.lineCap='round'
+    continue
+   }
+   // Kutuzova's residential connector has a pale worn surface and
+   // irregular shoulders, rather than the standard arterial kerbs.
+   if(r.a===d.r[1008][2]){
+    if(extra===1.94)stroke(r.p,r.w+.64,real?'#88806e':'#a49b89')
+    if(extra===0)stroke(r.p,r.w,real?'#a39782':'#b9ad99')
+    continue
+   }
+   if(r.a===d.r[882][2]){
+    if(extra===1.94||extra===0){
+     const approach=new Path2D()
+     // The gravel ends at Piatigorskaya's curb, before the network node.
+     const a=r.a
+     for(let i=0;i<a.length-2;i+=2)approach.lineTo(a[i],a[i+1])
+     stroke(approach,r.w+(extra?.58:0),extra?
+      (real?'#8a806b':'#b0a28a'):(real?'#a59a83':'#bbad92'))
+    }
+    continue
+   }
+   if(r.a===d.r[361][2]){
+    if(extra===1.94)stroke(r.p,r.w+.61,real?'#a29987':'#b9ac98')
+    if(extra===0)stroke(r.p,r.w,real?'#9b9387':'#afa395')
+    continue
+   }
+   if(r.a===d.r[354][2]||r.a===d.r[2373][2]){
+    if(extra===1.94)stroke(r.p,r.w+.88,real?'#a29a86':'#b6a991')
+    if(extra===0)stroke(r.p,r.w,real?'#827a6e':'#9c9284')
+    continue
+   }
+   if(r.a===d.r[165][2]&&extra===0){
+    stroke(r.p,r.w,real?'#807b71':'#989287')
+    continue
+   }
+   if(r.a===d.r[101][2]){
+    if(extra===1.94)stroke(r.p,r.w+1.2,real?'#8f8678':'#b8ad99')
+    if(extra===1.04)stroke(r.p,r.w+.52,real?'#a29c90':'#c0b7a8')
+    if(extra===0)stroke(r.p,r.w,real?'#827a70':'#aaa297')
+    continue
+   }
+   if(r.a===d.r[299][2]){
+    if(extra===1.94)stroke(r.p,r.w,real?'#8e7c5e':'#ad9b7d')
+    if(extra===0)stroke(r.p,r.w-.85,real?'#a69880':'#bead90')
+    continue
+   }
+   if(r.a===d.r[2317][2]||r.a===d.r[2623][2]){
+    if(extra===1.94)stroke(r.p,r.w+1.05,real?'#918576':'#beb29c')
+    if(extra===0)stroke(r.p,r.w,real?'#78736b':'#aaa69c')
+    continue
+   }
    if(r.w<4.5&&!r.paved){
     if(extra===0)stroke(r.p,r.w+.28,real?'#888684':'#bcb8ae')
     continue
    }
-   stroke(r.p,r.w+extra,color)
+   const marta=r.a===d.r[47][2]||r.a===d.r[1989][2]||r.a===d.r[183][2]
+   stroke(r.pruDefault?.p??r.p,r.w+extra,!extra&&marta?(real?'#777577':'#9a9998'):color)
   }
  }
  c.lineCap='butt'
+ if(abs(x-952)<b+5&&abs(z+1665)<b+5)paintGreenDrain(c,fine)
+ if(abs(x+230)<b+111&&abs(z-2150)<b+496)paintReservoir(c,d.r,real,fine)
+ if(abs(x+2073)<b+382&&abs(z+260)<b+142)paintZelenogorsk(c,d.r,real,fine)
+ if(abs(x-280)<b+440&&abs(z-2050)<b+310)paintDonskayaSurface(c,d.r,real,fine)
+ if(abs(x-550)<b+285&&abs(z-2152)<b+246)paintOlSouthSurface(c,d.r,real,fine)
+ if(abs(x-785)<b+110&&abs(z-2714)<b+372)paintUpperDonSurface(c,d.r,real,fine)
+ if(abs(x-1230)<b+405&&abs(z-2275)<b+67)paintPruSouthSurface(c,d.r,real,fine)
  if(b<=212&&abs(x-245)<b+120&&abs(z+515)<b+135)paintHill(c,d.r,real,fine)
  if(b<=212&&abs(x-495)<b+184&&abs(z+269)<b+178)paintCascade(c,d.r,real,fine)
  if(b<=212&&abs(x-485)<b+173&&abs(z-53)<b+182)paintVol(c,d.r,real,fine)
  if(b<=212&&abs(x+165)<b+164&&abs(z+552)<b+170)paintKirov(c,d.r,real,fine)
  if(b<=212&&abs(x+468)<b+123&&abs(z+585)<b+252)riseSurface(c,d.r,real)
  if(b<=212&&abs(x-340)<b+355&&abs(z+860)<b+305)zhPaint(c,d.r,real,fine)
+ if(abs(x-325)<b+210&&abs(z+669)<b+120)paintElectronicsNarzan(c,x,z,b,fine)
+ if(abs(x-1500)<b+185&&abs(z+916)<b+175)paintJinalStreet(c,d.r,fine)
  if(b<=212&&abs(x-850)<b+240&&abs(z+810)<b+450)paintDz(c,d.r,real,fine)
  if(b<=212&&abs(x-950)<b+328&&abs(z+204)<b+130)perPaint(c,d.r,real,fine)
  if(b<=212&&abs(x-1180)<b+390&&abs(z+94)<b+123)paintSan(c,d.r,real,fine)
@@ -571,9 +933,70 @@ function markings(c,roads,junctions,x,z,b,real,fine){
  if(abs(x+793)<b+272&&abs(z+413)<b+242)paintInter(c,d.r,real,fine&&b<=212)
  if(abs(x+1302)<b+435&&abs(z+294)<b+197)paintKurg(c,d.r,real,fine&&b<=212)
  if(abs(x+1060)<b+401&&abs(z-898)<b+398)paintKat(c,d.r,real,fine&&b<=212)
+ if(abs(x+1204)<b+45&&abs(z-930)<b+44)paintKatOldLane(c,d.r,real,fine&&b<=212)
  if(abs(x+470)<b+286&&abs(z-770)<b+292)paintErm(c,d.r,real,fine&&b<=212)
  if(abs(x-495)<b+247&&abs(z+1034)<b+415)paintZet(c,d.r,real,fine&&b<=212)
  if(abs(x-780)<b+552&&abs(z+902)<b+235)paintVel(c,d.r,real,fine&&b<=212)
+ if(abs(x-70)<b+158&&abs(z+1563)<b+356)paintMos(c,d.r,real,fine&&b<=212)
+ if(abs(x-841)<b+658&&abs(z+915)<b+264)paintShir(c,d.r,real,fine&&b<=212)
+ if(abs(x+951)<b+179&&abs(z-465)<b+102)paintKub(c,d.r,real,fine&&b<=212)
+ if(abs(x+1347)<b+378&&abs(z+210)<b+177)paintRub(c,d.r,real,fine&&b<=212)
+ if(abs(x+1310)<b+370&&abs(z+665)<b+285)paintKrup(c,d.r,real,fine&&b<=212)
+ if(abs(x+1080)<b+195&&abs(z+635)<b+90||abs(x+1705)<b+60&&abs(z+260)<b+235)paintTel(c,d.r,real,fine&&b<=212)
+ if(abs(x+1670)<b+162&&abs(z-250)<b+320)paintUpperKut(c,d.r,real,fine,d.p)
+ if(abs(x+1610)<b+165&&abs(z-436)<b+125)paintHospital(c,real,fine)
+ if(abs(x+1350)<b+355&&abs(z+735)<b+280)paintKut(c,d.r,real,fine&&b<=212)
+ if(abs(x+1510)<b+490&&abs(z+1240)<b+173)paintLake(c,d.r,real,fine,d.p)
+ if(abs(x+955)<b+450&&abs(z+1740)<b+218)paintOst(c,d.r,real,fine)
+ if(abs(x-250)<b+108&&abs(z+1470)<b+350)paintKir(c,d.r,real,fine,d.p)
+ if(abs(x+1040)<b+270&&abs(z+1580)<b+175)paintZan(c,d.r,real,fine,d.p)
+ if(abs(x+710)<b+140&&abs(z+1800)<b+480)paintMed(c,d.r,real,fine)
+ if(abs(x+1280)<b+361&&abs(z+1620)<b+450)paintOct(c,d.r,real,fine,d.p)
+ if(abs(x+1075)<b+364&&abs(z-1440)<b+428)paintEr(c,d.r,real,fine)
+ if(abs(x+1310)<b+270&&abs(z-877)<b+245)paintLom(c,d.r,real,fine)
+ if(abs(x+540)<b+190&&abs(z-1270)<b+244)paintPod(c,d.r,real,fine)
+ if(abs(x-1370)<b+460&&abs(z+550)<b+185)paintVoy(c,d.r,real,fine)
+ if(abs(x-355)<b+497&&abs(z-1795)<b+438)paintPru(c,d.r,real,fine&&b<=212)
+ if(abs(x+84)<b+190&&abs(z-1230)<b+265)paintOl(c,d.r,real)
+ if(abs(x-370)<b+397&&abs(z-1193)<b+48)paintPik(c,d.r,real)
+ if(abs(x-420)<b+580&&abs(z-1090)<b+170)paintProf(c,d.r,real,fine&&b<=212)
+ if(abs(x-896)<b+565&&abs(z+1007)<b+240)paintZhuk(c,d.r,d.zhPaths,real,fine&&b<=212)
+ if(abs(x-2070)<b+305&&abs(z+462)<b+160)paintDob(c,d.r,real,fine&&b<=212)
+ if(abs(x-1420)<b+285&&abs(z+1225)<b+170)paintGaidarSurface(c,d.r,real,fine)
+ if(abs(x-1290)<b+132&&abs(z+1300)<b+75)paintGaidarWest(c)
+ if(abs(x-1625)<b+62&&abs(z+1111)<b+32)paintGaidarEast(c)
+ if(abs(x-1582)<b+86&&abs(z+1308)<b+128)paintKrasnogvardeyskaya(c,fine)
+ if(abs(x-1595)<b+184&&abs(z+1472)<b+116)paintRevolyutsiiEast(c,d.r,real,fine)
+ if(abs(x-1997)<b+155&&abs(z+1245)<b+99)paintRevolyutsiiHomes(c,d.r,real,fine)
+ if(abs(x-2285)<b+150&&abs(z+1380)<b+170)paintRevolyutsiiCemetery(c,d.r,real,fine)
+ if(abs(x-456)<b+100&&abs(z+1310)<b+57)paintNelyubinaEast(c,d.r,real,fine)
+ if(abs(x-885)<b+85&&abs(z+1158)<b+70)paintKollektivEast(c,d.r,real,fine)
+ if(abs(x-766)<b+22&&abs(z+1228)<b+22)paintKollektivWest(c,d,real)
+ if(abs(x-590)<b+226&&abs(z+1600)<b+116)paintOrdzhSurface(c,d.r,real,fine)
+ if(abs(x-1460)<b+103&&abs(z+1718)<b+61)paintMineral(c,d.r,real,fine)
+ if(abs(x-712)<b+91&&abs(z+1540)<b+55)paintOrdzhEast(c,d.r,real,fine)
+ if(abs(x-1170)<b+175&&abs(z+2600)<b+247)paintEngels(c,real,fine)
+ if(abs(x-1440)<b+490&&abs(z+1390)<b+285)paintVashMarkings(c,d.r)
+ if(abs(x-2200)<b+105&&abs(z+2280)<b+115)paintZmk(c)
+ if(abs(x-1130)<b+312&&abs(z+1550)<b+198)paintVashWest(c,fine&&b<=212)
+ if(abs(x-1700)<b+290&&abs(z+1260)<b+190)paintVashEast(c,d.r,real)
+ if(abs(x-1505)<b+88&&abs(z+1573)<b+166)paintVeselayaNorth(c,d.r,fine&&b<=212)
+ if(abs(x-1370)<b+56&&abs(z+1350)<b+90)paintVeselayaCourt(c,d.r,fine)
+ if(fine&&abs(x-1136)<b+4&&abs(z+1217)<b+4)paintPyatBump(c)
+ if(abs(x-1600)<b+417&&abs(z+557)<b+170)paintDek(c,d.r,real,fine&&b<=212)
+ if(abs(x+1706)<b+153&&abs(z+625)<b+215)paintLin(c,d.r,real,fine&&b<=212)
+ if(abs(x+509)<b+121&&abs(z+1671)<b+409)paintGub(c,d.r,real,fine&&b<=212)
+ if(abs(x+316)<b+124&&abs(z+1628)<b+452)paintKui(c,d.r,real,fine&&b<=212)
+ if(abs(x+1380)<b+320&&abs(z+942)<b+210)paintOz(c,d.r,real,fine&&b<=212)
+ if(abs(x+445)<b+155&&abs(z+180)<b+215)paintRow(c,d.r,real,fine)
+ if(abs(x-216)<b+130&&abs(z-231)<b+105){
+  paintGorPark(c,d.r,real,fine)
+  paintGorWalk(c,d.r,real,fine)
+ }
+ if(abs(x-175)<b+165&&abs(z-135)<b+84)paintLuch(c,d.r,real,fine)
+ if(abs(x-79)<b+39&&abs(z-340)<b+46)paintLuchService(c,d.r,real,fine)
+ if(abs(x-715)<b+28&&abs(z-1432)<b+24)paintWoodGate(c,d.r,real,fine)
+ if(abs(x-570)<b+710&&abs(z-1400)<b+240)paintWood(c,d.r,real,fine)
  // Cut the paint back at intersections; curbs are already joined by stroke order.
  const mask=new Path2D()
  mask.rect(x-b,z-b,2*b,2*b)
@@ -605,9 +1028,13 @@ function markings(c,roads,junctions,x,z,b,real,fine){
    shoulder.addPath(cut,new DOMMatrix().translate(u,v).rotate(Math.atan2(dz,dx)*180/PI))
   }
  }
- for(let r of roads){
+ for(const street of roads){
+  let r=schoolLines&&street.a===schoolRoad[2]?{...street,a:schoolLines[0],lines:new Map()}:street
   let {w,lanes,split,major,marked}=r
-  if(r.walk||w<4.5||r.a===d.r[508][2])continue
+  if(r.a===d.r[530][2]){paintReservoirCenter(c,r.a);continue}
+  if(r.a===d.r[615][2]||isDonskayaSurface(r.a,d.r)||isOlSouthSurface(r.a,d.r)||isPruSouthSurface(r.a,d.r)||isUpperDonSurface(r.a,d.r)||isKislovodskayaSurface(r.a,d.r)||isAdjarskayaSurface(r.a,d.r))continue
+  if(r.walk||w<4.5||r.a===d.r[508][2]||r.a===d.r[299][2]||r.a===d.r[361][2])continue
+  if(r.pruDefault)r=r.pruDefault
   if(fine){
    for(let sign of [-1,1]){
     stroke(stripe(r,sign*(w/2+.34)),.17,'#807e77',[.045,1.15])
@@ -622,6 +1049,82 @@ function markings(c,roads,junctions,x,z,b,real,fine){
     }
    }
   }
+  if(r.a===d.r[69][2]||r.a===d.r[18][2]||r.a===d.r[1401][2]||r.a===d.r[357][2])continue
+  if(r.a===d.r[354][2]){
+   stroke(stripe(r,0),.13,'#eae6d9')
+   continue
+  }
+  if(r.a===d.r[2373][2]){
+   const line=stripe(r,0)
+   for(const broken of [false,true]){
+    c.save()
+    c.beginPath()
+    if(!broken)c.rect(x-b,z-b,2*b,2*b)
+    c.rect(-2038,1695,26,38)
+    c.clip('evenodd')
+    stroke(line,.13,'#eae6d9',broken?[2,3]:[])
+    c.restore()
+   }
+   continue
+  }
+  if(r.a===d.r[417][2]){
+   c.save()
+   c.beginPath();c.rect(2180,1877,338,480);c.clip()
+   stroke(stripe(r,0),.14,'#e7e5dc')
+   c.restore()
+   continue
+  }
+  if(r.a===d.r[384][2])continue
+  if(r.a===d.r[105][2]||r.a===d.r[618][2]||r.a===d.r[1967][2])continue
+  if(r.a===d.r[1109][2]||r.a===d.r[1110][2])continue
+  if(r.a===d.r[2001][2]||r.a===d.r[382][2]||r.a===d.r[588][2]||r.a===d.r[1987][2])continue
+  if(r.a===d.r[2000][2]||r.a===d.r[623][2]||r.a===d.r[1966][2]||r.a===d.r[1730][2])continue
+  if(r.a===d.r[166][2]||r.a===d.r[3138][2])continue
+  if(r.a===d.r[362][2])continue
+  if(r.a===d.r[443][2]||r.a===d.r[437][2])continue
+  if(r.a===d.r[429][2]||r.a===d.r[431][2]||r.a===d.r[1425][2])continue
+  if(r.a===d.r[956][2]||r.a===d.r[957][2])continue
+  if(r.a===d.r[472][2]||r.a===d.r[2576][2]||r.a===d.r[1387][2]||r.a===d.r[1386][2]||r.a===d.r[526][2])continue
+  if(r.a===d.r[459][2]||r.a===d.r[1885][2])continue
+  if(r.a===d.r[483][2])continue
+  if([390,387,350,2729,2969,1887].some(i=>r.a===d.r[i][2]))continue
+  if(r.a===d.r[57][2]||r.a===d.r[1784][2])continue
+  if(r.a===d.r[2946][2]||r.a===d.r[1428][2])continue
+  if(r.a===d.r[37][2]||r.a===d.r[48][2]||r.a===d.r[928][2]||r.a===d.r[2957][2])continue
+  if(r.a===d.r[33][2]||r.a===d.r[378][2]||r.a===d.r[381][2]||r.a===d.r[973][2])continue
+  if(r.a===d.r[47][2]||r.a===d.r[1989][2]||r.a===d.r[183][2]){
+   const solid=r.a===d.r[47][2]?[[292,339]]:r.a===d.r[1989][2]?[[424,455],[625,660]]:[[676,725],[800,819]]
+   const line=stripe(r,0)
+   c.save()
+   c.beginPath()
+   c.rect(x-b,z-b,2*b,2*b)
+   for(const [left,right] of solid)c.rect(left,-1880,right-left,360)
+   c.clip('evenodd')
+   stroke(line,.14,'#eeece5',[3.1,4.9])
+   c.restore()
+   for(const [left,right] of solid){
+    c.save()
+    c.beginPath();c.rect(left,-1880,right-left,360);c.clip()
+    stroke(line,.14,'#eeece5')
+    c.restore()
+   }
+   continue
+  }
+  if(r.a===d.r[19][2]){
+   stroke(stripe(r,0),.143,'#ede9dc',[3,4.8])
+   for(const [i,j] of [[0,12],[18,36],[44,50],[60,70]])stroke(stripe({a:r.a.slice(i,j),lines:new Map()},0),.15,'#ede9dc')
+   continue
+  }
+  if(r.a===d.r[380][2]){
+   c.save();c.beginPath();c.rect(-1100,-977,65,100);c.clip()
+   stroke(stripe(r,0),.14,'#f6f1e2',[3,6]);c.restore();continue
+  }
+  if(r.a===d.r[608][2]||r.a===d.r[160][2])continue
+  if(r.a===d.r[595][2])continue
+  if(r.a===d.r[603][2]||r.a===d.r[604][2]||r.a===d.r[612][2]||r.a===d.r[613][2])continue
+  if(r.a===d.r[446][2]||r.a===d.r[442][2])continue
+  if(r.a===d.r[8][2])continue
+  if(r.a===d.r[876][2]||r.a===d.r[421][2])continue
   if(r.a===d.r[54][2]||r.a===d.r[55][2])continue
   if(r.a===d.r[53][2]){
    c.save();c.beginPath();c.rect(295,-1040,341,159);c.clip()
@@ -848,8 +1351,14 @@ function roadDetail(mat){
  mat.onBeforeCompile=s=>{
   s.uniforms.patchCenter={value:near.position}
   let decl='uniform vec3 patchCenter;\n',body='#include <map_fragment>\nvec2 streetXZ=(vMapUv-.5)*vec2(3200.,-3200.)+patchCenter.xz;\n'
+  body+='if(streetXZ.x> -10925. && streetXZ.x< -10490. && streetXZ.y>1620. && streetXZ.y<2070.)discard;\n'
   // On tablets the near mesh reuses the full-city survey as its permanent base.
   if(touchDevice)body+='diffuseColor.rgb=texture2D(map,vec2(.5,.4375)+streetXZ/vec2(16000.,-16000.)).rgb;\n'
+  if(touchDevice){
+   s.uniforms.honeyMap={get value(){return westernGround.material.map}}
+   decl+='uniform sampler2D honeyMap;\n'
+   body+='vec2 westUv=(streetXZ-vec2(-10000.,1600.))/vec2(4000.,-4000.)+.5; if(streetXZ.x< -8000.){diffuseColor.rgb=vec3(.254,.30,.143); if(all(greaterThanEqual(westUv,vec2(0.)))&&all(lessThanEqual(westUv,vec2(1.))))diffuseColor.rgb=texture2D(honeyMap,westUv).rgb;}\n'
+  }
   levels.forEach(({center,map,span},i)=>{
    s.uniforms['streetOrigin'+i]=center;s.uniforms['streetMap'+i]=map
    decl+='uniform vec2 streetOrigin'+i+'; uniform sampler2D streetMap'+i+';\n'
@@ -900,6 +1409,7 @@ function roadDetail(mat){
 }
 function roads(){
  const {network,junctions}=streetNetwork()
+ const parkTracks=terrenkurWalkPaths(d)
  let items=[]
  function add(a,fill,width=0,dash=false){
   let l=Infinity,r=-l,t=l,b=r
@@ -908,24 +1418,40 @@ function roads(){
  }
  for(let [a,...holes] of city.woods){let p=add(a,'#82b277');for(let h of holes)p.addPath(path(h))}
  for(let a of d.g)add(a,'#94bf7f')
- for(let a of d.lake)add(a,'#53afc9')
+ for(const [i,a] of d.lake.entries())if(i!==51)add(a,'#53afc9')
+ add(mirrorPondOutline.flat(),'#596b61')
  for(let [n,a,scale=1] of d.w){
   const water=new Path2D()
   water.moveTo(a[0],a[1])
   for(let i=2;i<a.length-2;i+=2)water.quadraticCurveTo(a[i],a[i+1],(a[i]+a[i+2])/2,(a[i+1]+a[i+3])/2)
   water.lineTo(a.at(-2),a.at(-1))
-  for(const [color,w] of [['#8b8971',8.4],['#54aac8',6],['#517e82',3.6]]){
+  const palette=riverPalette(n)
+  for(const [color,w] of palette){
    add(a,color,w*scale);items.at(-1).p=water
   }
  }
- addParkPaths(add,d.p,city.woods)
+ addCastleGround(add)
+ honeyGroundPaint(add,honeyData)
+ addParkPaths(add,d.p.filter(([, ,line])=>!isRingPath(line)),city.woods)
+ addRingPaths(add,d.p)
  for(let a of d.t)add(a,'#686358',3.6)
  // Station promenade and the paved access loop.
  add([56,-123,119,-123,155,-114,188,-99,188,-89,158,-98,129,-103,62,-105],'#d4b898')
  add([61,-107,130,-105,152,-98,137,-94,116,-80,100,-76,84,-82,61,-98],'#797979')
  add([152,-88,179,-80,183,-86,160,-97],'#cdb49a')
- for(let [id,[w,n,a]] of d.r.entries())if(id!==396&&id!==508&&id!==81&&id!==1685&&!lunaLane(id)&&!parkLane(id)&&!fitnessLane(id))add(a,'#fcf3dc',w+3.4)
- for(let [id,[w,n,a]] of d.r.entries())if(id!==396&&id!==508&&id!==81&&id!==1685&&!lunaLane(id)&&!parkLane(id)&&!fitnessLane(id))add(a,w<4?'#bcb8ae':'#919599',w+.45)
+ const schoolRoad=d.r[schoolRoadId],schoolLines=splitSchoolLine(schoolRoad[2])
+ const pruDefault=pruSouthDefaultLine(d.r[1093][2])
+ for(let [id,[w,n,a]] of d.r.entries())if(id!==396&&id!==508&&id!==530&&id!==615&&id!==1674&&!donskayaSurfaceIds.has(id)&&!olSouthSurfaceIds.has(id)&&!pruSouthSurfaceIds.has(id)&&!upperDonSurfaceIds.has(id)&&!kislovodskayaSurfaceIds.has(id)&&!adjarskayaSurfaceIds.has(id)&&id!==81&&id!==1685&&!lunaLane(id)&&!parkLane(id)&&!fitnessLane(id)&&!sanLane(id)&&!valleyLane(id)&&!parkClimbLane(id)&&id!==462&&id!==463)add(id===schoolRoadId?schoolLines[0]:id===1093?pruDefault:a,'#fcf3dc',w+3.4)
+ for(let [id,[w,n,a]] of d.r.entries())if(id!==396&&id!==508&&id!==530&&id!==615&&id!==1674&&!donskayaSurfaceIds.has(id)&&!olSouthSurfaceIds.has(id)&&!pruSouthSurfaceIds.has(id)&&!upperDonSurfaceIds.has(id)&&!kislovodskayaSurfaceIds.has(id)&&!adjarskayaSurfaceIds.has(id)&&id!==81&&id!==1685&&!lunaLane(id)&&!parkLane(id)&&!fitnessLane(id)&&!sanLane(id)&&!valleyLane(id)&&!parkClimbLane(id)&&id!==462&&id!==463)add(id===schoolRoadId?schoolLines[0]:id===1093?pruDefault:a,w<4?'#bcb8ae':'#919599',w+.45)
+ addReservoirBase(add,d.r)
+ addZelenogorskBase(add,d.r)
+ addDonskayaBase(add,d.r)
+ addOlSouthBase(add,d.r)
+ addUpperDonBase(add,d.r)
+ addKislovodskayaBase(add,d.r)
+ schoolBase(add,schoolRoad,schoolLines[1])
+ addAdjarskayaBase(add,d.r)
+ addPruSouthBase(add,d.r)
  addAviation(add,d.r)
  addLenin(add,d.r)
  add(d.r[396][2],'#b7a991',2.86)
@@ -935,6 +1461,7 @@ function roads(){
  addParkLane(add,d.r)
  for(let r of network){
   r.p=path(r.a)
+  if(r.a===d.r[1093][2])r.pruDefault={...r,a:pruDefault,p:path(pruDefault),lines:new Map()}
   let xs=r.a.filter((_,i)=>!(i%2)),zs=r.a.filter((_,i)=>i%2)
   r.left=min(...xs);r.right=max(...xs);r.top=min(...zs);r.bottom=max(...zs)
  }
@@ -943,9 +1470,10 @@ function roads(){
   let [tx,c]=old?[old,old.image.getContext('2d')]:texture(size),s=size/span,b=span/2+20
   c.resetTransform();c.clearRect(0,0,size,size)
   const real=on.real!==false
+  c.fillStyle=real?'#848b58':'#ced3a9';c.fillRect(0,0,size,size)
   if(real&&survey)c.drawImage(survey,(x+8000-span/2)/10,(z+9000-span/2)/10,span/10,span/10,0,0,size,size)
-  else{c.fillStyle=real?'#848b58':'#ced3a9';c.fillRect(0,0,size,size)}
   c.setTransform(s,0,0,s,size/2-x*s,size/2-z*s);c.lineJoin=c.lineCap='round'
+  if(abs(x+923)<b+156&&abs(z-975)<b+154)ravineWater(c,real)
   for(let o of items){
    if(!real&&(o.fill==="#8b8971"||o.fill==="#517e82"))continue
    if(o.r<x-b||o.l>x+b||o.b<z-b||o.t>z+b)continue
@@ -953,7 +1481,8 @@ function roads(){
    if(o.width){c.lineWidth=real&&o.fill==='#fcf3dc'?o.width-1.6:o.width;c.strokeStyle=parkPaint(c,tint,s);if(o.dash)c.setLineDash([3,5]);c.stroke(o.p);if(o.dash)c.setLineDash([])}
    else{c.fillStyle=tint;c.fill(o.p,'evenodd')}
   }
-  if(span<=3200)markings(c,network.filter(r=>(span<=384||r.major||/Победы/.test(r.name))&&r.right>=x-b&&r.left<=x+b&&r.bottom>=z-b&&r.top<=z+b),junctions,x,z,b,real,span<=112)
+  if(span<=3200)markings(c,network.filter(r=>r.a!==d.r[462][2]&&r.a!==d.r[463][2]&&(span<=384||r.major||/Победы/.test(r.name))&&r.right>=x-b&&r.left<=x+b&&r.bottom>=z-b&&r.top<=z+b),junctions,x,z,b,real,span<=112)
+  if(abs(x+2229)<b+25&&abs(z+4620)<b+82)paintRingGround(c,real,span<=112)
   if(span<=384&&abs(x-103)<b+28&&abs(z+100)<b+6){
    c.save();c.translate(79.5,-98.0);c.rotate(.03)
    c.fillStyle='#e9e4cf'
@@ -969,6 +1498,45 @@ function roads(){
   if(abs(x+470)<b+170&&abs(z-393)<b+270)paintBend(c,d.r,real)
   if(abs(x-680)<b+290&&abs(z+90)<b+76)paintHerzen(c,d.r,real)
   if(abs(x+278)<b+165&&abs(z-454)<b+336)paintMira(c,d.r,real)
+  if(abs(x-1070)<b+82&&abs(z-214)<b+70)paintSanPines(c,d.r,real,span<=112)
+  if(abs(x-1085)<b+205&&abs(z-240)<b+280)paintSanTrail(c,d.r,real,span<=112)
+  if(abs(x+967)<b+98&&abs(z-1016)<b+111)paintRavine(c,d.r,real,span<=112)
+  if(abs(x+535)<b+120&&abs(z-1095)<b+119)paintKabLane(c,d.r,real,span<=112)
+  if(abs(x+590)<b+11&&abs(z-1133)<b+11)paintKabMid(c,d.r,real,span<=112)
+  if(abs(x-565)<b+18&&abs(z-45)<b+13)paintCascadeCourt(c,d.r,real,span<=112)
+  if(abs(x-489)<b+38&&abs(z+133)<b+38)paintHerzenCourt(c,d.r,real,span<=112)
+  if(abs(x-431)<b+50&&abs(z-68)<b+23)paintVolodCourt(c,d.r,real,span<=112)
+  if(abs(x-1405)<b+26&&abs(z-1358)<b+24)paintParkCrest(c,d.r,real,span<=112)
+  if(abs(x-2584)<b+74&&abs(z-2323)<b+40)paintForestRoad(c,d.r,real,span<=112)
+  if(abs(x-2590)<b+44&&abs(z-2330)<b+29)paintForestLot(c,d.r,real,span<=112)
+  if(abs(x-1840)<b+325&&abs(z-1699)<b+112)paintZarya(c,d.r,d.p,real,span<=112)
+  if(abs(x-2171)<b+70&&abs(z-1830)<b+70)paintPrudPost(c,d.r,real,span<=112)
+  if(abs(x-1395)<b+151&&abs(z-1242)<b+435)paintClimb(c,d.r,real,span<=112)
+  if(abs(x-1400)<b+48&&abs(z-699)<b+133)paintValleySouth(c,d.r,real,span<=112)
+  if(abs(x-1735)<b+465&&abs(z-466)<b+172)paintValley(c,d.r,d.p,real,span<=112)
+  if(abs(x-1419)<b+16&&abs(z-584)<b+11)paintRoseKiosk(c,d.r,real,span<=112)
+  if(abs(x-170)<b+75&&abs(z+731)<b+46)paintHealing(c,d.r,real,span<=112)
+  if(abs(x-126)<b+98&&abs(z+535)<b+42)paintVilla(c,d.r,real,span<=112)
+  if(abs(x+123)<b+182&&abs(z-747)<b+194){
+   paintLowerAlley(c,d.r,real,span<=112)
+   paintParkGate(c,d.r,real,span<=112)
+   paintParkCafe(c,d.r,real,span<=112)
+   paintFortYard(c,d.r,real,span<=112)
+  }
+  if(abs(x+385)<b+105&&abs(z-701)<b+79)paintKolWalk(c,d.r,real,span<=112)
+  if(abs(x+420)<b+120&&abs(z-560)<b+103){
+   paintClinicDrive(c,d.r,real,span<=112)
+   paintClinicCourt(c,d.r,real,span<=112)
+   paintChapelGate(c,d.r,real,span<=112)
+   paintErmGate(c,d.r,real,span<=112)
+  }
+  if(span<=384&&abs(x+360)<b+100&&abs(z-550)<b+200)paintMiraQuarter(c,real,span<=112)
+  if(abs(x+413)<b+150&&abs(z-315)<b+184){
+   paintMirWall(c,d.r,real,span<=112)
+   paintMirPlaza(c,d.r,real,span<=112)
+   paintGarden(c,d.r,real,span<=112)
+   paintSap(c,d.r,real,span<=112)
+  }
   if(abs(x+567)<b+44&&abs(z+307)<b+11)paintEskovaSteps(c,d.r)
   if(abs(x+406)<b+110&&abs(z+97)<b+227)paintBirch(c,d.r,real)
   if(abs(x+366)<b+79&&abs(z+551)<b+228)paintFirst(c,real)
@@ -993,7 +1561,7 @@ function roads(){
   if(abs(x-522)<b+39&&abs(z+3749)<b+48)paintGrand94(c)
   if(abs(x-560)<b+49&&abs(z+3910)<b+107)paintDom98(c)
   if(abs(x-627)<b+122&&abs(z+4230)<b+255)paint151(c,d.r,real?surfaces['#919599']:'#919599')
-  if(abs(x+239)<b+75&&abs(z+133)<b+167)paintLowerWalk(c)
+  if(abs(x+136)<b+155&&abs(z+133)<b+167)paintLowerWalk(c,d.r,span<=112)
   if(abs(x+117)<b+108&&abs(z-60)<b+158)paintRebrova(c,d.r)
   if(abs(x+100)<b+125&&abs(z+105)<b+38)paintMarks(c,d.r)
   if(abs(x-99)<b+76&&abs(z+96)<b+49)paintStationDrive(c,d.r)
@@ -1011,10 +1579,14 @@ function roads(){
    paintFuel1b(c)
   }
   if(abs(x+136)<b+144&&abs(z+24)<b+253)paintCourts(c,d.r,x,z,b,span<=112)
+  if(abs(x+106)<b+112&&abs(z+150)<b+228)paintSafCourt(c,d.r,span<=112)
+  if(abs(x+75)<b+23&&abs(z+414)<b+32)paintSafNorth(c,d.r,real,span<=112)
   if(abs(x-194)<b+158&&abs(z+210)<b+171)paintDepot(c,d.r,x,z,b,span<=112)
   if(abs(x-606)<b+49&&abs(z+4082)<b+48)paintOver151(c)
   if(abs(x-574)<b+42&&abs(z+4154)<b+34)paintFuel151(c)
   if(abs(x-635)<b+25&&abs(z+4292)<b+55)paintEuro157(c)
+  if(abs(x+120)<b+245&&abs(z-456)<b+400)paintLowerPark(c,real,span<=112,x,z,b)
+  paintTerrenkur(c,'all',parkTracks,x,z,b,span)
   tx.needsUpdate=true
   return tx
  }
@@ -1030,6 +1602,8 @@ function terrain(){
  ground=new T.Mesh(geo,mat);ground.receiveShadow=true;scene.add(ground)
  near=new T.Mesh(new T.PlaneGeometry(3200,3200,160,160).rotateX(-PI/2),new T.MeshLambertMaterial())
  near.receiveShadow=true;scene.add(near)
+ westernGround=westTerrain(scene,height,paint,near)
+ honeyDetailGround=honeyDetail(scene,height,paint)
  if(touchDevice)near.material.map=ground.material.map
  detailMaps=roadDetail(near.material)
  updateNear(true)
@@ -1094,24 +1668,16 @@ function windows(){
  for(let t of [tx,lit])t.wrapS=t.wrapT=T.RepeatWrapping
  return new T.MeshLambertMaterial({map:tx,emissiveMap:lit,emissive:0xffffff,emissiveIntensity:0,vertexColors:true,side:T.DoubleSide})
 }
-// Kutuzova 46 follows the surveyed footprints. At 127 the source has
-// access lanes but no main buildings. The volumes there are approximate.
 function registerHospitals(){
- const wing=(x,z,w,d,f,n)=>{
-  const l=x-w/2,r=x+w/2,t=z-d/2,b=z+d/2
-  return city.b.push(['public',f*3.8+.65,f,'model',n,[l,t,l,b,r,b,r,t,l,t]])-1
- }
- const acute=wing(-1590,425,88,30,3,'Городская больница')
- const ward=wing(-1580,468,113,17,5,'Городская больница')
- const link=wing(-1588,449.75,14,19.5,2,'Переход')
  for(const [code,n,x,z,r,a,alias,ids] of [
-  ['cityClinic','Городская больница',-1589,432,171,3.10,'Кутузова 127 Кисловодская городская больница приёмное отделение',[acute,ward,link]],
+  ['cityClinic','Городская больница',-1607,440,249,3.08,'Кутузова 127 Кисловодская городская больница приёмное отделение поликлиника',[]],
   ['kidsClinic','Детская больница',-1798,-334,145,-3.02,'Городская детская больница детская поликлиника Кутузова 46',[242,243]]
  ]){
   const i=places.length,k='pin',child=code==='kidsClinic'
-  const rec={code,n,x,z,r,a,p:.45,i,k,alias,top:child?12:19}
+  const rec={code,n,x,z,r,a,p:child?.45:.64,i,k,alias,top:child?12:21}
   places.push([n,x,z,k]);atlas.index.set(i,rec);atlas.keys.set(code,rec);atlas.records.push(rec)
-  ids.forEach((id,j)=>atlas.facades.set(id,{rec,clinic:true,main:j===0,wall:child?'eee2d8':j?'e2dbce':'eff1f1',roof:child?'9ba5a9':'96a4ad'}))
+  if(child)ids.forEach((id,j)=>atlas.facades.set(id,{rec,clinic:true,main:j===0,wall:'eee2d8',roof:'9ba5a9'}))
+  else rec.campus=registerHospitalCampus(city,atlas,rec)
  }
 }
 function hospitalDetails(entry,b,base,top){
@@ -1318,28 +1884,33 @@ function districtDetails(entry,b,id,base,top){
  }
  art.level('public')
 }
-import {roofPalette,roofscape} from './roofscape.js?v=1'
+import {roofPalette,roofscape} from './roofscape.js?v=2'
 function buildings(){
  const roofTone=roofPalette(city.b,roofs)
  facade=windows()
  const groups=new Map()
  for(let id=0;id<city.b.length;id++){
   let [k,h,f,src,title,a]=city.b[id],pts=[]
+  const engelsStyle=engelsFrontStyle[id]
+  if(engelsStyle){
+   if(engelsStyle.kind)city.b[id][0]=k=engelsStyle.kind
+   city.b[id][1]=h=engelsStyle.height
+   city.b[id][2]=f=h<5?1:2
+  }
   // Keep the west corners clear of the bend at Saperny Lane.
   if(id===7995)a[10]=-541.8
   if(id===7996){a[0]=a[8]=-544.3;a[6]=-545.15}
   // Rebuilt frontages and the three open concrete frames along Volodarskogo.
   if(id===1704||id===3238||id===3837||id===3836||id===17494||id===17495||id===17496)continue
   if(id===3725||id===3726||id===3728||id===15165||id===15166)continue
-  if(id===1691||id===147||id===195||id===12664||id===1788||id===238||id===286||id===1625||id===2289||id===3462||id===1781||id===1540||id===2288||id===1636||id===1724||id===1711)continue
+  if(id===2260||id===1691||id===147||id===195||id===12664||id===1788||id===238||id===286||id===1625||id===2289||id===3462||id===1781||id===1540||id===2288||id===1636||id===1724||id===1711)continue
   if(title==="Плаза"&&k==="spa"||[1592,1535,1585,2273,3139,15076,2565,2678,4300,5501,15070,15069,1802,290,288,207,1593,3592,5360,5357,1794,2793,12670,2276,137].includes(id))continue
   if([2367,7930,2859,4028,17,3660,1679,2801,190,1677,1608,3514,3515,1674,3516,3518,3998,1670,1584,1578,1581,17508,3225,3226,3227,15484,1542,1543,1544,1620,2269,2270,15447,1541,16929,1586,2364,2365,1686,1678,1675,15276,106,11266,3455,3456,13849,8,3452,3671,11546,11547,11548,11549,17507,5369,11394].includes(id))continue
-  if(id===189){k=city.b[id][0]='apart';f=city.b[id][2]=5;h=city.b[id][1]=15.9}
-  if(id===11545){
-   k=city.b[id][0]='apart'
-   f=city.b[id][2]=9
-   h=city.b[id][1]=28.6
-  }
+  if(id===pyatCornerBuilding||vysotaFootprints.has(id)||isZmkBuilding(id)||castleBuildings.has(id))continue
+  if(id===pioneersBuilding||miraBuildings.has(id)||narzanBuildings.has(id))continue
+  if(id===3461||id===1790)continue // Detailed gatehouse and tea house
+  if(id===8629)continue // Rebuilt in olStreet
+  if(id===189||id===201){k=city.b[id][0]='apart';f=city.b[id][2]=5;h=city.b[id][1]=15.9}
   if(id===3135||id===2709||id===3667||id===3458||id===3669)continue
   if(id===2788||id===2787){
    k=city.b[id][0]='apart'
@@ -1374,13 +1945,16 @@ function buildings(){
   if(id===15665){city.b[id][2]=f=1;city.b[id][1]=h=4.4}
   if(id===7945)a[0]=a[8]=a[2]=-602
   if(id===7948){a[2]=-597;a[4]=-598}
+  if(id===2887)continue // Memorial and plinth modelled in zanPark
   if(id===14561){a[0]=a[8]=-593.5;a[2]=-594;city.b[id][2]=f=1;city.b[id][1]=h=3.7}
   if(id===2805||id===12602){city.b[id][2]=f=3;city.b[id][1]=h=11}
   if(id===17545)a.splice(4,4,202.55,-122,196.55,-113) // Recess behind the arched shopfront
+  if(id===2654){city.b[id][2]=f=5;city.b[id][1]=h=15.9} // Telmana 44
   if(id===5303){city.b[id][2]=f=4;city.b[id][1]=h=14}
   if(id===7263){city.b[id][2]=f=2;city.b[id][1]=h=6.8}
   if(id===4305){city.b[id][2]=f=3;city.b[id][1]=h=10.2}
   if(id===12010){city.b[id][2]=f=1;city.b[id][1]=h=4.1} // Water utility
+  if(id===7896){city.b[id][2]=f=2;city.b[id][1]=h=6.8}
   if(id===2857){city.b[id][2]=f=2;city.b[id][1]=h=7.6} // Central market
   if(id===7953||id===7947){city.b[id][2]=f=3;city.b[id][1]=h=10} // Chkalova 1 and 6
   if(id===3528){city.b[id][2]=f=3;city.b[id][1]=h=9.8} // Krasnoarmeyskaya 9
@@ -1391,12 +1965,18 @@ function buildings(){
    city.b[id][0]=k
    if(entry.level&&src==='?'){f=entry.level;h=round((3.27*f+.76)*10)/10;city.b[id][1]=h;city.b[id][2]=f;city.b[id][3]='model'}
   }
+  const osipStyle=osipFrontStyle[id]
+  if(osipStyle?.height){h=city.b[id][1]=osipStyle.height;f=city.b[id][2]=osipStyle.floors}
   for(let i=0;i<a.length-2;i+=2)pts.push(new T.Vector2(a[i],a[i+1]))
   if(pts.length<3)continue
   let x=a[0],z=a[1],key=[k,floor(x/700),floor(z/700)].join(',')
   let g=groups.get(key)
   if(!g)groups.set(key,g={k,p:[],uv:[],rgb:[],roofs:[],ids:[]})
   let heights=pts.map(p=>height(p.x,p.y)),base=heights.reduce((s,v)=>s+v,0)/pts.length,top=max(base+h,max(...heights)+1),low=min(...heights)-2
+  if(entry?.campus){
+   const datum=entry.campus.datum??entry.campus
+   base=height(datum.x,datum.z);top=base+h;low=min(low,base-1)
+  }
   const tower=id===2839&&title==='улица 40 лет Октября 6'
   if(tower)octoberSix(art,a,base,top)
   if(id===2792)leninSix(art,height,base)
@@ -1416,31 +1996,57 @@ function buildings(){
   let roof=new C(ink[k]).multiplyScalar(.8+id%5*.08)
   if(entry){
    color.set('#'+entry.wall);roof.set('#'+entry.roof)
+   if(id===1723)color.set("#edece6")
    if(entry.district)districtDetails(entry,city.b[id],id,base,top)
-   else if(entry.clinic)hospitalDetails(entry,city.b[id],base,top)
-   else dress(art,entry,city.b[id],id,base,top,height,d.r,city.b)
+   else if(entry.clinic){
+    if(!entry.campus)hospitalDetails(entry,city.b[id],base,top)
+   }
+   else if(id!==1569&&id!==1567)dress(art,entry,city.b[id],id,base,top,height,d.r,city.b)
   }
+  const pobedyStyle=pobedy157Style[id]
+  const localRoof=pobedyStyle?.roof??upperKutFinishes[id]?.roof??({2:'#7d8587',9:'#bcbdb8',1782:'#284e87',2569:'#687777',[terminalBuilding]:'#7e8683'})[id]??engelsStyle?.roof??osipStyle?.roof??({12062:'#724335',7894:'#6f5651',7895:'#94374e',7896:'#756460',16435:'#777573',16436:'#85847c',7902:'#a4503c',1569:"#7d3036",1567:"#686568"})[id]??villaRoofs[id]??(id===1752?'#74665e':id===3578?'#684537':id===3524?'#777974':lakeRoof[id]??ostRoof[id]??kirRoof[id]??zanRoof[id]??medRoof[id]??octRoof[id]??erRoof[id]??lomRoof[id]??podRoof[id]??(id===16589?'#ad4134':voyRoof(id))),localWall=pobedyStyle?.wall??upperKutFinishes[id]?.wall??engelsStyle?.wall??osipStyle?.wall??({2:'#b0b4b1',9:'#e7e6df',[terminalBuilding]:'#969c9a',12062:'#f5f2e4',7894:'#afa394',7895:'#eee7d8',7896:'#b8b5a7',16435:'#eee9e0',1569:"#b54d58",1567:"#bcb0a1"})[id]??villaWalls[id]??(id===1752?'#f3ede4':kolColors[id]??clinicColors[id]??mirColors[id]??(id===7918?'#dd9a67':id===15662?'#d6b061':id===1642?'#e4d9bf':lakeWall[id]??ostWall[id]??kirWall[id]??zanWall[id]??medWall[id]??octWall[id]??erWall[id]??lomWall[id]??podWall[id]??voyWall(id)))
+  if(localRoof)roof.set(localRoof)
+  if(localWall)color.set(localWall)
   const wallTone=['#e3dbca','#c4b8aa','#e4dfd4','#cac1ae','#d2b7a0','#d3cabe','#ded6c9']
   let seed=id%8/8
   function vertex(p,y,u,v,col){g.p.push(p.x,y,p.y);g.uv.push(u,v);g.rgb.push(col.r,col.g,col.b)}
   let begin=g.rgb.length
   const tris=T.ShapeUtils.triangulateShape(pts,[])
-  if(entry||rounded||tower){
+  if(tower||id===2||id===9||pobedyStyle?.flat||id===terminalBuilding||engelsStyle?.flat||entry||rounded||lakeWall[id]||clinicColors[id]||mirColors[id]||id===7918||id===15662||id===1642||id===4564||id===6186||id===3469){
    for(const tri of tris)for(const j of tri)vertex(pts[j],top,0,0,roof)
   }else{
    roofscape(pts,tris,id,k,f,(p,h)=>vertex(p,top+h,0,0,roof))
   }
   for(let i=begin;i<g.rgb.length;i+=9)g.ids.push(id)
-  g.roofs.push([begin,g.rgb.length,roof,new C(entry?roofs[id]||'#'+entry.roof:roofTone(id,a))])
+  g.roofs.push([begin,g.rgb.length,roof,new C(localRoof??(id===8659||id===8660||id===8684?'#a4a5a2':id===8617?'#764d3a':id===8561?'#797c7b':id===8556?'#938a7b':id===8831?'#ad4932':id===8832||id===8833?'#979da2':entry?roofs[id]||'#'+entry.roof:roofTone(id,a)))])
+  if(id===2)pobedy124(art,city.b[id],base,top,height)
+  const customEdges=id===9?pobedy134(art,a,base,top,height)
+   :pobedyStyle?pobedy157Front(art,id,a,base,top,height)
+   :engelsStyle?engelsFront(art,id,a,base,top):osipStyle?osipFront(art,id,a,base,top,height):null
   const wallStart=g.rgb.length
   for(let j=0;j<pts.length;j++){
-   let p=pts[j],q=pts[(j+1)%pts.length],len=p.distanceTo(q),w=round(len/3.6)/8
+   let p=pts[j],q=pts[(j+1)%pts.length]
+   if(id===3572&&[1,2,5,6].includes(j)){
+    const [a,b]=kolOpening(j,p,q)
+    const [left,right]=a===p?[b,q]:[p,a]
+    const soffit=height(-421,683)+3.35+(j>=5?height(-427,691)-height(-421,683):0)
+    for(const [v,y] of [[left,soffit],[right,soffit],[right,top],[right,top],[left,top],[left,soffit]])vertex(v,y,0,0,color)
+    g.ids.push(id,id)
+    p=a;q=b
+   }
+   // Access lane 1777 passes under the block. Preserve the complete roof footprint.
+   if(id===1655){
+    if(j===3||j===10)q=q.clone().lerp(p,2.68/p.distanceTo(q))
+    if(j===4||j===11)p=p.clone().lerp(q,2.68/p.distanceTo(q))
+   }
+   const plain=tower||id===2||id===terminalBuilding||customEdges?.has(j)||entry||(id===2775&&(j<=9||j>=20))||rounded||lakeWall[id]||(kolColors[id]&&q.x>p.x&&q.y>=p.y)
+   let len=p.distanceTo(q),w=round(len/3.6)/8
    if(!len)continue
-   for(let [a1,u,y,v] of [[p,0,base,0],[q,w,base,0],[q,w,top,f/8],[q,w,top,f/8],[p,0,top,f/8],[p,0,base,0]])vertex(a1,y,entry||rounded||tower?0:seed+u,entry||rounded||tower?0:seed+v,color)
+   for(let [a1,u,y,v] of [[p,0,base,0],[q,w,base,0],[q,w,top,f/8],[q,w,top,f/8],[p,0,top,f/8],[p,0,base,0]])vertex(a1,y,plain?0:seed+u,plain?0:seed+v,color)
    for(let [a1,y] of [[p,low],[q,low],[q,base],[q,base],[p,base],[p,low]])vertex(a1,y,0,0,roof)
    g.ids.push(id,id,id,id)
   }
-  if(!entry)g.roofs.push([wallStart,g.rgb.length,color,new C(wallTone[id%7])])
+  if(!entry)g.roofs.push([wallStart,g.rgb.length,color,new C(localWall||wallTone[id%7])])
  }
  for(let g of groups.values()){
   let geo=new T.BufferGeometry()
@@ -1462,8 +2068,8 @@ function put(m,x,y,z,w,h,d,color,angle=0,slope=0){
 }
 const matte=color=>new T.MeshLambertMaterial({color,flatShading:true}),box=new T.BoxGeometry()
 function upload(...arr){for(let m of arr){m.instanceMatrix.needsUpdate=true;m.instanceMatrix.clearUpdateRanges();if(m.count)m.instanceMatrix.addUpdateRange(0,16*m.count);if(m.instanceColor){m.instanceColor.clearUpdateRanges();if(m.count)m.instanceColor.addUpdateRange(0,3*m.count);m.instanceColor.needsUpdate=true}}}
-import {canopyBatches,speciesAt} from './canopy.js?v=1'
-import {fences} from './fences.js?v=6'
+import {canopyBatches,speciesAt} from './canopy.js?v=2'
+import {fences} from './fences.js?v=32'
 let showFences,canopy,px=Infinity,pz=Infinity,pd=0,treeEyeX=Infinity,treeEyeZ=Infinity
 function forest(){
  showFences=fences(scene,touchDevice)
@@ -1482,7 +2088,7 @@ function grow(){
  // Match the two rows to the existing rose beds and keep the centre walk open.
  const ca=cos(.252),sa=sin(.252)
  if((X-1460)**2+(Z-441)**2<(Math.sqrt(outer)+160)**2){
-  for(let j=-9;j<=10;j++)for(const u of [-6.4,6.4])for(const delta of [-3.5,3.5]){
+  for(let j=-9;j<=9;j++)for(const u of [-6.4,6.4])for(const delta of [-3.5,3.5]){
    const v=j*14+delta,x=1460+u*ca-v*sa,z=441+u*sa+v*ca
    const s=2*(j+9)+(delta>0?1:0),r=min((x-X)**2+(z-Z)**2,(x-ex)**2+(z-ez)**2)
    canopy.draw(put,obstacles,x,height(x,z),z,'thuja',s,11.7+.12*(s%6),r,on.real)
@@ -1491,13 +2097,18 @@ function grow(){
  for(let pass=0;pass<2;pass++)for(let i=0;i<a.length;i+=2){
   let x=a[i],z=a[i+1],r=(x-X)**2+(z-Z)**2
   if(pass===0?r>520**2:r<=520**2||r>outer||i%max(1,floor(r/620000)))continue
-  if(meadow(x,z)||walkClear(x,z)||hypot(x+192,z+22)<8)continue
+  if(x===2401&&z===2282||x===2419&&z===2321||x===2454&&z===2326||x===2463&&z===2340||x===2490&&z===2338||x===2504&&z===2345)continue
+  if(x===2582&&z===2328||x===2590&&z===2332)continue
+  if(x===1389&&z===895||x===1390&&z===989||x===1402&&z===945||x===1403&&z===913)continue
+  if(x===1396&&(z===685||z===728)||x===1407&&(z===646||z===626)||x===1406&&z===771)continue
+  if(x===890&&z===100||x===889&&z===115||x===-129&&z===352)continue
+  if(insideFleetYard(x,z)||meadow(x,z)||walkClear(x,z)||hypot(x+192,z+22)<8||castleTreeClear(x,z))continue
   if(x===-261&&z===-492||x===-259&&(z===-511||z===-486))continue
   if(x===846&&z===-4985||x===821&&z===-4969||x===834&&z===-4995||z===-5014&&(x===839||x===843)||x===850&&z===-5029)continue
   if(x===207&&z===-2558||x===752&&z===-4568)continue
   if(x>600&&x<630&&z< -4062&&z> -4098||x>545&&x<605&&z< -4129&&z> -4178)continue
   if(abs(x+46)<60&&abs(z+1820)<65&&lyceumPaving(x,z))continue
-  if(abs(x+2111)<27&&abs(z+4613)<10||abs(x+1615)<17&&abs(z-37)<8)continue
+  if(ringClearing(x,z)||abs(x+1615)<17&&abs(z-37)<8)continue
   // Clear the entrance sign and the approach from the road.
   if(abs(x-2176)<45&&abs(z+5633)<54){
    const u=(x-2176)*-.9204-(z+5633)*.3909,v=(x-2176)*.3909-(z+5633)*.9204
@@ -1505,6 +2116,12 @@ function grow(){
   }
   // Keep generated crowns off the MiG pedestal and the pavilion pool.
   if(x>15&&x<107&&z> -160&&z< -112)continue
+  if(abs(x+347)<7.5&&abs(z-543)<9.6)continue
+  if(x>181&&x<207&&z>-570&&z< -548)continue
+  if(x>-12&&x<30&&z>616&&z<886&&lowerClear(x,z)||x>-10&&x<55&&z>704&&z<790&&mirrorWaterAt(x,z)||lowerParkClearing(x,z)||middleParkClear(x,z)||leonidovClear(x,z)||electronicsNarzanClear(x,z))continue
+  if(x>220&&x<350&&z> -790&&z< -675&&radugaClear(x,z))continue
+  if(moscowJinalClear(x,z)||abs(x-692)<25&&abs(z+708)<25||abs(x-584)<30&&abs(z+759)<29)continue
+  if(x>25&&x<42&&z>890&&z<913)continue
   // Keep generated garden trees outside the fenced basketball court.
   if(abs(x+81)<21&&abs(z+1672)<18){
    const u=x+36,v=z+1687
@@ -1520,7 +2137,9 @@ function grow(){
   if(abs(x-1036)<68&&abs(z+48)<44)continue
   if((x-645)**2+(z+262)**2<19**2||(x+341)**2+(z-688)**2<21**2)continue
   if(abs((x-1460)*ca+(z-441)*sa)<61&&abs((z-441)*ca-(x-1460)*sa-7)<149)continue
-  const s=floor(abs(x*19+z*13))%997,kind=speciesAt(x,z,s),h=6+(s%31)*.32
+  const s=floor(abs(x*19+z*13))%997
+  const local=x>-275&&x<146&&z>205&&z<895?lowerParkCanopy(x,z,s):null
+  const kind=local?.kind??speciesAt(x,z,s),h=local?.height??6+(s%31)*.32
   const range=dist>560?r:min(r,(x-ex)**2+(z-ez)**2)
   canopy.draw(put,obstacles,x,height(x,z),z,kind,s,h,range,on.real)
  }
@@ -1968,7 +2587,16 @@ async function setup(){
  scene.add(sun,sun.target,ambient,searchLight,searchLight.target)
  art=studio(scene);terrain();mountains=ranges(scene,ridgeData,height)
  await paintStep(72)
- buildings();waters=waterfront(scene,art,lake);ringCliff=landmarks(art,atlas,height,scene,await models);trackwork()
+ buildings()
+ raduga(art,height,atlas.keys.get('r38').n)
+ busDistrict(scene,art,height)
+ drawTerminal(scene,art,height,city)
+ waters=waterfront(scene,art,lake);ringCliff=landmarks(art,atlas,height,scene,await models);trackwork()
+ updateCable=cableway(scene,art,height)
+ const alikonovkaCliff=castleCliff(scene,height)
+ art.identify(atlas.keys.get('castle').n)
+ castleComplex(art,height)
+ art.identify(null)
  railwayScenery(art,d.t,height,railY)
  stationStreet(art,height)
  pobedyStreet(art,height,d.r[10])
@@ -1993,7 +2621,7 @@ async function setup(){
  grand94(art,height)
  dom98(art,height)
  d.walkDecks=over151(art,height)
- d.walkDecks.push(sighBridge(art,height,d.r))
+ d.walkDecks.push(kurzalBridge(art,height,d.r),...kurzalWalks(),...stationPlatformWalks(d.t,railY))
  fuel151(art,height)
  euro157(art,height)
  pobedy151(art,height,d.r)
@@ -2002,11 +2630,16 @@ async function setup(){
  kurortNorth(art,height)
  kurortBeds(art,height)
  lowerWalk(art,height)
+ mainBaths(art,height)
+ vysota(art,height)
  resortFronts(art,height)
+ jinalStreet(art,height,d.r)
+ moscowJinalGround(art,height)
  beshtau(art,height)
  marksWalk(art,height)
  marksArcade(art,height)
  narzanHotel(art,height)
+ narzanBlock(art,height)
  rebrova(art,height,d.r)
  stationDrive(art,height,d.r)
  vokzalSlope(art,height,d.r)
@@ -2019,21 +2652,69 @@ async function setup(){
  eskova(art,height,d.r)
  eskovaSteps(art,height,d.r)
  birchWalk(art,height,d.r)
+ pyatRoad(art,height,d.r)
+ pyatEntry(art,height,d.r)
+ gaidarWest(art,height)
+ gaidarEast(art,height)
+ veselayaCourt(art,height,d.r)
+ veselayaNorth(art,height,d.r)
+ vashWest(art,height)
+ vashApproach(art,height)
+ krasnogvardeyskaya(art,height)
+ revolyutsiiEast(art,height,d.r)
+ revolyutsiiHomes(art,height,d.r)
+ revolyutsiiCemetery(art,height,d)
+ nelyubinaEast(art,height,d)
+ nelyubinaWest(art,height,d)
+ kollektivEast(art,height,d)
+ kollektivWest(art,height,d)
+ ordzhWest(art,height,d)
+ ordzhEast(art,height,d)
+ engels(art,height,d)
+ belorechWest(art,height,d)
+ belorechEast(art,height,d)
+ martaWest(art,height,d)
+ martaMiddle(art,height,d)
+ martaEast(art,height,d)
+ mineralFront(art,height,d)
+ zmk(art,height)
+ vashEast(art,height,d.r)
+ osipEast(art,height,d.r)
+ osipWest(art,height,d.r)
+ sverdlovGreen(art,height)
+ pyatCorner(art,height,city.b)
  for(const build of [miraNorth,miraMiddle,miraSouth])build(art,height,d.r)
  mira(art,height,zebraSites)
  for(const build of [herzenWest,herzenMiddle,herzenEast,herzen,krasLibrary,krasSouth,berezovskaya,birchBend,yanovsky,yanHotel,shaumNorth,shaumSouth,chkalovNorth,chkalovMiddle,chkalovSouth,chkalov,roseMarket,roseBend,roseSouth,rose,semashko,khmel,shalStreet,museumSigns,stopani,uritsky,leninGarden,hillSigns,leninSouth,solzhenitsyn,dzerzhinsky,cascadeSigns,volNorth,volBend,dzSouth,volEast,kirovStreet,kirovFront,kirovArch,shalGrove])build(art,height,d.r)
+ for(const build of [woodStreet,woodWall,woodGate,woodTrees,lakeEast,lakePark,lakeTrees,ostWest,ostMid,ostEast,ostStreet,kirSouth,kirMid,kirNorth,kirStreet,zanCourt,zanPark,zanWest,zanStreet,medSouth,medMid,medNorth,medStreet,octSouth,octMid,octNorth,octStreet,erNorth,erMid,erSouth,erStreet,lomEast,lomMid,lomWest,lomStreet,podNorth,podSouth,podArtem,podStreet,voyWest,voyGate,voyGrove,voyStreet,pruWest,pruMid,pruEast,pruStreet,olHomes,olNorth,olRiver,olStreet,pikWest,pikMid,pikSpa,pikStreet,profWest,profMid,profSpa,profStreet,zhukWest,zhukMid,zhukEast,zhukStreet,dobEast,dobCourt,dobCorner,dobStreet,dekNorth,dekEast,dekClub,dekTrees,linWest,linGast,linHill,linSigns,gubNorth,gubMiddle,gubSouth,kuiNorth,kuiMiddle,kuiSouth,ozStreet,ozWest,gastWest,ozEast])build(art,height,d.r,build===lakeTrees?lakeWalks(d).p:d.p,city.b,lampSites)
+ upperKut(art,height,d.r)
+ blocks.push(...drawHospitalCampus(scene,art,height,atlas.keys.get('cityClinic').campus))
+ for(const build of [kutStreet,kutWest,kutShops,kutEast])build(art,height,d.r,d.p,city.b,lampSites)
+ for(const build of [telStreet,telEdge,telBlock,kutEdge])build(art,height,d.r,d.p,city.b,lampSites)
+ for(const build of [krupStreet,krupWest,krupMid,krupEast])build(art,height,d.r,d.p,city.b,lampSites)
+ for(const build of [rubStreet,rubWest,rubMid,rubEast])build(art,height,d.r,d.p,city.b,lampSites)
+ for(const build of [kubStreet,suvEdge,kubEdge])build(art,height,d.r,d.p,city.b,lampSites)
+ for(const build of [shirStreet,shirWest,shirMid,shirEast])build(art,height,d.r,d.p,city.b,lampSites)
+ for(const build of [mosStreet,mosRail,mosEdge,rechEdge])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [velStreet,velEdge,lazEdge,terrEdge])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [zetStreet,zetNorth,zetMid,zetEast])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [ermStreet,fortEdge,ermEdge,podEdge])build(art,height,d.r,d.p,city.b,lampSites)
- for(const build of [katStreet,katEast,katMid,katWest])build(art,height,d.r,d.p,city.b,lampSites)
+ for(const build of [katStreet,katEast,katMid,katWest,katApproach,katWestVerge,reservoirNorth,zelenogorskEast,donskayaCorner,olSouthFrontages,pruSouthFrontages,pruSouthPlantings,pruParkBorder,upperDonFrontages,upperDonPanels])build(art,height,d.r,d.p,city.b,lampSites)
+ kislovodskayaFrontages(art,height,d.r)
+ adjPlantings(art,height,d.r,d.p,city.b,lampSites)
+ adjarskayaSigns(art,height)
+ schoolPlantings(art,height)
+ schoolSigns(art,height)
  for(const build of [depotWalk,depotLot,depotEdge,spaGate])build(art,height,d.r,d.p,city.b,lampSites)
- for(const build of [galleryCourt,hotelCourt,hallCourt,rebDetail])build(art,height,d.r,d.p,city.b)
+ for(const build of [forestRoad,forestSlope,forestWall,forestLot,zaryaRoad,zaryaEdge,zaryaPines,prudPost,birchRavine,birchSpan,birchHomes,birchGates,kabLane,kabMid,kabEast,kabWest,cascadeCourt,herzenCourt,volodCourt,parkChestnuts,parkBend,parkCrest,parkClimb,valleyLaneTrees,valleySouth,roseKiosk,roseBirch])build(art,height,d.r,d.p,city.b,city.trees)
+ sanPines(art,height,d.r,d.p,city.b,city.trees)
+ for(const build of [sanRed,sanWall,sanTrail,healingCourt,villaFour,villaTower,villaWest,parkGate,dzerGate,greenStreet,parkCafe,fortYard,clinicDrive,clinicCourt,chapelGate,ermGate,mirWall,mirGarden,sapLane,mirPlaza,rowStreet,rowShops,rowSha,rowEsk,gorGate,gorLane,gorSouth,gorWalk,luchTunnel,luchBend,luchCanopy,luchGrove,luchService,safCourt,safIron,safNorth,safPost,galleryCourt,hotelCourt,kurzalCourt,rebDetail])build(art,height,d.r,d.p,city.b)
  for(const build of [kurgStreet,kurgWest,kurgMid,kurgEast])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [interStreet,interEdge,elbrEdge,oktFront,odesFront,liebFront,oktStreet])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [marketFront,gubinEdge,kuibEdge,marketStreet])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [darFront,gagSouth,yarSouth,darStreet])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [lerFront,gagFront,yarFront,lerStreet])build(art,height,d.r,d.p,city.b,lampSites)
- for(const build of [kolFront,sapFront,yanBridge,kolStreet])build(art,height,d.r,d.p,city.b,lampSites)
+ for(const build of [kolWest,kolPost,kolEast,kolWalk,kolFront,sapFront,yanBridge,kolStreet])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [cherEdge,geNorth,geSouth,geStreet])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [sanEdge,leninTerrace,leninGrove,sanStreet])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [perWest,perEast,leninFair,perStreet])build(art,height,d.r,d.p,city.b,lampSites)
@@ -2046,6 +2727,9 @@ async function setup(){
  parkCanopy(art,height,d.r,d.p,city.b)
  parkIron(art,height,d.r,d.p)
  parkTerraces(art,height,d.r)
+ parkPlantings(art,height)
+ parkJets=parkWater(scene,height)
+ resortJets=electronicsNarzanWater(scene,height,art)
  venice(art,height)
  entry(art,height)
  gate161(art,height)
@@ -2056,15 +2740,35 @@ async function setup(){
  mallStreet(art,height)
  squareDeck(art)
  intersection(art,height)
+ lowerAlley(art,height,d.r,d.p,city.b,lowerParkClearing)
+ lowerParkDetails(art,height)
+ glassJet=glassStream(scene,art,height)
  parkShrubs(art,city,height)
  riverDecks=buildBridges(scene,art,d,height)
+ const honeyBridges=honeyDecks(honeyData,height)
+ honeyWaters=honeyComplex(scene,art,height,honeyData,honeyBridges)
+ pioneersHouse(art,height)
+ miraQuarter(art,height)
+ krepostMuseum(art,height,atlas.keys.get('p8').n)
+ krepostSanatorium(art,height,atlas.keys.get('r52').n)
  cottage(art,height)
  art.finish()
  relays=studio(scene);borgustan(relays,height)
  await paintStep(83)
  forest();traffic();trains=railway();complex=plaza(scene)
- sky=atmosphere(scene);pins=lightPins(scene,lampSites,height);weather=seasonMaterials(scene,ground,near,mountains,complex,carGroup)
- obstacles=clearance(scene,blocks,complex,ringCliff,height,riverDecks,spans)
+ sky=atmosphere(scene);pins=lightPins(scene,lampSites,height);weather=seasonMaterials(scene,ground,near,mountains,complex,carGroup,westernGround,honeyDetailGround)
+ obstacles=clearance(scene,blocks.concat(alikonovkaCliff,honeyWaters.rocks),complex,ringCliff,height,riverDecks,spans,honeyBridges,riverBarrier(d.w,honeyData.rivers))
+ const northDeck=kurzalDecks(height,d.r)
+ const {ground:baseGround,blocked:closed}=obstacles
+ obstacles.ground=(x,z)=>northDeck.at(x,z)?.y??baseGround(x,z)
+ obstacles.blocked=(x,z)=>{
+  const deck=northDeck.at(x,z)
+  if(deck)return !deck.walk
+  if(electronicsNarzanBlocked(x,z)||(x-261)**2+(z+718)**2<16)return true
+  const open=parkWalkable(x,z)
+  return open===undefined?closed(x,z):!open
+ }
+ pineWalks(obstacles)
  walkers=pedestrians(scene,sanWalks(perWalks(zhWalks(lunaWalks(aviationWalks(riseWalks(fitnessWalks(recreationalWalks(kirovPaths(volPaths(cascadePaths(hillPaths(walkingMap(lerWalks(marketWalks(oktWalks(kurgWalks(katWalks(ermWalks(zetWalks(velWalks(d))))))))))))))))))))),obstacles,touchDevice,complex.entrance)
  const imagery=landscape(ground,near,mountains,refresh)
  updateEarth=horizon(scene,cam,refresh,height,imagery)
@@ -2110,7 +2814,7 @@ function frame(t){
  if(following&&!dirty)drawTags(t)
  if(dirty){pins(on.lights?night:0);grow();camera()}
  if(flying||modes?.ground)showSpeed(sampleSpeed(t,eagleActive?cruise:cam.position))
- if(!changing&&!dirty&&(!walkers.active&&cam.position.y<10120&&!on.cars&&abs(X)>dist*2+1600&&hypot(X+2184,Z+1482)>1000||t-last<40))return
+ if(!changing&&!dirty&&(!walkers.active&&cam.position.y<10120&&!on.cars&&X> -8000&&abs(X)>dist*2+1600&&hypot(X+2184,Z+1482)>1000||t-last<40))return
  if(dirty){updateNear();lights();drawTags(t)}
  if(dirty||changing)art.update(X,Z,dist,on,night,exposure.buildingLight,exposure.late,viewRange)
  dirty=false
@@ -2120,7 +2824,9 @@ function frame(t){
  walkers.update(t*.001,cam,time,winter)
  if(on.cars)drive(t*.001)
  if(needsShadow){gl.shadowMap.needsUpdate=true;needsShadow=false}
- updateEarth.tick(t,exposure.solar,night);waters.update(t*.001,night,exposure.snow);gl.render(scene,cam);last=t;countFrame(t)
+ updateCable(t*.001,on.public&&dist<6100)
+ honeyWaters.update(t*.001,night,cam.position)
+ updateEarth.tick(t,exposure.solar,night);waters.update(t*.001,night,exposure.snow);glassJet.update(t*.001,night,exposure.snow);parkJets(t,winter);resortJets(t,winter||!on.houses||!on.spa);gl.render(scene,cam);last=t;countFrame(t)
  // A drag, scroll or shared link can skip the introductory flight.
  if(!controlsReady&&!flight?.intro){
   controlsReady=true
@@ -2290,6 +2996,7 @@ function filters(){
  if(renderedReal!==on.real){
   renderedReal=on.real;px=baseX=Infinity
   ground.material.map=paint(2048,0,-1000,16000,ground.material.map)
+  westernGround.material.map=paint(1536,-10000,1600,4000,westernGround.material.map)
  }
  weather(exposure?.snow||0,exposure?.buildingLight||0,on.real)
  for(let m of blocks){
@@ -2699,7 +3406,7 @@ function pick(x,y){
  el.textContent=atlas.facades.get(id)?.rec.n||title||({private:'Частный дом',apart:'Многоквартирный дом',public:'Общественное здание',hotel:'Гостиница',spa:'Санаторий'})[k]||'Здание'
  el.hidden=false;$('#tip').hidden=true
 }
-function bound(){X=clamp(X,-6050,6820);Z=clamp(Z,-7300,6250);refresh()}
+function bound(){X=clamp(X,westLimit,6820);Z=clamp(Z,-7300,6250);refresh()}
 // Residual travel in world metres, radians and log distance. Integrate the
 // exponential exactly so a 120 Hz tablet and a slower desktop stop alike.
 let glide=null
@@ -3060,7 +3767,7 @@ function interact(){
   const [dx,dy]=b.dataset.pan.split(',').map(Number)
   b.onclick=()=>{
    const step=armLength(dist)*.12,v=dy/max(.33,sin(pitch))
-   const x=clamp(X-step*(dx*cos(yaw)+v*sin(yaw)),-6050,6820)
+   const x=clamp(X-step*(dx*cos(yaw)+v*sin(yaw)),westLimit,6820)
    const z=clamp(Z-step*(v*cos(yaw)-dx*sin(yaw)),-7300,6250)
    fly(x,z,dist)
    if(flight){flight.duration=360;flight.arc=0;flight.local=true}
@@ -3193,20 +3900,50 @@ function interact(){
 }
 async function start(){
  if(!cv.getContext('webgl2',{antialias:true})){location.replace('flat.html'+location.hash);return}
- let raw,gardens
- const data=['city.json','map.json','places.json','elevation.bin','roofs.json','lake.json','ridges.bin','gardens.json']
+ let raw,gardens,honeyHeights
+ const data=['city.json','map.json','places.json','elevation.bin','roofs.json','lake.json','ridges.bin','gardens.json','honey-elevation.bin','honey-sites.json']
  let loaded=0
- const weights=[9,15,9,3,7,3,2,5,2]
+ const weights=[9,15,9,3,7,3,2,5,2,1,1]
  function completed(value,i){loaded+=weights[i];progress(loaded);return value}
  const images=landCover().catch(()=>null).then(img=>completed(img,0))
  const downloads=data.map(async(n,i)=>{
-  const response=await fetch(n==='city.json'?n+'?v=12':n)
+  const response=await fetch(n==='city.json'?n+'?v=13':n)
   if(!response.ok)throw Error(n)
   const value=n==='ridges.bin'?await response.arrayBuffer():n.endsWith('.bin')?new Int16Array(await response.arrayBuffer()):await response.json()
   return completed(value,i+1)
  })
- ;[survey,city,d,raw,dem,roofs,lake,ridgeData,gardens]=await Promise.all([images,...downloads])
+  ;[survey,city,d,raw,dem,roofs,lake,ridgeData,gardens,honeyHeights,honeyData]=await Promise.all([images,...downloads])
+ westHeight=honeyElevation(honeyHeights,ridgeData,honeyData.rivers)
  await paintStep(58)
+ prepareProf(d,city)
+ preparePik(d,city)
+ prepareWood(d)
+ prepareLuch(d)
+ prepareGor(d)
+ prepareSap(d)
+ prepareValley(d)
+ prepareClimb(d)
+ prepareMiddlePark(d)
+ prepareForest(d)
+ prepareVilla(city)
+ prepareParkGate(city)
+ prepareKol(city)
+ prepareKolEast(city)
+ prepareChapel(d)
+ city.b[1714].splice(1,2,15.8,5)
+ city.b[7918].splice(1,2,6.8,2)
+ prepareLake(city)
+ prepareOst(city)
+ prepareKir(city,d)
+ prepareZan(d)
+ prepareMedSouth(d)
+ prepareMed(city)
+ prepareEr(d,city)
+ prepareLom(d,city)
+ preparePod(d,city)
+ prepareVoy(d,city)
+ preparePru(d,city)
+ prepareZhuk(d)
  preparePer(d)
  prepareDz(d)
  prepareZh(d)
@@ -3217,6 +3954,7 @@ async function start(){
  postOfficeJunction(d,city)
  birchChannel(d)
  yanChannel(d)
+ castleWater(d)
  marketAccess(d.r)
  const triumph=d.p.find(([, , a])=>a.join()==='-320,-725,-319,-709,-318,-678,-318,-667,-310,-617,-308,-610')
  if(triumph)triumph[2].splice(8,0,-318,-660,-317,-645)
@@ -3226,6 +3964,17 @@ async function start(){
  shopWalk(d)
  liftPaths151(d)
  city.trees.push(...gardens)
+ city.trees.push(801,-4502,809,-4496,800,-4487,810,-4479,817,-4470,829,-4474,837,-4472,807,-4516,818,-4526,829,-4528,845,-4520,855,-4513)
+ prepareBusDistrict(city)
+ prepareTerminal(city)
+ prepareHospitalPaths(d)
+ alignKislovodskayaBridgePaths(d)
+ alignParkCrossings(d)
+ narrowAdjarskayaDriveway(d.r)
+ // Проезд у дома 157 огибает выступ торца, сохраняя оба примыкания.
+ d.r[2515][2]=[643,-4358,634,-4357,612,-4269,608,-4254,601,-4240]
+ setBackSchoolHouse(city.b)
+ prepareLowerPark(city,d)
  plantPark(city,d,raw)
  places=raw.map(([n,x,z,k],i)=>[n,x,z,i===6?'spa':i<22?'sight':k==='pin'?'pin':'sight'])
  for(let p of city.poi)if(!places.slice(0,22).some(q=>hypot(q[1]-p[1],q[2]-p[2])<45&&q[3]===p[3]))places.push([...p])
@@ -3235,9 +3984,16 @@ async function start(){
   let x=0,z=0;for(let i=0;i<a.length-2;i+=2){x+=a[i];z+=a[i+1]}
   places.push([n,round(2*x/(a.length-2)),round(2*z/(a.length-2)),'pin',s==='f'||s==='r'||s==='local'?f:null])
  }
+ const terminalEntry=places.find(p=>p[0]===busTerminal)
+ if(terminalEntry)terminalEntry.splice(1,2,...terminalView.slice(0,2))
  atlas=register(city,places)
+ prepareResortCampus(city,atlas,places)
+ prepareMoscowJinal(city,atlas)
+ prepareElectronicsNarzan(city,atlas)
+ prepareNarzanBlock(city,atlas,places)
  registerHospitals()
  registerDistricts()
+ registerHoney(atlas,places)
  if(embedded){
   // Fetch in the background, but keep the heavy geometry build off the first screen.
   await new Promise(resolve=>{
@@ -3283,5 +4039,3 @@ async function start(){
  launch()
 }
 start().catch(e=>{status.hidden=false;status.textContent='Ошибка 3D. '+e.message;console.error(e)})
-
-

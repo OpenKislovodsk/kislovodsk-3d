@@ -1,5 +1,6 @@
 // The survey lanes mostly run east. Only Pochtovy uses Z as station.
 const {PI,atan2,cos,sin,hypot}=Math
+export {site as kolSite}
 function site(r,id,n,d){
  const a=r[id][2],j=id===499?1:0
  let i=0
@@ -53,18 +54,7 @@ export function kolStreet(art,h,r,p,b,lights=[]){
  const bays=kolBays(r)
  function at(x,z,t){return art.place(x,h(x,z),z,t)}
  art.level('land',480)
- // Limestone balustrade at the cathedral, then a low park edging.
- for(let x=-484;x<-459;x+=1.68){
-  if(x>-477&&x<-474)continue
-  const f=at(...site(r,441,x,-6.54))
-  f.box(0,.04,0,2.72,.59,.54,'#b19b7e')
-  f.box(0,1.12,0,2.74,.15,.5,'#e1cda7')
-  f.box(-1.23,.59,0,.34,1.46,.44,'#cfbb95')
-  for(let i=-3;i<=3;i++){
-   f.cyl(i*.328,.69,0,.14,.87,'#eddbb7')
-   f.part('orb',i*.328,.58,0,.25,.42,.25,'#d9c5a0')
-  }
- }
+ // Low park edging.
  for(let x=-448;x<-315;x+=2.07){
   const f=at(...site(r,441,x,-8.48))
   f.box(0,-.04,0,2.55,.73,.4,'#857261')

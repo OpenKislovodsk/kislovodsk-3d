@@ -190,6 +190,25 @@ export function railRoute(lines,ids,railY){
  }
  return {length,point,pose}
 }
+const terminusPlatforms=[[56,7,3.93],[58,8,3.86]]
+export function terminusPlatformOffset(id,z){
+ for(const [terminal,extension,offset] of terminusPlatforms){
+  if(id===terminal||id===extension&&z> -292)return offset
+ }
+ return 0
+}
+export function stationPlatformWalks(lines,railY){
+ return terminusPlatforms.map(([terminal,extension,offset])=>{
+  const track=railRoute(lines,[terminal,extension],railY),points=[]
+  for(let s=10;s<track.length;s+=2){
+   const {x,z,yaw}=track.pose(s,2)
+   if(z< -286)break
+   points.push([x+offset*cos(yaw),z-offset*sin(yaw)])
+  }
+  // The same graded rail head as the slab, whose top is .61 m above it.
+  return {points,y:(x,z)=>railY(x,z)+.61,width:2.15,spacing:19,platform:true}
+ })
+}
 const suburban=[56,7,39,62,64,51,32,37,36,31,28,19,20,1,53,21]
 const intercity=[55,9]
 function catenary(art,route,limit,height,side){
@@ -297,4 +316,227 @@ export function railwayScenery(art,lines,height,railY){
   }
  }
  art.identify(null)
+}
+
+// Baked meshes are reused for every coach. The profile is swept through
+// cross-sections to form rounded roofs, tapered noses and sloping screens.
+function geometry(T,type){
+ const xyz=[],rgb=[]
+ function quad(a,b,c,d,col){
+  const color=new T.Color(col)
+  xyz.push(...a,...b,...c,...a,...c,...d)
+  for(let i=0;i<6;i++)rgb.push(color.r,color.g,color.b)
+ }
+ function block(x,y,z,w,h,l,c,tilt=0){
+  const vertices=[]
+  for(const u of [-w/2,w/2])for(const v of [-h/2,h/2])for(const t of [-l/2,l/2]){
+   vertices.push([x+u,y+v*cos(tilt)+t*sin(tilt),z+t*cos(tilt)-v*sin(tilt)])
+  }
+  for(const [a,b,d,e] of [[0,1,3,2],[4,6,7,5],[0,4,5,1],[2,3,7,6],[0,2,6,4],[1,5,7,3]])quad(vertices[a],vertices[b],vertices[d],vertices[e],c)
+ }
+ function section(z,w,roof){
+  return [[-w*.86,.81],[-w,1.34],[-w,3.55],[-w*.94,roof-.28],[-w*.75,roof-.09],[-w*.49,roof],[w*.49,roof],[w*.75,roof-.09],[w*.94,roof-.28],[w,3.55],[w,1.34],[w*.86,.81]].map(([x,y])=>[x,y,z])
+ }
+ function loft(a,b,color){
+  for(let i=0;i<a.length;i++){
+   const j=(i+1)%a.length
+   quad(a[i],a[j],b[j],b[i],i>2&&i<8?'#959da4':color)
+  }
+ }
+ function wheel(side,z,r){
+  function p(a,x){return [x,r+r*cos(a),z+r*sin(a)]}
+  for(let i=0;i<12;i++){
+   const a=i*PI/6,b=(i+1)*PI/6,outer=side*.855
+   quad(p(a,outer),p(b,outer),p(b,outer-side*.16),p(a,outer-side*.16),'#6d787c')
+   quad(p(a,outer),p(b,outer),[outer,r,z],[outer,r,z],iron)
+  }
+ }
+ const cab=type==='cab',electric=type==='emu'||type==='trailer'||cab,loco=type==='ep1',train=electric||loco
+ const len=cab?26.031:electric?24.8:loco?22.53:24.54
+ const end=len/2-.29,half=electric?1.735:1.55,base=electric?19:loco?15.6:17
+ const roof=electric?4.22:4.36
+ const a=section(-end,half,roof),b=section(end-(cab?3.05:loco?1.8:0),half,roof)
+ loft(a,b,loco?red:silver)
+ for(const f of [a,b])for(let i=0;i<5;i++)quad(f[i],f[i+1],f[10-i],f[11-i],silver)
+ block(0,.79,0,2.32,.33,len-.71,anthracite)
+ for(const side of [-1,1]){
+  const x=side*(half+.02)
+  block(x,1.44,cab?-1.45:0,.06,.42,len-(cab?3.7:.69),loco?silver:red)
+  block(x,3.54,cab?-1.45:0,.052,.118,len-(cab?3.7:.69),loco?cream:red)
+  block(x,.99,cab?-1.45:0,.045,.23,len-(cab?3.7:.69),'#56626c')
+  if(loco){
+   for(let k=0;k<13;k++)block(x,2.9,k*1.15-7,.067,.67,.85,iron)
+   for(let k=0;k<5;k++)block(x,1.96+k*.1,0,.079,.048,16.5,'#a8232a')
+   for(const s of [-1,1])block(x,2.94,s*9.53,.085,1.01,1.65,glass)
+  }else{
+   const windows=electric?[-9.95,-6,-4.25,-2.5,-.75,1,2.75,4.5,6.25,10]:Array.from({length:10},(_,i)=>i*1.88-8.46)
+   for(const [i,z] of windows.entries()){
+    if(cab&&z>9)continue
+    const w=electric?1.68:1.47
+    block(x,2.77,z,.068,1.28,w,'#1b2b39')
+    block(x+side*.043,2.77,z,.035,1.13,w-.14,i%4?'#385267':'#536774')
+    block(x+side*.068,3.16,z,.04,.075,w-.14,'#7c8e98')
+    if(!electric)block(x+side*.074,2.68,z,.034,.98,.044,iron)
+   }
+   for(const dir of [-1,1]){
+    const z=dir*(electric?8.1:end-1.24),w=electric?1.83:1.31
+    block(x,2.36,z,.14,2.53,w,red)
+    for(const k of [-1,1]){
+     block(x+side*.082,2.84,z+k*w*.214,.056,1.04,w*.36,glass)
+     block(x+side*.097,1.68,z+k*(w*.5+.09),.082,1.07,.037,trim)
+    }
+    block(x+side*.081,2.38,z,.042,2.46,.032,iron)
+    block(side*1.5,.85,z,.5,.115,w,'#69737a')
+   }
+  }
+  for(const u of [-1,1]){
+   const pivot=u*base/2
+   block(side*1.12,.58,pivot,.36,.45,3.6,iron)
+   for(const k of [-1,1]){
+    const z=pivot+k*1.19
+    wheel(side,z,loco?.56:.46)
+    block(side*1.23,.47,z,.27,.47,.47,'#67727a')
+   }
+   if(!train)block(side*.78,2.45,u*end,.18,2.95,.28,iron)
+  }
+ }
+ for(let i=-2;i<=2;i++)block(0,.59,i*2.33,2.6,.69,2.04,i%2?iron:anthracite)
+ for(const dir of [-1,1]){
+  block(0,1.02,dir*end,.57,.3,.63,anthracite)
+  if(!(cab&&dir===1)&&!loco)block(0,2.47,dir*end,1.55,2.82,.55,anthracite)
+  block(0,roof+.14,dir*6.24,1.87,.32,3.51,'#76838d')
+  for(let k=0;k<7;k++)block(0,roof+.31,dir*6.24+k*.34-1.04,1.69,.056,.17,iron)
+ }
+ if(cab||loco){
+  // The tapered cab is oriented towards +Z. Reverse the southern one
+  // with the entire carriage so the swept skirting sits on the outside.
+  const z=end-(cab?3.05:1.8),front=end-.01
+  for(const side of [-1,1]){
+   const x=half*side,u=side*(half-.36)
+   quad([x,1,z],[u,1,front],[u,2.28,front],[x,3.54,z],red)
+   quad([x,3.54,z],[u,2.28,front],[u,3.84,z+.95],[x*.88,roof-.13,z],red)
+   quad([x*1.008,2.42,z+.07],[x*.92,2.42,z+1.29],[x*.92,3.45,z+.85],[x*1.008,3.45,z+.07],glass)
+   block(side*.84,1.83,front,.47,.31,.19,light)
+   block(side*.84,1.55,front,.28,.111,.17,'#9a2222')
+  }
+  const width=half-.36
+  // Recessed destination blind, windscreen seals, contrasting nose chevrons.
+  for(const side of [-1,1]){
+   const x=side*(half+.062)
+   if(cab){
+    quad([x,1.63,end-6.06],[x,1.63,z+.03],[x,3.57,z+.03],[x,3.57,z-.42],red)
+    quad([x,1.08,end-6.34],[x,1.08,z+.02],[x,1.58,z+.02],[x,1.58,end-5.74],red)
+    block(side*1.43,2.17,front-.3,.21,.2,.58,red)
+   }
+   block(side*(width-.29),1.39,front+.029,.29,.097,.093,'#d7dce3')
+  }
+  block(0,3.72,z+.93,1.94,.29,.39,anthracite)
+  for(let k=-4;k<=4;k++)block(k*.145,3.725,z+1.14,.095,.104,.085,'#ffbd51')
+  block(0,1.54,front-.25,width*2,.99,.54,red)
+  quad([-width,2.02,front],[width,2.02,front],[width,3.84,z+.95],[-width,3.84,z+.95],anthracite)
+  quad([-width,3.84,z+.95],[width,3.84,z+.95],[half*.88,roof-.13,z],[-half*.88,roof-.13,z],red)
+  const slope=atan2(1.82,front-z-.95),span=hypot(1.82,front-z-.95)
+  block(0,2.93,(front+z+.95)/2+.04,.081,.072,span,'#7f939a',-slope)
+  block(0,1.03,front-.03,2.63,.36,.36,iron)
+ }
+ if(type==='emu'||loco){
+  for(const side of [-1,1]){
+   block(side*.49,4.83,-1,.093,.102,2.1,red,.38)
+   block(side*.49,5.54,-1,.093,.102,2.1,red,-.38)
+  }
+  block(0,5.93,-2,2.01,.094,.16,iron)
+ }
+ const mesh=new T.BufferGeometry()
+ mesh.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
+ mesh.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
+ mesh.computeVertexNormals()
+ return {mesh,len,base}
+}
+
+// The local five-car ES1 is 126.462 m over couplers. A separate long
+// distance consist stays beside the historic building while it runs.
+const local=['cab','emu','trailer','emu','cab']
+export function trip(seconds){
+ const dwell=31,run=334,ramp=30,distance=6480
+ const sec=seconds%(2*(run+dwell)),outbound=sec<run+dwell
+ const t=max(0,(outbound?sec:sec-run-dwell)-dwell)
+ const speed=distance/(run-ramp)
+ const travel=t<ramp?speed*t*t/(2*ramp):t>run-ramp?distance-speed*(run-t)**2/(2*ramp):speed*(t-ramp/2)
+ return {offset:6+(outbound?travel:distance-travel),outbound,stopped:t===0}
+}
+export function railwayTraffic(T,scene,lines,railY){
+ const track=railRoute(lines,suburban,railY)
+ const shell=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
+ const types=new Map()
+ for(const key of ['cab','emu','trailer','ep1','coach'])types.set(key,geometry(T,key))
+ const tmp=new T.Object3D(),center=new T.Vector3()
+ const lamps=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshBasicMaterial(),120)
+ lamps.frustumCulled=false
+ scene.add(lamps)
+ const parked=[]
+ function consist(route,models,start){
+  let s=start
+  for(const model of models){
+   const car=types.get(model)
+   parked.push({car,pose:route.pose(s+car.len/2,car.base)})
+   s+=car.len
+  }
+ }
+ consist(railRoute(lines,intercity,railY),[...Array(10).fill('coach'),'ep1'],6)
+ // Avoid fouling the turnouts and the Dvodnenko street crossing.
+ for(const [line,count,start] of [[14,7,101],[13,8,245],[30,6,292]]){
+  consist(railRoute(lines,[line],railY),Array(count).fill('coach'),start)
+ }
+ for(const [key,car] of types){
+  const n=parked.filter(p=>p.car===car).length+local.filter(m=>m===key).length
+  car.obj=new T.InstancedMesh(car.mesh,shell,n)
+  car.obj.name=key==='ep1'?'ЭП1М':key==='coach'?'Пассажирский вагон':'Ласточка ЭС1'
+  car.obj.frustumCulled=false
+  car.obj.receiveShadow=true
+  scene.add(car.obj)
+ }
+ let origin
+ return (time,x,z,dist,night)=>{
+  origin??=time
+  const {offset,outbound}=trip(time-origin)
+  const range=min(3200,625+dist*1.7)
+  lamps.count=0
+  for(const {obj} of types.values())obj.count=0
+  function display(car,pose,sign=1,cab=false){
+   if(hypot(x-pose.x,z-pose.z)>range)return
+   const {obj}=car
+   tmp.position.set(pose.x,pose.y,pose.z)
+   tmp.rotation.set(-sign*pose.pitch,pose.yaw+(sign<0?PI:0),0,'YXZ')
+   tmp.updateMatrix()
+   obj.setMatrixAt(obj.count++,tmp.matrix)
+   function lamp(u,h,v,width,height,length,col){
+    center.set(u,h,v).applyMatrix4(tmp.matrix)
+    const mat=new T.Matrix4().compose(center,tmp.quaternion,new T.Vector3(width,height,length))
+    lamps.setColorAt(lamps.count,new T.Color(col))
+    lamps.setMatrixAt(lamps.count++,mat)
+   }
+   if(cab)for(const side of [-1,1]){
+    lamp(.84*side,1.83,car.len/2-.177,.38,.22,.06,outbound===(sign>0)?'#fff4bc':'#fa261a')
+   }
+   if(night>.33&&obj.name==='Пассажирский вагон'&&hypot(x-pose.x,z-pose.z)<380){
+    for(let j=-3;j<=3;j+=2)for(const side of [-1,1]){
+     if(lamps.count>=112)return
+     lamp(side*1.65,2.76,j*1.88+.94, .035,.91,1.25,'#ffdfa7')
+    }
+   }
+  }
+  let s=offset
+  for(const [i,key] of local.entries()){
+   const car=types.get(key)
+   display(car,track.pose(s+car.len/2,car.base),i===0?-1:1,key==='cab')
+   s+=car.len
+  }
+  for(const {car,pose} of parked)display(car,pose)
+  for(const obj of [lamps,...Array.from(types.values(),car=>car.obj)]){
+   obj.visible=dist<5400&&obj.count>0
+   if(!obj.visible)continue
+   obj.instanceMatrix.needsUpdate=true
+   if(obj.instanceColor)obj.instanceColor.needsUpdate=true
+  }
+ }
 }

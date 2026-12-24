@@ -71,15 +71,15 @@ export function shalGrove(art,h,roads){
   p.part('stone',0,y+1.28,0,6.75,6.43,6.61,n%2?'#547a3a':'#64833d')
  }
  for(let n=412;n<=550;n+=6){
-  if(n!==442)chestnut(n,-6.16)
+  if(n>442)chestnut(n,-6.16)
   if(n<538&&n!==526&&n!==478)chestnut(n,8.46)
  }
  for(let n=416;n<552;n+=7){
-  if(n<438||n>447)chestnut(n,-12.73)
+  if(n>447)chestnut(n,-12.73)
   if(n<455||n>=528)chestnut(n,12.77)
  }
  for(let n=413;n<=549;n+=3){
-  if(Math.abs(n-442)>4)at(n,-12.84).part('hedge',0,1.04,0,5.6,3.38,3.96,'#426537')
+  if(n>446)at(n,-12.84).part('hedge',0,1.04,0,5.6,3.38,3.96,'#426537')
   if(Math.abs(n-527)>4)at(n,9.18).part('hedge',0,1.24,0,5.23,3.06,3.17,'#4a7036')
  }
  for(const n of [555,561,568,574,581,590,598])chestnut(n,-13.8)

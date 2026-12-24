@@ -1,4 +1,5 @@
-import {bench,lamp} from './kurortNorth.js?v=2'
+import {bench,lamp} from './kurortNorth.js?v=3'
+import {terrainSurface} from './clearance.js?v=115'
 // Ось продолжает верхнюю аллею. n растёт на север, w — на восток от оси.
 const {PI,cos,sin,abs,hypot,atan2}=Math
 const angle=-PI/2-.04
@@ -93,9 +94,13 @@ function topiary(p){
  p.part('orb',0,1.5,0,1.22,1.34,1.22,'#395f28')
  p.part('spire',0,2.46,0,1.23,2.35,1.23,'#497329')
 }
+function boulevardPoint(n,w){
+ return [-257+(n-500)*cos(angle)-w*sin(angle),-500+(n-500)*sin(angle)+w*cos(angle)]
+}
+
 export function kurortBeds(art,height){
  function at(n,w,turn=0){
-  const x=-257+(n-500)*cos(angle)-w*sin(angle),z=-500+(n-500)*sin(angle)+w*cos(angle)
+  const [x,z]=boulevardPoint(n,w)
   return art.place(x,height(x,z),z,angle+turn)
  }
  art.level('trees',720)
@@ -112,7 +117,10 @@ export function kurortBeds(art,height){
  }
  art.level('land',630)
  for(const s of [-1,1]){
-  for(const n of seats)if(!occupied(s,n))bench(at(n,12.55*s,s>0?PI:0))
+  for(const [i,n] of seats.entries())if(!occupied(s,n)){
+   const [x,z]=boulevardPoint(n,12.55*s),yaw=angle+(s>0?PI:0)
+   bench(art.place(x,terrainSurface(height,x,z)+.05,z,yaw),i%2===+(s===1))
+  }
   for(const w of [5.6,8.95,12.3])topiary(at(352,w*s))
   for(const w of [2.2,5.6,12.3])topiary(at(321.5,w*s))
   for(const w of [-2,2])bench(at(160.5+s*.49,w,-s*PI/2))

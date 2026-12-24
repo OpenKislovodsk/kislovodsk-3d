@@ -1,3 +1,4 @@
+import {frogCourt} from './parkDetails.js?v=2'
 // Dimensions in local metres. The details are interpretations of the sites.
 const {sin,cos,PI}=Math
 const ivory='#f8ead0',iron='#293a40',water='#70bccc',brass='#d6ab62',stone='#bd9383'
@@ -133,27 +134,8 @@ export function narzan(s,height){
   for(let j of [-3,0,3])end.box(j,2.94,2.74,1.93,3.26,.19,iron)
  }
  for(const j of [-4,0,4])bay(f.frame(j,0,8),j===0)
- // Octagonal pool and paired flower beds in the western garden.
- const garden=s.place(-264,height(-264,-9)+.25,-9)
- for(let i=0;i<8;i++){
-  const q=garden.frame(0,0,0,i*PI/4)
-  q.box(0,.39,5.07,4.58,.92,.53,'#e6d3b5')
-  q.box(0,.89,5.07,4.66,.145,.61,ivory)
-  q.box(0,.29,0,4.04,.8,9.83,'#3887a5')
-  for(let j=0;j<9;j++){
-   const h=t=>1+2.12*sin(PI*t)-.23*t
-   q.rod(0,h(j/9),j*.46,0,h((j+1)/9),(j+1)*.46,.091,'#bef6f1')
-  }
- }
- garden.cyl(0,1.26,0,.89,1.58,ivory)
- garden.part('cup',0,2.13,0,2.08,.58,2.08,ivory)
- for(const dir of [-1,1])for(let i=0;i<10;i++){
-  const z=-9+dir*(7+i*1.51),p=s.place(-264,height(-264,z),z)
-  p.box(0,.03,0,10,.47,1.52,'#617f42')
-  for(let j=-5;j<=5;j++){
-   p.part('hedge',j*.84,.34,0,.94,.42,1.34,Math.abs(j)===5?'#315b36':(j+i)%2?'#efb757':'#bd3f53')
-  }
- }
+ frogCourt(s,height)
+
 }
 export function smallCascade(s,height){
  s.level('public',1300)
@@ -222,48 +204,6 @@ export function smallCascade(s,height){
  r.cyl(0,4.76,0,7.36,.5,ivory)
  r.part('orb',0,4.93,0,7.41,2.84,7.41,'#557873')
  for(let i=0;i<8;i++)for(let j=0;j<8;j++)r.box((i-3.5)*.56,.693,(j-3.5)*.56,.56,.05,.56,(i+j)%2?iron:ivory)
-}
-
-export function redStones(s,height){
- s.level('land',1650)
- // Eroded ledges, including a smaller western outcrop with the relief.
- const layers=['#8d4736','#aa5942','#bd6a48','#a8553b','#bf7150','#c18058']
- function outcrop(x,z,r,h){
-  const o=s.place(x,height(x,z),z,-2.66)
-  for(let j=0;j<9;j++){
-   const a=j*2.4,dx=j?cos(a)*r*.74:0,dz=j?sin(a)*r*.66:0
-   const top=h*(j?.46+.29*sin(4.1*j):1),w=r*(j?.79:1.42)
-   for(let i=0;i<11;i++){
-    let scale=(1.16-.48*(i/10)**3)*(1+.073*sin(i*2.2+j))
-    o.part('stone',dx+.11*cos(i),top*(i-.9)/10,dz+.22*sin(i*.49),w*scale,top*.39+.38,w*scale*.9,layers[(i+j)%6],a+.037*i,.09*sin(j))
-   }
-  }
-  for(let i=0;i<46;i++){
-   const a=2.4*i,t=r*(1.1+.48*sin(i)),u=x+t*cos(a),w=z+t*sin(a)
-   s.place(u,height(u,w),w).part('stone',0,.12,0,.56+i%4*.22,.48+.18*(i%3),.87,layers[i%6],i)
-  }
-  return o
- }
- const q=outcrop(714,275,6.3,6.52).frame(0,7.17,0)
- const bronze='#3e3631'
- q.part('orb',0,.75,0,.78,1.46,.88,bronze,0,0,0,.32)
- q.part('orb',0,1.41,.35,.47,.55,.57,bronze)
- q.rod(0,1.41,.51,.07,1.32,.91,.15,'#937752')
- for(let k of [-1,1]){
-  q.rod(.11*k,.4,0,.31*k,.14,.31,.13,bronze)
-  q.part('orb',1.1*k,1.54,0,2.44,.43,1,bronze,-.13*k,.54*k)
-  for(let j=0;j<10;j++){
-   const a=.68-.037*j
-   q.part('orb',k*(1.76+.049*j),1.96-.032*j,.36-.098*j,1.68,.14,.18,'#483c30',-.12*k,k*a)
-  }
- }
- for(let i=0;i<21;i++)q.rod(-1.05+i*.1,.025,.29*cos(i*.38),-.95+i*.1,.025,.29*cos((i+1)*.38),.127,bronze)
- const p=outcrop(683,241,5.21,5.39).frame(0,2.89,3.32)
- p.part('orb',0,.34,0,1.79,2.14,1.07,'#58473f')
- p.part('orb',0,-.83,0,3.28,1.2,1.18,'#514239')
- p.part('orb',-.23,.31,.46,.89,1.36,.44,'#94705a')
- p.box(.97,-1.74,.45,2.38,.88,.21,iron)
- for(let j=0;j<4;j++)p.box(.97,-1.49-j*.14,.57,1.96-j*.13,.036,.032,brass)
 }
 
 export function cranes(s,height){

@@ -1,7 +1,7 @@
 // Желябова, восточная часть. Габариты по панорамам приблизительные.
 // Keep the fences behind the pavement and leave gaps at the mapped entries.
 export function zhEast(art,height,r,p,b){
- const {atan2,ceil,hypot,sin,PI}=Math
+ const {ceil,hypot,sin,PI}=Math
  const axis=r[7][2],iron='#343a38',sand='#c59d71',cream='#e1c7a1',green='#25604d'
  function at(x,d){
   let j=0
@@ -28,8 +28,7 @@ export function zhEast(art,height,r,p,b){
    if(pilaster)q.box(0,top+.05,0,.68,.13,.68,cream)
   }
  }
- fence(246,284,-12.7,sand,.56,true,sand)
- fence(294,346,-12.7,sand,.56,true,sand)
+ fence(289,346,-12.7,sand,.56,true,sand)
  fence(465,478,-16.5,'#665752',.28,true)
  fence(482,495,-16.5,'#665752',.28,true)
  fence(520,555,-16.15,'#955a48',1.38,false,'#9f6a51')
@@ -58,33 +57,4 @@ export function zhEast(art,height,r,p,b){
    f.box(k*.22,(y+h)*.5,.068,.024,h-y,.027,'#376f59')
   }
  }
- // Glazed ground floor and entrance terrace follow the mapped facade.
- art.level('spa',490)
- function gallery(id,i,n){
-  const a=b[id][5],x=a[i],z=a[i+1],dx=a[i+2]-x,dz=a[i+3]-z
-  const w=hypot(dx,dz)/n,angle=atan2(dz,dx)
-  for(let j=0;j<n;j++){
-   const X=x+dx*(j+.5)/n,Z=z+dz*(j+.5)/n
-   const f=art.place(X,height(X,Z),Z,angle)
-   f.box(0,1.83,-.22,w,4.56,.65,'#80554b')
-   f.box(0,2.32,-.59,w-.24,2.45,.11,'#415866')
-   f.box(0,2.32,-.68,.09,2.48,.09,cream)
-   f.box(0,3,-.68,w-.23,.085,.09,cream)
-   f.box(0,3.85,-.57,w,.21,1.24,'#c4bcb2')
-  }
- }
- gallery(2802,0,11)
- gallery(2807,2,12)
- const entrance=art.place(441,height(441,-607),-604.42,atan2(8,38))
- for(let k=0;k<7;k++)entrance.box(0,.08*k-.26,-4.63+.64*k,14.5,1.04+.16*k,.67,'#b4b2ab')
- for(const side of [-1,1]){
-  const f=entrance.frame(side*7.73,0,-2.13)
-  f.box(0,.35,0,.95,1.99,5.07,'#985f4c')
-  f.box(0,1.38,0,1.03,.12,5.17,'#dabda0')
-  for(let j=-2;j<=2;j++){
-   f.part('cup',0,1.63,j,.69,.43,.69,'#995b42')
-   f.part('hedge',0,1.89,j,.73,.5,.71,'#577333')
-  }
- }
- art.level('land')
 }

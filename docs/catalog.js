@@ -1,3 +1,6 @@
+import {resortViews} from './resortViews.js?v=1'
+import {groceryName,museumSquareName} from './mira-quarter.js?v=2'
+import {pioneersName,pioneersView} from './pioneers.js?v=1'
 // OSM outlines use the stable building indices of this city.json release.
 // Each entry sets its own palette, facade, roof, main block, camera and secondary wings.
 // An optional last argument supplies estimates only for blocks lacking recorded storeys.
@@ -58,13 +61,13 @@ export const monuments=[
  ['s100','villa','dfab8b','785642',[14606]],['s101','dome','e9c09e','557478',[17750]],
  ['s103','classic','eec594','87663e',[1717]],['s104','villa','e7c894','60876d',[3566]],
  ['s120','dome','ffedcd','596675',[1694]],['s121','villa','fff8e4','476f61',[1730,1733,1732,1745,4647]],
- ['castle','castle','cfb29a','805341',[1818]],['bl','villa','edc291','84553d',[1549]],
+ ['bl','villa','edc291','84553d',[1549]],
  ['oct','arc','e1b99d','7e827e',[1586]],['holy','church','fff0d6','637b8b',[4649]]
 ]
 export const extras=[
  ['lake','Старое озеро',-2184,-1482,681,1.31,.72],
  ['view','Панорама Эльбруса',1010,350,3300,2.77,.16],
- ['castle','Замок коварства и любви',-4388,313,129,.63],
+ ['castle','Замок коварства и любви',-4407,316,144,1.49,.49],
  ['music','Цветомузыкальный фонтан',-190,-278,116,.45],
  ['bl','Театр-музей «Благодать»',534,-46,97,-.63],
  ['oct','Октябрьские ванны',-298,-132,148,1.29],
@@ -75,7 +78,7 @@ export const extras=[
 ]
 const primary=[[213,1.04],[115,-1.96],[188,-2.61],[422,2.81],[98,.49],[170,-1.18],[],[110,.34],[130,-.42],[112,.22],[96,-1.38],[173,1.09],[89,-.62],[94,-.4],[190,1.1],[167,.53],[125,.38],[148,-.48],[77,.47],[288,1.1],[139,.5],[190,-1.14]]
 const alias={0:0,26:4,49:3,54:16,10:42,50:11,28:11,63:51,17:25,18:24,19:24,20:0,21:62,22:62,27:45,29:62,2:16,15:13,65:30}
-const merged={3:'p18',4:'p12',7:'p7',9:'p9',50:'p2',59:'p13',72:'s21',106:'p4',116:'p1',122:'p8',123:'p4',124:'p0',137:'p20'}
+const merged={3:'p18',4:'p12',7:'p7',9:'p9',18:'p9',50:'p2',59:'p13',72:'s21',106:'p4',116:'p1',122:'p8',123:'p4',124:'p0',137:'p20'}
 const names={19:'Кисловодский дельфинарий',24:'Фигурный цветник',27:'Вид на Долину роз',28:'Пять отверстий в скале',49:'Красное солнышко',51:'Могила Ф. А. Цандера',58:'Стела «Кисловодск»',76:'Видовая беседка',77:'Обзорная площадка',83:'Колоннада Каскадной лестницы',85:'Бывшая городская мужская гимназия',90:'Туевая аллея',109:'Скала Рахима',132:'Самолёт МиГ',135:'Мокрая Балка'}
 const clear=s=>s.replace(/[«»"“”]/g,'').replace(/(?:[сc]анаторий|[сc]анатория|пансионат)\s*/ig,'').replace(/\s+/g,' ').trim()
 export function register(city,places){
@@ -104,12 +107,14 @@ export function register(city,places){
   if(j===43){x=664;z=-733}
   if(j===62){x=809;z=127}
   if(j===11){x=180;z=130}
-  if(j===52){x=-227;z=511}
+  if(j===52){x=-238;z=509}
   if(j===31){x=770;z=1227}
   let type=j===33||j===53?'hotel':j===47?'sight':'spa'
   const rec=add('r'+j,n,x,z,type,r,a)
   ids.forEach((id,l)=>facades.set(id,{rec,style,wall,roof,level:levels[id],main:!l}))
  }
+ const [px,pz,pr,pa,pp]=pioneersView
+ add('pioneers',pioneersName,px,pz,'sight',pr,pa,pp)
  for(let [code,n,x,z,r,a,p] of extras)add(code,n,x,z,code==='view'?'view':'sight',r,a,p)
  const people={1:'Дзержинский Ф. Э.',2:'Орджоникидзе С.',6:'Арустамов Г. А.',11:'Ге К. М.',13:'Ленин В. И.',15:'Тюленев Д. И.',17:'Пушкин А. С.',35:'Николай Чудотворец',40:'Губин А. (барельеф)',41:'Лермонтов М. Ю.',42:'Катыхин и Вашкевич',44:'Ленин В. И.',45:'Лермонтов М. Ю.',46:'Ленин В. И.',47:'Киров С. М.',48:'Горький М.',52:'Солженицын А. И.',56:'Пушкин А. С.',62:'Ленин В. И.',64:'Ребров А. Ф.',69:'Шаляпин Ф. И.',88:'Ленин В. И.',107:'Ходжаев Э. Б.'}
  for(let [j,[n,x,z]] of ss.entries()){
@@ -122,7 +127,7 @@ export function register(city,places){
   if(j===58)Object.assign(sight,{alias:n+' Stella Стелла город солнца въезд',a:2.74,p:.19,r:49,top:19})
   if(x===-2111&&z===-4613){
    sight.n=places[sight.i][0]='Гора Кольцо'
-   Object.assign(sight,{ring:true,r:42,a:.2,p:.16,top:13})
+   Object.assign(sight,{ring:true,r:40,a:-1.27,p:.28,top:12})
   }
  }
  for(let [j,n,t] of [[5,'Дальний кордон','pin'],[14,'Медовые холмы','hotel'],[57,'Конный клуб «Каньон»','pin']]){
@@ -163,20 +168,27 @@ export function register(city,places){
  mosque.alias='Кисловодская мечеть Кольцова 3А';mosque.top=24
  facades.set(1711,{rec:mosque})
  places[14][1]=-46;places[14][2]=-162
- Object.assign(keys.get('p14'),{x:-46,z:-162,r:124,a:1.84,p:.46,top:27,alias:'Курзал Курсал Северо-Кавказская государственная филармония имени В. И. Сафонова зал Скрябина'})
+ Object.assign(keys.get('p14'),{x:-46,z:-162,r:124,a:1.84,p:.46,top:27,alias:'Курзал Курсал Северо-Кавказская государственная филармония имени В. И. Сафонова зал Скрябина Зал Сафонова Зеркальный зал Фойе Музей филармонии'})
  Object.assign(keys.get('p15'),{r:118,a:-1.04,p:.48,top:54,alias:'Святоникольский Никольский храм Николая Чудотворца кафедральный собор'})
  Object.assign(keys.get('p5'),{r:128,a:1.04,p:.4,top:15,alias:'ЖД Ж/Д станция перрон электричка'})
- Object.assign(keys.get('p12'),{alias:'Стеклянные струи Зеркальный пруд',r:42,a:.22,p:.65})
+ Object.assign(keys.get('p7'),{alias:'Цветочные часы Цветочный календарь',r:44,a:-1.255,p:.48})
+ Object.assign(keys.get('p13'),{alias:'Грот Лермонтова Грот Демона Лермонтовская площадка Лермонтовская лестница',r:36,a:-1.23,p:.26})
+ Object.assign(keys.get('s22'),{alias:'Орёл Орел на скале у Лермонтовской площадки',r:23,a:-.93,p:.30})
+ Object.assign(keys.get('s60'),{alias:'Пещера Демона Грот Лермонтова',r:18,a:-1.23,p:.10})
+ Object.assign(keys.get('p12'),{alias:'Стеклянные струи Зеркальный пруд',r:30,a:-.8,p:.32})
  Object.assign(keys.get('s132'),{r:42,a:.66,p:.71,top:9})
  // Reuse existing pins so saved links keep their original identifiers.
- function locate(code,title,x,z,k,r,a,alias,top,p=.48){
-  let i=places.findIndex((q,j)=>q[1]===x&&q[2]===z&&!hidden.has(j))
+ function locate(code,title,x,z,k,r,a,alias,top,p=.48,legacyId){
+  const i=legacyId??places.findIndex((q,j)=>q[1]===x&&q[2]===z&&!hidden.has(j))
   let rec=add(code,title,x,z,k,r,a,p,i<0?undefined:i)
   Object.assign(rec,{alias,top})
  }
  const circus=keys.get('p17')
  circus.n=places[17][0]='Кисловодский цирк'
  Object.assign(circus,{r:107,a:-1.81,p:.34,alias:'Кисловодский государственный цирк имени Г. М. Трахтенберга'})
+ locate('pineSteps','400 ступеней · Сосновая горка',161,800,'sight',206,.36,'Лестница гора Сосновая',2,1.2)
+ locate('pineView','Смотровая площадка · Сосновая горка',291,857,'sight',54,-.9,'Гора Сосновая',5,.38)
+ locate('teaHouse','Чайный домик',405,671,'food',42,.785,'Сосновая горка кафе',8,.46)
  locate('cityhall','Администрация города Кисловодска',-211,-1376,'sight',110,1.31,'мэрия администрация Кисловодска',20)
  locate('upper','Верхняя олимпийская база',3409,340,'sight',765,-.78,'Олимпийский комплекс Юг Спорт Вершина 1240 Малое Седло',22,.8)
  const upper=keys.get('upper')
@@ -195,24 +207,29 @@ export function register(city,places){
  locate('market','Центральный рынок',-748,-1058,'market',216,-.31,'рынок Горького',8,.65)
  locate('snow','Снежинка',-277,-621,'food',59,.11,'пончики Кирова',9)
  locate('sunCafe','Красное Солнышко',2436,10,'food',63,.14,'кафе Красное солнышко',8)
- locate('chessCafe','Шахматный домик',64,565,'food',93,-1.64,'ресторан шахматный домик',17)
+ locate('chessCafe','Шахматный домик',64,567,'food',82,-1.57,'ресторан шахматный домик',17,.46,557)
  locate('fair','Кисловодская ярмарка',-428,538,'market',74,.96,'проспект Мира',9)
  locate('post','Главпочтамт',-353,-537,'sight',82,2.77,'Почта России Первомайский проспект 12 телеграф часы',26,.31)
  for(let [id,r] of [[14,29],[64,17],[107,16],[35,23],[41,19],[52,20],[69,17]])Object.assign(keys.get('s'+id),{r,a:id===69?-1.94:.46,p:.36,top:4})
- const vardan=add('vardan','Армянская церковь Сурб Вардан',-1615,37,'sight',49,-.91,.34)
+ const vardan=add('vardan','Армянская церковь Сурб Вардан',-1627,36,'sight',71,-1.18,.49)
  vardan.alias='Армянская апостольская церковь храм Святого Вардана Сурб Вардан';vardan.top=23
  facades.set(238,{rec:vardan})
- Object.assign(keys.get('r43'),{x:687,z:-729,a:-.59,r:139,p:.39,top:24})
- places[keys.get('r43').i].splice(1,2,687,-729)
+ const luxury=add('krugozor-lux','Кругозор · корпус «Люкс»',584,-759,'spa',98,.54,.45)
+ luxury.top=18
+ for(const [code,name,x,z,r,a,p,top] of resortViews){
+  const rec=keys.get(code)
+  Object.assign(rec,{x,z,r,a,p,top,alias:'Санаторий '+name+(code==='r42'||code==='r44'?' Пятигорская улица':'')})
+  places[rec.i].splice(1,2,x,z)
+ }
  const small=add('smallCascade','Малая Каскадная лестница',645,-262,'sight',89,-.29,.62)
  Object.assign(small,{alias:'Малая каскадная лестница Дзержинского ротонда шахматы',top:6})
  Object.assign(keys.get('s16'),{n:'Мемориал «Журавли»',top:16,r:59,a:.24,p:.42})
  places[keys.get('s16').i][0]=keys.get('s16').n
- Object.assign(keys.get('p9'),{top:9,r:53,a:2.66,p:.36})
+ Object.assign(keys.get('p9'),{top:6,r:54,a:2.65,p:.56,alias:'Орёл на Красных камнях Орел'})
  Object.assign(keys.get('p15'),{r:105,a:-1.12,p:.33})
  Object.assign(keys.get('p2'),{r:153,a:-3.11,p:.5})
  locate('ferris','Колесо обозрения',-104,-357,'sight',77,-1.1,'Парк аттракционов Вокзальная',35,.26)
- locate('pyatachok','Пятачок',-237,-89,'sight',68,2.86,'Курортный бульвар Карла Маркса',2,.5)
+ locate('pyatachok','Пятачок',-237,-89,'sight',67,3.14,'Курортный бульвар Карла Маркса',2,.72)
  locate('congress','Конгресс-центр «Россия»',-70,-1373,'sight',214,-1.78,'Концертный зал кинотеатр Россия проспект Победы',25,.41)
  locate('baisad','Фабрика «Байсад»',484,-2364,'sight',163,-1.74,'Промышленная 24 макаронная фабрика',18,.46)
  locate('narzanWorks','Завод «Нарзан»',204,-1578,'sight',273,1.05,'Кирова 43 производство минеральной воды',16,.58)
@@ -223,7 +240,29 @@ export function register(city,places){
  }
  locate('alexChapel','Алексеевская часовня',-192,-22,'sight',38,-1.29,'сквер Реброва Алексеевская часовня',10,.39)
  locate('chaika','Чайка',-396,-217,'sight',76,-2.58,'Первомайский 8А Лагуна',13,.43)
- locate('sighBridge','Мостик вздохов',-70,-283,'sight',77,1.3,'Вокзальная',9,.43)
+ locate('sighBridge','Мостик вздохов',-70,-283,'sight',66,1.2,'Вокзальная мост филармония Курзал',9,.63)
+ locate('solitudeBridge','Мостик уединения',-37.5,-97,'sight',54,.09,'Курзал Карла Маркса мост филармония',9,.44)
+ locate('musicShell','Музыкальная раковина',-106,-210,'sight',58,.05,'Открытая сцена Курзал дворы филармонии',9,.32,314)
+ locate('frogs','Фонтан «Лягушки»',-261,-2,'sight',38,-1.57,'Нарзанная галерея сквер фонтан Лягушки',3,.5)
+ locate('zmk','Завод металлоконструкций · Калинина, 168',2198,-2281,'pin',222,1.01,'ЗАО ЗМК Калинина 168 завод сварочный цех',12,.57)
+ locate('mainBaths','Главные нарзанные ванны',-277,-254,'sight',63,1.57,'Курортный бульвар 4 нарзанные ванны Клепинин',13,.23)
+ const restaurant=add('vysota','Высота 5642',-171,-277,'food',52,-1.57,.29,23)
+ Object.assign(restaurant,{alias:'5642 Высота ресторан ресторанный комплекс бургерная булочная Курортный бульвар 13',top:9})
+ const museum=keys.get('p8')
+ Object.assign(museum,{r:94,a:-.66,p:.39,top:8,alias:'Кисловодский историко-краеведческий музей Крепость проспект Мира 11 круглая башня'})
+ Object.assign(keys.get('r52'),{r:158,a:-1.19,p:.35,top:41,alias:'Санаторий Крепость проспект Мира 9'})
+ locate('miraGrocery',groceryName,-441,451,'shop',64,1.53,'Гастроном Магнит аптека проспект Мира 14',10,.24)
+ locate('miraMuseumSquare',museumSquareName,-327,615,'sight',88,-.83,'сквер Крепость музейная площадка проспект Мира',2,.61)
+ // Several entrance and restaurant pins describe the same building.
+ // Retain their original indices for saved links, but list the site once.
+ for(const [code,name] of [['chessCafe','Шахматный домик'],['musicShell','Музыкальная раковина']]){
+  const rec=keys.get(code)
+  for(const [i,[n,x,z]] of places.entries()){
+   if(i===rec.i||n!==name||Math.hypot(x-rec.x,z-rec.z)>45)continue
+   aliasTo.set(i,rec.i)
+   hidden.add(i)
+  }
+ }
  return {keys,index,hidden,facades,aliasTo,records}
 }
 

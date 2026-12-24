@@ -40,3 +40,11 @@
 ### Беркут
 
 Геометрия, анимация и процедурные текстуры беркута и скалы созданы для проекта. Внешние фотографии в карту не включены. Визуальные ориентиры для формы и окраски — [Cornell Lab of Ornithology](https://www.allaboutbirds.org/guide/Golden_Eagle/id) и [беркут в Кавказском заповеднике, Михаил Поляков](https://35photo.pro/polyakovmihail/photo_10928800/).
+
+### Город, парк и западная часть карты
+
+Архитектура, улицы, растительность, канатная дорога, терренкуры и водопады адаптированы из [работы mxmsmnv](https://github.com/mxmsmnv/kislovodsk-3d/tree/7f50918475461b4ba3b3da67820579976fec8e9d), MIT. [Сведения об объектах и источниках](https://github.com/mxmsmnv/kislovodsk-3d/blob/7f50918475461b4ba3b3da67820579976fec8e9d/NOTICE.md).
+
+- `docs/honey-sites.json` — выбранные участки рек, дорог, троп и переправ © [участники OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL 1.0. Координаты пересчитаны в метры сцены.
+- `docs/honey-elevation.bin` — локальная сетка высот с шагом 20 м из [Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (плитки Terrarium z14, SRTM/USGS/NASA). Размер сетки 211 × 261, начало X −12000, Z −1000, значения в дециметрах над уровнем моря, Int16 little-endian, X меняется быстрее Z.
+- `docs/terrenkur-data.js` — геометрия шести [маршрутов национального парка «Кисловодский»](https://kispark.ru/routes/), сопоставленная с дорожками OpenStreetMap.

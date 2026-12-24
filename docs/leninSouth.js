@@ -12,7 +12,7 @@ export function leninSouth(art,h,roads){
   const [u,v,t]=offset(x,d)
   return art.place(u,h(u,v),v,t)
  }
- function divider(start,end,wood){
+ function divider(start,end,wood,masonry=false){
   const n=Math.ceil((end-start)/(wood?3.6:2.85))
   for(let i=0;i<n;i++){
    const [x,z]=offset(start+(end-start)*i/n,-8.15)
@@ -24,6 +24,21 @@ export function leninSouth(art,h,roads){
     const t=(j+.5)/steps
     p.box(t*l,t*dy+y/2-.22,0,l/steps+.04,y+.44,.45,wood?'#997959':i%2?'#c09b66':'#bb9765')
     p.box(t*l,t*dy+y,0,l/steps+.04,.102,.48,plaster)
+    if(masonry){
+     const width=l/steps
+     const colors=['#ab8150','#bc925b','#c0a074','#9d7750','#c49f68']
+     for(let row=0;row<5;row++){
+      const count=Math.max(2,Math.ceil(width/.45))
+      for(let stone=0;stone<count;stone++){
+       const shift=((row*7+i*3)%5-2)*.024
+       const u=(stone+.5)*width/count-width/2
+       const w=width/count-.025
+       const x=t*l+u+shift*(stone===0||stone===count-1?.34:1)
+       const color=colors[(row*3+stone*7+i+j)%colors.length]
+       p.box(x,t*dy+.17+row*.288,.222,w,.262,.08,color,0,((row+stone)%3-1)*.026)
+      }
+     }
+    }
    }
    if(wood){
     for(let j=0;j<13;j++){
@@ -38,15 +53,25 @@ export function leninSouth(art,h,roads){
     const t=j/16
     p.box(l*t,dy*t+1.98,0,.037,.78,.044,iron)
    }
+   if(masonry){
+    for(const center of [.25,.5,.75]){
+     const diamond=[[center-.075,1.96],[center,2.15],[center+.075,1.96],[center,1.77]]
+     for(let j=0;j<diamond.length;j++){
+      const [from,bottom]=diamond[j], [to,top]=diamond[(j+1)%diamond.length]
+      p.rod(l*from,bottom+dy*from,.035,l*to,top+dy*to,.035,.034,iron)
+     }
+    }
+   }
    for(const t of i===n-1?[0,1]:[0]){
-    p.box(l*t,dy*t+.97,0,.47,2.96,.53,'#d4bc97')
-    p.box(l*t,dy*t+2.47,0,.61,.14,.65,plaster)
-    p.part('orb',l*t,dy*t+2.78,0,.57,.55,.57,plaster)
+    p.box(l*t,dy*t+.97,0,masonry?.61:.47,2.96,.53,masonry?'#e3d2b0':'#d4bc97')
+    p.box(l*t,dy*t+2.47,0,masonry?.69:.61,.14,.65,plaster)
+    if(!masonry)p.part('orb',l*t,dy*t+2.78,0,.57,.55,.57,plaster)
    }
   }
  }
  art.level('land',620)
- for(const [s,e] of [[331,376],[387,402],[409,428],[436,462]])divider(s,e,false)
+ for(const [s,e] of [[331,376],[387,402],[409,428]])divider(s,e,false)
+ divider(436,462,false,true)
  divider(493,572,true)
  divider(581,591,false)
  function lantern(p,x,y){

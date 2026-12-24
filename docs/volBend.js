@@ -112,7 +112,7 @@ export function volBend(art,h,roads){
  canopy.box(0,3.03,0,4.34,.18,2.28,'#877566')
  canopy.box(0,.34,.99,4.07,1.37,.18,stone)
  art.level('trees',550)
- for(const x of [303,305,307,309,311,313,315,317]){
+ for(const x of [303,305,307]){
   at(x,139.16).part('hedge',0,.83,0,3.32,2.28,2.15,x%4===1?'#506e37':'#486631')
  }
  art.level('land')
