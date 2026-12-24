@@ -193,8 +193,9 @@ import {stationStreet,forecourtHeight} from './vokzalnaya.js?v=2'
 import {addParkPaths,parkPaint,plantPark,parkShrubs} from './park.js?v=1'
 import {railwayScenery} from './railway.js?v=2'
 import {updateBoulevard,boulevardClear} from './boulevard.js?v=2'
+import {goldenEagle} from './eagle.js?v=119'
 import {walk} from './walk.js?v=118'
-import {movement,keyboardNavigation} from './movement.js?v=118'
+import {movement,keyboardNavigation} from './movement.js?v=119'
 import {drone,MACH,groundSpeed} from './drone.js?v=115'
 import {panels,sightList} from './panels.js?v=118'
 import {clearance} from './clearance.js?v=114'
@@ -1863,7 +1864,7 @@ function camera(){
  const pose=flight?.pose,rise=radius*sin(pitch)+(flight?.intro?0:zoomLift(dist))
  const cx=pose?.x??cruise?.x??(X+s*sin(yaw)),cz=pose?.z??cruise?.z??(Z+s*cos(yaw))
  const protect=cruise||flight?.home||(!modes?.ground&&$('#cameraPad').classList.contains('guided'))
- const floorY=protect?obstacles.swept(cam.position.x,cam.position.z,cx,cz,on.trees):height(cx,cz)+8
+ const floorY=eagleActive?cruise.y:protect?obstacles.swept(cam.position.x,cam.position.z,cx,cz,on.trees):height(cx,cz)+8
  if(cruise){
   const c=cruise
   c.y=max(c.y,floorY)
@@ -1901,6 +1902,7 @@ function camera(){
   cam.position.set(X,obstacles.ground(X,Z)+eyeHeight,Z)
   cam.rotation.set(-pitch,yaw,0,'YXZ')
  }
+ if(eagleActive)eagle.view(cam,gaze)
  cam.updateMatrixWorld()
  showFences(cam.position,on,obstacles.ground,viewRange)
  updateEarth(night,!flight?.intro,flight?.fromSpace?flight.progress:0)
@@ -2094,6 +2096,12 @@ function frame(t){
   if(hypot(gaze.yaw,gaze.pitch)<.0005)resetGaze()
   refresh()
  }
+ if(eagleActive){
+  yaw=eagle.update(t,cruise,pilot,obstacles,on.trees)
+  X=cruise.x-dist*cos(pitch)*sin(yaw)
+  Z=cruise.z-dist*cos(pitch)*cos(yaw)
+  refresh()
+ }
  if(settling)refresh()
  if(flight)flyFrame(t)
  else if(glide)coastFrame(t)
@@ -2101,7 +2109,7 @@ function frame(t){
  if(changing)advanceLighting(t)
  if(following&&!dirty)drawTags(t)
  if(dirty){pins(on.lights?night:0);grow();camera()}
- if(flying||modes?.ground)showSpeed(sampleSpeed(t,cam.position))
+ if(flying||modes?.ground)showSpeed(sampleSpeed(t,eagleActive?cruise:cam.position))
  if(!changing&&!dirty&&(!walkers.active&&cam.position.y<10120&&!on.cars&&abs(X)>dist*2+1600&&hypot(X+2184,Z+1482)>1000||t-last<40))return
  if(dirty){updateNear();lights();drawTags(t)}
  if(dirty||changing)art.update(X,Z,dist,on,night,exposure.buildingLight,exposure.late,viewRange)
@@ -2118,7 +2126,7 @@ function frame(t){
   controlsReady=true
   document.body.classList.add('ready','revealing')
   setTimeout(()=>document.body.classList.remove('revealing'),transitionMs)
-  setTimeout(()=>$('#tip').hidden=true,12000)
+  setTimeout(()=>{if(!eagleActive)$('#tip').hidden=true},12000)
  }
 }
 
@@ -2159,6 +2167,7 @@ function approachFrame(f,t){
  refresh()
 }
 function fly(x,z,r,a=yaw,p=pitch){
+ if(eagleActive)guide(false)
  leaveGround()
  if(flying){keyboard?.stop();resetGaze()}
  releaseAltitude()
@@ -2390,10 +2399,10 @@ function pilotSettings(){
   pilot.swap=swap.checked
   const turn=pilot.swap?'Правой':'Левой',pan=pilot.swap?'Левой':'Правой'
   $('#mouseHelp').textContent=turn+' кнопкой поворачивайте и наклоняйте карту. '+pan+' перемещайте её.'
-  if(!touchDevice)$('#tip').textContent=(pilot.swap?'Правая кнопка — вращение и наклон · Левая':'Левая кнопка — вращение и наклон · Правая')+' — сдвиг · Колесо — масштаб'
+  if(!touchDevice&&!eagleActive)$('#tip').textContent=(pilot.swap?'Правая кнопка — вращение и наклон · Левая':'Левая кнопка — вращение и наклон · Правая')+' — сдвиг · Колесо — масштаб'
   pilot.lean=power.valueAsNumber/100
   pilot.kph=speed.valueAsNumber
-  if(!modes?.ground)flightKph=pilot.kph
+  if(!modes?.ground&&!eagleActive)flightKph=pilot.kph
   $('#speedLimit').textContent=speedText(pilot.kph)
   showSpeed(measuredKph)
   pilot.x=x.checked?-1:1;pilot.y=y.checked?-1:1
@@ -2485,6 +2494,7 @@ function menu(){
  clock.oninput=()=>{time=+clock.value/60;changeLighting(true,true)}
  document.querySelectorAll('[data-hour]').forEach(el=>el.onclick=()=>{if(time!==+el.dataset.hour){time=+el.dataset.hour;changeLighting()}})
  $('#home').onclick=()=>{
+ if(eagleActive)guide(false)
  leaveGround()
   const offset=cam.position.y-focusHeight()-zoomLift(dist)-armLength(dist)*Math.tan(PI/8)/Math.tan(cam.fov*PI/360)*sin(pitch)
   const fov=cam.fov
@@ -2535,6 +2545,7 @@ function menu(){
  }
 }
 function restore(initial=false){
+ if(eagleActive)guide(false)
  leaveGround()
  resetSpeed()
  cruise=settling=null
@@ -2830,6 +2841,15 @@ function highlightTrip(id){
  for(const b of document.querySelectorAll('[data-trip]'))b.setAttribute('aria-pressed',String(b.dataset.trip===id))
 }
 function guide(active){
+ if(eagleActive&&!active){
+  eagle.exit();eagleActive=false;modes.select('drone')
+  const speed=$('#flightSpeed')
+  delete speed.dataset.fixedStep
+  speed.min=speed.step=5;speed.max=MACH;speed.value=flightKph
+  speed.dispatchEvent(new Event('input',{bubbles:true}))
+  $('#tip').hidden=true
+  $('#tip').textContent=previousTip
+ }
  highlightTrip(active?'drone':'map')
  if(active!==flying){
   cancelInput();resetGaze()
@@ -2871,13 +2891,28 @@ function leaveGround(){
  pitch=.52;dist=105
  groundPanel(null)
 }
+let previousTip
 async function travel(id){
  wake();stopMotion();stopGyro()
  if(flying)guide(false)
  leaveGround()
- if(id==='drone'){
+ if(id==='drone'||id==='eagle'){
   if(!expandedMap())await toggleScreen()
   guide(expandedMap())
+  if(flying&&id==='eagle'){
+   eagle??=goldenEagle(scene)
+   eagleActive=true;modes.select('eagle');highlightTrip(id)
+   cruise=eagle.enter(obstacles)
+   dist=85;pitch=.21;chosen=-1;$('#card').hidden=true
+   droneButton.setAttribute('aria-label','Орёл')
+   const speed=$('#flightSpeed')
+   speed.dataset.fixedStep='true'
+   speed.min=30;speed.max=90;speed.step=10;speed.value=60
+   speed.dispatchEvent(new Event('input',{bubbles:true}))
+   previousTip=$('#tip').textContent
+   $('#tip').textContent='Взлететь — W, ↑ или R · Поворот — Q / E · Высота — R / F'
+   $('#tip').hidden=false
+  }
  }else if(trips[id]){
   flight=cruise=settling=null
   cancelInput();keyboard.stop()
@@ -2886,7 +2921,7 @@ async function travel(id){
  }else if(document.body.classList.contains('theater'))await toggleScreen()
  cv.focus({preventScroll:true})
 }
-let keyboard,modes,drag
+let keyboard,modes,drag,eagle,eagleActive=false
 function syncScreen(){
  const expanded=expandedMap()
  fpsBadge.hidden=!expanded
@@ -3139,10 +3174,15 @@ function interact(){
    write(view){({X,Z,dist,yaw,pitch}=view);bound()}
   }
  }
- modes=movement(world,{drone,ground:w=>walk(w,null)})
+ modes=movement(world,{drone,eagle:()=>({move:input=>eagle.move(input)}),ground:w=>walk(w,null)})
  keyboard=keyboardNavigation({$,cv,modes,attitude,refresh,flying:()=>flying,
   busy:()=>flight||demo||(glide&&!glide.rotation),wake,beam,lit:()=>searchLight.visible,
-  begin(){stopMotion();finishLayerTransition();flight=null},holdAltitude})
+  begin(code){
+   if(eagleActive){
+    eagle.launch(code)
+    if(['KeyW','ArrowUp','KeyR','PageUp'].includes(code))$('#tip').hidden=true
+   }
+   stopMotion();finishLayerTransition();flight=null},holdAltitude})
  window.onresize=resize;window.onhashchange=()=>restore()
 }
 async function start(){

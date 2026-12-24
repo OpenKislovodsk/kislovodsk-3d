@@ -72,7 +72,7 @@ export function keyboardNavigation({$,cv,modes,attitude,refresh,flying,busy,wake
    else{
     const speed=$('#flightSpeed')
     const k=speed.valueAsNumber,up=code==='KeyX'
-    const step=modes.ground?Number(speed.step):up?(k<50?10:k<300?50:100):(k<=50?10:k<=300?50:100)
+    const step=modes.ground||speed.dataset.fixedStep?Number(speed.step):up?(k<50?10:k<300?50:100):(k<=50?10:k<=300?50:100)
     speed.value=(up?Math.floor(k/step)+1:Math.ceil(k/step)-1)*step
     speed.dispatchEvent(new Event('input',{bubbles:true}))
    }
@@ -81,7 +81,7 @@ export function keyboardNavigation({$,cv,modes,attitude,refresh,flying,busy,wake
   if(!Object.hasOwn(actions,code))return
   e.preventDefault()
   if(keys.has(code)||e.repeat)return
-  wake();begin()
+  wake();begin(code)
   const t=performance.now()
   step(t);last=t
   if(!modes.ground)holdAltitude()
