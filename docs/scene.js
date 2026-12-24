@@ -193,9 +193,9 @@ import {stationStreet,forecourtHeight} from './vokzalnaya.js?v=2'
 import {addParkPaths,parkPaint,plantPark,parkShrubs} from './park.js?v=1'
 import {railwayScenery} from './railway.js?v=2'
 import {updateBoulevard,boulevardClear} from './boulevard.js?v=2'
-import {goldenEagle} from './eagle.js?v=120'
+import {goldenEagle} from './eagle.js?v=121'
 import {walk} from './walk.js?v=118'
-import {movement,keyboardNavigation} from './movement.js?v=119'
+import {movement,keyboardNavigation} from './movement.js?v=121'
 import {drone,MACH,groundSpeed} from './drone.js?v=115'
 import {panels,sightList} from './panels.js?v=118'
 import {clearance} from './clearance.js?v=114'
@@ -2097,7 +2097,7 @@ function frame(t){
   refresh()
  }
  if(eagleActive){
-  yaw=eagle.update(t,cruise,pilot,obstacles,on.trees)
+  yaw=eagle.update(t,cruise,pilot,obstacles,on.trees,keyboard.diveHeld)
   X=cruise.x-dist*cos(pitch)*sin(yaw)
   Z=cruise.z-dist*cos(pitch)*cos(yaw)
   refresh()
@@ -2842,6 +2842,7 @@ function highlightTrip(id){
 }
 function guide(active){
  if(eagleActive&&!active){
+  $('#flightGuide [data-key=KeyF]').setAttribute('aria-label','F · Снизиться')
   eagle.exit();eagleActive=false;modes.select('drone')
   const speed=$('#flightSpeed')
   delete speed.dataset.fixedStep
@@ -2905,12 +2906,13 @@ async function travel(id){
    cruise=eagle.enter(obstacles)
    dist=85;pitch=.21;chosen=-1;$('#card').hidden=true
    droneButton.setAttribute('aria-label','Орёл')
+   $('#flightGuide [data-key=KeyF]').setAttribute('aria-label','F · Удерживайте для пикирования')
    const speed=$('#flightSpeed')
    speed.dataset.fixedStep='true'
    speed.min=30;speed.max=90;speed.step=10;speed.value=60
    speed.dispatchEvent(new Event('input',{bubbles:true}))
    previousTip=$('#tip').textContent
-   $('#tip').textContent='Взлететь — W, ↑ или R · Поворот — Q / E · Высота — R / F'
+   $('#tip').textContent='Взлететь — W, ↑ или R · Поворот — Q / E · Пике — удерживайте F'
    $('#tip').hidden=false
   }
  }else if(trips[id]){
