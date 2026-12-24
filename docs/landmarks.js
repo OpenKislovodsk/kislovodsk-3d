@@ -1170,17 +1170,26 @@ function tuffSDF(mat){
 }
 function surbVardan(studio,height){
  studio.level('public',2350)
- const o=studio.place(-1615,height(-1615,37)+2.65,37,PI/2+.08,1,tuffSDF)
- const pink='#dc997e',rust='#a65943',trim='#f3ba94',red='#a23b2b',glass='#483834',pave='#d4b8a4'
- o.box(0,-4,1,14,8,30,pave)
- for(let i=0;i<10;i++)o.box(0,-.16-i*.22,16+i*.36,6.6,.32,.72,pave)
- for(let s of [-1,1])o.box(s*6.92,.17,1,.26,.4,30,rust)
- for(let i=0;i<5;i++)o.box(0,.1+i*.19,0,10.7-i*.23,.2,23.5-i*.36,rust)
+ const o=studio.place(-1615,height(-1615,37)+.74,37,PI/2+.08,1,tuffSDF)
+ const pink='#b4988c',rust='#a7664c',trim='#d6a78c',red='#a43c35',glass='#433836',pave='#a89889'
+ o.box(0,-1.97,-.54,11.75,4.02,23.85,pave)
+ o.box(0,-.14,-.44,11.9,.32,23.98,trim)
+ for(let i=0;i<7;i++){
+  const y=.76-i*.199,z=10.96+i*.34
+  o.box(0,(y-.74)/2,z,5.15,y+.74,.38,pave)
+  o.box(0,y-.037,z,5.19,.075,.38,'#c4b5a6')
+ }
+ for(const x of [-4.95,4.95])for(const z of [-7.3,-2.1,3.1,7.9])
+  o.box(x,.28,z,.58,.48,4.65,'#917267')
  o.box(0,4.62,-1,9.52,7.55,17.4,pink)
  function gable(f,w,len,y){
   for(let s of [-1,1]){
    f.box(s*w/4,y+1.23,0,hypot(w/2,2.6),.26,len,red,0,-s*atan2(2.6,w/2))
    f.box(s*(w/2-.36),y-.19,0,.47,.42,len-.4,trim)
+   for(let i=0;i<12;i++){
+    const u=s*(.17+i*w/24),b=y+2.58*(1-2*Math.abs(u)/w)
+    f.box(u,b+.127,0,.029,.034,len-.14,'#ba5947',0,-s*atan2(2.6,w/2))
+   }
   }
   for(let i=0;i<22;i++)f.box(0,y+i*.115,0,(w-.7)*(1-i/22),.122,len-.6,pink)
  }
@@ -1192,21 +1201,45 @@ function surbVardan(studio,height){
   for(let u of [-7,-5,5,7])arched(side,u,2.25,.04,.86,4.65,trim,glass,true)
   for(let u of [-1.4,0,1.4])arched(side,u,2.18,1.02,.86,u?4.8:5.86,trim,glass,true)
   for(let u of [-2.96,2.96])side.box(u,4.52,1,.37,7.34,.33,rust)
-  for(let z of [8.14,10.63])for(let x of [1.32,4.28]){
-   o.cyl(s*x,3.54,z,.56,5.25,pink)
-   for(let y of [1.18,5.98])o.box(s*x,y,z,.82,.46,.82,trim)
+  const porch=o.frame(s*5.47,0,4.32,-s*PI/2)
+  const iron='#50433e'
+  for(const u of [-3.78,-1.26,1.26,3.78]){
+   porch.box(u,1.81,0,.42,3.35,.56,pink)
+   for(const y of [.29,3.39])porch.box(u,y,0,.54,.2,.65,trim)
   }
+  for(const u of [-2.52,0,2.52]){
+   for(let j=0;j<15;j++){
+    const a=j*PI/15,b=(j+1)*PI/15
+    porch.rod(u+1.24*cos(a),3.39+.92*sin(a),.09,u+1.24*cos(b),3.39+.92*sin(b),.09,.21,trim)
+   }
+   for(let j=-4;j<=4;j++)porch.box(u+j*.245,1.03,.065,.035,.91,.044,iron)
+   porch.box(u,1.45,.07,2.32,.066,.08,iron)
+  }
+  porch.box(0,4.57,-.21,8.2,.23,1.86,red,0,0,0,-.17)
  }
- o.box(0,6.69,9.4,9.35,1.24,3.38,pink)
- gable(o.frame(0,0,9.4),10,3.98,7.31)
- arched(o,0,.93,7.79,2.42,4.64,trim,'#633624',true)
+ const facade=o.frame(0,0,7.81)
+ facade.box(0,3.52,0,8.94,6.46,.4,pink)
+ gable(facade.frame(0,0,-.2),9.87,1.15,6.58)
+ arched(facade,0,.83,.28,2.22,3.57,trim,'#694935')
+ arched(facade,0,4.83,.285,1.45,2.09,trim,glass)
+ for(const s of [-1,1]){
+  arched(facade,s*1.34,4.51,.274,.63,1.2,trim,glass)
+  for(let i=0;i<7;i++){
+   const x=s*(4.17-i*.419),y=1.13+i*.49
+   facade.box(x,y,.355,.48,.18,.35,rust)
+   facade.box(x-s*.21,y+.23,.365,.169,.46,.37,rust)
+  }
+  for(let i=0;i<4;i++)facade.box(s*(3.97-i*.42),4.62+i*.25,.34,.49,.16,.28,trim)
+  for(let i=0;i<3;i++)facade.box(s*.55,1.46+i*.69,.436,.6,.46,.095,'#9c7757')
+ }
+ facade.sign(0,4.5,.44,1.65,.28,'ՍՈՒՐԲ ՎԱՐԴԱՆ','#f6e0c4','#77564a')
  arched(o.frame(0,0,-9.76,PI),0,2.4,0,1.21,5.32,trim,glass,true)
  function cross(f,x,y,z,size,col){
   f.box(x,y,z,.12*size,1.65*size,.14*size,col)
   f.box(x,y+.27*size,z,1.02*size,.13*size,.14*size,col)
   for(let s of [-1,1])f.box(x+s*.49*size,y+.27*size,z,.1*size,.32*size,.15*size,col)
  }
- cross(o,0,8.26,11.13,1.16,rust)
+ cross(facade,0,7.83,.328,.79,'#e9c7a7')
  const drum=o.frame(0,0,-1)
  for(let j=0;j<8;j++){
   const f=drum.frame(0,0,0,j*PI/4)
@@ -1216,12 +1249,13 @@ function surbVardan(studio,height){
  }
  for(let y of [10.55,15.46,15.8])drum.cyl(0,y,0,6.82,.33,trim)
  drum.part('spire',0,18.86,0,7.46,6.15,7.46,red)
- for(let j=0;j<12;j++)drum.rod(3.73*sin(j*PI/6),15.82,3.73*cos(j*PI/6),0,21.98,0,.075,'#e28b61')
- cross(drum,0,22.94,0,1.31,gold)
- o.box(-4.83,.24,13.4,2.1,.48,1.5,rust)
- o.box(-4.83,1.85,13.4,1.54,2.82,.44,pink)
- cross(o,-4.83,1.92,13.67,1.16,rust)
- for(let x of [-6.19,6.19])for(let z=-10;z<=14;z+=3)o.part('hedge',x,.69,z,1.1,1.64,1.1,leaf)
+ for(let j=0;j<12;j++)drum.rod(3.73*sin(j*PI/6),15.82,3.73*cos(j*PI/6),0,21.98,0,.075,'#bf6555')
+ cross(drum,0,22.83,0,1.19,'#51423a')
+ for(const x of [-3.65,3.65]){
+  o.box(x,.15,10.1,1.21,.31,.84,pave)
+  o.box(x,1.23,10.1,.77,1.87,.43,rust)
+  cross(o,x,1.29,10.345,.68,'#c5896b')
+ }
 }
 
 import {narzan,smallCascade,redStones,cranes} from './heritage.js?v=2'
@@ -1246,7 +1280,9 @@ export const sites=[
  ['cranes',-341,688,cranes]
 ]
 export function landmarks(studio,atlas,height,scene,models=new Map()){
+ studio.identify(atlas.keys.get('vardan').n)
  surbVardan(studio,height)
+ studio.identify(null)
  ringSite(studio,height)
  const codes={...cityCodes,krugozor:'r43',colonnade:'p1',cascade:'p2',narzan:'p0','small-cascade':'smallCascade',
   philharmonic:'p14',station:'p5',cathedral:'p15',mosque:'mosque','red-stones':'p9',cranes:'s16'}
