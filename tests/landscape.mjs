@@ -2,10 +2,37 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import * as T from '../docs/three.module.min.js'
 import {canopyBatches,canopyGeometry,species,speciesAt} from '../docs/canopy.js'
+import {applyBuildingCoverage} from '../docs/building-coverage.js'
 import {roofscape,roofPalette} from '../docs/roofscape.js'
 
 const json=name=>JSON.parse(readFileSync(new URL('../docs/'+name+'.json',import.meta.url)))
-const {b}=json('city'),samples=json('roofs'),tint=roofPalette(b,samples)
+const {b}=json('city'),samples=json('roofs'),flat=json('map').b
+const coverage={outlines:json('building-coverage'),estimates:json('building-heights')}
+const base=b.length,old=b.map(row=>row.slice(0,5))
+applyBuildingCoverage(b,coverage,samples)
+applyBuildingCoverage(flat,coverage)
+assert.equal(b.length,base+coverage.outlines.length)
+assert.equal(flat.length,b.length)
+const selected=new Set(coverage.estimates.map(([id])=>id))
+assert.equal(selected.size,coverage.estimates.length)
+for(let i=0;i<base;i++){
+ if(!selected.has(i))assert.deepEqual(b[i].slice(0,5),old[i])
+ else{
+  assert.equal(old[i][3],'?')
+  assert.equal(b[i][3],'estimate')
+  assert.equal(b[i][1],flat[i][0])
+ }
+}
+for(let i=base;i<b.length;i++){
+ const [kind,height,floors,source,title,ring]=b[i]
+ assert.equal(source,'ms')
+ assert.equal(title,'')
+ assert.ok(floors===1||floors===2)
+ assert.deepEqual(flat[i],[height,ring])
+ assert.deepEqual(ring.slice(0,2),ring.slice(-2))
+ assert.ok(ring.every(Number.isFinite))
+}
+const tint=roofPalette(b,samples)
 const kinds=new Set()
 for(const [id,[kind,,floors,,,a]] of b.entries()){
  const pts=[]

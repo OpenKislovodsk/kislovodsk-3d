@@ -1923,6 +1923,7 @@ function districtDetails(entry,b,id,base,top){
  }
  art.level('public')
 }
+import {loadBuildingCoverage,applyBuildingCoverage} from './building-coverage.js?v=1'
 import {roofPalette,roofscape} from './roofscape.js?v=2'
 function buildings(){
  const roofTone=roofPalette(city.b,roofs)
@@ -4584,6 +4585,7 @@ async function start(){
  let loaded=0
  const weights=[9,15,9,3,7,3,2,5,2,1,1]
  function completed(value,i){loaded+=weights[i];progress(loaded);return value}
+ const coverage=loadBuildingCoverage()
  const images=landCover().catch(()=>null).then(img=>completed(img,0))
  const downloads=data.map(async(n,i)=>{
   const url=n==='city.json'?n+'?v=13':n
@@ -4701,6 +4703,7 @@ async function start(){
  registerHoney(atlas,places)
  addAtlasBuildings(city.b,places,atlas)
  addBlocks(city,places)
+ applyBuildingCoverage(city.b,await coverage,roofs,atlas.facades)
  if(embedded){
   // Fetch in the background, but keep the heavy geometry build off the first screen.
   await new Promise(resolve=>{

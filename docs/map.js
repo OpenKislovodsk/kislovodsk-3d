@@ -1,3 +1,4 @@
+import {loadBuildingCoverage,applyBuildingCoverage} from './building-coverage.js?v=1'
 import {addFlatBlocks} from './city-corrections.js?v=206'
 import {addAtlasBuildings,addGastello} from './atlasBuildings.js?v=4'
 import {busTerminal,terminalView} from './bus-terminal.js?v=1'
@@ -248,13 +249,15 @@ function draw(){
  }
 }
 onresize=resize;resize();reset()
-Promise.all(['map','places'].map(k=>fetch(k+'.json').then(r=>r.json()))).then(([raw,p])=>{
+const base=['map','places'].map(k=>fetch(k+'.json').then(r=>r.json()))
+Promise.all([...base,loadBuildingCoverage()]).then(([raw,p,coverage])=>{
  flatResortPins(p)
  const terminal=p.find(([name])=>name===busTerminal)
  if(terminal)terminal.splice(1,2,...terminalView.slice(0,2))
  addGastello(raw)
  addAtlasBuildings(raw.b,p)
  addFlatBlocks(raw,p)
+ applyBuildingCoverage(raw.b,coverage)
  places=p;places[6][0]='Плаза СПА';data=prepare(raw)
  chosen=6;X=p[6][1];Y=p[6][2];S=mobile.matches?1.8:3.2
  const hash=location.hash.slice(1).split(',').map(Number)

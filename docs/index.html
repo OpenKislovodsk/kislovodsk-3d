@@ -219,14 +219,15 @@
   </details>
   <details>
    <summary>Техническая информация</summary>
-   <p><strong>Здания.</strong> Контуры и фасады приближённые. Там, где нет измерений, высота рассчитана по этажности или оценена по типу и площади здания. Списки мест могут быть неполными.</p>
-   <p><strong>Цвета.</strong> В режиме «Реальные цвета» рельеф показан с сезонной коррекцией. Для 2 625 крыш цвет оценён по снимку Sentinel-2 от 22 октября 2025 года с разрешением 10 м. Для остальных типовых зданий выбран серый цвет. Крыши «Плазы» смоделированы по фотографиям. В схематическом режиме цвет крыши обозначает тип здания.</p>
+   <p><strong>Здания.</strong> В дополнение к OpenStreetMap нанесены 1 564 контура по спутниковым снимкам Microsoft. Для части малоэтажных домов этажность оценена по данным GlobalBuildingAtlas. Если этажность известна, использованы данные карты. Контуры, крыши и фасады приближённые.</p>
+   <p><strong>Цвета.</strong> В режиме «Реальные цвета» рельеф показан с сезонной коррекцией. Для 2 625 крыш исходной карты и части новых зданий цвет оценён по снимку Sentinel-2 от 22 октября 2025 года с разрешением 10 м. Для остальных типовых зданий использована палитра района. Крыши «Плазы» смоделированы по фотографиям. В схематическом режиме цвет крыши обозначает тип здания.</p>
    <p><strong>Свет и движение.</strong> Направление теней зависит от координат города и выбранного времени. Для лета расчёт выполнен на 15 июля, для зимы — на 15 января. Облака, положение Луны, трафик, озеленение, освещение и цвета улиц и фасадов условны.</p>
-   <p>Скачать данные модели — <a href="city.json?v=12" download>Данные 3D</a> · <a href="roofs.json" download>Оценки цвета</a></p>
+   <p>Данные для скачивания · <a href="city.json?v=13" download>Основа 3D</a> · <a href="building-coverage.json?v=1" download>Дополнительные контуры</a> · <a href="building-heights.json?v=1" download>Оценки этажности</a> · <a href="roofs.json" download>Цвета крыш</a></p>
   </details>
   <details>
    <summary>Источники и авторские права</summary>
    <p>Геоданные <a target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">© участники OpenStreetMap</a>, <a target="_blank" rel="noopener" href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>. <a href="map.json" download>Скачать карту</a> и <a href="places.json" download>указатель мест</a>. Выгрузка <a target="_blank" rel="noopener" href="https://download.geofabrik.de/russia/north-caucasus-fed-district.html">Geofabrik</a>.</p>
+   <p>Дополнительные контуры — <a href="https://github.com/microsoft/GlobalMLBuildingFootprints" target="_blank" rel="noopener">Microsoft Global ML Building Footprints</a>, <a href="cdla-permissive-2.0.txt">CDLA Permissive 2.0</a>. Оценки высот — <a href="https://doi.org/10.5194/essd-17-6647-2025" target="_blank" rel="noopener">GlobalBuildingAtlas, Zhu и соавторы, 2025</a>, <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>. Контуры упрощены и привязаны к карте, высоты пересчитаны в этажность.</p>
 <p>Высоты и ширина улиц обработаны с помощью <a target="_blank" rel="noopener" href="https://github.com/shalenchanka/Tyaicoon/tree/721dc5d8df65b2491c7d28ebcdaca1ee110d7509">Tyaicoon</a> © 2026 Viktoryia Shalenchanka, GPLv3+. Визуализация разработана отдельно.</p>
    <p>Рельеф города, окрестностей и Эльбруса — <a target="_blank" rel="noopener" href="https://registry.opendata.aws/terrain-tiles/">Mapzen Terrain Tiles</a> (SRTM, USGS, NASA). Снимки — <a target="_blank" rel="noopener" href="https://dataspace.copernicus.eu/data-collections/copernicus-sentinel-missions/sentinel-2">Sentinel-2</a>. Снимок окрестностей от 23 августа 2025 года. Contains modified Copernicus Sentinel data (2025). Текстуры поверхности — Poly Haven (CC0). Земля и Кавказ — NASA Earth Observatory, Blue Marble, GIBS. <a href="lab-license.txt" target="_blank" rel="noopener">Lucide Lab</a>.</p>
    <p>Здания и памятники воссозданы по открытым картам и фотографиям разных лет. Для Старого озера использованы <a target="_blank" rel="noopener" href="https://kavkaz.mk.ru/photo/gallery/66372-1305635.html">фотографии июля 2026 года</a>.</p>
@@ -234,7 +235,7 @@
   </details>
  </div>
  <div class="helpContact"><a target="_blank" rel="noopener noreferrer" href="https://github.com/mxmsmnv/kislovodsk-3d">Проект на GitHub</a></div>
-</dialog><script src="icons.js?v=364"></script><script type="module" src="scene.js?v=371"></script></body></html>
+</dialog><script src="icons.js?v=364"></script><script type="module" src="scene.js?v=372"></script></body></html>
 
 
 
