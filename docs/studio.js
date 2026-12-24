@@ -4,13 +4,14 @@ const {cos,sin,PI,floor,hypot,max,min}=Math
 export function studio(scene,record){
  const geometries={ringRoof:new T.CylinderGeometry(.18,.5,1,16),mansard:new T.CylinderGeometry(.33,.5,1,4).rotateY(PI/4).scale(1.414,1,1.414),box:new T.BoxGeometry(),cyl:new T.CylinderGeometry(.5,.5,1,16),spire:new T.ConeGeometry(.5,1,12),pyr:new T.ConeGeometry(.5,1,4).rotateY(PI/4).scale(1.414,1,1.414),orb:new T.SphereGeometry(.5,12,8),stone:new T.DodecahedronGeometry(.5,0),hedge:new T.IcosahedronGeometry(.5,0),cup:new T.CylinderGeometry(.5,.32,1,16)}
  const batches=new Map(),tmp=new T.Object3D(),materials=new Map(),signs=[],seats=[]
+ const indoorLayers=new Set(['apart','spa','hotel','public'])
  let litIndex=0,label=null
  let layer='land',far=1550
  function level(key,distance=1550){layer=key;far=distance}
  function insert(geo,matrix,col,lit,detail){
    const px=matrix[12],pz=matrix[14],size=far<=900?465:1180
    if(record)return record.part(geo,geometries[geo],matrix,col,layer,far,lit,detail?.name)
-   if(lit&&(layer==='spa'||layer==='hotel'||layer==='public')&&litIndex++%5)lit+=10
+   if(lit&&indoorLayers.has(layer)&&litIndex++%5)lit+=10
    let key=[geo,layer,lit,far,floor(px/size),floor(pz/size)].join('/')
    const finishPart=detail&&!lit&&(geo==='box'||geo==='orb')?detail:null
    if(finishPart)key+='/'+finishPart.name
@@ -56,7 +57,7 @@ export function studio(scene,record){
  function finish(){
   for(let {geo,layer,far,lit,finishPart,matrices,rgb,labels} of batches.values()){
    // Separate building windows from lamps even if they use the same tint.
-   const indoor=layer==='spa'||layer==='hotel'||layer==='public'
+   const indoor=indoorLayers.has(layer)
    const key=indoor?-lit:lit
    if(!materials.has(key))materials.set(key,new T.MeshLambertMaterial({color:0xffffff}))
    let surface=materials.get(key)
@@ -70,7 +71,7 @@ export function studio(scene,record){
   batches.clear()
  }
  function update(x,z,d,on,night,buildingLight,late,range=1){
-  const show={land:true,water:true,trees:on.trees,lamps:on.lights,spa:on.houses&&on.spa,hotel:on.houses&&on.hotel,public:on.houses&&on.public}
+  const show={land:true,water:true,trees:on.trees,lamps:on.lights,apart:on.houses&&on.apart,spa:on.houses&&on.spa,hotel:on.houses&&on.hotel,public:on.houses&&on.public}
   for(let [key,m] of materials)if(key){
    const warm=Math.abs(key)%10===2
    m.emissive.set(warm?'#ffcd70':'#ffe6b4')

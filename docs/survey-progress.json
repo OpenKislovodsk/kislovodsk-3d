@@ -11665,6 +11665,48 @@
           "https://yandex.com/maps/11062/kislovodsk/?l=stv%2Csta&ll=42.738068%2C43.907051&panorama%5Bdirection%5D=310.691584%2C0&panorama%5Bfull%5D=true&panorama%5Bpoint%5D=42.738068%2C43.907051&z=19"
         ]
       ]
+    },
+    "1135-3": {
+      "at": "2026-12-24T10:31:19.297Z",
+      "note": "На проспекте сверены верхние этажи № 124 над торговым зданием и остекление северного крыла № 157.",
+      "sources": [
+        [
+          "Панорама с проспекта",
+          "https://yandex.com/maps/11062/kislovodsk/?l=stv%2Csta&ll=42.728275%2C43.939183&panorama%5Bpoint%5D=42.728275%2C43.939183&panorama%5Bdirection%5D=145%2C24&panorama%5Bfull%5D=true&z=18"
+        ],
+        [
+          "Панорама северного крыла",
+          "https://yandex.com/maps/11062/kislovodsk/?l=stv%2Csta&ll=42.728275%2C43.939183&panorama%5Bpoint%5D=42.728275%2C43.939183&panorama%5Bdirection%5D=293.292614%2C9.486486&panorama%5Bfull%5D=true&z=18"
+        ]
+      ]
+    },
+    "1135-4": {
+      "at": "2026-12-24T10:31:19.297Z",
+      "note": "С проспекта сверены фасад № 157 и верхняя часть № 159 за торговым центром.",
+      "sources": [
+        [
+          "Панорама северного крыла",
+          "https://yandex.com/maps/11062/kislovodsk/?l=stv%2Csta&ll=42.728275%2C43.939183&panorama%5Bpoint%5D=42.728275%2C43.939183&panorama%5Bdirection%5D=293.292614%2C9.486486&panorama%5Bfull%5D=true&z=18"
+        ],
+        [
+          "Вид за торговым центром",
+          "https://yandex.com/maps/11062/kislovodsk/?l=stv%2Csta&ll=42.728169%2C43.938922&panorama%5Bpoint%5D=42.728169%2C43.938922&panorama%5Bdirection%5D=335%2C21&panorama%5Bfull%5D=true&z=18"
+        ]
+      ]
+    },
+    "190-1": {
+      "at": "2026-12-24T10:31:19.297Z",
+      "note": "Дом № 134 со стороны проспекта закрывают деревья. Для западного фасада использован вид с подъездной дороги.",
+      "sources": [
+        [
+          "Вид с проспекта",
+          "https://yandex.com/maps/11062/kislovodsk/?l=stv%2Csta&ll=42.728947%2C43.940468&panorama%5Bpoint%5D=42.728947%2C43.940468&panorama%5Bdirection%5D=119.180655%2C28.821357&panorama%5Bfull%5D=true&z=18"
+        ],
+        [
+          "Панорама со стороны Садовой",
+          "https://yandex.com/maps/11062/kislovodsk/?l=stv%2Csta&ll=42.730131%2C43.940961&panorama%5Bpoint%5D=42.730131%2C43.940961&panorama%5Bdirection%5D=183.767011%2C31.994007&panorama%5Bfull%5D=true&z=18"
+        ]
+      ]
     }
   },
   "1078-0": "done",
@@ -12024,6 +12066,134 @@
         [
           "Главный вход",
           "https://kislovodsk-dzhinal.ru/foto"
+        ]
+      ]
+    },
+    "pobedy124": {
+      "name": "Проспект Победы, 124",
+      "category": "apart",
+      "at": "2026-12-24T10:31:19.297Z",
+      "camera": [
+        720,
+        -4265,
+        142,
+        -1.2,
+        0.39
+      ],
+      "note": "16 этажей. Уточнены выступы фасада, лоджии, открытые лестничные площадки и две надстройки на крыше. Во дворе добавлены деревья, скамейки и игровая площадка. Расстановка оборудования приблизительная.",
+      "sources": [
+        [
+          "Панорама с проспекта",
+          "https://yandex.com/maps/11062/kislovodsk/?l=stv%2Csta&ll=42.728275%2C43.939183&panorama%5Bpoint%5D=42.728275%2C43.939183&panorama%5Bdirection%5D=145%2C24&panorama%5Bfull%5D=true&z=18"
+        ],
+        [
+          "Вид на башню",
+          "https://domophoto.ru/photo/364871/"
+        ],
+        [
+          "Фасад со двора",
+          "https://domophoto.ru/photo/335022/"
+        ],
+        [
+          "Крыша и двор",
+          "https://domophoto.ru/photo/335028/"
+        ],
+        [
+          "Снимок квартала",
+          "https://yandex.com/maps/11062/kislovodsk/satellite/?ll=42.729100%2C43.939450&z=17"
+        ]
+      ]
+    },
+    "pobedy157": {
+      "name": "Проспект Победы, 157",
+      "category": "apart",
+      "at": "2026-12-24T10:31:19.297Z",
+      "camera": [
+        602,
+        -4317,
+        167,
+        -1.85,
+        0.33
+      ],
+      "note": "9 этажей, 6 подъездов. Уточнены панельные швы, ряды окон, остекление лоджий, козырьки и входы со двора. Исправлены этажность в данных карты и проезд у торца. Положение отдельных входов приблизительное.",
+      "sources": [
+        [
+          "Панорама северного крыла",
+          "https://yandex.com/maps/11062/kislovodsk/?l=stv%2Csta&ll=42.728275%2C43.939183&panorama%5Bpoint%5D=42.728275%2C43.939183&panorama%5Bdirection%5D=293.292614%2C9.486486&panorama%5Bfull%5D=true&z=18"
+        ],
+        [
+          "Паспорт дома",
+          "https://prawdom.ru/dom.php?hm=victory12_157"
+        ],
+        [
+          "Фотография домов 157 и 159",
+          "https://domophoto.ru/photo/344519/"
+        ],
+        [
+          "Снимок квартала",
+          "https://yandex.com/maps/11062/kislovodsk/satellite/?ll=42.729100%2C43.939450&z=17"
+        ]
+      ]
+    },
+    "pobedy159": {
+      "name": "Проспект Победы, 159",
+      "category": "apart",
+      "at": "2026-12-24T10:31:19.297Z",
+      "camera": [
+        637,
+        -4446,
+        150,
+        1.3,
+        0.36
+      ],
+      "note": "16 этажей. За торговым центром видны светлые панели, охристые лоджии и терракотовая полоса вдоль крыши. Восстановлены выступы, два входа и надстройки. Уточнён рельеф под домом. Размеры отдельных деталей оценочные.",
+      "sources": [
+        [
+          "Вид за торговым центром",
+          "https://yandex.com/maps/11062/kislovodsk/?l=stv%2Csta&ll=42.728169%2C43.938922&panorama%5Bpoint%5D=42.728169%2C43.938922&panorama%5Bdirection%5D=335%2C21&panorama%5Bfull%5D=true&z=18"
+        ],
+        [
+          "Фотография башни",
+          "https://domophoto.ru/photo/362993/"
+        ],
+        [
+          "Дома 157 и 159",
+          "https://domophoto.ru/photo/344519/"
+        ],
+        [
+          "Снимок квартала",
+          "https://yandex.com/maps/11062/kislovodsk/satellite/?ll=42.729100%2C43.939450&z=17"
+        ]
+      ]
+    },
+    "pobedy134": {
+      "name": "Проспект Победы, 134",
+      "category": "apart",
+      "at": "2026-12-24T10:31:19.297Z",
+      "camera": [
+        831,
+        -4500,
+        121,
+        -1.95,
+        0.36
+      ],
+      "note": "12 этажей, один подъезд. На северной и западной сторонах сверены смещённые пары лоджий и центральные окна. Добавлены надстройки, деревья и подход от дворового проезда. Остальные фасады и положение входа восстановлены по контуру и снимку сверху.",
+      "sources": [
+        [
+          "Панорама со стороны Садовой",
+          "https://yandex.com/maps/11062/kislovodsk/?l=stv%2Csta&ll=42.730131%2C43.940961&panorama%5Bpoint%5D=42.730131%2C43.940961&panorama%5Bdirection%5D=183.767011%2C31.994007&panorama%5Bfull%5D=true&z=18"
+        ],
+        [
+          "Западный фасад",
+          "https://yandex.com/maps/11062/kislovodsk/?l=stv%2Csta&ll=42.729768%2C43.940484&panorama%5Bpoint%5D=42.729768%2C43.940484&panorama%5Bdirection%5D=85%2C26&panorama%5Bfull%5D=true&z=18"
+        ],
+        [
+          "Паспорт дома",
+          "https://prawdom.ru/dom.php?hm=victory12_134"
+        ],
+        [
+          "Крыша и проезд",
+          "https://yandex.com/maps/11062/kislovodsk/satellite/?ll=42.730110%2C43.940650&z=19"
         ]
       ]
     }

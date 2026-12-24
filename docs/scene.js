@@ -481,7 +481,10 @@ import {miraBuildings,miraQuarter,paintMiraQuarter} from './mira-quarter.js?v=2'
 import {krepostMuseum,museumGatePassage} from './krepost-museum.js?v=2'
 import {krepostSanatorium} from './krepost-sanatorium.js?v=2'
 import {pioneersBuilding,pioneersHouse} from './pioneers.js?v=1'
-import {studio} from './studio.js?v=42'
+import {studio} from './studio.js?v=43'
+import {pobedy124} from './pobedy124.js?v=1'
+import {pobedy134} from './pobedy134.js?v=1'
+import {pobedy157Style,pobedy157Front,pobedy157Grade} from './pobedy157.js?v=1'
 import {dress} from './architecture.js?v=29'
 import {ranges,lakeBed,borgustan} from './ranges.js?v=52'
 import {waterfront} from './waterfront.js?v=37'
@@ -516,6 +519,15 @@ let city,d,roofs,dem,places,scene,cam,gl,sun,ambient,ground,cover,near,facade,bl
 const touchDevice=navigator.maxTouchPoints>1&&(/iPad|iPhone|MacIntel|Macintosh|Android/.test(navigator.userAgent+' '+navigator.platform)||matchMedia('(pointer:coarse)').matches)
 const vector=new V(),tmp=new T.Object3D(),ray=new T.Raycaster(),clock=$('#hour'),aside=$('aside')
 const path=a=>{let p=new Path2D();for(let i=0;i<a.length;i+=2)p.lineTo(a[i],a[i+1]);return p}
+// Площадки под башнями. Уклон за пределами двора сохраняется.
+function houseGrade(x,z,original){
+ if(x<665||x>880||z< -4560||z> -4200)return original
+ const north=z< -4400
+ const dx=x-(north?831:727),dz=z+(north?4500:4263)
+ const edge=north?max(abs(dx),abs(dz))-20:max(abs(dx)-23,abs(dz)-29)
+ const target=north?-124:-120.5
+ return original+(target-original)*(1-T.MathUtils.smoothstep(edge,0,30))
+}
 function height(x,z){
  let u=clamp(x/20+400,0,799.9999),v=clamp(z/20+450,0,799.9999),i=floor(u)+801*floor(v),s=u%1,t=v%1
  let original=((1-t)*(dem[i]*(1-s)+dem[i+1]*s)+t*(dem[i+801]*(1-s)+dem[i+802]*s))/10-880
@@ -536,6 +548,8 @@ function height(x,z){
  original=electronicsNarzanGrade(x,z,original)
  original=parkGrade(x,z,original)
  original=leonidovGrade(x,z,original)
+ original=pobedy157Grade(x,z,original)
+ original=houseGrade(x,z,original)
  return original+(12-original)*clamp(min(u0+19,144-u0,v0+19,80-v0)/19,0,1)
 }
 function refresh(shadow=false){dirty=true;needsShadow||=shadow}
@@ -1836,11 +1850,6 @@ function buildings(){
   if(id===3461||id===1790)continue // Detailed gatehouse and tea house
   if(id===8629)continue // Rebuilt in olStreet
   if(id===189||id===201){k=city.b[id][0]='apart';f=city.b[id][2]=5;h=city.b[id][1]=15.9}
-  if(id===11545){
-   k=city.b[id][0]='apart'
-   f=city.b[id][2]=9
-   h=city.b[id][1]=28.6
-  }
   if(id===3135||id===2709||id===3667||id===3458||id===3669)continue
   if(id===2788||id===2787){
    k=city.b[id][0]='apart'
@@ -1931,7 +1940,8 @@ function buildings(){
    }
    else if(id!==1569&&id!==1567)dress(art,entry,city.b[id],id,base,top,height,d.r,city.b)
   }
-  const localRoof=upperKutFinishes[id]?.roof??({1782:'#284e87',2569:'#687777',[terminalBuilding]:'#7e8683'})[id]??engelsStyle?.roof??osipStyle?.roof??({12062:'#724335',7894:'#6f5651',7895:'#94374e',7896:'#756460',16435:'#777573',16436:'#85847c',7902:'#a4503c',1569:"#7d3036",1567:"#686568"})[id]??villaRoofs[id]??(id===1752?'#74665e':id===3578?'#684537':id===3524?'#777974':lakeRoof[id]??ostRoof[id]??kirRoof[id]??zanRoof[id]??medRoof[id]??octRoof[id]??erRoof[id]??lomRoof[id]??podRoof[id]??(id===16589?'#ad4134':voyRoof(id))),localWall=upperKutFinishes[id]?.wall??engelsStyle?.wall??osipStyle?.wall??({[terminalBuilding]:'#969c9a',12062:'#f5f2e4',7894:'#afa394',7895:'#eee7d8',7896:'#b8b5a7',16435:'#eee9e0',1569:"#b54d58",1567:"#bcb0a1"})[id]??villaWalls[id]??(id===1752?'#f3ede4':kolColors[id]??clinicColors[id]??mirColors[id]??(id===7918?'#dd9a67':id===15662?'#d6b061':id===1642?'#e4d9bf':lakeWall[id]??ostWall[id]??kirWall[id]??zanWall[id]??medWall[id]??octWall[id]??erWall[id]??lomWall[id]??podWall[id]??voyWall(id)))
+  const pobedyStyle=pobedy157Style[id]
+  const localRoof=pobedyStyle?.roof??upperKutFinishes[id]?.roof??({2:'#7d8587',9:'#bcbdb8',1782:'#284e87',2569:'#687777',[terminalBuilding]:'#7e8683'})[id]??engelsStyle?.roof??osipStyle?.roof??({12062:'#724335',7894:'#6f5651',7895:'#94374e',7896:'#756460',16435:'#777573',16436:'#85847c',7902:'#a4503c',1569:"#7d3036",1567:"#686568"})[id]??villaRoofs[id]??(id===1752?'#74665e':id===3578?'#684537':id===3524?'#777974':lakeRoof[id]??ostRoof[id]??kirRoof[id]??zanRoof[id]??medRoof[id]??octRoof[id]??erRoof[id]??lomRoof[id]??podRoof[id]??(id===16589?'#ad4134':voyRoof(id))),localWall=pobedyStyle?.wall??upperKutFinishes[id]?.wall??engelsStyle?.wall??osipStyle?.wall??({2:'#b0b4b1',9:'#e7e6df',[terminalBuilding]:'#969c9a',12062:'#f5f2e4',7894:'#afa394',7895:'#eee7d8',7896:'#b8b5a7',16435:'#eee9e0',1569:"#b54d58",1567:"#bcb0a1"})[id]??villaWalls[id]??(id===1752?'#f3ede4':kolColors[id]??clinicColors[id]??mirColors[id]??(id===7918?'#dd9a67':id===15662?'#d6b061':id===1642?'#e4d9bf':lakeWall[id]??ostWall[id]??kirWall[id]??zanWall[id]??medWall[id]??octWall[id]??erWall[id]??lomWall[id]??podWall[id]??voyWall(id)))
   if(localRoof)roof.set(localRoof)
   if(localWall)color.set(localWall)
   const wallTone=['#e3dbca','#c4b8aa','#e4dfd4','#cac1ae','#d2b7a0','#d3cabe','#ded6c9']
@@ -1939,14 +1949,17 @@ function buildings(){
   function vertex(p,y,u,v,col){g.p.push(p.x,y,p.y);g.uv.push(u,v);g.rgb.push(col.r,col.g,col.b)}
   let begin=g.rgb.length
   const tris=T.ShapeUtils.triangulateShape(pts,[])
-  if(id===terminalBuilding||engelsStyle?.flat||entry||rounded||lakeWall[id]||clinicColors[id]||mirColors[id]||id===7918||id===15662||id===1642||id===4564||id===6186||id===3469){
+  if(id===2||id===9||pobedyStyle?.flat||id===terminalBuilding||engelsStyle?.flat||entry||rounded||lakeWall[id]||clinicColors[id]||mirColors[id]||id===7918||id===15662||id===1642||id===4564||id===6186||id===3469){
    for(const tri of tris)for(const j of tri)vertex(pts[j],top,0,0,roof)
   }else{
    roofscape(pts,tris,id,k,f,(p,h)=>vertex(p,top+h,0,0,roof))
   }
   for(let i=begin;i<g.rgb.length;i+=9)g.ids.push(id)
   g.roofs.push([begin,g.rgb.length,roof,new C(localRoof??(id===8659||id===8660||id===8684?'#a4a5a2':id===8617?'#764d3a':id===8561?'#797c7b':id===8556?'#938a7b':id===8831?'#ad4932':id===8832||id===8833?'#979da2':entry?roofs[id]||'#'+entry.roof:roofTone(id,a)))])
-  const customEdges=engelsStyle?engelsFront(art,id,a,base,top):osipStyle?osipFront(art,id,a,base,top,height):null
+  if(id===2)pobedy124(art,city.b[id],base,top,height)
+  const customEdges=id===9?pobedy134(art,a,base,top,height)
+   :pobedyStyle?pobedy157Front(art,id,a,base,top,height)
+   :engelsStyle?engelsFront(art,id,a,base,top):osipStyle?osipFront(art,id,a,base,top,height):null
   const wallStart=g.rgb.length
   for(let j=0;j<pts.length;j++){
    let p=pts[j],q=pts[(j+1)%pts.length]
@@ -1963,7 +1976,7 @@ function buildings(){
     if(j===3||j===10)q=q.clone().lerp(p,2.68/p.distanceTo(q))
     if(j===4||j===11)p=p.clone().lerp(q,2.68/p.distanceTo(q))
    }
-   const plain=id===terminalBuilding||customEdges?.has(j)||entry||(id===2775&&(j<=9||j>=20))||rounded||lakeWall[id]||(kolColors[id]&&q.x>p.x&&q.y>=p.y)
+   const plain=id===2||id===terminalBuilding||customEdges?.has(j)||entry||(id===2775&&(j<=9||j>=20))||rounded||lakeWall[id]||(kolColors[id]&&q.x>p.x&&q.y>=p.y)
    let len=p.distanceTo(q),w=round(len/3.6)/8
    if(!len)continue
    for(let [a1,u,y,v] of [[p,0,base,0],[q,w,base,0],[q,w,top,f/8],[q,w,top,f/8],[p,0,top,f/8],[p,0,base,0]])vertex(a1,y,plain?0:seed+u,plain?0:seed+v,color)
@@ -4055,7 +4068,7 @@ async function start(){
  function completed(value,i){loaded+=weights[i];progress(loaded);return value}
  const images=landCover().catch(()=>null).then(img=>completed(img,0))
  const downloads=data.map(async(n,i)=>{
-  const url=n==='city.json'?n+'?v=12':n
+  const url=n==='city.json'?n+'?v=13':n
   let value
   for(let attempt=0;attempt<3;attempt++){
    try{
@@ -4127,12 +4140,15 @@ async function start(){
  shopWalk(d)
  liftPaths151(d)
  city.trees.push(...gardens)
+ city.trees.push(801,-4502,809,-4496,800,-4487,810,-4479,817,-4470,829,-4474,837,-4472,807,-4516,818,-4526,829,-4528,845,-4520,855,-4513)
  prepareBusDistrict(city)
  prepareTerminal(city)
  prepareHospitalPaths(d)
  alignKislovodskayaBridgePaths(d)
  alignParkCrossings(d)
  narrowAdjarskayaDriveway(d.r)
+ // Проезд у дома 157 огибает выступ торца, сохраняя оба примыкания.
+ d.r[2515][2]=[643,-4358,634,-4357,612,-4269,608,-4254,601,-4240]
  setBackSchoolHouse(city.b)
  prepareLowerPark(city,d)
  plantPark(city,d,raw)
