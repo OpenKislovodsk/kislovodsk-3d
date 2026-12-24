@@ -25,6 +25,8 @@ import {belorechEast} from './belorechEast.js?v=1'
 import {martaWest} from './martaWest.js?v=1'
 import {martaMiddle} from './martaMiddle.js?v=1'
 import {martaEast} from './martaEast.js?v=1'
+import {mineralFront} from './mineralFront.js?v=1'
+import {paintMineral} from './mineralSurface.js?v=1'
 import {engels,engelsCrossings,engelsFront,engelsFrontStyle,engelsWalks,paintEngels} from './engels.js?v=2'
 import {paintVashMarkings,vashApproach} from './vashMarkings.js?v=3'
 import {veselayaCourt,paintVeselayaCourt} from './veselayaCourt.js?v=1'
@@ -782,6 +784,7 @@ function markings(c,roads,junctions,x,z,b,real,fine){
  if(abs(x-885)<b+85&&abs(z+1158)<b+70)paintKollektivEast(c,d.r,real,fine)
  if(abs(x-766)<b+22&&abs(z+1228)<b+22)paintKollektivWest(c,d,real)
  if(abs(x-590)<b+226&&abs(z+1600)<b+116)paintOrdzhSurface(c,d.r,real,fine)
+ if(abs(x-1460)<b+103&&abs(z+1718)<b+61)paintMineral(c,d.r,real,fine)
  if(abs(x-712)<b+91&&abs(z+1540)<b+55)paintOrdzhEast(c,d.r,real,fine)
  if(abs(x-1170)<b+175&&abs(z+2600)<b+247)paintEngels(c,real,fine)
  if(abs(x-1440)<b+490&&abs(z+1390)<b+285)paintVashMarkings(c,d.r)
@@ -2476,6 +2479,7 @@ async function setup(){
  martaWest(art,height,d)
  martaMiddle(art,height,d)
  martaEast(art,height,d)
+ mineralFront(art,height,d)
  zmk(art,height)
  vashEast(art,height,d.r)
  osipEast(art,height,d.r)
