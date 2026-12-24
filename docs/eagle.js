@@ -48,7 +48,7 @@ function plumage(random){
  }
  const map=new T.CanvasTexture(c)
  map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
- return new T.MeshStandardMaterial({map,vertexColors:true,side:T.DoubleSide,roughness:.72,alphaTest:.47})
+ return new T.MeshStandardMaterial({map,bumpMap:map,bumpScale:.00048,vertexColors:true,side:T.DoubleSide,roughness:.72,alphaTest:.47})
 }
 function mesh(parent,geo,mat,x=0,y=0,z=0){
  const m=new T.Mesh(geo,mat)
@@ -150,8 +150,8 @@ function wing(parent,sign,material,random){
    const torsion=mix(twist[j],twist[j+1],a)
    const chord=z-.087
    const ripple=smooth(x,.72,1.01)*(.005+beat*.013)*sin(phase*2+z*28+sign*.45)
-   p[k]=mix(.017+.049*sin(PI*f)+y*.55-.054*x,mix(sx[j],sx[j+1],a)+min(x,0),spread)
-   p[k+1]=mix(.027-.188*f-.074*x+y*.48,mix(sy[j],sy[j+1],a)+y*cos(torsion)-chord*sin(torsion)+ripple,spread)
+   p[k]=mix(.009+.036*sin(PI*f)+y*.46-.049*x,mix(sx[j],sx[j+1],a)+min(x,0),spread)
+   p[k+1]=mix(.027-.151*f-.074*x+y*.48,mix(sy[j],sy[j+1],a)+y*cos(torsion)-chord*sin(torsion)+ripple,spread)
    p[k+2]=mix(.47*x+.27*z,mix(sz[j],sz[j+1],a)+.087+chord*cos(torsion)+y*sin(torsion),spread)
   }
   attr.needsUpdate=true
@@ -178,11 +178,14 @@ function anatomy(parent,random){
   }
   mesh(g,geom,new T.MeshStandardMaterial({color}))
  }
- const body=group(parent)
- oval(body,0,0,0,.124,.136,.312,0x382418)
- oval(body,0,.025,-.199,.092,.096,.141,0x56391e)
+ const body=group(parent),torso=group(body)
+ // Narrow the breast and mantle independently of the wing span and head.
+ torso.scale.set(.81,.84,1)
+ oval(torso,0,0,0,.124,.136,.312,0x382418)
+ oval(torso,0,.025,-.199,.092,.096,.141,0x56391e)
  const neck=group(body,0,.053,-.245)
  oval(neck,0,.019,-.041,.079,.081,.099,0x80502a)
+ neck.scale.set(.93,.88,1)
  const bill=group(neck,0,.003,-.12)
  oval(bill,0,0,0,.039,.028,.04,0xd99825)
  tube(bill,[[0,0,-.008],[0,.002,-.041],[0,-.021,-.069],[0,-.044,-.066]],.028,0x362b22)
@@ -195,9 +198,9 @@ function anatomy(parent,random){
   oval(eye,s*.008,0,-.004,.006,.009,.009,0x120e0a)
   oval(eye,s*.014,.004,-.005,.002,.002,.002,0xfffcdd)
   oval(neck,s*.056,.047,-.089,.019,.008,.036,0x634529).rotation.x=.19
-  const foot=group(legs,s*.061,-.075,-.016)
+  const foot=group(legs,s*.052,-.075,-.016)
   feet.push(foot)
-  oval(foot,0,-.093,0,.048,.118,.053,0x51341f)
+  oval(foot,0,-.093,0,.039,.118,.046,0x51341f)
   oval(foot,0,-.198,0,.019,.058,.02,0xc48b31)
   for(const x of [-1,0,1,2]){
    const z=x===2?.059:-.084,dx=x===2?0:x*.033
@@ -210,27 +213,27 @@ function anatomy(parent,random){
   for(let r=0;r<rows;r++){
    const row=.36+2.19*r/rows
    for(let j=0;j<count;j++){
-    const theta=row+random()*.055
-    const a=2*PI*(j+r*.5+random()*.27)/count
+    const theta=row+random()*.105
+    const a=2*PI*(j+r*.618+random()*.49)/count
     const point=t=>{
-     const radius=rad*sin(t)*(1+.018*random())
+     const radius=rad*sin(t)*(1+.009*random())
      return v(radius*sin(a),radius*cos(a),-depth*cos(t)).add(center)
     }
     const tint=gold?(cos(a)>.1?'#da9d56':'#916031'):r<4?'#94623c':r<8?'#775238':'#594135'
-    feather(point(theta),point(theta+.245+random()*.095),v(cos(a),-sin(a),0),rad*4.6/count,tint,.001)
+    feather(point(theta),point(theta+.245+random()*.095),v(cos(a),-sin(a),0),rad*5/count,tint,.0004,0,true)
    }
   }
   finish()
  }
- mantle(body,v(0,0,0),.144,.333,17,43,false)
- const ruff=batch(body,feathers,random)
+ mantle(torso,v(0,0,0),.144,.333,17,43,false)
+ const ruff=batch(torso,feathers,random)
  for(let row=0;row<5;row++)for(let i=0;i<64;i++){
   const a=2*PI*(i+row*.5+random()*.35)/64,depth=.283-.021*row+random()*.013
   const point=(r,y,z)=>v(r*sin(a),y+r*cos(a),-z)
   ruff.feather(point(.081+row*.009,.046-row*.009,depth),point(.123+row*.006,.026-row*.006,depth-.079-random()*.057),v(cos(a),-sin(a),0),.010,['#dca460','#c18948','#a67340','#875934','#745039'][row],.003,0,true)
  }
  ruff.finish()
- mantle(neck,v(0,.019,-.041),.084,.106,13,38,true)
+ mantle(neck,v(0,.019,-.041),.084,.106,16,49,true)
  const tail=group(body,0,.008,.176)
  const fan=batch(tail,feathers,random)
  for(let j=0;j<12;j++){
@@ -242,18 +245,19 @@ function anatomy(parent,random){
  return (t,age,bank,beat,phase,climb,dive)=>{
   const spread=smooth(age,0,.53),jump=smooth(age,.29,.88),tuck=smooth(age,.53,1.52)
   const crouch=sin(PI*smooth(age,0,.4))
-  body.rotation.x=.73*(1-jump)-crouch*.31+climb*jump+.03*beat*sin(phase)
+  body.rotation.x=.81*(1-jump)-crouch*.31+climb*jump+.03*beat*sin(phase)
   body.scale.y=1+.016*sin(t*3.1)
   body.position.y=-.048*crouch
-  neck.position.y=.053+.026*(1-jump)
+  neck.position.y=.053+.034*(1-jump)
   neck.rotation.x=-body.rotation.x*(.89-.6*dive)+.105*sin(t*1.84)+.14*jump
   neck.rotation.y=(1-.77*jump)*1.32*Math.tanh(2.4*sin(t*1.13+.47))+.42*bank
   neck.rotation.z=-bank*.74
   for(const eye of eyes)eye.scale.y=1-.96*Math.pow(max(0,cos(t*1.91)),190)
   legs.rotation.x=climb*tuck
-  legs.position.y=.045*dive
+  legs.position.y=.045*dive-.005*(1-tuck)
+  legs.position.z=-.043*(1-tuck)
   legs.scale.x=1-.5*dive
-  for(const foot of feet)foot.rotation.x=-tuck*1.83
+  for(const foot of feet)foot.rotation.x=mix(-.18,-1.83,tuck)
   tail.scale.x=(.64+.29*jump+.38*Math.abs(bank)+.3*beat)*(1-.59*dive)
   tail.rotation.y=-bank*.34+.026*jump*sin(t*2.15)
   tail.rotation.x=-.57*(1-jump)+.06+beat*.084*sin(phase-.76)-climb*(.44-.36*dive)+.034*jump*sin(2*t)
@@ -324,7 +328,7 @@ export function goldenEagle(scene,[startX,perchY,startZ]){
   },
   enter(){
    world.visible=true;clear();dive=diveControl()
-   last=elapsed=phase=bank=pace=climb=0;heading=-1.42;age=-1;beat=0;cameraDistance=zoomTarget=1
+   last=elapsed=phase=bank=pace=climb=0;heading=PI-1.42;age=-1;beat=0;cameraDistance=zoomTarget=1
    base=perchY
    bird.position.set(startX,base+.321,startZ)
    return {x:startX,z:startZ,y:base+.321,lens:1,turnFov:45}
@@ -371,8 +375,8 @@ export function goldenEagle(scene,[startX,perchY,startZ]){
    return heading
   },
   view(cam,gaze,obstacles,trees){
-   const follow=smooth(age,0,1.68),azimuth=heading-.69*(1-follow)+gaze.yaw
-   const depression=clamp(.24+.075*follow+gaze.pitch-.84*min(0,climb),.03,1.38)
+   const follow=smooth(age,0,1.68),azimuth=heading-.48*(1-follow)+gaze.yaw
+   const depression=clamp(.15+.165*follow+gaze.pitch-.84*min(0,climb),.03,1.38)
    const radius=max(1.27,mix(3.35,3.24,follow)*cameraDistance*max(1,1.28/cam.aspect))
    cam.clearViewOffset()
    const axis=v(sin(azimuth)*cos(depression),sin(depression),cos(azimuth)*cos(depression))
