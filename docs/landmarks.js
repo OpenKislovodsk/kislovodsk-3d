@@ -1143,54 +1143,8 @@ function temples16(studio,height,church){
   q.box(0,14.42,7.23,.33,1.47,.3,trim)
  }
 }
-import * as T from './three.module.min.js'
+import {ringMountain,ringSite} from './ringMountain.js?v=1'
 
-// A continuous, two-sided sandstone outcrop. The inner loops are the tunnel,
-// the outer ones follow the eroded ledges down into the sampled hillside.
-function ringMountain(scene,height){
- const verts=[],colors=[],faces=[],N=240
- const sand=new T.Color('#d7aa74'),shade=new T.Color('#845435')
- const count=78
- for(let k=-count;k<=count;k++)for(let j=0;j<N;j++){
-  const a=2*PI*j/N,c=cos(a),s=sin(a),side=Math.sign(k)
-  const t=max(0,(abs(k)-4)/(count-4)),depth=min(1,abs(k)/4)
-  const r=1+.046*sin(3*a+.7)+.031*sin(5*a)+.019*cos(11*a)+.012*sin(19*a+.32*k)+.095*depth**3
-  const shoulder=c>0?13:34,roof=s>0?6.18:14
-  const edge=(abs(c/shoulder)**6+abs(s/roof)**6)**(-1/6)
-  let x=4.26*c*r*(1-t)+edge*c*t,y=4.06*s*r*(1-t)+edge*s*t
-  y+=t*(.33*sin(x*.72)+.11*sin(x*2.7)+min(0,x+6)*.17+.08*x+.21*cos(x*2.7)+.14*sin(4.65*x))
-  x+=.38*s*(1-t)+.13*sin(y*2.1+x*.45)
-  y+=.24*cos(x*.85)*(1-t)-.43*max(0,-s)**5*(1-t)
-  const bed=y+.046*x+.086*sin(x*1.3)+.046*sin(3*x)
-  const strata=sin(bed*4.3)+.38*sin(bed*12)+.19*cos(bed*23)
-  const hollow=Math.exp(-((y+1.6)**2)/7)*(3.1*Math.exp(-((x+10)**2)/11)+2.4*Math.exp(-((x+19)**2)/13))
-  let z=side*depth*(1.22+t*4.4+.24*strata+.24*sin(x*.91)+.14*sin(2.23*x))+t*(.74*cos(x*.34)-hollow)
-  // Undercut the sheltered bays below the projecting sandstone cap.
-  const bay=(u,v,w,h)=>Math.exp(-(((x-u)/w)**2+((y-v)/h)**2))
-  const caves=bay(-10,-1.7,3.9,3.4)+bay(-20,-3.6,4.7,3.1)+.72*bay(8,-2,3,2.6)
-  const cut=1.95*caves+.28*cos(bed*2.2)+.13*sin(6*x+bed)+.09*cos(11*x-3*bed)
-  z+=depth*(.51*sin(.57*x)+.65*bay(-9,3,8,2)-cut)
-  if(k===0)z=0
-  verts.push(x,y+5.25,z)
-  const tint=sand.clone().lerp(shade,min(.95,.12+.5*(1-depth)+.16*hollow+.1*cos(bed*2.3))).multiplyScalar((1-.48*caves)*(.98+.13*strata+.062*sin(53*a+k)+.08*cos(4*x+bed)))
-  colors.push(tint.r,tint.g,tint.b)
-  if(k>-count){
-   const b=(k+count)*N+j,d=b-j+(j+1)%N
-   faces.push(b-N,b,d,d,d-N,b-N)
-  }
- }
- for(let j=0;j<N;j++){
-  const d=(j+1)%N,back=2*count*N
-  faces.push(j,d,back+d,j,back+d,back+j)
- }
- const g=new T.BufferGeometry()
- for(const [name,v] of [['position',verts],['color',colors]])g.setAttribute(name,new T.Float32BufferAttribute(v,3))
- g.setIndex(faces);g.computeVertexNormals()
- const cliff=new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}))
- cliff.position.set(-2111,height(-2111,-4613),-4613)
- cliff.castShadow=cliff.receiveShadow=true;scene.add(cliff)
- return cliff
-}
 function tuffSDF(mat){
  mat.name='Surb Vardan';mat.customProgramCacheKey=()=> 'vardan-tuff-1'
  mat.onBeforeCompile=shader=>{
@@ -1293,17 +1247,7 @@ export const sites=[
 ]
 export function landmarks(studio,atlas,height,scene,models=new Map()){
  surbVardan(studio,height)
- studio.level('land',2700)
- const ridge=studio.place(-2111,height(-2111,-4613),-4613)
- // Broken sandstone strata and scree, kept clear of the opening.
- for(let flank of [-1,1])for(let i=0;i<26;i++){
-  const x=flank*(6.6+i*(flank<0?1.12:.52)),base=height(x-2111,-4609)-height(-2111,-4613)
-  for(let j=0;j<4;j++){
-   const h=base+.08+j*.38+.27*sin(i*1.73+j)
-   ridge.part('stone',x,h,3.8+j*.14+sin(i*.67),1.9+cos(i),.72+.35*sin(i*3+j),2.6, j%2?'#b98e64':'#d4aa7a',.26*sin(i),.13*cos(i+j))
-  }
-  ridge.part('stone',x,base-.5,6.1+cos(i*4),2.9,1.8,2.4,'#bb966c',i)
- }
+ ringSite(studio,height)
  const codes={...cityCodes,krugozor:'r43',colonnade:'p1',cascade:'p2',narzan:'p0','small-cascade':'smallCascade',
   philharmonic:'p14',station:'p5',cathedral:'p15',mosque:'mosque','red-stones':'p9',cranes:'s16'}
  for(const [name,x,z,build] of sites){

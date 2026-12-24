@@ -437,12 +437,13 @@ import {atmosphere,seasonMaterials,lightPins} from './atmosphere.js?v=51'
 import {horizon} from './horizon.js?v=52'
 let updateEarth
 let sky,weather,pins,winter=false
-import {register} from './catalog.js?v=52'
+import {register} from './catalog.js?v=53'
 import {studio} from './studio.js?v=41'
 import {dress} from './architecture.js?v=19'
 import {ranges,lakeBed,borgustan} from './ranges.js?v=51'
 import {waterfront} from './waterfront.js?v=37'
-import {landmarks,sportsGrade,sites} from './landmarks.js?v=60'
+import {landmarks,sportsGrade,sites} from './landmarks.js?v=61'
+import {ringClearing,ringPaths,addRingPaths,paintRingGround} from './ringMountain.js?v=1'
 import {loadModels} from './model-library.js?v=5'
 let relays,atlas,art,lake,waters,ridgeData,mountains
 import * as T from './three.module.min.js'
@@ -1204,7 +1205,8 @@ function roads(){
    add(a,color,w*scale);items.at(-1).p=water
   }
  }
- addParkPaths(add,d.p,city.woods)
+ addParkPaths(add,d.p.filter((_,id)=>!ringPaths.has(id)),city.woods)
+ addRingPaths(add,d.p)
  for(let a of d.t)add(a,'#686358',3.6)
  // Station promenade and the paved access loop.
  add([56,-123,119,-123,155,-114,188,-99,188,-89,158,-98,129,-103,62,-105],'#d4b898')
@@ -1241,6 +1243,7 @@ function roads(){
    else{c.fillStyle=tint;c.fill(o.p,'evenodd')}
   }
   if(span<=3200)markings(c,network.filter(r=>r.a!==d.r[462][2]&&r.a!==d.r[463][2]&&(span<=384||r.major||/Победы/.test(r.name))&&r.right>=x-b&&r.left<=x+b&&r.bottom>=z-b&&r.top<=z+b),junctions,x,z,b,real,span<=112)
+  if(abs(x+2229)<b+25&&abs(z+4620)<b+82)paintRingGround(c,real,span<=112)
   if(span<=384&&abs(x-103)<b+28&&abs(z+100)<b+6){
    c.save();c.translate(79.5,-98.0);c.rotate(.03)
    c.fillStyle='#e9e4cf'
@@ -1861,7 +1864,7 @@ function grow(){
   if(x===207&&z===-2558||x===752&&z===-4568)continue
   if(x>600&&x<630&&z< -4062&&z> -4098||x>545&&x<605&&z< -4129&&z> -4178)continue
   if(abs(x+46)<60&&abs(z+1820)<65&&lyceumPaving(x,z))continue
-  if(abs(x+2111)<27&&abs(z+4613)<10||abs(x+1615)<17&&abs(z-37)<8)continue
+  if(ringClearing(x,z)||abs(x+1615)<17&&abs(z-37)<8)continue
   // Clear the entrance sign and the approach from the road.
   if(abs(x-2176)<45&&abs(z+5633)<54){
    const u=(x-2176)*-.9204-(z+5633)*.3909,v=(x-2176)*.3909-(z+5633)*.9204
