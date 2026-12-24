@@ -25,6 +25,7 @@ const paths=[
  [1.9,[-1615,313,-1621,318,-1641,328,-1676,349,-1705,374,-1724,390,-1750,411,-1768,428]],
  [1.8,[-1560,315,-1551,337,-1554,348,-1564,352,-1576,352]]
 ]
+const clinicLanding=[-1589,315,-1589,322,-1594,329]
 const waiting=[[-1640,22,1.55],[-1636,45,.1],[-1623,66,-.35],[-1608,74,1.5]]
 const parkingX=[-1575,-1572.15,-1569.3,-1566.45,-1563.6,-1560.75,-1557.9,-1555.05]
 export const upperKutBays=()=>parkingX.filter((_,i)=>i!==2&&i!==5&&i!==7).map((x,i)=>[x,343.1,i%2?PI:0,0,'hillside'])
@@ -45,12 +46,12 @@ export function gradeVardan(x,z,original){
 export function upperKutWalks(map){
  const r=map.r.slice(),p=map.p.slice()
  for(const id of [west,east,357,452,596])r[id]=[r[id][0],'',r[id][2]]
- for(const [width,points] of paths)p.push([width,'',points])
+ for(const [width,points] of [...paths,[1.55,clinicLanding]])p.push([width,'',points])
  p.push([1.8,'',trace(map.r,east,112,191,4.55)],[1.8,'',trace(map.r,east,218,285,4.65)])
  return {...map,r,p}
 }
 
-export function paintUpperKut(c,r,real,fine){
+export function paintUpperKut(c,r,real,fine,p){
  const turf=real?'#6f774e':'#96a267',pave=real?'#b8ac95':'#d1c4ad',gravel='#a49a83'
  function polygon(a,color){
   c.beginPath()
@@ -85,7 +86,16 @@ export function paintUpperKut(c,r,real,fine){
  polygon([-1629,64,-1625,63,-1621,66,-1609,68,-1608,71,-1622,69],turf)
  polygon([-1627,79,-1623,77,-1618,80,-1612,81,-1613,84,-1621,84],turf)
  line([-1651,8,-1643.5,12,-1640.5,19],3.6,'#a89e90')
- for(const [w,a] of paths){line(a,w+.15,'#aca591');line(a,w,pave)}
+ for(const [w,a] of [...paths,[1.55,clinicLanding]]){line(a,w+.15,'#aca591');line(a,w,pave)}
+ // The opaque turf pass covers the network paths on both islands.
+ // Repaint their mapped alignments, including the link to the southern zebra.
+ const pathAt=(x,z)=>p.find(([, ,a])=>a[0]===x&&a[1]===z)?.[2]
+ for(const [x,z] of [[-1584,301],[-1589,303]]){
+  const a=pathAt(x,z)
+  if(a)line(a,1.58,pave)
+ }
+ const north=pathAt(-1626,217)
+ if(north)line(north.slice(4,8),1.58,pave)
  for(const [from,to] of [[112,191],[218,285]])line(trace(r,east,from,to,4.55),1.8,pave)
  polygon([-1578,339,-1551.5,339,-1550.3,349.5,-1565,357.5,-1578,355],gravel)
  polygon([-1638,286,-1629,296,-1622,307,-1627,309,-1644,298],gravel)
@@ -231,6 +241,12 @@ export function upperKut(art,height,r){
    tree(x,z,6.8+sin(z*.81)*1.4,z%4===0?'fir':'leaf',z)
   }
  }
+ // Low clipped planter at the nose of the northern island.
+ const planterZ=-12,planterX=(edge(r,west,planterZ)+edge(r,east,planterZ))/2
+ const planter=at(planterX,planterZ)
+ planter.part('hedge',0,.43,-1.01,3.1,.79,.66,'#4d6537')
+ planter.part('hedge',0,.43,1.01,3.1,.79,.66,'#4d6537')
+ for(const side of [-1,1])planter.part('hedge',side*1.21,.43,0,.71,.79,2.15,'#526d3b')
  for(let z=88;z<197;z+=2.4){
   const x=edge(r,east,z)-5
   at(x,z).part('hedge',0,.51,0,1.12,.94,2.75,z%4<2?'#53683b':'#587443',.16)
