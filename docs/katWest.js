@@ -113,3 +113,76 @@ export function katWest(art,height,r,p,b){
  shop.box(0,3.04,.48,8.73,.59,1.24,'#225e98')
  art.level('land')
 }
+
+export function katWestVerge(art,height,roads){
+ const [,name,path]=roads[2373]
+ if(name!=='улица Катыхина'||path[0]!==-2156||path[1]!==1731)return
+ const edges=[]
+ let length=0
+ for(let i=2;i<path.length;i+=2){
+  const x=path[i-2],z=path[i-1],dx=path[i]-x,dz=path[i+1]-z
+  const span=Math.hypot(dx,dz)
+  if(!span)continue
+  edges.push({x,z,dx:dx/span,dz:dz/span,span,start:length})
+  length+=span
+ }
+ function place(along,offset){
+  const e=edges.find(({start,span})=>along<=start+span)
+  const s=along-e.start,x=e.x+e.dx*s-e.dz*offset,z=e.z+e.dz*s+e.dx*offset
+  return art.place(x,height(x,z),z,Math.atan2(e.dz,e.dx))
+ }
+ art.level('trees',450)
+ // Keep the crossings and accesses clear. Along the western slope the
+ // shrubs sit close to the road, with a more open verge by the parking.
+ for(const [start,end,offset] of [[23,118,-4.7],[121,161,-5.1],[194,226,-5.8],
+  [233,259,-11.8],[278,313,-9.2]]){
+  for(let s=start;s<=end;s+=2.8){
+   const shrub=place(s,offset+.4*Math.sin(s*.8))
+   shrub.part('hedge',0,.67,0,3.3,1.45+.62*Math.sin(s*.73),2.8,
+    Math.cos(s*.5)>.2?'#4a6731':'#37582e')
+  }
+ }
+ for(const [s,d,h] of [[28,-6.5,10.9],[48,-7.9,9.6],[64,-6.7,11.7],[82,-8.2,10.5],
+  [104,-7.1,12.3],[124,-7.5,10.4],[147,-6.9,11.3],[156,-8.4,8.6],[209,-10.7,9.8],
+  [219,-8.8,10.3],[240,-8.8,9.8],[251,-10.3,11.2],[291,-11,8.7],[305,-12.2,10.1]]){
+  const tree=place(s,d)
+  tree.cyl(0,h*.35,0,.36,h*.74,'#64584a')
+  tree.part('orb',0,h*.77,0,5.6,h*.54,5.5,'#496c38')
+  tree.part('orb',.95,h*.65,-.85,4.0,h*.37,4.1,'#5d7a3e')
+ }
+ // The narrow crowns on the housing side are visible between the buildings.
+ for(const [s,d,h] of [[50,6.4,13.1],[70,7.3,15.0],[92,6.5,14.3]]){
+  const poplar=place(s,d)
+  poplar.cyl(0,h*.34,0,.34,h*.72,'#726c60')
+  poplar.part('orb',0,h*.68,0,2.75,h*.67,2.53,'#567343')
+  poplar.part('orb',.34,h*.82,-.13,1.75,h*.35,1.79,'#67864b')
+ }
+ art.level('land',430)
+ const stop=place(146.5,5.9)
+ const frame='#80564b',roof='#795b50',steel='#646463'
+ stop.box(0,.09,0,3.25,.23,1.52,'#b6ac99')
+ for(const x of [-1.37,1.37])for(const z of [-.59,.59])stop.box(x,1.22,z,.065,2.36,.071,frame)
+ stop.box(0,2.39,0,3.15,.105,1.58,roof,0,0,0,.045)
+ stop.box(0,1.37,.60,2.8,1.66,.048,'#909890')
+ for(const x of [-.89,0,.89])stop.box(x,1.37,.57,.048,1.68,.052,frame)
+ stop.box(0,.57,.40,2.31,.085,.38,'#8c7667')
+ for(const x of [-.9,.9])stop.box(x,.33,.42,.066,.47,.06,steel)
+ const board=stop.frame(.14,0,-.63,Math.PI)
+ board.box(0,2.45,.053,.37,.48,.062,'#316395')
+ board.box(0,2.50,.09,.245,.154,.019,'#eae7dc')
+ board.box(0,2.50,.102,.171,.075,.013,'#394550')
+ // Centered on the crossing at (-1983, 1683); sign faces point upstream.
+ for(const side of [-1,1]){
+  const sign=place(185+side*1.1,side*3.68).frame(0,0,0,side*Math.PI/2)
+  sign.cyl(0,1.27,0,.072,2.57,'#82837b')
+  sign.box(0,2.27,0,.71,.71,.045,'#d6d845')
+  sign.box(0,2.27,.027,.575,.575,.032,'#315a90')
+  for(let k=0;k<11;k++)sign.box(0,2.47-k*.033,.049,.022+k*.036,.036,.015,'#e8e7dc')
+  sign.part('orb',.039,2.333,.063,.065,.067,.025,'#2d3436')
+  sign.rod(.018,2.293,.064,-.033,2.215,.064,.031,'#2d3436')
+  sign.rod(-.031,2.219,.064,-.074,2.153,.064,.023,'#2d3436')
+  sign.rod(-.031,2.219,.064,.050,2.161,.064,.023,'#2d3436')
+  for(let k=-1;k<=1;k++)sign.box(k*.087,2.129,.062,.039,.016,.011,'#424849')
+ }
+ art.level('land')
+}
