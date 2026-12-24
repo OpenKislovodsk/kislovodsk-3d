@@ -197,6 +197,7 @@ import {telEdge} from './telEdge.js?v=1'
 import {telBlock} from './telBlock.js?v=1'
 import {kutEdge} from './kutEdge.js?v=1'
 import {gradeVardan,paintUpperKut,upperKut,upperKutBays,upperKutFinishes,upperKutWalks} from './kutuzovaUpper.js?v=2'
+import {drawHospitalCampus,gradeHospital,hospitalBays,paintHospital,prepareHospitalPaths,registerHospitalCampus} from './hospitalCampus.js?v=1'
 import {krupStreet,krupBays,krupWalks,paintKrup} from './krupStreet.js?v=1'
 import {krupWest} from './krupWest.js?v=1'
 import {krupMid} from './krupMid.js?v=1'
@@ -481,7 +482,7 @@ function height(x,z){
  original=squareGrade(x,z,original)
  original=mallGrade(x,z,hotelGrade(x,z,original))
  original=forecourtHeight(x,z,original)
- original=gradeVardan(x,z,sportsGrade(x,z,original))
+ original=gradeHospital(x,z,gradeVardan(x,z,sportsGrade(x,z,original)))
  return original+(12-original)*clamp(min(u0+19,144-u0,v0+19,80-v0)/19,0,1)
 }
 function refresh(shadow=false){dirty=true;needsShadow||=shadow}
@@ -763,6 +764,7 @@ function markings(c,roads,junctions,x,z,b,real,fine){
  if(abs(x+1310)<b+370&&abs(z+665)<b+285)paintKrup(c,d.r,real,fine&&b<=212)
  if(abs(x+1080)<b+195&&abs(z+635)<b+90||abs(x+1705)<b+60&&abs(z+260)<b+235)paintTel(c,d.r,real,fine&&b<=212)
  if(abs(x+1670)<b+162&&abs(z-250)<b+320)paintUpperKut(c,d.r,real,fine)
+ if(abs(x+1610)<b+165&&abs(z-436)<b+125)paintHospital(c,real,fine)
  if(abs(x+1350)<b+355&&abs(z+735)<b+280)paintKut(c,d.r,real,fine&&b<=212)
  if(abs(x+1510)<b+490&&abs(z+1240)<b+173)paintLake(c,d.r,real,fine,d.p)
  if(abs(x+955)<b+450&&abs(z+1740)<b+218)paintOst(c,d.r,real,fine)
@@ -1448,24 +1450,16 @@ function windows(){
  for(let t of [tx,lit])t.wrapS=t.wrapT=T.RepeatWrapping
  return new T.MeshLambertMaterial({map:tx,emissiveMap:lit,emissive:0xffffff,emissiveIntensity:0,vertexColors:true,side:T.DoubleSide})
 }
-// Kutuzova 46 follows the surveyed footprints. At 127 the source has
-// access lanes but no main buildings. The volumes there are approximate.
 function registerHospitals(){
- const wing=(x,z,w,d,f,n)=>{
-  const l=x-w/2,r=x+w/2,t=z-d/2,b=z+d/2
-  return city.b.push(['public',f*3.8+.65,f,'model',n,[l,t,l,b,r,b,r,t,l,t]])-1
- }
- const acute=wing(-1590,425,88,30,3,'Городская больница')
- const ward=wing(-1580,468,113,17,5,'Городская больница')
- const link=wing(-1588,449.75,14,19.5,2,'Переход')
  for(const [code,n,x,z,r,a,alias,ids] of [
-  ['cityClinic','Городская больница',-1589,432,171,3.10,'Кутузова 127 Кисловодская городская больница приёмное отделение',[acute,ward,link]],
+  ['cityClinic','Городская больница',-1607,440,249,3.08,'Кутузова 127 Кисловодская городская больница приёмное отделение поликлиника',[]],
   ['kidsClinic','Детская больница',-1798,-334,145,-3.02,'Городская детская больница детская поликлиника Кутузова 46',[242,243]]
  ]){
   const i=places.length,k='pin',child=code==='kidsClinic'
-  const rec={code,n,x,z,r,a,p:.45,i,k,alias,top:child?12:19}
+  const rec={code,n,x,z,r,a,p:child?.45:.64,i,k,alias,top:child?12:21}
   places.push([n,x,z,k]);atlas.index.set(i,rec);atlas.keys.set(code,rec);atlas.records.push(rec)
-  ids.forEach((id,j)=>atlas.facades.set(id,{rec,clinic:true,main:j===0,wall:child?'eee2d8':j?'e2dbce':'eff1f1',roof:child?'9ba5a9':'96a4ad'}))
+  if(child)ids.forEach((id,j)=>atlas.facades.set(id,{rec,clinic:true,main:j===0,wall:'eee2d8',roof:'9ba5a9'}))
+  else rec.campus=registerHospitalCampus(city,atlas,rec)
  }
 }
 function hospitalDetails(entry,b,base,top){
@@ -1765,6 +1759,10 @@ function buildings(){
   let g=groups.get(key)
   if(!g)groups.set(key,g={k,p:[],uv:[],rgb:[],roofs:[],ids:[]})
   let heights=pts.map(p=>height(p.x,p.y)),base=heights.reduce((s,v)=>s+v,0)/pts.length,top=max(base+h,max(...heights)+1),low=min(...heights)-2
+  if(entry?.campus){
+   const datum=entry.campus.datum??entry.campus
+   base=height(datum.x,datum.z);top=base+h;low=min(low,base-1)
+  }
   if(id===2792)leninSix(art,height,base)
   if(rounded){
    base=-78.25+.96
@@ -1784,7 +1782,9 @@ function buildings(){
    color.set('#'+entry.wall);roof.set('#'+entry.roof)
    if(id===1723)color.set("#edece6")
    if(entry.district)districtDetails(entry,city.b[id],id,base,top)
-   else if(entry.clinic)hospitalDetails(entry,city.b[id],base,top)
+   else if(entry.clinic){
+    if(!entry.campus)hospitalDetails(entry,city.b[id],base,top)
+   }
    else if(id!==1569&&id!==1567)dress(art,entry,city.b[id],id,base,top,height,d.r,city.b)
   }
   const localRoof=upperKutFinishes[id]?.roof??({1782:'#284e87',2569:'#687777',2783:'#7e8683'})[id]??engelsStyle?.roof??osipStyle?.roof??({12062:'#724335',7894:'#6f5651',7895:'#94374e',7896:'#756460',16435:'#777573',16436:'#85847c',7902:'#a4503c',1569:"#7d3036",1567:"#686568"})[id]??villaRoofs[id]??(id===1752?'#74665e':id===3578?'#684537':id===3524?'#777974':lakeRoof[id]??ostRoof[id]??kirRoof[id]??zanRoof[id]??medRoof[id]??octRoof[id]??erRoof[id]??lomRoof[id]??podRoof[id]??(id===16589?'#ad4134':voyRoof(id))),localWall=upperKutFinishes[id]?.wall??engelsStyle?.wall??osipStyle?.wall??({12062:'#f5f2e4',7894:'#afa394',7895:'#eee7d8',7896:'#b8b5a7',16435:'#eee9e0',1569:"#b54d58",1567:"#bcb0a1"})[id]??villaWalls[id]??(id===1752?'#f3ede4':kolColors[id]??clinicColors[id]??mirColors[id]??(id===7918?'#dd9a67':id===15662?'#d6b061':id===1642?'#e4d9bf':lakeWall[id]??ostWall[id]??kirWall[id]??zanWall[id]??medWall[id]??octWall[id]??erWall[id]??lomWall[id]??podWall[id]??voyWall(id)))
@@ -2507,6 +2507,7 @@ async function setup(){
  for(const build of [herzenWest,herzenMiddle,herzenEast,herzen,krasLibrary,krasSouth,berezovskaya,birchBend,yanovsky,yanHotel,shaumNorth,shaumSouth,chkalovNorth,chkalovMiddle,chkalovSouth,chkalov,roseMarket,roseBend,roseSouth,rose,semashko,khmel,shalStreet,museumSigns,stopani,uritsky,leninGarden,hillSigns,leninSouth,solzhenitsyn,dzerzhinsky,cascadeSigns,volNorth,volBend,dzSouth,volEast,kirovStreet,kirovFront,kirovArch,shalGrove])build(art,height,d.r)
  for(const build of [woodStreet,woodWall,woodGate,woodTrees,lakeEast,lakePark,lakeTrees,ostWest,ostMid,ostEast,ostStreet,kirSouth,kirMid,kirNorth,kirStreet,zanCourt,zanPark,zanWest,zanStreet,medSouth,medMid,medNorth,medStreet,octSouth,octMid,octNorth,octStreet,erNorth,erMid,erSouth,erStreet,lomEast,lomMid,lomWest,lomStreet,podNorth,podSouth,podArtem,podStreet,voyWest,voyGate,voyGrove,voyStreet,pruWest,pruMid,pruEast,pruStreet,olHomes,olNorth,olRiver,olStreet,pikWest,pikMid,pikSpa,pikStreet,profWest,profMid,profSpa,profStreet,zhukWest,zhukMid,zhukEast,zhukStreet,dobEast,dobCourt,dobCorner,dobStreet,dekNorth,dekEast,dekClub,dekTrees,linWest,linGast,linHill,linSigns,gubNorth,gubMiddle,gubSouth,kuiNorth,kuiMiddle,kuiSouth,ozStreet,ozWest,gastWest,ozEast])build(art,height,d.r,build===lakeTrees?lakeWalks(d).p:d.p,city.b,lampSites)
  upperKut(art,height,d.r)
+ blocks.push(...drawHospitalCampus(scene,art,height,atlas.keys.get('cityClinic').campus))
  for(const build of [kutStreet,kutWest,kutShops,kutEast])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [telStreet,telEdge,telBlock,kutEdge])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [krupStreet,krupWest,krupMid,krupEast])build(art,height,d.r,d.p,city.b,lampSites)
@@ -3830,6 +3831,7 @@ async function start(){
  liftPaths151(d)
  city.trees.push(...gardens)
  prepareBusDistrict(city)
+ prepareHospitalPaths(d)
  plantPark(city,d,raw)
  places=raw.map(([n,x,z,k],i)=>[n,x,z,i===6?'spa':i<22?'sight':k==='pin'?'pin':'sight'])
  for(let p of city.poi)if(!places.slice(0,22).some(q=>hypot(q[1]-p[1],q[2]-p[2])<45&&q[3]===p[3]))places.push([...p])
