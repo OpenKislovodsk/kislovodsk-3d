@@ -117,5 +117,9 @@ export function keyboardNavigation({$,cv,modes,attitude,refresh,flying,busy,wake
   window.addEventListener(name,stop,{capture:true,passive:true})
  window.addEventListener('wheel',e=>{if(!flying())stop()},{capture:true,passive:true})
  document.addEventListener('visibilitychange',stop)
- return {step,stop,get moving(){return last!==null}}
+ return {
+  step,stop,
+  get moving(){return last!==null},
+  get diveHeld(){return keys.has('KeyF')&&!keys.has('KeyR')&&!keys.has('PageUp')}
+ }
 }

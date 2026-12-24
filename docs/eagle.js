@@ -188,7 +188,7 @@ function anatomy(parent,random){
  oval(bill,0,0,0,.039,.028,.04,0xd99825)
  tube(bill,[[0,0,-.008],[0,.002,-.041],[0,-.021,-.069],[0,-.044,-.066]],.028,0x362b22)
  oval(bill,0,-.013,-.024,.025,.012,.033,0x96723f)
- const eyes=[],feet=[]
+ const eyes=[],feet=[],legs=group(parent)
  for(const s of [-1,1]){
   const eye=group(neck,s*.064,.025,-.094)
   eyes.push(eye)
@@ -196,7 +196,7 @@ function anatomy(parent,random){
   oval(eye,s*.008,0,-.004,.006,.009,.009,0x120e0a)
   oval(eye,s*.014,.004,-.005,.002,.002,.002,0xfffcdd)
   oval(neck,s*.056,.047,-.089,.019,.008,.036,0x634529).rotation.x=.19
-  const foot=group(parent,s*.061,-.075,-.016)
+  const foot=group(legs,s*.061,-.075,-.016)
   feet.push(foot)
   oval(foot,0,-.093,0,.048,.118,.053,0x51341f)
   oval(foot,0,-.198,0,.019,.058,.02,0xc48b31)
@@ -240,22 +240,25 @@ function anatomy(parent,random){
  }
  fan.finish()
  const wings=[-1,1].map(s=>wing(body,s,feathers,random))
- return (t,age,bank,beat,phase,climb)=>{
+ return (t,age,bank,beat,phase,climb,dive)=>{
   const spread=smooth(age,0,.53),jump=smooth(age,.29,.88),tuck=smooth(age,.53,1.52)
   const crouch=sin(PI*smooth(age,0,.4))
   body.rotation.x=.73*(1-jump)-crouch*.31+climb*jump+.03*beat*sin(phase)
   body.scale.y=1+.016*sin(t*3.1)
   body.position.y=-.048*crouch
   neck.position.y=.053+.026*(1-jump)
-  neck.rotation.x=-body.rotation.x*.89+.105*sin(t*1.84)+.14*jump
+  neck.rotation.x=-body.rotation.x*(.89-.6*dive)+.105*sin(t*1.84)+.14*jump
   neck.rotation.y=(1-.77*jump)*1.32*Math.tanh(2.4*sin(t*1.13+.47))+.42*bank
   neck.rotation.z=-bank*.74
   for(const eye of eyes)eye.scale.y=1-.96*Math.pow(max(0,cos(t*1.91)),190)
+  legs.rotation.x=climb*tuck
+  legs.position.y=.045*dive
+  legs.scale.x=1-.5*dive
   for(const foot of feet)foot.rotation.x=-tuck*1.83
-  tail.scale.x=.64+.29*jump+.38*Math.abs(bank)+.3*beat
+  tail.scale.x=(.64+.29*jump+.38*Math.abs(bank)+.3*beat)*(1-.59*dive)
   tail.rotation.y=-bank*.34+.026*jump*sin(t*2.15)
-  tail.rotation.x=-.57*(1-jump)+.06+beat*.084*sin(phase-.76)-climb*.44+.034*jump*sin(2*t)
-  for(const update of wings)update(spread,beat,phase,bank,t,climb)
+  tail.rotation.x=-.57*(1-jump)+.06+beat*.084*sin(phase-.76)-climb*(.44-.36*dive)+.034*jump*sin(2*t)
+  for(const update of wings)update(spread*(1-.89*dive),beat,phase,bank,t,climb)
  }
 }
 
@@ -298,11 +301,51 @@ function crag(parent,random){
  return {rock,shade}
 }
 
+// Positive sink is downward. Predict the distance needed to arrest descent,
+// including a frame of latency and terrain under both wings.
+export function diveControl(){
+ const brake=32
+ let sink=0,fold=0,boost=0,locked=false
+ return {
+  get fold(){return fold},
+  get boost(){return boost},
+  get active(){return fold>.002||sink>0},
+  step(dt,held,c,heading,pace,obstacles,trees){
+   if(!held)locked=false
+   const before=sink
+   if(held&&!locked){
+    const candidate=min(46,sink+dt*14)
+    const stop=candidate/brake
+    const forwardX=-sin(heading),forwardZ=-cos(heading)
+    const horizon=stop+.35
+    const travel=max(1,(pace+5)*horizon)
+    // Each obstacle must clear the descending arc at the time we reach it.
+    for(let d=0;d<=travel&&!locked;d+=1){
+     const x=c.x+d*forwardX,z=c.z+d*forwardZ
+     const t=min(stop,d/max(1,pace))
+     const loss=candidate*(t+.16)-.5*brake*t*t
+     for(const side of [-1,0,1]){
+      const floor=obstacles.floorAt(x+side*forwardZ,z-side*forwardX,trees)
+      if(c.y-loss<=floor+1.25){locked=true;break}
+     }
+    }
+   }
+   const dive=held&&!locked
+   sink=dive?min(46,sink+dt*14):max(0,sink-dt*brake)
+   const tucked=dive?1:.6*smooth(sink,0,46)
+   fold+=(tucked-fold)*(1-exp(-dt*(dive?3.8:3.2)))
+   boost+=(sink*.61-boost)*(1-exp(-dt*(dive?2.8:1.75)))
+   return (before+sink)*.5
+  }
+ }
+}
+
 export function goldenEagle(scene){
  let seed=814
  const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
  const world=group(scene),bird=group(world)
  const animate=anatomy(bird,random),{rock,shade}=crag(world,random)
+ let dive
  let age,last,elapsed,phase,bank,pace,base,heading,climb,cameraDistance,zoomTarget,beat
  const input={turn:0,lift:0,forward:0,zoom:0}
  const clear=()=>{input.turn=input.lift=input.forward=input.zoom=0}
@@ -320,7 +363,7 @@ export function goldenEagle(scene){
    if(['KeyW','ArrowUp','KeyR','PageUp'].includes(code))start()
   },
   enter(obstacles){
-   world.visible=true;clear()
+   world.visible=true;clear();dive=diveControl()
    last=elapsed=phase=bank=pace=climb=0;heading=course;age=-1;beat=0;cameraDistance=zoomTarget=1
    base=obstacles.floorAt(startX,startZ,true)+1
    rock.position.set(startX,base,startZ);rock.rotation.y=heading
@@ -328,7 +371,7 @@ export function goldenEagle(scene){
    return {x:startX,z:startZ,y:base+.321,lens:1,turnFov:45}
   },
   exit(){world.visible=false},
-  update(t,c,pilot,obstacles,trees){
+  update(t,c,pilot,obstacles,trees,held){
    const dt=last?clamp((t-last)/1000,0,.15):0
    last=t;elapsed+=dt
    if(age>=0)age+=dt
@@ -341,25 +384,28 @@ export function goldenEagle(scene){
    bank+=(steering*.68-bank)*(1-exp(-4.3*dt))
    heading+=bank*dt*1.1
    const speed=pilot.kph/3.6
-   pace+=(speed*(1+.7*clamp(input.forward/max(.001,dt),-1,0))*fly-pace)*(1-exp(-3*dt))
+   const sink=dive.step(dt,held&&age>=2.1,c,heading,pace,obstacles,trees)
+   const target=speed*(1+.7*clamp(input.forward/max(.001,dt),-1,0))*fly+dive.boost
+   pace+=(target-pace)*(1-exp(-3*dt))
    const x=clamp(c.x-sin(heading)*pace*dt,-6050,6820)
    const z=clamp(c.z-cos(heading)*pace*dt,-7300,6250)
    const floor=obstacles.swept(c.x,c.z,x,z,trees)
-   const lift=clamp(input.lift/max(.001,dt),-1,1)
-   climb+=((lift*.31+.23*(1-fly))*jump-climb)*(1-exp(-5*dt))
+   const lift=clamp(input.lift/max(.001,dt),held||dive.active?0:-1,1)
+   const angle=sink>0?-Math.atan2(sink,max(1,pace)):lift*.31+.23*(1-fly)
+   climb+=(angle*jump-climb)*(1-exp(-5*dt))
    c.x=x;c.z=z
    if(age<.3)c.y=base+.321
-   else c.y=max(floor,age<2?base+.321+smooth(age,.3,1.65)*2.6:-Infinity,c.y+lift*dt*fly*6)
+   else c.y=max(floor,age<2?base+.321+smooth(age,.3,1.65)*2.6:-Infinity,c.y+(lift*fly*6-sink)*dt)
    c.y=min(c.y,3200)
    // Alternate brief flapping bouts and long glides. Start on a raised wing.
    const bout=sin(age*.94+.62*sin(age*.41))
    const effort=max(1-smooth(age,1.8,3.4),smooth(bout,.42,.89)*.78,max(0,lift)*fly)
-   beat+=(spread*effort-beat)*(1-exp(-dt*(effort>beat?7:4)))
+   beat+=(spread*effort*(1-smooth(dive.fold,0,.4))-beat)*(1-exp(-dt*(effort>beat?7:4)))
    if(age<.32)phase=PI*.5
    else phase+=dt*(9.6+beat*2.2+sin(age*2.5)*.4)
    bird.position.set(x,c.y+.038*beat*sin(phase)+.014*jump*sin(elapsed*2),z)
    bird.rotation.set(0,heading,bank,'YXZ')
-   animate(elapsed,age,bank,beat,phase,climb)
+   animate(elapsed,age,bank,beat,phase,climb,smooth(dive.fold,0,1))
    shade.material.opacity=.35*(1-jump)
    rock.visible=Math.hypot(x-startX,z-startZ)<400
    zoomTarget=clamp(zoomTarget*exp(input.zoom*.75),.45,3.8)
@@ -369,7 +415,7 @@ export function goldenEagle(scene){
   },
   view(cam,gaze,obstacles,trees){
    const follow=smooth(age,0,1.68),azimuth=heading-.69*(1-follow)+gaze.yaw
-   const depression=clamp(.24+.075*follow+gaze.pitch,.03,1.13)
+   const depression=clamp(.24+.075*follow+gaze.pitch-.84*min(0,climb),.03,1.38)
    const radius=max(1.27,mix(1.93,3.24,follow)*cameraDistance*max(1,1.28/cam.aspect))
    cam.clearViewOffset()
    const axis=v(sin(azimuth)*cos(depression),sin(depression),cos(azimuth)*cos(depression))
