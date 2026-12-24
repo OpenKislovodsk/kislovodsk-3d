@@ -412,10 +412,10 @@ import {addParkPaths,parkPaint,plantPark,parkShrubs} from './park.js?v=1'
 import {railwayScenery,railwayTraffic,terminusPlatformOffset,stationPlatformWalks} from './railway.js?v=3'
 import {updateBoulevard,boulevardClear} from './boulevard.js?v=2'
 import {movement,keyboardNavigation} from './movement.js?v=113'
-import {drone} from './drone.js?v=110'
+import {drone} from './drone.js?v=111'
 import {walk} from './walk.js?v=112'
 import {walkerRadius,walkingHorn,carTop} from './walkTraffic.js?v=2'
-import {clearance} from './clearance.js?v=113'
+import {clearance} from './clearance.js?v=114'
 import {buildBridges,postOfficeJunction,paintPostOffice} from './bridges.js?v=19'
 let riverDecks
 function bridgeGround(x,z){return riverDecks?.deck(x,z,true)??height(x,z)}
@@ -424,7 +424,7 @@ import {landscape} from './landscape.js?v=46'
 import {setupSettings} from './settings.js?v=112'
 import {pedestrians} from './pedestrians.js?v=19'
 import {busDistrict,busTerminal,fleetYard,insideFleetYard,inspectionBays,prepareBusDistrict,terminalBays,terminalView,terminalWalks,yardView} from './bus-yard.js?v=3'
-import {fountainSound} from './fountainSound.js?v=1'
+import {fountainSound} from './fountainSound.js?v=2'
 import {isZmkBuilding,paintZmk,zmk} from './zmk.js?v=2'
 import {boulevardPair} from './boulevardPair.js?v=5'
 import {vehicles as createVehicles} from './vehicles.js?v=12'
@@ -436,18 +436,21 @@ import conflicts from './conflicts.js?v=9'
 import {trafficRoutes,demand} from './traffic.js?v=12'
 let obstacles,walkers,nearCars,updateBoulevardPair,fountainAmbience,horn
 import {orbitPath} from './orbit.js?v=12'
-import {atmosphere,seasonMaterials,lightPins} from './atmosphere.js?v=51'
+import {atmosphere,seasonMaterials,lightPins} from './atmosphere.js?v=52'
 import {horizon} from './horizon.js?v=52'
 let updateEarth
 let sky,weather,pins,winter=false
 import {register} from './catalog.js?v=54'
 import {studio} from './studio.js?v=41'
 import {dress} from './architecture.js?v=19'
-import {ranges,lakeBed,borgustan} from './ranges.js?v=51'
+import {ranges,lakeBed,borgustan} from './ranges.js?v=52'
 import {waterfront} from './waterfront.js?v=37'
 import {landmarks,sportsGrade,sites} from './landmarks.js?v=61'
 import {ringClearing,isRingPath,addRingPaths,paintRingGround} from './ringMountain.js?v=2'
 import {castleBuildings,castleWater,castleTreeClear,castleCliff,castleComplex,addCastleGround} from './castleGorge.js?v=1'
+import {honeyElevation,westTerrain,honeyDetail,honeyGroundPaint,westLimit} from './honeyTerrain.js?v=1'
+import {honeyFalls,honeyComplex,honeyDecks,registerHoney} from './honeyWaterfalls.js?v=1'
+let honeyData,westHeight,westernGround,honeyDetailGround,honeyWaters
 import {loadModels} from './model-library.js?v=5'
 let relays,atlas,art,lake,waters,ridgeData,mountains
 import * as T from './three.module.min.js'
@@ -466,6 +469,7 @@ const path=a=>{let p=new Path2D();for(let i=0;i<a.length;i+=2)p.lineTo(a[i],a[i+
 function height(x,z){
  let u=clamp(x/20+400,0,799.9999),v=clamp(z/20+450,0,799.9999),i=floor(u)+801*floor(v),s=u%1,t=v%1
  let original=((1-t)*(dem[i]*(1-s)+dem[i+1]*s)+t*(dem[i+801]*(1-s)+dem[i+802]*s))/10-880
+ if(x< -7800)return westHeight(x,z,original)
  // The station platform is a single graded surface, not the sampled rooftop elevations.
  if(z> -382&&z< -109){
   const edge=max(abs(x-34-(z+210)*.31)-39,abs(z+241)-98)
@@ -1140,8 +1144,14 @@ function roadDetail(mat){
  mat.onBeforeCompile=s=>{
   s.uniforms.patchCenter={value:near.position}
   let decl='uniform vec3 patchCenter;\n',body='#include <map_fragment>\nvec2 streetXZ=(vMapUv-.5)*vec2(3200.,-3200.)+patchCenter.xz;\n'
+  body+='if(streetXZ.x> -10925. && streetXZ.x< -10490. && streetXZ.y>1620. && streetXZ.y<2070.)discard;\n'
   // On tablets the near mesh reuses the full-city survey as its permanent base.
   if(touchDevice)body+='diffuseColor.rgb=texture2D(map,vec2(.5,.4375)+streetXZ/vec2(16000.,-16000.)).rgb;\n'
+  if(touchDevice){
+   s.uniforms.honeyMap={get value(){return westernGround.material.map}}
+   decl+='uniform sampler2D honeyMap;\n'
+   body+='vec2 westUv=(streetXZ-vec2(-10000.,1600.))/vec2(4000.,-4000.)+.5; if(streetXZ.x< -8000.){diffuseColor.rgb=vec3(.254,.30,.143); if(all(greaterThanEqual(westUv,vec2(0.)))&&all(lessThanEqual(westUv,vec2(1.))))diffuseColor.rgb=texture2D(honeyMap,westUv).rgb;}\n'
+  }
   levels.forEach(({center,map,span},i)=>{
    s.uniforms['streetOrigin'+i]=center;s.uniforms['streetMap'+i]=map
    decl+='uniform vec2 streetOrigin'+i+'; uniform sampler2D streetMap'+i+';\n'
@@ -1213,6 +1223,7 @@ function roads(){
   }
  }
  addCastleGround(add)
+ honeyGroundPaint(add,honeyData)
  addParkPaths(add,d.p.filter(([, ,line])=>!isRingPath(line)),city.woods)
  addRingPaths(add,d.p)
  for(let a of d.t)add(a,'#686358',3.6)
@@ -1239,8 +1250,8 @@ function roads(){
   let [tx,c]=old?[old,old.image.getContext('2d')]:texture(size),s=size/span,b=span/2+20
   c.resetTransform();c.clearRect(0,0,size,size)
   const real=on.real!==false
+  c.fillStyle=real?'#848b58':'#ced3a9';c.fillRect(0,0,size,size)
   if(real&&survey)c.drawImage(survey,(x+8000-span/2)/10,(z+9000-span/2)/10,span/10,span/10,0,0,size,size)
-  else{c.fillStyle=real?'#848b58':'#ced3a9';c.fillRect(0,0,size,size)}
   c.setTransform(s,0,0,s,size/2-x*s,size/2-z*s);c.lineJoin=c.lineCap='round'
   if(abs(x+923)<b+156&&abs(z-975)<b+154)ravineWater(c,real)
   for(let o of items){
@@ -1368,6 +1379,8 @@ function terrain(){
  ground=new T.Mesh(geo,mat);ground.receiveShadow=true;scene.add(ground)
  near=new T.Mesh(new T.PlaneGeometry(3200,3200,160,160).rotateX(-PI/2),new T.MeshLambertMaterial())
  near.receiveShadow=true;scene.add(near)
+ westernGround=westTerrain(scene,height,paint,near)
+ honeyDetailGround=honeyDetail(scene,height,paint)
  if(touchDevice)near.material.map=ground.material.map
  detailMaps=roadDetail(near.material)
  updateNear(true)
@@ -2535,12 +2548,14 @@ async function setup(){
  intersection(art,height)
  parkShrubs(art,city,height)
  riverDecks=buildBridges(scene,art,d,height)
+ const honeyBridges=honeyDecks(honeyData,height)
+ honeyWaters=honeyComplex(scene,art,height,honeyData,honeyBridges)
  art.finish()
  relays=studio(scene);borgustan(relays,height)
  await paintStep(83)
  forest();traffic();trains=railway();complex=plaza(scene)
- sky=atmosphere(scene);pins=lightPins(scene,lampSites,height);weather=seasonMaterials(scene,ground,near,mountains,complex,carGroup)
- obstacles=clearance(scene,blocks.concat(alikonovkaCliff),complex,ringCliff,height,riverDecks,spans)
+ sky=atmosphere(scene);pins=lightPins(scene,lampSites,height);weather=seasonMaterials(scene,ground,near,mountains,complex,carGroup,westernGround,honeyDetailGround)
+ obstacles=clearance(scene,blocks.concat(alikonovkaCliff,honeyWaters.rocks),complex,ringCliff,height,riverDecks,spans,honeyBridges)
  walkers=pedestrians(scene,terminalWalks(engelsWalks(climbWalks(valleyWalks(sanTrailWalks(sanWalks(perWalks(zhWalks(lunaWalks(aviationWalks(riseWalks(fitnessWalks(recreationalWalks(kirovPaths(volPaths(cascadePaths(hillPaths(walkingMap(lerWalks(marketWalks(oktWalks(kurgWalks(katWalks(ermWalks(zetWalks(velWalks(mosWalks(shirWalks(kubWalks(rubWalks(krupWalks(telWalks(kutWalks(ozWalks(kuiWalks(gubWalks(linWalks(lakeWalks(ostWalks(kirWalks(zanWalks(medWalks(octWalks(erWalks(lomWalks(podWalks(voyWalks(pruWalks(olWalks(pikWalks(profWalks(zhukWalks(dobWalks(dekWalks(d))))))))))))))))))))))))))))))))))))))))))))))))))))),obstacles.ground),obstacles,touchDevice,complex.entrance,trafficControl,zebraSites)
  updateBoulevardPair=boulevardPair(scene,height)
  const imagery=landscape(ground,near,mountains,refresh)
@@ -2574,7 +2589,7 @@ function frame(t){
  const changing=!!lightingChange
  if(changing)advanceLighting(t)
  if(following&&!dirty)drawTags(t)
- if(!changing&&!dirty&&(!walkers.active&&cam.position.y<10120&&!on.cars&&abs(X)>dist*2+1600&&hypot(X+2184,Z+1482)>1000||t-last<40))return
+ if(!changing&&!dirty&&(!walkers.active&&cam.position.y<10120&&!on.cars&&abs(X)>dist*2+1600&&hypot(X+2184,Z+1482)>1000&&hypot(X+10700,Z-1840)>1050||t-last<40))return
  if(dirty){pins(on.lights?night:0);grow();camera();updateNear();lights();drawTags(t)}
  if(dirty||changing)art.update(X,Z,dist,on,night,exposure.buildingLight,exposure.late,viewRange)
  dirty=false
@@ -2583,6 +2598,7 @@ function frame(t){
  updateBoulevard(t*.001,time,night,X,Z,dist)
  walkers.update(t*.001,cam,time,winter)
  fountainAmbience?.update(cam.position,yaw,winter)
+ honeyWaters.update(t*.001,night,cam.position)
  updateBoulevardPair(t*.001,cam,walkers.enabled)
  if(on.cars)drive(t*.001)
  else horn?.update(t*.001,null)
@@ -2754,6 +2770,7 @@ function filters(){
  if(renderedReal!==on.real){
   renderedReal=on.real;px=baseX=Infinity
   ground.material.map=paint(2048,0,-1000,16000,ground.material.map)
+  westernGround.material.map=paint(1536,-10000,1600,4000,westernGround.material.map)
  }
  weather(exposure?.snow||0,exposure?.buildingLight||0,on.real)
  for(let m of blocks){
@@ -2916,7 +2933,7 @@ function menu(){
   el.textContent=(number?number+'. ':'')+places[i][0];el.dataset.place=i
   el.onclick=()=>parent===rows&&chosen===i&&places[i][3]==='sight'?clearSight():choose(i,parent===results);parent.append(el)
  }
- const picks=[6,...['lake','view','p12','p5','p0','p1','p2','p3','p4','p7','p8','s34','p15','mosque','p10','p13','p14','p11','p21','p17','castle','smallCascade','s16','r43','p9','p16','s113'].map(k=>atlas.keys.get(k).i)]
+ const picks=[6,...['lake','view','p12','p5','p0','p1','p2','p3','p4','p7','p8','s34','p15','mosque','p10','p13','p14','p11','p21','p17','castle','honey-falls','smallCascade','s16','r43','p9','p16','s113'].map(k=>atlas.keys.get(k).i)]
  for(let t of atlas.records.filter(t=>t.k==='sight').sort((a,b)=>a.n.localeCompare(b.n,'ru')))if(!picks.includes(t.i))picks.push(t.i)
  const fav=$('#favorites'),rows=document.createElement('div'),pages=document.createElement('div')
  fav.append(rows,pages);pages.id='pages'
@@ -3287,7 +3304,7 @@ function hoverObject(event){
   el.style.top=round(y+20+el.offsetHeight<innerHeight?y+14:max(8,y-el.offsetHeight-10))+'px'
  },130)
 }
-function bound(){X=clamp(X,-6050,6820);Z=clamp(Z,-7300,6250);refresh()}
+function bound(){X=clamp(X,westLimit,6820);Z=clamp(Z,-7300,6250);refresh()}
 // Residual travel in world metres, radians and log distance. Integrate the
 // exponential exactly so a 120 Hz tablet and a slower desktop stop alike.
 let glide=null
@@ -3590,7 +3607,7 @@ function interact(){
   const [dx,dy]=b.dataset.pan.split(',').map(Number)
   b.onclick=()=>{
    const step=dist*.12,v=dy/max(.33,sin(pitch))
-   const x=clamp(X-step*(dx*cos(yaw)+v*sin(yaw)),-6050,6820)
+   const x=clamp(X-step*(dx*cos(yaw)+v*sin(yaw)),westLimit,6820)
    const z=clamp(Z-step*(v*cos(yaw)-dx*sin(yaw)),-7300,6250)
    stopMotion();flight=null
    glide={x:x-X,z:z-Z,a:0,b:0,log:0,last:performance.now(),tau:145,rest:1}
@@ -3724,7 +3741,7 @@ function interact(){
  keyboard=keyboardNavigation({$,cv,modes,attitude,rotatesMap,refresh,expandedMap,
   busy:()=>flight||demo||(glide&&!glide.rotation),wake,beam,lit:()=>searchLight.visible,
   begin(){stopMotion();finishLayerTransition();flight=null;if(modes.ground)horn?.wake()},holdAltitude})
- fountainAmbience=fountainSound($('#walkAudio'))
+ fountainAmbience=fountainSound($('#walkAudio'),honeyFalls.map(({x,z,h})=>[x,z,h>15?100:52,h>15?.46:.21,3,false,'honey-water.mp3']))
  horn=walkingHorn($('#walkWarning'))
  $('#walk').onclick=()=>groundMode('walk')
  $('#mapBack').onclick=()=>groundMode(null)
@@ -3733,10 +3750,10 @@ function interact(){
 }
 async function start(){
  if(!cv.getContext('webgl2',{antialias:true})){location.replace('flat.html'+location.hash);return}
- let raw,gardens
- const data=['city.json','map.json','places.json','elevation.bin','roofs.json','lake.json','ridges.bin','gardens.json']
+ let raw,gardens,honeyHeights
+ const data=['city.json','map.json','places.json','elevation.bin','roofs.json','lake.json','ridges.bin','gardens.json','honey-elevation.bin','honey-sites.json']
  let loaded=0
- const weights=[9,15,9,3,7,3,2,5,2]
+ const weights=[9,15,9,3,7,3,2,5,2,1,1]
  function completed(value,i){loaded+=weights[i];progress(loaded);return value}
  const images=landCover().catch(()=>null).then(img=>completed(img,0))
  const downloads=data.map(async(n,i)=>{
@@ -3753,7 +3770,8 @@ async function start(){
   const value=n==='ridges.bin'?await response.arrayBuffer():n.endsWith('.bin')?new Int16Array(await response.arrayBuffer()):await response.json()
   return completed(value,i+1)
  })
- ;[survey,city,d,raw,dem,roofs,lake,ridgeData,gardens]=await Promise.all([images,...downloads])
+  ;[survey,city,d,raw,dem,roofs,lake,ridgeData,gardens,honeyHeights,honeyData]=await Promise.all([images,...downloads])
+ westHeight=honeyElevation(honeyHeights,ridgeData,honeyData.rivers)
  await paintStep(58)
  prepareProf(d,city)
  preparePik(d,city)
@@ -3817,6 +3835,7 @@ async function start(){
  atlas=register(city,places)
  registerHospitals()
  registerDistricts()
+ registerHoney(atlas,places)
  if(embedded){
   // Fetch in the background, but keep the heavy geometry build off the first screen.
   await new Promise(resolve=>{

@@ -23,6 +23,7 @@ export function ranges(scene,data,height){
   s.uniforms.haze={value:scene.fog.color}
   s.fragmentShader='uniform vec3 haze;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
    #include <opaque_fragment>
+   if(groundPos.x< -7999. && groundPos.x> -12000. && groundPos.z> -400. && groundPos.z<3600.)discard;
    // Apply aerial perspective after satellite albedo and seasonal colouring.
    float depth=length(vViewPosition);
    vec3 norm=inverseTransformDirection(normal,viewMatrix);

@@ -1,8 +1,9 @@
+import {inHoneyDetail,honeyDetailStep} from './honeyTerrain.js?v=1'
 import * as T from './three.module.min.js'
 
 // Sparse 2 m grid of conservative roof and canopy elevations. Tiles are
 // allocated only where geometry exists, not for the entire landscape.
-export function clearance(scene,blocks,plaza,ring,height,decks,viaducts=[]){
+export function clearance(scene,blocks,plaza,ring,height,decks,viaducts=[],honey){
  const roofs=new Map(),crowns=new Map()
  const key=(i,j)=>(i>>5)*65536+(j>>5)
  const offset=(i,j)=>(i&31)+32*(j&31)
@@ -77,9 +78,11 @@ export function clearance(scene,blocks,plaza,ring,height,decks,viaducts=[]){
  return {
   reset:()=>crowns.clear(),
   crown(x,z,r,y){stamp(crowns,x-r,z-r,x+r,z+r,y)},
-  ground:(x,z)=>decks?.deck(x,z)??surface(x,z,20)+.05,
+  ground:(x,z)=>honey?.at(x,z)?.y??decks?.deck(x,z)??surface(x,z,inHoneyDetail(x,z)?honeyDetailStep:20)+.05,
   blocked(x,z){
-   if(!(x>=-6050&&x<=6820&&z>=-7300&&z<=6250))return true
+   if(!(x>=-6050&&x<=6820&&z>=-7300&&z<=6250||x>=-11360&&x< -6050&&z>=-400&&z<=3600))return true
+   const honeyBridge=honey?.at(x,z,.7)
+   if(honeyBridge)return !honeyBridge.walk
    const open=decks?.passage(x,z)
    if(open!==undefined)return !open
    // The overhead rail deck still blocks flight but not the street under it.
