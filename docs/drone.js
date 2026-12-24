@@ -2,6 +2,8 @@ const {max,min,sin,cos,PI}=Math
 const clamp=(v,a,b)=>max(a,min(v,b))
 
 export const MACH=1235 // Fixed reference for horizontal ground speed, km/h.
+export const margin=(x,z)=>min(x+11360,6820-x,z+7300,6250-z)
+export const cloudBand=(plane,kph)=>plane?max(48,kph/3.6*1.45):max(27,kph/3.6*4.2)
 export function drone({camera,pilot,attitude}){
  return {move({right,forward,lift,turn,tilt,zoom,velocity,target,dt,cruising=false}){
   if(!dt)return
@@ -9,13 +11,14 @@ export function drone({camera,pilot,attitude}){
   if(cruising){
    right=0;forward=dt
    // Leave enough room for a banked turn even at the highest speed.
-   const margin=min(cruise.x+11360,6820-cruise.x,cruise.z+7300,6250-cruise.z)
+   const remaining=margin(cruise.x,cruise.z)
    const range=max(35,pilot.kph/3.6*1.6)
-   if(margin<range*1.4){
+   if(remaining<range*1.4)cruise.returning=true
+   if(remaining>cloudBand(true,pilot.kph)*3.3)cruise.returning=false
+   if(cruise.returning){
     const delta=Math.atan2(cruise.x,cruise.z)-yaw
     const inward=clamp(Math.atan2(sin(delta),cos(delta))*1.6,-1,1)
-    const weight=clamp((1.4*range-margin)/(.4*range),0,1)
-    turn+=weight*(inward*dt-turn)
+    turn=inward*dt
    }
   }
   // Blend a brief acceleration response with a milder cruising attitude.
@@ -34,12 +37,20 @@ export function drone({camera,pilot,attitude}){
   // The aircraft is the pivot. The bounded map target follows its heading.
   const angle=turn*1.1,mid=yaw+angle/2
   yaw+=angle
-  const dx=scale*(right*cos(mid)-forward*sin(mid))
-  const dz=-scale*(right*sin(mid)+forward*cos(mid))
-  // An initial map orbit can already put the eye outside the survey.
-  // Allow travel back in, without snapping it to the boundary.
-  cruise.x=clamp(cruise.x+dx,min(-11360,cruise.x),max(6820,cruise.x))
-  cruise.z=clamp(cruise.z+dz,min(-7300,cruise.z),max(6250,cruise.z))
+  let dx=scale*(right*cos(mid)-forward*sin(mid))
+  let dz=-scale*(right*sin(mid)+forward*cos(mid))
+  // Carry a hovering helicopter through the whiteout even after key release.
+  if(!cruising){
+   const edge=margin(cruise.x,cruise.z)
+   if(edge<cloudBand(false,pilot.kph))cruise.returning=true
+   if(edge>cloudBand(false,pilot.kph)*3.3)cruise.returning=false
+   if(cruise.returning){
+    const gain=scale*dt/Math.hypot(cruise.x,cruise.z)
+    dx=-cruise.x*gain;dz=-cruise.z*gain
+   }
+  }
+  cruise.x=clamp(cruise.x+dx,-11360,6820)
+  cruise.z=clamp(cruise.z+dz,-7300,6250)
   if(lift){
    const climb=max(clamp(dist*.25,12,240),cruise.y*.65)*speed
    cruise.y=min(42000000,cruise.y+lift*climb)

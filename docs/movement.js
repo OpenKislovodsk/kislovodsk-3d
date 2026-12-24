@@ -17,7 +17,7 @@ export function movement(world,factories){
  }
 }
 
-export function keyboardNavigation({$,cv,modes,attitude,refresh,flying,plane=()=>false,riding=()=>false,busy,wake,beam,lit,begin,holdAltitude}){
+export function keyboardNavigation({$,cv,modes,attitude,refresh,flying,plane=()=>false,returning=()=>false,riding=()=>false,busy,wake,beam,lit,begin,holdAltitude}){
  const keys=new Map(),velocity=[0,0,0,0,0,0]
  const actions={
   KeyW:[0,1],ArrowUp:[0,1],KeyS:[0,-1],ArrowDown:[0,-1],
@@ -39,7 +39,7 @@ export function keyboardNavigation({$,cv,modes,attitude,refresh,flying,plane=()=
  function step(now){
   const cruising=plane()
   if(last===null){
-   if(cruising&&!document.hidden&&!busy()){holdAltitude();last=now}
+   if((cruising||returning())&&!document.hidden&&!busy()){holdAltitude();last=now}
    return
   }
   if((!modes.ground&&!flying())||document.hidden||busy()){stop();return}
@@ -61,7 +61,7 @@ export function keyboardNavigation({$,cv,modes,attitude,refresh,flying,plane=()=
   })
   modes.move({right,forward,lift,turn,tilt,zoom,velocity,target,dt,cruising})
   refresh()
-  if(!cruising&&!keys.size&&velocity.every(v=>abs(v)<.001)&&hypot(attitude.nose,attitude.bank)<.0001)stop()
+  if(!cruising&&!returning()&&!keys.size&&velocity.every(v=>abs(v)<.001)&&hypot(attitude.nose,attitude.bank)<.0001)stop()
  }
  function down(e){
   const code=e.code||e.key
@@ -146,7 +146,7 @@ export function keyboardNavigation({$,cv,modes,attitude,refresh,flying,plane=()=
  },true)
  for(const name of ['blur','pagehide','hashchange'])
   window.addEventListener(name,stop,{capture:true,passive:true})
- window.addEventListener('wheel',e=>{if(!flying())stop()},{capture:true,passive:true})
+ window.addEventListener('wheel',e=>{if(!flying()&&!modes.ground)stop()},{capture:true,passive:true})
  document.addEventListener('visibilitychange',stop)
  return {
   step,stop,

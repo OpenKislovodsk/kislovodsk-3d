@@ -443,12 +443,14 @@ import {glassStream,mirrorWaterAt,mirrorPondOutline} from './glass-stream.js?v=5
 import {parkRoutes} from './terrenkur.js?v=127'
 import {railwayScenery,terminusPlatformOffset,stationPlatformWalks} from './railway.js?v=5'
 import {updateBoulevard,boulevardClear} from './boulevard.js?v=123'
+import {excursion} from './excursion.js?v=200'
+let tripView
 import {goldenEagle} from './eagle.js?v=135'
 import {walk} from './walk.js?v=133'
-import {groundWalls,buildingParts} from './ground-walls.js?v=133'
+import {groundWalls,buildingParts} from './ground-walls.js?v=200'
 import {handlebars} from './handlebars.js?v=133'
-import {movement,keyboardNavigation} from './movement.js?v=134'
-import {drone,MACH,groundSpeed} from './drone.js?v=132'
+import {movement,keyboardNavigation} from './movement.js?v=200'
+import {drone,MACH,groundSpeed,margin,cloudBand} from './drone.js?v=200'
 import {panels,sightList} from './panels.js?v=136'
 import {clearance} from './clearance.js?v=122'
 import {riverBarrier,riverPalette} from './riverbanks.js?v=2'
@@ -468,18 +470,19 @@ import {trafficPlan,signalLights} from './junctions.js?v=36'
 let trafficControl,signalUpdate,routeSign
 import conflicts from './conflicts.js?v=10'
 import {trafficRoutes,demand} from './traffic.js?v=15'
-let streetWalls,rider,bars
+let streetWalls,rider,bars,carWalls,carTrip=false
 function streetBlocked(x,z){
  if(!streetWalls){
   const shells=buildingParts(scene,complex.house,obstacles.ground)
   streetWalls=groundWalls(city.b,shells,museumGatePassage)
  }
- return streetWalls(x,z)
+ if(carTrip)carWalls??=groundWalls(city.b,buildingParts(scene,complex.house,obstacles.ground),museumGatePassage,1.88)
+ return (carTrip?carWalls:streetWalls)(x,z)
 }
-streetBlocked.slide=(...args)=>streetWalls.slide(...args)
+streetBlocked.slide=(...args)=>(carTrip?carWalls:streetWalls).slide(...args)
 function renderStreet(){
  gl.render(scene,cam)
- if(rider)bars.draw(gl,performance.now(),cam.aspect,night,demo||keyboard?.moving?rider.steer:0,measuredKph)
+ if(rider&&groundMode!=='niva'&&tripView?.first)bars.draw(gl,performance.now(),cam.aspect,night,demo||keyboard?.moving?rider.steer:0,measuredKph)
 }
 let obstacles,walkers,nearCars,updateBoulevardPair
 import {busTerminal,busTerminalAlias,drawTerminal,prepareTerminal,terminalBays,terminalBuilding,terminalView,terminalWalks} from './bus-terminal.js?v=1'
@@ -2577,7 +2580,7 @@ const armLength=d=>min(d,6800)
 const zoomLift=d=>max(0,d-6800)
 let cruise=null,settling=null
 function holdAltitude(){
- if(!cruise)cruise={turnFov:cam.fov,x:cam.position.x,z:cam.position.z,y:cam.position.y,lens:Math.tan(PI/8)/Math.tan(cam.fov*PI/360)}
+ if(!cruise)cruise={turnFov:cam.fov,x:clamp(cam.position.x,-11360,6820),z:clamp(cam.position.z,-7300,6250),y:cam.position.y,lens:Math.tan(PI/8)/Math.tan(cam.fov*PI/360)}
  settling=null
 }
 function releaseAltitude(){
@@ -2613,7 +2616,7 @@ function camera(){
  const pose=flight?.pose,rise=radius*sin(pitch)+(flight?.intro?0:zoomLift(dist))
  const cx=pose?.x??cruise?.x??(X+s*sin(yaw)),cz=pose?.z??cruise?.z??(Z+s*cos(yaw))
  const protect=cruise||flight?.home||(!modes?.ground&&$('#cameraPad').classList.contains('guided'))
- const floorY=eagleActive?cruise.y:protect?obstacles.swept(cam.position.x,cam.position.z,cx,cz,on.trees):height(cx,cz)+8
+ const floorY=eagleActive?cruise.y:protect?obstacles.swept(tripView.position?.x??cam.position.x,tripView.position?.z??cam.position.z,cx,cz,on.trees):height(cx,cz)+8
  if(cruise){
   const c=cruise
   c.y=max(c.y,floorY)
@@ -2651,10 +2654,13 @@ function camera(){
   cam.position.set(X,obstacles.ground(X,Z)+eyeHeight,Z)
   cam.rotation.set(-pitch,yaw,0,'YXZ')
  }
+ const trip=groundMode||(flying&&!eagleActive&&cruise&&!flight?airMode:null)
+ if(trip)tripView.view(cam,trip,groundMode?cam.position:cruise,yaw,gaze,obstacles.ground,streetBlocked,attitude,measuredKph,rider?(demo||keyboard?.moving?rider.steer:0):null,performance.now(),pilot.kph)
+ else tripView.stop(cam)
  if(eagleActive)eagle.view(cam,gaze,obstacles,on.trees)
  cam.updateMatrixWorld()
  showFences(cam.position,on,obstacles.ground,viewRange)
- updateEarth(night,!flight?.intro,flight?.fromSpace?flight.progress:0,eagleActive?cruise:cam.position)
+ updateEarth(night,!flight?.intro,flight?.fromSpace?flight.progress:0,eagleActive?cruise:tripView.position??cam.position)
  ringCliff.visible=hypot(X+2111,Z+4613)<dist+2600*viewRange
  if(searchLight.visible){
   searchLight.intensity=clamp(dist*dist*3.1,1500,44000)
@@ -2710,6 +2716,7 @@ async function setup(){
  gl=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'})
  gl.setPixelRatio(min(devicePixelRatio,touchDevice?1.25:1.6));gl.shadowMap.enabled=true;gl.shadowMap.type=T.PCFSoftShadowMap;gl.shadowMap.autoUpdate=false
  scene=new T.Scene();scene.background=new C();scene.fog=new T.Fog(0xffffff,800,2300)
+ tripView=excursion(scene)
  cam=new T.PerspectiveCamera(45,1,.65,124000)
  sun=new T.DirectionalLight();sun.castShadow=true;sun.shadow.mapSize.setScalar(touchDevice?1024:2048);sun.shadow.bias=-.00015;sun.shadow.normalBias=.45
  ambient=new T.HemisphereLight(0xffffff,0xaaa4a0,1)
@@ -2934,7 +2941,7 @@ document.addEventListener('visibilitychange',()=>{sampleStart=frameCount=average
 function frame(t){
  if(!visible)return
  if(running){frameId=requestAnimationFrame(frame);keyboard?.step(t);idleFrame(t)}
- if(flying&&!drag&&(gaze.yaw||gaze.pitch)){
+ if((flying||groundMode)&&!drag&&(gaze.yaw||gaze.pitch)){
   const decay=Math.exp(-clamp(t-gaze.last,0,100)/100)
   gaze.last=t
   gaze.yaw*=decay;gaze.pitch*=decay
@@ -2954,17 +2961,18 @@ function frame(t){
  if(changing)advanceLighting(t)
  if(following&&!dirty)drawTags(t)
  if(dirty){pins(on.lights?night:0);grow();camera()}
+ else if(tripView.animating)camera()
  if(flying||modes?.ground){
-  showSpeed(sampleSpeed(t,eagleActive?cruise:cam.position))
+  showSpeed(sampleSpeed(t,eagleActive?cruise:tripView.position??cam.position))
   radar??=miniMap($('#miniMap'),city,d)
-  const pos=flying&&cruise?cruise:{x:X,z:Z,y:cam.position.y}
+  const pos=cruise??tripView.position??cam.position
   radar(t,pos.x,pos.z,yaw,pilot.kph,pos.y-height(pos.x,pos.z))
  }
  if(sound?.due(t)){
-  const pos=eagleActive?cruise:cam.position
+  const pos=eagleActive?cruise:tripView.position??cam.position
   sound.update(t,groundMode||(flying?airMode:null),measuredKph,pos,yaw,pos.y-height(pos.x,pos.z),night,on.cars?fleet:null,eagleActive&&eagle.diving)
  }
- if(!changing&&!dirty&&(!walkers.active&&cam.position.y<10120&&!on.cars&&X> -8000&&abs(X)>dist*2+1600&&hypot(X+2184,Z+1482)>1000||t-last<40))return
+ if(!changing&&!dirty&&!tripView.animating&&(!walkers.active&&cam.position.y<10120&&!on.cars&&X> -8000&&abs(X)>dist*2+1600&&hypot(X+2184,Z+1482)>1000||t-last<40))return
  updateClocks()
  if(on.cars)trafficControl.advance(fleet,t*.001,walkingPosition())
  const bus=fleet.get(ikarusKey)
@@ -3434,7 +3442,7 @@ function menu(){
  }
 }
 function restore(initial=false){
- if(eagleActive)guide(false)
+ if(flying)guide(false)
  leaveGround()
  resetSpeed()
  cruise=settling=null
@@ -3733,6 +3741,7 @@ function highlightTrip(id){
 }
 let airMode='plane',heliKph=100
 function guide(active){
+ if(!active)tripView.stop(cam)
  if(eagleActive&&!active){
   $('#flightGuide [data-key=KeyF]').setAttribute('aria-label','F · Снизиться')
   eagle.exit();eagleActive=false;modes.select('drone')
@@ -3772,13 +3781,14 @@ function guide(active){
  if(!active){keyboard?.stop();beam(false)}
  window.dispatchEvent(new Event("resize"))
 }
-const trips={walk:[5,1.65],bike:[10,1.55],moto:[50,1.35]}
+const trips={walk:[5,1.65],bike:[10,1.55],moto:[50,1.35],niva:[20,1.31]}
 function groundPanel(id){
+ tripView.stop(cam)
  groundMode=id
  highlightTrip(id||'map')
- rider=id==='moto'||id==='bike'?{steer:0}:null
+ rider=id==='niva'||id==='moto'||id==='bike'?{steer:0}:null
  if(id)$('#tip').hidden=true
- if(rider){bars??=handlebars();bars.select(id)}
+ if(rider&&id!=='niva'){bars??=handlebars();bars.select(id)}
  cam.near=id ? .16 : .65;cam.updateProjectionMatrix()
  $('#flightGuide [data-key=KeyA]').setAttribute('aria-label',rider?'A · Поворот влево':'A · Влево')
  $('#flightGuide [data-key=KeyD]').setAttribute('aria-label',rider?'D · Поворот вправо':'D · Вправо')
@@ -3786,7 +3796,7 @@ function groundPanel(id){
  const active=!!id,step=active?trips[id][0]:5
  eyeHeight=active?trips[id][1]:1.65
  const speed=$('#flightSpeed')
- speed.min=speed.step=step;speed.max=active?(id==='moto'?100:step*3):MACH
+ speed.min=speed.step=step;speed.max=active?(id==='niva'?120:id==='moto'?100:step*3):MACH
  speed.value=active?step:flightKph
  speed.dispatchEvent(new Event('input',{bubbles:true}))
  $('#cameraPad').classList.toggle('guided',active)
@@ -3800,7 +3810,7 @@ function leaveGround(){
  if(!modes?.ground)return
  keyboard.stop();resetGaze();modes.select('drone')
  pitch=.52;dist=105
- groundPanel(null)
+ carTrip=false;groundPanel(null)
 }
 let previousTip
 async function travel(id){
@@ -3813,6 +3823,7 @@ async function travel(id){
   if(id==='drone'){
    const speed=$('#flightSpeed')
    speed.max=300;speed.value=heliKph
+   cruise.returning=margin(cruise.x,cruise.z)<cloudBand(false,heliKph)
    speed.dispatchEvent(new Event('input',{bubbles:true}))
   }
   if(flying&&id==='eagle'){
@@ -3834,8 +3845,9 @@ async function travel(id){
  }else if(trips[id]){
   flight=cruise=settling=null
   cancelInput();keyboard.stop()
+  carTrip=id==='niva'
   if(modes.select('ground'))groundPanel(id)
-  else {alert('Нет свободного места. Выберите другую точку карты.');return}
+  else {carTrip=false;alert('Нет свободного места. Выберите другую точку карты.');return}
  }else if(document.body.classList.contains('theater'))await toggleScreen()
  cv.focus({preventScroll:true})
 }
@@ -3950,7 +3962,7 @@ function idleFrame(t){
     cruise.y+=clamp(offset*.45+lift/dt*18,-max(18,cruise.y*.45),32)*dt
    }
    const velocity=[0,forward/dt,0,turn/dt]
-   modes.move({dt,forward,turn,lift:eagleActive?lift:0,right:0,tilt:0,zoom:0,velocity,target:velocity})
+   modes.move({dt,forward,turn,cruising:flying&&airMode==='plane',lift:eagleActive?lift:0,right:0,tilt:0,zoom:0,velocity,target:velocity})
   }else if(!demo.auto)[dist,yaw,pitch]=demo.path(dt)
   refresh()
  }
@@ -4023,8 +4035,9 @@ function interact(){
    if(globeDrag&&globeDrag.id===e.pointerId&&type!=='pointerdown')return
    e.stopImmediatePropagation()
    if(e.cancelable)e.preventDefault()
-   if(type==='wheel'&&eagleActive){
-    eagle.wheel(e.deltaY*(e.deltaMode===1?32:e.deltaMode===2?innerHeight:1))
+   if(type==='wheel'){
+    const controller=eagleActive?eagle:tripView
+    controller.wheel(e.deltaY*(e.deltaMode===1?32:e.deltaMode===2?innerHeight:1))
     return
    }
    if(type==='pointerdown'){
@@ -4033,11 +4046,9 @@ function interact(){
    }else if(drag&&drag.pointerId===e.pointerId){
     if(type==='pointermove'){
      const dx=e.clientX-drag.clientX,dy=e.clientY-drag.clientY
-     if(flying){
-      gaze.yaw=clamp(gaze.yaw-dx*.006*pilot.x,-PI,PI)
-      gaze.pitch=clamp(gaze.pitch-dy*.005*pilot.y,-PI/2,PI/2)
-      refresh()
-     }else modes.look(dx,dy)
+     gaze.yaw=clamp(gaze.yaw-dx*.006*pilot.x,-PI,PI)
+     gaze.pitch=clamp(gaze.pitch-dy*.005*pilot.y,-PI/2,PI/2)
+     refresh()
      drag=e
     }else{drag=null;gaze.last=performance.now();refresh()}
    }
@@ -4117,7 +4128,7 @@ function interact(){
   }
  }
  modes=movement(world,{drone,eagle:()=>({move:input=>eagle.move(input)}),ground:w=>walk(w,null)})
- keyboard=keyboardNavigation({$,cv,modes,attitude,refresh,flying:()=>flying,plane:()=>flying&&airMode==='plane',riding:()=>!!rider,
+ keyboard=keyboardNavigation({$,cv,modes,attitude,refresh,flying:()=>flying,plane:()=>flying&&airMode==='plane',returning:()=>flying&&airMode==='drone'&&cruise?.returning,riding:()=>!!rider,
   busy:()=>flight||demo||(glide&&!glide.rotation),wake,beam,lit:()=>searchLight.visible,
   begin(code){
    if(eagleActive){
