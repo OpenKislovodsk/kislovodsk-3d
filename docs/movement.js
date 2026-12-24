@@ -17,7 +17,7 @@ export function movement(world,factories){
  }
 }
 
-export function keyboardNavigation({$,cv,modes,attitude,refresh,flying,plane=()=>false,returning=()=>false,riding=()=>false,busy,wake,beam,lit,begin,holdAltitude}){
+export function keyboardNavigation({$,cv,modes,attitude,refresh,flying,plane=()=>false,returning=()=>false,riding=()=>false,busy,wake,signal,canSignal,begin,holdAltitude}){
  const keys=new Map(),velocity=[0,0,0,0,0,0]
  const actions={
   KeyW:[0,1],ArrowUp:[0,1],KeyS:[0,-1],ArrowDown:[0,-1],
@@ -67,7 +67,7 @@ export function keyboardNavigation({$,cv,modes,attitude,refresh,flying,plane=()=
   const code=e.code||e.key
   if((!modes.ground&&!flying())||e.altKey||e.ctrlKey||e.metaKey||e.isComposing||e.defaultPrevented||
    e.target.isContentEditable||e.target.closest?.('input,textarea,select,dialog,[role="slider"]')||$('dialog').open)return
-  if(modes.ground&&!/^(Key[WASDQEZX]|Arrow(Up|Down|Left|Right))$/.test(code))return
+  if(modes.ground&&!(code==='KeyC'&&canSignal())&&!/^(Key[WASDQEZX]|Arrow(Up|Down|Left|Right))$/.test(code))return
   const fixedWing=plane()
   if(fixedWing&&['KeyQ','KeyE'].includes(code)){
    e.preventDefault();return
@@ -78,7 +78,7 @@ export function keyboardNavigation({$,cv,modes,attitude,refresh,flying,plane=()=
    e.preventDefault()
    if(e.repeat)return
    wake()
-   if(code==='KeyC')beam(!lit())
+   if(code==='KeyC')signal()
    else{
     const speed=$('#flightSpeed')
     const k=speed.valueAsNumber,up=['KeyX','KeyW','ArrowUp'].includes(code)

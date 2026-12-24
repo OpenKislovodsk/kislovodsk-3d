@@ -79,10 +79,11 @@ function windshield(scene){
 
 export function excursion(scene,garage){
  const cache=new Map(),anchor=new T.Vector3(),axis=new T.Vector3()
- let drawCabin,cabin
+ let drawCabin,cabin,flares
  let id,model,sky,dash,goal=1,zoom=1,last,phase,turn,slope,previous,initialNear
  function stop(cam){
   if(!id)return
+  flares?.clear()
   model.body.visible=false
   if(sky)sky.bank.visible=false
   if(dash)dash.pane.visible=false
@@ -91,6 +92,7 @@ export function excursion(scene,garage){
  }
  return {
   stop,
+  flare(){if(id==='plane')(flares??=flareShow(scene)).start()},
   renderCabin(gl,cam,speed,night){
    gl.domElement.ownerDocument.body.classList.toggle('inCabin',!!cabin)
    if(!cabin)return
@@ -142,6 +144,7 @@ export function excursion(scene,garage){
    body.position.set(p.x,base+(walk?.044*Math.abs(sin(phase)):0),p.z)
    body.rotation.set(walk?0:slope-orbit*1.3-(air?attitude.nose:0),yaw,bank,'YXZ')
    model.animate(dt,turn,phase,slope,travel)
+   if(id==='plane')flares?.step(dt,body,speed)
    cam.clearViewOffset()
    cam.near=air?.32:.14;cam.fov=68;cam.updateProjectionMatrix()
    const az=yaw+gaze.yaw,external=smooth(zoom,0,.94)
@@ -183,6 +186,70 @@ export function excursion(scene,garage){
     cabin=null
     if(dash)dash.pane.visible=false
    }
+  }
+ }
+}
+
+// A fixed pool draws the entire burst in one pass. Each pair leaves in the
+// aircraft's local frame, then drifts independently while the pilot turns.
+function flareShow(scene){
+ const count=10,samples=42
+ const geometry=new T.BufferGeometry()
+ const attribute=(name,n)=>{
+  const a=new T.BufferAttribute(new Float32Array(count*samples*n),n)
+  geometry.setAttribute(name,a);return a
+ }
+ const positions=attribute('position',3),style=attribute('style',3)
+ const points=new T.Points(geometry,new T.ShaderMaterial({
+  transparent:true,depthWrite:false,
+  vertexShader:`
+   attribute vec3 style;
+   varying vec2 tint;
+   void main(){
+    vec4 p=modelViewMatrix*vec4(position,1.);
+    gl_Position=projectionMatrix*p;
+    gl_PointSize=clamp(style.x/max(1.,-p.z),2.,150.);
+    tint=style.yz;
+   }`,
+  fragmentShader:`
+   varying vec2 tint;
+   void main(){
+    float r=length(gl_PointCoord-.5)*2.;
+    float core=1.-smoothstep(.07,.24,r);
+    vec3 fire=mix(vec3(1.,.34,.045),vec3(1.,1.,.84),core);
+    vec3 color=mix(vec3(.86,.81,.77),fire,tint.y);
+    gl_FragColor=vec4(color,tint.x*(1.-smoothstep(0.,1.,r))*(.63+.37*core));
+   }`
+ }))
+ points.frustumCulled=false;points.visible=false;scene.add(points)
+ const tracks=Array.from({length:count},()=>({origin:new T.Vector3(),v:new T.Vector3()}))
+ let elapsed=0
+ return {
+  start(){if(!points.visible){elapsed=0;points.visible=true}},
+  clear(){points.visible=false},
+  step(dt,body,speed){
+   if(!points.visible)return
+   elapsed+=dt
+   if(elapsed>3.5){points.visible=false;return}
+   let n=0
+   tracks.forEach(({origin,v},i)=>{
+    const pair=i>>1,side=i%2?1:-1,age=elapsed-pair*.19
+    if(age<0||age>=2.7)return
+    if(age<=dt){
+     origin.set(side*2.15,-.55,7.5).applyQuaternion(body.quaternion).add(body.position)
+     v.set(side*(19+pair*4),6-pair*4,24-speed/3.6).applyQuaternion(body.quaternion)
+    }
+    for(let j=0;j<samples;j++){
+     const lag=j*.027,t=age-lag
+     if(t<0)break
+     const drag=(1-Math.exp(-1.35*t))/1.35
+     positions.setXYZ(n,origin.x+v.x*drag,origin.y+v.y*drag-4.9*t*t,origin.z+v.z*drag)
+     const hot=Math.exp(-lag*15),fade=1-smooth(age,1.25,2.7)
+     style.setXYZ(n++,650+4700*hot+2400*lag,fade*(.17+.83*hot)*(1-lag/1.12),hot)
+    }
+   })
+   geometry.setDrawRange(0,n)
+   positions.needsUpdate=style.needsUpdate=true
   }
  }
 }
