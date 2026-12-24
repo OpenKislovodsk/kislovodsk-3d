@@ -73,6 +73,7 @@ import {fortYard,paintFortYard,fortYardBays} from './fortYard.js?v=1'
 import {parkCafe,paintParkCafe} from './parkCafe.js?v=1'
 import {parkGate,paintParkGate,prepareParkGate} from './parkGate.js?v=1'
 import {dzerGate} from './dzerGate.js?v=1'
+import {greenStreet,paintGreenDrain} from './greenStreet.js?v=1'
 import {kolWest} from './kolWest.js?v=1'
 import {kolPost} from './kolPost.js?v=1'
 import {kolEast,prepareKolEast} from './kolEast.js?v=1'
@@ -719,6 +720,21 @@ function markings(c,roads,junctions,x,z,b,real,fine){
     if(extra===0)stroke(r.p,r.w,real?'#a39782':'#b9ad99')
     continue
    }
+   if(r.a===d.r[882][2]){
+    if(extra===1.94||extra===0){
+     const approach=new Path2D()
+     // The gravel ends at Piatigorskaya's curb, before the network node.
+     const a=r.a
+     for(let i=0;i<a.length-2;i+=2)approach.lineTo(a[i],a[i+1])
+     stroke(approach,r.w+(extra?.58:0),extra?
+      (real?'#8a806b':'#b0a28a'):(real?'#a59a83':'#bbad92'))
+    }
+    continue
+   }
+   if(r.a===d.r[165][2]&&extra===0){
+    stroke(r.p,r.w,real?'#807b71':'#989287')
+    continue
+   }
    if(r.a===d.r[101][2]){
     if(extra===1.94)stroke(r.p,r.w+1.2,real?'#8f8678':'#b8ad99')
     if(extra===1.04)stroke(r.p,r.w+.52,real?'#a29c90':'#c0b7a8')
@@ -744,6 +760,7 @@ function markings(c,roads,junctions,x,z,b,real,fine){
   }
  }
  c.lineCap='butt'
+ if(abs(x-952)<b+5&&abs(z+1665)<b+5)paintGreenDrain(c,fine)
  if(b<=212&&abs(x-245)<b+120&&abs(z+515)<b+135)paintHill(c,d.r,real,fine)
  if(b<=212&&abs(x-495)<b+184&&abs(z+269)<b+178)paintCascade(c,d.r,real,fine)
  if(b<=212&&abs(x-485)<b+173&&abs(z-53)<b+182)paintVol(c,d.r,real,fine)
@@ -2530,7 +2547,7 @@ async function setup(){
  for(const build of [depotWalk,depotLot,depotEdge,spaGate])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [forestRoad,forestSlope,forestWall,forestLot,zaryaRoad,zaryaEdge,zaryaPines,prudPost,birchRavine,birchSpan,birchHomes,birchGates,kabLane,kabMid,kabEast,kabWest,cascadeCourt,herzenCourt,volodCourt,parkChestnuts,parkBend,parkCrest,parkClimb,valleyLaneTrees,valleySouth,roseKiosk,roseBirch])build(art,height,d.r,d.p,city.b,city.trees)
  sanPines(art,height,d.r,d.p,city.b,city.trees)
- for(const build of [sanRed,sanWall,sanTrail,healingCourt,villaFour,villaTower,villaWest,parkGate,dzerGate,lowerAlley,parkCafe,fortYard,clinicDrive,clinicCourt,chapelGate,ermGate,mirWall,mirGarden,sapLane,mirPlaza,rowStreet,rowShops,rowSha,rowEsk,gorGate,gorLane,gorSouth,gorWalk,luchTunnel,luchBend,luchCanopy,luchGrove,safCourt,safIron,safNorth,safPost,galleryCourt,hotelCourt,hallCourt,rebDetail])build(art,height,d.r,d.p,city.b)
+ for(const build of [sanRed,sanWall,sanTrail,healingCourt,villaFour,villaTower,villaWest,parkGate,dzerGate,greenStreet,lowerAlley,parkCafe,fortYard,clinicDrive,clinicCourt,chapelGate,ermGate,mirWall,mirGarden,sapLane,mirPlaza,rowStreet,rowShops,rowSha,rowEsk,gorGate,gorLane,gorSouth,gorWalk,luchTunnel,luchBend,luchCanopy,luchGrove,safCourt,safIron,safNorth,safPost,galleryCourt,hotelCourt,hallCourt,rebDetail])build(art,height,d.r,d.p,city.b)
  for(const build of [kurgStreet,kurgWest,kurgMid,kurgEast])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [interStreet,interEdge,elbrEdge,oktFront,odesFront,liebFront,oktStreet])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [marketFront,gubinEdge,kuibEdge,marketStreet])build(art,height,d.r,d.p,city.b,lampSites)
