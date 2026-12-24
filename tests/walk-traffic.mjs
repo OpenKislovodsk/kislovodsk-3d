@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
 import {walk} from '../docs/walk.js'
+import {pedestrianSpacing} from '../docs/pedestrianSpacing.js'
 import {readFileSync} from 'node:fs'
 import {createParking} from '../docs/parking.js'
 import {trafficPlan} from '../docs/junctions.js'
-import {meetsVehicle,walkerRadius,walkingHorn} from '../docs/walkTraffic.js'
+import {meetsVehicle,walkerRadius,walkingHorn,carTop} from '../docs/walkTraffic.js'
 
 function walkingScenario(){
  let view={X:0,Z:0,yaw:0,pitch:0}
@@ -91,10 +92,83 @@ try{
  assert.ok(blocked(81.7,0))
  assert.ok(!blocked(81.7,1.5))
  assert.ok(!blocked(81.7,0,5))
+ const parked=(x,z,y,radius)=>parking.topAt(x,z,y,terrain,()=>false,()=>[2.3,1.1],radius)!=null
+ const crowd=pedestrianSpacing()
+ let last=-Infinity
+ for(let i=0;i<240;i++){
+  const walker={motionId:1,x:74+i*.05,z:0,y:0,yaw:Math.PI/2,speed:1.4}
+  crowd.update(i/30,[walker],null,(_,x,z)=>Math.abs(z)<.75?0:NaN,parked)
+  assert.ok(walker.available&&!parked(walker.x,walker.z,walker.y,.425))
+  last=walker.x
+ }
+ assert.ok(last>76&&last<77,'pedestrians stop on the narrow pavement before the bumper')
+ const inside={motionId:2,x:79.6,y:0,z:0,yaw:0,speed:1.4}
+ const upstairs={...inside,motionId:3,y:5}
+ crowd.update(9,[inside,upstairs],null,w=>w.y,parked)
+ assert.equal(inside.available,false,'a new pedestrian cannot spawn in a parked vehicle')
+ assert.ok(upstairs.available,'the same position is clear on a separate upper deck')
 }finally{globalThis.fetch=fetchParking}
 
+// Cars behind the blocked driver join the queue, then fall silent when
+// the pedestrian moves away. Traffic in a different lane stays quiet.
+{
+ const route={len:170,road:{w:7},segments:[{x:-95,z:0,dx:1,dz:0,start:0,end:170}]}
+ const plan=trafficPlan([route],[],()=>0)
+ const fleet=new Map([0,1,2,3].map(i=>[i,{seed:1,offset:72-i*11,speed:9,len:170,to:1,lane:1.5,length:4.5,reverse:false}]))
+ const other={seed:1,offset:70,speed:0,len:170,to:1,lane:8,length:4.5,reverse:false}
+ fleet.set(4,other)
+ plan.arrange(fleet,0)
+ for(let i=0;i<=200;i++)plan.advance(fleet,i*.05,{x:0,z:1.5,y:0})
+ assert.deepEqual(plan.waitingDrivers,[...fleet.values()].slice(0,4).map(c=>c.pose))
+ plan.advance(fleet,10.05,null)
+ assert.equal(plan.waitingDrivers.length,0)
+}
+{
+ const route={len:80,road:{w:7},segments:[{x:-40,z:0,dx:1,dz:0,start:0,end:40},
+  {x:0,z:0,dx:0,dz:1,start:40,end:80}]}
+ const plan=trafficPlan([route],[],()=>0)
+ const car={seed:1,offset:19,speed:6,len:80,to:1,lane:1.5,length:4.5,reverse:false}
+ const fleet=new Map([[1,car]])
+ plan.arrange(fleet,0)
+ let view={X:car.pose.x,Z:car.pose.z+1.65,yaw:0,pitch:0}
+ const contact=(x,z)=>{
+  if(!plan.clear(x,z,walkerRadius,()=>true))return {pose:car.pose,top:carTop(x,z,car.pose,1.45)}
+  return null
+ }
+ let sidesBlocked=false
+ const passenger=walk({camera:{read:()=>({...view}),write:v=>{view=v}},pilot:{x:1,y:1},
+  vehicleAt:contact,blockedOnFoot:(x,z,feet)=>sidesBlocked||feet+.12<(contact(x,z)?.top??0)})
+ assert.ok(passenger.enter())
+ passenger.jump()
+ for(let i=0;i<18;i++)passenger.tick(.025)
+ passenger.move({forward:.8,right:0,turn:0,tilt:0,sprint:false})
+ for(let i=0;i<25;i++)passenger.tick(.025)
+ assert.equal(passenger.riding,car.pose)
+ const offset=Math.hypot(view.X-car.pose.x,view.Z-car.pose.z)
+ for(let i=0;i<300;i++){
+  plan.advance(fleet,i*.05,passenger.riding?null:{x:view.X,z:view.Z,y:0})
+  passenger.follow()
+  assert.equal(passenger.riding,car.pose)
+  assert.ok(Math.abs(Math.hypot(view.X-car.pose.x,view.Z-car.pose.z)-offset)<1e-6)
+ }
+ assert.ok(car.pose.z>35&&car.pose.atEnd,'the ride follows the bend and waits safely at the destination')
+ assert.equal(view.yaw,0,'the passenger can look independently of the car')
+ sidesBlocked=true
+ passenger.jump()
+ assert.equal(passenger.riding,car.pose,'a blocked landing cannot put the passenger inside an obstacle')
+ sidesBlocked=false
+ passenger.jump()
+ assert.equal(passenger.riding,undefined)
+ assert.equal(car.pose.ridden,false)
+ for(let i=0;i<75;i++)passenger.tick(.025)
+ assert.equal(passenger.riding,undefined,'one jump dismounts without pressing a direction')
+ assert.equal(passenger.lift,0)
+ assert.ok(!contact(view.X,view.Z))
+}
+
 // A waiting driver plays a short, rate-limited horn and shows the text cue.
-const status={hidden:true},started=[]
+const status={hidden:true},started=[],gains=[]
+let lastSource,enabled=true
 const graph={connect(node){return node},disconnect(){},gain:{},pan:{}}
 globalThis.document={hidden:false}
 const sample=readFileSync(new URL('../docs/car-horn.wav',import.meta.url))
@@ -104,10 +178,10 @@ globalThis.AudioContext=class{
  state='running'
  destination={}
  decodeAudioData(){return Promise.resolve({duration:.55})}
- createGain(){return {...graph,gain:{}}}
- createBufferSource(){return {...graph,start(){started.push(this.buffer.duration)}}}
+ createGain(){const gain={};gains.push(gain);return {...graph,gain}}
+ createBufferSource(){return {...graph,start(){lastSource=this;started.push(this.buffer.duration)},stop(){this.onended()}}}
 }
-const horn=walkingHorn(status)
+const horn=walkingHorn(status,()=>enabled)
 horn.wake()
 await new Promise(done=>setImmediate(done))
 globalThis.fetch=fetchParking
@@ -121,4 +195,17 @@ horn.update(2,driver,0,0,0)
 assert.equal(started.length,1)
 horn.update(3,null)
 assert.equal(status.hidden,true)
+const queue=[{x:4,z:0},{x:11,z:0},{x:18,z:0}]
+horn.update(6,queue,0,0,0)
+for(const t of [6.7,7.5,8.3,10.8]){
+ horn.update(t,queue,0,0,0)
+ lastSource.onended()
+}
+assert.equal(started.length,5)
+assert.ok(gains[1].value>gains[2].value&&gains[2].value>gains[3].value)
+assert.equal(gains[1].value,gains[4].value,'the first driver repeats after the other two')
+enabled=false
+horn.update(13,queue,0,0,0)
+assert.equal(started.length,5)
+horn.update(14,null)
 console.log('Pedestrian collision, roof landing and jumping, vehicle yielding, resuming and recorded horn passed')

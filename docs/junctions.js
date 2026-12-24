@@ -1,6 +1,6 @@
 import {roadLinks} from './links.js?v=10'
 import {roadPose} from './vehicles.js?v=10'
-import {meetsVehicle} from './walkTraffic.js?v=2'
+import {meetsVehicle} from './walkTraffic.js?v=3'
 // Signals here represent a simulated traffic plan, not surveyed light positions.
 const {min,max,hypot,abs,round,sqrt,floor,atan2}=Math
 const red=0,amber=1,green=2
@@ -394,7 +394,7 @@ export function trafficPlan(routes,rows=[],ground,makeTour){
   const p=locate(c,c.travel,c.pose)
   if(!freePath(c,c.travel)||walkerBlocks(p)||grid.blocked(p))return false
   occupy(c,c.travel)
-  grid.add(p);c.active=true
+  grid.add(p);c.active=p.active=true
   return true
  }
  // Protect the receiving lane before a car enters a turn. When the
@@ -419,7 +419,7 @@ export function trafficPlan(routes,rows=[],ground,makeTour){
    if(short||dst.len-b.travel<38&&(!far.extra||abs(far.turn)>.15))blockedLinks.add(b)
   }
  }
- const transfers=[]
+ const transfers=[],waitingDrivers=[]
  function bind(c,t){
    const route=routes[c.seed-1]
    c.segments=route.paths?.[c.reverse?1:0].segments||route.segments
@@ -484,7 +484,7 @@ export function trafficPlan(routes,rows=[],ground,makeTour){
   bind(c,t)
   while(c.next<c.stops.length&&c.stops[c.next].s<c.travel)c.next++
   // Distribute destinations along open blocks, away from intersections.
-  for(let d=c.travel+25+20*c.rank;d<min(c.len-19,c.end);d+=8){
+  for(let d=c.travel+25+20*c.rank;!p.ridden&&d<min(c.len-19,c.end);d+=8){
    if(c.stops.some(s=>abs(s.s-d)<s.gap+10))continue
    c.end=d;c.destination=true;c.link=null
    break
@@ -543,6 +543,7 @@ export function trafficPlan(routes,rows=[],ground,makeTour){
  }
  function advance(fleet,t,player){
   walker=player
+  waitingDrivers.length=0
   let waitingDriver=null,waitingDistance=Infinity
   const dt=last===undefined?0:min(.15,max(0,t-last))
   last=t;serial++
@@ -630,10 +631,18 @@ export function trafficPlan(routes,rows=[],ground,makeTour){
       room=min(room,distance-.25)
     }
     const waiting=playerRoom<=.2&&playerRoom<=room&&c.velocity<.6&&!meetsVehicle(walker.x,walker.z,c.pose)
+    // A queue inherits the cause only across a short gap to its stopped leader.
+    c.waitingForPlayer=waiting||!!(c.leader?.waitingForPlayer&&room<=.35&&c.velocity<.6)
+    if(c.waitingForPlayer&&hypot(c.pose.x-walker.x,c.pose.z-walker.z)<38)waitingDrivers.push(c.pose)
     if(waiting){
      const distance=(walker.x-c.pose.x)**2+(walker.z-c.pose.z)**2
      if(distance<waitingDistance){waitingDriver=c.pose;waitingDistance=distance}
     }
+    if(c.pose.ridden&&!c.link){
+     // Hold at the last legal destination until the rider steps off.
+     room=min(room,max(0,c.end-c.travel-.05))
+     c.pose.atEnd=c.end-c.travel<.1
+    }else c.pose.atEnd=false
     room=min(room,playerRoom)
     const target=room<.0001?0:min(free,sqrt(6*room))
     const v=min(target,c.velocity+dt*3.2)
@@ -653,7 +662,7 @@ export function trafficPlan(routes,rows=[],ground,makeTour){
     }else if(leaving||c.travel+c.step>=c.end){
      release(c,Infinity);c.zone=0
      grid.remove(c.pose)
-     c.active=false;c.priority=0;c.ticket=null;c.next=0;c.wait=0;c.velocity=0;c.travel=c.entry
+     c.active=c.pose.active=false;c.priority=0;c.ticket=null;c.next=0;c.wait=0;c.velocity=0;c.travel=c.entry
      if(c.tour){
       c.platform=0;c.departAt=null;c.restartAt=t+12
      }
@@ -702,7 +711,7 @@ export function trafficPlan(routes,rows=[],ground,makeTour){
   const elapsed=(t+j.offset)%(j.seconds*j.groups+j.pedestrian)-j.seconds*j.groups
   return j.lit&&elapsed>=3&&elapsed<7
  }
- return {signals,tour,arrange,advance,canWalk,reserveCrossing,canReserveCrossing:grid.crossing,clear:grid.vacant}
+ return {signals,tour,arrange,advance,waitingDrivers,canWalk,reserveCrossing,canReserveCrossing:grid.crossing,clear:grid.vacant}
 }
 
 export function signalLights(sites,group,T,batch,put,upload,height,mobile){

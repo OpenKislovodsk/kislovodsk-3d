@@ -441,10 +441,10 @@ import {glassStream,mirrorWaterAt,mirrorPondOutline} from './glass-stream.js?v=5
 import {paintTerrenkur,setupTerrenkurExplorer,terrenkurWalkPaths} from './terrenkur.js?v=3'
 import {railwayScenery,railwayTraffic,terminusPlatformOffset,stationPlatformWalks} from './railway.js?v=3'
 import {updateBoulevard,boulevardClear} from './boulevard.js?v=2'
-import {movement,keyboardNavigation} from './movement.js?v=113'
+import {movement,keyboardNavigation} from './movement.js?v=114'
 import {drone} from './drone.js?v=111'
-import {walk} from './walk.js?v=113'
-import {walkerRadius,walkingHorn,carTop} from './walkTraffic.js?v=2'
+import {walk} from './walk.js?v=116'
+import {walkerRadius,walkingHorn,carTop} from './walkTraffic.js?v=3'
 import {clearance} from './clearance.js?v=115'
 import {alignKislovodskayaBridgePaths,buildBridges,postOfficeJunction,paintPostOffice} from './bridges.js?v=23'
 let riverDecks
@@ -452,21 +452,22 @@ function bridgeGround(x,z){return riverDecks?.deck(x,z,true)??height(x,z)}
 function overBridge(x,z){return !!riverDecks?.at(x,z,2)}
 import {landscape} from './landscape.js?v=46'
 import {setupSettings} from './settings.js?v=112'
-import {pedestrians} from './pedestrians.js?v=22'
+import {pedestrians} from './pedestrians.js?v=23'
 import {busDistrict,busTerminal,fleetYard,insideFleetYard,inspectionBays,prepareBusDistrict,terminalBays,terminalView,terminalWalks,yardView} from './bus-yard.js?v=8'
 import {fountainSound} from './fountainSound.js?v=2'
 import {isZmkBuilding,paintZmk,zmk} from './zmk.js?v=2'
 import {boulevardPair} from './boulevardPair.js?v=6'
 import {vehicles as createVehicles} from './vehicles.js?v=19'
-import {createParking} from './parking.js?v=32'
+import {createParking} from './parking.js?v=33'
 let parking
 import {ikarusRoute,ikarusDisplay,ikarusTrip,ikarusStopSign} from './ikarus.js?v=1'
-import {trafficPlan,signalLights} from './junctions.js?v=31'
+import {trafficPlan,signalLights} from './junctions.js?v=32'
 let trafficControl,signalUpdate,routeSign
 import conflicts from './conflicts.js?v=10'
 import {trafficRoutes,demand} from './traffic.js?v=13'
 import {pedestrianSpeech} from './pedestrianSpeech.js?v=1'
 let obstacles,walkers,nearCars,updateBoulevardPair,fountainAmbience,horn,passerbySpeech
+const rideNotice=document.getElementById('rideNotice')
 import {orbitPath} from './orbit.js?v=12'
 import {atmosphere,seasonMaterials,lightPins} from './atmosphere.js?v=52'
 import {horizon} from './horizon.js?v=52'
@@ -2253,11 +2254,9 @@ function populate(){
  refresh()
 }
 function walkingPosition(){
- return modes?.ground?{x:X,z:Z,y:obstacles.ground(X,Z)}:null
+ return modes?.ground&&!modes.riding?{x:X,z:Z,y:obstacles.ground(X,Z)}:null
 }
 function drive(t){
- const waiting=trafficControl.advance(fleet,t,walkingPosition())
- horn?.update(t,waiting,X,Z,yaw)
  signalUpdate(t,cam.position.x,cam.position.z)
  nearCars.begin(cam)
  routeSign.hide()
@@ -2267,7 +2266,7 @@ function drive(t){
   if(!car.to&&t-car.start>=3){fleet.delete(car.key);continue}
   if(!car.active||alpha<.002)continue
   const {len,length:L,color,bus,truck,taxi}=car
-  alpha*=min(1,(t-(car.enteredAt??(t-1)))*3,car.link?1:(car.end-car.travel)/2)
+  if(!car.pose.ridden)alpha*=min(1,(t-(car.enteredAt??(t-1)))*3,car.link?1:(car.end-car.travel)/2)
   if(alpha<.002)continue
   const {x,z,dx,dz}=car.pose
   let r=(X-x)**2+(Z-z)**2
@@ -2742,7 +2741,8 @@ async function setup(){
  forest();traffic();trains=railway();complex=plaza(scene)
  sky=atmosphere(scene);pins=lightPins(scene,lampSites,height);weather=seasonMaterials(scene,ground,near,mountains,complex,carGroup,westernGround,honeyDetailGround)
  obstacles=clearance(scene,blocks.concat(alikonovkaCliff,honeyWaters.rocks),complex,ringCliff,height,riverDecks,spans,honeyBridges)
- walkers=pedestrians(scene,upperKutWalks(terminalWalks(engelsWalks(climbWalks(valleyWalks(sanTrailWalks(sanWalks(perWalks(zhWalks(lunaWalks(aviationWalks(riseWalks(fitnessWalks(recreationalWalks(kirovPaths(volPaths(cascadePaths(hillPaths(walkingMap(lerWalks(marketWalks(oktWalks(kurgWalks(katWalks(ermWalks(zetWalks(velWalks(mosWalks(shirWalks(kubWalks(rubWalks(krupWalks(telWalks(kutWalks(ozWalks(kuiWalks(gubWalks(linWalks(lakeWalks(ostWalks(kirWalks(zanWalks(medWalks(octWalks(erWalks(lomWalks(podWalks(voyWalks(pruWalks(olWalks(pikWalks(profWalks(zhukWalks(dobWalks(dekWalks(d))))))))))))))))))))))))))))))))))))))))))))))))))))),obstacles.ground)),obstacles,touchDevice,complex.entrance,trafficControl,zebraSites,art.seats)
+ walkers=pedestrians(scene,upperKutWalks(terminalWalks(engelsWalks(climbWalks(valleyWalks(sanTrailWalks(sanWalks(perWalks(zhWalks(lunaWalks(aviationWalks(riseWalks(fitnessWalks(recreationalWalks(kirovPaths(volPaths(cascadePaths(hillPaths(walkingMap(lerWalks(marketWalks(oktWalks(kurgWalks(katWalks(ermWalks(zetWalks(velWalks(mosWalks(shirWalks(kubWalks(rubWalks(krupWalks(telWalks(kutWalks(ozWalks(kuiWalks(gubWalks(linWalks(lakeWalks(ostWalks(kirWalks(zanWalks(medWalks(octWalks(erWalks(lomWalks(podWalks(voyWalks(pruWalks(olWalks(pikWalks(profWalks(zhukWalks(dobWalks(dekWalks(d))))))))))))))))))))))))))))))))))))))))))))))))))))),obstacles.ground)),obstacles,touchDevice,complex.entrance,trafficControl,zebraSites,art.seats,
+  (x,z,y,radius)=>on.cars&&parking.topAt(x,z,y,obstacles,overBridge,nearCars.parkedFootprint,radius)!=null)
  updateBoulevardPair=boulevardPair(scene,height)
  const imagery=landscape(ground,near,mountains,refresh)
  updateEarth=horizon(scene,cam,refresh,height,imagery)
@@ -2776,6 +2776,17 @@ function frame(t){
  if(changing)advanceLighting(t)
  if(following&&!dirty)drawTags(t)
  if(!changing&&!dirty&&(!walkers.active&&cam.position.y<10120&&!on.cars&&abs(X)>dist*2+1600&&hypot(X+2184,Z+1482)>1000&&hypot(X+10700,Z-1840)>1050||t-last<40))return
+ if(on.cars){
+  trafficControl.advance(fleet,t*.001,walkingPosition())
+  horn?.update(t*.001,trafficControl.waitingDrivers,X,Z,yaw)
+ }else horn?.update(t*.001,null)
+ if(modes?.follow())refresh()
+ const rider=modes?.riding
+ if(rideNotice.hidden===!!rider)rideNotice.hidden=!rider
+ if(rider){
+  const text=rider.atEnd?'Конец маршрута · Пробел — спрыгнуть':'Поездка на крыше · Пробел — спрыгнуть'
+  if(rideNotice.textContent!==text)rideNotice.textContent=text
+ }
  if(dirty){pins(on.lights?night:0);grow();camera();updateNear();lights();drawTags(t)}
  if(dirty||changing)art.update(X,Z,dist,on,night,exposure.buildingLight,exposure.late,viewRange)
  dirty=false
@@ -2789,7 +2800,6 @@ function frame(t){
  honeyWaters.update(t*.001,night,cam.position)
  updateBoulevardPair(t*.001,cam,walkers.enabled)
  if(on.cars)drive(t*.001)
- else horn?.update(t*.001,null)
  if(needsShadow){gl.shadowMap.needsUpdate=true;needsShadow=false}
  updateEarth.tick(t,exposure.solar,night);waters.update(t*.001,night,exposure.snow);glassJet.update(t*.001,night,exposure.snow);gl.render(scene,cam);last=t;countFrame(t)
  // A drag, scroll or shared link can skip the introductory flight.
@@ -3674,6 +3684,7 @@ function groundMode(id){
  }
  document.body.classList.toggle('walking',!!id)
  $('#walkBar').hidden=!id
+ rideNotice.hidden=true
  fountainAmbience?.mode(!!id)
  if(id){horn?.wake();passerbySpeech?.wake()}
  else{horn?.update(0,null);passerbySpeech?.update(0,null)}
@@ -3920,19 +3931,23 @@ function interact(){
  cv.onlostpointercapture=e=>{if(globeDrag?.id===e.pointerId||points.has(e.pointerId))cancelGesture()}
  window.addEventListener('blur',cancelGesture)
  document.addEventListener('visibilitychange',cancelGesture)
- function vehicleTop(x,z){
+ function vehicleAt(x,z){
   if(!on.cars)return null
   const y=obstacles.ground(x,z)
-  let top=parking.topAt(x,z,y,obstacles,overBridge,nearCars.parkedFootprint)
+  let top=parking.topAt(x,z,y,obstacles,overBridge,nearCars.parkedFootprint),pose
   trafficControl.clear(x,z,walkerRadius,p=>{
    const bottom=bridgeGround(p.x,p.z)
-   if(abs(bottom-y)<1.65)top=max(top??-Infinity,bottom+.05+carTop(x,z,p,nearCars.bodyHeight(p.body)))
+   if(abs(bottom-y)<1.65){
+    const surface=bottom+.05+carTop(x,z,p,nearCars.bodyHeight(p.body))
+    if(top==null||surface>top){top=surface;pose=p}
+   }
    return false
   })
-  return top
+  return top==null?null:{top,pose}
  }
+ const vehicleTop=(x,z)=>vehicleAt(x,z)?.top
  const world={
-  terrain:obstacles.ground,buildings:city.b,roads:d.r,paths:d.p,vehicleTop,
+  terrain:obstacles.ground,buildings:city.b,roads:d.r,paths:d.p,vehicleTop,vehicleAt,
   blocked(x,z){return mirrorWaterAt(x,z)||obstacles.blocked(x,z)},
   blockedOnFoot(x,z,feet,from){
    if(mirrorWaterAt(x,z)||(obstacles.blocked(x,z)&&!museumGatePassage(x,z))||walkers.blocked(x,z,feet,from))return true
@@ -3951,7 +3966,7 @@ function interact(){
   busy:()=>flight||demo||(glide&&!glide.rotation),wake,beam,lit:()=>searchLight.visible,
   begin(){stopMotion();finishLayerTransition();flight=null;if(modes.ground){horn?.wake();passerbySpeech?.wake()}},holdAltitude})
  fountainAmbience=fountainSound($('#walkAudio'),honeyFalls.map(({x,z,h})=>[x,z,h>15?100:52,h>15?.46:.21,3,false,'honey-water.mp3']))
- horn=walkingHorn($('#walkWarning'))
+ horn=walkingHorn($('#walkWarning'),()=>$('#walkAudio').getAttribute('aria-pressed')==='true')
  passerbySpeech=pedestrianSpeech($('#pedestrianLine'))
  $('#walk').onclick=()=>groundMode('walk')
  $('#mapBack').onclick=()=>groundMode(null)

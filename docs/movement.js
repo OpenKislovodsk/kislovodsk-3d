@@ -9,9 +9,12 @@ export function movement(world,factories){
   select(id){
    const next=modes.get(id)
    if(!next||next.enter?.()===false)return false
+   if(active!==next)active.leave?.()
    active=next
    return true
   },
+  get riding(){return active.riding},
+  follow:()=>active.follow?.(),
   get lift(){return active.lift??0},
   jump:()=>active.jump?.(),
   tick:dt=>active.tick?.(dt),
