@@ -1,11 +1,14 @@
 import {estimate,weeklyGoal} from './estimate.js?v=2'
 import {samples,totals,newestFirst,progressRecords,panorama,view,format} from '../survey.js?v=5'
+import {surveyCategories,linkSurveyObjects,matchesSurveyCategory,prioritySurveyQueue,essentialSurveyObjects,surveyObjectSources} from '../survey-priority.js?v=1'
 
 const get=id=>document.getElementById(id)
 const key='kislovodsk-survey-1',size=20
 const clock=new Intl.DateTimeFormat('ru-RU',{timeZone:'Europe/Moscow',timeStyle:'medium'})
 const day=new Intl.DateTimeFormat('ru-RU',{timeZone:'Europe/Moscow',day:'2-digit',month:'2-digit',year:'numeric'})
 let marks=new Set(),records,points,ordered,page=0,onlyMarked=false,busy=false
+let objectRows,linksByPoint,category='',categoryQueue=[]
+const categoryButtons=new Map()
 try{marks=new Set(JSON.parse(localStorage.getItem(key)||'[]'))}catch{}
 function element(tag,cls,text){
  const el=document.createElement(tag)
@@ -24,6 +27,70 @@ function icon(name){
 function warn(message){
  get('warning').hidden=!message
  get('warning').textContent=message
+}
+function sourceLink(label,url,name){
+ const link=element('a','',label)
+ link.href=url
+ link.target='_blank'
+ link.rel='noopener noreferrer'
+ link.setAttribute('aria-label',label+' · '+name+' (новая вкладка)')
+ return link
+}
+function objectLinks(object,include3d=false){
+ const links=element('div','object-source-links')
+ if(include3d)links.append(sourceLink('В 3D',view({...object,az:0}),object.name))
+ for(const {label,url} of surveyObjectSources(object)){
+  links.append(sourceLink(label,url,object.name))
+ }
+ return links
+}
+function showEssential(){
+ const objects=essentialSurveyObjects(objectRows,linksByPoint,records)
+ get('key-objects').hidden=objects.length===0
+ get('key-objects-count').textContent=format(objects.length)
+ get('key-objects-list').replaceChildren(...objects.map(object=>{
+  const item=element('li')
+  const roadInfo=object.roadCount?'Дорожные точки · '+format(object.pending)+' в очереди из '+format(object.roadCount):'Без дорожных точек'
+  item.append(element('strong','',object.name),element('small','',roadInfo),objectLinks(object,true))
+  return item
+ }))
+}
+function categoryMatches(links,id=category){
+ return !id||matchesSurveyCategory(links,id)
+}
+function updateCategoryQueue(){
+ categoryQueue=category?prioritySurveyQueue(points,records,linksByPoint,category):[]
+ for(const [id,button] of categoryButtons)button.setAttribute('aria-pressed',id===category)
+}
+function selectCategory(id){
+ category=id
+ get('status').value=id?'pending':''
+ updateCategoryQueue()
+ filter()
+}
+function initCategoryButtons(){
+ for(const {id,label} of [{id:'',label:'Все точки'},...surveyCategories]){
+  const button=element('button','ds-button')
+  button.type='button'
+  button.dataset.variant=id==='essential'?'primary':'secondary'
+  button.setAttribute('aria-pressed',String(id===category))
+  button.setAttribute('aria-controls','results')
+  if(!id||id==='essential')button.append(icon(id?'check':'archive-stack'))
+  button.append(element('span','',label))
+  if(id)button.append(element('span','queue-count'))
+  button.onclick=()=>selectCategory(id)
+  categoryButtons.set(id,button)
+  get('queues').append(button)
+ }
+}
+function updateQueueCounts(){
+ if(!linksByPoint)return
+ if(!categoryButtons.size)initCategoryButtons()
+ const pending=points.filter(p=>!records[p.id])
+ for(const [id,button] of categoryButtons){
+  if(id)button.querySelector('.queue-count').textContent=format(pending.filter(p=>categoryMatches(linksByPoint.get(p.id),id)).length)
+ }
+ updateCategoryQueue()
 }
 function row(p){
  const item=element('article'),point=element('div','point'),mark=element('button','ds-button bookmark')
@@ -44,11 +111,18 @@ function row(p){
   catch{warn('Отметки доступны только до закрытия этой страницы.')}
   marked()
   get('marks').textContent=format(marks.size)
-  if(!onlyMarked&&get("street").value)render()
+  if(!onlyMarked&&(category||get('street').value))render()
   if(onlyMarked){render();get('marked').focus({preventScroll:true})}
  }
  const address=element('div')
  address.append(element('b','',p.name),element('small','',title))
+ const nearby=linksByPoint?.get(p.id)??[]
+ const matching=nearby.filter(object=>!category||category==='essential'&&object.essential||object.category===category)
+ const names=[...new Set(matching.map(object=>object.name))]
+ if(names.length){
+  const extra=names.length>2?' · ещё '+format(names.length-2):''
+  address.append(element('small','nearby','Рядом · '+names.slice(0,2).join(', ')+extra))
+ }
  point.append(mark,address)
  const state=records[p.id]||'pending'
  const badge=element('span','badge '+state)
@@ -76,6 +150,18 @@ function row(p){
   actions.append(link)
  }
  item.append(point,badge,when,actions)
+ const sourced=nearby.filter(object=>object.essential||category&&object.category===category)
+ if(sourced.length){
+  const details=element('details','object-sources')
+  const sources=element('ul')
+  for(const object of sourced){
+   const entry=element('li')
+   entry.append(element('strong','',object.name),objectLinks(object))
+   sources.append(entry)
+  }
+  details.append(element('summary','','Источники по объектам'),sources)
+  item.append(details)
+ }
  if(evidence){
   const detail=element('div','evidence')
   detail.append(element('p','',evidence.note))
@@ -95,16 +181,26 @@ function row(p){
 function render(){
  if(!ordered)return
  const name=get('street').value,status=get('status').value
- const term=get('search').value.toLowerCase().trim()
+ const term=get('search').value.toLocaleLowerCase('ru-RU').trim()
+ const normalize=value=>value.toLocaleLowerCase('ru-RU').replace(/ё/g,'е')
  const exact=/^\d+-\d+$/.test(term)
- const street=name?ordered.filter(p=>p.name===name):ordered
- get('selection').hidden=!name
- if(name){
-  const s=totals(street,records)
-  get('selection').textContent='На улице осталось '+format(s.remaining)+' из '+format(s.total)+' · Мои отметки на улице: '+street.filter(p=>marks.has(p.id)).length
+ const prioritized=category&&status==='pending'
+ get('order-label').textContent=prioritized?'По приоритету сверки':'Сначала новые · МСК'
+ const selectionText=surveyCategories.find(entry=>entry.id===category)?.label
+ const source=prioritized?categoryQueue:ordered
+ const scoped=source.filter(p=>(!name||p.name===name)&&categoryMatches(linksByPoint?.get(p.id)))
+ get('selection').hidden=!name&&!selectionText
+ if(name||selectionText){
+  const scope=ordered.filter(p=>(!name||p.name===name)&&categoryMatches(linksByPoint?.get(p.id)))
+  const s=totals(scope,records)
+  const title=[selectionText,name].filter(Boolean).join(' · ')
+  get('selection').textContent=title+' · В очереди '+format(s.left)+' из '+format(s.total)+' · Мои отметки '+format(scope.filter(p=>marks.has(p.id)).length)
  }
- const rows=street.filter(p=>(!status||status===(records[p.id]||'pending'))&&
-  (!onlyMarked||marks.has(p.id))&&(!term||p.name.toLowerCase().includes(term)||(exact?p.id===term:p.id.includes(term))))
+ const comparable=normalize(term)
+ const rows=scoped.filter(p=>(!status||status===(records[p.id]||'pending'))&&
+  (!onlyMarked||marks.has(p.id))&&(!term||
+  (exact?p.id===term:p.id.includes(term)||normalize(p.name).includes(comparable)||
+  linksByPoint?.get(p.id)?.some(object=>normalize(object.name).includes(comparable)))))
  const pages=Math.ceil(rows.length/size)
  page=Math.min(page,Math.max(0,pages-1))
  get('count').textContent=format(rows.length)
@@ -118,12 +214,19 @@ function render(){
  const visible=rows.slice(page*size,(page+1)*size)
  get('gitNote').hidden=!visible.some(p=>records._timestamps?.[p.id]?.source==='git')
  const active=document.activeElement
- const id=active.closest('article')?.querySelector('button').dataset.id
- const index=active.tagName==='A'?[...active.closest('article').querySelectorAll('a')].indexOf(active):-1
+ const article=active?.closest('article')
+ const id=article?.querySelector('button')?.dataset.id
+ const index=article&&active.tagName==='A'?[...article.querySelectorAll('a')].indexOf(active):-1
+ const openIds=new Set([...get('list').querySelectorAll('details[open]')].map(details=>details.closest('article').querySelector('button').dataset.id))
  get('list').replaceChildren(...visible.map(row))
+ for(const pointId of openIds){
+  const details=get('list').querySelector('[data-id="'+pointId+'"]')?.closest('article').querySelector('details')
+  if(details)details.open=true
+ }
  if(id){
   const button=get('list').querySelector('[data-id="'+id+'"]')
-  const target=index<0?button:button?.closest('article').querySelectorAll('a')[index]
+  const target=active.tagName==='SUMMARY'?button?.closest('article').querySelector('summary'):
+   index<0?button:button?.closest('article').querySelectorAll('a')[index]
   target?.focus({preventScroll:true})
  }
 }
@@ -133,9 +236,23 @@ async function refresh(){
  get('refresh').setAttribute('aria-busy','true')
  try{
   if(!points){
+   const objects=fetch('./survey-objects.json?v=1').then(response=>{
+    if(!response.ok)throw Error(response.status)
+    return response.json()
+   }).catch(()=>null)
    const response=await fetch('./map.json')
    if(!response.ok)throw Error(response.status)
    points=samples((await response.json()).r)
+   try{
+    const rows=await objects
+    if(!Array.isArray(rows))throw Error('Survey objects unavailable')
+    linksByPoint=linkSurveyObjects(points,rows)
+    objectRows=rows
+   }catch{
+    linksByPoint=undefined
+    get('queue-note').hidden=true
+    get('queue-unavailable').hidden=false
+   }
    for(const name of [...new Set(points.map(p=>p.name))].sort((a,b)=>a.localeCompare(b,'ru')))
     get('street').add(new Option(name,name))
   }
@@ -144,6 +261,8 @@ async function refresh(){
    const s=totals(points,latest)
    ordered=newestFirst(points,latest)
    records=latest
+   updateQueueCounts()
+   if(linksByPoint)showEssential()
    get('left').textContent=format(s.remaining)
    get('done').textContent=format(s.done)
    get('missing').textContent=format(s.missing)
@@ -180,7 +299,7 @@ get('reset').onclick=()=>{
  get('street').value=get('status').value=get('search').value=''
  onlyMarked=false
  get('marked').setAttribute('aria-pressed',false)
- filter()
+ selectCategory('')
  get('search').focus()
 }
 function move(step){page+=step;render();document.querySelector('.sub').scrollIntoView()}

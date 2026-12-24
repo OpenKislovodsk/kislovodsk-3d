@@ -277,3 +277,27 @@ lyceum(studio(null,{
  part(geo,shape,m){assert.ok(m.every(Number.isFinite))},
  sign(){}
 }),()=>0)
+
+import {
+ essentialSurveyObjects, linkSurveyObjects, matchesSurveyCategory,
+ prioritySurveyQueue, surveyCategories, surveyObjectSources
+} from '../docs/survey-priority.js'
+
+const anchors=read('survey-objects.json')
+const categoryIds=new Set(surveyCategories.map(({id})=>id))
+assert.ok(anchors.every(([,x,z,category])=>Number.isFinite(x+z)&&categoryIds.has(category)))
+const linked=linkSurveyObjects(points,anchors)
+const essential=essentialSurveyObjects(anchors,linked,records)
+assert.ok(essential.some(object=>object.name==='Главные нарзанные ванны'&&object.roadCount>0))
+const waterfalls=essential.find(object=>object.name==='Медовые водопады')
+assert.equal(waterfalls.roadCount,0)
+assert.ok(surveyObjectSources(waterfalls).some(({url})=>new URL(url).searchParams.get('l')==='sat'))
+assert.ok(surveyObjectSources(waterfalls).some(({url})=>new URL(url).pathname.startsWith('/images/')))
+const relevant=prioritySurveyQueue(points,records,linked,'essential')
+assert.ok(relevant.length>0)
+assert.equal(new Set(relevant.map(({id})=>id)).size,relevant.length)
+assert.ok(relevant.every(({id})=>!records[id]&&matchesSurveyCategory(linked.get(id),'essential')))
+const streets=prioritySurveyQueue(points,records,linked,'roads')
+const pending=points.filter(({id})=>!records[id])
+assert.equal(streets.length+pending.filter(({id})=>linked.has(id)).length,pending.length)
+assert.equal(totals(points,records).left,pending.length)

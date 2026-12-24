@@ -6,7 +6,7 @@
 <title>Журнал сверки улиц · Кисловодск 3D</title>
 <link rel="stylesheet" href="survey-ui/ds.css">
 <link rel="stylesheet" href="survey-ui/theme.css">
-<link rel="stylesheet" href="survey-ui/journal.css?v=3">
+<link rel="stylesheet" href="survey-ui/journal.css?v=4">
 </head>
 <body>
 <header><div class="wrap">
@@ -30,11 +30,22 @@
    <div><strong id="finish"></strong><p id="pace"></p><p id="goal"></p></div>
   </div>
  </section>
- <div class="title sub"><h2>Точки сверки <span id="count"></span></h2>
- <span class="order"><svg aria-hidden="true"><use href="survey-ui/icons.svg#time"/></svg>Сначала новые · МСК</span></div>
+ <section class="queues" aria-labelledby="queues-title">
+  <h2 id="queues-title">Очереди проверки</h2>
+  <p id="queue-note">Счётчики показывают точки в очереди. Одна точка может быть рядом с объектами разных категорий и учитывается в общем прогрессе один раз.</p>
+  <div id="queues" class="queue-buttons" role="group" aria-label="Категории проверки"></div>
+  <p id="queue-unavailable" role="status" hidden>Очереди по объектам пока недоступны. Журнал улиц доступен ниже.</p>
+  <details id="key-objects" class="key-objects" hidden>
+   <summary>Ключевые объекты <span id="key-objects-count" class="queue-count"></span></summary>
+   <p>Дорожные точки помогают найти ракурс. Для сверки самого объекта откройте его источники.</p>
+   <ul id="key-objects-list"></ul>
+  </details>
+ </section>
+ <div class="title sub"><h2>Точки сверки <span id="count" aria-live="polite"></span></h2>
+ <span class="order"><svg aria-hidden="true"><use href="survey-ui/icons.svg#time"/></svg><span id="order-label">Сначала новые · МСК</span></span></div>
  <div class="filters">
   <label class="search"><svg aria-hidden="true"><use href="survey-ui/icons.svg#search"/></svg>
-  <input class="ds-input" id="search" type="search" placeholder="Улица или номер точки" aria-label="Поиск по улице или номеру точки"></label>
+  <input class="ds-input" id="search" type="search" placeholder="Улица, объект или номер точки" aria-label="Поиск по улице, объекту или номеру точки"></label>
   <select class="ds-input" id="street" aria-label="Улица"><option value="">Все улицы</option></select>
   <select class="ds-input" id="status" aria-label="Статус"><option value="">Все статусы</option><option value="done">Сверено</option><option value="pending">В очереди</option><option value="missing">Без панорамы</option></select>
   <button class="ds-button" data-variant="secondary" id="marked" aria-pressed="false"><svg aria-hidden="true"><use href="survey-ui/icons.svg#bookmark"/></svg>Мои отметки <span id="marks">0</span></button>
@@ -54,5 +65,5 @@
  <footer><p id="gitNote" hidden>* Для первых проверок указано время коммита в Git. Остальные записи показывают время сохранения результата.</p>
  <p>Закладки хранятся в этом браузере и не меняют общий прогресс. Журнал обновляется каждую минуту.</p></footer>
 </main>
-<script type="module" src="survey-ui/journal.js?v=5"></script>
+<script type="module" src="survey-ui/journal.js?v=6"></script>
 </body></html>
