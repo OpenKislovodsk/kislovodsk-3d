@@ -3199,29 +3199,48 @@ function clearVehicleHint(){
  vehicleHint.hidden=true
  lastVehicleClick=null
 }
-async function showVehicle(hit,x,y,t){
- const previous=lastVehicleClick
- const click={id:hit.id,x,y,t}
- lastVehicleClick=click
- const copy=previous?.id===hit.id&&t-previous.t<500&&hypot(x-previous.x,y-previous.y)<20
- const name=vehicleHint.firstElementChild,help=vehicleHint.lastElementChild
- name.textContent=hit.name
- help.textContent='Двойной щелчок · скопировать ID модели'
+function showVehicle(hit,x,y){
+ lastVehicleClick={id:hit.id,x,y}
+ vehicleHint.firstElementChild.textContent=hit.name
+ vehicleHint.lastElementChild.textContent='Двойной щелчок · скопировать ID модели'
  vehicleHint.hidden=false
- if(!copy)return
+}
+function copySelectedVehicle(event){
+ if(!event.isTrusted||event.button!==0||event.shiftKey)return
+ const selected=lastVehicleClick
+ if(!selected||hypot(event.clientX-selected.x,event.clientY-selected.y)>5)return
+ const hit=objectLabel(event.clientX,event.clientY)
+ if(hit?.id!==selected.id)return
+ event.preventDefault()
+ // The browser dispatches dblclick after the pointer and click events.
+ // Call the clipboard API directly within that trusted gesture.
+ const update=message=>{
+  if(lastVehicleClick===selected)vehicleHint.lastElementChild.textContent=message+' · '+selected.id
+ }
  try{
-  await navigator.clipboard.writeText(hit.id)
-  if(lastVehicleClick===click)help.textContent='Скопировано · '+hit.id
- }catch{
-  if(lastVehicleClick===click)help.textContent='Буфер недоступен · '+hit.id
+  if(!navigator.clipboard)throw Error('Clipboard API unavailable')
+  navigator.clipboard.writeText(selected.id).then(()=>update('Скопировано'),()=>legacyCopy())
+ }catch{legacyCopy()}
+ function legacyCopy(){
+  const previous=document.activeElement,field=document.createElement('textarea')
+  field.value=selected.id
+  field.readOnly=true
+  field.style.cssText='position:fixed;top:0;left:0;opacity:0;pointer-events:none'
+  document.body.append(field)
+  field.select()
+  let copied=false
+  try{copied=document.execCommand('copy')}catch{}
+  field.remove()
+  previous?.focus({preventScroll:true})
+  update(copied?'Скопировано':'Буфер недоступен')
  }
 }
-function pick(x,y,t){
+function pick(x,y){
  hideObjectHint()
  const el=$('#card'),label=objectLabel(x,y)
  if(typeof label==='object'){
   el.hidden=true
-  showVehicle(label,x,y,t)
+  showVehicle(label,x,y)
   return
  }
  clearVehicleHint()
@@ -3568,11 +3587,12 @@ function interact(){
  $('#tilt').onclick=()=>fly(X,Z,dist,yaw,pitch<.42?.72:pitch<.9?1.12:.32)
  if(touchDevice)$('#tip').textContent='Один палец — вращение и наклон · Два пальца — сдвиг и масштаб'
  const points=new Map(),history=gestureHistory();let start,rot,moved,remaining,pair,walkPress
- for(const type of ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture','wheel','dblclick']){
+ cv.addEventListener('dblclick',copySelectedVehicle)
+ for(const type of ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture','wheel']){
   cv.addEventListener(type,e=>{
    if(!modes.ground)return
    e.stopImmediatePropagation()
-   if(e.cancelable)e.preventDefault()
+   if(e.cancelable&&(e.pointerType!=='mouse'||type==='wheel'))e.preventDefault()
    if(type==='pointerdown'){
     if(drag||e.button!==0)return
     cv.setPointerCapture(e.pointerId);drag=e
@@ -3586,7 +3606,7 @@ function interact(){
      modes.look(e.clientX-drag.clientX,e.clientY-drag.clientY);drag=e
     }else{
      drag=null
-     if(type==='pointerup'&&walkPress&&hypot(e.clientX-walkPress[0],e.clientY-walkPress[1])<=5)pick(e.clientX,e.clientY,e.timeStamp)
+     if(type==='pointerup'&&walkPress&&hypot(e.clientX-walkPress[0],e.clientY-walkPress[1])<=5)pick(e.clientX,e.clientY)
      walkPress=null
     }
    }
@@ -3653,7 +3673,7 @@ function interact(){
     glide.rotation=true;glide.x=glide.z=glide.log=0
    }
   }
-  else if(e.button===0&&!e.shiftKey)pick(e.clientX,e.clientY,e.timeStamp)
+  else if(e.button===0&&!e.shiftKey)pick(e.clientX,e.clientY)
  }
  function cancelGesture(){globeDrag=null;points.clear();remaining=null;stopMotion()}
  cv.onpointercancel=cancelGesture
