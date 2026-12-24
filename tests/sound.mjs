@@ -75,6 +75,17 @@ test('Switch engines, trigger one call per dive and respect the master switch',a
  assert.equal(horn.playbackRate.value,.69)
  await run(9500,'plane')
  assert.ok(horn.stopped)
+ for(const file of ['horn-ikarus','horn-lada']){
+  mix.selectHorn(file)
+  mix.signal('horn')
+  await run(9540,'niva')
+  assert.equal(started.at(-1).buffer,file+'.mp3')
+  assert.equal(started.at(-1).loop,false)
+ }
+ mix.selectHorn()
+ mix.signal('bell')
+ await run(9580,'bike')
+ assert.ok(started.some(s=>s.buffer==='bell.mp3'&&!s.loop))
  rows[0].inputs[0].checked=false
  rows[0].oninput()
  const before=started.length
