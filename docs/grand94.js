@@ -78,7 +78,9 @@ export function grand94(art,height){
  p.box(0,15.72,1.05,10,2.02,.93,stone)
  for(let i=0;i<5;i++)p.sign((i-2)*1.75,15.72,1.53,1.75,1.99,'GRAND'[i],i===2?'#c08a1a':'#214079',stone,true)
  p.box(0,6.93,1.19,9.58,1.04,.71,stone)
- p.sign(0,6.93,1.56,9.52,1.01,'БЕЛОРУССКАЯ МЕБЕЛЬ','#833e3a',stone,true)
+ p.sign(0,6.93,1.56,9.52,1.01,'МЕБЕЛЬ БЕЛАРУСИ','#833e3a',stone,true)
+ p.sign(-8.3,6.92,.34,4.2,1.01,'askona',white,'#168884',true)
+ p.sign(-8.3,3.48,.34,4.2,1.01,'Burger com',white,'#393332',true)
  entrance(p,0,1.46)
  for(const [u,text,bg] of [[-4.65,'Пятёрочка','#c12c21'],[4.65,'WILDBERRIES','#94296c']]){
   const f=p.frame(u,0,bow(u),Math.atan(-.07*u))

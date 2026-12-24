@@ -68,6 +68,19 @@ export function blockDetails(art,row,base,top,style){
    }
   }
   if(panel&&w>80){
+   for(let i=0;i<4;i++){
+    const u=(i-1.5)*w*.21
+    f.box(u,h+.72,-1.6,3.1,1.47,3.1,'#aaa79f')
+    f.box(u,h+1.5,-1.6,3.44,.18,3.44,'#64696a')
+    for(let k=1;k<floors;k++){
+     const y=step*k
+     f.box(u,y+step*.54,.2,2.6,step,.19,'#d5d1c8')
+     for(let j=-1;j<=1;j++){
+      f.box(u+j*.65,y+step*.56,.32,.43,step*.77,.11,glass[2])
+      f.box(u+j*.65,y+step*.56,.39,.14,step*.82,.11,trim)
+     }
+    }
+   }
    f.box(0,1.81,1.72,w*.91,3.8,3.46,'#deddd6')
    f.box(0,3.45,3.46,w*.91,.72,.16,'#c53134')
    const panes=Math.round(w*.91/4)

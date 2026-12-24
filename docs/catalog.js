@@ -1,3 +1,4 @@
+import {churches} from './churches.js?v=3'
 import {resortViews} from './resortViews.js?v=1'
 import {groceryName,museumSquareName} from './mira-quarter.js?v=2'
 import {ikarusLabel,ikarusView} from './ikarus.js?v=2'
@@ -63,7 +64,7 @@ export const monuments=[
  ['s103','classic','eec594','87663e',[1717]],['s104','villa','e7c894','60876d',[3566]],
  ['s120','dome','ffedcd','596675',[1694]],['s121','villa','fff8e4','476f61',[1730,1733,1732,1745,4647]],
  ['bl','villa','edc291','84553d',[1549]],
- ['oct','arc','e1b99d','7e827e',[1586]],['holy','church','fff0d6','637b8b',[4649]]
+ ['oct','arc','e1b99d','7e827e',[1586]]
 ]
 export const extras=[
  ['lake','Старое озеро',-2184,-1482,681,1.31,.72],
@@ -73,7 +74,7 @@ export const extras=[
  ['bl','Театр-музей «Благодать»',534,-46,97,-.63],
  ['oct','Октябрьские ванны',-298,-132,148,1.29],
  ['holy','Крестовоздвиженская церковь',246,-3806,135,.4],
- ['all','Церковь Всех Святых',1696,-3581,121,.67],
+ ['all','Церковь Всех Святых',1696,-3581,51,1.26],
  ['kids','Детский фонтан',-172,-303,89,.63],
  ['spring','Уличный бювет Нарзанов',-269,48,78,.53]
 ]
@@ -215,6 +216,9 @@ export function register(city,places){
  locate('fair','Кисловодская ярмарка',-428,538,'market',74,.96,'проспект Мира',9)
  locate('post','Главпочтамт',-353,-537,'sight',82,2.77,'Почта России Первомайский проспект 12 телеграф часы',26,.31)
  for(let [id,r] of [[14,29],[64,17],[107,16],[35,23],[41,19],[52,20],[69,17]])Object.assign(keys.get('s'+id),{r,a:id===69?-1.94:.46,p:.36,top:4})
+ for(const [key,n,x,z,a,h] of churches){
+  if(!keys.has(key))locate(key,n,x,z,'sight',Math.max(45,h*3.5),-a,n,h,.35)
+ }
  const vardan=add('vardan','Армянская церковь Сурб Вардан',-1627,36,'sight',71,-1.18,.49)
  vardan.alias='Армянская апостольская церковь храм Святого Вардана Сурб Вардан';vardan.top=23
  facades.set(238,{rec:vardan})

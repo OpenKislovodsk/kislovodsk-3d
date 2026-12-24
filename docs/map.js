@@ -1,5 +1,7 @@
+import {prepareAddresses} from './address-buildings.js?v=5'
+import {registerChurches} from './churches.js?v=3'
 import {loadBuildingCoverage,applyBuildingCoverage} from './building-coverage.js?v=1'
-import {addFlatBlocks} from './city-corrections.js?v=206'
+import {addFlatBlocks} from './city-corrections.js?v=207'
 import {addAtlasBuildings,addGastello} from './atlasBuildings.js?v=4'
 import {busTerminal,terminalView} from './bus-terminal.js?v=1'
 import {flatResortPins} from './resortViews.js?v=1'
@@ -257,6 +259,8 @@ Promise.all([...base,loadBuildingCoverage()]).then(([raw,p,coverage])=>{
  addGastello(raw)
  addAtlasBuildings(raw.b,p)
  addFlatBlocks(raw,p)
+ registerChurches(raw.b,p)
+ prepareAddresses(raw.b,p,true)
  applyBuildingCoverage(raw.b,coverage)
  places=p;places[6][0]='Плаза СПА';data=prepare(raw)
  chosen=6;X=p[6][1];Y=p[6][2];S=mobile.matches?1.8:3.2

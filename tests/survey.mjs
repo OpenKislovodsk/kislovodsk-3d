@@ -264,7 +264,7 @@ pobedy37(studio(null,{
   if(title==='40')assert.ok(Math.cos(a)<-.9)
  }
 }),()=>0)
-assert.deepEqual(board,['ЦВЕТЫ   24/7','ГИРОС','КОФЕ','А','40'])
+assert.deepEqual(board,['ЦВЕТЫ','ART GIROS','КОФЕ','А','40'])
 
 import {bridgeGrove} from '../docs/pobedy.js'
 let crowns=0

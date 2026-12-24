@@ -13258,6 +13258,688 @@
           "https://red-stones.ru/o-sanatorii/fotogalereya/"
         ]
       ]
+    },
+    "holy": {
+      "name": "Крестовоздвиженская церковь",
+      "category": "sight",
+      "at": "2026-12-24T21:33:02.703Z",
+      "camera": [
+        245,
+        -3808,
+        80,
+        -0.84,
+        0.29
+      ],
+      "note": "По фотографиям восстановлены голубые стены, белые карнизы, боковой вход, широкая золотая глава и колокольня. По панораме уточнены цвет ограды и цоколь. Размеры деталей оценочные.",
+      "sources": [
+        [
+          "Фотографии",
+          "https://sobory.ru/article/?object=00978"
+        ],
+        [
+          "Панорама",
+          "https://yandex.com/maps/11062/kislovodsk/?l=stv%2Csta&panorama%5Bpoint%5D=42.722830%2C43.934179&panorama%5Bdirection%5D=48%2C0&panorama%5Bfull%5D=true"
+        ]
+      ]
+    },
+    "baptism": {
+      "name": "Храм Константина и Елены",
+      "category": "sight",
+      "at": "2026-12-24T21:33:02.703Z",
+      "camera": [
+        223,
+        -3824,
+        39,
+        0.81,
+        0.28
+      ],
+      "note": "Небольшой крестильный храм рядом с Крестовоздвиженской церковью. Отдельный корпус с круглой пристройкой, белыми наличниками и металлической крышей.",
+      "sources": [
+        [
+          "Фотографии",
+          "https://sobory.ru/article/?object=64561"
+        ]
+      ]
+    },
+    "p15": {
+      "name": "Свято-Никольский собор",
+      "category": "sight",
+      "at": "2026-12-24T21:33:02.703Z",
+      "camera": [
+        -239,
+        712,
+        132,
+        0.05,
+        0.45
+      ],
+      "note": "Уточнены обрамление главного входа, окна над порталом, арки боковых фасадов и размеры медальонов. Пересобрана модель GLB.",
+      "sources": [
+        [
+          "Фотографии",
+          "https://sobory.ru/article/?object=00787"
+        ]
+      ]
+    },
+    "vardan": {
+      "name": "Армянская церковь Сурб Вардан",
+      "category": "sight",
+      "at": "2026-12-24T21:33:02.703Z",
+      "camera": [
+        -1615,
+        37,
+        67,
+        -1.3,
+        0.34
+      ],
+      "note": "Сверены аркада, ступенчатые кровли, навес перед дверью и окна верхнего яруса. Добавлены боковые галереи.",
+      "sources": [
+        [
+          "Фотографии города",
+          "https://kislovodsk-kurort.org/o-gorode-kurorte/putevoditel/dostoprimechatelnosti1547716151/tserkov-sviatogo-vardana-mamikoniana"
+        ]
+      ]
+    },
+    "nina": {
+      "name": "Храм святой Нины",
+      "category": "sight",
+      "at": "2026-12-24T21:33:02.703Z",
+      "camera": [
+        -1026,
+        265,
+        66,
+        -0.28,
+        0.41
+      ],
+      "note": "Строящийся храм. Показаны кирпичные стены, фронтон и вход по снимку первой литургии в августе 2026 года. Степень готовности требует повторной проверки.",
+      "sources": [
+        [
+          "Первая литургия",
+          "https://kislovodskiy.ru/news/obschestvo/2026-08-04/pervuyu-bozhestvennuyu-liturgiyu-proveli-v-stroyaschemsya-hrame-svyatoy-niny-kislovodska-367229"
+        ],
+        [
+          "Фотографии",
+          "https://sobory.ru/article/?object=60190"
+        ]
+      ]
+    },
+    "all": {
+      "name": "Церковь Всех Святых",
+      "category": "sight",
+      "at": "2026-12-24T21:33:02.703Z",
+      "camera": [
+        1698,
+        -3585,
+        51,
+        1.26,
+        0.33
+      ],
+      "note": "Кирпичные стены, синие своды, апсида, крыльцо и входной навес. Положение относительно дорожки уточнено по плану.",
+      "sources": [
+        [
+          "Фотографии",
+          "https://sobory.ru/article/?object=44601"
+        ]
+      ]
+    },
+    "luke": {
+      "name": "Храм святителя Луки",
+      "category": "sight",
+      "at": "2026-12-24T21:33:02.703Z",
+      "camera": [
+        1494,
+        14,
+        59,
+        -1.68,
+        0.36
+      ],
+      "note": "Светлая кладка, арочный портик, лестница, барабан и черепичная глава.",
+      "sources": [
+        [
+          "Фотографии",
+          "https://sobory.ru/article/?object=47211"
+        ]
+      ]
+    },
+    "assumption": {
+      "name": "Церковь Успения Пресвятой Богородицы",
+      "category": "sight",
+      "at": "2026-12-24T21:33:02.703Z",
+      "camera": [
+        289,
+        -4034,
+        39,
+        -2.66,
+        0.34
+      ],
+      "note": "Небольшой храм с голубой кровлей и ставнями. По одному ракурсу уточнены боковой фасад и апсида.",
+      "sources": [
+        [
+          "Фотографии",
+          "https://sobory.ru/article/?object=47209"
+        ]
+      ]
+    },
+    "springChurch": {
+      "name": "Храм «Живоносный источник»",
+      "category": "sight",
+      "at": "2026-12-24T21:33:02.703Z",
+      "camera": [
+        -2810,
+        -3019,
+        68,
+        -0.16,
+        0.41
+      ],
+      "note": "Кирпичный корпус, синие кровли, глава и колокольня по фотографии прихода.",
+      "sources": [
+        [
+          "Сайт прихода",
+          "https://kislovodsk-6.cerkov.ru/"
+        ]
+      ]
+    },
+    "panteleimon": {
+      "name": "Пантелеимоновская церковь",
+      "category": "sight",
+      "at": "2026-12-24T21:33:02.703Z",
+      "camera": [
+        470,
+        -441,
+        112,
+        -0.75,
+        0.43
+      ],
+      "note": "Восстановлены красные стены, пять глав, шатровая колокольня, апсиды и парадная лестница. Добавлен контур большого храма.",
+      "sources": [
+        [
+          "Фотографии",
+          "https://sobory.ru/article/?object=14996"
+        ]
+      ]
+    },
+    "panteleimonSmall": {
+      "name": "Малый Пантелеимоновский храм",
+      "category": "sight",
+      "at": "2026-12-24T21:33:02.703Z",
+      "camera": [
+        399,
+        -442,
+        43,
+        -1.5,
+        0.32
+      ],
+      "note": "Отдельное здание с белыми стенами, кирпичной отделкой, притвором и небольшой главой.",
+      "sources": [
+        [
+          "Фотографии",
+          "https://sobory.ru/article/?object=63520"
+        ]
+      ]
+    },
+    "intercession": {
+      "name": "Церковь Покрова Пресвятой Богородицы",
+      "category": "sight",
+      "at": "2026-12-24T21:33:02.703Z",
+      "camera": [
+        -3637,
+        -556,
+        84,
+        0.36,
+        0.33
+      ],
+      "note": "Уточнены кирпичные стены, проёмы, ступени и глава по фотографиям стройки. Современная отделка требует сверки.",
+      "sources": [
+        [
+          "Фотографии",
+          "https://sobory.ru/article/?object=47213"
+        ]
+      ]
+    },
+    "alexander": {
+      "name": "Храм Александра Невского",
+      "category": "sight",
+      "at": "2026-12-24T21:33:02.703Z",
+      "camera": [
+        2078,
+        1759,
+        53,
+        0.66,
+        0.32
+      ],
+      "note": "Деревянный корпус, крытые входы, золотая глава и тёмный купол по фотографиям.",
+      "sources": [
+        [
+          "Фотографии",
+          "https://sobory.ru/article/?object=17296"
+        ]
+      ]
+    },
+    "george": {
+      "name": "Храм Георгия Победоносца",
+      "category": "sight",
+      "at": "2026-12-24T21:33:02.703Z",
+      "camera": [
+        -2304,
+        -1946,
+        43,
+        0,
+        0.4
+      ],
+      "note": "Красные стены, боковые фронтоны и два купола по одному фото. Ориентация и детали дворовой стороны оценочные.",
+      "sources": [
+        [
+          "Фотографии",
+          "https://sobory.ru/article/?object=47210"
+        ]
+      ]
+    },
+    "luchChurch": {
+      "name": "Часовня Пантелеимона при санатории «Луч»",
+      "category": "sight",
+      "at": "2026-12-24T21:33:02.703Z",
+      "camera": [
+        -20,
+        332,
+        45,
+        0,
+        0.38
+      ],
+      "note": "Деревянные стены, зелёная шатровая крыша и позолоченная глава.",
+      "sources": [
+        [
+          "Фотографии",
+          "https://sobory.ru/article/?object=28191"
+        ]
+      ]
+    },
+    "iconChapel": {
+      "name": "Часовня «Скоропослушница»",
+      "category": "sight",
+      "at": "2026-12-24T21:33:02.703Z",
+      "camera": [
+        935,
+        258,
+        47,
+        0.42,
+        0.31
+      ],
+      "note": "Лестница, портик, светлые стены и золочёная глава по фотографиям. Место уточнено у Красных Камней.",
+      "sources": [
+        [
+          "Фотографии",
+          "https://sobory.ru/article/?object=24828"
+        ]
+      ]
+    },
+    "pobedy141": {
+      "name": "Проспект Победы, 141 и 141А",
+      "category": "apart",
+      "at": "2026-12-24T21:33:02.703Z",
+      "camera": [
+        468,
+        -3836,
+        171,
+        -1.23,
+        0.46
+      ],
+      "note": "Дом 141 поднят до 10 этажей, 141А до 9. По фотографии уточнены остекление лоджий, панели и ритм окон. Убраны балконы, стоявшие отдельно от корпуса.",
+      "sources": [
+        [
+          "Карточка дома",
+          "https://xn--d1aqfbaa1ao.xn--p1ai/building/438800/"
+        ],
+        [
+          "Карточка дома",
+          "https://xn--d1aqfbaa1ao.xn--p1ai/building/438799/"
+        ],
+        [
+          "Общий вид",
+          "https://xn--d1aqfbaa1ao.xn--p1ai/photo/346388/"
+        ]
+      ]
+    },
+    "pobedy145": {
+      "name": "Проспект Победы, 145, 147 и 149",
+      "category": "apart",
+      "at": "2026-12-24T21:33:02.703Z",
+      "camera": [
+        495,
+        -3948,
+        174,
+        -1.45,
+        0.37
+      ],
+      "note": "По панорамам Западной улицы уточнены входы, кирпичные и светлые полосы, ограждения и остекление. У 145 сохранён округлый контур. У 147 и 149 приняты 16 этажей по данным OSM, в карточках домов указано 15.",
+      "sources": [
+        [
+          "Панорама",
+          "https://yandex.com/maps/11062/kislovodsk/?l=stv%2Csta&panorama%5Bpoint%5D=42.726122%2C43.935466&panorama%5Bdirection%5D=180%2C0&panorama%5Bfull%5D=true"
+        ],
+        [
+          "Панорама",
+          "https://yandex.com/maps/11062/kislovodsk/?l=stv%2Csta&panorama%5Bpoint%5D=42.725524%2C43.934827&panorama%5Bdirection%5D=94%2C0&panorama%5Bfull%5D=true"
+        ],
+        [
+          "Панорама",
+          "https://yandex.com/maps/11062/kislovodsk/?l=stv%2Csta&panorama%5Bpoint%5D=42.726047%2C43.936033&panorama%5Bdirection%5D=205%2C0&panorama%5Bfull%5D=true"
+        ],
+        [
+          "Карточка дома",
+          "https://xn--d1aqfbaa1ao.xn--p1ai/building/472192/"
+        ],
+        [
+          "Карточка дома",
+          "https://xn--d1aqfbaa1ao.xn--p1ai/building/472193/"
+        ]
+      ]
+    },
+    "pobedy151": {
+      "name": "Проспект Победы, 151",
+      "category": "apart",
+      "at": "2026-12-24T21:33:02.703Z",
+      "camera": [
+        530,
+        -4075,
+        170,
+        -1.3,
+        0.42
+      ],
+      "note": "Проверен девятиэтажный корпус. Уточнены вертикальные окна лестниц и надстройки крыши. Вид с дворовой стороны частично закрыт деревьями.",
+      "sources": [
+        [
+          "Карточка дома",
+          "https://xn--d1aqfbaa1ao.xn--p1ai/building/400071/"
+        ],
+        [
+          "Панорама",
+          "https://yandex.com/maps/11062/kislovodsk/?l=stv%2Csta&panorama%5Bpoint%5D=42.726484%2C43.936654&panorama%5Bdirection%5D=96%2C0&panorama%5Bfull%5D=true"
+        ]
+      ]
+    },
+    "pobedy83": {
+      "name": "Проспект Победы, 83 и Набережная, 83А",
+      "category": "apart",
+      "at": "2026-12-24T21:33:02.703Z",
+      "camera": [
+        189,
+        -2864,
+        118,
+        -1.11,
+        0.47
+      ],
+      "note": "Сверены девятиэтажный жилой дом с торговым первым этажом и соседний корпус, оконные ленты и лоджии. Разделены два адреса.",
+      "sources": [
+        [
+          "Карточка дома",
+          "https://xn--d1aqfbaa1ao.xn--p1ai/building/472225/"
+        ],
+        [
+          "Фотография",
+          "https://xn--d1aqfbaa1ao.xn--p1ai/photo/364870/"
+        ],
+        [
+          "Панорама",
+          "https://yandex.com/maps/11062/kislovodsk/?l=stv%2Csta&panorama%5Bpoint%5D=42.722506%2C43.925630&panorama%5Bdirection%5D=267%2C0&panorama%5Bfull%5D=true"
+        ]
+      ]
+    },
+    "pobedy123": {
+      "name": "Семь звёзд · проспект Победы, 123",
+      "category": "shop",
+      "at": "2026-12-24T21:33:02.703Z",
+      "camera": [
+        427,
+        -3551,
+        57,
+        1.74,
+        0.36
+      ],
+      "note": "Добавлены красный округлый фасад с семью звёздами, витрины, лестница и вывеска RBT.ru.",
+      "sources": [
+        [
+          "Панорама",
+          "https://yandex.com/maps/11062/kislovodsk/?l=stv%2Csta&panorama%5Bpoint%5D=42.725511%2C43.931875&panorama%5Bdirection%5D=305%2C0&panorama%5Bfull%5D=true"
+        ],
+        [
+          "Контур",
+          "https://www.openstreetmap.org/way/575144282"
+        ]
+      ]
+    },
+    "grand94": {
+      "name": "ТЦ «Гранд» · проспект Победы, 94",
+      "category": "shop",
+      "at": "2026-12-24T21:33:02.703Z",
+      "camera": [
+        526,
+        -3727,
+        99,
+        -1.28,
+        0.38
+      ],
+      "note": "Уточнены вывески и витрины на стороне проспекта. Соседний павильон оставлен отдельным объектом.",
+      "sources": [
+        [
+          "Панорама",
+          "https://yandex.com/maps/11062/kislovodsk/?l=stv%2Csta&panorama%5Bpoint%5D=42.726284%2C43.933567&panorama%5Bdirection%5D=96%2C0&panorama%5Bfull%5D=true"
+        ],
+        [
+          "Торговый центр",
+          "https://yandex.com/maps/org/grand/1312088172/"
+        ]
+      ]
+    },
+    "pobedy37": {
+      "name": "Проспект Победы, 37/1 и 43А",
+      "category": "apart",
+      "at": "2026-12-24T21:33:02.703Z",
+      "camera": [
+        -33,
+        -2032,
+        179,
+        1.37,
+        0.51
+      ],
+      "note": "На панораме адрес 37/1 виден над цветочным павильоном, 43А на жилом комплексе «Звезда». У жилого корпуса восстановлены 16 этажей, изгиб фасада, открытые балконы и остеклённые лоджии. Адресная привязка OSM отличается от панорамы.",
+      "sources": [
+        [
+          "Панорама",
+          "https://yandex.com/maps/11062/kislovodsk/?l=stv%2Csta&panorama%5Bpoint%5D=42.718940%2C43.915695&panorama%5Bdirection%5D=267%2C0&panorama%5Bfull%5D=true"
+        ],
+        [
+          "Панорама",
+          "https://yandex.com/maps/11062/kislovodsk/?l=stv%2Csta&panorama%5Bpoint%5D=42.719564%2C43.918629&panorama%5Bdirection%5D=215%2C0&panorama%5Bfull%5D=true"
+        ],
+        [
+          "Жилой комплекс",
+          "https://stavropol.krasdom.ru/novostroyki/kislovodsk/11828-Zvezda/"
+        ],
+        [
+          "Контур",
+          "https://www.openstreetmap.org/way/539198446"
+        ]
+      ]
+    },
+    "pobedy22": {
+      "name": "Проспект Победы, 18, 20 и 22",
+      "category": "apart",
+      "at": "2026-12-24T21:33:02.703Z",
+      "camera": [
+        208,
+        -2420,
+        115,
+        1.36,
+        0.41
+      ],
+      "note": "Уточнены лоджии, входы и цвет стен. На 22 видны светлые и бордовые панели балконов. У 18 и 20 отделка дворовой стороны требует проверки.",
+      "sources": [
+        [
+          "Панорама",
+          "https://yandex.com/maps/11062/kislovodsk/?l=stv%2Csta&panorama%5Bpoint%5D=42.722855%2C43.922120&panorama%5Bdirection%5D=253%2C0&panorama%5Bfull%5D=true"
+        ],
+        [
+          "Контур",
+          "https://www.openstreetmap.org/way/315937184"
+        ],
+        [
+          "Контур",
+          "https://www.openstreetmap.org/way/315937185"
+        ],
+        [
+          "Контур",
+          "https://www.openstreetmap.org/way/315937186"
+        ]
+      ]
+    },
+    "naberezhnaya": {
+      "name": "Набережная, 3, 5, 9 и 11",
+      "category": "apart",
+      "at": "2026-12-24T21:33:02.703Z",
+      "camera": [
+        96,
+        -2640,
+        173,
+        1.21,
+        0.51
+      ],
+      "note": "Четыре отдельных 14-этажных дома. Уточнены лоджии и окна по видимым частям фасадов. Нижние этажи закрыты деревьями и хозяйственными постройками.",
+      "sources": [
+        [
+          "Панорама",
+          "https://yandex.com/maps/11062/kislovodsk/?l=stv%2Csta&panorama%5Bpoint%5D=42.722294%2C43.924046&panorama%5Bdirection%5D=294%2C0&panorama%5Bfull%5D=true"
+        ],
+        [
+          "Контур",
+          "https://www.openstreetmap.org/way/438876970"
+        ],
+        [
+          "Контур",
+          "https://www.openstreetmap.org/way/438876971"
+        ],
+        [
+          "Контур",
+          "https://www.openstreetmap.org/way/438876972"
+        ],
+        [
+          "Контур",
+          "https://www.openstreetmap.org/way/438876973"
+        ]
+      ]
+    },
+    "vokzal2": {
+      "name": "Вокзальная, 2 и здание напротив «Эдиты»",
+      "category": "public",
+      "at": "2026-12-24T21:33:02.703Z",
+      "camera": [
+        -362,
+        -336,
+        64,
+        0.16,
+        0.46
+      ],
+      "note": "Сверены кирпичный фасад с арочными окнами и вывеска «Эдита». На противоположной стороне за торговыми рядами добавлена закруглённая стеклянная входная часть с флагом. Назначение здания пока не установлено.",
+      "sources": [
+        [
+          "Панорама",
+          "https://yandex.com/maps/11062/kislovodsk/?l=stv%2Csta&panorama%5Bpoint%5D=42.715561%2C43.903015&panorama%5Bdirection%5D=180%2C0&panorama%5Bfull%5D=true"
+        ],
+        [
+          "Панорама",
+          "https://yandex.com/maps/11062/kislovodsk/?l=stv%2Csta&panorama%5Bpoint%5D=42.715499%2C43.903051&panorama%5Bdirection%5D=347%2C0&panorama%5Bfull%5D=true"
+        ]
+      ]
+    },
+    "october37": {
+      "name": "Улица 40 лет Октября, 37 и 37Б",
+      "category": "apart",
+      "at": "2026-12-24T21:33:02.703Z",
+      "camera": [
+        -1546,
+        -1885,
+        192,
+        1.54,
+        0.48
+      ],
+      "note": "Разделены две девятиэтажные секции. По панораме дома 37 уточнены тёмный цоколь, прямоугольные окна и кирпичные вставки. Отделка 37Б оценена по соседнему корпусу.",
+      "sources": [
+        [
+          "Панорама",
+          "https://yandex.com/maps/11062/kislovodsk/?l=stv%2Csta&panorama%5Bpoint%5D=42.701372%2C43.916667&panorama%5Bdirection%5D=294%2C0&panorama%5Bfull%5D=true"
+        ],
+        [
+          "Жилой комплекс",
+          "https://m2.ru/kislovodsk/novostroyki/zhk-po-ul-40-let-oktyabrya-10223/"
+        ]
+      ]
+    },
+    "lenin73": {
+      "name": "Ленинградская улица, 73",
+      "category": "apart",
+      "at": "2026-12-24T21:33:02.703Z",
+      "camera": [
+        -1424,
+        -1960,
+        92,
+        -0.41,
+        0.38
+      ],
+      "note": "Добавлена отсутствовавшая пятиэтажная секция. Сверены контур и этажность. За деревьями видна только часть фасада.",
+      "sources": [
+        [
+          "Контур",
+          "https://www.openstreetmap.org/way/12902324"
+        ],
+        [
+          "Карточка дома",
+          "https://domscanner.ru/houses/stavropolskiy-kray/g-kislovodsk-555ff77/ul-leningradskaya-f29acca/73-652d3b9c/"
+        ]
+      ]
+    },
+    "kuibyshev": {
+      "name": "Улица Куйбышева, 4 и 7",
+      "category": "apart",
+      "at": "2026-12-24T21:33:02.703Z",
+      "camera": [
+        -407,
+        -896,
+        234,
+        1.27,
+        0.58
+      ],
+      "note": "Уточнены витрины, парапеты балконов и тёмные основания двух корпусов. На доме 4 часть нижнего этажа закрывает подпорная стена.",
+      "sources": [
+        [
+          "Панорама",
+          "https://yandex.com/maps/11062/kislovodsk/?l=stv%2Csta&panorama%5Bpoint%5D=42.715536%2C43.907235&panorama%5Bdirection%5D=290%2C0&panorama%5Bfull%5D=true"
+        ],
+        [
+          "Панорама",
+          "https://yandex.com/maps/11062/kislovodsk/?l=stv%2Csta&panorama%5Bpoint%5D=42.714938%2C43.908702&panorama%5Bdirection%5D=272%2C0&panorama%5Bfull%5D=true"
+        ]
+      ]
+    },
+    "shaumyan31": {
+      "name": "Улица Шаумяна, 31/33",
+      "category": "apart",
+      "at": "2026-12-24T21:33:02.703Z",
+      "camera": [
+        -575,
+        -157,
+        177,
+        1.21,
+        0.49
+      ],
+      "note": "Сверены ступенчатые карнизы, светло-розовая отделка и тёмные оконные блоки. Число этажей уточнено по видимой части фасада, дворовая сторона требует проверки.",
+      "sources": [
+        [
+          "Панорама",
+          "https://yandex.com/maps/11062/kislovodsk/?l=stv%2Csta&panorama%5Bpoint%5D=42.713142%2C43.901422&panorama%5Bdirection%5D=251%2C0&panorama%5Bfull%5D=true"
+        ],
+        [
+          "Апартаменты",
+          "https://travel.yandex.ru/hotels/kislovodsk/shaumiana-31-33-411045163/"
+        ]
+      ]
     }
   }
 }

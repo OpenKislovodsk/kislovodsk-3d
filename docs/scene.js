@@ -1,4 +1,6 @@
-import {addBlocks,blockStyle,blockDetails} from './city-corrections.js?v=206'
+import {addressStyles,prepareAddresses,addressFront,sevenStars} from './address-buildings.js?v=5'
+import {churchBuildings,registerChurches,renderChurches} from './churches.js?v=3'
+import {addBlocks,blockStyle,blockDetails} from './city-corrections.js?v=207'
 import {pedestrianSpeech} from './pedestrianSpeech.js?v=1'
 import {fountainSound} from './fountainSound.js?v=6'
 import {walkerRadius,walkingHorn,carTop,vehicleFootprint,vehicleSurface,twoWheelers} from './walkTraffic.js?v=369'
@@ -393,7 +395,7 @@ import {firstEast} from './firstEast.js?v=1'
 import {firstWest} from './firstWest.js?v=1'
 import {firstNorth} from './firstNorth.js?v=1'
 import {vokzalSlope,paintSlope,slopeBays} from './vokzalSlope.js?v=2'
-import {vokzalShops} from './vokzalShops.js?v=2'
+import {vokzalShops,stationOffice} from './vokzalShops.js?v=3'
 import {stationDrive,paintStationDrive,stationBays,addStationPaving,paintStationPaving} from './stationDrive.js?v=2'
 import {marksWalk,paintMarks} from './marksWalk.js?v=350'
 import {marksArcade} from './marksArcade.js?v=1'
@@ -419,9 +421,9 @@ import {pobedy151,paint151,bays151,liftPaths151} from './pobedy151.js?v=1'
 import {over151,paintOver151} from './over151.js?v=1'
 import {fuel151,paintFuel151} from './fuel151.js?v=1'
 import {euro157,paintEuro157} from './euro157.js?v=1'
-import {pobedy94,paint94,bays94} from './pobedy94.js?v=1'
+import {pobedy94,paint94,bays94} from './pobedy94.js?v=2'
 import {grill76,paintGrill76} from './grill76.js?v=1'
-import {grand94,paintGrand94} from './grand94.js?v=1'
+import {grand94,paintGrand94} from './grand94.js?v=2'
 import {dom98,paintDom98} from './dom98.js?v=1'
 import {market68,paintMarket68} from './market68.js?v=1'
 import {pobedy77,paint77} from './pobedy77.js?v=1'
@@ -433,7 +435,7 @@ import {sport14} from './sport14.js?v=1'
 import {fence43,mchsGate,paintGate} from './fence43.js?v=1'
 import {fuel43,paintFuel43} from './fuel43.js?v=1'
 import {lyceum,paintLyceum,lyceumPaving,lyceumBays} from './lyceum.js?v=1'
-import {pobedy37,paintStop} from './pobedy37.js?v=1'
+import {pobedy37,paintStop} from './pobedy37.js?v=3'
 import {crossingBlock,paintApproaches} from './pobedy-crossing.js?v=2'
 import {paintCircus,circusSquare,circusPaving} from './circus-square.js?v=2'
 import {shopBays,shopFront,shopWalk,paintShop,arcade} from './pobedy29.js?v=1'
@@ -544,7 +546,7 @@ let updateEarth
 const seasons=['summer','winter','spring','fall']
 const seasonMonths={spring:3,summer:6,fall:9,winter:0}
 let sky,weather,pins,season='summer',winter=false
-import {register} from './catalog.js?v=350'
+import {register} from './catalog.js?v=352'
 import {miraBuildings,miraQuarter,paintMiraQuarter} from './mira-quarter.js?v=2'
 import {krepostMuseum,museumGatePassage} from './krepost-museum.js?v=2'
 import {krepostSanatorium,krepostBuildings} from './krepost-sanatorium.js?v=3'
@@ -570,7 +572,7 @@ import {parkSanatoriumGrade,prepareParkSanatoria} from './parkSanatoria.js?v=1'
 import {dress} from './architecture.js?v=32'
 import {ranges,lakeBed,borgustan} from './ranges.js?v=350'
 import {waterfront} from './waterfront.js?v=37'
-import {landmarks,sportsGrade,sites} from './landmarks.js?v=362'
+import {landmarks,sportsGrade,sites} from './landmarks.js?v=365'
 import {approachView,approachStep} from './map-approach.js?v=2'
 import {stationHands,cityClocks} from './moscow-clock.js?v=134'
 import {pineWalks,middleParkClear,prepareMiddlePark,pineGrade} from './middle-park.js?v=368'
@@ -587,7 +589,7 @@ import {castleBuildings,castleWater,castleTreeClear,castleCliff,castleComplex,ad
 import {honeyElevation,westTerrain,honeyDetail,honeyGroundPaint,westLimit} from './honeyTerrain.js?v=1'
 import {honeyFalls,honeyComplex,honeyDecks,registerHoney} from './honeyWaterfalls.js?v=1'
 let honeyData,westHeight,westernGround,honeyDetailGround,honeyWaters
-import {loadModels} from './model-library.js?v=13'
+import {loadModels} from './model-library.js?v=14'
 import {citySound} from './sound.js?v=354'
 import {miniMap} from './minimap.js?v=354'
 let sound,groundMode,radar,updateClocks,relays,atlas,art,lake,waters,glassJet,parkJets,resortJets,ridgeData,mountains
@@ -1795,6 +1797,17 @@ function registerDistricts(){
  [1684,'Городская стоматологическая поликлиника',-201,-428,56,-1.12,2,'eee4cd','7c8a83',3,'#32678c','СТОМАТОЛОГИЯ','Курортный бульвар 7 стоматология'],
  [1539,'Курортная поликлиника',-208,-210,73,-1.34,3,'edcf93','697978',4,'#55483c','КУРОРТНАЯ ПОЛИКЛИНИКА','Курортный бульвар'],
  [185,'Кисловодский медицинский колледж',-695,-2376,144,2.1,3,'c4a381','9c9688',0,'#235b9b','МЕДИЦИНСКИЙ КОЛЛЕДЖ','медколледж Умара Алиева 37'],
+ [287,'Музыкальная школа №1',-93,-1755,105,-1.27,3,'e4ddcc','88624e',1,'#71513f','МУЗЫКАЛЬНАЯ ШКОЛА № 1','проспект Победы 37'],
+ [12600,'Гимназия №19',-1116,-2440,139,.72,3,'ded4c1','8c7771',4,'#5d7181','ГИМНАЗИЯ № 19','улица Марины Расковой школа 19'],
+ [3659,'ВаЛенсия',-301,-795,50,-1.26,2,'e3d8c0','67737a',0,'#81533e','ВаЛенсия','Валенсия'],
+ [2744,'Красивая улица 30/1',-603,-3265,72,-.7,2,'c6a481','837870',3,'#73523e','30/1','Дино парк'],
+ [2700,'Красивая улица 7А',-412,-3341,65,-.74,2,'d6cbbc','736c63',1,'#69564e','7А','Красивая 7а'],
+ [5515,'Московская улица 8А',84,-1849,44,.35,2,'d6caba','857567',1,'#6c5e51','8А','Московская 8а'],
+ [2753,'улица Кирова 33',137,-1146,79,1.33,3,'ded5c5','746657',1,'#70675d','33','Кирова 33'],
+ [3208,'улица Тюленева 18',-192,-913,116,-.85,3,'e0d5c6','8e8175',7,'#6e5a4d','18','Тюленева 18'],
+ [280,'Озёрная улица 28 · госпиталь',-2051,-1983,120,.68,3,'dacdb9','737d81',3,'#626f72','28','Озерная 28 госпиталь'],
+ [267,'Озёрная улица 28 · корпус',-2301,-1979,107,.59,3,'e0d3bf','7e837e',2,'#786d63','28','Озерная 28'],
+ [266,'Озёрная улица 28 · западный корпус',-2356,-1929,80,-.7,3,'e4d6c7','7e7d74',1,'#6f7574','28','Озерная 28'],
  [4273,'Свято-Никольская классическая гимназия',-186,672,76,.04,3,'e4a397','79584e',1,'#723833','ГИМНАЗИЯ','православная Свято Никольская гимназия'],
  [3136,'Сбербанк',-324,-1450,106,1.08,3,'e0dfd6','869596',2,'#16845b','СБЕРБАНК','Куйбышева 51 сбер'],
  [2825,'ТЦ «Кристалл»',-646,-924,106,-.83,8,'c5c6c6','90969a',3,'#324967','КРИСТАЛЛ','Горького 14 торговый центр Спортмастер'],
@@ -1811,8 +1824,8 @@ function registerDistricts(){
 function districtDetails(entry,b,id,base,top){
  const [,,floors,,,a]=b,h=top-base,step=h/floors,{accent,label}=entry
  const white='#fcf8ed',glass=id===2825?'#365771':'#527084',stone='#ada698'
- const school=id===4273,classic=id===1539,shop=id===3130||id===2825,bank=id===3136
- const width=id===198?13:id===185?12:shop?11:school?5:8
+ const school=id===4273,education=id===287||id===12600,classic=id===1539,shop=id===3130||id===2825,bank=id===3136
+ const width=id===198?13:id===185?12:shop?11:education?11:school?5:8
  let area=0,front
  for(let j=0;j<a.length-2;j+=2)area+=a[j]*a[j+3]-a[j+1]*a[j+2]
  art.level('public',1250)
@@ -1827,8 +1840,8 @@ function districtDetails(entry,b,id,base,top){
   box(0,h,.04,L+.32,.42,.55,classic||school?white:'#909da2')
   if(school)for(let k=0;k<count*2;k++)box((k+.5)*w/2-L/2,h+.47,0,.68,.68,.5,white)
   for(let f=0;f<floors;f++){
-   const y=step*(f+.55),ribbon=id===2825||(!f&&(bank||shop))
-   if(f&&(classic||school||shop||id===185||bank))box(0,step*f,.1,L,.22,.38,shop?accent:white)
+   const y=step*(f+.55),ribbon=id===2825||(!f&&(bank||shop||id===2744||id===3659))
+   if(f&&(classic||school||education||shop||id===185||bank))box(0,step*f,.1,L,.22,.38,shop?accent:white)
    for(let i=0;i<count;i++){
     const t=(i+.5)*w-L/2,ww=w*(ribbon?.96:classic||school?.44:id===185?.75:.61),wh=step*(ribbon?.74:school?.55:.5)
     if(!f&&main&&abs(t)<width*.42)continue
@@ -1847,7 +1860,7 @@ function districtDetails(entry,b,id,base,top){
     }
    }
   }
-  if(id===198||school||classic||id===241||id===185){
+  if(id===198||school||education||classic||id===241||id===185){
    const stride=id===198?2:school?1:3
    for(let i=0;i<=count;i+=stride)box(i*w-L/2,h/2,.14,.37,h,.43,id===198?'#bcb7aa':id===241?'#a1c6c6':white)
   }
@@ -1931,6 +1944,7 @@ function buildings(){
  const groups=new Map()
  for(let id=0;id<city.b.length;id++){
   let [k,h,f,src,title,a]=city.b[id],pts=[]
+  if(churchBuildings.has(id)||src==='church')continue
   const engelsStyle=engelsFrontStyle[id]
   if(engelsStyle){
    if(engelsStyle.kind)city.b[id][0]=k=engelsStyle.kind
@@ -1953,11 +1967,6 @@ function buildings(){
   if(id===8629)continue // Rebuilt in olStreet
   if(id===189||id===201){k=city.b[id][0]='apart';f=city.b[id][2]=5;h=city.b[id][1]=15.9}
   if(id===3135||id===2709||id===3667||id===3458||id===3669)continue
-  if(id===2788||id===2787){
-   k=city.b[id][0]='apart'
-   f=city.b[id][2]=8
-   h=city.b[id][1]=25.9
-  }
   if(id===11973||id===2745||id===2834||id===3451||id===3664||id===14799||id===2511||id===10760)continue
   if(id===2856||id===5505||id===1591)continue
   if(id===5500||id===5502)continue
@@ -2018,7 +2027,9 @@ function buildings(){
    const datum=entry.campus.datum??entry.campus
    base=height(datum.x,datum.z);top=base+h;low=min(low,base-1)
   }
+  const address=addressStyles.get(id)
   const block=blockStyle(title)
+  if(id===1760)stationOffice(art,base)
   const tower=id===2839&&title==='улица 40 лет Октября 6'
   if(tower)octoberSix(art,a,base,top)
   if(id===2792)leninSix(art,height,base)
@@ -2046,7 +2057,7 @@ function buildings(){
    else if(id!==1569&&id!==1567)dress(art,entry,city.b[id],id,base,top,height,d.r,city.b)
   }
   const pobedyStyle=pobedy157Style[id]
-  const localRoof=block?.roof??pobedyStyle?.roof??upperKutFinishes[id]?.roof??({2:'#7d8587',9:'#bcbdb8',1782:'#284e87',2569:'#687777',[terminalBuilding]:'#7e8683'})[id]??engelsStyle?.roof??osipStyle?.roof??({12062:'#724335',7894:'#6f5651',7895:'#94374e',7896:'#756460',16435:'#777573',16436:'#85847c',7902:'#a4503c',1569:"#7d3036",1567:"#686568"})[id]??villaRoofs[id]??(id===1752?'#74665e':id===3578?'#684537':id===3524?'#777974':lakeRoof[id]??ostRoof[id]??kirRoof[id]??zanRoof[id]??medRoof[id]??octRoof[id]??erRoof[id]??lomRoof[id]??podRoof[id]??(id===16589?'#ad4134':voyRoof(id))),localWall=pobedyStyle?.wall??upperKutFinishes[id]?.wall??engelsStyle?.wall??osipStyle?.wall??({2:'#b0b4b1',9:'#e7e6df',[terminalBuilding]:'#969c9a',12062:'#f5f2e4',7894:'#afa394',7895:'#eee7d8',7896:'#b8b5a7',16435:'#eee9e0',1569:"#b54d58",1567:"#bcb0a1"})[id]??villaWalls[id]??(id===1752?'#f3ede4':kolColors[id]??clinicColors[id]??mirColors[id]??(id===7918?'#dd9a67':id===15662?'#d6b061':id===1642?'#e4d9bf':lakeWall[id]??ostWall[id]??kirWall[id]??zanWall[id]??medWall[id]??octWall[id]??erWall[id]??lomWall[id]??podWall[id]??voyWall(id)))
+  const localRoof=address?.roof??block?.roof??pobedyStyle?.roof??upperKutFinishes[id]?.roof??({3666:'#787a77',2:'#7d8587',9:'#bcbdb8',1782:'#284e87',2569:'#687777',[terminalBuilding]:'#7e8683'})[id]??engelsStyle?.roof??osipStyle?.roof??({12062:'#724335',7894:'#6f5651',7895:'#94374e',7896:'#756460',16435:'#777573',16436:'#85847c',7902:'#a4503c',1569:"#7d3036",1567:"#686568"})[id]??villaRoofs[id]??(id===1752?'#74665e':id===3578?'#684537':id===3524?'#777974':lakeRoof[id]??ostRoof[id]??kirRoof[id]??zanRoof[id]??medRoof[id]??octRoof[id]??erRoof[id]??lomRoof[id]??podRoof[id]??(id===16589?'#ad4134':voyRoof(id))),localWall=address?.wall??pobedyStyle?.wall??upperKutFinishes[id]?.wall??engelsStyle?.wall??osipStyle?.wall??({2:'#b0b4b1',9:'#e7e6df',[terminalBuilding]:'#969c9a',12062:'#f5f2e4',7894:'#afa394',7895:'#eee7d8',7896:'#b8b5a7',16435:'#eee9e0',1569:"#b54d58",1567:"#bcb0a1"})[id]??villaWalls[id]??(id===1752?'#f3ede4':kolColors[id]??clinicColors[id]??mirColors[id]??(id===7918?'#dd9a67':id===15662?'#d6b061':id===1642?'#e4d9bf':lakeWall[id]??ostWall[id]??kirWall[id]??zanWall[id]??medWall[id]??octWall[id]??erWall[id]??lomWall[id]??podWall[id]??voyWall(id)))
   if(localRoof)roof.set(localRoof)
   if(localWall)color.set(localWall)
   const wallTone=['#e3dbca','#c4b8aa','#e4dfd4','#cac1ae','#d2b7a0','#d3cabe','#ded6c9']
@@ -2054,7 +2065,7 @@ function buildings(){
   function vertex(p,y,u,v,col){g.p.push(p.x,y,p.y);g.uv.push(u,v);g.rgb.push(col.r,col.g,col.b)}
   let begin=g.rgb.length
   const tris=T.ShapeUtils.triangulateShape(pts,[])
-  if(block||tower||id===2||id===9||pobedyStyle?.flat||id===terminalBuilding||engelsStyle?.flat||entry||rounded||lakeWall[id]||clinicColors[id]||mirColors[id]||id===7918||id===15662||id===1642||id===4564||id===6186||id===3469){
+  if(id===3666||id===1760||address||block||tower||id===2||id===9||pobedyStyle?.flat||id===terminalBuilding||engelsStyle?.flat||entry||rounded||lakeWall[id]||clinicColors[id]||mirColors[id]||id===7918||id===15662||id===1642||id===4564||id===6186||id===3469){
    for(const tri of tris)for(const j of tri)vertex(pts[j],top,0,0,roof)
   }else{
    roofscape(pts,tris,id,k,f,(p,h)=>vertex(p,top+h,0,0,roof))
@@ -2062,7 +2073,7 @@ function buildings(){
   for(let i=begin;i<g.rgb.length;i+=9)g.ids.push(id)
   g.roofs.push([begin,g.rgb.length,roof,new C(localRoof??(id===8659||id===8660||id===8684?'#a4a5a2':id===8617?'#764d3a':id===8561?'#797c7b':id===8556?'#938a7b':id===8831?'#ad4932':id===8832||id===8833?'#979da2':entry?roofs[id]||'#'+entry.roof:roofTone(id,a)))])
   if(id===2)pobedy124(art,city.b[id],base,top,height)
-  const customEdges=block?blockDetails(art,city.b[id],base,top,block):id===9?pobedy134(art,a,base,top,height)
+  const customEdges=id===3666?sevenStars(art,base,a):address?addressFront(art,id,city.b[id],base,top):block?blockDetails(art,city.b[id],base,top,block):id===9?pobedy134(art,a,base,top,height)
    :pobedyStyle?pobedy157Front(art,id,a,base,top,height)
    :engelsStyle?engelsFront(art,id,a,base,top):osipStyle?osipFront(art,id,a,base,top,height):null
   const wallStart=g.rgb.length
@@ -2081,7 +2092,7 @@ function buildings(){
     if(j===3||j===10)q=q.clone().lerp(p,2.68/p.distanceTo(q))
     if(j===4||j===11)p=p.clone().lerp(q,2.68/p.distanceTo(q))
    }
-   const plain=tower||id===2||id===terminalBuilding||customEdges?.has(j)||entry||(id===2775&&(j<=9||j>=20))||rounded||lakeWall[id]||(kolColors[id]&&q.x>p.x&&q.y>=p.y)
+   const plain=id===1760||tower||id===2||id===terminalBuilding||customEdges?.has(j)||entry||(id===2775&&(j<=9||j>=20))||rounded||lakeWall[id]||(kolColors[id]&&q.x>p.x&&q.y>=p.y)
    let len=p.distanceTo(q),w=round(len/3.6)/8
    if(!len)continue
    for(let [a1,u,y,v] of [[p,0,base,0],[q,w,base,0],[q,w,top,f/8],[q,w,top,f/8],[p,0,top,f/8],[p,0,base,0]])vertex(a1,y,plain?0:seed+u,plain?0:seed+v,color)
@@ -2751,6 +2762,7 @@ async function setup(){
  art=studio(scene);terrain();mountains=ranges(scene,ridgeData,height)
  await paintStep(72)
  buildings()
+ renderChurches(art,height,atlas)
  raduga(art,height,atlas.keys.get('r38').n)
  busDistrict(scene,art,height)
  drawTerminal(scene,art,height,city)
@@ -4703,6 +4715,8 @@ async function start(){
  registerHoney(atlas,places)
  addAtlasBuildings(city.b,places,atlas)
  addBlocks(city,places)
+ registerChurches(city.b,places,atlas)
+ prepareAddresses(city.b,places)
  applyBuildingCoverage(city.b,await coverage,roofs,atlas.facades)
  if(embedded){
   // Fetch in the background, but keep the heavy geometry build off the first screen.

@@ -179,3 +179,9 @@
 - Победы, 151. Девять этажей по [карточке дома](https://nashdom.info/building/d-470272), [вид с проспекта](https://yandex.com/maps/11062/kislovodsk/?l=stv%2Csta&panorama%5Bpoint%5D=42.7269%2C43.93606&panorama%5Bdirection%5D=278%2C13&panorama%5Bfull%5D=true).
 - Ленина, 24. Пансионат по [городскому перечню проектов](https://kislovodsk-kurort.org/uploads/images/docum/ekonomika/1_2022/---2021-_2_3.pdf#page=8). Девять уровней по [виду с улицы](https://yandex.com/maps/11062/kislovodsk/?l=stv%2Csta&panorama%5Bpoint%5D=42.73116%2C43.90106&panorama%5Bdirection%5D=158%2C32&panorama%5Bfull%5D=true), оценка.
 - Дзержинского, 20. Сохранён исходный контур. [Домпаспорт](https://dompassport.ru/ulica/kislovodsk/dzerzhinskogo/) указывает 11 этажей. В модели девять видимых уровней по [панораме](https://yandex.com/maps/11062/kislovodsk/?l=stv%2Csta&panorama%5Bpoint%5D=42.72819%2C43.9035&panorama%5Bdirection%5D=65%2C13&panorama%5Bfull%5D=true) и [объявлению о квартире](https://realty.yandex.ru/offer/7567068763317880813/).
+
+## Храмы и адресные фасады Кисловодска
+
+Геометрия построена вручную. Для Крестовоздвиженской церкви использованы [исторические и современные виды](https://sobory.ru/article/?object=00978) и панорама Западной улицы. Для остальных храмов использованы фотографии из [каталога храмов Кисловодска](https://sobory.ru/article/?object=00787), [сайт прихода](https://kislovodsk-6.cerkov.ru/) и городской путеводитель. Состояние храма святой Нины показано на август 2026 года.
+
+Контуры домов и большого Пантелеимоновского храма взяты из OpenStreetMap. Для этажности и отделки использованы [карточки домов на проспекте Победы](https://xn--d1aqfbaa1ao.xn--p1ai/list.php?uid=62925), фотографии и панорамы Яндекс Карт. Фотографии служили ориентирами для моделирования. Ссылки на отдельные ракурсы и замечания о точности приведены в журнале проверки.

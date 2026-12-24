@@ -71,8 +71,8 @@ function pavilion(p){
  }
  p.box(0,3.36,5.3,18.3,.1,.19,bronze)
  p.box(0,4.62,5.34,18.3,.085,.18,ivory)
- p.sign(-4.9,3.97,5.42,5.47,1.13,'ЦВЕТЫ   24/7',ivory,'#3b3330',true)
- p.sign(5.27,3.97,5.42,3.96,.93,'ГИРОС','#6b3023',ivory,true)
+ p.sign(-4.9,3.97,5.42,5.47,1.13,'ЦВЕТЫ',ivory,'#3b3330',true)
+ p.sign(5.27,3.97,5.42,3.96,.93,'ART GIROS','#6b3023',ivory,true)
  const flower=p.frame(-8.55,4.58,5.56)
  flower.part('cyl',0,0,0,1.53,.25,1.53,ivory,0,0,0,pi/2)
  for(let i=0;i<8;i++)flower.part('orb',.22*Math.cos(i*pi/4),.22*Math.sin(i*pi/4),.15,.43,.4,.11,i%2?'#c55271':'#e58693')
@@ -97,7 +97,7 @@ export function pobedy37(art,height){
   return art.place(x,height(x,z),z,angle+turn)
  }
  art.level('public',880)
- art.identify('проспект Победы, 37/1')
+ art.identify('Цветочный павильон · проспект Победы, 37/1')
  pavilion(at(13.4,-20.8))
  art.identify(null)
  art.level('public',430)

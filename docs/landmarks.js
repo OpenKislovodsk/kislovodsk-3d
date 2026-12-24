@@ -1,6 +1,6 @@
+import {churches} from './churches.js?v=3'
 import {landau} from './landau.js?v=1'
 import {cathedralSDF} from './plaza.js?v=41'
-import {cupola} from './architecture.js?v=32'
 const {abs,min,max,floor,cos,sin,PI,hypot,atan2}=Math
 const plaster='#fff9e9',stone='#dec094',slate='#637983',bronze='#645142',metal='#5c6765',water='#59c3cf',gold='#e6b959',leaf='#367345'
 function col(o,x,z,h,r=.35,c=plaster){
@@ -90,7 +90,6 @@ function main(studio,at,height,atlas){
   air.box(s*7.9,4.68,0,8.3,.48,4.19,plaster)
  }
  fountain(at(122,584),4.3)
- cupola(at(1696,-3581),2.8)
  roses(studio,at)
 }
 const glass='#6d858e'
@@ -887,17 +886,34 @@ function temples16(studio,height,church){
   }
   arched(q,0,1.38,17.8,5.51,7.53,shadow,'#684938')
   for(let k=0;k<7;k++)q.box(0,-.9+k*.1,20.93-k*.46,9.2,2.2+.2*k,.59,shadow)
+  // Светлый архивольт, узкие проёмы над порталом и карниз вдоль боковых глав.
+  for(const x of [-4.18,-2.09,0,2.09,4.18]){
+   arched(q,x,9.59,18.05,.98,1.33,trim,x===0?'#a37535':window)
+  }
+  for(const x of [-10.31,10.31]){
+   for(const s of [-1,1])arched(q,x+s*1.22,16.27,13.7,.84,2.13,trim,window)
+   for(const v of [5.1,15.64,19.04])q.box(x,v,13.62,6.29,.42,.54,trim)
+   for(let j=0;j<18;j++){
+    const a=j*PI/18,b=a+PI/18
+    q.rod(x+3.28*cos(a),18.93+3.28*sin(a),13.77,x+3.28*cos(b),18.93+3.28*sin(b),13.77,.25,trim)
+   }
+  }
+  for(const r of [3.18,3.63,4.08])for(let j=0;j<18;j++){
+   const a=j*PI/18,b=a+PI/18
+   q.rod(r*cos(a),5.1+r*sin(a),18.14,r*cos(b),5.1+r*sin(b),18.14,.25,r===3.63?shadow:trim)
+  }
+  for(const s of [-1,1])q.box(s*3.55,3.22,18.15,.56,3.8,.68,trim)
  }
  c.box(0,24,0,12,5.6,12,ivory)
  dome(c.frame(0,26.8,0),5.24,7.41,true)
  // Three enamel icon panels in the tympana.
  for(let side of [0,1,2]){
   const f=c.frame(0,0,0,side*PI/2)
-  f.part('orb',0,22.43,18.02,4.9,4.9,.21,gilt)
-  f.part('orb',0,22.43,18.11,4.51,4.51,.2,'#315675')
-  f.part('orb',0,22.87,18.2,2.14,2.14,.16,'#dfb14f')
-  f.part('orb',0,22.7,18.28,1.47,1.72,.16,'#b78961')
-  f.part('orb',0,21.42,18.25,2.78,1.33,.2,'#925245')
+  f.part('orb',0,22.43,18.02,2.34,2.34,.21,gilt)
+  f.part('orb',0,22.43,18.11,2.12,2.12,.2,'#315675')
+  f.part('orb',0,22.87,18.2,.96,.96,.16,'#dfb14f')
+  f.part('orb',0,22.7,18.28,.71,.79,.16,'#b78961')
+  f.part('orb',0,21.92,18.25,1.35,.62,.2,'#925245')
  }
  return
  }
@@ -1013,8 +1029,25 @@ function surbVardan(studio,height){
   const side=o.frame(s*4.77,0,-1,-s*PI/2)
   for(let u of [-7,-5,5,7])arched(side,u,2.25,.04,.86,4.65,trim,glass,true)
   for(let u of [-1.4,0,1.4])arched(side,u,2.18,1.02,.86,u?4.8:5.86,trim,glass,true)
+  arched(side,0,7.46,1.02,1.53,2.81,trim,glass,true)
+  side.box(0,7.17,1.08,6.46,.32,.47,trim)
   for(let u of [-2.96,2.96])side.box(u,4.52,1,.37,7.34,.33,rust)
   const porch=o.frame(s*5.47,0,4.32,-s*PI/2)
+  const rear=o.frame(s*5.47,0,-5.79,-s*PI/2)
+  rear.box(0,.18,-.18,7.19,.62,1.46,pave)
+  rear.box(0,4.56,-.21,7.3,.26,1.83,red,0,0,0,-.17)
+  for(const u of [-3.48,-1.16,1.16,3.48]){
+   rear.box(u,1.88,0,.43,3.46,.51,pink)
+   for(const y of [.29,3.43])rear.box(u,y,0,.59,.19,.63,trim)
+  }
+  for(const u of [-2.32,0,2.32]){
+   for(let j=0;j<16;j++){
+    const a=j*PI/16,b=a+PI/16
+    rear.rod(u+1.16*cos(a),3.43+.9*sin(a),.11,u+1.16*cos(b),3.43+.9*sin(b),.11,.21,trim)
+   }
+   for(let k=-4;k<=4;k++)rear.box(u+k*.24,1.05,.08,.04,1.02,.05,'#503e37')
+   rear.box(u,1.51,.08,2.26,.06,.07,'#503e37')
+  }
   const iron='#50433e'
   for(const u of [-3.78,-1.26,1.26,3.78]){
    porch.box(u,1.81,0,.42,3.35,.56,pink)
@@ -1031,6 +1064,12 @@ function surbVardan(studio,height){
   porch.box(0,4.57,-.21,8.2,.23,1.86,red,0,0,0,-.17)
  }
  const facade=o.frame(0,0,7.81)
+ facade.box(0,4.6,.44,4.81,.32,1.35,trim)
+ for(const s of [-1,1]){
+  facade.box(s*2.02,2.46,.98,.35,4.36,.38,rust)
+  facade.box(s*2.02,4.39,.98,.56,.42,.56,trim)
+  facade.box(s*1.19,5.19,.98,2.62,.21,1.62,red,0,-s*.43)
+ }
  facade.box(0,3.52,0,8.94,6.46,.4,pink)
  gable(facade.frame(0,0,-.2),9.87,1.15,6.58)
  arched(facade,0,.83,.28,2.22,3.57,trim,'#694935')
@@ -1118,6 +1157,7 @@ export function landmarks(studio,atlas,height,scene,models=new Map()){
  boulevard(studio,scene,height)
  for(let [key,h] of Object.entries({p1:14,p2:12,p7:4.6,p10:10,p12:8,p13:10.4,s22:6.1,s60:2.75,p17:26,p18:10,s83:10}))atlas.keys.get(key).top=h
  let covered=new Set([...atlas.facades.values()].map(e=>e.rec.code))
+ for(const [key] of churches)covered.add(key)
  for(let rec of atlas.records){
   const {code,x,z}=rec
   if(['s14','s81','pineSteps','pineView','teaHouse','p8','p9','s16','s22','s46','miraMuseumSquare','smallCascade'].includes(code))continue
