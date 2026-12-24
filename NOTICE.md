@@ -60,3 +60,6 @@
 Модели, адаптация транспорта, движение и пешеходы — [mxmsmnv](https://github.com/mxmsmnv/kislovodsk-3d/tree/c9a1c3dccaddaa3300328122d673698daf2568ce). Лицензии отдельных моделей указаны в каталогах выше.
 
 Маршрут № 1 воссоздан по воспоминанию о рейсе «Автовокзал — улица Гагарина». Для привязки использованы современные дороги и [перечень маршрутов у автовокзала](https://stavtrans.ru/kislovodsk/stations/avtovokzal/). Заводской облик автобуса сопоставлен с [музейным Икарусом-280](https://transport.mos.ru/mostrans/all_news/129194). Модель Rail Island Factory адаптирована по [условиям библиотеки](docs/cars/yard/index.html).
+
+### Терренкуры и панель полёта
+Геометрия шести [маршрутов национального парка «Кисловодский»](https://kispark.ru/routes/), сопоставление с дорожками OpenStreetMap, значок возврата по мотивам эмблемы «Плаза СПА» и компоновка клавиш адаптированы из [форка mxmsmnv](https://github.com/mxmsmnv/kislovodsk-3d/tree/c9a1c3dccaddaa3300328122d673698daf2568ce), MIT. [Источники GPX и схем](https://github.com/mxmsmnv/kislovodsk-3d/blob/c9a1c3dccaddaa3300328122d673698daf2568ce/NOTICE.md). Значки клавиш и взлёта — [Remix Icon 4.9.1](docs/LICENSE-RemixIcon.txt), Remix Design.

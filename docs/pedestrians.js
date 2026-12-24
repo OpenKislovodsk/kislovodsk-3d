@@ -137,7 +137,24 @@ function shape(){
  const profile=[[0,-.5],[.29,-.48],[.45,-.36],[.50,.21],[.46,.38],[.31,.48],[0,.5]]
  return new T.LatheGeometry(profile.map(([x,y])=>new T.Vector2(x,y)),8)
 }
-export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,control,zebras=[],benches=[],vehicle){
+// Fixed local probabilities keep whole parties together and stable as the camera moves.
+export function crowdDensity(records=[]){
+ const sights=records.filter(p=>p.k==='sight'&&p.code!=='ikarus')
+ function fade(distance,inner,outer){
+  const u=clamp((distance-inner)/(outer-inner),0,1)
+  return 1-u*u*(3-2*u)
+ }
+ return (x,z)=>{
+  const base=.01+.49*fade(hypot(x+239,z+8),750,4200)
+  let d=160
+  for(const p of sights){
+   if(abs(p.x-x)<d&&abs(p.z-z)<d)d=min(d,hypot(p.x-x,p.z-z))
+  }
+  return base+(1-base)*fade(d,45,160)
+ }
+}
+export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,control,zebras=[],benches=[],vehicle,records){
+ const density=crowdDensity(records)
  let closePeople
  // The map remains usable on slow connections or a failed model request.
  const ready=typeof window==='undefined'?null:readAsset(new URL('./walk.bin?v=1',import.meta.url))
@@ -145,6 +162,8 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,contr
   .catch(error=>console.warn('Упрощённые модели пешеходов',error))
  const roads=control&&carriageway(map)
  const crossings=control?crosswalks(control,zebras,roads,obstacles):[]
+ const benchDensity=benches.map(({x,z})=>density(x,z))
+ for(const crossing of crossings)crossing.density=density(crossing.x,crossing.z)
  const signals=crossingLights(scene,crossings,control,obstacles)
  const grid=routeIndex(map,entrance,control),limit=touchDevice?108:210,radius=touchDevice?225:345
  const material=new T.MeshLambertMaterial()
@@ -327,7 +346,7 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,contr
    const daylight=clamp(min(hour-5,23-hour)/2,.09,1)
    for(const [i,{x,z,top,yaw}] of benches.entries()){
     const seed=5931+i*113
-    if(hash(seed+11)>daylight||(eye.x-x)**2+(eye.z-z)**2>138**2)continue
+    if(hash(seed+11)>daylight*benchDensity[i]||(eye.x-x)**2+(eye.z-z)**2>138**2)continue
     const y=top-(.49-.085*sizeFor(seed))
     const w=candidate(null,0)
     Object.assign(w,{x,y,z,yaw,seed,seated:true,idle:true,child:false,solo:false,mother:false,owner:false,family:-1,walk:{park:true}})
@@ -335,7 +354,7 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,contr
    for(const walk of crossings){
     if((walk.x-eye.x)**2+(walk.z-eye.z)**2>(radius+12)**2)continue
     for(const agent of walk.walkers){
-     if(hash(agent.seed+11)>daylight)continue
+     if(hash(agent.seed+11)>daylight*walk.density)continue
      const key=agent
      stepCrossing(walk,agent,control,t,contacts.held(key)?contacts.delay:0)
      const w=candidate(key,-agent.seed,true)
@@ -352,14 +371,19 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,contr
      if((a-eye.x)**2+(b-eye.z)**2>(radius+cell)**2)continue
      if(!cache.has(section)){
       if(cache.size>=1200)cache.delete(cache.keys().next().value)
-      cache.set(section,sample(section,obstacles,roads))
+      const walks=sample(section,obstacles,roads)
+      for(const w of walks){
+       const [x,z]=w.path[floor(w.path.length/2)]
+       w.density=density(x,z)
+      }
+      cache.set(section,walks)
      }
      for(const walk of cache.get(section)){
       const {path,length,count,lane,loop}=walk
       const speed=1.07+hash(walk.seed+3)*.48
       for(let k=0;k<count;k++){
        const seed=walk.seed*37+k*13
-       if(hash(seed+11)>daylight)continue
+       if(hash(seed+11)>daylight*walk.density)continue
        const group=party(walk,k,hash(seed+18))
        // Leave room to turn around with the dog or children in front.
        const margin=1.65

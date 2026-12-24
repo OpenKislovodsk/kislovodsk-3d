@@ -290,12 +290,12 @@ export function terrenkurPathMatches(paths){
  return result
 }
 
-function routeLines(id,paths,tile){
- const ids=id==='all'?terrenkurRoutes.map(route=>route.id):[id]
+function routeLines(ids,paths,tile){
  const selected=ids.map(id=>routeById.get(id)).filter(route=>route&&boundsCross(route.bounds,tile))
  if(!selected.length)return []
  const {byRoute,byPath}=terrenkurPathMatches(paths)
  const lines=[]
+ const painted=new Set()
  for(const route of selected){
   const pieces=byRoute.get(route.id).solid
   const plain=[],shared=[]
@@ -303,19 +303,20 @@ function routeLines(id,paths,tile){
   for(const piece of pieces){
    if(!boundsCross(piece.bounds,tile)){endX=Infinity;continue}
    const owners=byPath.get(piece.line)
-   const combined=id==='all'&&owners?.size>1&&owners.has(route.id)&&owners.values().next().value!==route.id
+   const combined=owners?.has(route.id)&&[...owners].some(id=>painted.has(id))
    const segments=combined?shared:plain
    if(segments!==previous||hypot(piece.x-endX,piece.z-endZ)>.16)segments.push([piece.x,piece.z])
    segments.at(-1).push(piece.X,piece.Z)
    endX=piece.X;endZ=piece.Z;previous=segments
   }
+  painted.add(route.id)
   lines.push({route,segments:plain})
   if(shared.length)lines.push({route,segments:shared,shared:true})
  }
  return lines
 }
 function drawLines(c,lines,width){
- c.save();c.globalAlpha=.48;c.lineJoin='round';c.lineCap='round'
+ c.save();c.lineJoin='round';c.lineCap='round'
  function stroke(segments){
   c.beginPath()
   for(const line of segments){
@@ -341,7 +342,80 @@ function drawLines(c,lines,width){
  c.restore()
 }
 
-export function paintTerrenkur(c,id,paths,x,z,b,span){
- const lines=routeLines(id,paths,[x-b-24,z-b-24,x+b+24,z+b+24])
- if(lines.length)drawLines(c,lines,clamp(span/750,.68,8))
+// Draw into the terrain materials only. The normal depth buffer hides paths
+// behind buildings and ridges. No projection to a screen-space canvas.
+export function parkRoutes(T,map,terrain,refresh,mobile){
+ const paths=terrenkurWalkPaths(map)
+ const mask={value:null},enabled={value:false},inputs=[]
+ for(const {material} of terrain){
+  const before=material.onBeforeCompile,key=material.customProgramCacheKey()
+  material.customProgramCacheKey=()=>key+'parkRoutes127'
+  material.onBeforeCompile=(shader,renderer)=>{
+   before.call(material,shader,renderer)
+   shader.uniforms.routeMask=mask
+   shader.uniforms.routesOn=enabled
+   shader.fragmentShader='uniform sampler2D routeMask; uniform bool routesOn;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+    if(routesOn){
+     vec2 routeUV=(groundPos.xz+vec2(384.,192.))/vec2(4352.,2176.);
+     if(all(greaterThan(routeUV,vec2(0.))) && all(lessThan(routeUV,vec2(1.)))){
+      vec4 ink=texture2D(routeMask,routeUV);
+      outgoingLight=mix(outgoingLight,ink.rgb,.86*ink.a);
+     }
+    }
+    #include <opaque_fragment>`)
+  }
+ }
+ const selection=()=>inputs.filter(b=>b.checked).map(b=>b.value).join('+')
+ function render(){
+  const ids=selection().split('+').filter(Boolean)
+  enabled.value=ids.length>0
+  if(!enabled.value){
+   mask.value?.dispose();mask.value=null;refresh();return
+  }
+  const lines=routeLines(ids,paths,[-384,-192,3968,1984])
+  if(!mask.value){
+   const tx=new T.CanvasTexture(document.createElement('canvas'))
+   tx.flipY=false;tx.colorSpace=T.SRGBColorSpace
+   tx.generateMipmaps=false
+   // Widen the ink slightly on overview levels while keeping a narrow
+   // stripe on close approaches. Allocate only when a route is selected.
+   for(let w=mobile?2048:4096;w>=1;w/=2){
+    const c=tx.mipmaps.length?document.createElement('canvas'):tx.image
+    c.width=w;c.height=max(1,w/2)
+    tx.mipmaps.push(c)
+   }
+   mask.value=tx
+  }
+  for(const canvas of mask.value.mipmaps){
+   const ctx=canvas.getContext('2d'),scale=canvas.width/4352
+   ctx.resetTransform();ctx.clearRect(0,0,canvas.width,canvas.height)
+   if(canvas.width<64)continue
+   ctx.scale(scale,scale);ctx.translate(384,192)
+   drawLines(ctx,lines,clamp(2.2/scale,1.4,26))
+  }
+  mask.value.needsUpdate=true
+  refresh()
+ }
+ return {selection,
+  mount(container){
+   const group=document.createElement('section')
+   group.id='parkRoutes';group.hidden=true
+   const title=document.createElement('strong')
+   title.textContent='Терренкуры';group.append(title)
+   for(const {color,name,id,km} of terrenkurRoutes){
+    const row=document.createElement('label')
+    row.className='toggle'
+    row.innerHTML='<i style="--ink:'+color+'"></i>'+name+'<small>'+String(km).replace('.',',')+' км</small><input type="checkbox" role="switch" value="'+id+'">'
+    const input=row.lastChild
+    input.setAttribute('aria-label',name)
+    input.onchange=render;inputs.push(input);group.append(row)
+   }
+   container.append(group)
+  },
+  restore(value=''){
+   const ids=new Set(value.split('+'))
+   for(const b of inputs)b.checked=ids.has(b.value)
+   if(enabled.value||selection())render()
+  }
+ }
 }
