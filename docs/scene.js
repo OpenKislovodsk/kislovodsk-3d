@@ -68,7 +68,7 @@ import {healingCourt,paintHealing} from './healingCourt.js?v=1'
 import {villaFour} from './villaFour.js?v=1'
 import {villaTower} from './villaTower.js?v=1'
 import {villaWest} from './villaWest.js?v=1'
-import {lowerAlley,paintLowerAlley,lowerClear} from './lowerAlley.js?v=1'
+import {lowerAlley,paintLowerAlley,lowerClear} from './lowerAlley.js?v=2'
 import {fortYard,paintFortYard,fortYardBays} from './fortYard.js?v=1'
 import {parkCafe,paintParkCafe} from './parkCafe.js?v=1'
 import {parkGate,paintParkGate,prepareParkGate} from './parkGate.js?v=1'
@@ -436,9 +436,9 @@ import {hotelFront} from './bristol.js?v=1'
 import {bridgeGrove,pobedyStreet,paintPobedy,hotelBays,hotelGrade} from './pobedy.js?v=11'
 import {stationStreet,forecourtHeight} from './vokzalnaya.js?v=2'
 import {addParkPaths,parkPaint,plantPark,parkShrubs} from './park.js?v=2'
-import {prepareLowerPark,paintLowerPark,lowerParkDetails,mirrorPondGrade} from './lower-park.js?v=3'
-import {glassStream,mirrorWaterAt,mirrorPondOutline} from './glass-stream.js?v=3'
-import {paintTerrenkur,setupTerrenkurExplorer} from './terrenkur.js?v=2'
+import {prepareLowerPark,lowerParkCanopy,lowerParkClearing,paintLowerPark,lowerParkDetails,mirrorPondGrade} from './lower-park.js?v=5'
+import {glassStream,mirrorWaterAt,mirrorPondOutline} from './glass-stream.js?v=5'
+import {paintTerrenkur,setupTerrenkurExplorer,terrenkurWalkPaths} from './terrenkur.js?v=3'
 import {railwayScenery,railwayTraffic,terminusPlatformOffset,stationPlatformWalks} from './railway.js?v=3'
 import {updateBoulevard,boulevardClear} from './boulevard.js?v=2'
 import {movement,keyboardNavigation} from './movement.js?v=113'
@@ -446,7 +446,7 @@ import {drone} from './drone.js?v=111'
 import {walk} from './walk.js?v=113'
 import {walkerRadius,walkingHorn,carTop} from './walkTraffic.js?v=2'
 import {clearance} from './clearance.js?v=115'
-import {alignKislovodskayaBridgePaths,buildBridges,postOfficeJunction,paintPostOffice} from './bridges.js?v=21'
+import {alignKislovodskayaBridgePaths,buildBridges,postOfficeJunction,paintPostOffice} from './bridges.js?v=23'
 let riverDecks
 function bridgeGround(x,z){return riverDecks?.deck(x,z,true)??height(x,z)}
 function overBridge(x,z){return !!riverDecks?.at(x,z,2)}
@@ -472,7 +472,7 @@ import {atmosphere,seasonMaterials,lightPins} from './atmosphere.js?v=52'
 import {horizon} from './horizon.js?v=52'
 let updateEarth
 let sky,weather,pins,winter=false
-import {register} from './catalog.js?v=58'
+import {register} from './catalog.js?v=60'
 import {miraBuildings,miraQuarter,paintMiraQuarter} from './mira-quarter.js?v=2'
 import {krepostMuseum,museumGatePassage} from './krepost-museum.js?v=2'
 import {krepostSanatorium} from './krepost-sanatorium.js?v=2'
@@ -481,14 +481,14 @@ import {studio} from './studio.js?v=42'
 import {dress} from './architecture.js?v=19'
 import {ranges,lakeBed,borgustan} from './ranges.js?v=52'
 import {waterfront} from './waterfront.js?v=37'
-import {landmarks,sportsGrade,sites} from './landmarks.js?v=66'
+import {landmarks,sportsGrade,sites} from './landmarks.js?v=68'
 import {ringClearing,isRingPath,addRingPaths,paintRingGround} from './ringMountain.js?v=2'
 import {castleBuildings,castleWater,castleTreeClear,castleCliff,castleComplex,addCastleGround} from './castleGorge.js?v=1'
 import {honeyElevation,westTerrain,honeyDetail,honeyGroundPaint,westLimit} from './honeyTerrain.js?v=1'
 import {honeyFalls,honeyComplex,honeyDecks,registerHoney} from './honeyWaterfalls.js?v=1'
 let honeyData,westHeight,westernGround,honeyDetailGround,honeyWaters
 import {loadModels} from './model-library.js?v=5'
-let relays,atlas,art,lake,waters,glassJet,ridgeData,mountains,lowerParkTrees
+let relays,atlas,art,lake,waters,glassJet,ridgeData,mountains
 let selectedTerrenkur=''
 import * as T from './three.module.min.js'
 import {plaza} from './plaza.js?v=41'
@@ -1317,6 +1317,7 @@ function roadDetail(mat){
 }
 function roads(){
  const {network,junctions}=streetNetwork()
+ const routePaths=terrenkurWalkPaths(d)
  let items=[]
  function add(a,fill,width=0,dash=false){
   let l=Infinity,r=-l,t=l,b=r
@@ -1333,7 +1334,7 @@ function roads(){
   for(let i=2;i<a.length-2;i+=2)water.quadraticCurveTo(a[i],a[i+1],(a[i]+a[i+2])/2,(a[i+1]+a[i+3])/2)
   water.lineTo(a.at(-2),a.at(-1))
   const palette=n==='Аликоновка'?[['#827e62',7.4],['#769799',5.1],['#709696',2.5]]:
-   [['#8b8971',8.4],['#54aac8',6],['#517e82',3.6]]
+   n==='Ольховка'?[['#7b7a68',7.15],['#5c746b',5.3],['#526d65',3.8]]:[['#8b8971',8.4],['#54aac8',6],['#517e82',3.6]]
   for(const [color,w] of palette){
    add(a,color,w*scale);items.at(-1).p=water
   }
@@ -1493,8 +1494,8 @@ function roads(){
   if(abs(x-606)<b+49&&abs(z+4082)<b+48)paintOver151(c)
   if(abs(x-574)<b+42&&abs(z+4154)<b+34)paintFuel151(c)
   if(abs(x-635)<b+25&&abs(z+4292)<b+55)paintEuro157(c)
-  if(abs(x+120)<b+245&&abs(z-456)<b+400)paintLowerPark(c,real,span<=112)
-  if(selectedTerrenkur)paintTerrenkur(c,selectedTerrenkur,d.p,x,z,b,span)
+  if(abs(x+120)<b+245&&abs(z-456)<b+400)paintLowerPark(c,real,span<=112,x,z,b)
+  if(selectedTerrenkur)paintTerrenkur(c,selectedTerrenkur,routePaths,x,z,b,span)
   tx.needsUpdate=true
   return tx
  }
@@ -2057,7 +2058,7 @@ function grow(){
   if(x>15&&x<107&&z> -160&&z< -112)continue
   if(abs(x+347)<7.5&&abs(z-543)<9.6)continue
   if(x>181&&x<207&&z>-570&&z< -548)continue
-  if(x>-12&&x<30&&z>616&&z<886&&lowerClear(x,z)||x>-10&&x<55&&z>704&&z<790&&mirrorWaterAt(x,z))continue
+  if(x>-12&&x<30&&z>616&&z<886&&lowerClear(x,z)||x>-10&&x<55&&z>704&&z<790&&mirrorWaterAt(x,z)||lowerParkClearing(x,z))continue
   if(x>25&&x<42&&z>890&&z<913)continue
   // Keep generated garden trees outside the fenced basketball court.
   if(abs(x+81)<21&&abs(z+1672)<18){
@@ -2074,9 +2075,9 @@ function grow(){
   if(abs(x-1036)<68&&abs(z+48)<44)continue
   if((x-645)**2+(z+262)**2<19**2||(x+341)**2+(z-688)**2<21**2)continue
   if(abs((x-1460)*ca+(z-441)*sa)<61&&abs((z-441)*ca-(x-1460)*sa-7)<149)continue
-   const s=floor(abs(x*19+z*13))%997,kind=speciesAt(x,z,s)
-  const newLowerTree=x>-285&&x<175&&z>180&&z<915&&lowerParkTrees.has(x+','+z)
-  const h=(newLowerTree?8.8:6)+(s%31)*.32
+  const s=floor(abs(x*19+z*13))%997
+  const local=x>-275&&x<146&&z>205&&z<895?lowerParkCanopy(x,z,s):null
+  const kind=local?.kind??speciesAt(x,z,s),h=local?.height??6+(s%31)*.32
   const range=dist>560?r:min(r,(x-ex)**2+(z-ez)**2)
   canopy.draw(put,obstacles,x,height(x,z),z,kind,s,h,range,on.real)
  }
@@ -2694,7 +2695,7 @@ async function setup(){
  for(const build of [depotWalk,depotLot,depotEdge,spaGate])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [forestRoad,forestSlope,forestWall,forestLot,zaryaRoad,zaryaEdge,zaryaPines,prudPost,birchRavine,birchSpan,birchHomes,birchGates,kabLane,kabMid,kabEast,kabWest,cascadeCourt,herzenCourt,volodCourt,parkChestnuts,parkBend,parkCrest,parkClimb,valleyLaneTrees,valleySouth,roseKiosk,roseBirch])build(art,height,d.r,d.p,city.b,city.trees)
  sanPines(art,height,d.r,d.p,city.b,city.trees)
- for(const build of [sanRed,sanWall,sanTrail,healingCourt,villaFour,villaTower,villaWest,parkGate,dzerGate,greenStreet,lowerAlley,parkCafe,fortYard,clinicDrive,clinicCourt,chapelGate,ermGate,mirWall,mirGarden,sapLane,mirPlaza,rowStreet,rowShops,rowSha,rowEsk,gorGate,gorLane,gorSouth,gorWalk,luchTunnel,luchBend,luchCanopy,luchGrove,luchService,safCourt,safIron,safNorth,safPost,galleryCourt,hotelCourt,hallCourt,rebDetail])build(art,height,d.r,d.p,city.b)
+ for(const build of [sanRed,sanWall,sanTrail,healingCourt,villaFour,villaTower,villaWest,parkGate,dzerGate,greenStreet,parkCafe,fortYard,clinicDrive,clinicCourt,chapelGate,ermGate,mirWall,mirGarden,sapLane,mirPlaza,rowStreet,rowShops,rowSha,rowEsk,gorGate,gorLane,gorSouth,gorWalk,luchTunnel,luchBend,luchCanopy,luchGrove,luchService,safCourt,safIron,safNorth,safPost,galleryCourt,hotelCourt,hallCourt,rebDetail])build(art,height,d.r,d.p,city.b)
  for(const build of [kurgStreet,kurgWest,kurgMid,kurgEast])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [interStreet,interEdge,elbrEdge,oktFront,odesFront,liebFront,oktStreet])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [marketFront,gubinEdge,kuibEdge,marketStreet])build(art,height,d.r,d.p,city.b,lampSites)
@@ -2723,6 +2724,7 @@ async function setup(){
  mallStreet(art,height)
  squareDeck(art)
  intersection(art,height)
+ lowerAlley(art,height,d.r,d.p,city.b,lowerParkClearing)
  lowerParkDetails(art,height)
  glassJet=glassStream(scene,art,height)
  parkShrubs(art,city,height)
@@ -4034,7 +4036,7 @@ async function start(){
  alignKislovodskayaBridgePaths(d)
  narrowAdjarskayaDriveway(d.r)
  setBackSchoolHouse(city.b)
- lowerParkTrees=prepareLowerPark(city,d)
+ prepareLowerPark(city,d)
  plantPark(city,d,raw)
  places=raw.map(([n,x,z,k],i)=>[n,x,z,i===6?'spa':i<22?'sight':k==='pin'?'pin':'sight'])
  for(let p of city.poi)if(!places.slice(0,22).some(q=>hypot(q[1]-p[1],q[2]-p[2])<45&&q[3]===p[3]))places.push([...p])

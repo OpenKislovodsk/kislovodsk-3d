@@ -1,4 +1,4 @@
-import {lowerRails} from './lowerAlley.js?v=1'
+import {lowerRails} from './lowerAlley.js?v=2'
 import {prudRails} from './prudBridge.js?v=1'
 import {yanRails} from './yanBridge.js?v=1'
 import {overpassRails} from './northExit.js?v=1'
@@ -187,6 +187,18 @@ function terrain(height,x,z){
  return (a+b<=1?height(u,v)*(1-a-b)+p*a+q*b:height(u+20,v+20)*(a+b-1)+p*(1-b)+q*(1-a))+.05
 }
 
+const ladyLanding=[[62,1.07,.092],[62.35,1.53,.081],[63.2,2.04,.065],[64.1,2.07,.05],[64.9,1.87,.036]]
+
+function ladyLandingAt(x,z,inset=0){
+ if(x<ladyLanding[0][0]||x>ladyLanding.at(-1)[0]||abs(z-822)>2.07)return
+ for(let i=1;i<ladyLanding.length;i++){
+  const [start,w,h]=ladyLanding[i-1],[end,v,j]=ladyLanding[i]
+  if(x<start||x>end)continue
+  const t=(x-start)/(end-start)
+  if(abs(z-822)<=w+(v-w)*t-inset)return h+(j-h)*t
+ }
+}
+
 export function buildBridges(scene,art,map,height){
  const spans=crossings(map),index=new Map()
  const xyz=[],rgb=[],color=new T.Color()
@@ -229,7 +241,7 @@ export function buildBridges(scene,art,map,height){
    const strip=(u,v,h,c)=>quad(point(b,a,u,h),point(b,e,u,h),point(b,e,v,h),point(b,a,v,h),c)
    const sections=ceil(width/2.1)
    for(let i=0;i<sections;i++){
-    const color=b.kislovodskaya?0x888075:prof?0xa69a86:road?0x616467:special?0x877b6d:b.castle?0x9b8266:j%2?0xa58059:0xb08c67
+    const color=b.kislovodskaya?0x888075:prof?0xa69a86:road?0x616467:special?0x8a7d71:b.castle?0x9b8266:j%2?0xa58059:0xb08c67
     strip(-r+width*i/sections,-r+width*(i+1)/sections,0,color)
    }
    if(special&&a>=-3.7){
@@ -267,6 +279,8 @@ export function buildBridges(scene,art,map,height){
      const intrados=s=>-.25-1.9*(Math.abs(s)/half)**2
      quad(point(b,a,w),point(b,e,w),point(b,e,w,intrados(e)),point(b,a,w,intrados(a)),0xa48a69)
      if(side<0)quad(point(b,a,-r,intrados(a)),point(b,e,-r,intrados(e)),point(b,e,r,intrados(e)),point(b,a,r,intrados(a)),0x8f785c)
+    }else if(special){
+     quad(point(b,a,w),point(b,e,w),point(b,e,w,-.074),point(b,a,w,-.074),0x655347)
     }else quad(point(b,a,w,top),point(b,e,w,top),point(b,e,w,-.44),point(b,a,w,-.44),road?0x898784:0x383d41)
    }
   }
@@ -289,7 +303,7 @@ export function buildBridges(scene,art,map,height){
    }
    continue
   }
-  if(special){lady(art,b,point,height);continue}
+  if(special){lady(art,b,point,height,quad);continue}
   if(road&&hypot(b.x-22,b.z-619)<3){lowerRails(art,b,point);continue}
   if(b.road&&hypot(b.x+452,b.z-90)<5){yanRails(art,b,point);continue}
   if(prof){
@@ -362,9 +376,15 @@ export function buildBridges(scene,art,map,height){
    const sidewalk=(b.prud||b.pobeda||b.vokzal||b.first||b.kirov||b.kislovodskaya)&&!roadsOnly&&abs((z-b.z)*b.dx-(x-b.x)*b.dz)>b.width/2-b.walk
    return b.level(x,z,(x-b.x)*b.dx+(z-b.z)*b.dz)+(sidewalk?.12:0)
   }
+  if(!roadsOnly){
+   const landing=ladyLandingAt(x,z)
+   if(landing!==undefined)return terrain(height,x,z)+landing
+  }
  }
  function passage(x,z){
   if(squareSurface(x,z)!==undefined)return true
+  if((x>=62&&ladyLandingAt(x,z,.24)!==undefined)||
+     (x>=61.76&&x<=63.3&&abs(z-822)<=4.1))return true
   const b=at(x,z)??at(x,z,1.65)
   if(!b)return
   const w=abs((z-b.z)*b.dx-(x-b.x)*b.dz)
@@ -390,89 +410,148 @@ function kislovodskayaRails(art,b,point){
  }
 }
 
-// Лестница и ажурное ограждение по фотографиям национального парка.
-// Меш настила и пешеходная поверхность используют тот же профиль.
-function lady(art,b,point,height){
- const black='#393d3b',white='#f1eee1',wood='#955d36',cream='#c5b295'
+// Ольховка у «Дамского каприза». По дневным снимкам с обоих берегов
+// виден один стальной решётчатый пролёт и самостоятельная лестница.
+function lady(art,b,point,height,quad){
+ const steel='#343833',white='#e3e1d5',wood='#72513b'
+ const pink='#c0a99a'
+ const stone=['#8a7f68','#a6987f','#b4a58a','#9e927a','#c5b599']
  const base=terrain(height,52,822),p=art.place(52,base,822)
  const y=x=>point(b,x-3.7,0)[1]-base
  art.identify('Мостик «Дамский каприз»')
  for(let j=0;j<8;j++){
   const x=-2.6+(j+.5)*.325,h=.17*(j+1)
-  p.box(x,h*.5-.08,0,.335,h+.16,2.14,cream)
-  p.box(x,h-.02,0,.35,.045,2.17,'#d7c5a7')
+  p.box(x,h*.5-.09,0,.319,h+.16,2.13,pink)
+  p.box(x,h-.017,0,.327,.057,2.15,j%2?'#cec0ad':'#c8b29d')
   for(const side of [-1,1]){
-   p.box(x,h*.5,1.31*side,.36,h+.38,.46,'#9d8871')
-   for(let k=0;k<3;k++){
-    const v=side*(1.27+.09*sin(k*5))
-    p.part('stone',x+.09*cos(j*k),h+.096+k*.087,v,.46,.28,.43,k%2?'#99846a':cream,j,.2)
+   for(let k=0;k<2;k++)for(let row=0;row<1+ceil(h/.34);row++){
+    const t=.4+.6*row/(1+ceil(h/.34)),z=side*(1.31+k*.31+(1-t)*.10)
+    const v=min(h+.16,t*h)+.047*sin(k+j*4+row)
+    p.part('stone',x+.057*cos(k*5+row),v,z,.43+.145*sin(k*3),.33,.52,stone[(j+row*2+k)%5],j*1.37+k,.31*cos(row+k))
    }
   }
  }
- for(const [x,depth] of [[-.13,.88],[9.84,.64]]){
-  const bottom=min(-1.22,y(x)-1.27)
-  p.box(x,(bottom+y(x)-.075)/2,0,depth,y(x)-.075-bottom,2.45,'#9a8a76')
-  for(const side of [-1,1])for(let j=0;j<4;j++)for(let k=0;k<3;k++){
-   const X=x+(k-1)*depth*.32+(j%2-.5)*.07
-   p.box(X,y(x)-.22-j*.26,side*1.22,depth*.32,.229,.121,j%2?cream:'#aa977d')
-  }
+ const bottom=min(-1.11,y(-.17)-1.26)
+ p.box(-.17,(bottom+y(-.17)-.082)/2,0,.99,y(-.17)-.082-bottom,2.23,'#af9d7e')
+ for(const side of [-1,1])for(let row=0;row<4;row++)for(let j=0;j<3;j++){
+  const X=-.17+(j-1)*.317+(row%2-.5)*.074
+  p.box(X,y(-.17)-.193-row*.253,side*1.115,.327,.235,.093,stone[(j+row)%5])
+ }
+ // East footing carries both trusses. It then widens into the stone
+ // landing joining the two mapped bank walks and the grotto entrance.
+ const east=terrain(height,62,822),e=art.place(62,east,822)
+ e.box(-.78,-.52,0,1.73,1.20,2.44,'#a38d73')
+ for(let row=0;row<4;row++)for(let j=-2;j<=2;j++){
+  const z=j*.48+(row%2-.5)*.11
+  e.part('stone',-1.64,-.91+row*.26,z,.32,.35,.60,stone[(j+row+5)%5],.12*j,.045*row)
  }
  for(const side of [-1,1]){
-  const w=side*1.012,count=12,step=10/count
-  for(let j=0;j<=count;j++){
-   const x=j*step,h=y(x)
-   p.box(x,h+.54,w,.049,1.11,.05,white)
-   p.box(x,h+1.076,w,.079,.084,.083,white)
-   if(j===0||j===count)p.box(x,h+.51,w,.104,1.06,.105,black)
-   if(j===count)continue
-   const u=x+step,m=(x+u)/2
-   p.rod(x,h-.065,w,u,y(u)-.065,w,.173,black)
-   p.rod(x,h-.32,w,u,y(u)-.32,w,.087,black)
-   p.rod(x,h-.32,w,m,y(m)-.067,w,.061,black)
-   p.rod(m,y(m)-.067,w,u,y(u)-.32,w,.061,black)
-   p.rod(x,h+.098,w,u,y(u)+.098,w,.043,white)
-   p.rod(x,h+1.10,w,u,y(u)+1.10,w,.044,white)
-   p.rod(x,h+1.166,w,u,y(u)+1.166,w,.081,wood)
-   art.level('land',470)
-   // Twinned spirals with a continuous stem and a small central rosette.
-   for(const sign of [-1,1]){
-    let previous=[m,y(m)+.15,w]
-    for(let k=0;k<=16;k++){
-     const a=-1.34+k*.46,r=.163*(1-k/21)
-     const X=m+sign*(.159+r*cos(a))
-     const next=[X,y(X)+.666+r*1.92*sin(a),w]
-     p.rod(...previous,...next,.022,white)
-     previous=next
-    }
-    p.rod(m,y(m)+.47,w,m+sign*.252,y(m+sign*.252)+.28,w,.019,white)
+  for(let i=0;i<7;i++){
+   const x=60.72+.07*i+.035*sin(i*6),z=822+side*(1.23+i*.60)
+   const wall=art.place(x,terrain(height,x,z),z)
+   for(let row=0;row<3;row++){
+    wall.part('stone',.095*row,.30*row-.31,.088*(row%2),.93,.39,.78,
+     stone[(row+i)%5],.11*cos(row+i),.065*sin(i*2))
    }
-   p.part('orb',m,y(m)+.56,w,.079,.105,.055,white)
-   art.level('land',1200)
+  }
+ }
+ for(let i=1;i<ladyLanding.length;i++){
+  const [x,w,h]=ladyLanding[i-1],[u,v,j]=ladyLanding[i]
+  const step=(x,z,h)=>[x,terrain(height,x,z)+h,z]
+  for(let k=-2;k<2;k++){
+   const q=(k+1)*.5,t=k*.5
+   quad(step(x,822+w*t,h),step(u,822+v*t,j),step(u,822+v*q,j),step(x,822+w*q,h),
+    [0xbaab93,0xb6a48c,0xab9b86,0xb3a58e][(k+i+2)%4])
+  }
+ }
+ // Both arch trusses remain visibly open below the timber deck.
+ const n=26,dt=10/n
+ for(const side of [-1,1]){
+  const z=side*.826
+  for(let i=0;i<n;i++){
+   const x=i*dt,u=(i+1)*dt,h=y(x),H=y(u)
+   p.rod(x,h-.103,z,u,H-.103,z,.097,steel)
+   p.rod(x,h-.426,z,u,H-.426,z,.086,steel)
+   if(i%2===0)p.rod(x,h-.102,z,u,H-.427,z,.050,steel)
+   else p.rod(x,h-.427,z,u,H-.103,z,.050,steel)
+   if(side===1&&i%2===0){
+    p.rod(x,h-.215,-z,x,h-.215,z,.057,steel)
+    p.rod(x,h-.264,-z,u,H-.264,z,.047,steel)
+   }
+  }
+ }
+ // One bent wooden cap rises from each end of the white openwork.
+ function railHeight(x){
+  return .146+.91*Math.pow(max(0,sin(PI*x/10)),.43)
+ }
+ const cells=11,step=10/cells
+ for(const side of [-1,1]){
+  const z=side*1.012
+  for(let i=0;i<60;i++){
+   const x=i/6,u=(i+1)/6
+   p.rod(x,y(x)+railHeight(x),z,u,y(u)+railHeight(u),z,.086,wood)
+   p.rod(x,y(x)+railHeight(x)-.064,z,u,y(u)+railHeight(u)-.064,z,.036,white)
+   p.rod(x,y(x)+.071,z,u,y(u)+.071,z,.062,white)
+  }
+  for(let i=0;i<=cells;i++){
+   const x=i*step,h=railHeight(x)
+   const lean=(x-5)*.032
+   p.rod(x-lean,y(x)+.075,z,x+lean,y(x)+h-.045,z,.045,white)
+   if(i===cells)break
+   const m=x+step/2
+   const hAt=(u,v)=>y(u)+.083+v*(railHeight(u)-.163)
+   for(const dir of [-1,1]){
+    let prev=[m,hAt(m,.045),z]
+    for(let j=0;j<=19;j++){
+     const t=j/19,r=.205*(1-t*.78),theta=-1.61+t*6.15
+     const X=m+dir*(.183+r*cos(theta)),H=hAt(X,.51+r*2.12*sin(theta))
+     p.rod(...prev,X,H,z,.022,white);prev=[X,H,z]
+    }
+    for(let j=0;j<9;j++){
+     const k=j*PI/9,l=(j+1)*PI/9
+     const X=m+dir*(.233+.139*cos(k)),U=m+dir*(.233+.139*cos(l))
+     p.rod(X,hAt(X,.86-.21*sin(k)),z,U,hAt(U,.86-.21*sin(l)),z,.016,white)
+    }
+   }
+   p.part('orb',m,hAt(m,.518),z,.075,.094,.059,white)
   }
  }
  art.identify('Грот любви')
- // Каменная ниша имеет открытый свод и заглублённую стенку.
- const q=art.place(66.45,terrain(height,66.45,822),822,PI/2)
- const palette=['#9e896e','#ae977a','#b9a58a','#8f7c65','#a39078']
- q.box(0,1.36,-2.2,4.31,2.72,.34,'#68604f')
+ // The masonry mouth sits behind the far landing, facing the bridge.
+ const x=65.05,z=822.08,q=art.place(x,terrain(height,x,z),z,PI/2)
+ q.box(0,1.34,-1.99,5.24,2.68,.37,'#514c40')
  for(const side of [-1,1]){
-  q.box(side*2.26,1.2,-.91,.84,2.4,2.78,'#877660')
-  for(let i=0;i<8;i++)for(let k=0;k<3;k++){
-   const x=side*(2.05+k*.57)+.12*sin(i*7+k)
-   q.part('stone',x,.35+i*.42,.45+.32*cos(i+k*3),.94,.64,.99,palette[(i+2*k)%5],.32*cos(i*2),.28*sin(k+i))
+  q.box(side*3.01,1.14,-.85,.94,2.37,2.6,'#837963')
+  for(let row=0;row<8;row++)for(let k=0;k<3;k++){
+   const u=side*(2.78+k*.61)+.16*sin(row*7+k)
+   q.part('stone',u,.19+row*.455,.34+.33*cos(row+k*3),.98,.76,.98,stone[(row+2*k)%5],.36*cos(row*2),.31*sin(k+row))
   }
  }
- for(let i=0;i<=14;i++){
-  const t=i*PI/14,x=2.17*cos(t),h=1.23+1.78*sin(t)
-  q.part('stone',x,h,.44,.67,.62,1.16,palette[i%5],.17*sin(i),t-PI/2)
-  if(i%2===0)q.part('stone',x,h+.42,-.38,.99,.72,1.8,palette[(i+2)%5],.18*i,.15)
+ for(let i=0;i<=23;i++){
+  const t=i*PI/23,u=3.18*cos(t),h=1.08+2.16*sin(t)
+  q.part('stone',u,h,.52,.65+.09*cos(i*5),.64+.12*sin(i*3),1.43,stone[i%5],.27*sin(i),t-PI/2)
+  if(i%2===0)q.part('stone',u,h+.44,-.41,1.18,.80,1.92,stone[(i+2)%5],.274*i,.25)
  }
- q.box(0,2.72,-.97,3.17,.37,2.21,'#8e7d68')
- q.box(0,.11,-1.27,3.52,.22,2.16,'#baaa8d')
- q.box(0,.61,-1.86,2.62,.10,.32,wood)
- for(const side of [-1,1])q.box(side*.91,.36,-1.86,.2,.47,.3,black)
- q.seat(0,.665,-1.82)
+ for(let row=0;row<5;row++)for(let j=-4;j<=4;j++)
+  q.part('stone',j*.59+.14*sin(row+j),.34+row*.40,-1.68+.08*cos(row*j),.65,.48,.44,stone[(row+j+9)%5],j*.42,row*.24)
+ q.box(0,.08,-.77,4.79,.22,2.40,'#a99c83')
+ q.box(0,.61,-1.72,3.39,.09,.29,'#726049')
+ for(const side of [-1,1])q.box(side*1.18,.36,-1.72,.23,.47,.28,steel)
+ q.seat(0,.656,-1.69)
  art.identify(null)
+
+ // Broad, low limestone beds partly cover the banks and the shallow
+ // margins beneath the span. Leave the winding central channel open.
+ for(const [x,z,w,d,a,lift] of [[56.32,816.26,2.21,4.05,-.22,.20],[56.3,820.0,2.16,3.51,.23,.29],
+  [55.55,824.4,3.17,2.89,.23,.42],[56.25,827.38,2.69,3.45,.24,.28],[56.62,831.36,2.11,2.97,.28,.18],
+  [60.37,815.74,1.58,3.53,-.03,.17],[60.44,818.88,1.94,4.57,.20,.25],[60.78,824.49,2.37,3.08,-.2,.27],
+  [60.65,828.13,1.86,4.91,-.13,.21],[61.27,831.77,2.47,3.39,-.28,.28]]){
+  const ledge=art.place(x,terrain(height,x,z),z,a)
+  for(let j=0;j<3;j++){
+   ledge.part('stone',.24*sin(j),lift-.30+.133*j,-.17*j,w-.29*j,.42,d-.36*j,
+    stone[j+2],.145*j,.039*cos(j))
+  }
+ }
 }
 
 // Победы, 423-0 и 423-1. Пролёты с кольцами между белыми парапетами.
