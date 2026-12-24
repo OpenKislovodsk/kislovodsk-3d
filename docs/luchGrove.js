@@ -89,3 +89,48 @@ export function luchGrove(art,height,r,p,b){
  }
  art.level('land',430)
 }
+
+// The service lane beneath the west terrace at Rebrova 15. The lining and
+// vegetation are visible from the two courtyard panoramas, above the drive.
+function serviceLane(roads){
+ const [,name,path]=roads[1086]
+ if(name||path.length!==6||path[2]!==46||path[3]!==299)return null
+ const [x,z,X,Z]=path.slice(2)
+ const angle=Math.atan2(Z-z,X-x)
+ return {x,z,angle,length:Math.hypot(X-x,Z-z)}
+}
+
+export function paintLuchService(c,roads,real,fine){
+ const lane=serviceLane(roads)
+ if(!lane)return
+ const {x,z,angle,length}=lane
+ c.save()
+ c.translate(x,z);c.rotate(angle)
+ c.fillStyle='#a09b8d'
+ c.fillRect(1,-2.13,length-3,4.45)
+ c.fillStyle=real?'#776f64':'#8a8174'
+ c.fillRect(1,-1.76,length-3,3.52)
+ if(fine){
+  c.fillStyle='#9d6454'
+  c.fillRect(1,1.85,length-3,.21)
+ }
+ c.restore()
+}
+
+export function luchService(art,height,roads){
+ const lane=serviceLane(roads)
+ if(!lane)return
+ const {x,z,angle}=lane
+ const {cos,sin}=Math
+ art.level('trees',420)
+ for(const [along,offset,h,shade] of [[15,-6.1,10,'#607641'],[28,-10,12,'#526d3b'],
+   [47,-6.7,11,'#628048'],[68,-9.1,10,'#597440'],[81,-6.5,12,'#66834c']]){
+  const u=x+along*cos(angle)-offset*sin(angle),v=z+along*sin(angle)+offset*cos(angle)
+  const tree=art.place(u,height(u,v),v,angle)
+  tree.cyl(0,h*.33,0,.30,h*.72,'#aea89c')
+  for(const [dx,dy,dz,scale] of [[0,.74,0,1],[-1,.8,.52,.77],[.85,.89,-.45,.72]]){
+   tree.part('stone',dx,h*dy,dz,4.4*scale,5.5*scale,4.4*scale,shade,dy)
+  }
+ }
+ art.level('land',430)
+}
