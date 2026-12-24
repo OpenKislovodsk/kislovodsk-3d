@@ -289,6 +289,9 @@ assert.ok(anchors.every(([,x,z,category])=>Number.isFinite(x+z)&&categoryIds.has
 const linked=linkSurveyObjects(points,anchors)
 const essential=essentialSurveyObjects(anchors,linked,records)
 assert.ok(essential.some(object=>object.name==='Главные нарзанные ванны'&&object.roadCount>0))
+for(const name of ['Санаторий «Нарзан»','Санаторий «Луч»','Санаторий им. А. М. Горького','Санаторий им. Г. К. Орджоникидзе']){
+ assert.ok(essential.some(object=>object.name===name&&object.category==='spa'&&object.source))
+}
 const waterfalls=essential.find(object=>object.name==='Медовые водопады')
 assert.equal(waterfalls.roadCount,0)
 assert.ok(surveyObjectSources(waterfalls).some(({url})=>new URL(url).searchParams.get('l')==='sat'))

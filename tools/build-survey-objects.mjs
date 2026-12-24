@@ -9,6 +9,7 @@ const places = read('places.json')
 // The order groups the central visitor routes before citywide places.
 const parkRoute = 'https://kispark.ru/routes/terrenkur-2/'
 const cityGuide = 'https://kislovodsk-kurort.org/o-gorode-kurorte/putevoditel/dostoprimechatelnosti1547716151?page=4'
+const cityResorts = 'https://adm-kislovodsk.ru/site/section?id=253'
 const curated = [
  ['Курортный бульвар', -260, -340, 'heritage', 1],
  ['Музыкальный фонтан', -190, -278, 'heritage', 1],
@@ -26,6 +27,22 @@ const curated = [
  ['Каскадная лестница', 563, 187, 'parks', 1],
  ['Санаторий «Плаза»', 1035, -43, 'spa', 1],
  ['Санаторий «Красные Камни»', 803, 66, 'spa', 1],
+ ['Санаторий «Нарзан»', -197, -126, 'spa', 1, 'https://sannarzan.ru/about/history/'],
+ ['Санаторий «Луч»', 50, 228, 'spa', 1, 'https://www.centrluch.ru/about/history/'],
+ ['Санаторий им. А. М. Горького', 180, 130, 'spa', 1, 'https://sangork.ru/'],
+ ['Центральный военный санаторий («Кисловодский»)', 699, -236, 'spa', 1, 'https://kislovodsk-cbs.ru/kraevedenie/112-sanatorii-kislovodska/786-sanatorno-kurortnyj-kompleks-qseverokavkazskijq-mo-rf-filial-qsanatorij-lkislovodskijq'],
+ ['Санаторий им. Г. К. Орджоникидзе', 1464, -129, 'spa', 1, 'https://www.consultant.ru/document/cons_doc_LAW_251844/'],
+ ['Санаторий им. С. М. Кирова', 1210, -107, 'spa', 1, 'https://kirova.ru/o-sanatorii/'],
+ ['Санаторий им. Г. Димитрова', 1242, -2, 'spa', 1, 'https://dimitrowa.ru/'],
+ ['Санаторий им. Н. А. Семашко', 293, -192, 'spa', 1, 'https://rzdz.ru/ru/kislovodsk/sanatorium-semashko'],
+ ['Санаторий «Москва»', 1220, -1062, 'spa', 2, 'https://www.sanmoscow.ru/'],
+ ['Санаторий «Крепость»', -227, 511, 'spa', 2, 'https://kmvfort.ru/'],
+ ['Санаторий «Центросоюз»', 346, 323, 'spa', 2, 'https://centrosouz.com/'],
+ ['Санаторий «Узбекистан»', -107, 652, 'spa', 2, 'https://uzbekistan-kmv.ru/contacts'],
+ ['Санаторий «Кавказ»', -87, 1066, 'spa', 2, cityResorts],
+ ['Санаторий «Смена»', 860, -312, 'spa', 2, 'https://skfmba.ru/smena-kontakty'],
+ ['Санаторий «Родник»', 770, 1227, 'spa', 2, 'https://rodnik-cmw.ru/contacts/'],
+ ['Санаторий «Заря»', 1667, 1814, 'spa', 2, 'https://www.zarya-kmv.ru/'],
  ['Городская больница', -1607, 440, 'social', 2, 'https://kgb26.ru/o_bolnice/'],
  ['Курортная больница', 194, -290, 'social', 2],
  ['Городская детская больница', -1799, -325, 'social', 2],
@@ -69,9 +86,20 @@ const aliases = new Map([
  ['стеклянная струя', 'зеркальный пруд и стеклянная струя'],
  ['армянская апостольская церковь сурб вардан', 'армянская церковь сурб вардан'],
  ['северо кавказский специализированный санаторно реабилитационный центр мчс россии', 'мчс'],
+ ['санаторий им а м горького', 'горького'],
+ ['санаторий им горького', 'горького'],
+ ['санаторий имени орджоникидзе', 'орджоникидзе'],
+ ['санаторий им г к орджоникидзе', 'орджоникидзе'],
+ ['санаторий имени с м кирова', 'кирова'],
+ ['санаторий им с м кирова', 'кирова'],
+ ['санаторий имени георгия димитрова', 'димитрова'],
+ ['санаторий им г димитрова', 'димитрова'],
+ ['санаторий им семашко', 'семашко'],
+ ['санаторий им н а семашко', 'семашко'],
+ ['центральный военный санаторий кисловодский', 'центральный военный санаторий'],
 ])
 function nameKey(name) {
- const key = name.toLowerCase().replaceAll('ё', 'е').replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
+ const key = name.toLowerCase().replaceAll('ё', 'е').replace(/^cанаторий/, 'санаторий').replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
  return (aliases.get(key) ?? key).replace(/^(?:санаторий|ресторан|отель|гостиница) /, '')
 }
 
@@ -95,7 +123,8 @@ function add(row) {
  if (!group || !name || /^(?:достопримечательность|вид|скульптура|фонтан|беседка)$/i.test(name)) return
  const key = nameKey(name)
  const prior = names.get(key) ?? []
- if (prior.some(other => Math.hypot(other[1] - x, other[2] - z) < 45)) return
+ if (prior.some(other => Math.hypot(other[1] - x, other[2] - z) <
+  (group === 'spa' && other[3] === 'spa' && other[4] ? 120 : 45))) return
  prior.push(row)
  names.set(key, prior)
  objects.push(row)

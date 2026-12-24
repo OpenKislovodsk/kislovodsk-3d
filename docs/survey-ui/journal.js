@@ -236,7 +236,7 @@ async function refresh(){
  get('refresh').setAttribute('aria-busy','true')
  try{
   if(!points){
-   const objects=fetch('./survey-objects.json?v=1').then(response=>{
+   const objects=fetch('./survey-objects.json?v=2').then(response=>{
     if(!response.ok)throw Error(response.status)
     return response.json()
    }).catch(()=>null)
