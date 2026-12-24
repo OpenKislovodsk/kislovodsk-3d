@@ -3,7 +3,7 @@ import {plateGlyphs} from './plate-glyphs.js?v=1'
 
 const {abs,atan2,cos,max,min,sin,PI}=Math
 const letters='АВЕКМНОРСТУХ'
-const columns=8,rows=16
+const columns=8,rows=17
 const chironTiles=8
 const regions=[
  ...Array(33).fill('26'),...Array(10).fill('126'),
@@ -12,20 +12,21 @@ const regions=[
  '78','98','178','198','66','96','196','74','174','45','72','36','136','31','46',
  '71','62','57','68','76','33','40','52','152','16','716'
 ]
-const busTile=columns*rows-chironTiles-1
-const ordinaryTiles=busTile
+// Preserve the original 120 ordinary and eight Chiron registrations.
+const ikarusTile=128
+const ordinaryTiles=ikarusTile-chironTiles
 export function plateTile(model,rank=0){
- if(model==='Ikarus-280')return busTile
+ if(model==='Ikarus-280')return ikarusTile
  const seed=Math.max(0,Math.min(1-Number.EPSILON,rank))
- return model?.startsWith('Bugatti_CHIRON_')?busTile+1+Math.floor(seed*chironTiles):Math.floor(seed*ordinaryTiles)
+ return model?.startsWith('Bugatti_CHIRON_')?ordinaryTiles+Math.floor(seed*chironTiles):Math.floor(seed*ordinaryTiles)
 }
 export function plateRegion(tile){
- if(tile===busTile)return '97'
- return tile>busTile?(tile%2?'777':'95'):regions[(tile*17)%regions.length]
+ if(tile===ikarusTile)return '97'
+ return tile>=ordinaryTiles?(tile%2?'777':'95'):regions[(tile*17)%regions.length]
 }
 
 export function plateText(tile){
- if(tile===busTile)return 'А001МР'
+ if(tile===ikarusTile)return 'А001МР'
  const number=String(1+(tile*313+437)%999).padStart(3,'0')
  return letters[tile%12]+number+letters[(tile*7+3)%12]+letters[(tile*11+5)%12]
 }
@@ -45,7 +46,7 @@ function plateAtlas(){
   ctx.fill(path,'evenodd')
   ctx.restore()
  }
- for(let i=0;i<columns*rows;i++){
+ for(let i=0;i<=ikarusTile;i++){
   const text=plateText(i)
   const region=plateRegion(i),three=region.length===3
   const main=three?[53,113,167,220,279,334]:[58,121,176,230,294,350]
@@ -215,7 +216,7 @@ export function vehicleDetails(parent){
  const license=new T.MeshLambertMaterial({map:plateAtlas(),alphaTest:.42,polygonOffset:true,polygonOffsetFactor:-1})
  license.onBeforeCompile=shader=>{
   shader.vertexShader='attribute vec2 plateCell;\n'+shader.vertexShader
-   .replace('#include <uv_vertex>','#include <uv_vertex>\nvMapUv=(vMapUv+plateCell)/vec2(8.0,16.0);')
+   .replace('#include <uv_vertex>',`#include <uv_vertex>\nvMapUv=(vMapUv+plateCell)/vec2(${columns}.0,${rows}.0);`)
  }
  const plates=batch(plateGeometry,license)
  const world=new T.Matrix4(),local=new T.Matrix4(),axis=new T.Euler(0,0,0,'YXZ')

@@ -78,16 +78,23 @@ for(let i=0;i<position.count;i++){
  tagged[k+(position.getX(i)<0?0:3)]++
 }
 assert.ok(tagged.every(n=>n>100), 'All three axles have rolling wheels: '+tagged)
-const groups=new Set(),ordinary=new Set()
+const groups=new Set(),ordinary=new Set(),ordinarySlots=new Set(),chironSlots=new Set()
 for(let i=0;i<1024;i++){
  const rank=i/1024
  groups.add(plateRegion(plateTile('Bugatti_CHIRON_2018_705cf3261f',rank)))
- ordinary.add(plateRegion(plateTile('Lada-Priora',rank)))
+ const car=plateTile('Lada-Priora',rank)
+ ordinary.add(plateRegion(car))
+ ordinarySlots.add(car)
+ chironSlots.add(plateTile('Bugatti_CHIRON_2018_705cf3261f',rank))
 }
 assert.deepEqual(groups,new Set(['95','777']))
+assert.equal(ordinarySlots.size,120)
+assert.equal(chironSlots.size,8)
+assert.ok([...chironSlots].every(tile=>!ordinarySlots.has(tile)))
 for(const region of ['26','126','777','178','161','196','174','36'])assert.ok(ordinary.has(region),region)
 for(const rank of [0,.46,.99]){
  const tile=plateTile('Ikarus-280',rank)
+ assert.ok(!ordinarySlots.has(tile)&&!chironSlots.has(tile))
  assert.equal(plateText(tile),'А001МР')
  assert.equal(plateRegion(tile),'97')
 }
