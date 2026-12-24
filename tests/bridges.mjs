@@ -2,8 +2,11 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import * as T from '../docs/three.module.min.js'
 import {studio} from '../docs/studio.js'
-import {alignKislovodskayaBridgePaths,buildBridges,postOfficeJunction} from '../docs/bridges.js'
+import {alignParkCrossings,alignKislovodskayaBridgePaths,buildBridges,postOfficeJunction} from '../docs/bridges.js'
 import {clearance} from '../docs/clearance.js'
+import {riverBarrier} from '../docs/riverbanks.js'
+import {walk} from '../docs/walk.js'
+import {terrenkurPathMatches,terrenkurWalkPaths} from '../docs/terrenkur.js'
 
 const load=name=>readFileSync(new URL('../docs/'+name,import.meta.url))
 const map=JSON.parse(load('map.json')),city=JSON.parse(load('city.json'))
@@ -18,6 +21,7 @@ for(const id of [4,12,1399,1470,1473]){
 const kislovodskayaWalks=map.p.filter(([, ,a])=>['1412,-1863,1417,-1926','1392,-1865,1397,-1927'].includes(a.join()))
 assert.equal(kislovodskayaWalks.length,2)
 alignKislovodskayaBridgePaths(map)
+alignParkCrossings(map)
 const scene=new T.Scene(),art=studio(scene),dem=new Int16Array(load('elevation.bin').buffer)
 const height=(x,z)=>dem[Math.round(x/20)+400+(450+Math.round(z/20))*801]/10-880
 const decks=buildBridges(scene,art,map,height)
@@ -58,7 +62,36 @@ for(const side of [-1,1]){
  assert.equal(decks.passage(north.x-north.dz*w,north.z+north.dx*w),false)
 }
 assert.equal(decks.deck(north.x,north.z),decks.deck(north.x,north.z,true))
-const ground=clearance(scene,[],{site:new T.Group()},new T.Mesh(new T.BoxGeometry()),height,decks)
+const streams=riverBarrier(map.w,JSON.parse(load('honey-sites.json')).rivers)
+const ground=clearance(scene,[],{site:new T.Group()},new T.Mesh(new T.BoxGeometry()),height,decks,[],null,streams)
+// No wading, even when a jump starts on the bank. A bridge with the
+// same river under it stays open, while its handrail stays solid.
+for(const [x,z] of [[-195,290],[-342,51],[59,818]]){
+ assert.ok(streams(x,z))
+ assert.ok(ground.blocked(x,z))
+}
+assert.ok(streams(59,822)&&!ground.blocked(59,822))
+let view={X:49,Z:810,yaw:0,pitch:0}
+const walker=walk({blocked:ground.blocked,terrain:ground.ground,camera:{read:()=>view,write:v=>{view=v}}})
+assert.ok(walker.enter())
+walker.jump()
+walker.move({forward:0,right:10,turn:0,tilt:0,sprint:true})
+assert.ok(view.X<58&&!streams(view.X,view.Z))
+view={X:59,Z:810,yaw:0,pitch:0}
+assert.ok(walker.enter())
+assert.ok(!streams(view.X,view.Z))
+// Every marked crossing must use the actual deck, including curved
+// approaches and the small streams on the upper tourist trail.
+const routes=terrenkurPathMatches(terrenkurWalkPaths(map)).byRoute
+for(const [id,{solid}] of routes){
+ for(const {x,z,X,Z} of solid){
+  const n=Math.ceil(Math.hypot(X-x,Z-z)*4)
+  for(let i=0;i<=n;i++){
+   const u=x+(X-x)*i/n,v=z+(Z-z)*i/n
+   if(streams(u,v))assert.ok(decks.passage(u,v),id+' river crossing at '+[u,v])
+  }
+ }
+}
 for(const b of decks.spans){
  assert.ok(Number.isFinite(decks.deck(b.x,b.z)))
  assert.equal(ground.blocked(b.x,b.z),false)

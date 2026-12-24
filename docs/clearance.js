@@ -12,7 +12,7 @@ export function terrainSurface(height,x,z,step=20){
 
 // Sparse 2 m grid of conservative roof and canopy elevations. Tiles are
 // allocated only where geometry exists, not for the entire landscape.
-export function clearance(scene,blocks,plaza,ring,height,decks,viaducts=[],honey){
+export function clearance(scene,blocks,plaza,ring,height,decks,viaducts=[],honey,river){
  const roofs=new Map(),crowns=new Map()
  const key=(i,j)=>(i>>5)*65536+(j>>5)
  const offset=(i,j)=>(i&31)+32*(j&31)
@@ -87,6 +87,7 @@ export function clearance(scene,blocks,plaza,ring,height,decks,viaducts=[],honey
    if(honeyBridge)return !honeyBridge.walk
    const open=decks?.passage(x,z)
    if(open!==undefined)return !open
+   if(river?.(x,z))return true
    // The overhead rail deck still blocks flight but not the street under it.
    for(const b of viaducts){
     if(b.lift||Math.abs(x-b.x)>40||Math.abs(z-b.z)>40)continue

@@ -30,6 +30,14 @@ export function paintCourts(c,r,x,z,b,fine){
    fill([u-1.8,53,u+1.8,53,u+1.8,60,u+1.22,61,u-1.22,61,u-1.8,60],'#ae8d79')
    if(fine)for(let v=54;v<61;v+=.5)stroke([u-1.56,v,u+1.56,v],.043,'#896c58')
   }
+  // The forecourt has its own paving border, interrupted at the two
+  // approaches and at the open passage to the south door.
+  for(const v of [42,47,52,67,72,77,82]){
+   stroke([-269,v,-207,v],.14,'#ddcbb4')
+  }
+  for(const u of [-263,-253,-243,-233,-223,-213]){
+   stroke([u,38,u,89],.14,'#ddcbb4')
+  }
   stroke([-269,82,-208,66],.43,'#514a43')
   if(fine)stroke([-269,82,-208,66],.39,'#98948a',[.045,.107])
   c.restore()
@@ -56,8 +64,59 @@ export function paintCourts(c,r,x,z,b,fine){
 export function galleryCourt(art,height){
  const at=(x,z,t=0)=>art.place(x,height(x,z),z,t)
  art.level('land',520)
+ // Side plantings and a display board for the exhibition hall. Leave
+ // the central entrance, the spring and the transverse promenade clear.
+ art.level('trees',540)
+ for(const [x,z] of [[-257,72],[-216,73],[-257,78],[-216,86]]){
+  const flower=at(x,z)
+  flower.box(0,.04,0,3.92,.19,1.36,'#796543')
+  for(const side of [-1,1]){
+   flower.box(0,.14,side*.69,4.05,.22,.16,'#d5c6aa')
+   flower.box(side*1.96,.14,0,.17,.23,1.4,'#d5c6aa')
+  }
+  for(let i=0;i<9;i++){
+   const u=i*.42-1.68
+   flower.part('hedge',u,.26,0,.51,.45,1.23,i%2?'#608546':'#416633')
+   for(const v of [-.35,0,.35]){
+    const y=.51+.075*cos(v+i)
+    flower.part('orb',u,y,v,.21,.17,.2,(i+z)%3?'#f2d287':'#c9554c')
+   }
+  }
+ }
+ art.level('public',570)
+ art.identify('Выставочный зал Нарзанной галереи')
+ const board=at(-215,51,.26)
+ for(const x of [-.58,.58]){
+  board.cyl(x,.79,0,.08,1.59,'#443630')
+  board.cyl(x,.08,0,.21,.16,'#70614b')
+ }
+ board.box(0,1.42,0,1.48,1.16,.12,'#735942')
+ board.sign(0,1.81,.07,1.36,.28,'ВЫСТАВОЧНЫЙ ЗАЛ','#f3e7d3','#49392e',true)
+ for(let i=-1;i<=1;i++){
+  const u=i*.44
+  board.box(u,1.28,.065,.39,.62,.03,'#f2ecdc')
+  board.box(u,1.36,.084,.32,.35,.02,['#557863','#ca9152','#859fb2'][i+1])
+  for(let j=0;j<3;j++)board.box(u,1.13-j*.043,.085,.28,.012,.016,'#867661')
+ }
+ art.identify(null)
+ art.level('land',520)
  const brown='#794d34',sand='#d6b58a',iron='#30363a'
  const entrance=art.place(-237,height(-239,-8),53)
+ // Three glazed doors, brass pulls and a semicircular fanlight.
+ for(const x of [-4,0,4]){
+  const f=entrance.frame(x,0,.32)
+  for(const u of [-1.47,1.47]){
+   f.box(u,2.95,0,.11,3.9,.12,'#805a39')
+   f.box(u,1.12,0,.23,.13,.31,'#ecd8b8')
+  }
+  for(const u of [-.69,.69]){
+   f.box(u,1.97,.09,1.29,1.57,.08,'#684733')
+   f.box(u,2.02,.14,1.06,1.19,.058,'#925d3a')
+   f.box(u,2.07,.187,.85,1.04,.048,'#795037')
+   f.rod(u-.42,2.54,.212,u+.42,1.58,.212,.04,'#b18155')
+   f.rod(u-.42,1.58,.212,u+.42,2.54,.212,.04,'#b18155')
+  }
+ }
  // Timber transoms, arch tracery and handles on the three recessed doors.
  for(const x of [-4,0,4]){
   const f=entrance.frame(x,0,.26)

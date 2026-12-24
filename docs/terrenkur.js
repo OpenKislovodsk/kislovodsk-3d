@@ -184,10 +184,10 @@ function reconnect(index,solid,gps,ways){
 
 // Surveyed junctions on the park paths. The station sequence in places.json
 // disambiguates parallel alleys and separates the ascent from the bypass.
-const lower=[[-218,13],[-226,66],[-209,129],[-174,209],[-177,265],[-197,262],[-164,369],[-62,540],
+const lower=[[-248,67],[-255,91],[-235,140],[-218,176],[-197,262],[-164,369],[-62,540],
   [-50,541],[-63,555],[-35,584],[18,623],[7,683],[-1,757],[13,786],[28,766],[34,730],[18,623],[25,616],
-  [76,516],[64,501],[58,494],[-42,368],[-145,285],[-151,270],[-174,209],[-209,129]]
-const entrance=[[-218,13],[-226,66],[-209,129],[-174,209],[-177,265],[-90,493],[-60,515],[-26,521],[76,516]]
+  [76,516],[64,501],[58,494],[-42,368],[-145,285],[-151,270],[-174,209],[-209,129],[-226,66],[-248,67]]
+const entrance=[[-248,67],[-226,66],[-209,129],[-174,209],[-177,265],[-90,493],[-60,515],[-26,521],[76,516]]
 const sharedAscent=[[1471,142],[1586,143],[1588,167],[1924,184],[2032,103],[2059,67],[2087,87],[2149,98],
   [2210,125],[2136,51],[2261,111],[2208,76],[2195,39],[2202,25],[2234,70],[2232,16],[2248,59],[2253,23],
   [2300,-9],[2274,38],[2305,61],[2338,57],[2364,28],[2441,23],[2661,-22]]
@@ -209,7 +209,7 @@ const checkpoints={
   [3103,1103],[3050,1130],[2972,1149],[2906,1153],[2810,1174],[2757,1185],[2692,1198],[2731,1208],
   [2821,1221],[2919,1205],[2933,1204],[3050,1213],[3176,1230],[3285,1269],[3335,1272],[3387,1246],
   [3512,1300],[3690,1350],[3735,1426],[3759,1513],[3775,1564],[3823,1606],[3816,1642],[3796,1722]],
- '2b':[...entrance,...stairs,[1332,356],[1344,419],[1360,520],[1322,540],[1368,574],[1403,746],
+ '2b':[...entrance,...stairs.slice(0,-1),[1332,356],[1344,419],[1360,520],[1322,540],[1368,574],[1403,746],
   [1401,818],[1401,823],[1397,902],[1369,961],[1404,1141],[1380,1200],[1288,1216],[1291,1250],
   [1309,1274],[1401,1321],[1409,1340],[1400,1361],[1390,1402],[1366,1472],[1240,1631],[1356,1659],
   [1494,1656],[1606,1635],[1769,1668],[1908,1629],[2019,1601],[2186,1542],[2222,1563],[2216,1608],
@@ -348,20 +348,36 @@ export function paintTerrenkur(c,id,paths,x,z,b,span){
 
 // Keep route selection independent of road textures. Project the snapped
 // path onto the camera so its screen width stays legible above the canopy.
+// Station coordinates are independent observations. Only show a number on
+// its own route and only where the recorded position is near that route.
+export function routeStations(paths,places){
+ const signs=new Map(),{byRoute}=terrenkurPathMatches(paths)
+ for(const [name,x,z] of places){
+  const match=name.match(/^Ст\. (\d+), терренкур (2Б|2|3)$/)
+  if(!match)continue
+  const id=match[2]==='2Б'?'2b':match[2]
+  let best=mapLimit,point
+  for(const a of byRoute.get(id).solid){
+   const dx=a.X-a.x,dz=a.Z-a.z
+   const t=clamp(((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz),0,1)
+   const u=a.x+t*dx,v=a.z+t*dz,dist=hypot(x-u,z-v)
+   if(dist>=best)continue
+   best=dist;point={x:u,z:v,number:match[1]}
+  }
+  if(!point)continue
+  if(!signs.has(id))signs.set(id,[])
+  signs.get(id).push(point)
+ }
+ return signs
+}
+
 export function routeOverlay(paths,height,places=[]){
  const canvas=document.createElement('canvas')
  canvas.id='routeOverlay';canvas.hidden=true
  canvas.setAttribute('aria-hidden','true')
  document.querySelector('canvas').after(canvas)
  const c=canvas.getContext('2d'),cache=new Map()
- const signs=new Map()
- for(const [name,x,z] of places){
-  const match=name.match(/^Ст\. (\d+), терренкур (2Б|2|3)$/)
-  if(!match)continue
-  const id=match[2]==='2Б'?'2b':match[2]
-  if(!signs.has(id))signs.set(id,[])
-  signs.get(id).push({x,z,number:match[1]})
- }
+ const signs=routeStations(paths,places)
  function prepare(id){
   if(cache.has(id))return cache.get(id)
   const lines=routeLines(id,paths,envelope)

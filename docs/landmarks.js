@@ -79,70 +79,7 @@ function roses(studio,at){
   base(31+r*cos(a),37+r*sin(a)).part('orb',0,.86,0,2,1.16,2,j%2?'#b52f45':'#e66368')
  }
 }
-function colonnade(studio,at){
- studio.level('public',3100)
- let c=at(-264,151,-.42)
- c.cyl(0,-2.36,0,45,5.35,'#d8cbb1');c.cyl(0,.35,0,38.2,.24,'#eddfc7')
- arcade(c,20,-.16,3.24,21,5.16,true)
- let upper=c.frame(0,6.12,0)
- arcade(upper,20,1.09,2.05,7,3.66)
- for(let a of [-.16,3.24]){
-  let f=c.frame(20*sin(a),0,20*cos(a),-a)
-  f.box(0,3.11,0,5.5,6.52,6.44,plaster);f.box(0,6.53,0,6.05,.43,6.9,stone)
-  for(const side of [-1,1]){
-   const face=f.frame(0,0,3.24*side,side===1?0:PI)
-   arched(face,0,.38,.06,3.26,4.82,stone,glass)
-   for(let k of [-1,1])col(face,k*2.31,.17,5.92,.28)
-   for(let j=-4;j<=4;j++)face.box(j*.54,5.76,.11,.31,.31,.24,stone)
-  }
-  f.box(0,6.85,0,6.24,.21,7.01,plaster)
-  for(let x of [-2.55,2.55])for(let z of [-3,3]){
-   f.cyl(x,7.18,z,.47,.62,plaster)
-   f.part('orb',x,7.63,z,.62,.62,.62,plaster)
-  }
- }
- // Concentric paving bands on the apron above the covered river.
- for(let i=0;i<80;i++){
-  const p=c.frame(0,0,0,2*PI*i/80)
-  p.box(16,.478,0,.58,.047,1.32,'#af8570')
-  p.box(17,.474,0,1.29,.039,1.4,i%2?'#eddbc0':'#c5af97')
-  if(i%5===0)p.box(10.71,.476,0,9.95,.043,.093,'#b29175')
- }
- for(const a of [-.16,3.24]){
-  const p=c.frame(20*sin(a),0,20*cos(a),-a)
-  for(let j=0;j<6;j++)p.box(-3.1-j*.34,.29-j*.14,0,.41,.79,6.85,'#ded1bb')
- }
- // Flush jet plates, splash rings and flower urns along the arcade.
- for(let i=0;i<36;i++){
-  const f=c.frame(0,.48,0,i*PI/18)
-  const r=i%2?3.84:2.59,h=i%2?1.22:2.05
-  f.box(4.5,.013,0,.41,.034,.81,'#a69c8d')
-  f.cyl(r,.046,0,.33,.038,metal)
-  f.cyl(r,.052+h*.5,0,.066,h,'#9edcdd')
-  f.part('orb',r,h+.05,0,.106,.17,.116,'#caf6fa')
-  if(i%3===0)f.cyl(1.41,1.43,0,.084,2.78,'#bce7eb')
- }
- for(let i=0;i<16;i++){
-  const f=c.frame(0,.49,0,-PI*.5+(i+.5)*PI/16)
-  if(i===7||i===8)continue
-  f.part('cup',15.06,.39,0,1.11,.82,1.11,'#c6b397')
-  f.cyl(15.06,.82,0,1.19,.11,plaster)
-  for(let j=0;j<9;j++){
-   const a=j*PI*2/9
-   f.part('hedge',15.06+.44*cos(a),.98,.44*sin(a),.5,.36,.51,leaf)
-   f.part('hedge',15.06+.44*cos(a),1.13,.44*sin(a),.43,.31,.42,j%3?'#b82733':'#e94c46')
-  }
- }
- for(let j=0;j<7;j++){
-  const a=1.09+(j+.5)*.96/7
-  const f=upper.frame(20*sin(a),0,20*cos(a),-a)
-  for(const z of [-1.42,1.42])for(let t=0;t<14;t++){
-   const u=t*PI/14,v=(t+1)*PI/14
-   f.rod(1.36*cos(u),2.32+1.31*sin(u),z,1.36*cos(v),2.32+1.31*sin(v),z,.21,plaster)
-  }
-  f.box(0,4.24,0,3.46,.12,4.71,'#849689')
- }
-}
+import {parkColonnade,chessHouse} from './parkDetails.js?v=2'
 function main(studio,at,height){
  studio.level('public',3100)
  district(studio,at)
@@ -170,7 +107,6 @@ function main(studio,at,height){
  for(let x of [-3,-1.85,1.85,3])col(src,x,6.75,4.53,.25)
  src.part('pyr',0,5.32,6.32,8,1.72,3.5,plaster)
  fountain(at(122,584),4.3)
- gazebo(at(-269,48),2.46,3.61)
  cupola(at(1696,-3581),2.8)
  roses(studio,at)
 }
@@ -445,15 +381,7 @@ function district(studio,at){
   sun.box(j*2.15,.57,10.43,1.97,.78,.45,leaf)
  }
  studio.level('hotel',1850)
- const chess=block(64,567,1.64,41,17,14.4,4,'ШАХМАТНЫЙ ДОМИК','#edd6a0','#654534')
- chess.part('pyr',0,15.9,0,43,3.5,19,'#775345')
- for(let j=-4;j<=4;j++){
-  arched(chess,j*4.4,.15,8.84,3.23,5.86,cream,glass)
-  col(chess,j*4.4,10.8,6.3,.28,stone)
- }
- chess.box(0,6.52,9.92,42,.49,3.76,cream)
- chess.sign(0,6.91,11.86,16,1.52,'ШАХМАТНЫЙ ДОМИК',cream,'#654534')
- for(let j=0;j<8;j++)chess.box(0,-.15*j,11+j*.48,11,1.2,.52,stone)
+ chessHouse(studio,at)
  sports(studio)
 }
 function portraits(o,i){
@@ -1181,19 +1109,19 @@ function surbVardan(studio,height){
  }
 }
 
-import {narzan,smallCascade,cranes} from './heritage.js?v=3'
+import {narzan,smallCascade,cranes} from './heritage.js?v=4'
 import {flowerCalendar,lermontovGrotto,lermontovEagle} from './lower-park-landmarks.js?v=5'
 import {middlePark} from './middle-park.js?v=3'
 import {boulevard} from './boulevard.js?v=3'
 import {staircase} from './staircase.js?v=1'
-import {restoreModel} from './model-library.js?v=6'
+import {restoreModel} from './model-library.js?v=7'
 import {krugozor} from './krugozor.js?v=1'
 import {citySites,cityCodes,stadiumDetails} from './civic.js?v=3'
 export const sites=[
  ...citySites,
  ['olympic',210,-2274,(s,h)=>sports(s,h(210,-2274))],
  ['krugozor',702,-730,krugozor],
- ['colonnade',-264,151,(s,h)=>colonnade(s,(x,z,a)=>s.place(x,h(x,z),z,a))],
+ ['colonnade',-264,151,(s,h)=>parkColonnade(s,(x,z,a)=>s.place(x,h(x,z),z,a))],
  ['cascade',562,130,staircase],
  ['narzan',-239,-8,narzan],
  ['small-cascade',645,-262,smallCascade],

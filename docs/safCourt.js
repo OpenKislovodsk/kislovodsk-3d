@@ -14,6 +14,11 @@ export function paintSafCourt(c,r,fine){
  line(turn,3.53,'#868077')
  line([-58.8,-253,-62.4,-241.7],3.51,'#a59c8b')
  line([-204,39,-204,65,-202,71],5.7,'#a99d8b')
+ // Paved open-air audience area, before the west service drive.
+ c.beginPath()
+ for(const [x,z] of [[-115,-214],[-97,-214],[-101,-199],[-101,-187],[-91,-171],
+  [-94,-166],[-110,-168],[-114,-183],[-116,-201],[-115,-214]])c.lineTo(x,z)
+ c.fillStyle='#b9b2a7';c.fill()
  if(fine){
   for(let i=0;i<19;i++)line([-206.7,40+1.4*i,-201.3,40+1.4*i],.044,'#867b6a')
   line([-206.7,39,-206.7,66],.26,'#d5c6b1')

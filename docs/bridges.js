@@ -90,6 +90,24 @@ export function alignKislovodskayaBridgePaths(map){
 
 // Crossings are inferred from local linework. Index the streams first so
 // each road segment only checks watercourses in the cells it traverses.
+// Use the same straight approach on both sides of each narrow span.
+// In the survey a bend was placed on the bridge rather than on the bank.
+export function alignParkCrossings(map){
+ for(const [id,from,to] of [
+  [15,[63,834],[66,834]],
+  [37,[2832,130],[2832,124]],
+  [37,[2838,139],[2840,138]],
+  [103,[3477,855],[3482,855]],
+  [24,[3053,932],[3053,934]]
+ ]){
+  const path=map.p[id]?.[2]
+  if(!path)continue
+  for(let i=0;i<path.length;i+=2){
+   if(path[i]===from[0]&&path[i+1]===from[1])path.splice(i,2,...to)
+  }
+ }
+}
+
 export function crossings(map){
  const grid=new Map(),all=castleCrossings()
  if(map.r[2005]?.[2][0]===769&&map.r[2005][2][1]===-4827){

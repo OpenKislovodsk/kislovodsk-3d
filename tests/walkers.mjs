@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs'
 import * as T from '../docs/three.module.min.js'
 import {crowd,decodeWalks} from '../docs/walkers.js'
 import {pedestrians} from '../docs/pedestrians.js'
+import {centreWalks} from '../docs/lowerWalk.js'
 
 const bytes=Uint8Array.from(readFileSync(new URL('../docs/walk.bin',import.meta.url))).buffer
 const models=decodeWalks(bytes)
@@ -82,4 +83,30 @@ for (let t=0;t<160;t+=.5) {
   if (Math.hypot(x+190,z+278)<24) fountain++
  }
  assert.ok(boulevard>=3 && fountain>=6, 'Both sites should retain pedestrians throughout the loop')
+}
+
+// The square is a pedestrian plaza, so a single road centreline must
+// not be the only route. Verify moving people on both sides of the entry.
+const cityMap=JSON.parse(readFileSync(new URL('../docs/map.json',import.meta.url)))
+const walks=centreWalks(cityMap)
+assert.equal(walks.r[159][0],0)
+assert.equal(cityMap.r[159][0],5)
+const squareScene=new T.Scene()
+const squareCrowd=pedestrians(squareScene,walks,{ground:()=>0,blocked:()=>false},false,null,{signals:[]})
+camera.position.set(-239,43,-87)
+camera.lookAt(-239,0,-88)
+const poses=new T.Matrix4()
+const squareShadows=squareScene.getObjectByName('Тени пешеходов')
+for(const t of [1,12,33,69]){
+ squareCrowd.update(t,camera,13)
+ let west=0,east=0
+ for(let i=0;i<squareShadows.count;i++){
+  squareShadows.getMatrixAt(i,poses)
+  const x=poses.elements[12],z=poses.elements[14]
+  if(z< -74&&z> -104&&x> -268&&x< -218){
+   if(x< -240)west++
+   else east++
+  }
+ }
+ assert.ok(west>=2&&east>=2,'Pedestrians on both sides of Pyatachok')
 }

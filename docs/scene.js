@@ -121,7 +121,7 @@ import {prepareLuch,paintLuch,luchBays} from './luchStreet.js?v=1'
 import {luchTunnel} from './luchTunnel.js?v=1'
 import {luchBend,luchCanopy} from './luchBend.js?v=2'
 import {luchGrove,luchService,paintLuchService} from './luchGrove.js?v=2'
-import {safCourt,paintSafCourt} from './safCourt.js?v=1'
+import {safCourt,paintSafCourt} from './safCourt.js?v=2'
 import {safIron} from './safIron.js?v=1'
 import {safNorth,paintSafNorth,safBays} from './safNorth.js?v=1'
 import {safPost} from './safPost.js?v=1'
@@ -262,9 +262,9 @@ import {depotWalk,paintDepot} from './depotWalk.js?v=1'
 import {depotLot} from './depotLot.js?v=1'
 import {depotEdge} from './depotEdge.js?v=1'
 import {spaGate} from './spaGate.js?v=1'
-import {galleryCourt,paintCourts} from './galleryCourt.js?v=1'
+import {galleryCourt,paintCourts} from './galleryCourt.js?v=2'
 import {hotelCourt} from './hotelCourt.js?v=1'
-import {hallCourt} from './hallCourt.js?v=1'
+import {kurzalCourt,kurzalBridge,kurzalDecks,kurzalWalks} from './kurzal.js?v=2'
 import {rebDetail} from './rebDetail.js?v=1'
 import {kurgStreet,paintKurg,kurgBays,kurgWalks} from './kurgStreet.js?v=1'
 import {kurgWest} from './kurgWest.js?v=1'
@@ -330,7 +330,8 @@ import {parkBarrier} from './parkBarrier.js?v=1'
 import {ropeGrove} from './ropeGrove.js?v=1'
 import {dvushkaPines} from './dvushkaPines.js?v=1'
 import {parkLane,prepareParkLane,addParkLane,recreationalWalks} from './parkLane.js?v=2'
-import {parkTerraces} from './parkTerraces.js?v=1'
+import {parkGrade,parkWater,parkPlantings,parkWalkable} from './parkDetails.js?v=2'
+import {parkTerraces} from './parkTerraces.js?v=2'
 import {parkIron} from './parkIron.js?v=1'
 import {parkCanopy} from './parkCanopy.js?v=1'
 import {kirovBays,kirovPaths,paintKirov,kirovStreet} from './kirov.js?v=1'
@@ -386,15 +387,15 @@ import {firstEast} from './firstEast.js?v=1'
 import {firstWest} from './firstWest.js?v=1'
 import {firstNorth} from './firstNorth.js?v=1'
 import {vokzalSlope,paintSlope,slopeBays} from './vokzalSlope.js?v=2'
-import {sighBridge} from './sighBridge.js?v=1'
 import {vokzalShops} from './vokzalShops.js?v=2'
 import {stationDrive,paintStationDrive,stationBays} from './stationDrive.js?v=1'
 import {marksWalk,paintMarks} from './marksWalk.js?v=1'
 import {marksArcade} from './marksArcade.js?v=1'
+import {narzanBlock,narzanBuildings,prepareNarzanBlock} from './narzanBlock.js?v=4'
 import {narzanHotel} from './narzanHotel.js?v=1'
 import {rebrova,paintRebrova,rebrovaBays} from './rebrova.js?v=2'
 import {kurortBeds,paintKurortBeds} from './kurortBeds.js?v=4'
-import {lowerWalk,paintLowerWalk,walkClear} from './lowerWalk.js?v=3'
+import {lowerWalk,paintLowerWalk,walkClear,centreWalks} from './lowerWalk.js?v=5'
 import {mainBaths} from './mainBaths.js?v=2'
 import {vysota,vysotaFootprints} from './vysota.js?v=2'
 import {resortFronts} from './resortFronts.js?v=1'
@@ -435,26 +436,27 @@ import {mallGrade,mallBays,mallStreet,paintMall,adjustMallLights} from './city-c
 import {hotelFront} from './bristol.js?v=1'
 import {bridgeGrove,pobedyStreet,paintPobedy,hotelBays,hotelGrade} from './pobedy.js?v=11'
 import {stationStreet,forecourtHeight} from './vokzalnaya.js?v=2'
-import {addParkPaths,parkPaint,plantPark,parkShrubs} from './park.js?v=6'
+import {addParkPaths,parkPaint,plantPark,parkShrubs} from './park.js?v=7'
 import {prepareLowerPark,lowerParkCanopy,lowerParkClearing,paintLowerPark,lowerParkDetails,mirrorPondGrade} from './lower-park.js?v=5'
 import {glassStream,mirrorWaterAt,mirrorPondOutline} from './glass-stream.js?v=5'
-import {routeOverlay,setupTerrenkurExplorer,terrenkurWalkPaths} from './terrenkur.js?v=8'
+import {routeOverlay,setupTerrenkurExplorer,terrenkurWalkPaths} from './terrenkur.js?v=9'
 import {railwayScenery,railwayTraffic,terminusPlatformOffset,stationPlatformWalks} from './railway.js?v=3'
 import {updateBoulevard,boulevardClear} from './boulevard.js?v=2'
 import {movement,keyboardNavigation} from './movement.js?v=114'
 import {drone} from './drone.js?v=111'
 import {walk} from './walk.js?v=116'
 import {walkerRadius,walkingHorn,carTop} from './walkTraffic.js?v=3'
-import {clearance} from './clearance.js?v=115'
-import {alignKislovodskayaBridgePaths,buildBridges,postOfficeJunction,paintPostOffice} from './bridges.js?v=23'
+import {clearance} from './clearance.js?v=116'
+import {riverBarrier,riverPalette} from './riverbanks.js?v=2'
+import {alignParkCrossings,alignKislovodskayaBridgePaths,buildBridges,postOfficeJunction,paintPostOffice} from './bridges.js?v=24'
 let riverDecks
 function bridgeGround(x,z){return riverDecks?.deck(x,z,true)??height(x,z)}
 function overBridge(x,z){return !!riverDecks?.at(x,z,2)}
 import {landscape} from './landscape.js?v=47'
 import {setupSettings} from './settings.js?v=113'
-import {pedestrians} from './pedestrians.js?v=24'
+import {pedestrians} from './pedestrians.js?v=25'
 import {busDistrict,busTerminal,fleetYard,insideFleetYard,inspectionBays,prepareBusDistrict,terminalBays,terminalView,terminalWalks,yardView} from './bus-yard.js?v=8'
-import {fountainSound} from './fountainSound.js?v=3'
+import {fountainSound} from './fountainSound.js?v=4'
 import {isZmkBuilding,paintZmk,zmk} from './zmk.js?v=2'
 import {boulevardPair} from './boulevardPair.js?v=6'
 import {vehicles as createVehicles} from './vehicles.js?v=21'
@@ -473,7 +475,7 @@ import {atmosphere,seasonMaterials,lightPins} from './atmosphere.js?v=52'
 import {horizon} from './horizon.js?v=53'
 let updateEarth
 let sky,weather,pins,winter=false
-import {register} from './catalog.js?v=63'
+import {register} from './catalog.js?v=66'
 import {miraBuildings,miraQuarter,paintMiraQuarter} from './mira-quarter.js?v=2'
 import {krepostMuseum,museumGatePassage} from './krepost-museum.js?v=2'
 import {krepostSanatorium} from './krepost-sanatorium.js?v=2'
@@ -482,7 +484,7 @@ import {studio} from './studio.js?v=42'
 import {dress} from './architecture.js?v=22'
 import {ranges,lakeBed,borgustan} from './ranges.js?v=52'
 import {waterfront} from './waterfront.js?v=37'
-import {landmarks,sportsGrade,sites} from './landmarks.js?v=71'
+import {landmarks,sportsGrade,sites} from './landmarks.js?v=72'
 import {pineWalks,middleParkClear,prepareMiddlePark,pineGrade} from './middle-park.js?v=3'
 import {prepareResortCampus,leonidovGrade,leonidovClear} from './resort-campus.js?v=3'
 import {readAsset,readImage} from './asset-store.js?v=1'
@@ -493,8 +495,8 @@ import {castleBuildings,castleWater,castleTreeClear,castleCliff,castleComplex,ad
 import {honeyElevation,westTerrain,honeyDetail,honeyGroundPaint,westLimit} from './honeyTerrain.js?v=1'
 import {honeyFalls,honeyComplex,honeyDecks,registerHoney} from './honeyWaterfalls.js?v=1'
 let honeyData,westHeight,westernGround,honeyDetailGround,honeyWaters
-import {loadModels} from './model-library.js?v=6'
-let relays,atlas,art,lake,waters,glassJet,ridgeData,mountains
+import {loadModels} from './model-library.js?v=7'
+let relays,atlas,art,lake,waters,glassJet,parkJets,ridgeData,mountains
 let selectedTerrenkur='',setRoute,drawRoutes
 import * as T from './three.module.min.js'
 import {plaza} from './plaza.js?v=41'
@@ -525,6 +527,7 @@ function height(x,z){
  if(x>-27&&x<67&&z>695&&z<801)original=mirrorPondGrade(x,z,original)
  original=gradeHospital(x,z,gradeVardan(x,z,sportsGrade(x,z,original)))
  original=pineGrade(x,z,original)
+ original=parkGrade(x,z,original)
  original=leonidovGrade(x,z,original)
  return original+(12-original)*clamp(min(u0+19,144-u0,v0+19,80-v0)/19,0,1)
 }
@@ -1323,7 +1326,7 @@ function roadDetail(mat){
 }
 function roads(){
  const {network,junctions}=streetNetwork()
- drawRoutes=routeOverlay(terrenkurWalkPaths(d),height,places)
+ drawRoutes=routeOverlay(terrenkurWalkPaths(d),(x,z)=>obstacles.ground(x,z),places)
  let items=[]
  function add(a,fill,width=0,dash=false){
   let l=Infinity,r=-l,t=l,b=r
@@ -1339,8 +1342,7 @@ function roads(){
   water.moveTo(a[0],a[1])
   for(let i=2;i<a.length-2;i+=2)water.quadraticCurveTo(a[i],a[i+1],(a[i]+a[i+2])/2,(a[i+1]+a[i+3])/2)
   water.lineTo(a.at(-2),a.at(-1))
-  const palette=n==='Аликоновка'?[['#827e62',7.4],['#769799',5.1],['#709696',2.5]]:
-   n==='Ольховка'?[['#7b7a68',7.15],['#5c746b',5.3],['#526d65',3.8]]:[['#8b8971',8.4],['#54aac8',6],['#517e82',3.6]]
+  const palette=riverPalette(n)
   for(const [color,w] of palette){
    add(a,color,w*scale);items.at(-1).p=water
   }
@@ -1476,7 +1478,7 @@ function roads(){
   if(abs(x-522)<b+39&&abs(z+3749)<b+48)paintGrand94(c)
   if(abs(x-560)<b+49&&abs(z+3910)<b+107)paintDom98(c)
   if(abs(x-627)<b+122&&abs(z+4230)<b+255)paint151(c,d.r,real?surfaces['#919599']:'#919599')
-  if(abs(x+239)<b+75&&abs(z+133)<b+167)paintLowerWalk(c)
+  if(abs(x+136)<b+155&&abs(z+133)<b+167)paintLowerWalk(c,d.r,span<=112)
   if(abs(x+117)<b+108&&abs(z-60)<b+158)paintRebrova(c,d.r)
   if(abs(x+100)<b+125&&abs(z+105)<b+38)paintMarks(c,d.r)
   if(abs(x-99)<b+76&&abs(z+96)<b+49)paintStationDrive(c,d.r)
@@ -1821,7 +1823,7 @@ function buildings(){
   if(title==="Плаза"&&k==="spa"||[1592,1535,1585,2273,3139,15076,2565,2678,4300,5501,15070,15069,1802,290,288,207,1593,3592,5360,5357,1794,2793,12670,2276,137].includes(id))continue
   if([2367,7930,2859,4028,17,3660,1679,2801,190,1677,1608,3514,3515,1674,3516,3518,3998,1670,1584,1578,1581,17508,3225,3226,3227,15484,1542,1543,1544,1620,2269,2270,15447,1541,16929,1586,2364,2365,1686,1678,1675,15276,106,11266,3455,3456,13849,8,3452,3671,11546,11547,11548,11549,17507,5369,11394].includes(id))continue
   if(id===pyatCornerBuilding||vysotaFootprints.has(id)||isZmkBuilding(id)||castleBuildings.has(id))continue
-  if(id===pioneersBuilding||miraBuildings.has(id))continue
+  if(id===pioneersBuilding||miraBuildings.has(id)||narzanBuildings.has(id))continue
   if(id===3461||id===1790)continue // Detailed gatehouse and tea house
   if(id===8629)continue // Rebuilt in olStreet
   if(id===189||id===201){k=city.b[id][0]='apart';f=city.b[id][2]=5;h=city.b[id][1]=15.9}
@@ -2622,7 +2624,7 @@ async function setup(){
  grand94(art,height)
  dom98(art,height)
  d.walkDecks=over151(art,height)
- d.walkDecks.push(sighBridge(art,height,d.r),...stationPlatformWalks(d.t,railY))
+ d.walkDecks.push(kurzalBridge(art,height,d.r),...kurzalWalks(),...stationPlatformWalks(d.t,railY))
  fuel151(art,height)
  euro157(art,height)
  pobedy151(art,height,d.r)
@@ -2638,6 +2640,7 @@ async function setup(){
  marksWalk(art,height)
  marksArcade(art,height)
  narzanHotel(art,height)
+ narzanBlock(art,height)
  rebrova(art,height,d.r)
  stationDrive(art,height,d.r)
  vokzalSlope(art,height,d.r)
@@ -2706,7 +2709,7 @@ async function setup(){
  for(const build of [depotWalk,depotLot,depotEdge,spaGate])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [forestRoad,forestSlope,forestWall,forestLot,zaryaRoad,zaryaEdge,zaryaPines,prudPost,birchRavine,birchSpan,birchHomes,birchGates,kabLane,kabMid,kabEast,kabWest,cascadeCourt,herzenCourt,volodCourt,parkChestnuts,parkBend,parkCrest,parkClimb,valleyLaneTrees,valleySouth,roseKiosk,roseBirch])build(art,height,d.r,d.p,city.b,city.trees)
  sanPines(art,height,d.r,d.p,city.b,city.trees)
- for(const build of [sanRed,sanWall,sanTrail,healingCourt,villaFour,villaTower,villaWest,parkGate,dzerGate,greenStreet,parkCafe,fortYard,clinicDrive,clinicCourt,chapelGate,ermGate,mirWall,mirGarden,sapLane,mirPlaza,rowStreet,rowShops,rowSha,rowEsk,gorGate,gorLane,gorSouth,gorWalk,luchTunnel,luchBend,luchCanopy,luchGrove,luchService,safCourt,safIron,safNorth,safPost,galleryCourt,hotelCourt,hallCourt,rebDetail])build(art,height,d.r,d.p,city.b)
+ for(const build of [sanRed,sanWall,sanTrail,healingCourt,villaFour,villaTower,villaWest,parkGate,dzerGate,greenStreet,parkCafe,fortYard,clinicDrive,clinicCourt,chapelGate,ermGate,mirWall,mirGarden,sapLane,mirPlaza,rowStreet,rowShops,rowSha,rowEsk,gorGate,gorLane,gorSouth,gorWalk,luchTunnel,luchBend,luchCanopy,luchGrove,luchService,safCourt,safIron,safNorth,safPost,galleryCourt,hotelCourt,kurzalCourt,rebDetail])build(art,height,d.r,d.p,city.b)
  for(const build of [kurgStreet,kurgWest,kurgMid,kurgEast])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [interStreet,interEdge,elbrEdge,oktFront,odesFront,liebFront,oktStreet])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [marketFront,gubinEdge,kuibEdge,marketStreet])build(art,height,d.r,d.p,city.b,lampSites)
@@ -2725,6 +2728,8 @@ async function setup(){
  parkCanopy(art,height,d.r,d.p,city.b)
  parkIron(art,height,d.r,d.p)
  parkTerraces(art,height,d.r)
+ parkPlantings(art,height)
+ parkJets=parkWater(scene,height)
  venice(art,height)
  entry(art,height)
  gate161(art,height)
@@ -2752,9 +2757,18 @@ async function setup(){
  await paintStep(83)
  forest();traffic();trains=railway();complex=plaza(scene)
  sky=atmosphere(scene);pins=lightPins(scene,lampSites,height);weather=seasonMaterials(scene,ground,near,mountains,complex,carGroup,westernGround,honeyDetailGround)
- obstacles=clearance(scene,blocks.concat(alikonovkaCliff,honeyWaters.rocks),complex,ringCliff,height,riverDecks,spans,honeyBridges)
+ obstacles=clearance(scene,blocks.concat(alikonovkaCliff,honeyWaters.rocks),complex,ringCliff,height,riverDecks,spans,honeyBridges,riverBarrier(d.w,honeyData.rivers))
+ const northDeck=kurzalDecks(height,d.r)
+ const {ground:baseGround,blocked:closed}=obstacles
+ obstacles.ground=(x,z)=>northDeck.at(x,z)?.y??baseGround(x,z)
+ obstacles.blocked=(x,z)=>{
+  const deck=northDeck.at(x,z)
+  if(deck)return !deck.walk
+  const open=parkWalkable(x,z)
+  return open===undefined?closed(x,z):!open
+ }
  pineWalks(obstacles)
- walkers=pedestrians(scene,upperKutWalks(terminalWalks(engelsWalks(climbWalks(valleyWalks(sanTrailWalks(sanWalks(perWalks(zhWalks(lunaWalks(aviationWalks(riseWalks(fitnessWalks(recreationalWalks(kirovPaths(volPaths(cascadePaths(hillPaths(walkingMap(lerWalks(marketWalks(oktWalks(kurgWalks(katWalks(ermWalks(zetWalks(velWalks(mosWalks(shirWalks(kubWalks(rubWalks(krupWalks(telWalks(kutWalks(ozWalks(kuiWalks(gubWalks(linWalks(lakeWalks(ostWalks(kirWalks(zanWalks(medWalks(octWalks(erWalks(lomWalks(podWalks(voyWalks(pruWalks(olWalks(pikWalks(profWalks(zhukWalks(dobWalks(dekWalks(d))))))))))))))))))))))))))))))))))))))))))))))))))))),obstacles.ground)),obstacles,touchDevice,complex.entrance,trafficControl,zebraSites,art.seats,
+ walkers=pedestrians(scene,upperKutWalks(terminalWalks(engelsWalks(climbWalks(valleyWalks(sanTrailWalks(sanWalks(perWalks(zhWalks(lunaWalks(aviationWalks(riseWalks(fitnessWalks(recreationalWalks(kirovPaths(volPaths(cascadePaths(hillPaths(walkingMap(lerWalks(marketWalks(oktWalks(kurgWalks(katWalks(ermWalks(zetWalks(velWalks(mosWalks(shirWalks(kubWalks(rubWalks(krupWalks(telWalks(kutWalks(ozWalks(kuiWalks(gubWalks(linWalks(lakeWalks(ostWalks(kirWalks(zanWalks(medWalks(octWalks(erWalks(lomWalks(podWalks(voyWalks(pruWalks(olWalks(pikWalks(profWalks(zhukWalks(dobWalks(dekWalks(centreWalks(d)))))))))))))))))))))))))))))))))))))))))))))))))))))),obstacles.ground)),obstacles,touchDevice,complex.entrance,trafficControl,zebraSites,art.seats,
   (x,z,y,radius)=>on.cars&&parking.topAt(x,z,y,obstacles,overBridge,nearCars.parkedFootprint,radius)!=null)
  updateBoulevardPair=boulevardPair(scene,height)
  const imagery=landscape(ground,near,mountains,refresh)
@@ -2822,7 +2836,7 @@ function frame(t){
  updateBoulevardPair(t*.001,cam,walkers.enabled)
  if(on.cars)drive(t*.001)
  if(needsShadow){gl.shadowMap.needsUpdate=true;needsShadow=false}
- updateEarth.tick(t,exposure.solar,night);waters.update(t*.001,night,exposure.snow);glassJet.update(t*.001,night,exposure.snow);gl.render(scene,cam);last=t;countFrame(t)
+ updateEarth.tick(t,exposure.solar,night);waters.update(t*.001,night,exposure.snow);glassJet.update(t*.001,night,exposure.snow);parkJets(t,winter);gl.render(scene,cam);last=t;countFrame(t)
  // A drag, scroll or shared link can skip the introductory flight.
  if(!controlsReady&&!flight?.intro){
   controlsReady=true
@@ -4097,6 +4111,7 @@ async function start(){
  prepareBusDistrict(city)
  prepareHospitalPaths(d)
  alignKislovodskayaBridgePaths(d)
+ alignParkCrossings(d)
  narrowAdjarskayaDriveway(d.r)
  setBackSchoolHouse(city.b)
  prepareLowerPark(city,d)
@@ -4112,6 +4127,7 @@ async function start(){
  places.push([fleetYard,...yardView.slice(0,2),'sight'],[busTerminal,...terminalView.slice(0,2),'sight'])
  atlas=register(city,places)
  prepareResortCampus(city,atlas,places)
+ prepareNarzanBlock(city,atlas,places)
  registerHospitals()
  registerDistricts()
  registerHoney(atlas,places)

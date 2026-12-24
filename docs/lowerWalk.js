@@ -5,7 +5,33 @@ export function walkClear(x,z){
   (x> -289&&x< -270&&z<24&&z>=-104)||(x> -280&&x< -206&&z< -72&&z>=-105)||
   (x> -235&&x< -170&&z< -261&&z> -291)
 }
-export function paintLowerWalk(c){
+// The square is paved across its full width. A single OSM centreline
+// cannot represent the cross traffic between the two wings of the gallery.
+export function centreWalks(map){
+ const r=map.r.slice(),p=map.p.slice()
+ if(p[469]?.[2].join(',')==='-65,-307,-74,-266')p[469]=[0,'',p[469][2]]
+ const promenade=(line,width,spacing)=>p.push([width,'',line,{spacing}])
+ for(const id of [159,2961]){
+  if(r[id]?.[1]==='улица Карла Маркса')r[id]=[0,'',r[id][2]]
+ }
+ const avenue=map.r[159]?.[2]
+ if(avenue)promenade(avenue.slice(0,-2),4.1,13)
+ // From the north arcade to the side door, following the open paving
+ // between the stalls, the single row of benches and the entrance steps.
+ promenade([-274,-91,-256,-89,-236,-87,-212,-86],3.8,10)
+ promenade([-255,-102,-253,-95,-250,-85,-250,-78],3.1,12)
+ promenade([-231,-102,-233,-92,-232,-80,-220,-78],3.4,13)
+ promenade([-281,-81,-268,-82,-249,-82,-234,-81,-220,-77],3.5,15)
+ // Western walk beside the frog fountain, then the approach to the
+ // drinking pavilion. Its central flower beds are kept clear.
+ promenade([-280,-67,-279,-40,-278,-13,-278,17,-280,33],3.2,16)
+ promenade([-276,35,-262,35,-261,44],2.8,12)
+ promenade([-273,57,-254,57,-248,63,-226,63,-220,57,-209,57],3.4,14)
+ promenade([-276,116,-276,138,-274,148,-274,156,-272,167],3.1,16)
+ promenade([-257,154,-239,160,-218,176,-201,170],3.2,17)
+ return {...map,p,r}
+}
+export function paintLowerWalk(c,roads,fine){
  c.save()
  const rose='#c49688',cream='#e4d1b4'
  function rect(x,z,w,h,color){c.fillStyle=color;c.fillRect(x,z,w,h)}
@@ -15,6 +41,30 @@ export function paintLowerWalk(c){
  rect(-239,-355,22,13,rose)
  rect(-269,-350,32,8,cream)
  rect(-266,-332,32,10,cream)
+ // The pedestrian street has a continuous tiled surface from the
+ // square up to the station, with a broad cream strip at the kerbs.
+ const line=roads?.[159]?.[2]
+ if(line){
+  c.save()
+  c.lineCap='butt';c.lineJoin='round'
+  c.beginPath()
+  for(let i=0;i<line.length;i+=2)c.lineTo(line[i],line[i+1])
+  for(const [w,color] of [[8.1,cream],[7.3,'#c5b8a6'],[4.5,'#d7c7ae']]){
+   c.lineWidth=w;c.strokeStyle=color;c.stroke()
+  }
+  if(fine){
+   c.lineWidth=6.98;c.setLineDash([.042,.54]);c.strokeStyle='#927f6e80';c.stroke()
+   c.setLineDash([])
+   for(let i=2;i<line.length;i+=2){
+    const x=line[i-2],z=line[i-1],dx=line[i]-x,dz=line[i+1]-z
+    const len=Math.hypot(dx,dz)
+    c.save();c.translate(x,z);c.rotate(Math.atan2(dz,dx))
+    for(let j=-8;j<=8;j++)rect(0,j*.4,len,.024,'#927f6e78')
+    c.restore()
+   }
+  }
+  c.restore()
+ }
  rect(-289,-105,84,33,rose)
  rect(-289,-75,19,99,rose)
  for(let i=0;i<7;i++)rect(-288,-104+4.96*i,82,.43,cream)

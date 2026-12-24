@@ -66,7 +66,7 @@ function routeIndex(map,entrance,controlled){
    const points=[]
    for(let i=0;i<a.length;i+=2)points.push([a[i],a[i+1]])
    index(points,false,w,opts.ground,opts.spacing,false,false,true)
-  }else add(a,0,w)
+  }else add(a,0,w,opts?.spacing)
  }
  for(const [w,name,a] of map.r)if(name==='Курортный бульвар'&&w<3.5){
   add(a,0,w,9)

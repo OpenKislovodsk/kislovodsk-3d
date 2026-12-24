@@ -2,7 +2,7 @@
 // around the city, controls path surfacing and additional planting.
 // https://kispark.ru/routes/terrenkur-1/
 // https://dslov.ru/geo/229/g229_1.htm
-import {terrenkurPathMatches} from './terrenkur.js?v=8'
+import {terrenkurPathMatches} from './terrenkur.js?v=9'
 
 const {abs,min,max,floor,ceil,hypot}=Math
 function contains(poly,x,z){
@@ -162,6 +162,7 @@ export function parkShrubs(art,city,height){
  const [start,end]=added.get(city),sample=random(209),a=city.trees
  const leaves=['#496634','#557634','#677f3b','#577454','#809044','#415d39']
  let count=0
+ const tufts=[],grass=random(94)
  art.level('trees',366)
  for(let i=start;i<end;i+=2){
   if(sample()>(a[i]<1000?.68:.29))continue
@@ -177,6 +178,21 @@ export function parkShrubs(art,city,height){
     for(const side of [-1,1])p.part('hedge',side*.29,h*.79,.29,.19,.16,.21,k?'#f2dec4':'#de9677')
    }
    count++
+  }
+  if(a[i]<1200&&grass()<.32)tufts.push([a[i],a[i+1],angle])
+ }
+ // Use the same protected planting pockets. Keep the grass close to the
+ // ground and draw it only at walking distance, in small irregular groups.
+ art.level('trees',120)
+ for(const [x,z,angle] of tufts){
+  for(let i=0;i<4;i++){
+   const phi=angle+1.76+grass()*2.8,d=1.45+grass()*.78
+   const u=x+Math.sin(phi)*d,v=z+Math.cos(phi)*d
+   const p=art.place(u,height(u,v),v,phi)
+   const h=.12+grass()*.21
+   for(const side of [-1,0,1]){
+    p.box(.059*side,h*.37,0,.042,h,.039,side?'#6d843b':'#83954c',0,-side*.35)
+   }
   }
  }
  return count

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {studio} from '../docs/studio.js'
 import {lowerAlley,paintLowerAlley} from '../docs/lowerAlley.js'
+import {lowerParkClearing} from '../docs/lower-park.js'
 import {fortYard,paintFortYard,fortYardBays} from '../docs/fortYard.js'
 import {parkCafe,paintParkCafe} from '../docs/parkCafe.js'
 import {parkGate,paintParkGate,prepareParkGate} from '../docs/parkGate.js'
@@ -58,7 +59,7 @@ for(const f of [parkGate,lowerAlley,parkCafe,fortYard]){
   }
   parts++
  },sign(){}})
- f(art,lotHeight,r,p,city.b)
+ f(art,lotHeight,r,p,city.b,lowerParkClearing)
 }
 assert.ok(parts>2000)
 assert.deepEqual(map,original)

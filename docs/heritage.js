@@ -1,3 +1,4 @@
+import {frogCourt} from './parkDetails.js?v=2'
 // Dimensions in local metres. The details are interpretations of the sites.
 const {sin,cos,PI}=Math
 const ivory='#f8ead0',iron='#293a40',water='#70bccc',brass='#d6ab62',stone='#bd9383'
@@ -133,27 +134,8 @@ export function narzan(s,height){
   for(let j of [-3,0,3])end.box(j,2.94,2.74,1.93,3.26,.19,iron)
  }
  for(const j of [-4,0,4])bay(f.frame(j,0,8),j===0)
- // Octagonal pool and paired flower beds in the western garden.
- const garden=s.place(-264,height(-264,-9)+.25,-9)
- for(let i=0;i<8;i++){
-  const q=garden.frame(0,0,0,i*PI/4)
-  q.box(0,.39,5.07,4.58,.92,.53,'#e6d3b5')
-  q.box(0,.89,5.07,4.66,.145,.61,ivory)
-  q.box(0,.29,0,4.04,.8,9.83,'#3887a5')
-  for(let j=0;j<9;j++){
-   const h=t=>1+2.12*sin(PI*t)-.23*t
-   q.rod(0,h(j/9),j*.46,0,h((j+1)/9),(j+1)*.46,.091,'#bef6f1')
-  }
- }
- garden.cyl(0,1.26,0,.89,1.58,ivory)
- garden.part('cup',0,2.13,0,2.08,.58,2.08,ivory)
- for(const dir of [-1,1])for(let i=0;i<10;i++){
-  const z=-9+dir*(7+i*1.51),p=s.place(-264,height(-264,z),z)
-  p.box(0,.03,0,10,.47,1.52,'#617f42')
-  for(let j=-5;j<=5;j++){
-   p.part('hedge',j*.84,.34,0,.94,.42,1.34,Math.abs(j)===5?'#315b36':(j+i)%2?'#efb757':'#bd3f53')
-  }
- }
+ frogCourt(s,height)
+
 }
 export function smallCascade(s,height){
  s.level('public',1300)

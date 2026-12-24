@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {terrenkurRoutes,terrenkurPathMatches,terrenkurWalkPaths,paintTerrenkur,routeView} from '../docs/terrenkur.js'
+import {terrenkurRoutes,terrenkurPathMatches,terrenkurWalkPaths,paintTerrenkur,routeView,routeStations} from '../docs/terrenkur.js'
 import {addParkPaths} from '../docs/park.js'
 
 const data=JSON.parse(readFileSync(new URL('../docs/map.json',import.meta.url)))
@@ -52,6 +52,11 @@ assert.ok(aligned.byRoute.get('2a').ways.has(data.r[777][2]))
 assert.ok(aligned.byRoute.get('3').ways.has(data.p[199][2]))
 assert.ok(aligned.byRoute.get('trail').ways.has(data.p[1384][2]))
 const nearPond=terrenkurPathMatches(combined).byRoute.get('1')
+assert.deepEqual([nearPond.solid[0].x,nearPond.solid[0].z],[-248,67])
+assert.deepEqual([nearPond.solid.at(-1).X,nearPond.solid.at(-1).Z],[-248,67])
+const marks=routeStations(combined,[['Ст. 1, терренкур 2',-248,72],['Ст. 2, терренкур 2',-900,820]])
+assert.equal(marks.get('2').length,1)
+assert.ok(Math.abs(marks.get('2')[0].z-67)<.1)
 assert.ok(measure(nearPond.solid)>1440)
 assert.ok(measure(nearPond.gps)<280)
 for(const id of [391,1073,2811])assert.ok(nearPond.ways.get(data.r[id][2])>25)
