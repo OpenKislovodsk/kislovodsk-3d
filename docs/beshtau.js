@@ -98,8 +98,9 @@ function baths(art,height){
   const a=i*Math.PI/6
   face.box(2.05*Math.sin(a),2.05*Math.cos(a),.29,.14,.47,.08,iron,0,-a)
  }
- face.rod(0,0,.35,-1.19,.74,.35,.17,iron)
- face.rod(0,0,.37,1.53,1.09,.37,.105,iron)
+ face.box(0,0,.51,.24,.24,.12,iron)
+ face.rod(0,0,.36,1.38,0,.36,.17,iron)
+ face.rod(0,0,.46,1.89,0,.46,.105,iron)
 }
 export function beshtau(art,height){
  row(art,height,false)

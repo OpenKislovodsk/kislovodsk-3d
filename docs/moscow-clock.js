@@ -19,12 +19,25 @@ export function moscowTime(now){
 
 // The GLB and the procedural station both use studio.rod for the eight hands.
 // Keep their pivots, colours and batch visibility, rotating in each face's local plane.
-export function stationHands(scene,name){
+export function stationHands(scene,name,bathsName){
  const hands=[],matrix=new T.Matrix4(),scale=new T.Vector3()
  for(const mesh of scene.children){
   const labels=mesh.userData.labels
   if(!labels||mesh.geometry?.type!=='BoxGeometry')continue
   labels.forEach((label,i)=>{
+   // The baths face south. Both hands start along local +X.
+   if(bathsName&&label===bathsName){
+    mesh.getMatrixAt(i,matrix)
+    scale.setFromMatrixScale(matrix)
+    const minute=Math.abs(scale.x-1.905)<.001
+    if(!minute&&Math.abs(scale.x-1.395)>.001)return
+    if(Math.abs(scale.y-(minute ? .105 : .17))>.001)return
+    const radius=(scale.x-.015)/2
+    const pivot=new T.Vector3().setFromMatrixPosition(matrix)
+    pivot.x-=radius
+    hands.push({mesh,i,radius,minute,scale:scale.clone(),face:new T.Matrix4().setPosition(pivot)})
+    return
+   }
    if(label!==name)return
    mesh.getMatrixAt(i,matrix)
    const centre=new T.Vector3().setFromMatrixPosition(matrix)

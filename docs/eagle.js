@@ -243,22 +243,22 @@ function anatomy(parent,random){
  fan.finish()
  const wings=[-1,1].map(s=>wing(body,s,feathers,random))
  return (t,age,bank,beat,phase,climb,dive)=>{
-  const spread=smooth(age,0,.53),jump=smooth(age,.29,.88),tuck=smooth(age,.53,1.52)
-  const crouch=sin(PI*smooth(age,0,.4))
+  const spread=smooth(age,.15,.74),jump=smooth(age,.5,1.22),tuck=smooth(age,.84,1.76)
+  const crouch=sin(PI*smooth(age,0,.68)),push=sin(PI*smooth(age,.48,1.12))
   body.rotation.x=.81*(1-jump)-crouch*.31+climb*jump+.03*beat*sin(phase)
   body.scale.y=1+.016*sin(t*3.1)
-  body.position.y=-.048*crouch
+  body.position.y=-.082*crouch+.058*push
   neck.position.y=.053+.034*(1-jump)
   neck.rotation.x=-body.rotation.x*(.89-.6*dive)+.105*sin(t*1.84)+.14*jump
-  neck.rotation.y=(1-.77*jump)*1.32*Math.tanh(2.4*sin(t*1.13+.47))+.42*bank
+  neck.rotation.y=(1-.77*jump)*(1-smooth(age,0,.47)+.25*jump)*1.32*Math.tanh(2.4*sin(t*1.13+.47))+.42*bank
   neck.rotation.z=-bank*.74
   for(const eye of eyes)eye.scale.y=1-.96*Math.pow(max(0,cos(t*1.91)),190)
   legs.rotation.x=climb*tuck
-  legs.position.y=.045*dive-.005*(1-tuck)
+  legs.position.y=-.06*push+.045*dive-.005*(1-tuck)
   legs.position.z=-.043*(1-tuck)
   legs.scale.x=1-.5*dive
   for(const foot of feet)foot.rotation.x=mix(-.18,-1.83,tuck)
-  tail.scale.x=(.64+.29*jump+.38*Math.abs(bank)+.3*beat)*(1-.59*dive)
+  tail.scale.x=(.64+.44*spread*(1-tuck)+.29*jump+.38*Math.abs(bank)+.3*beat)*(1-.59*dive)
   tail.rotation.y=-bank*.34+.026*jump*sin(t*2.15)
   tail.rotation.x=-.57*(1-jump)+.06+beat*.084*sin(phase-.76)-climb*(.44-.36*dive)+.034*jump*sin(2*t)
   for(const update of wings)update(spread*(1-.89*dive),beat,phase,bank,t,climb)
@@ -338,7 +338,7 @@ export function goldenEagle(scene,[startX,perchY,startZ]){
    const dt=last?clamp((t-last)/1000,0,.15):0
    last=t;elapsed+=dt
    if(age>=0)age+=dt
-   const spread=smooth(age,0,.55),jump=smooth(age,.29,.88),fly=smooth(age,.35,2.1)
+   const spread=smooth(age,.15,.74),jump=smooth(age,.5,1.22),fly=smooth(age,.78,2.42)
    // Bank back toward the valley before hitting the edge of the survey.
    const margin=min(c.x+11360,6820-c.x,c.z+7300,6250-c.z)
    const inward=Math.atan2(c.x,c.z)-heading
@@ -357,9 +357,12 @@ export function goldenEagle(scene,[startX,perchY,startZ]){
    const angle=sink>0?-Math.atan2(sink,max(1,pace)):lift*.31+.23*(1-fly)
    climb+=(angle*jump-climb)*(1-exp(-5*dt))
    c.x=x;c.z=z
-   if(age<.3)c.y=base+.321
+   // Ease through the flight safety margin while pushing off the rock.
+   const perch=base+.321
+   if(age<.5)c.y=perch
+   else if(age<1.46)c.y=mix(perch,max(floor,perch+3.4),smooth(age,.5,1.46))
    else if(tour&&age>=2)c.y=max(floor,tour.altitude(c.y,x,z,dt))
-   else c.y=max(floor,age<2?base+.321+smooth(age,.3,1.65)*2.6:-Infinity,c.y+(lift*fly*6-sink)*dt)
+   else c.y=max(floor,c.y+(lift*fly*6-sink)*dt)
    c.y=min(c.y,3200)
    const ease=1-exp(-dt*1.35)
    wide+=((tour?fly:0)-wide)*ease
@@ -369,27 +372,32 @@ export function goldenEagle(scene,[startX,perchY,startZ]){
    const bout=sin(age*.94+.62*sin(age*.41))
    const effort=max(1-smooth(age,1.8,3.4),smooth(bout,.42,.89)*.78,max(0,lift)*fly)
    beat+=(spread*effort*(1-smooth(dive.fold,0,.4))-beat)*(1-exp(-dt*(effort>beat?7:4)))
-   if(age<.32)phase=PI*.5
-   else phase+=dt*(9.6+beat*2.2+sin(age*2.5)*.4)
+   // Reach overhead, drive down from the shoulders, then accelerate the beat.
+   if(age<.71)phase=PI*(.15+.56*smooth(age,.12,.71))
+   else phase+=dt*(6.9+smooth(age,.71,2)*(2.7+beat*2.2)+sin(age*2.5)*.4)
    bird.position.set(x,c.y+.038*beat*sin(phase)+.014*jump*sin(elapsed*2),z)
    bird.rotation.set(0,heading,bank,'YXZ')
-   animate(elapsed,age,bank,beat,phase,climb,smooth(dive.fold,0,1))
+   animate(elapsed,age,bank,beat*(1+.24*spread*(1-smooth(age,1.3,2.3))),phase,climb,smooth(dive.fold,0,1))
    zoomTarget=clamp(zoomTarget*exp(input.zoom*.75),.45,3.8)
    cameraDistance+=(zoomTarget-cameraDistance)*(1-exp(-dt*9))
    clear()
    return heading
   },
   view(cam,gaze,obstacles,trees){
-   const follow=smooth(age,0,1.68),azimuth=heading-.48*(1-follow)+gaze.yaw+look
-   const depression=clamp(.15+.165*follow+gaze.pitch+tilt-.84*(1-wide)*min(0,climb),.03,1.38+.15*wide)
-   const radius=max(1.27,mix(3.35,3.24,follow)*cameraDistance*(1+1.25*wide)*max(1,1.28/cam.aspect))
+   const follow=smooth(age,.25,2.48),azimuth=heading-.48*(1-follow)+gaze.yaw+look
+   const depression=clamp(.31+.005*follow+gaze.pitch+tilt-.84*(1-wide)*min(0,climb),.03,1.38+.15*wide)
+   const radius=max(1.27,(mix(3.35,3.24,follow)+.68*sin(PI*follow))*cameraDistance*(1+1.25*wide)*max(1,1.28/cam.aspect))
    cam.clearViewOffset()
    const axis=v(sin(azimuth)*cos(depression),sin(depression),cos(azimuth)*cos(depression))
    // Trim the camera boom before it enters a roof or hillside.
    let reach=radius
    for(let d=1.27;d<=radius+.5;d+=.5){
     const r=min(d,radius),p=bird.position
-    if(p.y+axis.y*r<obstacles.floorAt(p.x+axis.x*r,p.z+axis.z*r,trees)-1){
+    // The perch is below the normal eight-metre flying clearance.
+    // Use real terrain for the short camera boom until we clear the rock.
+    const x=p.x+axis.x*r,z=p.z+axis.z*r
+    const limit=age<1.46?obstacles.ground(x,z)+.4:obstacles.floorAt(x,z,trees)-1
+    if(p.y+axis.y*r<limit){
      reach=max(1.27,r-.5);break
     }
    }

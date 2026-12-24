@@ -44,3 +44,22 @@ test('All four faces of the actual station agree with the flower clock',()=>{
   }
  }
 })
+
+import {beshtau} from '../docs/beshtau.js'
+test('October Baths hands point right and up at 03:00 Moscow and share a pivot',()=>{
+ const scene=new T.Scene(),art=studio(scene)
+ const withoutSigns=p=>({...p,sign(){},frame:(...args)=>withoutSigns(p.frame(...args))})
+ beshtau({...art,place:(...args)=>withoutSigns(art.place(...args))},()=>0)
+ art.finish()
+ const hands=stationHands(scene,'station','Октябрьские ванны')
+ assert.equal(hands.length,2)
+ const tick=cityClocks(hands,()=>{})
+ tick(Date.UTC(2026,1,1,0))
+ for(const h of hands){
+  const m=new T.Matrix4()
+  h.mesh.getMatrixAt(h.i,m)
+  const p=new T.Vector3().setFromMatrixPosition(m)
+  assert.ok(Math.abs(p.x+297-(h.minute?0:h.radius))<.001)
+  assert.ok(Math.abs(p.y-13.57-(h.minute?h.radius:0))<.001)
+ }
+})
