@@ -65,3 +65,23 @@ assert.ok(reservoirRoute.len>100)
 assert.ok(reservoirLamps.length&&reservoirLamps.every(([,z])=>z<1988))
 assert.equal(reservoirAxis[1],2631)
 console.log('Rezervuarnaya traffic and lamps end before the field track')
+
+// A bend is not a junction. A street that meets another road halfway
+// along its length still serves through traffic beyond its first block.
+const branch=[0,0,80,0,160,20,320,20]
+const feeder=[0,-190,0,0,0,210]
+const cross=[160,20,160,220]
+function network(paths){
+ return trafficRoutes({r:paths.map(p=>[6,'',p])},{lines:paths.map(p=>[0,p])},new Map())
+}
+const blind=network([branch,feeder])
+const connected=network([branch,feeder,cross])
+assert.ok(blind[0].deadEnd)
+assert.ok(!connected[0].deadEnd)
+assert.ok(connected[2].deadEnd)
+const trips=(roads,flow)=>demand(roads,18,flow).filter(c=>c.seed===1)
+assert.equal(trips(blind,0).length,0)
+assert.ok(trips(blind,1).length<=1)
+assert.equal(trips(blind,5).length,2)
+assert.ok(trips(connected,5).length>trips(blind,5).length)
+assert.ok(blind[0].paths[1].extra>0)

@@ -464,10 +464,10 @@ import {vehicles as createVehicles} from './vehicles.js?v=21'
 import {createParking} from './parking.js?v=34'
 let parking
 import {ikarusRoute,ikarusDisplay,ikarusTrip,ikarusStopSign,ikarusKey} from './ikarus.js?v=2'
-import {trafficPlan,signalLights} from './junctions.js?v=35'
+import {trafficPlan,signalLights} from './junctions.js?v=36'
 let trafficControl,signalUpdate,routeSign
 import conflicts from './conflicts.js?v=10'
-import {trafficRoutes,demand} from './traffic.js?v=14'
+import {trafficRoutes,demand} from './traffic.js?v=15'
 import {pedestrianSpeech} from './pedestrianSpeech.js?v=1'
 let obstacles,walkers,nearCars,updateBoulevardPair,fountainAmbience,horn,passerbySpeech
 const rideNotice=document.getElementById('rideNotice')

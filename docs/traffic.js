@@ -90,7 +90,16 @@ export function trafficRoutes(d,city,streetsByPath,lampSites=[]){
 }
 
 function mixSeed(n){let a=Math.sin(n*127.1+319.9)*43758.5453;return a-floor(a)}
+// Lane geometry is independent of how many residents are driving today.
+export function laneSamples(routes){
+ const lanes=new Map()
+ for(const car of generateTrips(routes,18,5,true))lanes.set([car.seed,car.reverse,car.lane].join(':'),car)
+ return lanes
+}
 export function demand(roadRoutes,time,flow){
+ return generateTrips(roadRoutes,time,flow,false)
+}
+function generateTrips(roadRoutes,time,flow,forLanes){
  let morning=clamp(1-abs(time-8.5)/1.8,0,1),evening=clamp(1-abs(time-18)/2.3,0,1)
  let peak=max(morning*.88,evening),normal=clamp(min(time-5,23-time)/2,0,1)
  let density=flow
@@ -101,13 +110,17 @@ export function demand(roadRoutes,time,flow){
 
  for(let route of roadRoutes){
   if(route.footOnly)continue
-  let {len,segments,seed,one,central,main}=route
+  let {len,seed,one,central,main}=route
   let jam=peak*central*(main?1:.06)
   let amount=density*len*((1+central*2.15+(main?.85:0))/142+jam*.088)
   if(route.parkAccess)amount*=.16
+  // A dead end carries local trips only. Keep at most one car per
+  // direction on a short street, even when the city is at peak demand.
+  const local=route.deadEnd&&!forLanes
+  if(local)amount=min(amount*.16,2*Math.ceil(len/400))
   let n=min(floor(len/(one?12:7)),floor(amount+mixSeed(seed+11)))
   const limit=floor(len/(one?22:12))
-  const spare=route.parkAccess?0:max(0,limit-n)*(len>400?1:0)
+  const spare=route.parkAccess||local?0:max(0,limit-n)*(len>400?1:0)
   excess+=max(0,n-limit);capacity+=spare
   counts.push({route,n:min(n,limit),spare,jam})
  }
@@ -214,6 +227,13 @@ function exits(routes){
   if(!r.one)link(x+l*dx,z+l*dz,-dx,-dz,l,r)
  }
  for(const r of routes){
+  // Use the drivable graph, not the number of bends in a polyline.
+  // A junction inside the route means the street also serves through trips.
+  const first=r.segments[0],last=r.segments.at(-1)
+  const start=key(first.x,first.z),end=key(last.x+last.dx*(last.end-last.start),last.z+last.dz*(last.end-last.start))
+  const openEnd=degree.get(start)===1||degree.get(end)===1
+  r.deadEnd=openEnd&&!r.footOnly&&!r.one&&!r.main&&
+   !r.segments.some(g=>g.start>0&&degree.get(key(g.x,g.z))>2)
   r.paths=[]
   for(const reverse of [false,true]){
    const p=r.segments.slice(),g=reverse?p[0]:p.at(-1)

@@ -1,7 +1,7 @@
 import conflicts from '../docs/conflicts.js'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {trafficRoutes,demand} from '../docs/traffic.js'
+import {trafficRoutes,laneSamples,demand} from '../docs/traffic.js'
 import {postOfficeJunction} from '../docs/bridges.js'
 import {trafficPlan} from '../docs/junctions.js'
 import {roadPose} from '../docs/vehicles.js'
@@ -16,7 +16,7 @@ const streets=new Map(map.r.map(([w,name,path],i)=>{
 }))
 const routes=trafficRoutes(map,city,streets)
 const plan=trafficPlan(routes,conflicts)
-const lanes=new Map(demand(routes,18,5).map(c=>[[c.seed,c.reverse,c.lane].join(),c]))
+const lanes=laneSamples(routes)
 const link=roadLinks(routes)
 let exits=0,linked=0,worst=0,reverse=0,turns=0
 for(const [id,c] of lanes){
@@ -25,7 +25,7 @@ for(const [id,c] of lanes){
  exits++
  if(!to)continue
  linked++
- const b=lanes.get([to.seed,to.reverse,to.lane].join())
+ const b=lanes.get([to.seed,to.reverse,to.lane].join(':'))
  assert.ok(b&&b.seed!==c.seed,id)
  assert.ok(!b.reverse||!routes[b.seed-1].one,id)
  assert.ok(to.travel>=0&&to.travel<=b.len&&to.travel<b.end,id)

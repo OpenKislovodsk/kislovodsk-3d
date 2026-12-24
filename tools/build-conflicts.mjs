@@ -1,5 +1,5 @@
 import {readFileSync} from 'node:fs'
-import {trafficRoutes,demand} from '../docs/traffic.js'
+import {trafficRoutes,laneSamples} from '../docs/traffic.js'
 import {postOfficeJunction} from '../docs/bridges.js'
 import {roadPose} from '../docs/vehicles.js'
 const read=name=>readFileSync(new URL('../docs/'+name,import.meta.url),'utf8')
@@ -15,8 +15,7 @@ import {writeFileSync,appendFileSync} from 'node:fs'
 // Rasterise each lane in metres of travel. Only retain pairs of sections
 // that cannot safely accommodate two long vehicles at the same time.
 const cells=new Map(),pairs=new Map()
-const vehicles=demand(routes,18,5)
-const lanes=new Map(vehicles.map(c=>[c.seed+':'+c.reverse+':'+c.lane,c]))
+const lanes=laneSamples(routes)
 for(const [key,c] of lanes){
  const count=Math.ceil(c.end/1.5)
  for(let i=0;i<=count;i++){

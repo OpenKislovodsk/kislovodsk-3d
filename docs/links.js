@@ -1,4 +1,4 @@
-import {demand} from './traffic.js?v=14'
+import {laneSamples} from './traffic.js?v=15'
 import {roadPose} from './vehicles.js?v=21'
 
 const key=c=>c.seed+':'+c.reverse+':'+c.lane
@@ -14,7 +14,7 @@ export function roadLinks(routes){
  // Match the directed centreline, not the nearest carriageway. A final
  // extension may stop partway along an edge or traverse several streets.
  const arms=new Map(),links=new Map(),merges=new Map()
- const lanes=new Map(demand(routes,18,5).map(c=>[key(c),c]))
+ const lanes=laneSamples(routes)
  for(const c of lanes.values()){
   for(const g of routes[c.seed-1].segments){
    const id=arm(g,c.reverse)
