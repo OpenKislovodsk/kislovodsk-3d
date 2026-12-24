@@ -1,6 +1,6 @@
 import {excludedBays} from './conflicts.js?v=9'
 import * as T from './three.module.min.js'
-import {meetsVehicle,carTop} from './walkTraffic.js?v=3'
+import {meetsVehicle,carTop,vehicleOverlap} from './walkTraffic.js?v=356'
 import {yardAssets} from './yard-assets.js?v=3'
 import {showcaseNearby,showcaseRadius} from './bus-yard.js?v=9'
 
@@ -276,19 +276,23 @@ export function createParking(group,mobile,lights,crossings,extraBays=[],reserve
    }
   }
  }
- function topAt(x,z,y,terrain,overBridge,footprint,radius){
+ function topAt(x,z,y,terrain,overBridge,footprint,radius,vehicle){
   const center=key(x,z)
   for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
    for(const b of cells.get(center+i*1024+j)||[]){
-    if((x-b.x)**2+(z-b.z)**2>(b.inspection?(b.model[1]/2+1.5)**2:16))continue
+    const reach=(b.inspection?b.model[1]/2+1.5:4)+(vehicle?vehicle.half+vehicle.w:0)
+    if((x-b.x)**2+(z-b.z)**2>reach*reach)continue
     b.valid??=surface(b,terrain,overBridge)
     if(!b.valid||Math.abs(y-b.y)>1.65)continue
     const [half,w,height=1.5]=footprint(b)
     const pose={x:b.x,z:b.z,dx:Math.sin(b.yaw),dz:Math.cos(b.yaw),half,w}
-    if(meetsVehicle(x,z,pose,radius))return b.y+carTop(x,z,pose,height)
+    if(vehicle?vehicleOverlap(vehicle,pose):meetsVehicle(x,z,pose,radius))return b.y+carTop(x,z,pose,height)
    }
   }
   return null
  }
- return {update,ready,topAt,fillInspection}
+ function vehicleBlocked(p,terrain,overBridge,footprint){
+  return topAt(p.x,p.z,p.y,terrain,overBridge,footprint,0,p)!=null
+ }
+ return {update,ready,topAt,vehicleBlocked,fillInspection}
 }

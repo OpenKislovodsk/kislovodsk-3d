@@ -1,6 +1,6 @@
 import {roadLinks} from './links.js?v=14'
 import {roadPose} from './vehicles.js?v=21'
-import {meetsVehicle} from './walkTraffic.js?v=3'
+import {meetsVehicle,vehicleOverlap} from './walkTraffic.js?v=356'
 // Signals here represent a simulated traffic plan, not surveyed light positions.
 const {min,max,hypot,abs,round,sqrt,floor,atan2}=Math
 const red=0,amber=1,green=2
@@ -107,7 +107,7 @@ export function junctions(routes){
 
 // Spatial hash of occupied rectangles. A move replaces the old rectangle
 // only after it clears both earlier moves and cars still waiting for a turn.
-function occupancy(){
+function occupancy(ground){
  const heads=new Array(131072).fill(null),longBodies=new Set()
  const cell=(x,z)=>floor(x/10)*4099+floor(z/10)
  function add(a){
@@ -156,18 +156,11 @@ function occupancy(){
   }
   return true
  }
- function blocked(a,except){
-  const key=cell(a.x,a.z),{x,z,dx,dz,half,w}=a
+ function blocked(a,except,vehicleOnly=false){
+  const key=cell(a.x,a.z),{half}=a
   function overlaps(b){
-   if(b===except)return false
-   const u=x-b.x,v=z-b.z
-   const reach=half>4.5||b.half>4.5?half+b.half+w+b.w:8
-   if(u*u+v*v>reach*reach)return false
-   const dot=abs(dx*b.dx+dz*b.dz),cross=abs(dx*b.dz-dz*b.dx)
-   return abs(u*dx+v*dz)<=half+dot*b.half+cross*b.w&&
-    abs(u*dz-v*dx)<=w+cross*b.half+dot*b.w&&
-    abs(u*b.dx+v*b.dz)<=b.half+dot*half+cross*w&&
-    abs(u*b.dz-v*b.dx)<=b.w+cross*half+dot*w
+   if(b===except||vehicleOnly&&b.crossing)return false
+   return vehicleOverlap(a,b)&&(!vehicleOnly||!ground||abs(ground(b.x,b.z)-a.y)<1.65)
   }
   for(const b of longBodies)if(overlaps(b))return true
   const cells=half>4.5?2:1
@@ -323,7 +316,7 @@ function release(c,s){
 }
 export function trafficPlan(routes,rows=[],ground,makeTour){
  const zones=passages(rows)
- const signals=junctions(routes),grid=occupancy()
+ const signals=junctions(routes),grid=occupancy(ground)
  // Stop upstream of a shared section, so a waiting car never owns
  // the entry it is supposed to leave clear for cross traffic.
  for(const [key,list] of zones){
@@ -363,16 +356,17 @@ export function trafficPlan(routes,rows=[],ground,makeTour){
  let last,serial=0,walker
  const probe={},rear={}
  function walkerBlocks(p){
-  return walker&&meetsVehicle(walker.x,walker.z,p)&&(!ground||abs(ground(p.x,p.z)-walker.y)<1.65)
+  return walker&&(walker.half?vehicleOverlap(walker,p):meetsVehicle(walker.x,walker.z,p))&&(!ground||abs(ground(p.x,p.z)-walker.y)<1.65)
  }
  function walkerRoom(c){
   const p=c.pose
-  if(!walker||(p.x-walker.x)**2+(p.z-walker.z)**2>23**2)return Infinity
+  if(!walker||(p.x-walker.x)**2+(p.z-walker.z)**2>(23+(walker.half??0))**2)return Infinity
+  const gap=walker.half?3.5:1
   const look=min(c.end-c.travel,18)
   probe.half=p.half;probe.w=p.w
   for(let step=.75;step<look+.75;step+=.75){
    const ahead=min(step,look)
-   if(walkerBlocks(locate(c,c.travel+ahead,probe)))return max(0,ahead-1)
+   if(walkerBlocks(locate(c,c.travel+ahead,probe)))return max(0,ahead-gap)
   }
   return Infinity
  }
@@ -559,7 +553,7 @@ export function trafficPlan(routes,rows=[],ground,makeTour){
   // Check intermediate orientations as well on tight bends and slow frames.
   const distance=hypot(next.x-p.x,next.z-p.z)
   const sweep=distance+3.6*hypot(next.dx-p.dx,next.dz-p.dz)
-  const close=walker&&(p.x-walker.x)**2+(p.z-walker.z)**2<64
+  const close=walker&&(p.x-walker.x)**2+(p.z-walker.z)**2<(8+(walker.half??0))**2
   const interval=close?.28:.65
   if(sweep>(close?interval:1.3)){
    const n=Math.ceil(sweep/interval)
@@ -670,7 +664,7 @@ export function trafficPlan(routes,rows=[],ground,makeTour){
      if(distance>0&&c.leader&&c.leader.travel<zone.end+7&&c.leader.velocity<1&&c.wait<5)
       room=min(room,distance-.25)
     }
-    const waiting=playerRoom<=.2&&playerRoom<=room&&c.velocity<.6&&!meetsVehicle(walker.x,walker.z,c.pose)
+    const waiting=playerRoom<=.2&&playerRoom<=room&&c.velocity<.6&&!walkerBlocks(c.pose)
     // A queue inherits the cause only across a short gap to its stopped leader.
     c.waitingForPlayer=waiting||!!(c.leader?.waitingForPlayer&&room<=.35&&c.velocity<.6)
     if(c.waitingForPlayer&&hypot(c.pose.x-walker.x,c.pose.z-walker.z)<38)waitingDrivers.push(c.pose)
@@ -752,7 +746,7 @@ export function trafficPlan(routes,rows=[],ground,makeTour){
   const elapsed=(t+j.offset)%(j.seconds*j.groups+j.pedestrian)-j.seconds*j.groups
   return j.lit&&elapsed>=3&&elapsed<7
  }
- return {signals,tour,arrange,advance,waitingDrivers,canWalk,reserveCrossing,canReserveCrossing:grid.crossing,clear:grid.vacant}
+ return {vehicleBlocked:p=>grid.blocked(p,null,true),signals,tour,arrange,advance,waitingDrivers,canWalk,reserveCrossing,canReserveCrossing:grid.crossing,clear:grid.vacant}
 }
 
 export function signalLights(sites,group,T,batch,put,upload,height,mobile){

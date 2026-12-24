@@ -1,7 +1,7 @@
 import {addBlocks,blockStyle,blockDetails} from './city-corrections.js?v=206'
 import {pedestrianSpeech} from './pedestrianSpeech.js?v=1'
 import {fountainSound} from './fountainSound.js?v=6'
-import {walkerRadius,walkingHorn,carTop} from './walkTraffic.js?v=3'
+import {walkerRadius,walkingHorn,carTop,vehicleFootprint,vehicleSurface} from './walkTraffic.js?v=356'
 import {addAtlasBuildings,addGastello} from './atlasBuildings.js?v=4'
 import {indexStreetLabels,layoutStreetLabels} from './street-labels.js?v=1'
 import {copyView} from './share.js?v=118'
@@ -270,7 +270,7 @@ import {depotEdge} from './depotEdge.js?v=1'
 import {spaGate} from './spaGate.js?v=1'
 import {galleryCourt,paintCourts} from './galleryCourt.js?v=2'
 import {hotelCourt} from './hotelCourt.js?v=1'
-import {kurzalCourt,kurzalBridge,kurzalDecks,kurzalWalks} from './kurzal.js?v=2'
+import {kurzalCourt,kurzalBridge,kurzalDecks,kurzalWalks} from './kurzal.js?v=356'
 import {rebDetail} from './rebDetail.js?v=1'
 import {kurgStreet,paintKurg,kurgBays,kurgWalks} from './kurgStreet.js?v=1'
 import {kurgWest} from './kurgWest.js?v=1'
@@ -449,35 +449,40 @@ import {glassStream,mirrorWaterAt,mirrorPondOutline} from './glass-stream.js?v=5
 import {parkRoutes} from './terrenkur.js?v=352'
 import {railwayScenery,railwayTraffic,terminusPlatformOffset,stationPlatformWalks} from './railway.js?v=5'
 import {updateBoulevard,boulevardClear} from './boulevard.js?v=350'
-import {garage} from './garage.js?v=354'
-import {excursion} from './excursion.js?v=354'
+import {garage} from './garage.js?v=360'
+import {excursion} from './excursion.js?v=361'
 let tripView,carPicker
 import {goldenEagle} from './eagle.js?v=350'
-import {walk,roadStart} from './walk.js?v=350'
+import {walk,roadStart} from './walk.js?v=359'
 import {groundWalls,buildingParts} from './ground-walls.js?v=200'
 import {handlebars} from './handlebars.js?v=202'
 import {movement,keyboardNavigation} from './movement.js?v=352'
 import {drone,MACH,groundSpeed,margin,cloudBand} from './drone.js?v=354'
 import {panels,sightList} from './panels.js?v=354'
-import {clearance} from './clearance.js?v=350'
+import {clearance,terrainSurface} from './clearance.js?v=350'
 import {riverBarrier,riverPalette} from './riverbanks.js?v=2'
 import {alignParkCrossings,alignKislovodskayaBridgePaths,buildBridges,postOfficeJunction,paintPostOffice} from './bridges.js?v=24'
 let riverDecks
-function bridgeGround(x,z){return riverDecks?.deck(x,z,true)??height(x,z)}
+function bridgeGround(x,z){
+ const deck=riverDecks?.deck(x,z,true)
+ if(deck!=null)return deck
+ const detailed=near?.visible&&max(abs(x-baseX),abs(z-baseZ))<1600
+ return terrainSurface(height,x,z,detailed?20:40)+(detailed?.05:0)
+}
 function overBridge(x,z){return !!riverDecks?.at(x,z,2)}
 import {landscape} from './landscape.js?v=350'
-import {pedestrians} from './pedestrians.js?v=351'
+import {pedestrians} from './pedestrians.js?v=356'
 import {busDistrict,fleetYard,yardView,insideFleetYard,inspectionBays,prepareBusDistrict} from './bus-yard.js?v=350'
 import {boulevardPair} from './boulevardPair.js?v=6'
-import {vehicles as createVehicles} from './vehicles.js?v=352'
-import {createParking} from './parking.js?v=34'
+import {vehicles as createVehicles} from './vehicles.js?v=360'
+import {createParking} from './parking.js?v=356'
 let parking
 import {ikarusRoute,ikarusDisplay,ikarusTrip,ikarusStopSign,ikarusKey} from './ikarus.js?v=2'
-import {trafficPlan,signalLights} from './junctions.js?v=36'
+import {trafficPlan,signalLights} from './junctions.js?v=356'
 let trafficControl,signalUpdate,routeSign
 import conflicts from './conflicts.js?v=10'
 import {trafficRoutes,demand} from './traffic.js?v=15'
-let streetWalls,rider,bars,carWalls,carTrip=false
+let streetWalls,rider,bars,carWalls,vehicleAt,carTrip=false
 function streetBlocked(x,z,heading=yaw){
  if(!streetWalls){
   const shells=buildingParts(scene,complex.house,obstacles.ground)
@@ -491,26 +496,32 @@ function streetBlocked(x,z,heading=yaw){
 streetBlocked.camera=(x,z)=>streetWalls(x,z)
 streetBlocked.turnBlocked=(x,z,heading)=>{
  if(!carTrip)return false
- const {length}=carPicker.car,steps=Math.ceil(length/1.1)
+ const {length}=carPicker.car
+ if(on.cars){
+  const pose=vehicleFootprint(x,z,heading,carPicker.car)
+  pose.y=bridgeGround(x,z)
+  if(trafficControl.vehicleBlocked(pose)||parking.vehicleBlocked(pose,obstacles,overBridge,nearCars.parkedFootprint))return true
+ }
+ const steps=Math.ceil(length/1.1)
  const reach=length*.5-.7,u=sin(heading)*reach,v=cos(heading)*reach
  for(let i=0;i<=steps;i++){
   const t=2*i/steps-1
   const a=x+u*t,b=z+v*t
-  if(carWalls(a,b)||mirrorWaterAt(a,b)||obstacles.blocked(a,b)||walkers?.blocked(a,b,obstacles.ground(a,b)))return true
+  if(carWalls(a,b)||mirrorWaterAt(a,b))return true
+  if(!obstacles.underpass(a,b)&&obstacles.blocked(a,b))return true
+  if(walkers?.blocked(a,b,bridgeGround(a,b)))return true
  }
  return false
 }
 streetBlocked.slide=(x,z,dx,dz,heading)=>{
  if(!carTrip){
   const [u,v]=streetWalls.slide(x,z,dx,dz)
+  if(on.cars&&vehicleAt(x+u,z+v)!=null)return [0,0]
   if(!streetBlocked(x+u,z+v))return [u,v]
   if(!streetBlocked(x+u,z))return [u,0]
   return streetBlocked(x,z+v)?[0,0]:[0,v]
  }
- const clear=(u,v)=>!streetBlocked.turnBlocked(x+u,z+v,heading)
- if(clear(dx,dz))return [dx,dz]
- if(clear(dx,0))return [dx,0]
- return clear(0,dz)?[0,dz]:[0,0]
+ return streetBlocked.turnBlocked(x+dx,z+dz,heading)?[0,0]:[dx,dz]
 }
 function renderStreet(){
  gl.render(scene,cam)
@@ -2378,6 +2389,11 @@ function walkingGround(x,z){
  return obstacles.ground(x,z)+(x===X&&z===Z?modes.lift:0)
 }
 function walkingPosition(){
+ if(carTrip&&modes?.ground){
+  const pose=vehicleFootprint(X,Z,yaw,carPicker.car)
+  pose.y=bridgeGround(X,Z)
+  return pose
+ }
  return modes?.ground&&!modes.riding?{x:X,z:Z,y:obstacles.ground(X,Z)+modes.lift}:null
 }
 function drive(t){
@@ -2396,9 +2412,10 @@ function drive(t){
   const {x,z,dx,dz}=car.pose
   let r=(X-x)**2+(Z-z)**2
   if(r>radius2)continue
-  const y=bridgeGround(x,z)+.05
-
-  const angle=Math.atan2(dx,dz),slope=Math.atan((bridgeGround(x+dx*2,z+dz*2)-bridgeGround(x-dx*2,z-dz*2))/4)
+  if(!nearCars.visible(x,bridgeGround(x,z),z,L))continue
+  const [half,width]=nearCars.parkedFootprint(car)
+  const {y,slope}=vehicleSurface(bridgeGround,x,z,dx,dz,half*2,width*2)
+  const angle=Math.atan2(dx,dz)
   const tilt=sin(slope),flat=cos(slope)
   const part=(m,p,h,w,v,l,col,side=0,spin=0)=>{
    if(m.count>=m.instanceMatrix.count)return
@@ -2407,7 +2424,6 @@ function drive(t){
    put(m,x+dx*forward+dz*side,y+h*flat+p*tilt,z+dz*forward-dx*side,w,v,l,col,angle,slope-spin)
   }
   const braking=car.braking
-  if(!nearCars.visible(x,y,z,L))continue
   const model=nearCars.draw(car,cam.position,x,y,z,angle,slope,alpha)
   if(model){
    const length=model[1]
@@ -2650,11 +2666,11 @@ function camera(){
  if(modes?.ground){
   cam.clearViewOffset()
   cam.fov=68;cam.updateProjectionMatrix()
-  cam.position.set(X,obstacles.ground(X,Z)+eyeHeight+modes.lift,Z)
+  cam.position.set(X,(carTrip?bridgeGround(X,Z):obstacles.ground(X,Z))+eyeHeight+modes.lift,Z)
   cam.rotation.set(-pitch,yaw,0,'YXZ')
  }
  const trip=modes?.riding?null:groundMode||(flying&&!eagleActive&&cruise&&!flight?airMode:null)
- if(trip)tripView.view(cam,trip,groundMode?cam.position:cruise,yaw,gaze,groundMode==='walk'?walkingGround:obstacles.ground,streetWalls,attitude,measuredKph,rider?(demo||keyboard?.moving?rider.steer:0):null,performance.now(),pilot.kph)
+ if(trip)tripView.view(cam,trip,groundMode?cam.position:cruise,yaw,gaze,carTrip?bridgeGround:groundMode==='walk'?walkingGround:obstacles.ground,streetWalls,attitude,measuredKph,rider?(demo||keyboard?.moving?rider.steer:0):null,performance.now(),pilot.kph)
  else tripView.stop(cam)
  if(eagleActive)eagle.view(cam,gaze,obstacles,on.trees)
  cam.updateMatrixWorld()
@@ -2909,6 +2925,7 @@ async function setup(){
  sky=atmosphere(scene);pins=lightPins(scene,lampSites,height);weather=seasonMaterials(scene,ground,near,mountains,complex,carGroup,westernGround,honeyDetailGround)
  obstacles=clearance(scene,blocks.concat(alikonovkaCliff,honeyWaters.rocks),complex,ringCliff,height,riverDecks,spans,honeyBridges,riverBarrier(d.w,honeyData.rivers))
  const northDeck=kurzalDecks(height,d.r)
+ obstacles.underpass=northDeck.underpass
  const {ground:baseGround,blocked:closed}=obstacles
  obstacles.ground=(x,z)=>northDeck.at(x,z)?.y??baseGround(x,z)
  obstacles.blocked=(x,z)=>{
@@ -2973,7 +2990,7 @@ function frame(t){
   showSpeed(sampleSpeed(t,eagleActive?cruise:tripView.position??cam.position))
   radar??=miniMap($('#miniMap'),city,d)
   const pos=cruise??tripView.position??cam.position
-  radar(t,pos.x,pos.z,yaw,measuredKph,pos.y-obstacles.ground(pos.x,pos.z))
+  radar(t,pos.x,pos.z,yaw,measuredKph,pos.y-(carTrip?bridgeGround:obstacles.ground)(pos.x,pos.z))
  }
  if(sound?.due(t)){
   const pos=eagleActive?cruise:tripView.position??cam.position
@@ -3010,7 +3027,7 @@ function frame(t){
  const player=walkingPosition()
  if(player)player.yaw=yaw
  walkers.update(t*.001,cam,time,winter,player,player??{x:X,z:Z})
- passerbySpeech?.update(t*.001,sound.audible?player:null,walkers.speaker(t*.001))
+ passerbySpeech?.update(t*.001,sound.audible&&!carTrip?player:null,walkers.speaker(t*.001))
  fountainAmbience?.update(cam.position,yaw,winter)
  updateBoulevardPair(t*.001,cam,walkers.enabled,sound.audible)
  if(on.cars)drive(t*.001)
@@ -3759,14 +3776,14 @@ function hideObjectHint(){
 }
 function hoverObject(event){
  if(event.pointerType!=='mouse'||event.buttons||flight||demo||modes?.ground||dist>540)return
- hideObjectHint()
  const {clientX:x,clientY:y}=event
  hoverTimer=setTimeout(()=>{
-  if(flight||glide||modes?.ground||dist>540)return
+  if(flight||demo||glide||modes?.ground||dist>540)return
   const label=objectLabel(x,y)
   if(!label)return
   const el=$('#objectHint')
   el.textContent=typeof label==='object'?label.name:label
+  if(!el.textContent.trim())return
   el.hidden=false
   el.style.left=round(clamp(x+14,8,innerWidth-el.offsetWidth-8))+'px'
   el.style.top=round(y+20+el.offsetHeight<innerHeight?y+14:max(8,y-el.offsetHeight-10))+'px'
@@ -4288,7 +4305,7 @@ function interact(){
   if(move){
    stopMotion();globeDrag={id:e.pointerId,move};cv.setPointerCapture(e.pointerId);return
   }
-  clearVehicleHint()
+  hideObjectHint();clearVehicleHint()
   history.begin(e.timeStamp);remaining=null
   finishLayerTransition();flight=null;cv.setPointerCapture(e.pointerId);start=[e.clientX,e.clientY];points.set(e.pointerId,start)
   pair=points.size===2?pairState():null
@@ -4348,14 +4365,16 @@ function interact(){
  cv.onlostpointercapture=e=>{if(globeDrag?.id===e.pointerId||points.has(e.pointerId))cancelGesture()}
  window.addEventListener('blur',cancelGesture)
  document.addEventListener('visibilitychange',cancelGesture)
- function vehicleAt(x,z){
+ vehicleAt=(x,z)=>{
   if(!on.cars)return null
   const y=obstacles.ground(x,z)
   let top=parking.topAt(x,z,y,obstacles,overBridge,nearCars.parkedFootprint),pose
   trafficControl.clear(x,z,walkerRadius,p=>{
    const bottom=bridgeGround(p.x,p.z)
    if(abs(bottom-y)<1.65){
-    const surface=bottom+.05+carTop(x,z,p,nearCars.bodyHeight(p.body))
+    const [half,width]=nearCars.parkedFootprint(p.body)
+    const support=vehicleSurface(bridgeGround,p.x,p.z,p.dx,p.dz,half*2,width*2)
+    const surface=support.y+((x-p.x)*p.dx+(z-p.z)*p.dz)*Math.tan(support.slope)+carTop(x,z,p,nearCars.bodyHeight(p.body))
     if(top==null||surface>top){top=surface;pose=p}
    }
    return false
@@ -4376,10 +4395,7 @@ function interact(){
   pilot,attitude,quad:()=>airMode==='quad',
   startCar(view){
    if(!carTrip)return
-   const traffic=[]
-   if(on.cars&&fleet)for(const car of fleet.values())if(car.active&&car.pose)traffic.push(car.pose)
-   return roadStart(view,roadRoutes,carPicker.car,streetBlocked,obstacles.ground,
-    (x,z,length)=>traffic.some(p=>hypot(p.x-x,p.z-z)<length/2+3))
+   return roadStart(view,roadRoutes,carPicker.car,streetBlocked,bridgeGround)
   },
   camera:{
    read:()=>({X,Z,dist,yaw,pitch,cruise,fov:cam.fov}),

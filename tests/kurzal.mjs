@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
+import {guidedBus} from '../docs/walk.js'
 import {studio} from '../docs/studio.js'
 import {terrainSurface} from '../docs/clearance.js'
 import {kurzalBridge,kurzalDecks,kurzalCourt,kurzalWalks} from '../docs/kurzal.js'
@@ -31,6 +32,28 @@ for(let i=0;i<=160;i++){
 }
 for(const point of [bridge.points[0],bridge.points.at(-1)])
  assert.ok(Math.abs(decks.at(...point).y-ground(...point))<.001)
+assert.ok(decks.underpass(-70.2,-283.4))
+assert.ok(!decks.underpass(-65,-307))
+// The driver starting on the straight section must follow the bend instead
+// of continuing along the initial tangent into the bridge support.
+const segments=[]
+let len=0
+for(const [x,z,X,Z] of [[-146,-330,-89,-291],[-89,-291,-73,-284],[-73,-284,-58,-281],[-58,-281,-39,-276]]){
+ const distance=Math.hypot(X-x,Z-z)
+ segments.push({x,z,dx:(X-x)/distance,dz:(Z-z)/distance,start:len,end:len+distance})
+ len+=distance
+}
+const guide={route:{segments,len},sign:1,lane:1.625,along:30}
+let reached=false
+for(let i=0;i<300;i++){
+ const pose=guidedBus(guide,.2,16.698)
+ guide.along=pose.along
+ if(decks.at(pose.X,pose.Z)){
+  assert.ok(decks.underpass(pose.X,pose.Z))
+  reached=true
+ }
+}
+assert.ok(reached)
 const center=decks.at(-70.2,-283.4)
 assert.ok(center.y-ground(-70.2,-283.4)>5.35)
 assert.equal(decks.at(-52,-274),undefined)

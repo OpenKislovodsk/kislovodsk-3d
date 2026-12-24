@@ -63,7 +63,7 @@ function tools(c){
   rect(x-2,y-2,24,39,black,4);rect(x,y,20,34,grad(y,y+34,'#707276',col,'#111215'),3)
   rect(x+5,y+5,10,3,'#cdd4ce',1);rect(x+5,y+25,10,3,black)
  }
- function dial(x,y,r,value,top,label,step,color=cream,needle=orange){
+ function dial(x,y,r,value,top,label,step,color=cream,needle=orange,showNumbers=r>=45){
   const count=Math.round(top/step)
   disc(x,y+2,r+3,'#0009');disc(x,y,r,grad(y-r,y+r,'#e1e3e1','#434b51','#161b1f','#9a9d9c'))
   disc(x,y,r-3,black);disc(x,y,r-6,grad(y-r,y+r,'#30363a','#14171b','#090c0e'))
@@ -71,7 +71,7 @@ function tools(c){
    const a=-2.36+4.72*i/(count*4),u=sin(a),v=-cos(a),major=i%4===0
    const len=major?.7:.805
    line(x+u*r*len,y+v*r*len,x+u*r*.87,y+v*r*.87,major?1.95:1,top===8&&i>=count*3?'#ee5647':color)
-   if(major&&r>=45)text(Math.round(step*i/4),x+u*r*.565,y+v*r*.565,min(11,r*.175),color)
+   if(major&&showNumbers)text(Math.round(step*i/4),x+u*r*.565,y+v*r*.565,min(11,r*.175),color)
   }
   text(label,x,y+r*.4,max(7,min(r*.17,12)),color)
   const a=-2.36+4.72*min(1,max(0,value/top)),u=sin(a),v=-cos(a)
@@ -106,45 +106,60 @@ export function paintCabin(c,spec){
   line(-620,roofY,2220,roofY,7,black)
   const pillar=spec.pillar||602
   for(const d of [-1,1]){
-   const x=800+d*pillar,b=x+d*(bus?32:heli?127:old?195:268)
-   const w=bus?48:old?35:70
+   const x=800+d*pillar,b=x+d*(bus?16:heli?127:old?195:268)
+   const w=bus?33:old?35:70
    line(x,roofY-12,b,755,w+12,black);line(x,roofY-15,b,755,w,old?trim:'#44494d')
    line(x+d*w*.32,roofY,b+d*w*.32,740,5,'#94989a')
    line(b,730,800+d*1440,562,86,dark)
    line(b,709,800+d*1440,541,5,steel)
   }
   if(bus||heli||s==='uaz'){
-   const x=bus?1117:heli?572:1056
+   const x=bus?1076:heli?572:1056
    line(x,roofY,x,700,heli?38:24,black);line(x-4,roofY,x-4,700,6,'#535c60')
   }
   if(bus){
-   // Passenger side door, partition and handrails of the articulated city bus.
-   for(const x of [1350,1490,1620,1850])line(x,90,x,1100,35,dark)
-   for(const x of [1328,1521]){
-    line(x+4,95,x+4,1060,25,'#4e3417');line(x,95,x,1060,22,'#d68c16')
-    line(x-4,95,x-4,1060,7,'#ffdb68')
-    for(const y of [145,559])rect(x-15,y,32,28,grad(y,y+28,steel,black),5)
+   // Split windscreen with rubber seals and a manually lowered sun blind.
+   for(const x of [160,1058,1094,1438])line(x,102,x,698,6,black)
+   for(const x of [187,1430])line(x,108,x,684,2,'#939b9c')
+   rect(228,91,688,44,grad(91,135,'#2a2824','#464340','#201f1c'),5)
+   line(230,134,914,134,4,'#141618')
+   for(const x of [256,889]){
+    rect(x-14,89,28,26,'#26292a',4)
+    screw(x,103)
    }
-   for(const y of [375,610])line(1340,y,1510,y,14,'#f8b738')
-   rect(285,54,626,67,grad(54,121,'#302f2e','#131619'),7)
-   for(let i=0;i<46;i++)rect(300+i*13,63,5,49,'#090b0e')
-   bezel(967,26,174,75)
-   text('ВЫХОД',1054,64,23,'#ffd9a0')
+   // The first folding door is beyond the windscreen pillar, on the right side.
+   for(let i=0;i<4;i++){
+    const x=1518+i*147
+    rect(x,111,144,587,'#c28a32',3)
+    rect(x+7,125,130,550,black,8)
+    c.clearRect(x+14,132,116,536)
+    rect(x+7,474,130,25,'#ae7626')
+    for(const y of [148,465,655])rect(x+135,y,13,20,'#414345',3)
+    if(i%2===0){
+     line(x+37,224,x+37,436,12,'#e2d7bd')
+     for(const y of [224,436])rect(x+27,y-7,20,14,'#525655',4)
+    }
+   }
+   line(1512,112,2106,112,20,dark)
+   line(1512,665,2106,665,16,dark)
   }
   if(heli){
    for(const x of [650,1030])line(x,0,x,108,32,dark)
    bezel(665,-20,348,110)
    for(let i=0;i<11;i++)rocker(681+i*29,28,i===1?'#933525':dark)
   }else{
-   const x=bus?1230:old?1110:1150,y=bus?154:125
+   const x=bus?1225:old?1110:1150,y=bus?171:125
    line(x,50,x,y,17,black)
    bezel(x-120,y-36,240,73,16)
    rect(x-112,y-29,224,59,grad(y-29,y+30,'#88a4b8','#d0dee2','#687c7e','#34444c'),11)
    poly('#20303db0',x-112,y+28,x-75,y-28,x-45,y-28,x-77,y+28)
    if(bus){
-    bezel(105,245,105,229,19)
-    rect(114,255,87,209,grad(255,464,'#9cc0d8','#c0d0ce','#525959','#343b40'),11)
-    rect(179,257,17,205,'#d2a42c',3)
+    // The exterior mirror hangs from the left pillar on a black tubular arm.
+    line(143,173,219,242,11,black)
+    line(219,242,219,303,11,black)
+    line(143,380,219,368,9,black)
+    bezel(181,235,93,183,14)
+    rect(188,242,79,169,grad(242,411,'#9cc0d8','#c0d0ce','#525959','#343b40'),9)
    }
   }
   if(!heli){
@@ -158,8 +173,21 @@ export function paintCabin(c,spec){
     }
     if(s==='dodge')poly('#222622',609,v-5,662,v-23,900,v-23,967,v-5)
    }
-   const y=bus?693:s==='lambo'?640:674
-   for(const x of [365,1050]){
+   if(bus){
+    // Two parked blades, each with a pivot, arm, hinge and rubber edge.
+    for(const [x,tip] of [[340,628],[1170,1285]]){
+     const y=680
+     line(x,y+20,tip,y-32,9,black)
+     line(x,y+17,tip,y-35,2,'#606465')
+     line(tip-165,y-14,tip-80,y-42,4,dark)
+     line(tip-80,y-42,tip+84,y-50,5,dark)
+     line(tip+84,y-50,tip+164,y-33,4,dark)
+     line(tip-173,y-14,tip+173,y-34,6,black)
+     disc(tip,y-35,8,black);disc(tip,y-35,3,steel)
+     disc(x,y+14,13,black);disc(x,y+14,6,'#515652')
+    }
+   }else for(const x of [365,1050]){
+    const y=s==='lambo'?640:674
     line(x+230,y+22,x-32,y-17,7,'#15181a')
     line(x-152,y-17,x+188,y-24,6,black)
     line(x-149,y-19,x+185,y-26,1.6,'#879197')
@@ -202,27 +230,55 @@ export function paintCabin(c,spec){
  rect(-650,y+4,2950,44,grad(y,y+48,'#54585a','#1a1e22'),10)
  rect(-650,y+49,2950,6,'#0c0e11')
  if(bus){
-  rect(242,699,1054,353,grad(699,1040,'#565b5b','#212427'),21)
-  bezel(472,670,631,276,24)
-  for(const x of [551,1049])for(const v of [694,914])screw(x,v)
-  for(let i=0;i<9;i++){
-   rect(488,692+i*26,45,21,black,3);rect(493,695+i*26,35,15,i===3?'#5ea95d':'#4a2421',3)
+  // The two switch banks turn in towards the driver on each side of
+  // the centre panel. Keep the controls within their own angled frames.
+  const face=grad(677,965,'#44474a','#2e3133','#1c2021')
+  const rim=grad(667,975,'#696d6d','#333636','#17191a')
+  poly(rim,222,746,493,661,1064,661,1355,756,1307,1042,1038,970,497,970,243,1024)
+  poly(black,238,755,501,672,1057,672,1338,766,1296,1024,1038,957,498,957,251,1008)
+  rect(505,677,546,275,face,3)
+  for(const x of [515,1041])for(const v of [687,941])screw(x,v)
+  // The twin air gauges sit between the larger instruments.
+  for(const x of [770,845])dial(x,729,32,x===770?7:6.5,10,'bar',2,cream,orange,true)
+  dial(687,772,51,80,100,'°C',20)
+  for(const x of [783,846]){
+   rect(x-13,787,26,35,black,2)
+   rect(x-10,791,20,27,x===783?'#363c3e':'#9d2a22',2)
   }
-  bezel(1081,709,194,284)
-  text('ДВЕРИ',1177,733,15)
+  poly(cream,846,795,839,810,853,810)
+  poly('#9d2a22',846,799,842,808,850,808)
+  // The left switch cluster has a separate round pull switch.
+  c.save();c.transform(1,-.275,.04,1,249,758)
+  rect(0,0,241,243,face,2)
+  for(const x of [9,232])for(const y of [10,233])screw(x,y)
+  for(let i=0;i<4;i++)for(let j=0;j<3;j++)rocker(21+i*31,20+j*45)
+  rocker(21,155)
+  disc(128,187,16,black);disc(128,185,12,grad(173,197,'#e95232','#611914'))
+  rect(163,155,25,25,black,2);rect(167,159,17,17,'#73231b',1)
+  c.restore()
+  // The door pairs are vertical, with green buttons to the left of red.
+  c.save();c.transform(1,.33,-.13,1,1063,683)
+  rect(0,0,274,265,face,3)
+  for(const x of [9,265])for(const y of [10,255])screw(x,y)
+  function pushButton(x,y,light,shade){
+   rect(x-15,y-17,30,35,black,3)
+   rect(x-13,y-15,26,30,grad(y-15,y+15,'#828786','#242524'),2)
+   rect(x-11,y-13,22,25,grad(y-13,y+12,light,shade,light),2)
+   line(x-8,y-10,x+8,y-10,1.6,'#ffffffaa')
+  }
+  pushButton(27,41,'#e7a031','#8a460d')
+  pushButton(60,41,'#e64837','#81151a')
+  for(const x of [99,138]){
+   rect(x-14,25,28,32,black,2)
+   disc(x,40,10,grad(30,50,'#fff5d8','#bbb297'))
+  }
+  pushButton(177,41,'#d33929','#73171c')
   for(let i=0;i<4;i++){
-   const x=1112+i*43
-   text(i+1,x,759,14)
-   for(let j=0;j<2;j++){
-    const v=792+j*42
-    disc(x,v,20,black);disc(x,v,16,j?'#8f1615':'#187947')
-    disc(x,v-3,13,j?'#e24532':'#4fc680')
-    line(x-6,v-10,x+6,v-10,2,'#ffffff99')
-   }
-   rocker(x-11,879);rocker(x-11,930)
+   const y=41+i*46
+   pushButton(213,y,'#54b889','#14543e')
+   pushButton(248,y,'#ed5144','#891620')
   }
-  for(let i=0;i<3;i++)for(let j=0;j<5;j++)rocker(337+i*38,749+j*49,j===1?'#9a4f20':dark)
-  for(const x of [265,456,1066,1282])for(const v of [724,968])screw(x,v)
+  c.restore()
   return
  }
  if(s==='uaz'){
@@ -385,15 +441,15 @@ export function paintInstruments(c,spec,{speed,alt,yaw,bank,slope,limit,reverse}
   return
  }
  if(s==='bus'){
-  dial(800,769,74,k,120,'КМ/Ч',10,cream,'#faf2de')
-  for(const d of [-1,1]){
-   dial(800+d*134,745,45,d<0?65:78,100,d<0?'°C':'%',20)
-   dial(800+d*137,848,45,d<0?7:6.5,10,'bar',2)
-   dial(800+d*223,775,40,d<0?24:7,30,d<0?'V':'bar',5)
-   for(let i=0;i<4;i++){
-    const x=800+d*(51+i*25)
-    disc(x,881,10,black);disc(x,881,7,i===2?'#5ea95d':'#632a22')
-   }
+  // Mechanical gearbox approximation. The simulation supplies road speed,
+  // so use the selected gear range to keep the needle near idle at rest.
+  const ratio=reverse?1:k<12?1:k<22?2:k<34?3:k<48?4:k<65?5:6
+  const revs=k===0?6:min(22,6+k*1.23/ratio)
+  dial(567,755,57,revs,30,'×100',5,cream,'#faf2de')
+  dial(960,775,76,k,90,'km/h',10,cream,'#faf2de')
+  if(reverse){
+   rect(773,791,20,27,'#d77832',2)
+   text('R',783,804,11,cream)
   }
   return
  }
@@ -459,9 +515,6 @@ export function paintHub(c,spec){
  }else if(s==='uaz'){
   disc(0,0,72,steel);disc(0,0,62,'#142d29')
   poly(steel,-94,-30,-24,-17,0,6,24,-17,94,-30,37,-1,0,27,-37,-1)
- }else if(s==='bus'){
-  disc(0,0,86,steel);disc(0,0,79,black)
-  text('Ikarus',0,0,47,cream,'Georgia')
  }else if(s==='dodge'){
   text('D O D G E',-11,0,27,'#f3f5f7')
   for(let i=0;i<2;i++)line(58+i*12,12,70+i*12,-12,8,'#e13531')

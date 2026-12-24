@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js'
-import {interiors,paintCabin,paintHub,paintInstruments} from './cabin-art.js?v=202'
+import {interiors,paintCabin,paintHub,paintInstruments} from './cabin-art.js?v=361'
 
 // A dedicated near pass keeps the steering column, glass and controls independent
 // of the very long clipping range used by the terrain and the globe.
@@ -91,8 +91,8 @@ function assembly(spec){
   const veteran=['classic','uaz','niva','bus'].includes(s),sport=s==='lambo',classic=s==='classic'
   const k=535/focal
   column.position.set(0,(500-spec.hub)*k,-535);column.scale.setScalar(k)
-  column.rotation.x=bus?-.74:s==='uaz'?-.53:classic?-.27:-.28
-  const rimWidth=bus?13:veteran?11:sport?21:19
+  column.rotation.x=bus?-.83:s==='uaz'?-.53:classic?-.27:-.28
+  const rimWidth=bus?10:veteran?11:sport?21:19
   const points=[]
   for(let i=0;i<100;i++){
    const a=i/100*2*Math.PI
@@ -108,15 +108,29 @@ function assembly(spec){
    }
   }
   // Stalks stay on the column as the rim rotates.
-  for(const d of [-1,1]){
+  if(bus){
+   rod(column,[0,0,-40],[0,0,-380],36,'#252728')
+   rod(column,[0,0,-22],[0,0,-97],47,'#1c1d1d')
+   rod(column,[-8,0,-66],[-164,48,-81],6,ink)
+   rod(column,[-157,45,-80],[-204,62,-87],10,rubber)
+  }
+  for(const d of bus?[]:[-1,1]){
    rod(column,[0,0,-84],[d*(r+34),53,-74],7,ink)
    rod(column,[d*r,48,-75],[d*(r+49),55,-74],12,rubber)
    for(let j=0;j<3;j++)box(column,d*(r+18+j*6),51,-62,2,9,2,chrome)
   }
-  if(veteran){
+  if(bus){
+   // Early Ikarus 280: two spokes and a low, padded horn bar.
    for(const d of [-1,1]){
-    const height=bus?24:classic?6:s==='uaz'?60:33
-    const width=bus?15:classic?10:17
+    plate(control,[[d*40,-18],[d*(r-5),-8],[d*(r-5),8],[d*40,4]],12,-14,rubber)
+    rod(control,[d*62,-4,3],[d*(r-12),4,3],2,'#484a49')
+   }
+   plate(control,[[-100,6],[-87,20],[87,20],[100,6],[94,-16],[79,-25],[-79,-25],[-94,-16]],17,0,ink)
+   sphere(control,0,-2,14,83,21,10,'#181919')
+  }else if(veteran){
+   for(const d of [-1,1]){
+    const height=classic?6:s==='uaz'?60:33
+    const width=classic?10:17
     plate(control,[[0,-width],[d*(r-7),height-width*.42],[d*(r-7),height+width*.42],[0,width]],13,-10,rubber)
     if(classic||s==='niva')rod(control,[d*55,4,9],[d*(r-20),height+1,8],3,chrome)
    }
@@ -125,7 +139,7 @@ function assembly(spec){
     plate(control,[[-99,24],[99,24],[88,-27],[-88,-27]],18,1,ink)
     box(control,0,-22,24,166,3,3,chrome)
    }else{
-    sphere(control,0,0,6,bus?66:52,bus?66:52,23,ink)
+    sphere(control,0,0,6,52,52,23,ink)
     if(classic)mesh(control,new T.TorusGeometry(50,4,8,56),chrome,0,0,16)
    }
   }else{
@@ -147,12 +161,21 @@ function assembly(spec){
    if(s==='bmw')sphere(control,0,0,0,89,85,32,rubber)
    else plate(control,[[-86,48],[-68,68],[68,68],[86,48],[76,-41],[46,-76],[-46,-76],[-78,-42]],24,-2,rubber)
   }
-  const badge=layer(0,0,200,200,1,1,control)
-  badge.m.position.set(0,0,35)
-  badge.m.scale.setScalar(s==='dodge'?.68:bus?.46:classic?.345:.37)
-  paintHub(badge.c,spec)
-  if(bus||classic||s==='uaz'||s==='niva'||s==='volga'){
-   const shift=bus?355:s==='uaz'?393:324
+  if(!bus){
+   const badge=layer(0,0,200,200,1,1,control)
+   badge.m.position.set(0,0,35)
+   badge.m.scale.setScalar(s==='dodge'?.68:classic?.345:.37)
+   paintHub(badge.c,spec)
+  }
+  if(bus){
+   // Floor-mounted selector to the driver's right, with a rubber gaiter.
+   rod(root,[392,-672,-531],[373,-462,-559],10,'#383a39')
+   rod(root,[373,-462,-559],[400,-328,-608],8,'#555856')
+   for(let i=0;i<4;i++)sphere(root,392-i*2,-594+i*15,-541-i*2,49-i*7,14,46-i*7,rubber)
+   sphere(root,400,-322,-609,25,24,25,'#222321')
+   sphere(root,400,-308,-600,16,7,12,'#363735')
+  }else if(classic||s==='uaz'||s==='niva'||s==='volga'){
+   const shift=s==='uaz'?393:324
    rod(root,[shift+19,-464,-621],[shift,-340,-637],8,chrome)
    sphere(root,shift,-338,-637,25,23,26,s==='volga'?'#902421':ink)
    sphere(root,shift,-326,-624,15,7,10,'#3f4245')
@@ -165,7 +188,7 @@ function assembly(spec){
  const width=air?890:bus?1480:1140,back=bus?3450:passenger?2660:air?815:1630
  const ceiling=bus?640:jet?836:535
  const fabric=bus?'#5c6872':s==='classic'?'#79442b':s==='uaz'?'#53583e':s==='bmw'?'#714a39':s==='volga'?'#57595e':'#26292f'
- const post=bus?'#e6ab39':air?'#3b484c':spec.trim
+ const post=bus?'#e6e1d4':air?'#3b484c':spec.trim
  const front=-896
  box(root,0,-1030,-859,3500,590,18,ink)
  box(surround,0,-810,(back+front)/2,width*2,60,back-front,ink)
@@ -205,6 +228,12 @@ function assembly(spec){
   sphere(surround,x,59,z,182,115,74,cloth)
  }
  if(bus){
+  // The driver's partition has a pale lower panel and a glazed upper half.
+  box(surround,436,-490,-214,35,620,914,'#d1c9b7')
+  for(const z of [-670,242])box(surround,436,214,z,42,782,38,'#d7d1c2')
+  for(const y of [-174,596])box(surround,436,y,-214,46,38,948,'#c9c6bd')
+  box(surround,436,183,-214,27,26,912,'#ceccbe')
+  rod(surround,[400,-68,154],[400,59,154],10,'#676a63')
   for(const x of [820,1310])rod(surround,[x,-810,246],[x,ceiling,246],16,post)
   for(const z of [690,1600,2510]){
    for(const d of [-1,1]){
@@ -229,9 +258,9 @@ function assembly(spec){
  // A low-resolution, throttled rear view shares the existing renderer and world.
  let mirror,mirrorEye,aisle,aisleEye,insideMirror,lastMirror=-Infinity
  if(!jet&&!heli){
-  const [x,y,w,h]=bus?[114,255,87,209]:[(['classic','uaz','niva'].includes(s)?1110:1150)-112,96,224,59]
+  const [x,y,w,h]=bus?[188,242,79,169]:[(['classic','uaz','niva'].includes(s)?1110:1150)-112,96,224,59]
   mirror=new T.WebGLRenderTarget(bus?96:320,bus?224:96)
-  mirrorEye=new T.PerspectiveCamera(bus?48:26,w/h,.6,1600)
+  mirrorEye=new T.PerspectiveCamera(bus?36:26,w/h,.6,1600)
   const d=820,k=d/focal
   const face=new T.Mesh(new T.PlaneGeometry(w*k,h*k),new T.MeshBasicMaterial({map:mirror.texture,transparent:true,color:0xd9e6ef}))
   // Reverse the texture rather than the camera pose.
@@ -243,9 +272,9 @@ function assembly(spec){
   if(bus){
    aisle=new T.WebGLRenderTarget(384,102)
    aisleEye=new T.PerspectiveCamera(46,224/59,10,3950)
-   aisleEye.position.set(65,274,-348);aisleEye.rotation.set(-.19,Math.PI,0,'YXZ')
+   aisleEye.position.set(535,318,-348);aisleEye.rotation.set(-.19,Math.PI-.12,0,'YXZ')
    insideMirror=new T.Mesh(new T.PlaneGeometry(224*k,59*k),new T.MeshBasicMaterial({map:aisle.texture,transparent:true}))
-   insideMirror.position.set(430*k,346*k,-d);insideMirror.renderOrder=2
+   insideMirror.position.set(425*k,329*k,-d);insideMirror.renderOrder=2
    root.add(insideMirror);layers.push(insideMirror.material)
   }
  }
@@ -254,6 +283,12 @@ function assembly(spec){
   if(!mirror||now-lastMirror<(state.speed>1?260:900)||state.opacity<.85)return
   lastMirror=now
   mirrorEye.position.copy(cam.position)
+  if(bus){
+   // The exterior mirror sits outside the driver's window, facing the left flank.
+   mirrorEye.position.x-=1.48*Math.cos(state.yaw)
+   mirrorEye.position.z+=1.48*Math.sin(state.yaw)
+   mirrorEye.position.y+=.46
+  }
   mirrorEye.rotation.set(-.065-state.slope,state.yaw+Math.PI+(bus?.1:0),0,'YXZ')
   const target=gl.getRenderTarget()
   try{

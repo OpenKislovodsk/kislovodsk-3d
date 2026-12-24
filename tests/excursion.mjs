@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {drone,margin,MACH} from '../docs/drone.js'
 import {mist} from '../docs/excursion.js'
 import {traveller} from '../docs/travellers.js'
+import {cars} from '../docs/garage.js'
 
 test('All seven animated bodies stay finite, with a bounded number of draw calls',()=>{
  for(const id of ['walk','bike','moto','niva','plane','quad','drone']){
@@ -64,6 +65,29 @@ test('Camera zoom preserves the pivot, clears previous models and restores map c
   assert.equal(cam.near,.65)
   assert.ok(scene.children.every(o=>!o.visible))
  }
+})
+
+test('The bus stays on the road when zooming in and out of the cabin',t=>{
+ const context={createRadialGradient:()=>({addColorStop(){}}),createLinearGradient:()=>({addColorStop(){}}),fillRect(){},clearRect(){}}
+ globalThis.document={createElement:()=>({getContext:()=>context})}
+ t.after(()=>delete globalThis.document)
+ const car=cars.find(c=>c.key==='Ikarus-280')
+ const model=traveller('niva')
+ const view=excursion(new Scene(),{car,model}),cam=new PerspectiveCamera(68,1.6,.14,120000)
+ const frame=time=>view.view(cam,'niva',{x:1,y:2,z:3},0,{yaw:0,pitch:0},()=>-61,()=>false,{bank:0,nose:0},0,0,time,20)
+ frame(0)
+ const y=cam.position.y,z=cam.position.z,pitch=cam.rotation.x
+ assert.ok(Math.abs(model.body.position.y+61)<.02)
+ view.wheel(-500);view.wheel(-500)
+ for(let i=1;i<=8;i++)frame(i*200)
+ assert.ok(view.first&&cam.position.z<3)
+ assert.equal(cam.position.y,y)
+ assert.equal(cam.rotation.x,pitch)
+ view.wheel(500);view.wheel(500)
+ for(let i=9;i<=16;i++)frame(i*200)
+ assert.ok(cam.position.z>z)
+ assert.equal(cam.position.y,y)
+ assert.equal(model.body.position.z,3)
 })
 
 import {mapRadius} from '../docs/minimap.js'

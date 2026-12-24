@@ -6,6 +6,38 @@ export function meetsVehicle(x,z,{x:u,z:v,dx,dz,half,w},radius=walkerRadius){
  return Math.hypot(Math.max(0,forward-half),Math.max(0,side-w))<radius
 }
 
+// Oriented footprints share the same separating axes in traffic and manual driving.
+export function vehicleOverlap(a,b){
+ const {x,z,dx,dz,half,w}=a
+ const u=x-b.x,v=z-b.z
+ const reach=half>4.5||b.half>4.5?half+b.half+w+b.w:8
+ if(u*u+v*v>reach*reach)return false
+ const dot=Math.abs(dx*b.dx+dz*b.dz),cross=Math.abs(dx*b.dz-dz*b.dx)
+ return Math.abs(u*dx+v*dz)<=half+dot*b.half+cross*b.w&&
+  Math.abs(u*dz-v*dx)<=w+cross*b.half+dot*b.w&&
+  Math.abs(u*b.dx+v*b.dz)<=b.half+dot*half+cross*w&&
+  Math.abs(u*b.dz-v*b.dx)<=b.w+cross*half+dot*w
+}
+
+export function vehicleFootprint(x,z,yaw,car){
+ return {x,z,dx:-Math.sin(yaw),dz:-Math.cos(yaw),half:car.length/2+.08,w:car.width/2+.06}
+}
+
+// Fit the axles to the rendered surface. A crest between the axles must
+// not cut through the floor, even on the longer articulated bus.
+export function vehicleSurface(ground,x,z,dx,dz,length,width){
+ const span=length*.36,side=width*.4
+ const front=ground(x+dx*span,z+dz*span),back=ground(x-dx*span,z-dz*span)
+ const slope=Math.atan2(front-back,2*span)
+ let y=Math.max((front+back)/2,ground(x,z))
+ for(const offset of [-side,side]){
+  const u=x+dz*offset,v=z-dx*offset
+  y=Math.max(y,ground(u,v),ground(u+dx*span,v+dz*span)-(front-back)/2,
+   ground(u-dx*span,v-dz*span)+(front-back)/2)
+ }
+ return {y:y+.015,slope}
+}
+
 // Keep the bonnet and boot lower than the cabin. The obstacle still uses
 // the full footprint, including the clearance around both bumpers.
 export function carTop(x,z,p,height){

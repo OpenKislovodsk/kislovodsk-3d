@@ -21,7 +21,7 @@ export function pedestrianContacts(){
   holdStep=previous!=null?Math.max(0,t-previous):0
   previous=t;focus=mapFocus
   holds.clear();nearest=null
-  if(player)for(const person of actors){
+  if(player&&!player.half)for(const person of actors){
    if(!inWay(player,person))continue
    holds.add(person.key)
    if(person.child)continue

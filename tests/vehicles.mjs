@@ -3,9 +3,9 @@ import {readFileSync,readdirSync} from 'node:fs'
 import * as T from '../docs/three.module.min.js'
 import {vehicles,carGeometry,chooseModel} from '../docs/vehicles.js'
 import {detailKamazCab} from '../docs/kamaz-cab.js'
-import {yardAssets,exoticFamily,chineseCars,isChineseCar} from '../docs/yard-assets.js'
+import {yardAssets,exoticFamily,chineseCars,isChineseCar,yardModels} from '../docs/yard-assets.js'
 import {insideFleetYard,inspectionBays} from '../docs/bus-yard.js'
-import {vehicleDetails,vehicleTrim} from '../docs/vehicle-details.js'
+import {vehicleDetails,vehicleTrim,plateMounts} from '../docs/vehicle-details.js'
 
 const root=new URL('../docs/cars/',import.meta.url)
 const catalog=JSON.parse(readFileSync(new URL('fleet.json',root)))
@@ -44,6 +44,9 @@ const detailBudget={
 }
 for(const [name,len,h,w] of entries){
  const g=carGeometry(read(new URL(name+'.glb',root)))
+ const mounts=plateMounts(g,[name,len,h,w])
+ assert.equal(mounts.length,2,name)
+ for(const [side,y,z] of mounts)assert.ok(y>0&&side*z>len*.35&&side*z<len*.55,name)
  g.computeBoundingBox()
  const box=g.boundingBox,s=box.getSize(new T.Vector3())
  const limit=detailBudget[name]??(rebuiltCars.has(name)?240000:54000)
@@ -136,6 +139,15 @@ globalThis.Path2D=class{}
 globalThis.document={createElement:()=>({getContext:()=>({
  save(){},restore(){},translate(){},scale(){},beginPath(){},roundRect(){},fill(){},fillRect(){}
 })})}
+for(const spec of yardModels){
+ const [name,length]=spec
+ const geometry=carGeometry(read(new URL('yard/'+yardAssets[name][1]+'.glb',root)))
+ const mounts=plateMounts(geometry,spec)
+ assert.equal(mounts.length,name==='mountain-bicycle'?0:name.endsWith('-motorcycle')?1:2,name)
+ for(const [side,y,z] of mounts){
+  assert.ok(y>0&&side*z>length*.35&&side*z<length*.55,name)
+ }
+}
 const rootNode=new T.Group()
 const decorations=vehicleDetails(rootNode)
 const [rims,plates]=rootNode.children[0].children

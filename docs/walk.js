@@ -17,12 +17,12 @@ export function roadStart(view,routes,car,blocked,ground,occupied){
     const lane=route.one?0:Math.min(width/4,2.1)
     const X=s.x+s.dx*along-dz*lane,Z=s.z+s.dz*along+dx*lane
     const score=Math.hypot(X-view.X,Z-view.Z)+6*(1-dx*lookX-dz*lookZ)
-    options.push({X,Z,dx,dz,score})
+    options.push({X,Z,dx,dz,score,route,sign,lane,along:s.start+along})
    }
   }
  }
  options.sort((a,b)=>a.score-b.score)
- for(const {X,Z,dx,dz} of options){
+ for(const {X,Z,dx,dz,route,sign,lane,along} of options){
   const yaw=Math.atan2(-dx,-dz)
   if(occupied?.(X,Z,car.length))continue
   let clear=true
@@ -35,13 +35,39 @@ export function roadStart(view,routes,car,blocked,ground,occupied){
    const x=X-dx*m,z=Z-dz*m
    if(blocked.camera(x,z)||ground(x,z)>y+.5*car.height+.24*m-.2){clear=false;break}
   }
-  if(clear)return {X,Z,yaw}
+  if(clear){
+   const guide=car.length>10?{route,sign,lane,along}:null
+   if(guide){
+    const pose=guidedBus(guide,0,car.length)
+    if(!pose||blocked(pose.X,pose.Z,pose.yaw))continue
+    return {X:pose.X,Z:pose.Z,yaw:pose.yaw,guide}
+   }
+   return {X,Z,yaw}
+  }
  }
  return null
 }
 
+// Use the chord between the axles on bends. A long bus otherwise keeps
+// the tangent of its starting segment and runs into the next abutment.
+function lanePoint(guide,s){
+ const {segments}=guide.route
+ const segment=segments.find(p=>p.end>=s)??segments.at(-1)
+ const along=s-segment.start
+ return [segment.x+along*segment.dx,segment.z+along*segment.dz]
+}
+
+export function guidedBus(guide,travel,length){
+ const along=guide.along+travel*guide.sign
+ if(along<0||along>guide.route.len)return null
+ const span=guide.sign*length*.36
+ const [ax,az]=lanePoint(guide,along-span),[bx,bz]=lanePoint(guide,along+span)
+ const yaw=Math.atan2(ax-bx,az-bz)
+ return {X:(ax+bx)/2+Math.cos(yaw)*guide.lane,Z:(az+bz)/2-Math.sin(yaw)*guide.lane,yaw,along}
+}
+
 export function walk({camera,blocked,ride=()=>null,startCar,blockedOnFoot=blocked,terrain=()=>0,vehicleTop=()=>null,vehicleAt=(x,z)=>({top:vehicleTop(x,z)}),pilot},speed=1.65){
- let feet=0,vertical=0,grounded=true,rider=null,exit=null
+ let feet=0,vertical=0,grounded=true,rider=null,exit=null,guide=null
  function release(){
   if(rider)rider.pose.ridden=false
   rider=null
@@ -100,11 +126,13 @@ export function walk({camera,blocked,ride=()=>null,startCar,blockedOnFoot=blocke
   get riding(){return rider?.pose},
   enter(){
    const view=camera.read()
-   release();exit=null;feet=vertical=0;grounded=true
+   release();exit=guide=null;feet=vertical=0;grounded=true
    const start=startCar?.(view)
    if(start!==undefined){
     if(!start)return false
-    camera.write({...view,...start,pitch:0,dist:60})
+    guide=start.guide
+    feet=terrain(start.X,start.Z)
+    camera.write({...view,X:start.X,Z:start.Z,yaw:start.yaw,pitch:0,dist:60})
     return true
    }
    // Search outward from the map focus, including when it lies inside a building.
@@ -166,6 +194,7 @@ export function walk({camera,blocked,ride=()=>null,startCar,blockedOnFoot=blocke
    return true
   },
   get lift(){
+   if(ride())return 0
    const {X,Z}=camera.read()
    return Math.max(0,feet-terrain(X,Z))
   },
@@ -174,6 +203,7 @@ export function walk({camera,blocked,ride=()=>null,startCar,blockedOnFoot=blocke
    const vehicle=ride()
    if(vehicle&&dt){
     const steer=Math.max(-1,Math.min(1,turn/dt))
+    if(steer||forward<0)guide=null
     const speedFactor=1/(1+Math.max(0,pilot.kph-25)*.008)
     const angle=steer*1.55*speedFactor*dt*Math.min(1,5/(vehicle.length||1))
     if(!blocked.turnBlocked?.(v.X,v.Z,v.yaw+angle))v.yaw+=angle
@@ -188,8 +218,20 @@ export function walk({camera,blocked,ride=()=>null,startCar,blockedOnFoot=blocke
    const dx=pace*(right*c-forward*s),dz=-pace*(right*s+forward*c)
    const steps=Math.ceil(Math.hypot(dx,dz)/.2)
    for(let i=0;i<steps;i++){
+    if(guide&&vehicle){
+     const next=guidedBus(guide,pace*forward/steps,vehicle.length)
+     if(next){
+      if(blocked.turnBlocked(next.X,next.Z,next.yaw))break
+      vehicle.steer=Math.max(-1,Math.min(1,Math.sin(next.yaw-v.yaw)*12))
+      guide.along=next.along
+      v.X=next.X;v.Z=next.Z;v.yaw=next.yaw
+      continue
+     }
+     guide=null
+    }
     if(vehicle&&blocked.slide){
      const [u,w]=blocked.slide(v.X,v.Z,dx/steps,dz/steps,v.yaw)
+     if(!u&&!w)break
      v.X+=u;v.Z+=w;continue
     }
     if(dx)stepTo(v,v.X+dx/steps,v.Z)

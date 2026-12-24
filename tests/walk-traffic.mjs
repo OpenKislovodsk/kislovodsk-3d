@@ -4,7 +4,52 @@ import {pedestrianSpacing} from '../docs/pedestrianSpacing.js'
 import {readFileSync} from 'node:fs'
 import {createParking} from '../docs/parking.js'
 import {trafficPlan} from '../docs/junctions.js'
-import {meetsVehicle,walkerRadius,walkingHorn,carTop} from '../docs/walkTraffic.js'
+import {meetsVehicle,walkerRadius,walkingHorn,carTop,vehicleOverlap,vehicleFootprint,vehicleSurface} from '../docs/walkTraffic.js'
+
+// Below the map datum, a driver still sits on the road, even after a descent.
+{
+ let view={X:0,Z:0,yaw:0,pitch:0}
+ const motor={length:16.5}
+ const driver=walk({
+  camera:{read:()=>({...view}),write:next=>{view=next}},
+  pilot:{kph:20},ride:()=>motor,terrain:(x,z)=>-61+z*.1,
+  startCar:()=>view,blocked:{slide:(x,z,u,v)=>z+v< -2?[0,0]:[u,v]}
+ },null)
+ assert.ok(driver.enter())
+ const drive=forward=>driver.move({dt:.2,forward,right:0,turn:0,tilt:0})
+ drive(1)
+ assert.equal(driver.lift,0)
+ assert.ok(view.Z< -1.7&&view.Z>=-2)
+ const stopped=view.Z
+ drive(-1)
+ assert.ok(view.Z>stopped)
+ assert.equal(driver.lift,0)
+ const surface=vehicleSurface((x,z)=>-61+.1*z,0,0,0,-1,16.5,2.5)
+ assert.ok(Math.abs(surface.y+60.985)<.001)
+ assert.ok(Math.abs(Math.tan(surface.slope)+.1)<.001)
+ const crest=vehicleSurface((x,z)=>-61-Math.abs(z)*.1,0,0,0,-1,16.5,2.5)
+ assert.ok(crest.y> -61)
+}
+
+{
+ const route={len:150,road:{w:7},segments:[{x:-75,z:0,dx:1,dz:0,start:0,end:150}]}
+ const plan=trafficPlan([route],[],()=>-61)
+ const car={seed:1,offset:50,speed:9,len:150,to:1,lane:1.5,length:4.5,reverse:false}
+ const fleet=new Map([[1,car]])
+ const bus={...vehicleFootprint(0,1.5,-Math.PI/2,{length:16.5,width:2.5}),y:-61}
+ plan.arrange(fleet,0)
+ for(let i=0;i<155;i++){
+  plan.advance(fleet,i*.05,bus)
+  assert.ok(!vehicleOverlap(car.pose,bus))
+ }
+ assert.ok(car.velocity<.1)
+ const rear={...bus,x:car.pose.x+bus.half+car.pose.half-.1}
+ assert.ok(plan.vehicleBlocked(rear))
+ assert.ok(!plan.vehicleBlocked({...rear,z:-1.5}))
+ assert.ok(!plan.vehicleBlocked({...rear,y:-55}))
+ for(let i=155;i<245;i++)plan.advance(fleet,i*.05,null)
+ assert.ok(car.travel>82)
+}
 
 function walkingScenario(){
  let view={X:0,Z:0,yaw:0,pitch:0}
@@ -89,6 +134,9 @@ try{
  await parking.ready
  const terrain={ground:()=>0,blocked:()=>false}
  const blocked=(x,z,y=0)=>parking.topAt(x,z,y,terrain,()=>false,()=>[2.3,1.1])!=null
+ const bus={...vehicleFootprint(89,0,-Math.PI/2,{length:16.5,width:2.5}),y:0}
+ assert.ok(parking.vehicleBlocked(bus,terrain,()=>false,()=>[2.3,1.1]))
+ assert.ok(!parking.vehicleBlocked({...bus,z:3},terrain,()=>false,()=>[2.3,1.1]))
  assert.ok(blocked(81.7,0))
  assert.ok(!blocked(81.7,1.5))
  assert.ok(!blocked(81.7,0,5))

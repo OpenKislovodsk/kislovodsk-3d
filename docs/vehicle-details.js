@@ -21,7 +21,9 @@ export function plateRegion(tile){
  return tile>=ordinaryTiles?(tile%2?'777':'95'):regions[(tile*17)%regions.length]
 }
 
+let atlas
 function plateAtlas(){
+ if(atlas)return atlas
  const canvas=document.createElement('canvas')
  canvas.width=columns*260;canvas.height=rows*56
  const ctx=canvas.getContext('2d')
@@ -63,6 +65,7 @@ function plateAtlas(){
  const tex=new T.CanvasTexture(canvas)
  tex.colorSpace=T.SRGBColorSpace
  tex.anisotropy=8
+ atlas=tex
  return tex
 }
 
@@ -95,7 +98,7 @@ function alloyFace(){
 // The imported cars are packed as one mesh. Locate the lower tyre arcs
 // once per model to mount a rotating rim without altering the source GLB.
 export function vehicleTrim(geometry,model){
- const [name,length,bodyHeight,width]=model
+ const [name,length,,width]=model
  const position=geometry.attributes.position,wheels=[]
  for(const side of [-1,1])for(const axle of [-1,1]){
   const tyre=[]
@@ -112,10 +115,16 @@ export function vehicleTrim(geometry,model){
   const edge=sides.at(-1)??width*.48
   wheels.push([side*(edge+.016),radius,hub,radius*.69,side])
  }
+ return {wheels,end:plateMounts(geometry,model)}
+}
+
+export function plateMounts(geometry,[name,length,bodyHeight]){
+ if(name==='mountain-bicycle')return []
  const mesh=new T.Mesh(geometry,new T.MeshBasicMaterial({side:T.DoubleSide})),ray=new T.Raycaster()
  const end=[]
  for(const side of [-1,1]){
-  const y=name==='minibus'||name==='delivery'?.52:max(.35,min(.58,bodyHeight*.34))
+  if(name.endsWith('-motorcycle')&&side>0)continue
+  const y=name.endsWith('-motorcycle')?.61:name==='Ikarus-280'?.73:name==='minibus'||name==='delivery'?.52:max(.35,min(.58,bodyHeight*.34))
   let depth=0
   ray.ray.direction.set(0,0,-side)
   for(const x of [-.25,-.125,0,.125,.25])for(const offset of [-.054,0,.054]){
@@ -126,7 +135,7 @@ export function vehicleTrim(geometry,model){
   end.push([side,y,side*(max(depth,length*.36)+.022)])
  }
  mesh.material.dispose()
- return {wheels,end}
+ return end
 }
 
 // Glass is part of the baked colour mesh. Keep the entire body opaque,
@@ -152,6 +161,32 @@ export function tintGlazing(material,model){
     diffuseColor.a=1.0;`)
  }
  material.customProgramCacheKey=()=> 'car-tinted-glass-v3'
+}
+
+// A garage vehicle has its own local frame, facing -Z instead of +Z.
+export function driverPlates(body,car,geometry){
+ if(typeof document==='undefined')return
+ const end=geometry?plateMounts(geometry,car.spec):[[-1,.68,-1.885],[1,.68,1.905]]
+ const tile=plateTile(car.key,(car.length*.37)%1)
+ const plane=new T.PlaneGeometry(.52,.112),uv=plane.attributes.uv
+ for(let i=0;i<uv.count;i++)uv.setXY(i,(uv.getX(i)+tile%columns)/columns,(uv.getY(i)+rows-1-Math.floor(tile/columns))/rows)
+ const material=new T.MeshLambertMaterial({map:plateAtlas(),alphaTest:.42,polygonOffset:true,polygonOffsetFactor:-1})
+ let rearPlate
+ for(const [side,y,z] of end){
+  const plate=new T.Mesh(plane,material)
+  plate.position.set(0,y,-z)
+  plate.rotation.y=side>0?PI:0
+  body.add(plate)
+  if(side<0&&car.key==='Ikarus-280'){
+   const pivot=car.length*.094
+   rearPlate=angle=>{
+    plate.rotation.y=-angle
+    plate.position.x=(z+pivot)*sin(angle)
+    plate.position.z=pivot-(z+pivot)*cos(angle)
+   }
+  }
+ }
+ return rearPlate
 }
 
 export function vehicleDetails(parent){
@@ -184,18 +219,20 @@ export function vehicleDetails(parent){
   mesh.setMatrixAt(mesh.count++,local)
  }
  function draw(car,x,y,z,yaw,slope,trim,eye,alpha,model){
-  if(alpha<.7||(x-eye.x)**2+(z-eye.z)**2>52**2)return
+  if(alpha<.7||(x-eye.x)**2+(z-eye.z)**2>65**2)return
   world.makeRotationFromEuler(axis.set(-slope,yaw,car.roll||0,'YXZ')).setPosition(x,y,z)
   for(const [u,h,v,r,side] of car.parked&&trim.authoredRims?[]:trim.wheels){
    const phase=(car.wheelTravel||0)/(r/.69)
    push(rims,u,h,v,side*PI/2,side*phase,r)
   }
-  if((x-eye.x)**2+(z-eye.z)**2>38**2)return false
   const tile=plateTile(model,car.rankModel)
   for(const [side,h,v] of trim.end){
    if(plates.count>=capacity)break
    plateCell.setXY(plates.count,tile%columns,rows-1-Math.floor(tile/columns))
-   push(plates,0,h,v,side<0?PI:0,0,1)
+   const angle=side<0&&model==='Ikarus-280'?car.rearAngle||0:0
+   const pivot=angle?car.model[1]*.094:0
+   push(plates,(v+pivot)*sin(angle),h,(v+pivot)*cos(angle)-pivot,
+    (side<0?PI:0)-angle,0,model?.endsWith('-motorcycle')?.46:1)
   }
  }
  function finish(){

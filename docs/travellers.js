@@ -130,7 +130,6 @@ function street(k,id){
   box(o,chrome,-.44,.918,1.838,.25,.036,.015)
   box(o,rubber,0,.77,1.832,1.47,.05,.04)
   box(o,ivory,0,.68,1.858,.52,.13,.03)
-  for(let i=-3;i<=3;i++)box(o,glass,i*.058,.68,1.875,.031,.067,.006)
   for(const s of [-1,1]){
    rod(o,blue,[s*.77,1,-1.06],[s*.75,1.59,-.69],.052)
    for(const z of [.43,1.51])box(o,blue,s*.77,1.29,z,.064,.58,.104)

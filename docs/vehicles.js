@@ -5,7 +5,7 @@ import {serviceBody,services,sedan} from './serviceVehicles.js?v=5'
 import {detailKamazCab} from './kamaz-cab.js?v=1'
 import {chineseCars,exoticFamily,isChineseCar,yardAssets,yardModels} from './yard-assets.js?v=3'
 import {showcaseNearby,showcaseRadius} from './bus-yard.js?v=8'
-import {tintGlazing,vehicleDetails,vehicleTrim} from './vehicle-details.js?v=6'
+import {tintGlazing,vehicleDetails,vehicleTrim,plateMounts} from './vehicle-details.js?v=360'
 import {animateVehicleWheels,bindVehicleWheels} from './vehicle-wheels.js?v=1'
 
 // The traffic GLBs use a single indexed primitive with baked vertex colours.
@@ -213,6 +213,7 @@ export function vehicles(parent,mobile,prepareFade){
     }
     model.lights=lampPositions(geometry,model)
    }
+   if(details&&!mesh.userData.trim)mesh.userData.trim={wheels:[],end:plateMounts(geometry,model)}
    if(name==='Ikarus-280'){
     mesh.geometry.setAttribute('rearAngle',new T.InstancedBufferAttribute(new Float32Array(mesh.instanceMatrix.count),1).setUsage(T.DynamicDrawUsage))
     articulateIkarus(material)
@@ -281,8 +282,8 @@ export function vehicles(parent,mobile,prepareFade){
   }else requested.set(name,{priority,model,showcase:car.showcase})
   const mesh=cache.get(name)
   if(!mesh||mesh.count>=mesh.instanceMatrix.count){
-   if(details&&!car.inspection&&dist<52*52){
-    const length=car.parked?4.38:car.length
+   if(details&&dist<65*65&&(!car.inspection||!yardAssets[name])){
+    const length=car.inspection?model[1]:car.parked?4.38:car.length
     details.draw(car,x,y,z,yaw,slope,{wheels:[],end:[[-1,.56,-length/2-.018],[1,.56,length/2+.018]]},eye,alpha,name)
    }
    return

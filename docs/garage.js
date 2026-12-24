@@ -1,7 +1,8 @@
+import {driverPlates} from './vehicle-details.js?v=360'
 import * as T from './three.module.min.js'
 import {readAsset} from './asset-store.js?v=1'
-import {carGeometry} from './vehicles.js?v=21'
-import {traveller} from './travellers.js?v=205'
+import {carGeometry} from './vehicles.js?v=360'
+import {traveller} from './travellers.js?v=356'
 import {animateVehicleWheels,bindVehicleWheels} from './vehicle-wheels.js?v=1'
 import {articulateIkarus,bindIkarusWheels,ikarusModel,paintIkarus} from './ikarus.js?v=2'
 import {services} from './serviceVehicles.js?v=5'
@@ -23,7 +24,11 @@ export const cars=[
 })
 
 export function drivingModel(car,bytes){
- if(car.key==='niva')return traveller('niva')
+ if(car.key==='niva'){
+  const model=traveller('niva')
+  driverPlates(model.body,car)
+  return model
+ }
  const bus=car.key==='Ikarus-280',geometry=carGeometry(bytes)
  if(bus)paintIkarus(geometry)
  const paint=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
@@ -32,6 +37,7 @@ export function drivingModel(car,bytes){
  mesh.rotation.y=Math.PI
  mesh.scale.setScalar(car.length)
  body.add(mesh)
+ const rearPlate=driverPlates(body,car,geometry)
  const wheels=bus?bindIkarusWheels(geometry):bindVehicleWheels(geometry,car.spec)
  function attribute(name){
   const a=new T.InstancedBufferAttribute(new Float32Array(1),1)
@@ -48,6 +54,7 @@ export function drivingModel(car,bytes){
   if(bend){
    angle+=(-turn*Math.min(.68,Math.abs(travel)/Math.max(.001,dt)*.09)-angle)*(1-Math.exp(-dt*3))
    bend(angle)
+   rearPlate?.(angle)
   }
  }}
 }
