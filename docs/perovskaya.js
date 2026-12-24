@@ -95,20 +95,6 @@ export function perStreet(art,h,r,p,b,lights=[]){
   f.box(0,2.05,.13,.57,.08,.03,'#323235',0,-.22)
   for(const s of [-1,1])f.part('orb',s*.19,1.96,.14,.08,.08,.04,'#363635')
  }
- // Open side pavilions frame the existing central drinking fountain.
- for(const side of [-1,1]){
-  const f=at(mall(926,side*10.64))
-  for(let j=0;j<3;j++)f.cyl(0,-.42+j*.27,0,6.35-j*.42,.91-j*.15,'#c6b294')
-  for(let j=0;j<8;j++){
-   const q=f.frame(0,0,0,j*PI/4)
-   q.cyl(0,2.06,2.31,.36,3.6,'#efe0be')
-   for(const y of [.58,.78,3.52,3.71])q.cyl(0,y,2.31,.54,.17,'#d1bc9a')
-   q.box(0,3.92,2.27,2.09,.48,.48,'#e3cca8')
-  }
-  f.cyl(0,4.17,0,5.67,.24,'#e4d3af')
-  f.part('orb',0,4.21,0,5.6,2.41,5.6,'#615b52')
-  f.cyl(0,5.46,0,.13,.42,'#937e55')
- }
  art.level('trees',670)
  for(const side of [-1,1]){
   for(let x=658;x<1252;x+=7.8+sin(x)){

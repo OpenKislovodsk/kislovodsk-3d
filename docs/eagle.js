@@ -377,7 +377,7 @@ export function goldenEagle(scene){
    if(age>=0)age+=dt
    const spread=smooth(age,0,.55),jump=smooth(age,.29,.88),fly=smooth(age,.35,2.1)
    // Bank back toward the valley before hitting the edge of the survey.
-   const margin=min(c.x+6050,6820-c.x,c.z+7300,6250-c.z)
+   const margin=min(c.x+11360,6820-c.x,c.z+7300,6250-c.z)
    const inward=Math.atan2(c.x,c.z)-heading
    const avoid=clamp(Math.atan2(sin(inward),cos(inward))*2,-1,1)
    const steering=mix(clamp(input.turn/max(.001,dt),-1,1),avoid,1-smooth(margin,85,180))*fly
@@ -387,7 +387,7 @@ export function goldenEagle(scene){
    const sink=dive.step(dt,held&&age>=2.1,c,heading,pace,obstacles,trees)
    const target=speed*(1+.7*clamp(input.forward/max(.001,dt),-1,0))*fly+dive.boost
    pace+=(target-pace)*(1-exp(-3*dt))
-   const x=clamp(c.x-sin(heading)*pace*dt,-6050,6820)
+   const x=clamp(c.x-sin(heading)*pace*dt,-11360,6820)
    const z=clamp(c.z-cos(heading)*pace*dt,-7300,6250)
    const floor=obstacles.swept(c.x,c.z,x,z,trees)
    const lift=clamp(input.lift/max(.001,dt),held||dive.active?0:-1,1)

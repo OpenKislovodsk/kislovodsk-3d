@@ -1,5 +1,5 @@
-import {lamp} from './kurortNorth.js?v=2'
-import {noStop} from './rebrova.js?v=2'
+import {lamp} from './kurortNorth.js?v=5'
+import {noStop} from './rebrova.js?v=123'
 const {PI,atan2,hypot,ceil}=Math
 const iron='#394c48',blue='#295173',chalk='#ebe6d8',stone='#c4a983'
 function edges(roads,fn){
@@ -91,10 +91,6 @@ export function vokzalSlope(art,height,roads){
  const park=at(-151,-338,1.57)
  park.cyl(0,1.3,0,.07,2.68,iron)
  park.sign(0,2.45,.06,.7,.74,'P',chalk,'#2357a4')
- const kiosk=at(-194,-351)
- kiosk.box(0,1.48,0,7,3.32,4,stone)
- kiosk.box(0,1.7,2,5.5,1.85,.13,'#455a64')
- kiosk.part('mansard',0,3.6,0,7.9,1.38,4.9,'#36854b')
  for(const x of [-186,-182,-178]){
   const p=at(x,-345)
   p.cyl(0,1,0,.25,2.32,'#694c3d')

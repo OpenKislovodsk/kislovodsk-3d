@@ -39,7 +39,8 @@ export function frontage(row,ground,detail,box){
   }
  }
  for(const side of [-1,1]){
-  const run=(side<0?left:right)-gap,count=ceil(run/(resort?3.2:2.65))
+  // The south end of the clinic fence stops before the new parking bays.
+  const run=(side<0?(id===1758?11:left):right)-gap,count=ceil(run/(resort?3.2:2.65))
   const step=run/count
   let a=side*gap,ya=base(a)
   pier(a,ya,true)
@@ -104,6 +105,34 @@ export function fences(scene,mobile){
   if(!on.houses||eye.y-ground(eye.x,eye.z)>radius)return
   const near=[]
   for(const row of sites){
+   if([6343,16631,16570,16593,16594].includes(row[0]))continue // Kabardinskaya
+   if(row[0]===7901||row[0]===7906)continue // Berezovskaya
+   if(row[0]===1752)continue // Park cafe
+   if([4228,12911,12914].includes(row[0]))continue // Surveyed corner of Engels and Khasanovskaya
+   // Telmana and the lane to Krupskoy.
+   if([3605,7248,7249,7252,7253,7254,16213,16215,7156].includes(row[0]))continue
+   // Replaced by detailed walls on Krupskoy.
+   if([7305,16187,16189,16190,3611,7150,7151,7155,7281,7287,16179,16186,16177].includes(row[0]))continue
+   // Surveyed walls on Rubina and Uchitelskaya.
+   if([8052,8055,8056,8067,8069,8070,16270,16271,16272,7643,8047,8049,16232,5381,7635,7638,7639].includes(row[0]))continue
+   // Custom walls and gates on Suvorova and Kubanskaya.
+   if([7326,15709,7329,12487,15700,15702,15705].includes(row[0]))continue // Lineynaya
+   if([1254,1272,4076].includes(row[0]))continue // Ostrovskogo
+   if(row[0]===2617||row[0]===2636)continue // Northern Kirova
+   if([12283,12267,12271,15985,15986,12272,16002,16001].includes(row[0]))continue // Heroes of Medicine
+   if([15586,15594,2390,15592,2384,2385,2388,2389,2391,1271,263].includes(row[0]))continue // 40 Let Oktyabrya
+   if([6180,6181,6182,6185,6187,6189,6193,16609,16612,16613,6175,16614,6135,6131,14954,6165,6166,6167,6168,16615,16616,16617,16618,16619,16620].includes(row[0]))continue // Upper Yermolova
+   if([5426,7826,16353,16354,1428,1436,1440,1441,1445,1447,1453,1459,1461,1472,1477,1482,1484,1486,1490,1493,16440,1283,1305,1449,1479,7886,16454].includes(row[0]))continue // Lomonosova
+   if([2686,3646,6216,6218,6219,6220,6222,6262,6263,6268,6269,6270,8000,8001,8002,12531,16559,16586,16587,16588,6272,6274,6276,6287,6315,16554,6223,6226,6228,6229,6230,6233,6282,6324,6325,6327,6331,16567,3626].includes(row[0]))continue // Podgornaya and Artyoma
+   if([4519,4522,4614,14470,4524,4525,14472,14473,14474,4508,4510,14613].includes(row[0]))continue // Voykova
+   if([8658,8659,8683,8689,8721,8725,8726,8783,8737,8738,8740,8744,8749,8754,8779,8784,16798].includes(row[0]))continue // Prudnaya
+   if([8817,8565,8641].includes(row[0]))continue // Olkhovskaya
+   if([8830,8834].includes(row[0]))continue // Piketny
+   if([1723,1729,1735,2830,8839,8836,16757,16758,16759,16760,16761].includes(row[0]))continue // Profinterna
+   if([2584,11744,2900,2901,2905,2908,2909,4545,4548,4552,4587].includes(row[0]))continue // Zhukovskogo
+   if([11184,11185,14494,11168,11179,4527,4528,4512,11202,11203,11204].includes(row[0]))continue // Klubnaya and Dekabristov
+   if(row[0]===4292)continue // Kuibysheva yield sign and exit
+   if([7739,7816,17663,7776,7777].includes(row[0]))continue
    // The surveyed garden wall across from City Centre replaces these gates.
    if([1530,1532,1574,1524,1534,1632,3827,3826,10662,10663,14579,1779,2807,15217,15218,3730,14530,14531,14532].includes(row[0])||row[0]===14840||row[0]===14841)continue
    const [,type,x,z]=row

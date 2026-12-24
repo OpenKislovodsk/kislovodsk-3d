@@ -3,14 +3,15 @@ const {cos,sin,PI,floor,hypot,max,min}=Math
 // Small architectural parts are batched by neighbourhood, material and level of detail.
 export function studio(scene,record){
  const geometries={ringRoof:new T.CylinderGeometry(.18,.5,1,16),mansard:new T.CylinderGeometry(.33,.5,1,4).rotateY(PI/4).scale(1.414,1,1.414),box:new T.BoxGeometry(),cyl:new T.CylinderGeometry(.5,.5,1,16),spire:new T.ConeGeometry(.5,1,12),pyr:new T.ConeGeometry(.5,1,4).rotateY(PI/4).scale(1.414,1,1.414),orb:new T.SphereGeometry(.5,12,8),stone:new T.DodecahedronGeometry(.5,0),hedge:new T.IcosahedronGeometry(.5,0),cup:new T.CylinderGeometry(.5,.32,1,16)}
- const batches=new Map(),tmp=new T.Object3D(),materials=new Map(),signs=[]
+ const batches=new Map(),tmp=new T.Object3D(),materials=new Map(),signs=[],seats=[]
+ const indoorLayers=new Set(['apart','private','spa','hotel','public'])
  let litIndex=0,label=null
  let layer='land',far=1550
  function level(key,distance=1550){layer=key;far=distance}
  function insert(geo,matrix,col,lit,detail){
    const px=matrix[12],pz=matrix[14],size=far<=900?465:1180
    if(record)return record.part(geo,geometries[geo],matrix,col,layer,far,lit,detail?.name)
-   if(lit&&(layer==='spa'||layer==='hotel'||layer==='public')&&litIndex++%5)lit+=10
+   if(lit&&indoorLayers.has(layer)&&litIndex++%5)lit+=10
    let key=[geo,layer,lit,far,floor(px/size),floor(pz/size)].join('/')
    const finishPart=detail&&!lit&&(geo==='box'||geo==='orb')?detail:null
    if(finishPart)key+='/'+finishPart.name
@@ -38,21 +39,25 @@ export function studio(scene,record){
    box((x1+x2)/2,(y1+y2)/2,(z1+z2)/2,hypot(dx,dy,dz)+.015,w,w,c,Math.atan2(dz,dx),Math.atan2(dy,hypot(dx,dz)),glow)
   }
   function frame(u,v,w,b=0){return place(...world(u,v,w),a+b,scale,detail)}
-  function sign(u,v,w,l,h,text,ink='#61412a',bg='#fff3d4',compact=false){
+  function sign(u,v,w,l,h,text,ink='#61412a',bg='#fff3d4',compact=false,roll=0){
    if(record)return record.sign(layer,far,...world(u,v,w),a,l,h,text,ink,bg)
    let can=document.createElement('canvas');can.width=compact?Math.round(96*l/h):512;can.height=96
    let c=can.getContext('2d');c.fillStyle=bg;c.fillRect(0,0,can.width,96);c.fillStyle=ink;c.textAlign='center';c.font='600 63px Arial';c.fillText(text,can.width/2,69,can.width*.947)
    let tx=new T.CanvasTexture(can);tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=4
    let m=new T.Mesh(new T.PlaneGeometry(l,h),new T.MeshBasicMaterial({map:tx}))
-   m.position.set(...world(u,v,w));m.rotation.y=-a;scene.add(m);signs.push({m,layer})
+   m.position.set(...world(u,v,w));m.rotation.set(0,-a,roll,'YXZ');scene.add(m);signs.push({m,layer})
   }
-  return {part,box,cyl,rod,frame,world,sign}
+  function seat(u,v,w){
+   const [x,top,z]=world(u,v,w)
+   seats.push({x,z,top,yaw:-a})
+  }
+  return {part,box,cyl,rod,frame,world,sign,seat}
  }
  const groups=[]
  function finish(){
   for(let {geo,layer,far,lit,finishPart,matrices,rgb,labels} of batches.values()){
    // Separate building windows from lamps even if they use the same tint.
-   const indoor=layer==='apart'||layer==='private'||layer==='spa'||layer==='hotel'||layer==='public'
+   const indoor=indoorLayers.has(layer)
    const key=indoor?-lit:lit
    if(!materials.has(key))materials.set(key,new T.MeshLambertMaterial({color:0xffffff}))
    let surface=materials.get(key)
@@ -78,5 +83,5 @@ export function studio(scene,record){
   }
   for(let {m,layer} of signs)m.visible=show[layer]&&d<585&&hypot(x-m.position.x,z-m.position.z)<390
  }
- return {place,level,finish,update,insert,identify(name){label=name}}
+ return {place,level,finish,update,insert,seats,identify(name){label=name}}
 }

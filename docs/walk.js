@@ -10,7 +10,7 @@ export function walk({camera,blocked,pilot},speed=1.65){
     for(let i=0;i<count;i++){
      const angle=i*2*Math.PI/count
      const X=view.X+r*Math.sin(angle),Z=view.Z+r*Math.cos(angle)
-     if(X>=-6050&&X<=6820&&Z>=-7300&&Z<=6250&&!blocked(X,Z)){
+     if(X>=-11360&&X<=6820&&Z>=-7300&&Z<=6250&&!blocked(X,Z)){
       camera.write({...view,X,Z,pitch:0,dist:60})
       return true
      }

@@ -1,4 +1,4 @@
-// Small park restaurants. The Chess House shell and its west entrance are in landmarks.js.
+// Small park restaurants. The Chess House shell and entrance are in parkDetails.js.
 // The decks step up the hill rather than using a single elevation for a whole frontage.
 export function parkTerraces(art,height,r){
  const {PI,sin,cos,hypot,atan2,ceil}=Math
@@ -31,36 +31,6 @@ export function parkTerraces(art,height,r){
   p.cyl(x,2.8,z,.095,.15,wood)
  }
  art.level('hotel',700)
- const north=site(64,567,1.64).frame(-20.5,0,0,PI/2)
- north.box(0,1.43,.36,17,9.6,.4,stone)
- north.box(0,6.2,.84,17.3,.43,1.8,cream)
- // A continuous plinth keeps the downhill arches on a common landing.
- north.box(0,-2.12,1.39,16.85,4.18,1.94,'#a07d59')
- north.box(0,-.1,1.42,16.93,.19,2.1,cream)
- for(let i=0;i<9;i++){
-  const top=-.17*(i+1)
-  north.box(2.35,top-1.65,2.62+i*.31,4.8,3.3,.33,stone)
-  north.box(2.35,top-.037,2.63+i*.31,4.84,.08,.35,cream)
- }
- for(let j=-2;j<=2;j++){
-  const p=north.frame(3.31*j,0,.61)
-  p.box(0,1.58,0,2.78,3.2,.16,'#293c44')
-  p.part('cyl',0,3.17,0,2.78,.16,2.78,'#293c44',0,0,0,PI/2)
-  for(let i=0;i<12;i++){
-   const a=PI*(i+.5)/12
-   p.box(1.49*cos(a),3.17+1.49*sin(a),.1,.24,.4,.28,i===5||i===6?cream:'#e3bf87',0,a)
-  }
-  for(const side of [-1,1]){
-   p.box(side*1.49,1.55,.1,.24,3.2,.28,'#e3bf87')
-   p.box(side*1.49,3.1,.12,.34,.2,.34,cream)
-  }
-  p.box(0,2.26,.1,.075,4.52,.1,iron)
-  p.box(0,3.1,.1,2.78,.08,.11,iron)
-  p.box(0,-.07,.09,3.28,.22,.7,cream)
-  p.box(0,6.95,1,3.33,.11,.11,wine)
-  p.box(0,6.57,1,3.33,.07,.07,wine)
-  for(let k=-4;k<=4;k++)p.cyl(k*.37,6.69,1,.058,.7,wine)
- }
  along(2811,47,59,3.55,1.45,(p,w,i)=>{
   p.box(0,.02,0,w,.99,.48,'#98734e')
   p.box(0,.55,0,w,.12,.58,'#dbc09a')

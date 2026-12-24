@@ -1,8 +1,18 @@
+import {inHoneyDetail,honeyDetailStep} from './honeyTerrain.js?v=1'
 import * as T from './three.module.min.js'
+
+// The drawn meshes use triangular faces. On a saddle their surface can
+// rise above the bilinear DEM sample, especially on the coarse outer grid.
+export function terrainSurface(height,x,z,step=20){
+ const u=Math.floor(x/step)*step,v=Math.floor(z/step)*step
+ const a=(x-u)/step,b=(z-v)/step
+ const p=height(u+step,v),q=height(u,v+step)
+ return a+b<=1?height(u,v)*(1-a-b)+p*a+q*b:height(u+step,v+step)*(a+b-1)+p*(1-b)+q*(1-a)
+}
 
 // Sparse 2 m grid of conservative roof and canopy elevations. Tiles are
 // allocated only where geometry exists, not for the entire landscape.
-export function clearance(scene,blocks,plaza,ring,height,decks,viaducts=[]){
+export function clearance(scene,blocks,plaza,ring,height,decks,viaducts=[],honey,river){
  const roofs=new Map(),crowns=new Map()
  const key=(i,j)=>(i>>5)*65536+(j>>5)
  const offset=(i,j)=>(i&31)+32*(j&31)
@@ -62,14 +72,7 @@ export function clearance(scene,blocks,plaza,ring,height,decks,viaducts=[]){
    stamp(roofs,box.min.x,box.min.z,box.max.x,box.max.z,box.max.y)
   }
  })
- // The drawn meshes use triangular faces. On a saddle their surface can
- // rise above the bilinear DEM sample, especially on the coarse outer grid.
- function surface(x,z,step){
-  const u=Math.floor(x/step)*step,v=Math.floor(z/step)*step
-  const a=(x-u)/step,b=(z-v)/step
-  const p=height(u+step,v),q=height(u,v+step)
-  return a+b<=1?height(u,v)*(1-a-b)+p*a+q*b:height(u+step,v+step)*(a+b-1)+p*(1-b)+q*(1-a)
- }
+ const surface=(x,z,step)=>terrainSurface(height,x,z,step)
  function floorAt(x,z,trees){
   const i=Math.floor(x/2),j=Math.floor(z/2),k=key(i,j),o=offset(i,j)
   return Math.max(height(x,z)+8,surface(x,z,20)+2.6,surface(x,z,40)+2.6,(roofs.get(k)?.[o]??-Infinity)+2.5,trees?(crowns.get(k)?.[o]??-Infinity)+2.5:-Infinity)
@@ -77,11 +80,14 @@ export function clearance(scene,blocks,plaza,ring,height,decks,viaducts=[]){
  return {
   reset:()=>crowns.clear(),
   crown(x,z,r,y){stamp(crowns,x-r,z-r,x+r,z+r,y)},
-  ground:(x,z)=>decks?.deck(x,z)??surface(x,z,20)+.05,
+  ground:(x,z)=>honey?.at(x,z)?.y??decks?.deck(x,z)??surface(x,z,inHoneyDetail(x,z)?honeyDetailStep:20)+.05,
   blocked(x,z){
-   if(!(x>=-6050&&x<=6820&&z>=-7300&&z<=6250))return true
+   if(!(x>=-6050&&x<=6820&&z>=-7300&&z<=6250||x>=-11360&&x< -6050&&z>=-400&&z<=3600))return true
+   const honeyBridge=honey?.at(x,z,.7)
+   if(honeyBridge)return !honeyBridge.walk
    const open=decks?.passage(x,z)
    if(open!==undefined)return !open
+   if(river?.(x,z))return true
    // The overhead rail deck still blocks flight but not the street under it.
    for(const b of viaducts){
     if(b.lift||Math.abs(x-b.x)>40||Math.abs(z-b.z)>40)continue

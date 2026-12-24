@@ -4,6 +4,54 @@ const angle=-PI/2-.04,iron='#303237',wood='#7e4931'
 const beds=[[457,475],[479,498],[502,529],[533,547],[551,563]]
 const trunks=[459,470,484,494,505,515,525,541,555]
 
+// Один рисунок на обеих аллеях. Поперечные полосы образуют проходы между клумбами.
+export function paintAlleys(c,start,end){
+ const t=c.getTransform?.()
+ const close=t&&Math.hypot(t.a,t.b)>6
+ const length=end-start
+ function band(w,d,color){
+  c.fillStyle=color
+  c.fillRect(start-500,w-d/2,length,d)
+ }
+ band(0,31,'#dfc5a2')
+ for(const s of [-1,1]){
+  const w=s*8.95
+  band(w,6.16,'#bd9589')
+  band(w,2.28,'#e4c694')
+  for(const edge of [-1,1]){
+   band(w+edge*1.47,.53,'#d9cdb9')
+   band(w+edge*2.54,.32,'#ead7ad')
+  }
+  if(close){
+   for(let j=-10;j<=10;j++)band(w+j*.29,.016,'#795c4740')
+   c.fillStyle='#795c4738'
+   for(let n=start;n<end;n+=.58){
+    for(let j=-10;j<10;j++)c.fillRect(n-500+(j%2)*.145,w+j*.29,.017,.29)
+   }
+  }
+ }
+}
+// Перед витринами и на поперечном проходе к памятнику лежит мелкая
+// прямоугольная брусчатка. Сохраняем полосы основной аллеи и газоны.
+export function paintShopSquare(c){
+ c.save()
+ c.translate(-281,-449)
+ c.rotate(-.04)
+ const t=c.getTransform?.()
+ const close=t&&Math.hypot(t.a,t.b)>6
+ for(const [x,z,w,d] of [[-22,-12,27,32],[-14,-78,19,66],[5,-78,3,95],[39,-73,8,97]]){
+  c.fillStyle='#b8aa9c'
+  c.fillRect(x,z,w,d)
+  if(!close)continue
+  c.fillStyle='#6755484d'
+  for(let row=0;row<d/.24;row++){
+   const y=z+row*.24
+   c.fillRect(x,y,w,.012)
+   for(let u=.19+(row%2)*.22;u<w;u+=.44)c.fillRect(x+u,y,.013,.24)
+  }
+ }
+ c.restore()
+}
 export function paintKurortNorth(c){
  c.save()
  c.translate(-257,-500)
@@ -12,24 +60,8 @@ export function paintKurortNorth(c){
   c.fillStyle=col
   c.fillRect(n-500,w-d/2,l,d)
  }
- rect(450,0,115,31,'#dec59f')
+ paintAlleys(c,450,565)
  for(const s of [-1,1]){
-  const w=s*8.95
-  rect(450,w,115,6.16,'#ba9285')
-  for(const side of [-1,1]){
-   rect(450,w+side*2.65,115,.46,'#dfbc90')
-   rect(450,w+side*2.65,115,.24,'#e1d4ba')
-  }
-  for(let n=451;n<560;n+=11){
-   rect(n,w,9.7,1.86,'#e5c598')
-   rect(n+.4,w,8.9,.32,'#e5d7b9')
-   rect(n-.75,w,.27,6.1,'#e7d8bf')
-  }
-  // Fine joints are useful only when close enough to distinguish the bricks.
-  if((c.getTransform?.()?.a**2+c.getTransform?.()?.b**2)>36){
-   for(let k=-10;k<=10;k++)rect(450,w+k*.29,115,.019,'#88694a60')
-   for(let k=0;k<200;k++)rect(450+k*.58,w,.018,6,'#88694a54')
-  }
   for(const n of trunks)rect(n-1,s*12.98,2,1.62,'#708342')
   for(const n of [462,491,519,544,559]){
    rect(n,s*11.78,1.8,.49,'#453e37')
@@ -46,9 +78,11 @@ export function paintKurortNorth(c){
    }
   }
  }
+ for(const [a,b] of beds.slice(1))rect(a-2.4,0,.32,30.9,'#e4d9c2')
  c.restore()
 }
-export function bench(p){
+export function bench(p,hasSitter=false){
+ if(hasSitter)p.seat(0,.5085,.032)
  for(let i=-2;i<=2;i++)p.box(0,.48,i*.1,2.12,.057,.089,wood)
  for(let i=0;i<4;i++)p.box(0,.63+i*.095,-.23-i*.027,2.12,.076,.06,wood)
  for(const s of [-.86,.86]){

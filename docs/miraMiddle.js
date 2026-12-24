@@ -28,31 +28,13 @@ function bank(p){
  p.box(0,6.37,1.46,11,.32,3.78,'#74756a')
  for(let i=-12;i<=12;i++)p.box(i*.42,5.72,3.11,.18,.28,.22,cream)
 }
-function fence(p){
- p.box(0,-.16,0,3,1.62,.34,clay)
- for(let i=-1;i<=1;i+=2){
-  p.box(i*1.39,.57,0,.29,3.43,.42,clay)
-  p.box(i*1.39,2.28,0,.43,.14,.55,cream)
- }
- for(let i=-5;i<=5;i++)p.cyl(.225*i,1.26,0,.043,1.53+.23*Math.cos(i*.34),iron)
- for(const y of [.83,1.8])p.box(0,y,0,2.8,.076,.09,iron)
- for(const s of [-1,1])for(const t of [-1,1])p.rod(s*.7,1.31,.05,0,1.31+t*.43,.05,.057,iron)
-}
-function shop(p,name,pharmacy){
- const trim=pharmacy?'#318346':'#54342b'
+function shop(p,name){
+ const trim='#54342b'
  p.box(0,1.35,0,11.3,5.25,.74,'#edd2a2')
  for(let i=-2;i<=2;i++)panes(p.frame(0,0,.33),i*2.17,i?1.64:1.29,1.85,i?1.94:2.67)
  p.box(0,3.23,1.05,11.52,.21,1.66,trim,0,0,0,.19)
  p.box(0,3.1,1.87,11.52,.54,.12,trim)
  p.sign(0,3.12,1.94,5.6,.5,name,cream,trim)
- if(pharmacy){
-  p.box(4.3,3.84,1.49,.12,.12,2.5,iron)
-  for(const a of [0,Math.PI/2]){
-   const q=p.frame(4.3,3.17,2.54,a)
-   q.box(0,0,0,1.28,.38,.34,'#22ae4d')
-   q.box(0,0,0,.38,1.28,.38,'#22ae4d')
-  }
- }
 }
 export function miraMiddle(art,height,roads){
  const line=roads[117][2],at=(x,z,a=0)=>art.place(x,height(x,z),z,a)
@@ -64,11 +46,29 @@ export function miraMiddle(art,height,roads){
  }
  art.level('land',720)
  bank(at(-431.31,376,-1.66))
- for(const z of [364,367,370,381,384,393,396,399])fence(edge(z,-10))
- const three=at(-401.66,399.5,1.471)
+ const three=at(-402.64,399.5,1.471)
  three.box(0,1.79,0,49.9,8.94,.65,'#dbb470')
  for(const y of [.38,3.5,6.16])three.box(0,y,.26,50,.2,.47,cream)
- for(let k=-7;k<=7;k++)for(const y of [1.94,4.87])panes(three.frame(0,0,.31),k*3.25,y,1.46,1.82)
+ for(let k=-7;k<=7;k++)for(const y of [1.94,4.87]){
+  if(k<5||y>3)panes(three.frame(0,0,.31),k*3.25,y,1.46,1.82)
+  else{
+   const q=three.frame(k*3.25,0,.48)
+   const w=k===7?1.54:2.92
+   q.box(0,1.46,0,w,3.01,.13,'#51342c')
+   for(const u of [-1,1]){
+    q.box(u*w*.25,1.56,.08,w*.46,2.55,.06,'#624139')
+    for(const v of [.83,2.1])q.box(u*w*.25,v,.12,w*.38,1.07,.03,'#55362d')
+   }
+   if(k===7){
+    q.box(0,3.63,.47,2.86,.18,1.11,cream)
+    for(let i=-6;i<=6;i++)q.cyl(i*.218,4.09,1.01,.037,.89,iron)
+    for(const h of [3.82,4.46]){
+     q.box(0,h,1,2.76,.06,.06,iron)
+     for(const s of [-1,1])q.box(s*1.35,h,.5,.06,.06,1,iron)
+    }
+   }
+  }
+ }
  const lodge=edge(437,12.4)
  lodge.box(0,1.15,0,4.14,4.36,4.4,'#e3bf81')
  lodge.part('pyr',0,4.08,0,5.28,1.59,5.5,'#963d31')
@@ -87,24 +87,19 @@ export function miraMiddle(art,height,roads){
   p.box(0,1.55,0,4.17,.16,.53,cream)
   p.box(0,.85,.2,3.68,.98,.13,'#e3c99e')
  }
- const stair=at(-424.3,434,-1.665)
- for(let i=0;i<12;i++)stair.box(4-i*.36,i*.15-.77,1.76,.39,1.74+i*.15,3.65,'#b9a585')
- stair.box(-2.06,1.01,1.76,3.9,1.5,3.65,'#b9a585')
- stair.box(-5.8,3.99,.61,8.1,1.09,.62,'#b72b30')
- stair.sign(-5.8,3.99,.94,7.8,.94,'МАГНИТ',cream,'#b72b30')
- shop(at(-379.7,490,1.453),'Пироговъ Дом',false)
- shop(at(-374.32,535,1.453),'ЛОТОС',true)
+ shop(at(-379.7,490,1.453),'Пироговъ Дом')
  // Keep clear of the access lanes, parked vehicles and both bus shelters.
  for(const side of [-1,1]){
-  const row=side<0?[337,352,364,376,395,404,414,428,441,453,465,475,496,529,564,574]:
-   [338,349,359,371,383,394,405,416,445,456,466,476,503,514,525,537,555,567]
+  const row=side<0?[337,352,364,376,395,411,425,444,462,476,496,529,564,574]:
+   [338,349,359,371,383,397,419,446,468,503,514,525,537,555,567]
   for(const z of row){
-   const p=edge(z,side*7.63),h=7.6+Math.sin(z)
-   p.cyl(0,h*.5,0,.48,h+.4,'#5b4735')
+   const p=edge(z,side*7.63),within=z>=394&&z<=476,h=within?7.95+1.35*Math.sin(z):7.6+Math.sin(z)
+   p.cyl(0,h*.5,0,within?.38:.48,h+.4,'#5b4735')
    for(let j=0;j<4;j++){
-    const u=2.3*Math.cos(z+j*1.7),v=2.35*Math.sin(z+j*1.7)
+    const reach=within?1.55:2.3,u=reach*Math.cos(z+j*1.7),v=reach*Math.sin(z+j*1.7)
     p.rod(0,h*.52,0,u,h+j*.89,v,.2,'#544430')
-    p.part('hedge',u,h+j*.89,v,7.1,7.6,6.8,['#456332','#5e823b','#638446','#739344'][j])
+    const diameter=within?4.5+.63*Math.sin(z+j):7.1
+    p.part('hedge',u,h+j*.89,v,diameter,diameter*1.06,diameter*.96,['#456332','#5e823b','#638446','#739344'][j])
    }
   }
  }

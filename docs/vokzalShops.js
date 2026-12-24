@@ -92,14 +92,14 @@ function edita(o){
  }
  o.sign(-8,3.86,.51,7,.83,'МРТ  •  КТ  •  УЗИ',red,ivory)
  o.sign(5,3.86,.51,4,.87,'МТС',ivory,red)
- o.sign(10,3.86,.51,5,.87,'ЭДИТА',ivory,dark)
+ o.sign(10,3.86,.51,5,.87,'ОРТОСАЛОН',ivory,dark)
 }
 function shops(art,height){
  for(const [x,w,label,bg] of [[-341,10,'Т2','#25202b'],[-359,7.7,'ЦИФРОГРАД','#bd632c'],[-368,8.9,'МегаФон','#419750'],[-386,11,'КОФЕ','#7c533d']]){
   art.identify(label)
   const p=art.place(x,height(x,-341),-341)
   shell(p,w,4.94,3.67,ivory)
-  p.part('pyr',0,4.94,-2.44,w+.41,2.68,5.65,'#775647')
+  p.part('pyr',0,4.94,-2.44,w+.41,2.68,5.65,x===-368||x===-386?'#ae4140':'#71767b')
   for(const s of [-1,1])pane(p.frame(s*w*.24,1.59,.08),w*.43,2.82,stone)
   p.sign(0,3.27,.34,w-.25,.79,label,ivory,bg)
  }

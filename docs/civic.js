@@ -1,3 +1,4 @@
+import {emergencyCenter} from './hillSanatoria.js?v=1'
 // Local metres. The occupied envelopes follow the corresponding city.json
 // footprints. Architectural detailing is an interpretation, not a survey.
 const {sin,cos,PI,floor,max,min}=Math
@@ -10,7 +11,7 @@ export const citySites=[
  ['congress',-70,-1373,congress],
  ['baisad',484,-2364,baisad],
  ['narzan-works',204,-1628,narzan],
- ['emergency',273,-2539,emergency]
+ ['emergency',273,-2539,emergencyCenter]
 ]
 function origin(studio,h,x,z,a,layer='public'){
  studio.level(layer,2150)
@@ -252,58 +253,6 @@ function congress(studio,h){
   const p=o.frame(-72+i*4.8,19.11,-11)
   p.box(0,.67,0,3.23,1.26,5.16,steel)
   for(const s of [-1,1])p.cyl(0,1.33,s,1.86,.14,dark)
- }
-}
-
-function emergency(studio,h){
- const o=origin(studio,h,273,-2539,.19,'spa')
- const wall='#ecc174',roof='#a84d38'
- function wing(x,z,w,d,n,angle=0){
-  const p=o.frame(x,0,z,angle),H=n*3.47+.92
-  p.box(0,H/2-2.4,0,w,H+4.8,d,wall)
-  p.box(0,-1.58,0,w+.4,4.63,d+.38,'#ab8364')
-  p.box(0,H,0,w+.9,.43,d+.9,cream)
-  p.part('mansard',0,H+1.45,0,w+1.04,2.71,d+1.04,roof)
-  for(let j=0;j<4;j++){
-   const f=p.frame(0,0,0,j*PI/2),width=j%2?d:w,v=(j%2?w:d)/2,N=Math.round(width/3.88)
-   for(let i=0;i<N;i++){
-    const u=width*((i+.5)/N-.5)
-    for(let k=0;k<n;k++){
-     const y=k*3.47+2.44
-     bay(f,u,y,v+.03,2.19,2.04,k+i)
-     if(!j&&i%4===2&&k){
-      f.box(u,y-1.07,v+.73,3.03,.24,1.53,cream)
-      f.box(u,y-.47,v+1.43,3,.14,.17,cream)
-      for(let t=-4;t<=4;t++)f.box(u+t*.35,y-.77,v+1.43,.092,.64,.11,cream)
-     }
-    }
-   }
-   for(let k=1;k<=n;k++)f.box(0,.4+k*3.47,v,width,.23,.51,cream)
-   for(let s of [-1,1])f.box(s*(width/2-.23),H/2,v,.66,H,.48,cream)
-  }
- }
- wing(-8.5,32,65,18,5)
- wing(-9.5,-16.5,69,17,4)
- wing(15.5,8,30,17,5,PI/2)
- wing(35,-18,21,22,4)
- wing(-36.5,-31.5,15,13,4)
- const p=o.frame(-41,0,32,PI/2)
- awning(p,12,4.29)
- doors(p.frame(0,.08,.5),5,7.67,3.33)
- flight(p.frame(0,.1,1.63),11.8,11)
- p.sign(0,4.55,4.31,11.8,1.39,'МЧС РОССИИ',cream,blue)
- const a=o.frame(-8,0,41)
- a.box(0,19.02,.18,22.4,2.46,.45,cream)
- a.sign(0,19.04,.44,22.1,2.27,'М Ч С    Р О С С И И',blue,cream)
- for(let j=-1;j<=1;j++){
-  const t=o.frame(-28+6*j,0,22.84,PI)
-  arc(t,0,3.52,1,2.85,0,PI,.56,cream)
-  for(const s of [-1,1])t.cyl(s*2.85,1.23,1,.64,4.95,cream)
- }
- for(let i=0;i<4;i++){
-  const x=-36+i*10
-  o.box(x,-1.52,9,7,2.73,12,'#667f46')
-  for(let k=0;k<6;k++)o.part('hedge',x,.27+k*.11,4+2*k,2.1,1.6,1.85,'#436942')
  }
 }
 

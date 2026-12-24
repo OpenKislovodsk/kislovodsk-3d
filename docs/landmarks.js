@@ -1,6 +1,6 @@
 import {landau} from './landau.js?v=1'
 import {cathedralSDF} from './plaza.js?v=41'
-import {cupola} from './architecture.js?v=19'
+import {cupola} from './architecture.js?v=32'
 const {abs,min,max,floor,cos,sin,PI,hypot,atan2}=Math
 const plaster='#fff9e9',stone='#dec094',slate='#637983',bronze='#645142',metal='#5c6765',water='#59c3cf',gold='#e6b959',leaf='#367345'
 function col(o,x,z,h,r=.35,c=plaster){
@@ -55,13 +55,14 @@ function roses(studio,at){
  const map=(u,v)=>[px+u*cos(angle)-v*sin(angle),pz+u*sin(angle)+v*cos(angle)]
  const base=(u,v)=>at(...map(u,v),angle)
  const petals=['#b34c43','#ffbc9b','#e76572','#efbd56','#cc3c57','#f3e7d0','#d96a46']
- for(let j=-9;j<=10;j++){
-  studio.level('land',1900)
-  base(0,j*14).box(0,.13,0,8.5,.55,14.4,'#e1ceb0')
+ for(let j=-9;j<=9;j++){
   studio.level('trees',1750)
   for(let k of [-1,1]){
    for(let i=0;i<4;i++){
     let u=k*(15+i*13),v=14*j
+    // The cross alley skirts the beds at an angle. Keep roses north
+    // of its sandy path and leave the central walk clear.
+    if(map(u,v)[1]>560)continue
     if(abs(u-32)<22&&abs(v-37)<23)continue
     let f=base(u,v)
     f.box(0,.09,0,12.4,.58,12.87,'#558447')
@@ -78,177 +79,19 @@ function roses(studio,at){
   base(31+r*cos(a),37+r*sin(a)).part('orb',0,.86,0,2,1.16,2,j%2?'#b52f45':'#e66368')
  }
 }
-function cable(studio,height){
- const stops=[[1379,228,7],[1719,216,34],[2250,198,48],[2744,182,32],[3084,178,6]]
- studio.level('public',2700)
- const p=studio.place(0,0,0)
- for(let i=0;i<stops.length;i++){
-  let [x,z,h]=stops[i],y=height(x,z)
-  if(i&&i<4){
-   let s=studio.place(x,y,z)
-   for(let dir of [-1,1]){
-    s.rod(-3,0,dir*3,0,h,dir,.44,metal);s.rod(3,0,dir*3,0,h,dir,.44,metal)
-    for(let j=0;j<h-4;j+=4)s.rod((j%8?1:-1)*2,j,dir*2,(j%8?-1:1)*2,j+4,dir*2,.21,metal)
-   }
-   s.box(0,h,0,1,.76,9,metal)
-  }
-  if(!i)continue
-  let [u,v,b]=stops[i-1],w=height(u,v)+b
-  for(let k of [-1,1]){
-   let coord=t=>[u+(x-u)*t,w+(y+h-w)*t-sin(t*PI)*7,v+(z-v)*t+3*k]
-   for(let j=0;j<16;j++)p.rod(...coord(j/16),...coord((j+1)/16),.14,'#32383a')
-   if(i===1&&k===1||i===4&&k===-1){
-    const c=studio.place(...coord(i===1?.26:.74))
-    c.cyl(0,-1.13,0,.2,2.5,metal);c.box(0,-3.22,0,5.66,2.97,2.72,'#eab02e')
-    c.box(0,-2.97,0,5.76,1.37,2.8,'#385671')
-    for(let j=-2;j<=2;j++)c.box(j,-3,0,.09,1.49,2.86,plaster)
-   }
-  }
- }
-}
-function colonnade(studio,at){
- studio.level('public',3100)
- let c=at(-264,151,-.42)
- c.cyl(0,-2.36,0,45,5.35,'#d8cbb1');c.cyl(0,.35,0,38.2,.24,'#eddfc7')
- arcade(c,20,-.16,3.24,21,5.16,true)
- let upper=c.frame(0,6.12,0)
- arcade(upper,20,1.09,2.05,7,3.66)
- for(let a of [-.16,3.24]){
-  let f=c.frame(20*sin(a),0,20*cos(a),-a)
-  f.box(0,3.11,0,5.5,6.52,6.44,plaster);f.box(0,6.53,0,6.05,.43,6.9,stone)
-  for(const side of [-1,1]){
-   const face=f.frame(0,0,3.24*side,side===1?0:PI)
-   arched(face,0,.38,.06,3.26,4.82,stone,glass)
-   for(let k of [-1,1])col(face,k*2.31,.17,5.92,.28)
-   for(let j=-4;j<=4;j++)face.box(j*.54,5.76,.11,.31,.31,.24,stone)
-  }
-  f.box(0,6.85,0,6.24,.21,7.01,plaster)
-  for(let x of [-2.55,2.55])for(let z of [-3,3]){
-   f.cyl(x,7.18,z,.47,.62,plaster)
-   f.part('orb',x,7.63,z,.62,.62,.62,plaster)
-  }
- }
- // Concentric paving bands on the apron above the covered river.
- for(let i=0;i<80;i++){
-  const p=c.frame(0,0,0,2*PI*i/80)
-  p.box(16,.478,0,.58,.047,1.32,'#af8570')
-  p.box(17,.474,0,1.29,.039,1.4,i%2?'#eddbc0':'#c5af97')
-  if(i%5===0)p.box(10.71,.476,0,9.95,.043,.093,'#b29175')
- }
- for(const a of [-.16,3.24]){
-  const p=c.frame(20*sin(a),0,20*cos(a),-a)
-  for(let j=0;j<6;j++)p.box(-3.1-j*.34,.29-j*.14,0,.41,.79,6.85,'#ded1bb')
- }
- // Flush jet plates, splash rings and flower urns along the arcade.
- for(let i=0;i<36;i++){
-  const f=c.frame(0,.48,0,i*PI/18)
-  const r=i%2?3.84:2.59,h=i%2?1.22:2.05
-  f.box(4.5,.013,0,.41,.034,.81,'#a69c8d')
-  f.cyl(r,.046,0,.33,.038,metal)
-  f.cyl(r,.052+h*.5,0,.066,h,'#9edcdd')
-  f.part('orb',r,h+.05,0,.106,.17,.116,'#caf6fa')
-  if(i%3===0)f.cyl(1.41,1.43,0,.084,2.78,'#bce7eb')
- }
- for(let i=0;i<16;i++){
-  const f=c.frame(0,.49,0,-PI*.5+(i+.5)*PI/16)
-  if(i===7||i===8)continue
-  f.part('cup',15.06,.39,0,1.11,.82,1.11,'#c6b397')
-  f.cyl(15.06,.82,0,1.19,.11,plaster)
-  for(let j=0;j<9;j++){
-   const a=j*PI*2/9
-   f.part('hedge',15.06+.44*cos(a),.98,.44*sin(a),.5,.36,.51,leaf)
-   f.part('hedge',15.06+.44*cos(a),1.13,.44*sin(a),.43,.31,.42,j%3?'#b82733':'#e94c46')
-  }
- }
- for(let j=0;j<7;j++){
-  const a=1.09+(j+.5)*.96/7
-  const f=upper.frame(20*sin(a),0,20*cos(a),-a)
-  for(const z of [-1.42,1.42])for(let t=0;t<14;t++){
-   const u=t*PI/14,v=(t+1)*PI/14
-   f.rod(1.36*cos(u),2.32+1.31*sin(u),z,1.36*cos(v),2.32+1.31*sin(v),z,.21,plaster)
-  }
-  f.box(0,4.24,0,3.46,.12,4.71,'#849689')
- }
-}
+import {parkColonnade,chessHouse} from './parkDetails.js?v=2'
 function main(studio,at,height){
  studio.level('public',3100)
  district(studio,at)
- // Travertine pavilion above the glass jet.
- let j=at(31,732,.2)
- j.cyl(0,.28,5,21.8,.82,stone);j.cyl(0,.72,5,21.3,.14,'#579594')
- for(let x of [-4,0,4])for(let z of [-2,2])col(j,x,z,4.6,.4,stone)
- for(let x of [-2,2])for(let i=0;i<12;i++){
-  let a=i*PI/12
-  j.box(x+1.97*cos(a),2.52+1.96*sin(a),2,.72,.44,.58,stone,0,a+PI/2)
- }
- j.box(0,4.66,0,9.3,.59,5.1,stone)
- j.box(0,4.97,0,9.64,.15,5.42,plaster)
- j.part('pyr',0,5.43,0,9.8,1.2,5.6,slate)
- j.box(0,1.59,0,8,1.8,2.4,'#a98c65')
- for(let x of [-2,2]){
-  j.box(x,2.48,1.48,3.54,.18,.98,stone)
-  for(let k=-15;k<=15;k++){
-   let u=x+k*.107
-   j.rod(u,2.51,1.97,u,2.26,2.32,.115,'#b3e1e3')
-   j.rod(u,2.27,2.32,u,.83,2.68,.112,k%5?'#84c4d2':'#e7ffff')
-   j.part('orb',u,.84,2.73,.19,.16,.29+.17*cos(k),plaster)
-  }
-  for(let r of [2.4,3.5,4.6])j.part('orb',x,.799,r,.98,.014,.09,'#b7e5df')
- }
- for(let k=0;k<37;k++){
-  const a=k*2*PI/37
-  j.box(10.73*sin(a),.83,5+10.73*cos(a),1.81,.18,.46,stone,-a)
- }
- 
- // Corrugated bus terminal with covered bays, on the forecourt.
- const terminal=at(1072,-5320,-.96)
- terminal.box(0,2.52,0,33,7.28,12,'#c7c9c7')
- terminal.box(0,6.17,0,33.66,.47,12.56,slate)
- terminal.box(0,3.77,9.78,34,.47,8.4,plaster)
- for(let i=-5;i<=5;i++){
-  terminal.box(i*2.83,1.86,6.09,2.59,3.19,.25,glass,0,0,i%3===0?1:0)
-  terminal.box(i*2.83,4.93,6.09,2.41,1.13,.18,glass)
-  for(let n=-4;n<=4;n++)terminal.box(i*2.83+n*.31,4.96,6.05,.08,2.31,.1,'#b3b3b0')
-  if(i%2!==0)col(terminal,i*2.83,13.07,3.56,.23,metal)
- }
- terminal.sign(0,7.19,5.87,18,1.83,'АВТОВОКЗАЛ','#bc452e','#f3eee5')
- let l=at(-190,121,-.15)
- l.box(0,2.5,0,26,6.56,6,stone)
- for(let i=0;i<14;i++)for(let k of [-1,1])l.box(k*(13-.61*i),.18*i,4,1.2,1+.38*i,4.8,stone)
- l.box(0,1.76,3.07,4.55,3.63,.19,'#302d2d')
- l.part('orb',0,1.45,3.29,1.14,1.69,.75,bronze);l.part('orb',0,2.43,3.47,.73,.81,.62,bronze)
- for(let k of [-1,1])l.part('orb',k*.86,1.97,3.16,1.97,.41,.38,bronze,0,k*.74)
- for(let i=-6;i<=6;i++)l.box(.33*i,1.69,3.89,.079,3.59,.13,metal)
- for(let k=-3;k<=3;k++)col(l.frame(k*3.3,5.69,1),0,0,4.25,.29,stone)
- l.box(0,10.21,1,22.94,.42,3.73,stone)
- let bust=l.frame(-5,5.61,2.6)
- bust.box(0,.51,0,1.07,1.14,.91,stone);bust.part('orb',0,1.42,0,1.61,.91,.85,bronze);bust.part('orb',0,2,0,.71,.83,.72,bronze)
- // Historic fortress gate.
- let gate=at(-303,597,-.55)
- for(let k of [-1,1]){
-  gate.box(10*k,2.52,0,14,6.65,2.16,'#c7ab87')
-  gate.cyl(17*k,3,0,6.35,8.38,stone)
-  for(let j=0;j<7;j++)gate.box(k*(3.28+j*2),6.21,0,1.03,1.4,2.1,stone)
-  for(let j=0;j<3;j++)gate.box(k*(6+j*3),3.14,1.11,.26,1.6,.1,bronze)
- }
- gate.box(0,3.01,0,7,7.5,2.32,stone)
- gate.box(0,2.06,1.21,4.18,4.56,.14,'#825234')
- for(let i=0;i<17;i++)gate.box(i*.236-1.89,2.38+1.09*Math.sqrt(1-((i-8)/8)**2),1.32,.23,4.36,.1,'#77462b')
  let air=at(1328,331,1.6)
  gazebo(air,4.15,5.15,'#caae74',12)
  for(let s of [-1,1]){
   for(let i=0;i<=3;i++)for(let z of [-1.61,1.61])col(air,s*(4.4+i*2.15),z,4.44,.24)
   air.box(s*7.9,4.68,0,8.3,.48,4.19,plaster)
  }
- let src=at(-25,-725,.11)
- src.box(0,2.64,0,11.7,5.76,10.9,'#e1be94')
- src.part('orb',0,5.63,0,11.67,5.33,10.79,slate);src.box(0,1.45,5.54,2.83,3,.22,bronze)
- for(let x of [-3,-1.85,1.85,3])col(src,x,6.75,4.53,.25)
- src.part('pyr',0,5.32,6.32,8,1.72,3.5,plaster)
  fountain(at(122,584),4.3)
- gazebo(at(-269,48),2.46,3.61)
  cupola(at(1696,-3581),2.8)
- cable(studio,height);roses(studio,at)
+ roses(studio,at)
 }
 const glass='#6d858e'
 function rocks(o,size,gray=false,opening=false){
@@ -521,15 +364,7 @@ function district(studio,at){
   sun.box(j*2.15,.57,10.43,1.97,.78,.45,leaf)
  }
  studio.level('hotel',1850)
- const chess=block(64,567,1.64,41,17,14.4,4,'ШАХМАТНЫЙ ДОМИК','#edd6a0','#654534')
- chess.part('pyr',0,15.9,0,43,3.5,19,'#775345')
- for(let j=-4;j<=4;j++){
-  arched(chess,j*4.4,.15,8.84,3.23,5.86,cream,glass)
-  col(chess,j*4.4,10.8,6.3,.28,stone)
- }
- chess.box(0,6.52,9.92,42,.49,3.76,cream)
- chess.sign(0,6.91,11.86,16,1.52,'ШАХМАТНЫЙ ДОМИК',cream,'#654534')
- for(let j=0;j<8;j++)chess.box(0,-.15*j,11+j*.48,11,1.2,.52,stone)
+ chessHouse(studio,at)
  sports(studio)
 }
 function portraits(o,i){
@@ -590,23 +425,6 @@ function portraits(o,i){
  ball(0,y+1,.245,.09,.14,.12)
 }
 function monument(o,i){
- if(i===14){
-  o.box(0,.1,0,6,.47,3.8,slate)
-  for(let k of [-1,1]){
-   o.box(2.12*k,2.52,-.72,.92,5.34,.83,'#999a95')
-   o.box(1.48*k,5.73,-.72,2.2,1.26,.83,'#999a95')
-   o.box(.66*k,6.75,-.72,1.1,.78,.83,'#999a95')
-   o.rod(.35*k,2.2,0,.47*k,1.67,.17,.22,bronze)
-   o.rod(.47*k,1.67,.17,.02*k,1.84,.4,.19,bronze)
-  }
-  o.box(0,7.23,-.72,2.42,.28,.84,'#999a95')
-  o.box(0,4.76,-.72,3.52,.71,.83,'#999a95')
-  o.sign(0,4.77,-.27,3.4,.51,'МЕДИКАМ-ГЕРОЯМ','#f3d683','#737778')
-  o.part('cup',0,1.29,0,1.13,2.12,.73,bronze,0,0,0,PI)
-  o.part('orb',0,2.62,0,.51,.63,.54,bronze)
-  o.part('orb',0,2.83,-.06,.62,.34,.65,bronze)
-  return
- }
  if(i===107){
   for(let k of [-1,1]){
    o.box(k*.95,.28,0,.1,.76,.62,metal)
@@ -902,7 +720,9 @@ function kursaal(studio,height){
   }
  }
 }
-import {stationPlaza} from './railway.js?v=2'
+import {pumpRooms} from './pumpRooms.js?v=3'
+import {medicMemorial} from './medicMemorial.js?v=2'
+import {stationPlaza} from './railway.js?v=5'
 function station16(studio,height){
  const wall='#e9d8c8',trim='#fff1cd',roof='#647079',window='#30414c',iron='#b08556'
  studio.level('public',1850)
@@ -910,11 +730,6 @@ function station16(studio,height){
  // Forecourt, access paving and four lanterns terminate at the station clock.
  // Taper the apron along the kerb of Vokzalnaya.
  const edge=x=>Math.min(14,11+x*.26)
- for(let x=-28;x<39;x++){
-  const d=edge(x)-3.15
-  o.box(x+.5,-.17,3.15+d/2,1.002,1.19,d,'#c7b9a4')
- }
- o.sign(1,7.7,4.97,10,1.22,'КИСЛОВОДСК','#6e4733',trim)
  for(let x of [-22,-12,9,29]){
   const lamp=o.frame(x,0,edge(x)-.48)
   lamp.cyl(0,2.4,0,.15,4.6,metal)
@@ -948,7 +763,7 @@ function station16(studio,height){
   front.rod(5.35*s,11.11,.8,0,13.4,.8,.42,trim)
   for(let i=0;i<9;i++)front.box(s*(i+.5)*.54,11.02+(9-i)*.112,0,.56,(9-i)*.225,1.46,wall)
  }
- front.sign(0,10.05,.87,8.35,1.15,'КИСЛОВОДСК','#6e4733',trim)
+ front.sign(0,10.05,.87,8.35,1.15,'КИСЛОВОДСКЪ','#6e4733',trim)
  const end=o.frame(39,0,3.55,-PI/2)
  for(let x of [-5,0,5])arched(end,x,1,.15,3.67,7.8,trim,window)
  for(let s of [-1,1]){
@@ -968,9 +783,6 @@ function station16(studio,height){
   }else tower.part('pyr',0,13.85,0,5.52,4.9,5.03,roof)
   tower.cyl(0,15,0,.13,4,iron)
  }
- const plaza=o.frame(46,0,0)
- plaza.box(0,-.21,0,14.2,1.67,28,'#b4a895')
- for(let i=0;i<7;i++)plaza.box(i*1.88-6,.64,0,.16,.03,28,trim)
  stationPlaza(studio,height)
  // Copper-coloured lattice braces, lights and standing seams above the main platform.
  studio.level('public',1050)
@@ -1142,54 +954,8 @@ function temples16(studio,height,church){
   q.box(0,14.42,7.23,.33,1.47,.3,trim)
  }
 }
-import * as T from './three.module.min.js'
+import {ringMountain,ringSite} from './ringMountain.js?v=2'
 
-// A continuous, two-sided sandstone outcrop. The inner loops are the tunnel,
-// the outer ones follow the eroded ledges down into the sampled hillside.
-function ringMountain(scene,height){
- const verts=[],colors=[],faces=[],N=240
- const sand=new T.Color('#d7aa74'),shade=new T.Color('#845435')
- const count=78
- for(let k=-count;k<=count;k++)for(let j=0;j<N;j++){
-  const a=2*PI*j/N,c=cos(a),s=sin(a),side=Math.sign(k)
-  const t=max(0,(abs(k)-4)/(count-4)),depth=min(1,abs(k)/4)
-  const r=1+.046*sin(3*a+.7)+.031*sin(5*a)+.019*cos(11*a)+.012*sin(19*a+.32*k)+.095*depth**3
-  const shoulder=c>0?13:34,roof=s>0?6.18:14
-  const edge=(abs(c/shoulder)**6+abs(s/roof)**6)**(-1/6)
-  let x=4.26*c*r*(1-t)+edge*c*t,y=4.06*s*r*(1-t)+edge*s*t
-  y+=t*(.33*sin(x*.72)+.11*sin(x*2.7)+min(0,x+6)*.17+.08*x+.21*cos(x*2.7)+.14*sin(4.65*x))
-  x+=.38*s*(1-t)+.13*sin(y*2.1+x*.45)
-  y+=.24*cos(x*.85)*(1-t)-.43*max(0,-s)**5*(1-t)
-  const bed=y+.046*x+.086*sin(x*1.3)+.046*sin(3*x)
-  const strata=sin(bed*4.3)+.38*sin(bed*12)+.19*cos(bed*23)
-  const hollow=Math.exp(-((y+1.6)**2)/7)*(3.1*Math.exp(-((x+10)**2)/11)+2.4*Math.exp(-((x+19)**2)/13))
-  let z=side*depth*(1.22+t*4.4+.24*strata+.24*sin(x*.91)+.14*sin(2.23*x))+t*(.74*cos(x*.34)-hollow)
-  // Undercut the sheltered bays below the projecting sandstone cap.
-  const bay=(u,v,w,h)=>Math.exp(-(((x-u)/w)**2+((y-v)/h)**2))
-  const caves=bay(-10,-1.7,3.9,3.4)+bay(-20,-3.6,4.7,3.1)+.72*bay(8,-2,3,2.6)
-  const cut=1.95*caves+.28*cos(bed*2.2)+.13*sin(6*x+bed)+.09*cos(11*x-3*bed)
-  z+=depth*(.51*sin(.57*x)+.65*bay(-9,3,8,2)-cut)
-  if(k===0)z=0
-  verts.push(x,y+5.25,z)
-  const tint=sand.clone().lerp(shade,min(.95,.12+.5*(1-depth)+.16*hollow+.1*cos(bed*2.3))).multiplyScalar((1-.48*caves)*(.98+.13*strata+.062*sin(53*a+k)+.08*cos(4*x+bed)))
-  colors.push(tint.r,tint.g,tint.b)
-  if(k>-count){
-   const b=(k+count)*N+j,d=b-j+(j+1)%N
-   faces.push(b-N,b,d,d,d-N,b-N)
-  }
- }
- for(let j=0;j<N;j++){
-  const d=(j+1)%N,back=2*count*N
-  faces.push(j,d,back+d,j,back+d,back+j)
- }
- const g=new T.BufferGeometry()
- for(const [name,v] of [['position',verts],['color',colors]])g.setAttribute(name,new T.Float32BufferAttribute(v,3))
- g.setIndex(faces);g.computeVertexNormals()
- const cliff=new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}))
- cliff.position.set(-2111,height(-2111,-4613),-4613)
- cliff.castShadow=cliff.receiveShadow=true;scene.add(cliff)
- return cliff
-}
 function tuffSDF(mat){
  mat.name='Surb Vardan';mat.customProgramCacheKey=()=> 'vardan-tuff-1'
  mat.onBeforeCompile=shader=>{
@@ -1215,17 +981,26 @@ function tuffSDF(mat){
 }
 function surbVardan(studio,height){
  studio.level('public',2350)
- const o=studio.place(-1615,height(-1615,37)+2.65,37,PI/2+.08,1,tuffSDF)
- const pink='#dc997e',rust='#a65943',trim='#f3ba94',red='#a23b2b',glass='#483834',pave='#d4b8a4'
- o.box(0,-4,1,14,8,30,pave)
- for(let i=0;i<10;i++)o.box(0,-.16-i*.22,16+i*.36,6.6,.32,.72,pave)
- for(let s of [-1,1])o.box(s*6.92,.17,1,.26,.4,30,rust)
- for(let i=0;i<5;i++)o.box(0,.1+i*.19,0,10.7-i*.23,.2,23.5-i*.36,rust)
+ const o=studio.place(-1615,height(-1615,37)+.74,37,PI/2+.08,1,tuffSDF)
+ const pink='#b4988c',rust='#a7664c',trim='#d6a78c',red='#a43c35',glass='#433836',pave='#a89889'
+ o.box(0,-1.97,-.54,11.75,4.02,23.85,pave)
+ o.box(0,-.14,-.44,11.9,.32,23.98,trim)
+ for(let i=0;i<7;i++){
+  const y=.76-i*.199,z=10.96+i*.34
+  o.box(0,(y-.74)/2,z,5.15,y+.74,.38,pave)
+  o.box(0,y-.037,z,5.19,.075,.38,'#c4b5a6')
+ }
+ for(const x of [-4.95,4.95])for(const z of [-7.3,-2.1,3.1,7.9])
+  o.box(x,.28,z,.58,.48,4.65,'#917267')
  o.box(0,4.62,-1,9.52,7.55,17.4,pink)
  function gable(f,w,len,y){
   for(let s of [-1,1]){
    f.box(s*w/4,y+1.23,0,hypot(w/2,2.6),.26,len,red,0,-s*atan2(2.6,w/2))
    f.box(s*(w/2-.36),y-.19,0,.47,.42,len-.4,trim)
+   for(let i=0;i<12;i++){
+    const u=s*(.17+i*w/24),b=y+2.58*(1-2*Math.abs(u)/w)
+    f.box(u,b+.127,0,.029,.034,len-.14,'#ba5947',0,-s*atan2(2.6,w/2))
+   }
   }
   for(let i=0;i<22;i++)f.box(0,y+i*.115,0,(w-.7)*(1-i/22),.122,len-.6,pink)
  }
@@ -1237,21 +1012,45 @@ function surbVardan(studio,height){
   for(let u of [-7,-5,5,7])arched(side,u,2.25,.04,.86,4.65,trim,glass,true)
   for(let u of [-1.4,0,1.4])arched(side,u,2.18,1.02,.86,u?4.8:5.86,trim,glass,true)
   for(let u of [-2.96,2.96])side.box(u,4.52,1,.37,7.34,.33,rust)
-  for(let z of [8.14,10.63])for(let x of [1.32,4.28]){
-   o.cyl(s*x,3.54,z,.56,5.25,pink)
-   for(let y of [1.18,5.98])o.box(s*x,y,z,.82,.46,.82,trim)
+  const porch=o.frame(s*5.47,0,4.32,-s*PI/2)
+  const iron='#50433e'
+  for(const u of [-3.78,-1.26,1.26,3.78]){
+   porch.box(u,1.81,0,.42,3.35,.56,pink)
+   for(const y of [.29,3.39])porch.box(u,y,0,.54,.2,.65,trim)
   }
+  for(const u of [-2.52,0,2.52]){
+   for(let j=0;j<15;j++){
+    const a=j*PI/15,b=(j+1)*PI/15
+    porch.rod(u+1.24*cos(a),3.39+.92*sin(a),.09,u+1.24*cos(b),3.39+.92*sin(b),.09,.21,trim)
+   }
+   for(let j=-4;j<=4;j++)porch.box(u+j*.245,1.03,.065,.035,.91,.044,iron)
+   porch.box(u,1.45,.07,2.32,.066,.08,iron)
+  }
+  porch.box(0,4.57,-.21,8.2,.23,1.86,red,0,0,0,-.17)
  }
- o.box(0,6.69,9.4,9.35,1.24,3.38,pink)
- gable(o.frame(0,0,9.4),10,3.98,7.31)
- arched(o,0,.93,7.79,2.42,4.64,trim,'#633624',true)
+ const facade=o.frame(0,0,7.81)
+ facade.box(0,3.52,0,8.94,6.46,.4,pink)
+ gable(facade.frame(0,0,-.2),9.87,1.15,6.58)
+ arched(facade,0,.83,.28,2.22,3.57,trim,'#694935')
+ arched(facade,0,4.83,.285,1.45,2.09,trim,glass)
+ for(const s of [-1,1]){
+  arched(facade,s*1.34,4.51,.274,.63,1.2,trim,glass)
+  for(let i=0;i<7;i++){
+   const x=s*(4.17-i*.419),y=1.13+i*.49
+   facade.box(x,y,.355,.48,.18,.35,rust)
+   facade.box(x-s*.21,y+.23,.365,.169,.46,.37,rust)
+  }
+  for(let i=0;i<4;i++)facade.box(s*(3.97-i*.42),4.62+i*.25,.34,.49,.16,.28,trim)
+  for(let i=0;i<3;i++)facade.box(s*.55,1.46+i*.69,.436,.6,.46,.095,'#9c7757')
+ }
+ facade.sign(0,4.5,.44,1.65,.28,'ՍՈՒՐԲ ՎԱՐԴԱՆ','#f6e0c4','#77564a')
  arched(o.frame(0,0,-9.76,PI),0,2.4,0,1.21,5.32,trim,glass,true)
  function cross(f,x,y,z,size,col){
   f.box(x,y,z,.12*size,1.65*size,.14*size,col)
   f.box(x,y+.27*size,z,1.02*size,.13*size,.14*size,col)
   for(let s of [-1,1])f.box(x+s*.49*size,y+.27*size,z,.1*size,.32*size,.15*size,col)
  }
- cross(o,0,8.26,11.13,1.16,rust)
+ cross(facade,0,7.83,.328,.79,'#e9c7a7')
  const drum=o.frame(0,0,-1)
  for(let j=0;j<8;j++){
   const f=drum.frame(0,0,0,j*PI/4)
@@ -1261,25 +1060,28 @@ function surbVardan(studio,height){
  }
  for(let y of [10.55,15.46,15.8])drum.cyl(0,y,0,6.82,.33,trim)
  drum.part('spire',0,18.86,0,7.46,6.15,7.46,red)
- for(let j=0;j<12;j++)drum.rod(3.73*sin(j*PI/6),15.82,3.73*cos(j*PI/6),0,21.98,0,.075,'#e28b61')
- cross(drum,0,22.94,0,1.31,gold)
- o.box(-4.83,.24,13.4,2.1,.48,1.5,rust)
- o.box(-4.83,1.85,13.4,1.54,2.82,.44,pink)
- cross(o,-4.83,1.92,13.67,1.16,rust)
- for(let x of [-6.19,6.19])for(let z=-10;z<=14;z+=3)o.part('hedge',x,.69,z,1.1,1.64,1.1,leaf)
+ for(let j=0;j<12;j++)drum.rod(3.73*sin(j*PI/6),15.82,3.73*cos(j*PI/6),0,21.98,0,.075,'#bf6555')
+ cross(drum,0,22.83,0,1.19,'#51423a')
+ for(const x of [-3.65,3.65]){
+  o.box(x,.15,10.1,1.21,.31,.84,pave)
+  o.box(x,1.23,10.1,.77,1.87,.43,rust)
+  cross(o,x,1.29,10.345,.68,'#c5896b')
+ }
 }
 
-import {narzan,smallCascade,redStones,cranes} from './heritage.js?v=2'
-import {boulevard} from './boulevard.js?v=2'
+import {narzan,smallCascade,cranes} from './heritage.js?v=4'
+import {flowerCalendar,lermontovGrotto,lermontovEagle} from './lower-park-landmarks.js?v=5'
+import {middlePark} from './middle-park.js?v=3'
+import {boulevard} from './boulevard.js?v=3'
 import {staircase} from './staircase.js?v=1'
-import {restoreModel} from './model-library.js?v=5'
-import {krugozor} from './krugozor.js?v=1'
-import {citySites,cityCodes,stadiumDetails} from './civic.js?v=3'
+import {restoreModel} from './model-library.js?v=13'
+import {krugozor} from './krugozor.js?v=6'
+import {citySites,cityCodes,stadiumDetails} from './civic.js?v=4'
 export const sites=[
  ...citySites,
  ['olympic',210,-2274,(s,h)=>sports(s,h(210,-2274))],
  ['krugozor',702,-730,krugozor],
- ['colonnade',-264,151,(s,h)=>colonnade(s,(x,z,a)=>s.place(x,h(x,z),z,a))],
+ ['colonnade',-264,151,(s,h)=>parkColonnade(s,(x,z,a)=>s.place(x,h(x,z),z,a))],
  ['cascade',562,130,staircase],
  ['narzan',-239,-8,narzan],
  ['small-cascade',645,-262,smallCascade],
@@ -1287,24 +1089,15 @@ export const sites=[
  ['station',12,-210,station16],
  ['cathedral',-239,712,(s,h)=>temples16(s,h,true)],
  ['mosque',-453,604,(s,h)=>temples16(s,h,false)],
- ['red-stones',714,275,redStones],
  ['cranes',-341,688,cranes]
 ]
 export function landmarks(studio,atlas,height,scene,models=new Map()){
+ studio.identify(atlas.keys.get('vardan').n)
  surbVardan(studio,height)
- studio.level('land',2700)
- const ridge=studio.place(-2111,height(-2111,-4613),-4613)
- // Broken sandstone strata and scree, kept clear of the opening.
- for(let flank of [-1,1])for(let i=0;i<26;i++){
-  const x=flank*(6.6+i*(flank<0?1.12:.52)),base=height(x-2111,-4609)-height(-2111,-4613)
-  for(let j=0;j<4;j++){
-   const h=base+.08+j*.38+.27*sin(i*1.73+j)
-   ridge.part('stone',x,h,3.8+j*.14+sin(i*.67),1.9+cos(i),.72+.35*sin(i*3+j),2.6, j%2?'#b98e64':'#d4aa7a',.26*sin(i),.13*cos(i+j))
-  }
-  ridge.part('stone',x,base-.5,6.1+cos(i*4),2.9,1.8,2.4,'#bb966c',i)
- }
+ studio.identify(null)
+ ringSite(studio,height)
  const codes={...cityCodes,krugozor:'r43',colonnade:'p1',cascade:'p2',narzan:'p0','small-cascade':'smallCascade',
-  philharmonic:'p14',station:'p5',cathedral:'p15',mosque:'mosque','red-stones':'p9',cranes:'s16'}
+  philharmonic:'p14',station:'p5',cathedral:'p15',mosque:'mosque',cranes:'s16'}
  for(const [name,x,z,build] of sites){
   studio.identify(atlas.keys.get(codes[name]).n)
   const asset=models.get(name)
@@ -1314,13 +1107,20 @@ export function landmarks(studio,atlas,height,scene,models=new Map()){
  }
  let at=(x,z,a=0)=>studio.place(x,height(x,z),z,a)
  main(studio,at,height)
+ medicMemorial(studio,height)
+ pumpRooms(studio,height)
+ flowerCalendar(studio,height,scene,atlas.keys.get('p7').n)
+ lermontovGrotto(studio,height,{platform:atlas.keys.get('p13').n,grotto:atlas.keys.get('s60').n})
+ lermontovEagle(studio,height,atlas.keys.get('s22').n)
+ middlePark(studio,height,atlas)
  boulevard(studio,scene,height)
- for(let [key,h] of Object.entries({p1:14,p2:12,p7:6,p8:10,p10:10,p12:8,p13:12,p17:26,p18:10,s83:10,r44:28}))atlas.keys.get(key).top=h
+ for(let [key,h] of Object.entries({p1:14,p2:12,p7:4.6,p10:10,p12:8,p13:10.4,s22:6.1,s60:2.75,p17:26,p18:10,s83:10}))atlas.keys.get(key).top=h
  let covered=new Set([...atlas.facades.values()].map(e=>e.rec.code))
  for(let rec of atlas.records){
   const {code,x,z}=rec
-  if(['p9','s16','s46','smallCascade'].includes(code))continue
-  if(code==='s113')Object.assign(rec,{top:2.6,r:42,a:-.68,p:.24})
+  if(['s14','s81','pineSteps','pineView','teaHouse','p8','p9','s16','s22','s46','miraMuseumSquare','smallCascade'].includes(code))continue
+  if(x===-1124&&z===-1541)continue // Tsandera memorial is built by zanPark
+  if(code==='s113')Object.assign(rec,{top:2.6,r:22,a:-.14,p:.28})
   if(code==='s25')Object.assign(rec,{top:3,r:42,a:-1.31,p:.21,alias:'Грот любви Уголок поцелуев'})
   if(code==='s25'||code==='s113'||rec.ring||covered.has(code)||rec.k==='spa'||code==='view'||code==='lake')continue
   const p=at(x,z),i=code[0]==='s'?+code.slice(1):-1
@@ -1372,17 +1172,14 @@ export function landmarks(studio,atlas,height,scene,models=new Map()){
    for(let n=-8;n<=8;n++)p.part('stone',n*3.4,15.2+.67*cos(n*8),1.41,6.12,2.48+sin(n*.61),5.88,shades[(n+9)%6],sin(4*n)*.31,cos(n)*.21)
    for(let k of [-1,1])for(let n=0;n<6;n++)p.part('stone',k*(29+2.7*n),1.5,-4,12,22-2.7*n,14,shades[n],n,.3*k)
    for(let n=-6;n<=6;n++)p.part('stone',n*4,15.22-.027*n*n,-3,8.43,4.12+sin(n),10.85,shades[floor((n+6)/2)%6],.17*n,.1)
-  }else if(['p9','p20','p16'].includes(code)||[20,21,25,28,37,49,53,57,73,74,78,84,93,94,108,109,110,135].includes(i)){
-   const size=i===84?19:i===93?15:i===53?3.9:code==='p9'?4.21:i===57?1.52:6.42
+  }else if(['p20','p16'].includes(code)||[20,21,25,28,37,49,53,57,73,74,78,84,93,94,108,109,110,135].includes(i)){
+   const size=i===84?19:i===93?15:i===53?3.9:i===57?1.52:6.42
    rocks(p,size,[21,20,84,109,110,135].includes(i),[25,28,53,110].includes(i))
    rec.top=size*1.5
    if(code==='p16')for(let j=-5;j<=5;j++)p.rod(j*.42,5,0,j*.4,.26,2.3,.57,j%2?'#b9e3ed':'#ebf3ee')
    if(i===37)for(let k of [-1,1]){
     p.part('stone',k*5,4,0,3.8,8,3.45,'#ad6846');p.part('stone',k*5,7.66,0,9,2.36,8.48,'#bb6943')
    }
-  }else if(i===18||i===22){
-   p.part('stone',0,1.02,0,3.57,2.62,3.7,'#a06449')
-   bird(p.frame(0,2.54,0),1.86,bronze)
   }else if(i===8||i===79||i===71||i===87||i===105||i===112||i===29){
    if(i===29)bird(p.frame(0,.63,0),1.33,'#315a61')
    else if(i===105){
@@ -1406,7 +1203,7 @@ export function landmarks(studio,atlas,height,scene,models=new Map()){
    for(let j of [-1,1])p.part('orb',-8,1.68,j*.72,.48,.42,.49,plaster)
   }else if([23,32,36].includes(i)){
    p.cyl(0,.32,0,3.4,.74,stone);p.box(0,3.1,0,.32,5.79,.31,plaster);p.box(0,4.27,0,3.18,.34,.29,plaster)
-  }else if([12,27,70,75,76,77,81,89,126,127,131].includes(i)){
+  }else if([12,27,70,75,76,77,89,126,127,131].includes(i)){
    studio.level('public',1800)
    if(i===27||i===77||i===89){
     p.cyl(0,-.44,0,14,1.3,stone)
@@ -1418,13 +1215,6 @@ export function landmarks(studio,atlas,height,scene,models=new Map()){
      let t=n*PI/6
      p.part('orb',1.04*cos(t),2.79+1.04*sin(t),6.69,.54,.48,.18,n%2?'#eda469':'#90bac4')
      p.rod(0,2.79,6.69,cos(t),2.79+sin(t),6.69,.09,bronze)
-    }
-   }else if(i===81){
-    gazebo(p,4.1,4.6,slate)
-    for(let n=0;n<3;n++){
-     const a=p.frame(0,0,0,n*PI*2/3)
-     a.box(0,1.42,.58,2.14,2.84,.17,'#3b3e40');a.box(0,.72,.87,2.19,.25,.56,stone)
-     a.sign(0,2.13,.68,1.83,.34,['СЛАВЯНОВСКАЯ','НАРЗАН','ЕССЕНТУКИ-4'][n],gold,'#393c3e')
     }
    }else if(i===131){
     gazebo(p,4.26,5.76,'#354652')
@@ -1464,8 +1254,12 @@ export function landmarks(studio,atlas,height,scene,models=new Map()){
    studio.level('trees',1750)
    for(let j=-10;j<=10;j++)for(let k of [-1,1]){
     let a=at(x+k*5,z+j*4.3)
-    a.part('spire',0,5,0,i===26?6:3.53,i===26?18:11,3.7,leaf)
-    if(i!==90)a.part('hedge',-k*2,.68,0,2.23,1.47,3.6,j%2?'#b94c5b':'#de9d42')
+    // At Lenin Square, the north end of the decorative rows crosses
+    // Olkhovskaya Street and the rendered edge of the Olkhovka.
+    const treeClear=i!==129||(k<0?j>-9&&j!==-6&&j!==-5:j>-7&&(j<-5||j>-3))
+    const shrubClear=i!==129||(k<0?j>-8&&(j<-6||j>-4):treeClear)
+    if(treeClear)a.part('spire',0,5,0,i===26?6:3.53,i===26?18:11,3.7,leaf)
+    if(i!==90&&shrubClear)a.part('hedge',-k*2,.68,0,2.23,1.47,3.6,j%2?'#b94c5b':'#de9d42')
    }
   }else if(i===132){
    const skin='#c5d0d6',rim='#e4eaec',red='#bc282c'

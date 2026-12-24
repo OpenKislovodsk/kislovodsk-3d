@@ -28,6 +28,7 @@ export function ranges(scene,data,height){
    float depth=length(vViewPosition);
    vec3 norm=inverseTransformDirection(normal,viewMatrix);
    float day=smoothstep(.018,.28,haze.g);
+   if(groundPos.x< -7999. && groundPos.x> -12000. && groundPos.z> -400. && groundPos.z<3600.)discard;
    float rock=smoothstep(1300.,2600.,groundPos.y);
    float cap=smoothstep(2080.,2850.,groundPos.y+350.*norm.y-320.*abs(norm.x));
    vec3 tint=mix(haze,haze*vec3(.48,.72,1.08),.76*day);

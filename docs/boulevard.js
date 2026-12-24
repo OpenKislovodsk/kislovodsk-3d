@@ -1,8 +1,8 @@
 // Terrain-following plazas and local animation for the lower park.
 import * as T from './three.module.min.js'
-import {studio} from './studio.js?v=38'
+import {studio} from './studio.js?v=123'
 const {PI,sin,cos,hypot,abs,max,min,floor}=Math
-const tau=2*PI,brass='#c39b58',iron='#343c40',ivory='#fff3dc'
+const tau=2*PI,iron='#343c40',ivory='#fff3dc'
 let animate=[]
 export function updateBoulevard(t,hour,night,x,z,dist){
  for(const f of animate)f(t,hour,night,x,z,dist)
@@ -171,97 +171,9 @@ function ferris(art,scene,height){
  animate.push(spin);spin(0,13,0,x,z,100)
 }
 
-function floral(art,scene,height){
- const x=-116,z=353,y=height(x,z),name='Цветочный календарь'
- const bed=new T.Group()
- bed.name=name
- bed.position.set(x,y+1.96,z)
- bed.rotation.set(.44,-1.24,0,'YXZ')
- scene.add(bed)
- // Preserve ground contact all round the inclined bed and support the dial.
- art.identify(name);art.level('land',1350)
- const bank=art.place(x,y,z,1.24)
- bank.box(0,-.11,0,16.84,3.87,11.85,'#50653c',0,0,0,.44)
- art.identify(null)
- assembly(bed,name,p=>{
-  p.box(0,-.17,0,17.12,.38,12.47,'#5d7e32')
-  for(const k of [-1,1]){
-   p.box(k*8.49,.04,0,.21,.31,12.56,'#b7a382')
-   p.box(0,.04,k*6.19,17.21,.31,.21,'#b7a382')
-   for(let i=-15;i<=15;i++)p.part('hedge',k*8.12,.13,i*.384,.58,.62,.57,'#285531')
-   for(let i=-20;i<=20;i++)p.part('hedge',i*.39,.13,k*5.85,.58,.62,.57,'#285531')
-  }
-  const q=p.frame(0,.07,-.3)
-  q.cyl(0,0,0,7.47,.14,'#254b32')
-  q.cyl(0,.073,0,5.11,.075,'#94b451')
-  for(let i=0;i<60;i++){
-   const a=i*tau/60
-   q.box(2.44*sin(a),.144,-2.44*cos(a),i%5?.042:.089,.064,i%5?.13:.29,ivory,a)
-   const f=q.frame(0,0,0,a)
-   for(let j=0;j<3;j++)f.part('hedge',0,.11,-3.76-j*.2,.44,.37,.31,['#fff3b2','#ae1f3b','#f9cd41'][j])
-   for(let j=1;j<8;j++){
-    const r=j*.284
-    if(i%(j<3?5:j<6?3:1))continue
-    f.part('hedge',0,.14,-r,.34,.21,.36,(i+j)%4?'#678638':'#849f43')
-   }
-  }
-  // Upright Roman numerals planted in ivory against dark ground cover.
-  for(let i=0;i<12;i++){
-   const a=i*PI/6,v=['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'][i]
-   const f=q.frame(3.06*sin(a),.195,-3.06*cos(a))
-   for(let j=0;j<v.length;j++){
-    const u=(j-(v.length-1)/2)*.33
-    if(v[j]==='I')f.box(u,0,0,.085,.092,.58,ivory)
-    else for(const s of [-1,1])f.rod(u+s*.146,0,-.29,u+(v[j]==='V'?0:-s*.146),0,.29,.084,ivory)
-   }
-  }
-  q.cyl(0,.51,0,.36,.42,brass)
-  for(const side of [-1,1])for(let i=0;i<74;i++){
-   const a=i*tau/74
-   for(let j=0;j<3;j++){
-    const r=1.06+.28*j+.36*cos(a*6)
-    p.part('hedge',side*(6.08+r*.81*sin(a)),.19,2.03*r*cos(a),.37,.39,.46,['#e14462','#fff0bb','#f4b226'][j])
-   }
-  }
- })
- function hand(width,len,y,col){
-  const g=new T.BoxGeometry(width,.085,len)
-  g.translate(0,0,-len*.5+.24)
-  const m=new T.Mesh(g,new T.MeshLambertMaterial({color:col}))
-  bed.add(m);m.position.set(0,y,-.3)
-  return m
- }
- const small=hand(.19,1.83,.39,'#372c24'),long=hand(.11,2.56,.51,'#feeee1')
- const today=new Date()
- const date=today.toLocaleDateString('ru-RU',{timeZone:'Europe/Moscow',day:'numeric',month:'long',year:'numeric'}).replace(/\s*г\.$/,'').toUpperCase()
- function lettering(text,z,w,h,yaw=0,u=0){
-  const canvas=document.createElement('canvas')
-  canvas.width=text.length===1?122:1024;canvas.height=122
-  const ctx=canvas.getContext('2d')
-  ctx.font='bold 98px Georgia';ctx.textAlign='center';ctx.fillStyle='#fff5c5'
-  ctx.fillText(text,canvas.width/2,94,canvas.width-9)
-  const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace
-  const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map,transparent:true,depthWrite:false}))
-  m.rotation.set(-PI/2,yaw,0,'YXZ')
-  m.position.set(u,.43,z)
-  bed.add(m)
- }
- lettering(date,4.81,12.48,1.13)
- for(const [i,letter] of [...'КИСЛОВОДСК'].entries()){
-  const u=(i-4.5)*1.17
-  lettering(letter,-5.12+.042*u*u,1.08,.91,-.084*u,u)
- }
- const tick=(t,h,night,u,v,d)=>{
-  bed.visible=hypot(x-u,z-v)<600+d&&d<2200
-  small.rotation.y=-h*PI/6;long.rotation.y=-h*tau
- }
- animate.push(tick);tick(0,13,0,x,z,100)
-}
-
 export function boulevard(art,scene,height){
  animate=[]
  street(art,height)
  musical(art,scene,height)
  ferris(art,scene,height)
- floral(art,scene,height)
 }

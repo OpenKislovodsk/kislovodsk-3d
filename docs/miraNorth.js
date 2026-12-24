@@ -109,7 +109,7 @@ export function miraNorth(art,height,roads){
   p.part('orb',-s,3.24,0,.33,.33,.33,ivory,0,0,1)
   art.level('land',750)
  })
- for(const [start,end,d,h] of [[255,320,8.65,4.1],[257,272,-8.7,2.1],[281,296,-8.7,2.1]]){
+ for(const [start,end,d,h] of [[255,320,11.4,4.1],[257,260,-10.7,2.1],[281,296,-10.7,2.1]]){
   strip(start,end,d,7.2,(p,l,i)=>{
    p.box(0,h/2-.6,0,l+.22,h+1.2,.65,stone)
    p.box(0,.12,0,l+.23,.64,.79,'#998464')

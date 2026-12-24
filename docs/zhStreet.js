@@ -85,6 +85,7 @@ export function zhStreet(art,h,r,p,b,lights=[]){
   const site=sites[i]
   for(let n=(i?752:46)+(s+1)*1.5;n<(i?1141:657);n+=7.25+.82*cos(n)){
    if(gaps[i].some(g=>Math.abs(g-n)<5.1))continue
+   if(!i&&s<0&&(Math.abs(n-168)<9||Math.abs(n-258)<9))continue
    const point=site(n,s*(5.59+.33*sin(n))),[x,z]=point
    if(cars.some(([u,v])=>hypot(x-u,z-v)<3.8)||lights.some(([u,v])=>hypot(x-u,z-v)<1.65))continue
    const f=at(point),height=11+2.6*sin(n*8),pine=!i&&(s<0||n>194)

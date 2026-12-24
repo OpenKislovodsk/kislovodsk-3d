@@ -25,7 +25,7 @@ export function drone({camera,pilot,attitude}){
   const dz=-scale*(right*sin(mid)+forward*cos(mid))
   // An initial map orbit can already put the eye outside the survey.
   // Allow travel back in, without snapping it to the boundary.
-  cruise.x=clamp(cruise.x+dx,min(-6050,cruise.x),max(6820,cruise.x))
+  cruise.x=clamp(cruise.x+dx,min(-11360,cruise.x),max(6820,cruise.x))
   cruise.z=clamp(cruise.z+dz,min(-7300,cruise.z),max(6250,cruise.z))
   if(lift){
    const climb=max(clamp(dist*.25,12,240),cruise.y*.65)*speed

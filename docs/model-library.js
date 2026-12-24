@@ -1,4 +1,5 @@
 import * as T from './three.module.min.js'
+import {readAsset} from './asset-store.js?v=1'
 
 // Read our instanced GLB subset. Reuse studio's unit shapes, lighting,
 // layer switches and collision grid instead of creating one draw per node.
@@ -30,9 +31,9 @@ export async function loadModels(sites){
   while(next<sites.length){
    const [name]=sites[next++]
    try{
-    const res=await fetch(new URL('./monuments/'+name+'.glb?v='+(name==='circus'?4:name==='station'?3:2),import.meta.url),{signal:AbortSignal.timeout(6500)})
-    if(!res.ok)throw Error(res.status)
-    assets.set(name,decodeModel(await res.arrayBuffer()))
+    const url=new URL('./monuments/'+name+'.glb?v='+(name==='krugozor'?6:name==='station'?5:name==='circus'?4:['colonnade','narzan','emergency'].includes(name)?3:2),import.meta.url)
+    const bytes=await readAsset(url,{signal:AbortSignal.timeout(6500)})
+    assets.set(name,decodeModel(bytes))
    }catch(e){console.warn('Встроенная модель',name,e)}
   }
  }
