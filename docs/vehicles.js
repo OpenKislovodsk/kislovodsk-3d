@@ -1,5 +1,6 @@
 import * as T from './three.module.min.js'
-import {serviceBody,services,sedan} from './serviceVehicles.js?v=1'
+import {serviceBody,services,sedan} from './serviceVehicles.js?v=2'
+import {equipment,equipmentModels} from './yard-equipment.js?v=1'
 import {driverGlazing,vehicleDetails,vehicleTrim} from './vehicle-details.js?v=3'
 
 // The traffic GLBs use a single indexed primitive with baked vertex colours.
@@ -75,6 +76,7 @@ const labels={
  minibus:'Маршрутка · ГАЗель NEXT',delivery:'Грузовик · ГАЗель с фургоном',taxi:'Такси · Volkswagen Passat'
 }
 export function carLabel(id){
+ if(equipment[id])return equipment[id][0]
  if(labels[id])return labels[id]
  const clean=id.replace(/_[a-f\d]{10}$/,'').replaceAll('_',' ').replace(' check','')
  return clean.replace(/\b[A-Z]{4,}\b/g,m=>m[0]+m.slice(1).toLowerCase())
@@ -101,7 +103,7 @@ export function vehicles(parent,mobile,prepareFade){
    if(!ray.intersectBox(box,point))continue
    const distance=point.distanceTo(ray.origin)
    if(distance<raycaster.near||distance>raycaster.far||best&&distance>=best.distance)continue
-   best={name:carLabel(name),x,y,z,parked,distance}
+   best={id:name,name:carLabel(name),x,y,z,parked,distance}
   }
   return best
  }
@@ -116,7 +118,7 @@ export function vehicles(parent,mobile,prepareFade){
   const [name]=model
   pending.add(name)
   try{
-   const spec=Object.values(services).find(a=>a[0]===name)
+   const spec=equipment[name]?model:Object.values(services).find(a=>a[0]===name)
    const base=spec&&name!=='taxi'?null:carGeometry(await (await get((spec?sedan:name)+'.glb?v=3')).arrayBuffer())
    const geometry=spec?serviceBody(spec,base):base
    const material=new T.MeshLambertMaterial({vertexColors:true,flatShading:true,side:T.DoubleSide})
@@ -127,8 +129,10 @@ export function vehicles(parent,mobile,prepareFade){
    prepareFade(mesh)
    mesh.geometry.setAttribute('cabinVisible',new T.InstancedBufferAttribute(new Float32Array(mesh.instanceMatrix.count),1))
    driverGlazing(material,model)
-   if(details)mesh.userData.trim=vehicleTrim(geometry,model)
-   model.lights=lampPositions(geometry,model)
+   if(!equipment[name]){
+    if(details)mesh.userData.trim=vehicleTrim(geometry,model)
+    model.lights=lampPositions(geometry,model)
+   }
    mesh.userData.last=frame
    parent.add(mesh);cache.set(name,mesh)
   }catch(error){failed.add(name);console.warn('Модель автомобиля',name,error)}
@@ -147,10 +151,11 @@ export function vehicles(parent,mobile,prepareFade){
   for(const mesh of cache.values())mesh.count=0
  }
  function modelOf(car){
-  return car.bus?services.bus:car.truck?services.truck:car.taxi?services.taxi:list?chooseModel(list,car.rankModel):null
+  return car.model??(car.bus?services.bus:car.truck?services.truck:car.taxi?services.taxi:list?chooseModel(list,car.rankModel):null)
  }
  function parkedFootprint(car){
   const model=modelOf(car)
+  if(car.inspection)return [model[1]/2,model[3]/2,model[2]]
   return [Math.max(2.2,(model?.[1]??0)/2),Math.max(.97,(model?.[3]??0)/2),model?.[2]??1.42]
  }
  function draw(car,eye,x,y,z,yaw,slope,alpha){
@@ -167,11 +172,11 @@ export function vehicles(parent,mobile,prepareFade){
   }
   if(dist>radius*radius||failed.has(name))return
   // Give priority to the three service silhouettes and moving traffic.
-  const priority=dist*(car.parked?1.8:(car.bus||car.taxi||car.truck) ? .1 : 1)
+  const priority=dist*(car.inspection?.26:car.parked?1.8:(car.bus||car.taxi||car.truck) ? .1 : 1)
   if(priority<(requested.get(name)?.priority??Infinity))requested.set(name,{priority,model})
   const mesh=cache.get(name)
   if(!mesh||mesh.count>=mesh.instanceMatrix.count){
-   if(details&&dist<52*52){
+   if(details&&!car.inspection&&dist<52*52){
     const length=car.parked?4.38:car.length
     const width=car.parked?.945:car.bus||car.truck?1.08:length>4.6?1.045:.945
     const axle=length*(car.parked?.315:.32)
@@ -212,7 +217,7 @@ export function vehicles(parent,mobile,prepareFade){
    load(requested.get(name).model)
   }
  }
- return {begin,draw,finish,ready,pick,parkedFootprint,bodyHeight:car=>modelOf(car)?.[2]??(car.bus?2.72:car.truck?3.04:1.66)}
+ return {begin,draw,finish,ready,pick,parkedFootprint,inspectionModels:()=>list?[...list.local,...list.city,...list.rare,...Object.values(services),...equipmentModels]:[],bodyHeight:car=>modelOf(car)?.[2]??(car.bus?2.72:car.truck?3.04:1.66)}
 }
 
 // Fit the heading to a wheelbase either side of the centre. Averaging

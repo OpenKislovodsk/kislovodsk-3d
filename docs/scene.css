@@ -518,3 +518,15 @@ body:not(.theater) #fps{right:calc(max(18px,env(safe-area-inset-right)) + 58px);
 #trafficViews button{height:34px;font-size:13px;background:var(--surface);border:1px solid var(--line);border-radius:11px}
 #trafficViews button:hover{background:var(--gold);color:#241f16}
 #settingsPanel{height:544px}
+
+#vehicleHint:not([hidden]){
+ position:fixed;z-index:6;inset-inline-start:50%;bottom:max(22px,env(safe-area-inset-bottom));
+ translate:-50% 0;display:grid;gap:4px;text-align:center;
+ max-width:min(64vw,32rem);padding:9px 16px;border-radius:var(--control-radius,10px);
+ color:var(--map-ink);background:var(--pane-top,#fffef1df);border:1px solid var(--pane-line,#a2a295);
+ box-shadow:0 2px 14px #2222;backdrop-filter:blur(14px);pointer-events:none
+}
+#vehicleHint span{font-size:.8em;overflow-wrap:anywhere}
+@media(max-width:620px){
+ #vehicleHint:not([hidden]){bottom:max(148px,calc(env(safe-area-inset-bottom) + 132px))}
+}

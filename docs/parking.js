@@ -49,8 +49,8 @@ export const replacedBay=i=>i>=1657&&i<=1669|| // Walking route above Rose Valle
  i>=1755&&i<=1757||i===1824||i===1825||i===3734||i===3735||
  i>=1523&&i<=1533||i>=1639&&i<=1641||i>=5112&&i<=5114||i>=5357&&i<=5378||
  i>=376&&i<=390||i===2376||i>=5636&&i<=5638||i>=2377&&i<=2403||i>=4021&&i<=4031||i>=3&&i<=20||i>=104&&i<=125||i===4107||i===4108||i===4930||i===4931||i===235||i===236||i>=265&&i<=270||i>=4195&&i<=4201||i>=1026&&i<=1039||i>=5688&&i<=5691
-export function createParking(group,mobile,lights,crossings,extraBays=[]){
- const limit=mobile?126:300,radius=mobile?205:338,cells=new Map()
+export function createParking(group,mobile,lights,crossings,extraBays=[],reserved=()=>false){
+ const limit=mobile?155:300,radius=mobile?205:338,cells=new Map()
  const matrix=new T.Matrix4(),rotation=new T.Euler(),color=new T.Color()
  const clip=new T.Frustum(),sphere=new T.Sphere(new T.Vector3(),3.3)
  const palette=[0xf0ebe3,0xb2b6b5,0x344656,0x36393c,0x9d3532,0xe0e1ec]
@@ -84,7 +84,7 @@ export function createParking(group,mobile,lights,crossings,extraBays=[]){
    // Keep the new planted verges, signposts and longitudinal bays clear.
    if(replacedBay(i))continue
    if(i>=1783&&i<=1789)continue
-   if(excludedBays.has(i)||x===-25.07&&z===-111.75)continue
+   if(reserved(x,z)||excludedBays.has(i)||x===-25.07&&z===-111.75)continue
    const k=key(x,z)
    if(!cells.has(k))cells.set(k,[])
    // One fixed appearance and heading per bay, irrespective of day/night.
@@ -93,10 +93,17 @@ export function createParking(group,mobile,lights,crossings,extraBays=[]){
    cells.get(k).push({x,z,yaw,kind,hillside:profile==='hillside'&&i>=rows.length,surveyed:i>=rows.length,rankModel,parked:true,tint:palette[i%palette.length]})
   }
  }).catch(error=>console.warn('Стоянки недоступны',error))
+ function fillInspection(bays){
+  for(const [i,bay] of bays.entries()){
+   const k=key(bay.x,bay.z)
+   if(!cells.has(k))cells.set(k,[])
+   cells.get(k).push({...bay,tint:palette[i%palette.length],rankModel:i*.61803398875%1})
+  }
+ }
  function surface(b,terrain,overBridge){
   const {x,z,yaw}=b,dx=Math.sin(yaw),dz=Math.cos(yaw)
-  if(overBridge(x,z)||crossings.some(([u,v])=>(x-u)**2+(z-v)**2<65))return false
-  for(const [u,v] of lights)if((x-u)**2+(z-v)**2<8.6)return false
+  if(!b.inspection&&(overBridge(x,z)||crossings.some(([u,v])=>(x-u)**2+(z-v)**2<65)))return false
+  if(!b.inspection)for(const [u,v] of lights)if((x-u)**2+(z-v)**2<8.6)return false
   const y=terrain.ground(x,z)
   const grade=(terrain.ground(x+2*dx,z+2*dz)-terrain.ground(x-2*dx,z-2*dz))*.25
   // The surveyed perpendicular row on Uritsky pitches downhill.
@@ -104,15 +111,15 @@ export function createParking(group,mobile,lights,crossings,extraBays=[]){
   const garden=b.surveyed&&x>=222&&x<=274&&z<-534&&z>-538
   // Fit both axes on surveyed hillside bays. Roll is local to the
   // pitched car, so project the cross slope onto that rotated plane.
-  const cross=b.hillside?(terrain.ground(x+dz,z-dx)-terrain.ground(x-dz,z+dx))*.5:0
-  if(Math.hypot(grade,cross)>(b.hillside ? .22 : garden ? .17 : .1))return false
-  for(const f of [-2.5,0,2.5])for(const s of [-1,0,1]){
+  const cross=b.hillside||b.inspection?(terrain.ground(x+dz,z-dx)-terrain.ground(x-dz,z+dx))*.5:0
+  if(!b.inspection&&Math.hypot(grade,cross)>(b.hillside ? .22 : garden ? .17 : .1))return false
+  if(!b.inspection)for(const f of [-2.5,0,2.5])for(const s of [-1,0,1]){
    const u=x+f*dx+s*dz,v=z+f*dz-s*dx
    // The flight grid includes tree crowns and the bounding boxes of
    // rotated hotel walls. The surveyed bays have separate footprint tests.
    if((!b.surveyed&&terrain.blocked(u,v))||Math.abs(terrain.ground(u,v)-y-grade*f-cross*s)>.099)return false
   }
-  b.y=y+.071;b.slope=Math.atan(grade)
+  b.y=y+(b.inspection?.104:.071);b.slope=Math.atan(grade)
   b.cross=cross;b.roll=Math.atan(cross*Math.cos(b.slope))
   return true
  }
@@ -139,7 +146,12 @@ export function createParking(group,mobile,lights,crossings,extraBays=[]){
   if(nearby.length>limit)nearby.sort((a,b)=>a.d-b.d)
   for(let i=0;i<Math.min(limit,nearby.length);i++){
    const b=nearby[i],{x,y,z,yaw,slope,kind}=b
-   if(!draw(b,eye,x,y,z,yaw,slope,1))put(fallback,x,y,z,yaw,slope,1,1,1,b.tint,b.roll)
+   const model=draw(b,eye,x,y,z,yaw,slope,1)
+   if(!model){
+    const w=b.inspection?b.model[3]/1.93:1,h=b.inspection?b.model[2]/1.42:1,l=b.inspection?b.model[1]/4.38:1
+    put(fallback,x,y,z,yaw,slope,w,h,l,b.tint,b.roll)
+   }
+   if(b.inspection)continue
    if(!b.surveyed)put(paint,x,y-.098,z,yaw,slope,kind?2.86:2.75,.176,kind?5.68:6.27,kind?0x807f7d:0x707377)
    if(kind&&b.d<150*150)for(const side of [-1,1]){
     const offset=side*1.388
@@ -158,7 +170,7 @@ export function createParking(group,mobile,lights,crossings,extraBays=[]){
   const center=key(x,z)
   for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
    for(const b of cells.get(center+i*1024+j)||[]){
-    if((x-b.x)**2+(z-b.z)**2>16)continue
+    if((x-b.x)**2+(z-b.z)**2>(b.inspection?25:16))continue
     b.valid??=surface(b,terrain,overBridge)
     if(!b.valid||Math.abs(y-b.y)>1.65)continue
     const [half,w,height=1.5]=footprint(b)
@@ -168,5 +180,5 @@ export function createParking(group,mobile,lights,crossings,extraBays=[]){
   }
   return null
  }
- return {update,ready,topAt}
+ return {update,ready,topAt,fillInspection}
 }

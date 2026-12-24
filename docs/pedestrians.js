@@ -2,7 +2,7 @@ import {crossingLights} from './walk-signals.js?v=2'
 import {carriageway,crosswalks,stepCrossing} from './crosswalks.js?v=7'
 import * as T from './three.module.min.js'
 
-import {party,companion} from './companions.js?v=3'
+import {party,companion} from './companions.js?v=4'
 import {boulevardSeats} from './kurortBeds.js?v=3'
 import {crowd,decodeWalks} from './walkers.js?v=2'
 
@@ -21,12 +21,12 @@ const deckLevel=(deck,x,z)=>typeof deck==='function'?deck(x,z):deck
 function routeIndex(map,entrance,controlled){
  const grid=new Map()
  let id=0
- function index(points,road,width,deck,spacing,loop=false,platform=false){
+ function index(points,road,width,deck,spacing,loop=false,platform=false,terminal=false){
   const [x,z]=points[0]
   if(abs(x)>7000||z< -7500||z>6400)return
   const key=floor(x/cell)*1024+floor(z/cell)
   if(!grid.has(key))grid.set(key,[])
-  grid.get(key).push({points,road,width,deck,spacing,loop,platform,id:++id})
+  grid.get(key).push({points,road,width,deck,spacing,loop,platform,terminal,id:++id})
  }
  function add(a,offset,width,spacing){
   let x=a[0],z=a[1],nx,nz,chain=[],length=0
@@ -58,7 +58,13 @@ function routeIndex(map,entrance,controlled){
   vertex(x+nx*offset,z+nz*offset)
   if(length>=20)index(chain,!!offset,width,undefined,spacing)
  }
- for(const [w,,a] of map.p)if(w>=1)add(a,0,w)
+ for(const [w,,a,opts] of map.p)if(w>=1){
+  if(opts?.terminal){
+   const points=[]
+   for(let i=0;i<a.length;i+=2)points.push([a[i],a[i+1]])
+   index(points,false,w,opts.ground,opts.spacing,false,false,true)
+  }else add(a,0,w)
+ }
  for(const [w,name,a] of map.r)if(name==='Курортный бульвар'&&w<3.5){
   add(a,0,w,9)
  }else if(w>=5&&name){
@@ -89,8 +95,8 @@ function sample(section,{blocked,ground},roads){
    const [x,z]=path[0],park=x> -430&&x<3100&&z> -210&&z<2100
    const spacing=section.spacing??(road?126:park?26:49)
    const seed=id*317+walks.length
-   const count=deck!=null&&!section.platform?5:floor(length/spacing+hash(seed))
-   if(count)walks.push({path,length,count,seed,road,deck,loop,platform:section.platform,prom:section.spacing!=null,width:road?1.45:width,park:park&&deck==null,lane:road ? .12 : min(width*.19,.46)})
+   const count=deck!=null&&!section.platform&&!section.terminal?5:floor(length/spacing+hash(seed))
+   if(count)walks.push({path,length,count,seed,road,deck,loop,platform:section.platform,terminal:section.terminal,prom:section.spacing!=null,width:road?1.45:width,park:park&&deck==null,lane:road ? .12 : min(width*.19,.46)})
   }
   path=[];length=0
  }
@@ -139,7 +145,7 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,contr
  const crossings=control?crosswalks(control,zebras,roads,obstacles):[]
  const signals=crossingLights(scene,crossings,control,obstacles)
  const grid=routeIndex(map,entrance,control),limit=touchDevice?108:210,radius=touchDevice?225:345
- const benches=map.r.some(([,name])=>name==='Курортный бульвар')?boulevardSeats():[]
+ const benches=[...(map.r.some(([,name])=>name==='Курортный бульвар')?boulevardSeats():[]),...(map.terminalSeats||[])]
  const material=new T.MeshLambertMaterial()
  const bodies=new T.InstancedMesh(shape(),material,limit*72)
  const shadows=new T.InstancedMesh(new T.CircleGeometry(1,12).rotateX(-PI/2),
@@ -210,6 +216,7 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,contr
    if(w.mother||w.family===0)type=1
    if(w.family===2)type=7
    if(w.child)type=[1,7,8][seed%3]
+   else if(walk.terminal)type=w.type
    if(closePeople.draw(w,type,top,legs,face,head,shoe,size,phase,sx,sz)){
     if(pack&&(walk.park||w.child)&&type!==3){
      const level=w.child?1.24+bob:(type<4?1.19:1.28)/size**.6+bob
@@ -387,6 +394,7 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,contr
         if(range<.85||range>radius||!clip.intersectsSphere(sphere))continue
         const w=pool[visible.length]??={}
         w.idle=false;w.elapsed=null;w.seated=false
+        if(walk.terminal)w.type=(walk.seed+k+m)%10
         w.x=p.x;w.y=p.y-.86;w.z=p.z;w.yaw=yaw;w.speed=speed;w.range=range;w.seed=seed+m*101;w.walk=walk
         w.family=group.length===3&&group[1][2]==='child'?m:-1
         w.child=role==='child';w.owner=role==='owner';w.mother=role==='mother';w.solo=group.length===1&&!role
