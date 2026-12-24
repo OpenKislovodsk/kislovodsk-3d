@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import * as T from '../docs/three.module.min.js'
 import {studio} from '../docs/studio.js'
-import {buildBridges,postOfficeJunction} from '../docs/bridges.js'
+import {alignKislovodskayaBridgePaths,buildBridges,postOfficeJunction} from '../docs/bridges.js'
 import {clearance} from '../docs/clearance.js'
 
 const load=name=>readFileSync(new URL('../docs/'+name,import.meta.url))
@@ -15,6 +15,9 @@ for(const id of [4,12,1399,1470,1473]){
   assert.ok(Math.abs(line[i]+346+(line[i+1]+657)*30/77)<.001)
  }
 }
+const kislovodskayaWalks=map.p.filter(([, ,a])=>['1412,-1863,1417,-1926','1392,-1865,1397,-1927'].includes(a.join()))
+assert.equal(kislovodskayaWalks.length,2)
+alignKislovodskayaBridgePaths(map)
 const scene=new T.Scene(),art=studio(scene),dem=new Int16Array(load('elevation.bin').buffer)
 const height=(x,z)=>dem[Math.round(x/20)+400+(450+Math.round(z/20))*801]/10-880
 const decks=buildBridges(scene,art,map,height)
@@ -113,4 +116,22 @@ for(const [x,z,walking] of [[-302,-582.5,false],[-301,-590,false],[-300,-599.5,f
  assert.equal(decks.at(x,z),k)
  assert.ok(decks.passage(x,z))
  assert.ok(Math.abs(decks.deck(x,z)-decks.deck(x,z,true)-(walking?.12:0))<1e-5)
+}
+
+
+// The sidewalks and road over the Belaya share one deck on Kislovodskaya.
+const kislovodskaya=decks.spans.filter(b=>Math.hypot(b.x-1403.60,b.z+1884.20)<15)
+assert.equal(kislovodskaya.length,1)
+const [bridge]=kislovodskaya
+assert.ok(bridge.road&&bridge.kislovodskaya)
+assert.equal(decks.deck(bridge.x,bridge.z),decks.deck(bridge.x,bridge.z,true))
+for(const [, ,a] of kislovodskayaWalks){
+ const [,,x0,z0,x1,z1]=a
+ assert.equal(a.length,8)
+ for(const t of [.01,.25,.5,.75,.99]){
+  const x=x0+(x1-x0)*t,z=z0+(z1-z0)*t
+  assert.equal(decks.at(x,z),bridge)
+  assert.equal(decks.passage(x,z),true)
+  assert.ok(Math.abs(decks.deck(x,z)-decks.deck(x,z,true)-.12)<1e-6)
+ }
 }

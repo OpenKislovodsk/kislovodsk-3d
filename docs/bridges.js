@@ -73,6 +73,21 @@ export function paintPostOffice(c,x,z,b,real){
  c.restore()
 }
 
+const kislovodskayaRoadName='Кисловодская улица'
+const kislovodskayaFootways=new Map([
+ ['1412,-1863,1417,-1926',[1407.26,-1871.87,1409.16,-1895.80]],
+ ['1392,-1865,1397,-1927',[1398.04,-1872.60,1399.94,-1896.53]],
+])
+
+export function alignKislovodskayaBridgePaths(map){
+ const road=map.r[178]
+ if(road?.[1]!==kislovodskayaRoadName||road[2].join()!=='1407,-1927,1402,-1864')return
+ for(const [, ,a] of map.p){
+  const approach=kislovodskayaFootways.get(a.join())
+  if(approach)a.splice(2,0,...approach)
+ }
+}
+
 // Crossings are inferred from local linework. Index the streams first so
 // each road segment only checks watercourses in the cells it traverses.
 export function crossings(map){
@@ -128,6 +143,14 @@ export function crossings(map){
      if(!road&&hypot(X+264,Z-151)<21)continue
      // Both Centre driveways share a single paved parking deck over the river.
      if(r.name==='Берёзовая'&&(hypot(X+208,Z+1017)<3||hypot(X+187,Z+1062)<3))continue
+     // Kislovodskaya has a single slab with sidewalks at its outer edges.
+     if(r.name==='Белая'&&hypot(X-1403.60,Z+1884.20)<15){
+      if(road&&name===kislovodskayaRoadName&&!all.some(b=>b.kislovodskaya)){
+       all.push({x:X,z:Z,dx:u/L,dz:v/L,width:w+5.5,walk:2.75,
+        half:12,road:true,kislovodskaya:true})
+      }
+      if(!road||name===kislovodskayaRoadName)continue
+     }
      // Both Pobedy bridges carry their mapped footways on the road deck.
      const avenue=road&&name==='проспект Победы'
      if(avenue&&r.name==='Подкумок'&&hypot(X-745.2,Z+4676.3)<6){
@@ -205,7 +228,7 @@ export function buildBridges(scene,art,map,height){
    const a=start+j*step,e=a+step
    const strip=(u,v,h,c)=>quad(point(b,a,u,h),point(b,e,u,h),point(b,e,v,h),point(b,a,v,h),c)
    const sections=ceil(width/2.1)
-   for(let i=0;i<sections;i++)strip(-r+width*i/sections,-r+width*(i+1)/sections,0,prof?0xa69a86:road?0x616467:special?0x685951:b.castle?0x9b8266:j%2?0xa58059:0xb08c67)
+   for(let i=0;i<sections;i++)strip(-r+width*i/sections,-r+width*(i+1)/sections,0,b.kislovodskaya?0x888075:prof?0xa69a86:road?0x616467:special?0x685951:b.castle?0x9b8266:j%2?0xa58059:0xb08c67)
    if(b.kirov){
     for(const k of [3.36,3.69])strip(k,k+.15,.021,0xf4f0df)
     if(j%4<2)for(const k of [-9.46,-.24,7.73])strip(k,k+.14,.021,0xf4f0df)
@@ -218,17 +241,17 @@ export function buildBridges(scene,art,map,height){
    }else if(b.first){
     strip(-1.69,-1.51,.018,0xf8f6eb)
     if(j%4<2)strip(1.52,1.68,.018,0xf8f6eb)
-   }else if(road&&width>8&&(b.prud||b.pobeda||j%4<2))strip(-.067,.067,.014,0xf7f3dc)
+   }else if(road&&!b.kislovodskaya&&width>8&&(b.prud||b.pobeda||j%4<2))strip(-.067,.067,.014,0xf7f3dc)
    for(const side of [-1,1]){
-    if(b.prud||b.pobeda||b.vokzal||b.first||b.kirov){
+    if(b.prud||b.pobeda||b.vokzal||b.first||b.kirov||b.kislovodskaya){
      const curb=side*(r-b.walk)
-     strip(curb,side*r,.12,0xc6bfb2)
+     strip(curb,side*r,.12,b.kislovodskaya?0xaaa396:0xc6bfb2)
      quad(point(b,a,curb),point(b,e,curb),point(b,e,curb,.12),point(b,a,curb,.12),0xaaa394)
     }else if(road){
      strip(side*(r-1),side*r,.075,0xc6bfb2)
      if(!prof)strip(side*(r-1.18),side*(r-1.05),.012,0xf5f2e4)
     }
-    const w=side*r,top=b.prud||b.pobeda||b.vokzal||b.first||b.kirov?.12:0
+    const w=side*r,top=b.prud||b.pobeda||b.vokzal||b.first||b.kirov||b.kislovodskaya?.12:0
     if(b.overpass&&(a< -22||a>=10)){
      const foot=s=>{const [x,y,z]=point(b,s,w);return [x,terrain(height,x,z)-.34,z]}
      quad(point(b,a,w),point(b,e,w),foot(e),foot(a),0xaba698)
@@ -275,6 +298,10 @@ export function buildBridges(scene,art,map,height){
      for(let j=1;j<6;j++)f.box(j*delta/6,.69+rise*j/6,0,.042,.82,.042,'#504e40')
     }
    }
+   continue
+  }
+  if(b.kislovodskaya){
+   kislovodskayaRails(art,b,point)
    continue
   }
   if(b.prud){prudRails(art,b,point);continue}
@@ -325,7 +352,7 @@ export function buildBridges(scene,art,map,height){
   }
   const b=at(x,z,0,roadsOnly)
   if(b){
-   const sidewalk=(b.prud||b.pobeda||b.vokzal||b.first||b.kirov)&&!roadsOnly&&abs((z-b.z)*b.dx-(x-b.x)*b.dz)>b.width/2-b.walk
+   const sidewalk=(b.prud||b.pobeda||b.vokzal||b.first||b.kirov||b.kislovodskaya)&&!roadsOnly&&abs((z-b.z)*b.dx-(x-b.x)*b.dz)>b.width/2-b.walk
    return b.level(x,z,(x-b.x)*b.dx+(z-b.z)*b.dz)+(sidewalk?.12:0)
   }
  }
@@ -338,6 +365,22 @@ export function buildBridges(scene,art,map,height){
   if(w<=b.width/2+.12&&abs((x-b.x)*b.dx+(z-b.z)*b.dz)<b.half-.25)return false
  }
  return {spans,deck,at,passage,mesh}
+}
+
+function kislovodskayaRails(art,b,point){
+ const panels=ceil(b.half*2/2.15),step=b.half*2/panels,angle=atan2(b.dz,b.dx)
+ for(const side of [-1,1]){
+  const w=side*(b.width/2-.12)
+  for(let i=0;i<=panels;i++){
+   const s=-b.half+i*step,q=point(b,s,w,.12),p=art.place(...q,angle)
+   p.box(0,.48,0,.092,.96,.09,'#636454')
+   if(i===panels)continue
+   const rise=point(b,s+step,w,.12)[1]-q[1]
+   p.rod(0,.95,0,step,.95+rise,0,.07,'#888570')
+   p.rod(0,.19,0,step,.19+rise,0,.034,'#626151')
+   for(let j=1;j<10;j++)p.box(j*step/10,.57+rise*j/10,0,.036,.74,.037,'#686857')
+  }
+ }
 }
 
 // The western stone flight, black lattice, white iron scrolls and warm

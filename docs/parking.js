@@ -38,6 +38,7 @@ function silhouette(){
 
 // Sanatornaya retaining wall and shared path below Krasnye Kamni.
 export const replacedBay=i=>i>=1657&&i<=1669|| // Walking route above Rose Valley
+ i>=995&&i<=997|| // Sidewalk approach to the Kislovodskaya bridge over the Belaya
  i>=2444&&i<=2460||i>=3168&&i<=3174||
  i>=4671&&i<=4677||
  i>=2720&&i<=2726||i>=3217&&i<=3220||i>=3228&&i<=3240||
