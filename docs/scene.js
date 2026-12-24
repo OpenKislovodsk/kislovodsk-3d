@@ -3385,16 +3385,16 @@ function menu(){
    // Capture immediately after drawing, before WebGL discards the frame.
    gl.render(scene,cam)
    cv.toBlob(blob=>{
-    if(!blob){notify('Не удалось создать снимок');return}
+    if(blob?.type!=='image/jpeg'){notify('Не удалось создать снимок');return}
     const link=document.createElement('a')
     link.href=URL.createObjectURL(blob)
-    link.download='Kislovodsk-'+Date.now()+'.png'
+    link.download='Kislovodsk-'+Date.now()+'.jpg'
     setTimeout(()=>URL.revokeObjectURL(link.href),60000)
     notify('Снимок готов · ')
-    link.textContent='Скачать PNG'
+    link.textContent='Скачать JPG'
     note.append(link)
     link.click()
-   },'image/png')
+   },'image/jpeg',0.75)
   }catch{notify('Не удалось создать снимок')}
  }
  let photoTimer
