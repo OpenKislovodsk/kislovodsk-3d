@@ -449,7 +449,7 @@ import {glassStream,mirrorWaterAt,mirrorPondOutline} from './glass-stream.js?v=5
 import {parkRoutes} from './terrenkur.js?v=352'
 import {railwayScenery,railwayTraffic,terminusPlatformOffset,stationPlatformWalks} from './railway.js?v=5'
 import {updateBoulevard,boulevardClear} from './boulevard.js?v=350'
-import {garage} from './garage.js?v=360'
+import {garage} from './garage.js?v=362'
 import {excursion} from './excursion.js?v=361'
 let tripView,carPicker
 import {goldenEagle} from './eagle.js?v=350'
@@ -474,7 +474,7 @@ import {landscape} from './landscape.js?v=350'
 import {pedestrians} from './pedestrians.js?v=356'
 import {busDistrict,fleetYard,yardView,insideFleetYard,inspectionBays,prepareBusDistrict} from './bus-yard.js?v=350'
 import {boulevardPair} from './boulevardPair.js?v=6'
-import {vehicles as createVehicles} from './vehicles.js?v=360'
+import {vehicles as createVehicles} from './vehicles.js?v=362'
 import {createParking} from './parking.js?v=356'
 let parking
 import {ikarusRoute,ikarusDisplay,ikarusTrip,ikarusStopSign,ikarusKey} from './ikarus.js?v=2'

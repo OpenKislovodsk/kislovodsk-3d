@@ -7,7 +7,7 @@ import {trafficRoutes,demand} from '../docs/traffic.js'
 import {trafficPlan,phase} from '../docs/junctions.js'
 import {bindIkarusWheels,ikarusRoute,ikarusTrip} from '../docs/ikarus.js'
 import {carGeometry} from '../docs/vehicles.js'
-import {plateRegion,plateTile} from '../docs/vehicle-details.js'
+import {plateRegion,plateTile,plateText} from '../docs/vehicle-details.js'
 
 const read=name=>readFileSync(new URL('../docs/'+name,import.meta.url),'utf8')
 const city=JSON.parse(read('city.json')),map=JSON.parse(read('map.json'))
@@ -78,9 +78,14 @@ for(let i=0;i<position.count;i++){
  tagged[k+(position.getX(i)<0?0:3)]++
 }
 assert.ok(tagged.every(n=>n>100), 'All three axles have rolling wheels: '+tagged)
+const plate=plateTile('Ikarus-280',.46)
+assert.equal(plateText(plate)+plateRegion(plate),'А001МР97')
+assert.equal(plateTile('Ikarus-280',.9),plate)
 const groups=new Set(),ordinary=new Set()
 for(let i=0;i<1024;i++){
  const rank=i/1024
+ assert.notEqual(plateTile('Lada-Priora',rank),plate)
+ assert.notEqual(plateTile('Bugatti_CHIRON_2018_705cf3261f',rank),plate)
  groups.add(plateRegion(plateTile('Bugatti_CHIRON_2018_705cf3261f',rank)))
  ordinary.add(plateRegion(plateTile('Lada-Priora',rank)))
 }
