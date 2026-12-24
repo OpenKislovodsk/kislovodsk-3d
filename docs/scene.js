@@ -443,7 +443,7 @@ import {glassStream,mirrorWaterAt,mirrorPondOutline} from './glass-stream.js?v=5
 import {parkRoutes} from './terrenkur.js?v=127'
 import {railwayScenery,terminusPlatformOffset,stationPlatformWalks} from './railway.js?v=5'
 import {updateBoulevard,boulevardClear} from './boulevard.js?v=123'
-import {goldenEagle} from './eagle.js?v=134'
+import {goldenEagle} from './eagle.js?v=135'
 import {walk} from './walk.js?v=133'
 import {groundWalls,buildingParts} from './ground-walls.js?v=133'
 import {handlebars} from './handlebars.js?v=133'
@@ -533,8 +533,9 @@ import {honeyElevation,westTerrain,honeyDetail,honeyGroundPaint,westLimit} from 
 import {honeyComplex,honeyDecks,registerHoney} from './honeyWaterfalls.js?v=1'
 let honeyData,westHeight,westernGround,honeyDetailGround,honeyWaters
 import {loadModels} from './model-library.js?v=13'
+import {citySound} from './sound.js?v=135'
 import {miniMap} from './minimap.js?v=134'
-let radar,updateClocks,relays,atlas,art,lake,waters,glassJet,parkJets,resortJets,ridgeData,mountains
+let sound,groundMode,radar,updateClocks,relays,atlas,art,lake,waters,glassJet,parkJets,resortJets,ridgeData,mountains
 import * as T from './three.module.min.js'
 import {plaza} from './plaza.js?v=114'
 let complex,roadRoutes=[]
@@ -2959,6 +2960,10 @@ function frame(t){
   const pos=flying&&cruise?cruise:{x:X,z:Z,y:cam.position.y}
   radar(t,pos.x,pos.z,yaw,pilot.kph,pos.y-height(pos.x,pos.z))
  }
+ if(sound?.due(t)){
+  const pos=eagleActive?cruise:cam.position
+  sound.update(t,groundMode||(flying?airMode:null),measuredKph,pos,yaw,pos.y-height(pos.x,pos.z),night,on.cars?fleet:null,eagleActive&&eagle.diving)
+ }
  if(!changing&&!dirty&&(!walkers.active&&cam.position.y<10120&&!on.cars&&X> -8000&&abs(X)>dist*2+1600&&hypot(X+2184,Z+1482)>1000||t-last<40))return
  updateClocks()
  if(on.cars)trafficControl.advance(fleet,t*.001,walkingPosition())
@@ -3298,6 +3303,7 @@ function pilotSettings(){
 }
 function menu(){
  pilotSettings();graphicsSettings()
+ sound=citySound($)
  movableMenu()
  let root,groups=[]
  const counts=new Map()
@@ -3323,11 +3329,11 @@ function menu(){
  $('#controls').prepend(field,$('#results'))
  routes.mount($('#layers'))
  const prefs=$('#preferences')
- prefs.append($('#clock'),$('#traffic'),$('#graphics'),groups[0],groups[2],$('#pilot'),$('#layers'),$('#info'))
+ prefs.append($('#clock'),$('#traffic'),$('#graphics'),groups[0],groups[2],$('#sound'),$('#pilot'),$('#layers'),$('#info'))
  function section(id){
   $('#clock').hidden=$('#traffic').hidden=id!=='time'
   $('#graphics').hidden=groups[0].hidden=groups[2].hidden=id!=='city'
-  $('#pilot').hidden=$('#info').hidden=id!=='pilot'
+  $('#sound').hidden=$('#pilot').hidden=$('#info').hidden=id!=='pilot'
   groups[1].hidden=$('#parkRoutes').hidden=id!=='tags'
   prefs.scrollTop=0
  }
@@ -3768,6 +3774,7 @@ function guide(active){
 }
 const trips={walk:[5,1.65],bike:[10,1.55],moto:[50,1.35]}
 function groundPanel(id){
+ groundMode=id
  highlightTrip(id||'map')
  rider=id==='moto'||id==='bike'?{steer:0}:null
  if(id)$('#tip').hidden=true
@@ -4265,6 +4272,7 @@ async function start(){
   const active=entries[entries.length-1].isIntersecting
   if(!running||active===visible)return
   visible=active
+  sound?.visibility(active)
   if(!visible)cancelAnimationFrame(frameId)
   else{wake();frameId=requestAnimationFrame(frame)}
  }).observe(host)

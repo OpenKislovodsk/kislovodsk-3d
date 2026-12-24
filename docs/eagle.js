@@ -333,6 +333,7 @@ export function goldenEagle(scene,[startX,perchY,startZ]){
    bird.position.set(startX,base+.321,startZ)
    return {x:startX,z:startZ,y:base+.321,lens:1,turnFov:45}
   },
+  get diving(){return dive.fold>.34},
   exit(){world.visible=false},
   update(t,c,pilot,obstacles,trees,held,tour){
    const dt=last?clamp((t-last)/1000,0,.15):0
