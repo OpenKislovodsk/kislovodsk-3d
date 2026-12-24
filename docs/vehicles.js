@@ -2,7 +2,9 @@ import * as T from './three.module.min.js'
 import {serviceBody,services,sedan} from './serviceVehicles.js?v=3'
 import {detailKamazCab} from './kamaz-cab.js?v=1'
 import {chineseCars,exoticFamily,isChineseCar,yardAssets,yardModels} from './yard-assets.js?v=3'
+import {showcaseNearby,showcaseRadius} from './bus-yard.js?v=8'
 import {driverGlazing,vehicleDetails,vehicleTrim} from './vehicle-details.js?v=4'
+import {animateVehicleWheels,bindVehicleWheels} from './vehicle-wheels.js?v=1'
 
 // The traffic GLBs use a single indexed primitive with baked vertex colours.
 // The separate library includes other formats which never enter this loader.
@@ -112,26 +114,48 @@ export function carLabel(id){
 }
 
 export function vehicles(parent,mobile,prepareFade){
- const retiring=[],cache=new Map(),pending=new Set(),failed=new Set(),requested=new Map()
+ const retiring=[],cache=new Map(),pending=new Map(),failed=new Map(),requested=new Map()
+ const failureDelay=[1400,5200,15000]
  const budget=mobile?10:24,radius=mobile?76:125
  const details=vehicleDetails(parent)
  const clip=new T.Frustum(),matrix=new T.Matrix4(),bounds=new T.Sphere(new T.Vector3(),3.4)
  const scale=new T.Vector3(),rotation=new T.Euler(0,0,0,'YXZ')
- let list,frame=0,hits=0
- const picks=[]
+ let list,frame=0,hits=0,keepShowcase=false
+ const picks=[],pickRay=new T.Ray(),pickBox=new T.Box3(),pickPoint=new T.Vector3()
+ const surfaceHits=[]
+ const surfaceProbe=new T.Mesh(new T.BufferGeometry(),new T.MeshBasicMaterial({side:T.DoubleSide}))
+ function inspectionDistance(slot,raycaster,limit){
+  const {mesh,index,model}=slot
+  const length=model[1],geometry=mesh.geometry
+  mesh.getMatrixAt(index,surfaceProbe.matrixWorld)
+  matrix.copy(surfaceProbe.matrixWorld).invert()
+  pickRay.copy(raycaster.ray).applyMatrix4(matrix)
+  if(!pickRay.intersectBox(geometry.boundingBox,pickPoint))return Infinity
+  if(!geometry.boundingBox.containsPoint(pickRay.origin)&&pickPoint.distanceTo(pickRay.origin)*length>=limit)return Infinity
+  surfaceProbe.geometry=geometry
+  surfaceHits.length=0
+  surfaceProbe.raycast(raycaster,surfaceHits)
+  surfaceProbe.geometry=null
+  let distance=Infinity
+  for(const hit of surfaceHits)distance=Math.min(distance,hit.distance)
+  return distance
+ }
  function pick(raycaster){
   if(!parent.visible)return null
   let best=null
-  const ray=new T.Ray(),box=new T.Box3(),point=new T.Vector3()
   for(let i=0;i<hits;i++){
-   const {x,y,z,yaw,slope,roll,model,parked}=picks[i]
+   const slot=picks[i],{x,y,z,yaw,slope,roll,model,parked,mesh}=slot
    const [name,length,h,w]=model
-   matrix.makeRotationFromEuler(rotation.set(-slope,yaw,roll,'YXZ')).setPosition(x,y,z).invert()
-   ray.copy(raycaster.ray).applyMatrix4(matrix)
-   box.min.set(-w/2,0,-length/2);box.max.set(w/2,h,length/2)
-   if(!ray.intersectBox(box,point))continue
-   const distance=point.distanceTo(ray.origin)
-   if(distance<raycaster.near||distance>raycaster.far||best&&distance>=best.distance)continue
+   let distance
+   if(mesh)distance=inspectionDistance(slot,raycaster,best?.distance??raycaster.far)
+   else{
+    matrix.makeRotationFromEuler(rotation.set(-slope,yaw,roll,'YXZ')).setPosition(x,y,z).invert()
+    pickRay.copy(raycaster.ray).applyMatrix4(matrix)
+    pickBox.min.set(-w/2,0,-length/2);pickBox.max.set(w/2,h,length/2)
+    if(!pickRay.intersectBox(pickBox,pickPoint))continue
+    distance=pickPoint.distanceTo(pickRay.origin)
+   }
+   if(!Number.isFinite(distance)||distance<raycaster.near||distance>raycaster.far||best&&distance>=best.distance)continue
    best={id:name,name:carLabel(name),x,y,z,parked,distance}
   }
   return best
@@ -143,13 +167,13 @@ export function vehicles(parent,mobile,prepareFade){
  }
  const ready=get('fleet.json?v=6').then(r=>r.json()).then(data=>{list=data})
   .catch(error=>console.warn('Упрощённые машины',error))
- async function load(model){
+ async function load(model,showcase){
   const [name]=model
-  pending.add(name)
+  pending.set(name,showcase)
   try{
    const asset=yardAssets[name],spec=asset?null:Object.values(services).find(a=>a[0]===name)
    const file=asset?'yard/'+asset[1]:spec?sedan:name
-   const base=spec&&name!=='taxi'?null:carGeometry(await (await get(file+'.glb?v=9')).arrayBuffer())
+   const base=spec&&name!=='taxi'?null:carGeometry(await (await get(file+'.glb?v=11')).arrayBuffer())
    const geometry=spec?serviceBody(spec,base):name==='KamAZ-54901'?detailKamazCab(base,model[1]):base
    const roadCar=isChineseCar(name)
    const surface={vertexColors:true,side:T.DoubleSide}
@@ -164,16 +188,27 @@ export function vehicles(parent,mobile,prepareFade){
    mesh.geometry.setAttribute('cabinVisible',new T.InstancedBufferAttribute(new Float32Array(mesh.instanceMatrix.count),1))
    driverGlazing(material,model)
    if(!asset||roadCar){
+    const wheels=bindVehicleWheels(mesh.geometry,model)
+    if(wheels.some(Boolean)){
+     mesh.geometry.setAttribute('wheelTravel',new T.InstancedBufferAttribute(new Float32Array(mesh.instanceMatrix.count),1).setUsage(T.DynamicDrawUsage))
+     animateVehicleWheels(material)
+    }
     if(details){
      const trim=vehicleTrim(geometry,model)
      trim.authoredRims=roadCar||authoredRims.has(name)
+     trim.wheels=trim.wheels.filter((_,i)=>!wheels[i])
      mesh.userData.trim=trim
     }
     model.lights=lampPositions(geometry,model)
    }
-   mesh.userData.last=frame
-   parent.add(mesh);cache.set(name,mesh)
-  }catch(error){failed.add(name);console.warn('Модель автомобиля',name,error)}
+   mesh.geometry.computeBoundingBox()
+   mesh.userData.last=frame;mesh.userData.showcase=showcase
+   parent.add(mesh);cache.set(name,mesh);failed.delete(name)
+  }catch(error){
+   const attempts=(failed.get(name)?.attempts??0)+1
+   failed.set(name,{attempts,retryAt:Date.now()+(failureDelay[attempts-1]??Infinity)})
+   console.warn('Модель автомобиля',name,error)
+  }
   finally{pending.delete(name)}
  }
  function begin(camera){
@@ -184,6 +219,7 @@ export function vehicles(parent,mobile,prepareFade){
   }
   retiring.length=0
   frame++;hits=0
+  keepShowcase=showcaseNearby(camera.position.x,camera.position.z)
   requested.clear()
   clip.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
   for(const mesh of cache.values())mesh.count=0
@@ -205,24 +241,27 @@ export function vehicles(parent,mobile,prepareFade){
   const dist=bounds.center.distanceToSquared(eye)
   if(dist>350*350||!clip.intersectsSphere(bounds))return
   const roll=car.parked?car.roll||0:0
-  if(alpha>.2){
+  function registerPick(mesh,index){
    const slot=picks[hits++]??={}
-   slot.x=x;slot.y=y;slot.z=z;slot.yaw=yaw;slot.slope=slope;slot.roll=roll;slot.model=model;slot.parked=!!car.parked
+   slot.x=x;slot.y=y;slot.z=z;slot.yaw=yaw;slot.slope=slope;slot.roll=roll
+   slot.model=model;slot.parked=!!car.parked;slot.mesh=mesh;slot.index=index
   }
-  if(dist>radius*radius||failed.has(name))return
+  if(alpha>.2&&!car.inspection)registerPick()
+  const modelRadius=car.showcase?showcaseRadius:radius
+  if(dist>modelRadius*modelRadius||(failed.get(name)?.retryAt??0)>Date.now())return
   // Give priority to the three service silhouettes and moving traffic.
   const closeInspection=car.inspection&&dist<18*18
   const priority=dist*(closeInspection?.018:car.inspection?(yardAssets[name]?.04:.26):car.parked?1.8:(car.bus||car.taxi||car.truck) ? .1 : 1)
-  if(priority<(requested.get(name)?.priority??Infinity))requested.set(name,{priority,model})
+  const request=requested.get(name)
+  if(request){
+   request.priority=Math.min(priority,request.priority)
+   request.showcase||=car.showcase
+  }else requested.set(name,{priority,model,showcase:car.showcase})
   const mesh=cache.get(name)
   if(!mesh||mesh.count>=mesh.instanceMatrix.count){
    if(details&&!car.inspection&&dist<52*52){
     const length=car.parked?4.38:car.length
-    const width=car.parked?.945:car.bus||car.truck?1.08:length>4.6?1.045:.945
-    const axle=length*(car.parked?.315:.32)
-    const wheels=[[-width,.35,axle,.205,-1],[width,.35,axle,.205,1],
-     [-width,.35,-axle,.205,-1],[width,.35,-axle,.205,1]]
-    details.draw(car,x,y,z,yaw,slope,{wheels,end:[[-1,.56,-length/2-.018],[1,.56,length/2+.018]]},eye,alpha)
+    details.draw(car,x,y,z,yaw,slope,{wheels:[],end:[[-1,.56,-length/2-.018],[1,.56,length/2+.018]]},eye,alpha)
    }
    return
   }
@@ -230,31 +269,51 @@ export function vehicles(parent,mobile,prepareFade){
   mesh.geometry.attributes.cabinVisible.setX(mesh.count,+!!occupant)
   matrix.makeRotationFromEuler(rotation.set(-slope,yaw,roll,'YXZ')).scale(scale.setScalar(length))
   matrix.setPosition(x,y,z)
+  if(car.inspection&&alpha>.2)registerPick(mesh,mesh.count)
+  mesh.userData.showcase||=car.showcase
   mesh.geometry.attributes.carOpacity.setX(mesh.count,alpha)
+  mesh.geometry.attributes.wheelTravel?.setX(mesh.count,car.parked?0:car.wheelTravel||0)
   mesh.setMatrixAt(mesh.count++,matrix)
   mesh.userData.last=frame
   return model
  }
  function finish(){
   details?.finish()
-  const wanted=[...requested.keys()].sort((a,b)=>requested.get(a).priority-requested.get(b).priority).slice(0,budget)
+  const ranked=[...requested].sort(([,a],[,b])=>a.priority-b.priority)
+  const showcase=new Set(ranked.filter(([,request])=>request.showcase).map(([name])=>name))
+  if(keepShowcase){
+   // Turning away should neither unload the exhibits already visited nor
+   // force new ones outside the view to load.
+   for(const [name,mesh] of cache)if(mesh.userData.showcase)showcase.add(name)
+   for(const [name,isShowcase] of pending)if(isShowcase)showcase.add(name)
+  }
+  const road=ranked.filter(([name])=>!showcase.has(name)).slice(0,budget)
+  const wanted=new Set([...showcase,...road.map(([name])=>name)])
+  const limit=budget+showcase.size
+  const evictable=[...cache.values()].filter(mesh=>!wanted.has(mesh.name)).sort((a,b)=>b.userData.last-a.userData.last)
+  function evict(){
+   const old=evictable.pop()
+   if(!old)return false
+   cache.delete(old.name);retiring.push(old)
+   return true
+  }
+  const surplus=Math.min(evictable.length,cache.size+pending.size-limit)
+  for(let i=0;i<surplus;i++)evict()
   for(const [name,mesh] of cache){
    mesh.visible=mesh.count>0
    if(mesh.visible){
-    for(const a of [mesh.instanceMatrix,mesh.geometry.attributes.carOpacity,mesh.geometry.attributes.cabinVisible]){
+    const {carOpacity,cabinVisible,wheelTravel}=mesh.geometry.attributes
+    for(const a of [mesh.instanceMatrix,carOpacity,cabinVisible,wheelTravel]){
+     if(!a)continue
      a.clearUpdateRanges();a.addUpdateRange(0,mesh.count*a.itemSize);a.needsUpdate=true
     }
    }
   }
-  for(const name of wanted){
+  for(const [name,request] of ranked){
    if(pending.size>=(mobile?1:2))break
-   if(cache.has(name)||pending.has(name))continue
-   if(cache.size+pending.size>=budget){
-    const old=[...cache.values()].filter(m=>!wanted.includes(m.name)).sort((a,b)=>a.userData.last-b.userData.last)[0]
-    if(!old)break
-    cache.delete(old.name);retiring.push(old)
-   }
-   load(requested.get(name).model)
+   if(!wanted.has(name)||cache.has(name)||pending.has(name))continue
+   if(cache.size+pending.size>=limit&&!evict())break
+   load(request.model,request.showcase)
   }
  }
  return {begin,draw,finish,ready,pick,parkedFootprint,inspectionModels:()=>list?[...list.local,...list.city,...fleetPools(list).infrequent,...fleetPools(list).exotic,services.bus,...yardModels.filter(([id])=>id!=='KamAZ-5320')]:[],bodyHeight:car=>modelOf(car)?.[2]??(car.bus?2.72:car.truck?3.04:1.66)}
