@@ -68,6 +68,9 @@ function tire(side,x,z,r,h,agricultural){
 box(0,.74,2.88,1.06,.54,4.25,frame)
 box(0,.53,4.27,2.17,.184,.245,frame)
 box(0,.52,1.48,2.34,.211,.29,frame)
+// The ballast sits on a front mounting bracket tied into the chassis.
+box(0,.71,5.24,.66,.30,.60,frame)
+for(const side of [-1,1])beam([side*.25,.76,4.97],[side*.30,.67,5.58],.17,.13,frame)
 box(0,.58,5.68,.97,.41,.44,black)
 for(let i=-3;i<=3;i++)box(i*.123,.57,5.9,.055,.31,.034,frame)
 beam([0,.58,.86],[0,.56,-.55],.117,.21,frame)

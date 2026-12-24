@@ -2,6 +2,7 @@ import {excludedBays} from './conflicts.js?v=9'
 import * as T from './three.module.min.js'
 import {meetsVehicle,carTop} from './walkTraffic.js?v=2'
 import {yardAssets} from './yard-assets.js?v=3'
+import {showcaseNearby,showcaseRadius} from './bus-yard.js?v=8'
 
 // A small, always-available car for distant spaces and during GLB streaming.
 function silhouette(){
@@ -37,6 +38,100 @@ function silhouette(){
 }
 
 // Sanatornaya retaining wall and shared path below Krasnye Kamni.
+const showcasePavingHeight=.075
+// Contact stations in metres for models with an asymmetric wheelbase or
+// unequal tire height in their mesh. Bottom offsets follow each axle.
+const showcaseContacts={
+ 'Bugatti_CHIRON_2018_705cf3261f':[-1.275,1.245,.027,0],
+ 'farm-tractor':[-1.48,1.16,0,.056],
+ 'KamAZ-54901':[-6.34,6.87,0,0],
+ 'Lada-Priora':[-1.33,1.285,0,.022],
+ 'New-Holland-T7':[-3.62,4.40,.020,0],
+ 'Shacman-X3000':[-3.14,3.32,0,0],
+ 'street-sweeper':[-1.25,.66,.015,.022],
+ 'tow-truck':[-1.475,3.375,0,0],
+ 'tracked-excavator':[-3.25,-.10,0,0],
+ 'Volga-3102':[-1.26,1.59,0,.028]
+}
+
+function showcaseSurface(b,ground,dx,dz){
+ const [id,length,,width]=b.model,span=length*.32
+ const [rear,front,rearBottom,frontBottom]=showcaseContacts[id]??[-span,span,0,0]
+ const track=width*.39
+ const sample=(along,across)=>ground(b.x+dx*along+dz*across,b.z+dz*along-dx*across)
+ const leftRear=sample(rear,-track)-rearBottom,rightRear=sample(rear,track)-rearBottom
+ const leftFront=sample(front,-track)-frontBottom,rightFront=sample(front,track)-frontBottom
+ const back=(leftRear+rightRear)/2,fore=(leftFront+rightFront)/2
+ const grade=(fore-back)/(front-rear),cross=(rightRear-leftRear+rightFront-leftFront)/(4*track)
+ b.y=back-grade*rear+showcasePavingHeight+.004
+ b.slope=Math.atan(grade);b.cross=cross;b.roll=Math.atan(cross*Math.cos(b.slope))
+ return true
+}
+
+// Drape fixed showcase contact shadows over the same triangulated terrain
+// as the asphalt. A single draw call covers all loaded vehicles.
+function showcaseShadows(group,bays,ground){
+ const size=32,pixels=new Uint8Array(size*size*4)
+ for(let j=0;j<size;j++)for(let i=0;i<size;i++){
+  const u=(i+.5)*2/size-1,v=(j+.5)*2/size-1
+  const alpha=1-T.MathUtils.smoothstep(u**4+v**4,.21,.99)
+  pixels.set([255,255,255,Math.round(255*alpha)],4*(j*size+i))
+ }
+ const texture=new T.DataTexture(pixels,size,size)
+ texture.minFilter=texture.magFilter=T.LinearFilter
+ texture.needsUpdate=true
+ const geometry=new T.BufferGeometry(),positions=[],uv=[],faces=new Map()
+ let indexCount=0
+ for(const bay of bays){
+  const {x,z,yaw,model:[,length,,width]}=bay
+  const rows=Math.max(2,Math.ceil(length/1.4)),columns=4,stride=columns+1
+  const start=positions.length/3,indices=[]
+  const sin=Math.sin(yaw),cos=Math.cos(yaw)
+  for(let j=0;j<=rows;j++)for(let i=0;i<=columns;i++){
+   const s=i/columns,t=j/rows
+   const across=(s-.5)*(width+.43),along=(t-.5)*(length+.38)
+   const u=x+across*cos+along*sin,v=z-across*sin+along*cos
+   positions.push(u,ground(u,v)+showcasePavingHeight+.008,v);uv.push(s,t)
+   if(i<columns&&j<rows){
+    const a=start+j*stride+i
+    indices.push(a,a+stride,a+1,a+1,a+stride,a+stride+1)
+   }
+  }
+  faces.set(bay,indices)
+  indexCount+=indices.length
+ }
+ geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3))
+ geometry.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+ const index=new T.BufferAttribute(new Uint16Array(indexCount),1).setUsage(T.DynamicDrawUsage)
+ geometry.setIndex(index)
+ const material=new T.MeshBasicMaterial({
+  map:texture,color:0x161a20,transparent:true,opacity:.52,depthWrite:false,
+  polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2
+ })
+ const mesh=new T.Mesh(geometry,material)
+ mesh.name='Автоколонна · контактные тени'
+ mesh.frustumCulled=false;mesh.visible=false;mesh.renderOrder=-1;group.add(mesh)
+ let previous=[]
+ return {
+  update(visible){
+   if(visible.length===previous.length&&visible.every((bay,i)=>bay===previous[i]))return
+   previous=visible
+   let count=0
+   for(const bay of visible){
+    const indices=faces.get(bay)
+    index.array.set(indices,count)
+    count+=indices.length
+   }
+   geometry.setDrawRange(0,count)
+   mesh.visible=count>0
+   if(count){
+    index.clearUpdateRanges();index.addUpdateRange(0,count);index.needsUpdate=true
+   }
+  },
+  dispose(){group.remove(mesh);geometry.dispose();material.dispose();texture.dispose()}
+ }
+}
+
 export const replacedBay=i=>i>=1657&&i<=1669|| // Walking route above Rose Valley
  i>=995&&i<=997|| // Sidewalk approach to the Kislovodskaya bridge over the Belaya
  i>=2444&&i<=2460||i>=3168&&i<=3174||
@@ -71,6 +166,8 @@ export function createParking(group,mobile,lights,crossings,extraBays=[],reserve
   m.setColorAt(m.count++,color.setHex(tint))
  }
  const key=(x,z)=>Math.floor(x/80)*1024+Math.floor(z/80)
+ const nearby=[],showcase=[]
+ let contactShadows
  const ready=fetch(new URL('./parking.json?v=2',import.meta.url)).then(response=>{
   if(!response.ok)throw Error(response.status)
   return response.json()
@@ -96,14 +193,18 @@ export function createParking(group,mobile,lights,crossings,extraBays=[],reserve
   }
  }).catch(error=>console.warn('Стоянки недоступны',error))
  function fillInspection(bays){
+  if(contactShadows&&bays.some(b=>b.showcase)){contactShadows.dispose();contactShadows=null}
   for(const [i,bay] of bays.entries()){
    const k=key(bay.x,bay.z)
    if(!cells.has(k))cells.set(k,[])
-   cells.get(k).push({...bay,tint:palette[i%palette.length],rankModel:i*.61803398875%1})
+   const placed={...bay,tint:palette[i%palette.length],rankModel:i*.61803398875%1}
+   cells.get(k).push(placed)
+   if(placed.showcase)showcase.push(placed)
   }
  }
  function surface(b,terrain,overBridge){
   const {x,z,yaw}=b,dx=Math.sin(yaw),dz=Math.cos(yaw)
+  if(b.showcase)return showcaseSurface(b,terrain.ground,dx,dz)
   if(!b.inspection&&(overBridge(x,z)||crossings.some(([u,v])=>(x-u)**2+(z-v)**2<65)))return false
   if(!b.inspection)for(const [u,v] of lights)if((x-u)**2+(z-v)**2<8.6)return false
   const y=terrain.ground(x,z)
@@ -125,32 +226,36 @@ export function createParking(group,mobile,lights,crossings,extraBays=[],reserve
   b.cross=cross;b.roll=Math.atan(cross*Math.cos(b.slope))
   return true
  }
- const nearby=[]
  function update(camera,terrain,overBridge,draw){
   paint.count=fallback.count=nearby.length=0
   const eye=camera.position
   clip.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
-  if(eye.y-terrain.ground(eye.x,eye.z)<radius){
-   const n=Math.ceil(radius/80),center=key(eye.x,eye.z)
+  const scanRadius=showcaseNearby(eye.x,eye.z)?Math.max(radius,showcaseRadius):radius
+  if(eye.y-terrain.ground(eye.x,eye.z)<scanRadius){
+   const n=Math.ceil(scanRadius/80),center=key(eye.x,eye.z)
    for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++){
     const bays=cells.get(center+i*1024+j)
     if(!bays)continue
     for(const b of bays){
-     if((b.x-eye.x)**2+(b.z-eye.z)**2>radius*radius)continue
+     const bayRadius=b.showcase?showcaseRadius:radius
+     if((b.x-eye.x)**2+(b.z-eye.z)**2>bayRadius*bayRadius)continue
      b.valid??=surface(b,terrain,overBridge)
      if(!b.valid)continue
      sphere.center.set(b.x,b.y+(b.model?.[2]??1.48)/2,b.z)
      sphere.radius=b.inspection?Math.max(3.3,b.model[1]*.55):3.3
      b.d=sphere.center.distanceToSquared(eye)
-     if(b.d<radius*radius&&clip.intersectsSphere(sphere))nearby.push(b)
+     if(b.d<bayRadius*bayRadius&&clip.intersectsSphere(sphere))nearby.push(b)
     }
    }
   }
   if(nearby.length>limit)nearby.sort((a,b)=>a.d-b.d)
+  const shadowBays=[]
   for(let i=0;i<Math.min(limit,nearby.length);i++){
    const b=nearby[i],{x,y,z,yaw,slope,kind}=b
    const model=draw(b,eye,x,y,z,yaw,slope,1)
-   if(!model&&!yardAssets[b.model?.[0]]){
+   const useFallback=!model&&!yardAssets[b.model?.[0]]
+   if(b.showcase&&(model||useFallback))shadowBays.push(b)
+   if(useFallback){
     const w=b.inspection?b.model[3]/1.93:1,h=b.inspection?b.model[2]/1.42:1,l=b.inspection?b.model[1]/4.38:1
     put(fallback,x,y,z,yaw,slope,w,h,l,b.tint,b.roll)
    }
@@ -162,6 +267,8 @@ export function createParking(group,mobile,lights,crossings,extraBays=[],reserve
    }
    put(paint,x,y-.003,z,yaw,slope,1.82,.018,4.11,0x49494a,b.roll)
   }
+  if(shadowBays.length&&!contactShadows)contactShadows=showcaseShadows(group,showcase,terrain.ground)
+  contactShadows?.update(shadowBays)
   for(const m of [paint,fallback]){
    m.visible=m.count>0
    if(m.visible)for(const a of [m.instanceMatrix,m.instanceColor]){

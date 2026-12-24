@@ -99,7 +99,8 @@ console.log('Continuous right-hand turns, uphill service vehicles, curb, yard, r
 const {carGeometry,lampPositions,carLabel}=await import('../docs/vehicles.js')
 const list=JSON.parse(readFileSync(new URL('cars/fleet.json',docs)))
 const mat=new T.MeshBasicMaterial({side:T.DoubleSide})
-for(const model of Object.values(list).flat()){
+const roadModels=Object.values(list).flat()
+for(const model of roadModels){
  const [name,length]=model
  const g=carGeometry(bytes(new URL('cars/'+name+'.glb',docs)))
  const lights=lampPositions(g,model),mesh=new T.Mesh(g,mat)
@@ -121,9 +122,10 @@ ray.setFromCamera({x:0,y:0},camera)
 fleet.begin(camera)
 fleet.draw({bus:true},camera.position,0,0,-13,Math.PI/2,0,1)
 assert.match(fleet.pick(ray).name,/ГАЗель/)
-fleet.draw({parked:true,rankModel:0},camera.position,0,0,-6,0,0,1)
+const parkedModel=list.local.find(([id])=>id==='VAZ-2104')
+fleet.draw({parked:true,model:parkedModel},camera.position,0,0,-6,0,0,1)
 assert.ok(fleet.pick(ray).parked)
-assert.equal(fleet.pick(ray).name,'ВАЗ-2104')
+assert.equal(fleet.pick(ray).id,'VAZ-2104')
 parent.visible=false
 assert.equal(fleet.pick(ray),null)
-console.log('504 attached lamp centres plus picking, nearest parking and hidden layer passed')
+console.log(roadModels.length*4,'attached lamp centres plus picking, nearest parking and hidden layer passed')
