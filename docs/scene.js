@@ -399,7 +399,7 @@ import {lowerWalk,paintLowerWalk,walkClear,centreWalks} from './lowerWalk.js?v=6
 import {mainBaths} from './mainBaths.js?v=2'
 import {vysota,vysotaFootprints} from './vysota.js?v=2'
 import {resortFronts} from './resortFronts.js?v=1'
-import {beshtau} from './beshtau.js?v=1'
+import {beshtau} from './beshtau.js?v=134'
 import {northExit,paintExit} from './northExit.js?v=1'
 import {fuel1b,paintFuel1b} from './fuel1b.js?v=1'
 import {paintMemorial} from './medicMemorial.js?v=2'
@@ -443,13 +443,13 @@ import {glassStream,mirrorWaterAt,mirrorPondOutline} from './glass-stream.js?v=5
 import {parkRoutes} from './terrenkur.js?v=127'
 import {railwayScenery,terminusPlatformOffset,stationPlatformWalks} from './railway.js?v=5'
 import {updateBoulevard,boulevardClear} from './boulevard.js?v=123'
-import {goldenEagle} from './eagle.js?v=131'
+import {goldenEagle} from './eagle.js?v=134'
 import {walk} from './walk.js?v=133'
 import {groundWalls,buildingParts} from './ground-walls.js?v=133'
 import {handlebars} from './handlebars.js?v=133'
-import {movement,keyboardNavigation} from './movement.js?v=133'
+import {movement,keyboardNavigation} from './movement.js?v=134'
 import {drone,MACH,groundSpeed} from './drone.js?v=132'
-import {panels,sightList} from './panels.js?v=127'
+import {panels,sightList} from './panels.js?v=134'
 import {clearance} from './clearance.js?v=122'
 import {riverBarrier,riverPalette} from './riverbanks.js?v=2'
 import {alignParkCrossings,alignKislovodskayaBridgePaths,buildBridges,postOfficeJunction,paintPostOffice} from './bridges.js?v=24'
@@ -517,7 +517,7 @@ import {dress} from './architecture.js?v=32'
 import {ranges,lakeBed,borgustan} from './ranges.js?v=122'
 import {waterfront} from './waterfront.js?v=37'
 import {landmarks,sportsGrade,sites} from './landmarks.js?v=129'
-import {stationHands,cityClocks} from './moscow-clock.js?v=128'
+import {stationHands,cityClocks} from './moscow-clock.js?v=134'
 import {pineWalks,middleParkClear,prepareMiddlePark,pineGrade} from './middle-park.js?v=3'
 import {raduga,radugaClear} from './raduga.js?v=2'
 import {prepareMoscowJinal,moscowJinalGround,moscowJinalGrade,moscowJinalClear} from './moscowJinal.js?v=8'
@@ -533,7 +533,8 @@ import {honeyElevation,westTerrain,honeyDetail,honeyGroundPaint,westLimit} from 
 import {honeyComplex,honeyDecks,registerHoney} from './honeyWaterfalls.js?v=1'
 let honeyData,westHeight,westernGround,honeyDetailGround,honeyWaters
 import {loadModels} from './model-library.js?v=13'
-let updateClocks,relays,atlas,art,lake,waters,glassJet,parkJets,resortJets,ridgeData,mountains
+import {miniMap} from './minimap.js?v=134'
+let radar,updateClocks,relays,atlas,art,lake,waters,glassJet,parkJets,resortJets,ridgeData,mountains
 import * as T from './three.module.min.js'
 import {plaza} from './plaza.js?v=114'
 let complex,roadRoutes=[]
@@ -2887,7 +2888,7 @@ async function setup(){
  krepostSanatorium(art,height,atlas.keys.get('r52').n)
  cottage(art,height)
  art.finish()
- updateClocks=cityClocks(stationHands(scene,atlas.keys.get('p5').n),art.updateCalendar)
+ updateClocks=cityClocks(stationHands(scene,atlas.keys.get('p5').n,'Октябрьские ванны'),art.updateCalendar)
  updateClocks()
  relays=studio(scene);borgustan(relays,height)
  await paintStep(83)
@@ -2952,7 +2953,12 @@ function frame(t){
  if(changing)advanceLighting(t)
  if(following&&!dirty)drawTags(t)
  if(dirty){pins(on.lights?night:0);grow();camera()}
- if(flying||modes?.ground)showSpeed(sampleSpeed(t,eagleActive?cruise:cam.position))
+ if(flying||modes?.ground){
+  showSpeed(sampleSpeed(t,eagleActive?cruise:cam.position))
+  radar??=miniMap($('#miniMap'),city,d)
+  const pos=flying&&cruise?cruise:{x:X,z:Z,y:cam.position.y}
+  radar(t,pos.x,pos.z,yaw,pilot.kph,pos.y-height(pos.x,pos.z))
+ }
  if(!changing&&!dirty&&(!walkers.active&&cam.position.y<10120&&!on.cars&&X> -8000&&abs(X)>dist*2+1600&&hypot(X+2184,Z+1482)>1000||t-last<40))return
  updateClocks()
  if(on.cars)trafficControl.advance(fleet,t*.001,walkingPosition())
@@ -3736,6 +3742,8 @@ function guide(active){
  }
  const plane=active&&airMode==='plane'
  $('#cameraPad').classList.toggle('plane',plane)
+ $('#flightGuide [data-key=KeyA]').setAttribute('aria-label',plane?'A · Поворот влево':'A · Влево')
+ $('#flightGuide [data-key=KeyD]').setAttribute('aria-label',plane?'D · Поворот вправо':'D · Вправо')
  $('#flightGuide [data-key=KeyW]').setAttribute('aria-label',plane?'W · Увеличить скорость':'W · Вперёд')
  $('#flightGuide [data-key=KeyS]').setAttribute('aria-label',plane?'S · Снизить скорость':'S · Назад')
  highlightTrip(active?airMode:'map')
@@ -3809,7 +3817,7 @@ async function travel(id){
    $('#flightGuide [data-key=KeyF]').setAttribute('aria-label','F · Удерживайте для пикирования')
    const speed=$('#flightSpeed')
    speed.dataset.fixedStep='true'
-   speed.min=30;speed.max=100;speed.step=10;speed.value=60
+   speed.min=30;speed.max=100;speed.step=10;speed.value=100
    speed.dispatchEvent(new Event('input',{bubbles:true}))
    previousTip=$('#tip').textContent
    $('#tip').textContent='Взлететь — W, ↑ или R · Поворот — Q / E · Пике — удерживайте F'

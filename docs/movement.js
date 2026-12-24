@@ -69,7 +69,7 @@ export function keyboardNavigation({$,cv,modes,attitude,refresh,flying,plane=()=
    e.target.isContentEditable||e.target.closest?.('input,textarea,select,dialog,[role="slider"]')||$('dialog').open)return
   if(modes.ground&&!/^(Key[WASDQEZX]|Arrow(Up|Down|Left|Right))$/.test(code))return
   const fixedWing=plane()
-  if(fixedWing&&(['KeyA','KeyD'].includes(code)||(!e.shiftKey&&['ArrowLeft','ArrowRight'].includes(code)))){
+  if(fixedWing&&['KeyQ','KeyE'].includes(code)){
    e.preventDefault();return
   }
   const throttle=fixedWing&&(['KeyW','KeyS'].includes(code)||(!e.shiftKey&&['ArrowUp','ArrowDown'].includes(code)))
@@ -97,7 +97,7 @@ export function keyboardNavigation({$,cv,modes,attitude,refresh,flying,plane=()=
   if(modes.ground)pressedAt.set(code,t)
   if(!modes.ground)holdAltitude()
   const a=actions[code]
-  if(riding()&&a[0]){
+  if((fixedWing||riding())&&a[0]){
    keys.set(code,[0,0,0,-a[0]])
    return
   }
