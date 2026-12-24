@@ -309,7 +309,7 @@ export function goldenEagle(scene,[startX,perchY,startZ]){
  const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
  const world=group(scene),bird=group(world)
  const animate=anatomy(bird,random)
- let dive
+ let dive,look,tilt,wide
  let age,last,elapsed,phase,bank,pace,base,heading,climb,cameraDistance,zoomTarget,beat
  const input={turn:0,lift:0,forward:0,zoom:0}
  const clear=()=>{input.turn=input.lift=input.forward=input.zoom=0}
@@ -328,13 +328,13 @@ export function goldenEagle(scene,[startX,perchY,startZ]){
   },
   enter(){
    world.visible=true;clear();dive=diveControl()
-   last=elapsed=phase=bank=pace=climb=0;heading=PI-1.42;age=-1;beat=0;cameraDistance=zoomTarget=1
+   wide=look=tilt=last=elapsed=phase=bank=pace=climb=0;heading=PI-1.42;age=-1;beat=0;cameraDistance=zoomTarget=1
    base=perchY
    bird.position.set(startX,base+.321,startZ)
    return {x:startX,z:startZ,y:base+.321,lens:1,turnFov:45}
   },
   exit(){world.visible=false},
-  update(t,c,pilot,obstacles,trees,held){
+  update(t,c,pilot,obstacles,trees,held,tour){
    const dt=last?clamp((t-last)/1000,0,.15):0
    last=t;elapsed+=dt
    if(age>=0)age+=dt
@@ -353,13 +353,18 @@ export function goldenEagle(scene,[startX,perchY,startZ]){
    const x=clamp(c.x-sin(heading)*pace*dt,-11360,6820)
    const z=clamp(c.z-cos(heading)*pace*dt,-7300,6250)
    const floor=obstacles.swept(c.x,c.z,x,z,trees)
-   const lift=clamp(input.lift/max(.001,dt),held||dive.active?0:-1,1)
+   const lift=tour?tour.rate/23:clamp(input.lift/max(.001,dt),held||dive.active?0:-1,1)
    const angle=sink>0?-Math.atan2(sink,max(1,pace)):lift*.31+.23*(1-fly)
    climb+=(angle*jump-climb)*(1-exp(-5*dt))
    c.x=x;c.z=z
    if(age<.3)c.y=base+.321
+   else if(tour&&age>=2)c.y=max(floor,tour.altitude(c.y,x,z,dt))
    else c.y=max(floor,age<2?base+.321+smooth(age,.3,1.65)*2.6:-Infinity,c.y+(lift*fly*6-sink)*dt)
    c.y=min(c.y,3200)
+   const ease=1-exp(-dt*1.35)
+   wide+=((tour?fly:0)-wide)*ease
+   look+=((tour?.look??0)*fly-look)*ease
+   tilt+=((tour?tour.tilt-.315:0)*fly-tilt)*ease
    // Alternate brief flapping bouts and long glides. Start on a raised wing.
    const bout=sin(age*.94+.62*sin(age*.41))
    const effort=max(1-smooth(age,1.8,3.4),smooth(bout,.42,.89)*.78,max(0,lift)*fly)
@@ -375,9 +380,9 @@ export function goldenEagle(scene,[startX,perchY,startZ]){
    return heading
   },
   view(cam,gaze,obstacles,trees){
-   const follow=smooth(age,0,1.68),azimuth=heading-.48*(1-follow)+gaze.yaw
-   const depression=clamp(.15+.165*follow+gaze.pitch-.84*min(0,climb),.03,1.38)
-   const radius=max(1.27,mix(3.35,3.24,follow)*cameraDistance*max(1,1.28/cam.aspect))
+   const follow=smooth(age,0,1.68),azimuth=heading-.48*(1-follow)+gaze.yaw+look
+   const depression=clamp(.15+.165*follow+gaze.pitch+tilt-.84*(1-wide)*min(0,climb),.03,1.38+.15*wide)
+   const radius=max(1.27,mix(3.35,3.24,follow)*cameraDistance*(1+1.25*wide)*max(1,1.28/cam.aspect))
    cam.clearViewOffset()
    const axis=v(sin(azimuth)*cos(depression),sin(depression),cos(azimuth)*cos(depression))
    // Trim the camera boom before it enters a roof or hillside.
@@ -389,7 +394,7 @@ export function goldenEagle(scene,[startX,perchY,startZ]){
     }
    }
    cam.position.copy(bird.position).addScaledVector(axis,reach)
-   cam.rotation.set(-depression+.062*follow,azimuth,bank*.09,'YXZ')
+   cam.rotation.set(-depression+.062*follow+.083*wide,azimuth,bank*.09,'YXZ')
   }
  }
 }
