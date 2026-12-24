@@ -6,7 +6,7 @@ const points=samples(read('map.json').r),records=read('survey-progress.json')
 const [action,...ids]=process.argv.slice(2)
 const valid=new Set(points.map(p=>p.id))
 for(const [id,status] of Object.entries(records)){
- if(id==="_timestamps")continue
+ if(id==="_timestamps"||id==="_evidence")continue
  if(!valid.has(id)||!['done','missing'].includes(status))throw Error('Invalid record '+id)
 }
 if(action){

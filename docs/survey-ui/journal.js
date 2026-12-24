@@ -1,5 +1,5 @@
 import {estimate,weeklyGoal} from './estimate.js?v=2'
-import {samples,totals,newestFirst,progressRecords,panorama,view,format} from '../survey.js?v=4'
+import {samples,totals,newestFirst,progressRecords,panorama,view,format} from '../survey.js?v=5'
 
 const get=id=>document.getElementById(id)
 const key='kislovodsk-survey-1',size=20
@@ -54,7 +54,9 @@ function row(p){
  const badge=element('span','badge '+state)
  badge.append(icon(state==='done'?'checkbox-circle':state==='missing'?'close':'time'),
   {done:'Сверено',missing:'Без панорамы',pending:'В очереди'}[state])
- const stamp=records._timestamps?.[p.id]
+ const evidence=records._evidence?.[p.id]
+ const statusStamp=records._timestamps?.[p.id]
+ const stamp=evidence?.at>(statusStamp?.at||'')?evidence:statusStamp
  let when=element('span','pending','—')
  if(stamp){
   const date=new Date(stamp.at),git=stamp.source==='git'
@@ -74,6 +76,20 @@ function row(p){
   actions.append(link)
  }
  item.append(point,badge,when,actions)
+ if(evidence){
+  const detail=element('div','evidence')
+  detail.append(element('p','',evidence.note))
+  const sources=element('div','actions')
+  for(const [label,url] of evidence.sources){
+   const link=element('a','',label)
+   link.href=url
+   link.target='_blank'
+   link.rel='noopener noreferrer'
+   sources.append(link)
+  }
+  detail.append(sources)
+  item.append(detail)
+ }
  return item
 }
 function render(){
@@ -103,7 +119,7 @@ function render(){
  get('gitNote').hidden=!visible.some(p=>records._timestamps?.[p.id]?.source==='git')
  const active=document.activeElement
  const id=active.closest('article')?.querySelector('button').dataset.id
- const index=active.tagName==='A'?[...active.parentNode.children].indexOf(active):-1
+ const index=active.tagName==='A'?[...active.closest('article').querySelectorAll('a')].indexOf(active):-1
  get('list').replaceChildren(...visible.map(row))
  if(id){
   const button=get('list').querySelector('[data-id="'+id+'"]')

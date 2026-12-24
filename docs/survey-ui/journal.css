@@ -56,6 +56,9 @@ time span{color:#18354f}
 .actions a{display:flex;align-items:center;gap:4px;color:#0058a7;text-decoration:none;font-size:.9rem;font-weight:550;min-height:36px}
 .actions a:hover{text-decoration:underline;text-underline-offset:.25em}
 .actions svg{width:18px}
+.evidence{grid-column:1/-1;padding:8px 0 0;border-top:1px solid var(--line)}
+.evidence p{margin:0;line-height:1.45}
+.evidence .actions a{min-height:32px}
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #143451;outline-offset:2px}
 #warning,#selection{margin:14px 0}
 #warning{background:#fff1cf;padding:14px}

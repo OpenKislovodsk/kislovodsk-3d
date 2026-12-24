@@ -37,7 +37,7 @@ const {totals,queue}=await import('../docs/survey.js')
 const records=read('survey-progress.json')
 const known=new Set(points.map(p=>p.id))
 for(const [id,status] of Object.entries(records)){
- if(id==='_timestamps')continue
+ if(id==='_timestamps'||id==='_evidence')continue
  const stamp=records._timestamps[id]
  assert.equal(new Date(stamp.at).toISOString(),stamp.at)
  assert.ok(known.has(id))
@@ -114,6 +114,19 @@ assert.deepEqual(newestFirst(demo,history),[demo[1],demo[0],demo[2]])
 recordChecks(history,'reopen',[demo[1].id])
 assert.ok(!history._timestamps[demo[1].id])
 assert.deepEqual(totals(demo,history),{total:3,done:1,missing:0,left:2,remaining:2})
+history._evidence={[demo[1].id]:{at:newer,note:'Повторно осмотрено'}}
+assert.deepEqual(newestFirst(demo,history),[demo[1],demo[0],demo[2]])
+assert.ok(queue(demo,history).includes(demo[1]))
+for(const [id,evidence] of Object.entries(records._evidence||{})){
+ assert.ok(known.has(id))
+ assert.equal(new Date(evidence.at).toISOString(),evidence.at)
+ assert.ok(evidence.note)
+ assert.ok(evidence.sources.length)
+ for(const [label,url] of evidence.sources){
+  assert.ok(label)
+  assert.equal(new URL(url).protocol,'https:')
+ }
+}
 
 import {mallBays,mallGrade,mallStreet} from '../docs/city-centre.js'
 import {crossings} from '../docs/bridges.js'

@@ -71,8 +71,13 @@ export function recordChecks(records,action,ids,at=new Date().toISOString()){
 export function newestFirst(points,records){
  const times=records._timestamps||{}
  const pending=queue(points,records)
- const reviewed=points.filter(p=>records[p.id])
- reviewed.sort((a,b)=>(times[b.id]?.at||'').localeCompare(times[a.id]?.at||'')||
+ const evidence=records._evidence||{}
+ function updated(id){
+  const checked=times[id]?.at||'',revisited=evidence[id]?.at||''
+  return revisited>checked?revisited:checked
+ }
+ const reviewed=points.filter(p=>records[p.id]||evidence[p.id])
+ reviewed.sort((a,b)=>updated(b.id).localeCompare(updated(a.id))||
    b.id.localeCompare(a.id,'en',{numeric:true}))
- return reviewed.concat(pending)
+ return reviewed.concat(pending.filter(p=>!evidence[p.id]))
 }
