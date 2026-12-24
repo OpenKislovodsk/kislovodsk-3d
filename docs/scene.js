@@ -447,7 +447,7 @@ import {goldenEagle} from './eagle.js?v=125'
 import {walk} from './walk.js?v=122'
 import {movement,keyboardNavigation} from './movement.js?v=121'
 import {drone,MACH,groundSpeed} from './drone.js?v=122'
-import {panels,sightList} from './panels.js?v=118'
+import {panels,sightList} from './panels.js?v=126'
 import {clearance} from './clearance.js?v=122'
 import {riverBarrier,riverPalette} from './riverbanks.js?v=2'
 import {alignParkCrossings,alignKislovodskayaBridgePaths,buildBridges,postOfficeJunction,paintPostOffice} from './bridges.js?v=24'
@@ -2353,7 +2353,7 @@ function transitionFleet(next){
  trafficControl.arrange(fleet,now,walkingPosition())
  fleetReady=true
 }
-let flow=.1,tail
+let flow=1,tail
 function populate(){
  vehicles=demand(roadRoutes,time,flow)
  if(flow>0&&trafficControl.tour)vehicles.push(ikarusTrip(trafficControl.tour,!fleetReady))
@@ -3175,7 +3175,7 @@ function movableMenu(){
   const limit=pad.getBoundingClientRect(),ruler=bar.getBoundingClientRect()
   let bottom=innerHeight-8
   if(x<limit.right+8&&x+aside.offsetWidth>limit.left-8&&limit.top>aside.offsetTop+180)bottom=min(bottom,limit.top-10)
-  if(x<ruler.right+8&&x+aside.offsetWidth>ruler.left-8)bottom=min(bottom,ruler.top-10)
+  if(ruler.width&&x<ruler.right+8&&x+aside.offsetWidth>ruler.left-8)bottom=min(bottom,ruler.top-10)
   return bottom
  }
  function constrain(){
@@ -3233,7 +3233,7 @@ function showSpeed(value){
  meter.querySelector('small').textContent=k>=MACH?'Мах':'км/ч'
  meter.style.setProperty('--fill',100*min(1,k/pilot.kph)+'%')
 }
-const pilot={lean:0.5,kph:100,x:1,y:1,swap:false}
+const pilot={lean:1,kph:100,x:1,y:1,swap:false}
 function rotatesMap(e){
  return e.pointerType==='touch'||e.shiftKey||e.button===1||e.button===(pilot.swap?2:0)
 }
@@ -3242,7 +3242,8 @@ function pilotSettings(){
  let saved={}
  try{saved=JSON.parse(localStorage.getItem(storageKey))||{}}catch{}
  const power=$('#leanPower'),speed=$('#flightSpeed'),x=$('#reverseX'),y=$('#reverseY')
- power.value=Number.isFinite(saved.lean)?saved.lean:matchMedia('(prefers-reduced-motion: reduce)').matches?0:50
+ // The old slider also saved its default 50 on unrelated speed changes.
+ power.value=Number.isFinite(saved.lean)&&(saved.leanRange===200||saved.lean!==50)?saved.lean:100
  speed.value=Number.isFinite(saved.kph)?saved.kph:100+3*((saved.speed||100)-100)
  const swap=$('#swapMouse')
  swap.checked=saved.swap===true
@@ -3262,8 +3263,10 @@ function pilotSettings(){
   showSpeed(measuredKph)
   pilot.x=x.checked?-1:1;pilot.y=y.checked?-1:1
   $('#leanValue').textContent=power.value+'%'
+  const degrees=n=>(pilot.lean*n).toLocaleString('ru-RU',{maximumFractionDigits:1})+'°'
+  $('#leanAngles').textContent='При разгоне до '+degrees(8)+' вперёд и '+degrees(10)+' вбок'
   $('#speedValue').textContent=speedText(pilot.kph)
-  if(event)try{localStorage.setItem(storageKey,JSON.stringify({lean:power.valueAsNumber,kph:flightKph,x:x.checked,y:y.checked,swap:pilot.swap}))}catch{}
+  if(event)try{localStorage.setItem(storageKey,JSON.stringify({leanRange:200,lean:power.valueAsNumber,kph:flightKph,x:x.checked,y:y.checked,swap:pilot.swap}))}catch{}
  }
  $('#pilot').addEventListener('input',update)
  update()
@@ -3289,25 +3292,21 @@ function menu(){
   }
  }
  lightPresets()
- const options=[...document.querySelectorAll('#options button')]
  // Keep URL flag order independent of the visual order.
  groups[0].prepend($('#real').parentElement)
  const field=$('input[type=search]').parentElement
  $('#controls').prepend(field,$('#results'))
  const prefs=$('#preferences')
- prefs.append($('#options'),$('#clock'),$('#traffic'),$('#graphics'),groups[0],groups[2],$('#pilot'),$('#layers'),$('#info'))
- $('#info').hidden=$('#options').hidden=false
- function section(j){
-  $('#clock').hidden=$('#traffic').hidden=j!==0
-  $('#graphics').hidden=groups[0].hidden=groups[2].hidden=j!==1
-  $('#pilot').hidden=j!==2
-  groups[1].hidden=j!==3
-  options.forEach((b,k)=>b.setAttribute('aria-pressed',j===k))
+ prefs.append($('#clock'),$('#traffic'),$('#graphics'),groups[0],groups[2],$('#pilot'),$('#layers'),$('#info'))
+ function section(id){
+  $('#clock').hidden=$('#traffic').hidden=id!=='time'
+  $('#graphics').hidden=groups[0].hidden=groups[2].hidden=id!=='city'
+  $('#pilot').hidden=$('#info').hidden=id!=='pilot'
+  groups[1].hidden=id!=='tags'
   prefs.scrollTop=0
  }
- options.forEach((b,j)=>b.onclick=()=>section(j));section(0)
  $('#favorites').hidden=false
- panels($,hide,travel)
+ panels($,hide,travel,section)
  $('#flow').oninput=e=>{flow=Number(e.target.value)/100;$('#amount').textContent=e.target.value+'%';populate()}
 
  const input=$('input[type=search]'),results=$('#results')
@@ -3412,7 +3411,7 @@ function restore(initial=false){
  winter=a[0]==='v3'&&a[10]==='1'
  lightPresets()
  if(!location.hash){
-  flow=.1;$('#flow').value=10;$('#amount').textContent='10%'
+  flow=1;$('#flow').value=100;$('#amount').textContent='100%'
   ;[X,Z,dist,yaw,pitch]=plazaView();time=13;chosen=6
   for(let key of Object.keys(on))$('#'+key).checked=on[key]=defaults[key]
  }
@@ -3682,11 +3681,11 @@ let ringCliff
 const searchLight=new T.SpotLight(0xfff3df,8500,360,.265,.65,2)
 const droneButton=$('#drone')
 function beam(enabled){
- const dark=solar(time)[1]<-.125
+ const dark=solar(time)[1]<=-.022
  searchLight.visible=dark&&enabled
  const lamp=$('#flightGuide [data-key=KeyC]')
  lamp.setAttribute('aria-pressed',String(searchLight.visible))
- lamp.setAttribute('aria-label','C · '+(!dark?'Прожектор доступен ночью':searchLight.visible?'Выключить прожектор':'Включить прожектор'))
+ lamp.setAttribute('aria-label','C · '+(!dark?'Прожектор доступен на закате и ночью':searchLight.visible?'Выключить прожектор':'Включить прожектор'))
  refresh()
 }
 const gaze={yaw:0,pitch:0}
@@ -3725,6 +3724,7 @@ function guide(active){
   }
  }
  flying=active
+ syncMeter()
  resetSpeed()
  $('#cameraPad').classList.toggle('guided',active);refresh()
  droneButton.setAttribute('aria-pressed',String(active))
@@ -3792,10 +3792,13 @@ async function travel(id){
  cv.focus({preventScroll:true})
 }
 let keyboard,modes,drag,eagle,eagleActive=false
+function syncMeter(){
+ fpsBadge.hidden=!flying
+ $('#bar').hidden=flying
+ fpsBadge.textContent='— FPS';sampleStart=frameCount=averageFPS=0
+}
 function syncScreen(){
  const expanded=expandedMap()
- fpsBadge.hidden=!expanded
- fpsBadge.textContent='— FPS';sampleStart=frameCount=averageFPS=0
  fullButton.setAttribute('aria-pressed',String(expanded))
  fullButton.setAttribute('aria-label',expanded?'Закрыть полноэкранный режим':'На весь экран')
  resize()

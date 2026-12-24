@@ -48,9 +48,11 @@ export function sightList(rows,pages){
  new ResizeObserver(update).observe(rows)
 }
 
-export function panels($,hide,travel){
+export function panels($,hide,travel,section){
  const tools=$('#tools'),pad=$('#cameraPad'),wide=$('#wide'),aside=$('aside')
- const menus=new Map([[$('#settings'),$('#preferences')],[$('#drone'),$('#travel')],[$('#sights'),aside]])
+ const prefs=$('#preferences')
+ const menus=new Map([[$('#drone'),$('#travel')],[$('#sights'),aside]])
+ for(const b of tools.querySelectorAll('[data-pref]'))menus.set(b,prefs)
  const px=n=>Math.round(n)+'px'
  let current
  function align(){
@@ -58,7 +60,14 @@ export function panels($,hide,travel){
   if(!target)return
   const r=tools.getBoundingClientRect(),w=target.offsetWidth
   const x=r.left>=w+16?r.left-w-10:r.right+10
-  target.style.left=px(clamp(x,6,innerWidth-w-6))
+  const left=clamp(x,6,innerWidth-w-6)
+  target.style.left=px(left)
+  if(target===prefs){
+   const box=pad.getBoundingClientRect()
+   const above=left<box.right&&left+w>box.left&&box.top-r.top>240
+   const limit=above?px(box.top-r.top-10):''
+   if(prefs.style.maxHeight!==limit)prefs.style.maxHeight=limit
+  }
   target.style.top=px(clamp(r.top,6,innerHeight-target.offsetHeight-6))
   if(target===aside)window.dispatchEvent(new Event('panelmove'))
  }
@@ -69,14 +78,20 @@ export function panels($,hide,travel){
    const show=b===button
    b.setAttribute('aria-expanded',String(show))
    if(menu===aside)hide(!show)
-   else menu.hidden=!show
+   else if(menu!==prefs)menu.hidden=!show
+  }
+  prefs.hidden=menus.get(button)!==prefs
+  if(!prefs.hidden){
+   $('#prefTitle').textContent=button.getAttribute('aria-label')
+   section(button.dataset.pref)
   }
   align()
  }
  for(const [b,menu] of menus){
   b.onclick=()=>open(current===b?null:b)
-  if(menu!==aside)new ResizeObserver(align).observe(menu)
  }
+ const observer=new ResizeObserver(align)
+ observer.observe(prefs);observer.observe($('#travel'))
  $('#fold').onclick=()=>open(null)
  $('#travel').onclick=e=>{
   const choice=e.target.closest('[data-trip]')
@@ -97,6 +112,12 @@ export function panels($,hide,travel){
    e.stopImmediatePropagation();const b=current;open(null);b.focus()
   }
  },true)
+ const fold=$('#padFold')
+ fold.onclick=()=>{
+  const folded=pad.classList.toggle('folded')
+  fold.setAttribute('aria-expanded',String(!folded))
+  fold.setAttribute('aria-label',folded?'Развернуть управление картой':'Свернуть управление картой')
+ }
  for(const panel of [tools,pad]){
   const grip=panel.querySelector('.grip')
   let drag
