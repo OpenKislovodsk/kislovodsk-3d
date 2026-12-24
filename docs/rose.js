@@ -1,5 +1,5 @@
 // Street details approximated from 2025 views of Rozy Lyuksemburg.
-import {noStop} from './rebrova.js?v=2'
+import {noStop} from './rebrova.js?v=123'
 export function roseBays(){
  return [[-951,-974,0,0],[-951,-967,0,0],[-943,-977,3.14,0],[-943,-970,3.14,0],[-943,-963,3.14,0],[-944.6,-956,2.89,0],
   [-896,-647.3,1.246,0],[-869,-638.25,1.246,0],[-863,-636.23,1.246,0],

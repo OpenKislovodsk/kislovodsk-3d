@@ -31,7 +31,7 @@ export async function loadModels(sites){
   while(next<sites.length){
    const [name]=sites[next++]
    try{
-    const url=new URL('./monuments/'+name+'.glb?v='+(['circus','krugozor'].includes(name)?4:['station','colonnade','narzan'].includes(name)?3:2),import.meta.url)
+    const url=new URL('./monuments/'+name+'.glb?v='+(name==='krugozor'?6:name==='station'?5:name==='circus'?4:['colonnade','narzan','emergency'].includes(name)?3:2),import.meta.url)
     const bytes=await readAsset(url,{signal:AbortSignal.timeout(6500)})
     assets.set(name,decodeModel(bytes))
    }catch(e){console.warn('Встроенная модель',name,e)}

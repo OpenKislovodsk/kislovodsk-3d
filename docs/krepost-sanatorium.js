@@ -1,5 +1,7 @@
 // Mira 9. The southwest facade and the service wings follow the official
 // aerial panorama. Block positions and orientations follow the mapped outlines.
+// Ракурсы со стороны входа: https://www.kurort26.ru/sanatorium/kislovodsk/krepost_kislovodsk/gallery/
+export const krepostBuildings=new Set([1758,1763,1769])
 const wall='#e0dbce',cream='#f1eee1',stone='#b9b4a7',roof='#555e5b'
 const glass='#53666a',deepGlass='#34484d',ivory='#f4f0e4'
 
@@ -99,6 +101,18 @@ export function krepostSanatorium(art,height,name){
  wing(art,height,-231,490,-.308,53.7,23.9,12.4)
  const pavilion=wing(art,height,-282,515,1.291,31.5,21.3,10.4,true)
  pavilion.sign(0,5.9,10.78,8.3,.8,'САНАТОРИЙ «КРЕПОСТЬ»','#6e4330','#f1e8d8',true)
+ // Сад у юго-западного фасада. Красные цветники и голубые шары
+ // выделяют подход к крыльцу на фоне светлой облицовки.
+ for(const [x,z,w] of [[-254,529,12],[-248,540,9],[-266,542,11]]){
+  const bed=art.place(x,height(x,z),z,1.26)
+  bed.box(0,.11,0,w,.31,3.8,stone)
+  bed.box(0,.29,0,w-.3,.21,3.5,'#567236')
+  for(let i=0;i<w*2;i++)for(let j=0;j<5;j++){
+   const tone=['#b72e2a','#d23826','#dc5030'][(i+2*j)%3]
+   bed.part('hedge',.5*i-w/2+.28,.52,.64*(j-2),.61,.51,.75,tone)
+  }
+  for(const s of [-1,1])bed.part('orb',s*w*.29,.8,0,1.12,1.01,1.03,'#50949f')
+ }
  const entry=art.place(-288,height(-288,533),533,-.27)
  entry.box(0,2.75,0,8.25,.34,4.44,roof)
  for(const x of [-3.74,3.74])entry.box(x,1.32,1.73,.29,2.8,.29,stone)

@@ -11,6 +11,44 @@ function sections(roads,draw){
   draw(x,z,hypot(u,v),atan2(v,u))
  }
 }
+// Стыки двух участков у башни, под навесом и перед лестницей.
+const apron=[
+  0,-244,17,-251,56,-260,81,-170,89,-156,95,-137,98,-121,
+  61,-112,46,-115,35,-128,27,-137,18,-150,12,-162,5,-180,1,-201
+]
+const warm=[1,-211,19,-210,42,-174,53,-151,62,-136,68,-123,61,-112,
+ 46,-115,35,-128,27,-137,18,-150,12,-162,5,-180,1,-201]
+
+export function addStationPaving(add){
+ add(apron,'#aaa8a3')
+ add(warm,'#cfab87')
+}
+
+export function paintStationPaving(c,fine){
+ if(!fine)return
+ // Фактура в координатах города без разрыва при смене масштаба.
+ // Швы идут вдоль фасада, а не по строкам растра.
+ c.save()
+ c.beginPath()
+ for(let i=0;i<apron.length;i+=2)c.lineTo(apron[i],apron[i+1])
+ c.closePath()
+ c.clip()
+ c.translate(64,-139)
+ c.rotate(-.302)
+ const tile=document.createElement('canvas')
+ tile.width=tile.height=128
+ const g=tile.getContext('2d')
+ g.fillStyle='#6353423d'
+ g.fillRect(0,0,128,3)
+ g.fillRect(0,64,128,3)
+ g.fillRect(0,0,3,64)
+ g.fillRect(64,64,3,64)
+ c.fillStyle=c.createPattern(tile,'repeat')
+ c.scale(.86/128,.86/128)
+ c.fillRect(-17000,-23000,28000,37000)
+ c.restore()
+}
+
 export function paintStationDrive(c,roads){
  c.save()
  sections(roads,(x,z,l,a)=>{

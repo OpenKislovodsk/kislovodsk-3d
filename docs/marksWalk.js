@@ -1,5 +1,5 @@
 // Pedestrian descent below the Philharmonic and the chapel garden.
-import {lamp} from './kurortNorth.js?v=2'
+import {lamp} from './kurortNorth.js?v=5'
 const {cos,sin,hypot,PI}=Math
 const cream='#f1dbb5',stone='#b19571',iron='#343b3e'
 export function paintMarks(c,roads){

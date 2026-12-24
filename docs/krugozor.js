@@ -1,7 +1,67 @@
 // Main guest block, dining pavilion and the stepped western accommodation.
 // Their outlines follow city.b 147, 195 and 12664 respectively.
+// План территории — https://www.krugozor.su/3d_plan.html
+// Клумбы, козырьки и входные площадки — https://www.krugozor.su/gallery.html
+// Павильон — https://www.krugozor.su/byvet.html
+import {terrainSurface} from './clearance.js?v=116'
 const {PI,sin,cos}=Math
 const cream='#f6dfb2',frame='#fffaeb',red='#b4644e',roof='#545a5f',pane='#385364',iron='#434045',gold='#dcb264'
+// Террасы между корпусами, без переноса отметок на улицу Клары Цеткин.
+export function krugozorGrade(x,z,original){
+ if(x<530||x>750||z< -820||z> -680)return original
+ const level=(cx,cz,rx,rz,y)=>{
+  const d=Math.max(Math.abs(x-cx)-rx,Math.abs(z-cz)-rz)
+  const t=Math.min(1,Math.max(0,d/17))
+  original+=(y-original)*(1-t*t*(3-2*t))
+ }
+ level(700,-731,28,21,-3.6)
+ level(579,-755,23,19,-7.6)
+ level(638,-768,23,19,-5.5)
+ level(611,-791,13,20,-6.9)
+ level(625,-718,10,16,-6.9)
+ return original
+}
+// Аллеи от двух входов к корпусам, площадкам и питьевому павильону.
+const walks=[
+ [2.8,596,-699,590,-712,585,-725,581,-737],
+ [3,590,-712,609,-706,630,-701,645,-700,665,-701,674,-694,677,-684],
+ [2.9,674,-694,687,-700,689,-710,694,-718],
+ [2.2,609,-706,613,-697,627,-696,631,-709,635,-731,639,-746],
+ [2.4,645,-700,643,-706,639,-721,642,-734,639,-746,640,-758],
+ [2.1,639,-746,629,-753,625,-769,618,-778,620,-789],
+ [2.2,581,-737,574,-742,556,-740,550,-733,544,-730,540,-738,547,-745,556,-740],
+ [2.2,574,-742,585,-731,597,-736,611,-746,619,-751],
+ [2.2,574,-742,553,-751,543,-767,548,-782,557,-790,570,-791],
+ [2.4,557,-790,579,-797,599,-789,601,-781,618,-778],
+ [2.3,687,-700,698,-696,704,-692],
+ [1.9,635,-731,645,-728,650,-730],
+ [2.1,665,-701,665,-705],
+ [2.1,650,-700,647,-705]
+]
+export function paintKrugozor(c){
+ c.save()
+ c.lineCap=c.lineJoin='round'
+ for(const [width,...a] of walks){
+  c.beginPath()
+  c.moveTo(a[0],a[1])
+  for(let i=2;i<a.length;i+=2)c.lineTo(a[i],a[i+1])
+  c.strokeStyle='#a88d75';c.lineWidth=width+.27;c.stroke()
+  c.strokeStyle='#dfc4a8';c.lineWidth=width;c.stroke()
+ }
+ c.restore()
+}
+export function krugozorClear(x,z){
+ if(x<530||x>755||z< -815||z> -672)return false
+ if(Math.abs(x-640)<20&&Math.abs(z+767)<15||Math.abs(x-612)<12&&Math.abs(z+791)<17)return true
+ if(Math.abs(x-625)<9&&Math.abs(z+718)<12||Math.hypot(x-621,z+755)<6.4)return true
+ if(Math.abs(x-645)<11&&Math.abs(z+710)<10||Math.abs(x-664)<9&&Math.abs(z+710)<9)return true
+ for(const [w,...a] of walks)for(let i=2;i<a.length;i+=2){
+  const u=a[i]-a[i-2],v=a[i+1]-a[i-1],dx=x-a[i-2],dz=z-a[i-1]
+  const t=Math.min(1,Math.max(0,(u*dx+v*dz)/(u*u+v*v)))
+  if(Math.hypot(dx-u*t,dz-v*t)<w*.5+1.4)return true
+ }
+ return false
+}
 export function krugozor(s,height){
  s.level('spa',2200)
  const base=height(702,-730),p=s.place(702.5,base,-730,.593)
@@ -23,7 +83,7 @@ export function krugozor(s,height){
    o.box(0,h+.47,side*d/2,w+.8,.29,.17,'#757d82')
   }
  }
- body(p,51.9,18,21.9,'#c67e64')
+ body(p,51.9,18,21.9,'#d7a078')
  for(const k of [-1,1]){
   const f=p.frame(0,0,9*k,k===1?0:PI)
   for(let j=-7;j<=7;j++){
@@ -65,6 +125,9 @@ export function krugozor(s,height){
   }
   const end=p.frame(k*25.96,0,0,-k*PI/2)
   for(let j=-2;j<=2;j++)for(let i=0;i<6;i++)window(end.frame(j*3.3,2.51+i*3.32,0),1.69,1.83,i%2)
+  for(let j=0;j<5;j++)end.box(0,4.37+j*3.32,.14,18.24,.18,.56,cream)
+  for(let j=-2;j<=2;j++)window(end.frame(j*3.3,20.96,0),2.73,1.31,j%2)
+  for(let j=-3;j<=3;j++)end.box(2.48*j,10.86,.076,.11,21.73,.21,'#c49474')
  }
  const entry=p.frame(0,0,9.06)
  entry.box(0,12.8,-.24,13.45,.41,.6,'#d7a27d')
@@ -85,6 +148,13 @@ export function krugozor(s,height){
   q.box(0,.26,0,1.31,.086,.44,'#9e7552')
  }
  entry.box(0,4.57,2.53,13.26,.17,5.93,gold)
+ for(const x of [-5.9,-3.9,-1.9,1.9,3.9,5.9]){
+  entry.box(x,3.94,5.06,.17,.09,.23,'#f6edb4',0,0,1)
+  entry.rod(x,4.2,5.33,x,3.62,5.33,.028,iron)
+  entry.part('cup',x,3.52,5.33,.56,.33,.56,'#6c4f42')
+  entry.part('hedge',x,3.71,5.33,.68,.34,.69,'#4a6b38')
+  for(let j=0;j<7;j++)entry.part('orb',x+.27*cos(j),3.63+.09*sin(j),5.33+.27*sin(j),.19,.21,.22,'#c33f49')
+ }
  for(let k of [-1,1])for(let x of [4.86,5.51])entry.cyl(k*x,2.08,4.87,.19,4.08,iron)
  entry.sign(0,4.21,5.42,6.44,.62,'КРУГОЗОР',cream,roof)
 
@@ -175,7 +245,7 @@ export function krugozor(s,height){
  }
  // A paved court, yellow benches, globe lamps and the clipped beds
  // visible in the entrance photographs. Keep their bases on the terrain.
- const ground=(x,z)=>height(x,z)+.07
+ const ground=(x,z)=>terrainSurface(height,x,z)+.07
  const point=(q,u,v,a=0)=>{
   const [x,,z]=q.world(u,0,v)
   return s.place(x,ground(x,z),z,a)
@@ -184,8 +254,11 @@ export function krugozor(s,height){
  s.level('land',750)
  for(let j=0;j<20;j++){
   const f=point(apron,0,j*.86,.593)
-  f.box(0,-.02,0,10.4,.16,.93,j%2?'#cbab89':'#e3c5a5')
-  for(let k=-4;k<=4;k++)f.box(k*1.15,.075,0,.19,.018,.91,j%2?'#d7bea3':'#c4937c')
+  f.box(0,-.02,0,10.4,.16,.93,j%2?'#d3b59a':'#e3c5a5')
+  for(let k=-4;k<=4;k++){
+   f.box(k*1.15,.075,0,.12,.018,.91,j%2?'#d7bea3':'#c4937c')
+   if(j%4===1)f.box(k*1.15+.57,.076,0,.52,.018,.52,'#b58774')
+  }
  }
  for(const k of [-1,1]){
   for(const j of [3,12]){
@@ -197,6 +270,11 @@ export function krugozor(s,height){
   for(const z of [1.6,10,18]){
    const f=point(apron,k*6,z,.593)
    f.cyl(0,1.55,0,.12,3.22,iron)
+   f.rod(0,2.49,0,k*.52,2.49,0,.055,iron)
+   f.rod(k*.52,2.49,0,k*.52,2.12,0,.029,iron)
+   f.part('cup',k*.52,2,0,.5,.31,.49,'#6c4b38')
+   f.part('hedge',k*.52,2.12,0,.63,.34,.62,'#516d3b')
+   for(let j=0;j<6;j++)f.part('orb',k*.52+.24*cos(j),2.06+.13*sin(j),.24*sin(j),.2,.19,.19,'#d03644')
    for(const x of [-.36,.36]){
     f.rod(0,2.89,0,x,3.17,0,.073,iron)
     f.part('orb',x,3.4,0,.56,.59,.56,'#fff9e3',0,0,1)
@@ -237,4 +315,147 @@ export function krugozor(s,height){
    if(j)pond.rod(x-.44,1.32-.032*(x-.44)**2+1.21,z,x,y+1.21,z,.076,iron)
   }
  }
+ grounds(s,height,point,entry,w)
+}
+
+// Треугольный цветник главного корпуса и круглая клумба у корпуса «Люкс».
+function grounds(s,height,point,entry,w){
+ const place=(x,z,a=0)=>s.place(x,terrainSurface(height,x,z)+.08,z,a)
+ const red='#be4743',flower=['#e5b936','#a04162','#dc5b47','#f3dc53','#8b5790']
+ s.level('trees',540)
+ function flowers(f,x,z,i){
+  f.part('hedge',x,.18,z,.52,.31,.46,'#54763c')
+  f.part('orb',x,.33,z,.32,.12,.32,flower[i%5])
+ }
+ const bed=point(entry,-11.3,11,.593)
+ for(let row=0;row<10;row++){
+  const width=10-row
+  for(let j=0;j<width;j++)flowers(bed,(j-width/2)*.46,(row-5)*.47,row<2?0:row<4?4:row<7?2:3)
+ }
+ const round=point(w,-13,24,-.64)
+ round.cyl(0,.1,0,6.24,.23,'#54462d')
+ for(let row=1;row<=5;row++){
+  const r=.55*row
+  for(let j=0;j<row*8;j++)flowers(round,r*cos(j*PI/(4*row)),r*sin(j*PI/(4*row)),[0,4,1,2,3][row-1])
+ }
+ round.part('orb',0,.46,0,1.1,.78,1.1,'#527836')
+ for(const [x,z,r] of [[574,-721,1],[577,-719,1.25],[590,-717,.9],[595,-721,1.16],[587,-731,.93],[580,-734,.85]]){
+  const f=place(x,z)
+  f.cyl(0,.4,0,.14,.93,iron)
+  f.part('orb',0,1,0,r,r,r,'#516e35')
+ }
+ s.level('spa',1200)
+ // К2, К6, К3 и К4. Ось кровли параллельна длинной стене.
+ for(const [x,z,a,width,depth] of [[664,-710.5,.38,10.7,9.8],[645,-711,.27,11.3,11.5],
+    [649,-738,.22,9.2,14.3],[565,-797,.1,18.5,9.8]]){
+  const f=place(x,z,a)
+  f.box(0,2.8,0,width,9.2,depth,'#e9d2a8')
+  f.box(0,7.55,0,width+.46,.28,depth+.51,frame)
+  f.part('mansard',0,8.65,0,width+.87,2.25,depth+.87,red)
+  for(let k=0;k<4;k++){
+   const span=k%2?depth:width,b=k%2?width:depth
+   const side=f.frame(0,0,0,k*PI/2).frame(0,0,b/2)
+   const columns=Math.round(span/3.1)
+   side.box(0,3.75,.09,span,.19,.23,cream)
+   for(let j=0;j<columns;j++){
+    const u=(j+.5-columns*.5)*span/columns
+    for(let i=0;i<2;i++){
+     if(k===0&&i===0&&j===1)continue
+     side.box(u,2+i*3.52,.03,1.92,2.06,.19,frame)
+     side.box(u,2+i*3.52,.141,1.69,1.82,.07,pane)
+     side.box(u,2+i*3.52,.19,.048,1.9,.06,frame)
+    }
+   }
+   if(!k){
+    const u=(1.5-columns*.5)*span/columns
+    side.box(u,1.4,.13,1.62,2.69,.21,iron)
+    side.box(u,3.02,.64,2.37,.19,1.58,red)
+    side.box(u,.17,.72,2.5,.37,1.55,'#917d69')
+   }
+  }
+ }
+ // Д1. Спортивный зал с высокими окнами и торцевым входом.
+ const gym=place(612,-719,.29)
+ gym.box(0,2.35,0,7.25,8.94,22.7,'#ecd2a8')
+ gym.box(0,6.88,0,7.72,.34,23.11,cream)
+ gym.part('mansard',0,7.77,0,8.15,1.72,23.44,'#884c42')
+ for(const k of [-1,1]){
+  const side=gym.frame(k*3.62,0,0,-k*PI/2)
+  for(let j=-3;j<=3;j++){
+   const x=j*2.98
+   side.box(x,3.67,.03,2.4,3.57,.16,frame)
+   side.box(x,3.67,.13,2.23,3.41,.07,pane)
+   for(let i=-1;i<=1;i++)side.box(x,3.67+i*1.16,.18,2.23,.05,.049,frame)
+   side.box(x,3.67,.19,.056,3.51,.073,frame)
+  }
+ }
+ gym.box(0,1.62,11.42,2.46,3.24,.31,'#835448')
+ gym.box(0,3.44,12.18,3.82,.16,1.64,cream)
+ // Д2. Небольшой павильон с красной кровлей напротив К1.
+ const pavilion=place(675,-690,.23)
+ pavilion.box(0,1.21,0,7.6,4.97,5.2,'#f1e2bf')
+ pavilion.box(0,3.69,0,8.27,.23,5.81,cream)
+ pavilion.part('pyr',0,4.68,0,8.64,1.94,6.12,red)
+ for(let k=0;k<4;k++){
+  const f=pavilion.frame(0,0,0,k*PI/2).frame(0,0,k%2?3.8:2.6)
+  const n=k%2?2:3
+  for(let j=0;j<n;j++){
+   const u=(j-(n-1)*.5)*2.19
+   f.box(u,1.78,.05,1.96,2.49,.16,frame)
+   f.box(u,1.78,.16,1.81,2.35,.08,pane)
+   f.box(u,2.4,.21,1.84,.097,.061,frame)
+   f.box(u,1.78,.21,.076,2.35,.061,frame)
+  }
+ }
+ const front=pavilion.frame(0,0,-2.6,PI)
+ front.box(0,1.5,.24,1.78,2.94,.17,'#3d5258')
+ front.box(0,1.48,.36,.08,2.94,.05,frame)
+ front.box(0,3.12,.81,3.15,.14,1.62,cream)
+ front.sign(0,3.37,.32,3.59,.41,'БЮВЕТ','#603b2c','#edddbf',true)
+ front.box(0,.1,.94,3.04,.26,1.77,'#ac9982')
+ for(const side of [-1,1])front.cyl(side*1.35,1.51,1.46,.13,3.11,iron)
+ s.level('land',700)
+ // Солнечная терраса с двумя отдельными бассейнами за корпусом К3.
+ const terrace=place(640,-767,.19)
+ terrace.box(0,-.63,0,30,1.37,17.6,'#d7bca0')
+ for(const [x,width,depth] of [[-5.65,15.5,9.7],[8.65,6.32,5.85]]){
+  const f=terrace.frame(x,0,0)
+  f.box(0,.14,0,width+.8,.28,depth+.8,frame)
+  f.box(0,.285,0,width,.036,depth,'#59aec4')
+  for(const k of [-1,1]){
+   f.box(0,.31,k*depth/2,width+.27,.14,.28,'#82a3ac')
+   f.box(k*width/2,.31,0,.28,.14,depth+.27,'#82a3ac')
+   f.rod(k*.32,.18,depth/2-.4,k*.32,1.09,depth/2,.056,iron)
+   f.rod(k*.32,1.09,depth/2,k*.32,.33,depth/2+.33,.056,iron)
+  }
+ }
+ for(let j=-4;j<=4;j++){
+  const f=terrace.frame(j*2.93,0,-6.89)
+  f.box(0,.48,0,.78,.085,1.83,frame)
+  f.box(0,.7,-.74,.77,.1,.67,frame,0,0,0,.78)
+  for(const k of [-1,1])f.box(0,.27,k*.65,.62,.43,.08,'#936f58')
+ }
+ for(const [x,z,width,length] of [[625,-718,10,17],[611,-791,16,28]]){
+  const f=place(x,z,.21)
+  f.box(0,-.46,0,width,1.15,length,'#6a8f62')
+  for(const k of [-1,1]){
+   f.box(0,.129,k*(length/2-1),width-1.4,.022,.09,frame)
+   f.box(k*(width/2-.7),.129,0,.09,.024,length-2,frame)
+   f.box(0,.129,k*length*.22,width-1.4,.021,.09,frame)
+   f.cyl(k*(width/2-.51),.68,0,.11,1.26,iron)
+  }
+  f.box(0,.12,0,.09,.026,length*.44,frame)
+  f.box(0,.76,0,width-1.03,.91,.076,'#385947')
+  f.box(0,1.21,0,width-1.06,.09,.1,frame)
+ }
+ // Беседка в нижнем парке, у дорожки вдоль западного ограждения.
+ const gazebo=place(550,-733)
+ gazebo.cyl(0,-.58,0,6.8,1.68,'#d9c6ad')
+ gazebo.part('spire',0,3.48,0,7.15,2.05,'#a74d37')
+ for(let i=0;i<8;i++){
+  const f=gazebo.frame(0,0,0,i*PI/4)
+  f.cyl(0,1.43,2.95,.23,2.85,frame)
+  if(i!==1)f.box(1.04,.89,2.51,2.2,.21,.24,'#926343',-.39)
+ }
+ s.level('land')
 }

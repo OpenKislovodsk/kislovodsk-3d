@@ -1,7 +1,7 @@
 // Lower Park from the Colonnade to the Mirror Pond. Ground observations:
 // https://yandex.com/maps/11062/kislovodsk/?ll=42.71940%2C43.89566&z=17&l=sat
 // Positions of the surfaced walks use the existing map centrelines.
-import {bench,lamp} from './kurortNorth.js?v=2'
+import {bench,lamp} from './kurortNorth.js?v=5'
 import {mirrorPondOutline} from './glass-stream.js?v=5'
 
 const {hypot,min,max,cos,sin}=Math

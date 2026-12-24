@@ -1,6 +1,6 @@
 import {landau} from './landau.js?v=1'
 import {cathedralSDF} from './plaza.js?v=41'
-import {cupola} from './architecture.js?v=29'
+import {cupola} from './architecture.js?v=32'
 const {abs,min,max,floor,cos,sin,PI,hypot,atan2}=Math
 const plaster='#fff9e9',stone='#dec094',slate='#637983',bronze='#645142',metal='#5c6765',water='#59c3cf',gold='#e6b959',leaf='#367345'
 function col(o,x,z,h,r=.35,c=plaster){
@@ -89,11 +89,6 @@ function main(studio,at,height){
   for(let i=0;i<=3;i++)for(let z of [-1.61,1.61])col(air,s*(4.4+i*2.15),z,4.44,.24)
   air.box(s*7.9,4.68,0,8.3,.48,4.19,plaster)
  }
- let src=at(-25,-725,.11)
- src.box(0,2.64,0,11.7,5.76,10.9,'#e1be94')
- src.part('orb',0,5.63,0,11.67,5.33,10.79,slate);src.box(0,1.45,5.54,2.83,3,.22,bronze)
- for(let x of [-3,-1.85,1.85,3])col(src,x,6.75,4.53,.25)
- src.part('pyr',0,5.32,6.32,8,1.72,3.5,plaster)
  fountain(at(122,584),4.3)
  cupola(at(1696,-3581),2.8)
  roses(studio,at)
@@ -430,23 +425,6 @@ function portraits(o,i){
  ball(0,y+1,.245,.09,.14,.12)
 }
 function monument(o,i){
- if(i===14){
-  o.box(0,.1,0,6,.47,3.8,slate)
-  for(let k of [-1,1]){
-   o.box(2.12*k,2.52,-.72,.92,5.34,.83,'#999a95')
-   o.box(1.48*k,5.73,-.72,2.2,1.26,.83,'#999a95')
-   o.box(.66*k,6.75,-.72,1.1,.78,.83,'#999a95')
-   o.rod(.35*k,2.2,0,.47*k,1.67,.17,.22,bronze)
-   o.rod(.47*k,1.67,.17,.02*k,1.84,.4,.19,bronze)
-  }
-  o.box(0,7.23,-.72,2.42,.28,.84,'#999a95')
-  o.box(0,4.76,-.72,3.52,.71,.83,'#999a95')
-  o.sign(0,4.77,-.27,3.4,.51,'МЕДИКАМ-ГЕРОЯМ','#f3d683','#737778')
-  o.part('cup',0,1.29,0,1.13,2.12,.73,bronze,0,0,0,PI)
-  o.part('orb',0,2.62,0,.51,.63,.54,bronze)
-  o.part('orb',0,2.83,-.06,.62,.34,.65,bronze)
-  return
- }
  if(i===107){
   for(let k of [-1,1]){
    o.box(k*.95,.28,0,.1,.76,.62,metal)
@@ -742,7 +720,9 @@ function kursaal(studio,height){
   }
  }
 }
-import {stationPlaza} from './railway.js?v=2'
+import {pumpRooms} from './pumpRooms.js?v=3'
+import {medicMemorial} from './medicMemorial.js?v=2'
+import {stationPlaza} from './railway.js?v=5'
 function station16(studio,height){
  const wall='#e9d8c8',trim='#fff1cd',roof='#647079',window='#30414c',iron='#b08556'
  studio.level('public',1850)
@@ -750,11 +730,6 @@ function station16(studio,height){
  // Forecourt, access paving and four lanterns terminate at the station clock.
  // Taper the apron along the kerb of Vokzalnaya.
  const edge=x=>Math.min(14,11+x*.26)
- for(let x=-28;x<39;x++){
-  const d=edge(x)-3.15
-  o.box(x+.5,-.17,3.15+d/2,1.002,1.19,d,'#c7b9a4')
- }
- o.sign(1,7.7,4.97,10,1.22,'КИСЛОВОДСК','#6e4733',trim)
  for(let x of [-22,-12,9,29]){
   const lamp=o.frame(x,0,edge(x)-.48)
   lamp.cyl(0,2.4,0,.15,4.6,metal)
@@ -788,7 +763,7 @@ function station16(studio,height){
   front.rod(5.35*s,11.11,.8,0,13.4,.8,.42,trim)
   for(let i=0;i<9;i++)front.box(s*(i+.5)*.54,11.02+(9-i)*.112,0,.56,(9-i)*.225,1.46,wall)
  }
- front.sign(0,10.05,.87,8.35,1.15,'КИСЛОВОДСК','#6e4733',trim)
+ front.sign(0,10.05,.87,8.35,1.15,'КИСЛОВОДСКЪ','#6e4733',trim)
  const end=o.frame(39,0,3.55,-PI/2)
  for(let x of [-5,0,5])arched(end,x,1,.15,3.67,7.8,trim,window)
  for(let s of [-1,1]){
@@ -808,9 +783,6 @@ function station16(studio,height){
   }else tower.part('pyr',0,13.85,0,5.52,4.9,5.03,roof)
   tower.cyl(0,15,0,.13,4,iron)
  }
- const plaza=o.frame(46,0,0)
- plaza.box(0,-.21,0,14.2,1.67,28,'#b4a895')
- for(let i=0;i<7;i++)plaza.box(i*1.88-6,.64,0,.16,.03,28,trim)
  stationPlaza(studio,height)
  // Copper-coloured lattice braces, lights and standing seams above the main platform.
  studio.level('public',1050)
@@ -1102,9 +1074,9 @@ import {flowerCalendar,lermontovGrotto,lermontovEagle} from './lower-park-landma
 import {middlePark} from './middle-park.js?v=3'
 import {boulevard} from './boulevard.js?v=3'
 import {staircase} from './staircase.js?v=1'
-import {restoreModel} from './model-library.js?v=9'
-import {krugozor} from './krugozor.js?v=3'
-import {citySites,cityCodes,stadiumDetails} from './civic.js?v=3'
+import {restoreModel} from './model-library.js?v=13'
+import {krugozor} from './krugozor.js?v=6'
+import {citySites,cityCodes,stadiumDetails} from './civic.js?v=4'
 export const sites=[
  ...citySites,
  ['olympic',210,-2274,(s,h)=>sports(s,h(210,-2274))],
@@ -1135,6 +1107,8 @@ export function landmarks(studio,atlas,height,scene,models=new Map()){
  }
  let at=(x,z,a=0)=>studio.place(x,height(x,z),z,a)
  main(studio,at,height)
+ medicMemorial(studio,height)
+ pumpRooms(studio,height)
  flowerCalendar(studio,height,scene,atlas.keys.get('p7').n)
  lermontovGrotto(studio,height,{platform:atlas.keys.get('p13').n,grotto:atlas.keys.get('s60').n})
  lermontovEagle(studio,height,atlas.keys.get('s22').n)
@@ -1144,7 +1118,7 @@ export function landmarks(studio,atlas,height,scene,models=new Map()){
  let covered=new Set([...atlas.facades.values()].map(e=>e.rec.code))
  for(let rec of atlas.records){
   const {code,x,z}=rec
-  if(['pineSteps','pineView','teaHouse','p8','p9','s16','s22','s46','miraMuseumSquare','smallCascade'].includes(code))continue
+  if(['s14','s81','pineSteps','pineView','teaHouse','p8','p9','s16','s22','s46','miraMuseumSquare','smallCascade'].includes(code))continue
   if(x===-1124&&z===-1541)continue // Tsandera memorial is built by zanPark
   if(code==='s113')Object.assign(rec,{top:2.6,r:22,a:-.14,p:.28})
   if(code==='s25')Object.assign(rec,{top:3,r:42,a:-1.31,p:.21,alias:'Грот любви Уголок поцелуев'})
@@ -1229,7 +1203,7 @@ export function landmarks(studio,atlas,height,scene,models=new Map()){
    for(let j of [-1,1])p.part('orb',-8,1.68,j*.72,.48,.42,.49,plaster)
   }else if([23,32,36].includes(i)){
    p.cyl(0,.32,0,3.4,.74,stone);p.box(0,3.1,0,.32,5.79,.31,plaster);p.box(0,4.27,0,3.18,.34,.29,plaster)
-  }else if([12,27,70,75,76,77,81,89,126,127,131].includes(i)){
+  }else if([12,27,70,75,76,77,89,126,127,131].includes(i)){
    studio.level('public',1800)
    if(i===27||i===77||i===89){
     p.cyl(0,-.44,0,14,1.3,stone)
@@ -1241,13 +1215,6 @@ export function landmarks(studio,atlas,height,scene,models=new Map()){
      let t=n*PI/6
      p.part('orb',1.04*cos(t),2.79+1.04*sin(t),6.69,.54,.48,.18,n%2?'#eda469':'#90bac4')
      p.rod(0,2.79,6.69,cos(t),2.79+sin(t),6.69,.09,bronze)
-    }
-   }else if(i===81){
-    gazebo(p,4.1,4.6,slate)
-    for(let n=0;n<3;n++){
-     const a=p.frame(0,0,0,n*PI*2/3)
-     a.box(0,1.42,.58,2.14,2.84,.17,'#3b3e40');a.box(0,.72,.87,2.19,.25,.56,stone)
-     a.sign(0,2.13,.68,1.83,.34,['СЛАВЯНОВСКАЯ','НАРЗАН','ЕССЕНТУКИ-4'][n],gold,'#393c3e')
     }
    }else if(i===131){
     gazebo(p,4.26,5.76,'#354652')
