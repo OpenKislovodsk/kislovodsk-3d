@@ -444,8 +444,10 @@ import {parkRoutes} from './terrenkur.js?v=127'
 import {railwayScenery,terminusPlatformOffset,stationPlatformWalks} from './railway.js?v=5'
 import {updateBoulevard,boulevardClear} from './boulevard.js?v=123'
 import {goldenEagle} from './eagle.js?v=131'
-import {walk} from './walk.js?v=122'
-import {movement,keyboardNavigation} from './movement.js?v=132'
+import {walk} from './walk.js?v=133'
+import {groundWalls,buildingParts} from './ground-walls.js?v=133'
+import {handlebars} from './handlebars.js?v=133'
+import {movement,keyboardNavigation} from './movement.js?v=133'
 import {drone,MACH,groundSpeed} from './drone.js?v=132'
 import {panels,sightList} from './panels.js?v=127'
 import {clearance} from './clearance.js?v=122'
@@ -466,6 +468,19 @@ import {trafficPlan,signalLights} from './junctions.js?v=36'
 let trafficControl,signalUpdate,routeSign
 import conflicts from './conflicts.js?v=10'
 import {trafficRoutes,demand} from './traffic.js?v=15'
+let streetWalls,rider,bars
+function streetBlocked(x,z){
+ if(!streetWalls){
+  const shells=buildingParts(scene,complex.house,obstacles.ground)
+  streetWalls=groundWalls(city.b,shells,museumGatePassage)
+ }
+ return streetWalls(x,z)
+}
+streetBlocked.slide=(...args)=>streetWalls.slide(...args)
+function renderStreet(){
+ gl.render(scene,cam)
+ if(rider)bars.draw(gl,performance.now(),cam.aspect,night,demo||keyboard?.moving?rider.steer:0,measuredKph)
+}
 let obstacles,walkers,nearCars,updateBoulevardPair
 import {busTerminal,busTerminalAlias,drawTerminal,prepareTerminal,terminalBays,terminalBuilding,terminalView,terminalWalks} from './bus-terminal.js?v=1'
 import {isZmkBuilding,paintZmk,zmk} from './zmk.js?v=2'
@@ -486,7 +501,7 @@ import {mayrveda,mayrvedaGrade,prepareMayrveda} from './mayrveda.js?v=2'
 import {kurortEast,paintKurortEast} from './kurortEast.js?v=2'
 import {prepareKavkazHotel,kavkazHotel,kavkazGrade} from './kavkazHotel.js?v=2'
 import {krugozorGrade,paintKrugozor,krugozorClear} from './krugozor.js?v=6'
-import {studio} from './studio.js?v=125'
+import {studio} from './studio.js?v=133'
 import {cottage} from './cottage.js?v=113'
 import {pobedy124} from './pobedy124.js?v=1'
 import {pobedy134} from './pobedy134.js?v=1'
@@ -2963,7 +2978,7 @@ function frame(t){
  if(needsShadow){gl.shadowMap.needsUpdate=true;needsShadow=false}
  updateCable(t*.001,on.public&&dist<6100)
  honeyWaters.update(t*.001,night,cam.position)
- updateEarth.tick(t,exposure.solar,night);waters.update(t*.001,night,exposure.snow);glassJet.update(t*.001,night,exposure.snow);parkJets(t,winter);resortJets(t,winter||!on.houses||!on.spa);gl.render(scene,cam);last=t;countFrame(t)
+ updateEarth.tick(t,exposure.solar,night);waters.update(t*.001,night,exposure.snow);glassJet.update(t*.001,night,exposure.snow);parkJets(t,winter);resortJets(t,winter||!on.houses||!on.spa);renderStreet();last=t;countFrame(t)
  // A drag, scroll or shared link can skip the introductory flight.
  if(!controlsReady&&!flight?.intro){
   controlsReady=true
@@ -3123,7 +3138,7 @@ function switchLayer(id,value){
   const ctx=copy.getContext('2d')
   if(ctx){
    // Capture immediately after rendering. WebGL can discard the buffer between frames.
-   gl.render(scene,cam);ctx.drawImage(cv,0,0)
+   renderStreet();ctx.drawImage(cv,0,0)
    if(layerFade){
     const old=layerFade.effect.target
     ctx.globalAlpha=Number(getComputedStyle(old).opacity);ctx.drawImage(old,0,0)
@@ -3383,7 +3398,7 @@ function menu(){
   }
   try{
    // Capture immediately after drawing, before WebGL discards the frame.
-   gl.render(scene,cam)
+   renderStreet()
    cv.toBlob(blob=>{
     if(blob?.type!=='image/jpeg'){notify('Не удалось создать снимок');return}
     const link=document.createElement('a')
@@ -3746,6 +3761,13 @@ function guide(active){
 const trips={walk:[5,1.65],bike:[10,1.55],moto:[50,1.35]}
 function groundPanel(id){
  highlightTrip(id||'map')
+ rider=id==='moto'||id==='bike'?{steer:0}:null
+ if(id)$('#tip').hidden=true
+ if(rider){bars??=handlebars();bars.select(id)}
+ cam.near=id ? .16 : .65;cam.updateProjectionMatrix()
+ $('#flightGuide [data-key=KeyA]').setAttribute('aria-label',rider?'A · Поворот влево':'A · Влево')
+ $('#flightGuide [data-key=KeyD]').setAttribute('aria-label',rider?'D · Поворот вправо':'D · Вправо')
+ $('#flightGuide [data-key=KeyS]').setAttribute('aria-label',rider?'S · Тормоз и медленный задний ход':'S · Назад')
  const active=!!id,step=active?trips[id][0]:5
  eyeHeight=active?trips[id][1]:1.65
  const speed=$('#flightSpeed')
@@ -3885,7 +3907,7 @@ function startDemo(){
   resetGaze()
   if(flying)holdAltitude()
   if(eagleActive){eagle.launch('KeyW');$('#tip').hidden=true}
-  demo={auto:modes.ground?groundTour(obstacles.blocked):eagleActive?eagleTour(atlas):airTour(atlas.keys),last:activityAt}
+  demo={auto:modes.ground?groundTour(streetBlocked):eagleActive?eagleTour(atlas):airTour(atlas.keys),last:activityAt}
  }else{
   releaseAltitude()
   demo={path:resume?pausedDemo.path:orbitPath(dist,yaw,pitch),last:activityAt}
@@ -4072,7 +4094,7 @@ function interact(){
  window.addEventListener('blur',cancelGesture)
  document.addEventListener('visibilitychange',cancelGesture)
  const world={
-  terrain:obstacles.ground,blocked:obstacles.blocked,buildings:city.b,roads:d.r,paths:d.p,
+  terrain:obstacles.ground,blocked:streetBlocked,ride:()=>rider,buildings:city.b,roads:d.r,paths:d.p,
   pilot,attitude,
   camera:{
    read:()=>({X,Z,dist,yaw,pitch,cruise,fov:cam.fov}),
@@ -4080,7 +4102,7 @@ function interact(){
   }
  }
  modes=movement(world,{drone,eagle:()=>({move:input=>eagle.move(input)}),ground:w=>walk(w,null)})
- keyboard=keyboardNavigation({$,cv,modes,attitude,refresh,flying:()=>flying,plane:()=>flying&&airMode==='plane',
+ keyboard=keyboardNavigation({$,cv,modes,attitude,refresh,flying:()=>flying,plane:()=>flying&&airMode==='plane',riding:()=>!!rider,
   busy:()=>flight||demo||(glide&&!glide.rotation),wake,beam,lit:()=>searchLight.visible,
   begin(code){
    if(eagleActive){

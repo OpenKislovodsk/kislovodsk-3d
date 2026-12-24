@@ -1,4 +1,4 @@
-export function walk({camera,blocked,pilot},speed=1.65){
+export function walk({camera,blocked,pilot,ride=()=>null},speed=1.65){
  const limit=p=>Math.max(-1.35,Math.min(1.35,p))
  return {
   ground:true,
@@ -24,15 +24,27 @@ export function walk({camera,blocked,pilot},speed=1.65){
    v.pitch=limit(v.pitch+dy*.004*pilot.y)
    camera.write(v)
   },
-  move({forward,right,turn,tilt}){
+  move({forward,right,turn,tilt,dt}){
    const v=camera.read()
-   v.yaw+=turn*1.6
+   const vehicle=ride()
+   if(vehicle&&dt){
+    const steer=Math.max(-1,Math.min(1,turn/dt))
+    const speedFactor=1/(1+Math.max(0,pilot.kph-25)*.008)
+    v.yaw+=steer*1.55*speedFactor*dt
+    vehicle.steer=steer
+    right=0
+    if(forward<0)forward*=Math.min(1,5/pilot.kph)
+   }else v.yaw+=turn*1.6
    v.pitch=limit(v.pitch+tilt)
    const c=Math.cos(v.yaw),s=Math.sin(v.yaw)
    const mps=speed??pilot.kph/3.6
    const dx=mps*(right*c-forward*s),dz=-mps*(right*s+forward*c)
    const steps=Math.ceil(Math.hypot(dx,dz)/.2)
    for(let i=0;i<steps;i++){
+    if(blocked.slide){
+     const [u,w]=blocked.slide(v.X,v.Z,dx/steps,dz/steps)
+     v.X+=u;v.Z+=w;continue
+    }
     if(!blocked(v.X+dx/steps,v.Z))v.X+=dx/steps
     if(!blocked(v.X,v.Z+dz/steps))v.Z+=dz/steps
    }

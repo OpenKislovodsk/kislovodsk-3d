@@ -64,6 +64,7 @@ export function studio(scene,record){
    if(finishPart){surface=surface.clone();finishPart(surface,geo)}
    const m=new T.InstancedMesh(geometries[geo],surface,matrices.length/16)
    m.instanceMatrix.array.set(matrices);m.instanceColor=new T.InstancedBufferAttribute(new Float32Array(rgb),3)
+   if(geo==='box'&&indoorLayers.has(layer))m.userData.buildingParts=true
    if(labels)m.userData.labels=labels
    m.castShadow=far>900&&layer!=='water'&&!lit;m.receiveShadow=true;m.computeBoundingSphere()
    scene.add(m);groups.push({m,layer,far})
