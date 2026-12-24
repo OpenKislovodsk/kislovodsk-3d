@@ -1,5 +1,6 @@
+import {pedestrianContacts} from './pedestrianContacts.js?v=1'
 import {crossingLights} from './walk-signals.js?v=2'
-import {carriageway,crosswalks,stepCrossing} from './crosswalks.js?v=7'
+import {carriageway,crosswalks,stepCrossing} from './crosswalks.js?v=8'
 import * as T from './three.module.min.js'
 
 import {party,companion} from './companions.js?v=4'
@@ -153,13 +154,27 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,contr
  bodies.name='Пешеходы';shadows.name='Тени пешеходов'
  const color=new T.Color(),matrix=new T.Matrix4(),clip=new T.Frustum()
  const p=new T.Vector3(),before=new T.Vector3(),after=new T.Vector3(),sphere=new T.Sphere(p,1.22)
- const visible=[],pool=[],cache=new Map()
+ const visible=[],pool=[],cache=new Map(),contacts=pedestrianContacts(),offscreen={}
  bodies.setColorAt(0,color)
  bodies.instanceColor.setUsage(T.DynamicDrawUsage)
  for(const mesh of [bodies,shadows]){
   mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
   mesh.count=0;mesh.frustumCulled=false;mesh.receiveShadow=mesh===bodies
   scene.add(mesh)
+ }
+ function modelType(w){
+  const {walk,seed}=w
+  let type=walk.deck!=null?[1,7,0,8,3][seed%5]:floor(hash(seed+27)*10)
+  if(walk.park&&type===4)type=8
+  if(w.mother||w.family===0)type=1
+  if(w.family===2)type=7
+  if(w.child)return [1,7,8][seed%3]
+  return walk.terminal?w.type:type
+ }
+ function onScreen(range){return range>=.85&&range<=radius&&clip.intersectsSphere(sphere)}
+ function samplePerson(w,key,render){
+  contacts.observe(w,key,modelType(w)<4)
+  if(render)visible.push(w)
  }
  function draw(w,t,cold){
   const {x,y,z,yaw,speed,seed,range,walk}=w
@@ -210,13 +225,7 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,contr
   matrix.set(.32,0,0,x,.32*sx,1,.32*sz,y+.022,0,0,.32,z,0,0,0,1)
   shadows.setMatrixAt(shadows.count++,matrix)
   if(closePeople&&!cold&&!w.owner&&!trekking&&range<(touchDevice?54:83)){
-   // Alternate models at the entrance. Summer outfits stay on the warm map.
-   let type=walk.deck!=null?[1,7,0,8,3][seed%5]:floor(hash(seed+27)*10)
-   if(walk.park&&type===4)type=8
-   if(w.mother||w.family===0)type=1
-   if(w.family===2)type=7
-   if(w.child)type=[1,7,8][seed%3]
-   else if(walk.terminal)type=w.type
+   const type=modelType(w)
    if(closePeople.draw(w,type,top,legs,face,head,shoe,size,phase,sx,sz)){
     if(pack&&(walk.park||w.child)&&type!==3){
      const level=w.child?1.24+bob:(type<4?1.19:1.28)/size**.6+bob
@@ -297,7 +306,8 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,contr
   }
 
  }
- function update(t,camera,hour=13,cold=false){
+ function update(t,camera,hour=13,cold=false,player=null,focus=player){
+  contacts.begin(t,this.enabled?player:null,this.enabled?focus:null)
   visible.length=0
   const eye=camera.position
   const nearby=eye.y-obstacles.ground(eye.x,eye.z)<radius
@@ -312,23 +322,26 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,contr
     const y=obstacles.ground(x,z)-.04
     p.set(x,y+.75,z)
     const range=p.distanceTo(eye)
-    if(range<.85||!clip.intersectsSphere(sphere))continue
-    const w=pool[visible.length]??={}
-    Object.assign(w,{x,y,z,yaw,range,seed,seated:true,idle:true,child:false,solo:false,mother:false,owner:false,walk:{park:true}})
-    visible.push(w)
+    const render=onScreen(range)
+    if(!render&&(!player||range>7))continue
+    const w=render?(pool[visible.length]??={}):offscreen
+    Object.assign(w,{x,y,z,yaw,range,seed,seated:true,idle:true,child:false,solo:false,mother:false,owner:false,family:-1,walk:{park:true}})
+    samplePerson(w,null,render)
    }
    for(const walk of crossings){
     if((walk.x-eye.x)**2+(walk.z-eye.z)**2>(radius+12)**2)continue
     for(const agent of walk.walkers){
      if(hash(agent.seed+11)>daylight)continue
-     stepCrossing(walk,agent,control,t)
+     const key=agent
+     stepCrossing(walk,agent,control,t,contacts.held(key)?contacts.delay:0)
      p.set(agent.x,obstacles.ground(agent.x,agent.z)+.86,agent.z)
      const range=p.distanceTo(eye)
-     if(range<.85||range>radius||!clip.intersectsSphere(sphere))continue
-     const w=pool[visible.length]??={}
+     const render=onScreen(range)
+     if(!render&&(!player||range>7))continue
+     const w=render?(pool[visible.length]??={}):offscreen
      Object.assign(w,{walk,range,x:p.x,y:p.y-.86,z:p.z,seed:agent.seed,yaw:agent.yaw,speed:agent.speed,
-      idle:agent.idle,elapsed:agent.elapsed,solo:true,child:false,owner:false,family:-1,seated:false,mother:false})
-     visible.push(w)
+      idle:agent.idle||contacts.held(key),elapsed:agent.elapsed,solo:true,child:false,owner:false,family:-1,seated:false,mother:false})
+     samplePerson(w,key,render)
     }
    }
    const ix=floor(eye.x/cell),iz=floor(eye.z/cell),span=ceil(radius/cell)+1
@@ -354,7 +367,8 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,contr
        const span=length-2*margin
        const cycle=loop?length:2*span
        const offset=cycle*(k+hash(walk.seed+7))/count
-       const distance=(offset+t*speed)%cycle
+       const clock=contacts.stepTime(seed,t)
+       const distance=(offset+clock*speed)%cycle
        const s=loop?distance:margin+min(distance,2*span-distance)
        position(path,s,p)
        if((eye.x-p.x)**2+(eye.z-p.z)**2>(radius+2)**2)continue
@@ -378,7 +392,7 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,contr
         const [side,lead,role]=group[m]
         const rank=group.length===4?[1,0,3,2][m]:group.length===3?[1,2,0][m]:m
         const front=(rank-(group.length-1)/2)*.85
-        const along=s+dir*(lead+(front-lead)*pass+(role==='child'?.12*sin(t*1.7+seed+m):0))
+        const along=s+dir*(lead+(front-lead)*pass+(role==='child'?.12*sin(clock*1.7+seed+m):0))
         position(path,loop?(along+length)%length:along,p)
         const ox=cos(angle)*(laneOffset+side*(1-pass)),oz=-sin(angle)*(laneOffset+side*(1-pass))
         if(walk.deck==null&&(obstacles.blocked(p.x+ox,p.z+oz)||roads?.(p.x+ox,p.z+oz))){
@@ -391,14 +405,15 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,contr
         }else{p.x+=ox;p.z+=oz}
         p.y=(deckLevel(walk.deck,p.x,p.z)??obstacles.ground(p.x,p.z))+.86
         const range=p.distanceTo(eye)
-        if(range<.85||range>radius||!clip.intersectsSphere(sphere))continue
-        const w=pool[visible.length]??={}
-        w.idle=false;w.elapsed=null;w.seated=false
+        const render=onScreen(range)
+        if(!render&&(!player||range>7))continue
+        const w=render?(pool[visible.length]??={}):offscreen
+        w.idle=contacts.held(seed);w.elapsed=clock;w.seated=false
         if(walk.terminal)w.type=(walk.seed+k+m)%10
         w.x=p.x;w.y=p.y-.86;w.z=p.z;w.yaw=yaw;w.speed=speed;w.range=range;w.seed=seed+m*101;w.walk=walk
         w.family=group.length===3&&group[1][2]==='child'?m:-1
         w.child=role==='child';w.owner=role==='owner';w.mother=role==='mother';w.solo=group.length===1&&!role
-        visible.push(w)
+        samplePerson(w,seed,render)
        }
       }
      }
@@ -417,5 +432,7 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,contr
   }
   this.active=closePeople?.finish()||bodies.visible
  }
- return {update,ready,enabled:true,active:false}
+ return {update,ready,enabled:true,active:false,
+  blocked(x,z,feet,from){return this.enabled&&contacts.blocked(x,z,feet,from)},
+  speaker:contacts.speak}
 }
