@@ -4,6 +4,7 @@
 
 | Файлы в docs | Источники и условия |
 | --- | --- |
+| cabins.js, cabin-art.js, handlebars.js | Собственная геометрия, рисунки салонов и приборов (MIT). Фото и текстуры из каталогов не включены. Визуальные ориентиры — [панель Икаруса](https://www.bus-bild.de/bild/Bustypen~Stadtbusse~Ikarus%2B280/210896/der-fahrerarbeitsplatz-des-ikarus-280-vom.html), [BMW X5](https://www.press.bmwgroup.com/france/photo/detail/P90331803/Nouvelle-BMW-X5-%E2%80%93-On-location-Marrakech), [Dodge Challenger](https://www.motortrend.com/cars/dodge/challenger/2018/), [Huracán EVO](https://www.lorbek.com.au/recent-sales/details/326812-C000438/2021-lamborghini-huracan-evo-prestige-cars), [УАЗ](https://www.novinky.cz/clanek/auto-automoto-testy-ridili-jsme-legendarni-buchanku-aneb-jak-vypada-model-uaz-452-po-53-letech-17903). Названия и обозначения марок принадлежат их владельцам. |
 | travellers.js, excursion.js | Оригинальные процедурные модели версии 2, приборы и эффекты стекла проекта «Кисловодск 3D» (MIT). |
 | cars/ | [Модели автомобилей, авторы и лицензии](docs/cars/index.html) · Sketchfab / Objaverse. Геометрия упрощена, изменены масштаб и ориентация, материалы перенесены в цвета вершин. Отдельные файлы CC BY-SA сохраняют эту лицензию. |
 | cars/yard/ | [Модели автоколонны и условия распространения](docs/cars/yard/index.html) · Rail Island Factory, Tevy, Mint, JUFF, Lassi Kaukonen. |

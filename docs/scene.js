@@ -444,12 +444,12 @@ import {parkRoutes} from './terrenkur.js?v=127'
 import {railwayScenery,terminusPlatformOffset,stationPlatformWalks} from './railway.js?v=5'
 import {updateBoulevard,boulevardClear} from './boulevard.js?v=123'
 import {garage} from './garage.js?v=201'
-import {excursion} from './excursion.js?v=201'
+import {excursion} from './excursion.js?v=202'
 let tripView,carPicker
 import {goldenEagle} from './eagle.js?v=135'
 import {walk} from './walk.js?v=201'
 import {groundWalls,buildingParts} from './ground-walls.js?v=200'
-import {handlebars} from './handlebars.js?v=133'
+import {handlebars} from './handlebars.js?v=202'
 import {movement,keyboardNavigation} from './movement.js?v=200'
 import {drone,MACH,groundSpeed,margin,cloudBand} from './drone.js?v=200'
 import {panels,sightList} from './panels.js?v=201'
@@ -501,7 +501,8 @@ streetBlocked.slide=(x,z,dx,dz,heading)=>{
 }
 function renderStreet(){
  gl.render(scene,cam)
- if(rider&&groundMode!=='niva'&&tripView?.first)bars.draw(gl,performance.now(),cam.aspect,night,demo||keyboard?.moving?rider.steer:0,measuredKph)
+ tripView.renderCabin(gl,cam,measuredKph,night)
+ if(rider&&groundMode!=='niva'&&tripView?.first)bars.draw(gl,performance.now(),cam.aspect,night,demo||keyboard?.moving?rider.steer:0,measuredKph,gaze)
 }
 let obstacles,walkers,nearCars,updateBoulevardPair
 import {busTerminal,busTerminalAlias,drawTerminal,prepareTerminal,terminalBays,terminalBuilding,terminalView,terminalWalks} from './bus-terminal.js?v=1'
