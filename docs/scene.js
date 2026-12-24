@@ -80,6 +80,8 @@ import {addZelenogorskBase,paintZelenogorsk} from './zelenogorskRoad.js?v=1'
 import {zelenogorskEast} from './zelenogorskEast.js?v=1'
 import {addDonskayaBase,donskayaSurfaceIds,isDonskayaSurface,paintDonskayaSurface} from './donskayaSurface.js?v=1'
 import {donskayaCorner} from './donskayaCorner.js?v=1'
+import {addOlSouthBase,isOlSouthSurface,olSouthSurfaceIds,paintOlSouthSurface} from './olSouthSurface.js?v=1'
+import {olSouthFrontages} from './olSouthFrontages.js?v=1'
 import {kolWest} from './kolWest.js?v=1'
 import {kolPost} from './kolPost.js?v=1'
 import {kolEast,prepareKolEast} from './kolEast.js?v=1'
@@ -456,7 +458,7 @@ import {studio} from './studio.js?v=42'
 import {dress} from './architecture.js?v=19'
 import {ranges,lakeBed,borgustan} from './ranges.js?v=52'
 import {waterfront} from './waterfront.js?v=37'
-import {landmarks,sportsGrade,sites} from './landmarks.js?v=62'
+import {landmarks,sportsGrade,sites} from './landmarks.js?v=63'
 import {ringClearing,isRingPath,addRingPaths,paintRingGround} from './ringMountain.js?v=2'
 import {castleBuildings,castleWater,castleTreeClear,castleCliff,castleComplex,addCastleGround} from './castleGorge.js?v=1'
 import {honeyElevation,westTerrain,honeyDetail,honeyGroundPaint,westLimit} from './honeyTerrain.js?v=1'
@@ -718,7 +720,7 @@ function markings(c,roads,junctions,x,z,b,real,fine){
  c.lineCap='round'
  for(let [extra,color] of [[1.94,real?'#aca698':'#e4dac3'],[1.04,'#827f77'],[.87,'#d1cdc0'],[.52,'#484a4b'],[.17,'#757579'],[0,asphalt]]){
   for(let r of roads){
-   if(r.walk||r.a===d.r[396][2]||r.a===d.r[508][2]||r.a===d.r[530][2]||r.a===d.r[615][2]||r.a===d.r[1674][2]||isDonskayaSurface(r.a,d.r))continue
+   if(r.walk||r.a===d.r[396][2]||r.a===d.r[508][2]||r.a===d.r[530][2]||r.a===d.r[615][2]||r.a===d.r[1674][2]||isDonskayaSurface(r.a,d.r)||isOlSouthSurface(r.a,d.r))continue
    // Kutuzova's residential connector has a pale worn surface and
    // irregular shoulders, rather than the standard arterial kerbs.
    if(r.a===d.r[1008][2]){
@@ -780,6 +782,7 @@ function markings(c,roads,junctions,x,z,b,real,fine){
  if(abs(x+230)<b+111&&abs(z-2150)<b+496)paintReservoir(c,d.r,real,fine)
  if(abs(x+2073)<b+382&&abs(z+260)<b+142)paintZelenogorsk(c,d.r,real,fine)
  if(abs(x-280)<b+440&&abs(z-2050)<b+310)paintDonskayaSurface(c,d.r,real,fine)
+ if(abs(x-550)<b+285&&abs(z-2152)<b+246)paintOlSouthSurface(c,d.r,real,fine)
  if(b<=212&&abs(x-245)<b+120&&abs(z+515)<b+135)paintHill(c,d.r,real,fine)
  if(b<=212&&abs(x-495)<b+184&&abs(z+269)<b+178)paintCascade(c,d.r,real,fine)
  if(b<=212&&abs(x-485)<b+173&&abs(z-53)<b+182)paintVol(c,d.r,real,fine)
@@ -896,7 +899,7 @@ function markings(c,roads,junctions,x,z,b,real,fine){
  for(let r of roads){
   let {w,lanes,split,major,marked}=r
   if(r.a===d.r[530][2]){paintReservoirCenter(c,r.a);continue}
-  if(r.a===d.r[615][2]||isDonskayaSurface(r.a,d.r))continue
+  if(r.a===d.r[615][2]||isDonskayaSurface(r.a,d.r)||isOlSouthSurface(r.a,d.r))continue
   if(r.walk||w<4.5||r.a===d.r[508][2]||r.a===d.r[299][2]||r.a===d.r[361][2])continue
   if(fine){
    for(let sign of [-1,1]){
@@ -1301,11 +1304,12 @@ function roads(){
  add([56,-123,119,-123,155,-114,188,-99,188,-89,158,-98,129,-103,62,-105],'#d4b898')
  add([61,-107,130,-105,152,-98,137,-94,116,-80,100,-76,84,-82,61,-98],'#797979')
  add([152,-88,179,-80,183,-86,160,-97],'#cdb49a')
- for(let [id,[w,n,a]] of d.r.entries())if(id!==396&&id!==508&&id!==530&&id!==615&&id!==1674&&!donskayaSurfaceIds.has(id)&&id!==81&&id!==1685&&!lunaLane(id)&&!parkLane(id)&&!fitnessLane(id)&&!sanLane(id)&&!valleyLane(id)&&!parkClimbLane(id)&&id!==462&&id!==463)add(a,'#fcf3dc',w+3.4)
- for(let [id,[w,n,a]] of d.r.entries())if(id!==396&&id!==508&&id!==530&&id!==615&&id!==1674&&!donskayaSurfaceIds.has(id)&&id!==81&&id!==1685&&!lunaLane(id)&&!parkLane(id)&&!fitnessLane(id)&&!sanLane(id)&&!valleyLane(id)&&!parkClimbLane(id)&&id!==462&&id!==463)add(a,w<4?'#bcb8ae':'#919599',w+.45)
+ for(let [id,[w,n,a]] of d.r.entries())if(id!==396&&id!==508&&id!==530&&id!==615&&id!==1674&&!donskayaSurfaceIds.has(id)&&!olSouthSurfaceIds.has(id)&&id!==81&&id!==1685&&!lunaLane(id)&&!parkLane(id)&&!fitnessLane(id)&&!sanLane(id)&&!valleyLane(id)&&!parkClimbLane(id)&&id!==462&&id!==463)add(a,'#fcf3dc',w+3.4)
+ for(let [id,[w,n,a]] of d.r.entries())if(id!==396&&id!==508&&id!==530&&id!==615&&id!==1674&&!donskayaSurfaceIds.has(id)&&!olSouthSurfaceIds.has(id)&&id!==81&&id!==1685&&!lunaLane(id)&&!parkLane(id)&&!fitnessLane(id)&&!sanLane(id)&&!valleyLane(id)&&!parkClimbLane(id)&&id!==462&&id!==463)add(a,w<4?'#bcb8ae':'#919599',w+.45)
  addReservoirBase(add,d.r)
  addZelenogorskBase(add,d.r)
  addDonskayaBase(add,d.r)
+ addOlSouthBase(add,d.r)
  addAviation(add,d.r)
  addLenin(add,d.r)
  add(d.r[396][2],'#b7a991',2.86)
@@ -2586,7 +2590,7 @@ async function setup(){
  for(const build of [velStreet,velEdge,lazEdge,terrEdge])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [zetStreet,zetNorth,zetMid,zetEast])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [ermStreet,fortEdge,ermEdge,podEdge])build(art,height,d.r,d.p,city.b,lampSites)
- for(const build of [katStreet,katEast,katMid,katWest,katApproach,katWestVerge,reservoirNorth,zelenogorskEast,donskayaCorner])build(art,height,d.r,d.p,city.b,lampSites)
+ for(const build of [katStreet,katEast,katMid,katWest,katApproach,katWestVerge,reservoirNorth,zelenogorskEast,donskayaCorner,olSouthFrontages])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [depotWalk,depotLot,depotEdge,spaGate])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [forestRoad,forestSlope,forestWall,forestLot,zaryaRoad,zaryaEdge,zaryaPines,prudPost,birchRavine,birchSpan,birchHomes,birchGates,kabLane,kabMid,kabEast,kabWest,cascadeCourt,herzenCourt,volodCourt,parkChestnuts,parkBend,parkCrest,parkClimb,valleyLaneTrees,valleySouth,roseKiosk,roseBirch])build(art,height,d.r,d.p,city.b,city.trees)
  sanPines(art,height,d.r,d.p,city.b,city.trees)

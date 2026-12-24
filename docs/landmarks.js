@@ -1446,8 +1446,12 @@ export function landmarks(studio,atlas,height,scene,models=new Map()){
    studio.level('trees',1750)
    for(let j=-10;j<=10;j++)for(let k of [-1,1]){
     let a=at(x+k*5,z+j*4.3)
-    a.part('spire',0,5,0,i===26?6:3.53,i===26?18:11,3.7,leaf)
-    if(i!==90)a.part('hedge',-k*2,.68,0,2.23,1.47,3.6,j%2?'#b94c5b':'#de9d42')
+    // At Lenin Square, the north end of the decorative rows crosses
+    // Olkhovskaya Street and the rendered edge of the Olkhovka.
+    const treeClear=i!==129||(k<0?j>-9&&j!==-6&&j!==-5:j>-7&&(j<-5||j>-3))
+    const shrubClear=i!==129||(k<0?j>-8&&(j<-6||j>-4):treeClear)
+    if(treeClear)a.part('spire',0,5,0,i===26?6:3.53,i===26?18:11,3.7,leaf)
+    if(i!==90&&shrubClear)a.part('hedge',-k*2,.68,0,2.23,1.47,3.6,j%2?'#b94c5b':'#de9d42')
    }
   }else if(i===132){
    const skin='#c5d0d6',rim='#e4eaec',red='#bc282c'
