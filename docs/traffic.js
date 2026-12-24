@@ -1,3 +1,5 @@
+import {reservoirPavedPath} from './reservoirRoad.js?v=1'
+
 const {abs,hypot,min,max,floor,round,sin}=Math
 const clamp=(x,a,b)=>min(b,max(a,x))
 export function trafficRoutes(d,city,streetsByPath,lampSites=[]){
@@ -19,6 +21,9 @@ export function trafficRoutes(d,city,streetsByPath,lampSites=[]){
   }
   if(name==='улица Володарского'||a[0]===576&&a[1]===43&&a.at(-1)===120)continue
   if(road?.walk)continue
+  // Keep the existing route slot, but stop simulated trips and schematic
+  // streetlights at the field track rather than following it downhill.
+  if(name==='Резервуарная улица'&&a[0]===-134&&a[1]===2631)a=reservoirPavedPath(a)
   // The last bend at the gallery is a pedestrian terrace. Keep the
   // original centreline for walkers and stop the vehicle path before it.
   if(name==='улица Алексея Реброва'&&a.at(-2)===-212&&a.at(-1)===-86){

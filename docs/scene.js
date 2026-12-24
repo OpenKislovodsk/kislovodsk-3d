@@ -74,6 +74,8 @@ import {parkCafe,paintParkCafe} from './parkCafe.js?v=1'
 import {parkGate,paintParkGate,prepareParkGate} from './parkGate.js?v=1'
 import {dzerGate} from './dzerGate.js?v=1'
 import {greenStreet,paintGreenDrain} from './greenStreet.js?v=1'
+import {addReservoirBase,paintReservoir,paintReservoirCenter} from './reservoirRoad.js?v=1'
+import {reservoirNorth} from './reservoirNorth.js?v=1'
 import {kolWest} from './kolWest.js?v=1'
 import {kolPost} from './kolPost.js?v=1'
 import {kolEast,prepareKolEast} from './kolEast.js?v=1'
@@ -436,8 +438,8 @@ import {createParking} from './parking.js?v=29'
 let parking
 import {trafficPlan,signalLights} from './junctions.js?v=29'
 let trafficControl,signalUpdate
-import conflicts from './conflicts.js?v=9'
-import {trafficRoutes,demand} from './traffic.js?v=12'
+import conflicts from './conflicts.js?v=10'
+import {trafficRoutes,demand} from './traffic.js?v=13'
 import {pedestrianSpeech} from './pedestrianSpeech.js?v=1'
 let obstacles,walkers,nearCars,updateBoulevardPair,fountainAmbience,horn,passerbySpeech
 import {orbitPath} from './orbit.js?v=12'
@@ -712,7 +714,7 @@ function markings(c,roads,junctions,x,z,b,real,fine){
  c.lineCap='round'
  for(let [extra,color] of [[1.94,real?'#aca698':'#e4dac3'],[1.04,'#827f77'],[.87,'#d1cdc0'],[.52,'#484a4b'],[.17,'#757579'],[0,asphalt]]){
   for(let r of roads){
-   if(r.walk||r.a===d.r[396][2]||r.a===d.r[508][2])continue
+   if(r.walk||r.a===d.r[396][2]||r.a===d.r[508][2]||r.a===d.r[530][2])continue
    // Kutuzova's residential connector has a pale worn surface and
    // irregular shoulders, rather than the standard arterial kerbs.
    if(r.a===d.r[1008][2]){
@@ -771,6 +773,7 @@ function markings(c,roads,junctions,x,z,b,real,fine){
  }
  c.lineCap='butt'
  if(abs(x-952)<b+5&&abs(z+1665)<b+5)paintGreenDrain(c,fine)
+ if(abs(x+230)<b+111&&abs(z-2150)<b+496)paintReservoir(c,d.r,real,fine)
  if(b<=212&&abs(x-245)<b+120&&abs(z+515)<b+135)paintHill(c,d.r,real,fine)
  if(b<=212&&abs(x-495)<b+184&&abs(z+269)<b+178)paintCascade(c,d.r,real,fine)
  if(b<=212&&abs(x-485)<b+173&&abs(z-53)<b+182)paintVol(c,d.r,real,fine)
@@ -886,6 +889,7 @@ function markings(c,roads,junctions,x,z,b,real,fine){
  }
  for(let r of roads){
   let {w,lanes,split,major,marked}=r
+  if(r.a===d.r[530][2]){paintReservoirCenter(c,r.a);continue}
   if(r.walk||w<4.5||r.a===d.r[508][2]||r.a===d.r[299][2]||r.a===d.r[361][2])continue
   if(fine){
    for(let sign of [-1,1]){
@@ -1290,8 +1294,9 @@ function roads(){
  add([56,-123,119,-123,155,-114,188,-99,188,-89,158,-98,129,-103,62,-105],'#d4b898')
  add([61,-107,130,-105,152,-98,137,-94,116,-80,100,-76,84,-82,61,-98],'#797979')
  add([152,-88,179,-80,183,-86,160,-97],'#cdb49a')
- for(let [id,[w,n,a]] of d.r.entries())if(id!==396&&id!==508&&id!==81&&id!==1685&&!lunaLane(id)&&!parkLane(id)&&!fitnessLane(id)&&!sanLane(id)&&!valleyLane(id)&&!parkClimbLane(id)&&id!==462&&id!==463)add(a,'#fcf3dc',w+3.4)
- for(let [id,[w,n,a]] of d.r.entries())if(id!==396&&id!==508&&id!==81&&id!==1685&&!lunaLane(id)&&!parkLane(id)&&!fitnessLane(id)&&!sanLane(id)&&!valleyLane(id)&&!parkClimbLane(id)&&id!==462&&id!==463)add(a,w<4?'#bcb8ae':'#919599',w+.45)
+ for(let [id,[w,n,a]] of d.r.entries())if(id!==396&&id!==508&&id!==530&&id!==81&&id!==1685&&!lunaLane(id)&&!parkLane(id)&&!fitnessLane(id)&&!sanLane(id)&&!valleyLane(id)&&!parkClimbLane(id)&&id!==462&&id!==463)add(a,'#fcf3dc',w+3.4)
+ for(let [id,[w,n,a]] of d.r.entries())if(id!==396&&id!==508&&id!==530&&id!==81&&id!==1685&&!lunaLane(id)&&!parkLane(id)&&!fitnessLane(id)&&!sanLane(id)&&!valleyLane(id)&&!parkClimbLane(id)&&id!==462&&id!==463)add(a,w<4?'#bcb8ae':'#919599',w+.45)
+ addReservoirBase(add,d.r)
  addAviation(add,d.r)
  addLenin(add,d.r)
  add(d.r[396][2],'#b7a991',2.86)
@@ -2572,7 +2577,7 @@ async function setup(){
  for(const build of [velStreet,velEdge,lazEdge,terrEdge])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [zetStreet,zetNorth,zetMid,zetEast])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [ermStreet,fortEdge,ermEdge,podEdge])build(art,height,d.r,d.p,city.b,lampSites)
- for(const build of [katStreet,katEast,katMid,katWest,katApproach,katWestVerge])build(art,height,d.r,d.p,city.b,lampSites)
+ for(const build of [katStreet,katEast,katMid,katWest,katApproach,katWestVerge,reservoirNorth])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [depotWalk,depotLot,depotEdge,spaGate])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [forestRoad,forestSlope,forestWall,forestLot,zaryaRoad,zaryaEdge,zaryaPines,prudPost,birchRavine,birchSpan,birchHomes,birchGates,kabLane,kabMid,kabEast,kabWest,cascadeCourt,herzenCourt,volodCourt,parkChestnuts,parkBend,parkCrest,parkClimb,valleyLaneTrees,valleySouth,roseKiosk,roseBirch])build(art,height,d.r,d.p,city.b,city.trees)
  sanPines(art,height,d.r,d.p,city.b,city.trees)

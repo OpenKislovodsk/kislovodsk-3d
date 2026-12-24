@@ -54,3 +54,14 @@ for(let i=0;i<90&&travelled<32;i++){
 }
 assert.ok(joined&&travelled>=32)
 console.log('Continuous street change and fleet refresh passed')
+
+const reservoirAxis=[-134,2631,-314,1976,-314,1946,-302,1920,-251,1847]
+const reservoirRows=[[5.5,'Резервуарная улица',reservoirAxis]]
+const reservoirLamps=[]
+const [reservoirRoute]=trafficRoutes(
+ {r:reservoirRows},{lines:[[0,reservoirAxis]]},new Map(),reservoirLamps)
+assert.equal(reservoirRoute.segments[0].z,1988)
+assert.ok(reservoirRoute.len>100)
+assert.ok(reservoirLamps.length&&reservoirLamps.every(([,z])=>z<1988))
+assert.equal(reservoirAxis[1],2631)
+console.log('Rezervuarnaya traffic and lamps end before the field track')
