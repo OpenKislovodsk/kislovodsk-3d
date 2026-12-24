@@ -56,14 +56,28 @@ function plateAtlas(){
 }
 
 function alloyFace(){
- const geometry=new T.CircleGeometry(1,24)
- const points=geometry.attributes.position
- const color=new Float32Array(points.count*3)
- for(let i=0;i<points.count;i++){
-  const v=i===0?.37:[.65,.65,.24,.11,.17,.55][(i-1)%6]
-  color.set([v,v*.99,v*.97],i*3)
+ const geometry=new T.BufferGeometry(),positions=[],colors=[]
+ function triangle(a,b,c,tone){
+  positions.push(...a,...b,...c)
+  for(let i=0;i<3;i++)colors.push(tone,tone*.99,tone*.97)
  }
- geometry.setAttribute('color',new T.BufferAttribute(color,3))
+ const point=(r,a,z=0)=>[r*cos(a),r*sin(a),z]
+ for(let i=0;i<48;i++){
+  const a=i*PI/24,b=(i+1)*PI/24
+  triangle(point(0,0),point(.97,a),point(.97,b),.042)
+  const l=point(.91,a,.014),r=point(.91,b,.014),u=point(1,a,.014),v=point(1,b,.014)
+  triangle(l,u,v,.48);triangle(l,v,r,.48)
+  triangle(point(0,0,.027),point(.22,a,.025),point(.22,b,.025),.34)
+ }
+ for(let i=0;i<10;i++){
+  const a=i*PI/5
+  const l=point(.17,a-.105,.028),r=point(.17,a+.115,.028)
+  const tip=point(.94,a+.14,.023),edge=point(.94,a+.23,.017)
+  triangle(l,tip,edge,.54);triangle(l,edge,r,.39)
+ }
+ geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3))
+ geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+ geometry.computeVertexNormals()
  return geometry
 }
 
@@ -197,7 +211,7 @@ export function vehicleDetails(parent){
  function draw(car,x,y,z,yaw,slope,trim,eye,alpha){
   if(alpha<.7||(x-eye.x)**2+(z-eye.z)**2>52**2)return
   world.makeRotationFromEuler(axis.set(-slope,yaw,car.roll||0,'YXZ')).setPosition(x,y,z)
-  for(const [u,h,v,r,side] of trim.wheels){
+  for(const [u,h,v,r,side] of car.parked&&trim.authoredRims?[]:trim.wheels){
    const phase=(car.wheelTravel||0)/(r/.69)
    push(rims,u,h,v,side*PI/2,side*phase,r)
   }

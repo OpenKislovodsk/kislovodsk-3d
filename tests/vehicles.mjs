@@ -16,16 +16,33 @@ for(const f of files)assert.ok(credits.includes('href="'+f+'"'))
 assert.ok(!credits.includes('by-nc'))
 const read=url=>Uint8Array.from(readFileSync(url)).buffer
 const entries=Object.values(catalog).flat()
-const brand=id=>id.startsWith('VAZ-')||id.startsWith('Lada-')?'Lada':
+const brand=id=>
  /^((?:Aston_Martin|Land_Rover)|[^_-]+)/.exec(id)[1]
 const passengerNames=[...entries,...chineseCars].map(([id])=>id)
-assert.equal(new Set(passengerNames.map(brand)).size,passengerNames.length)
+const foreignNames=passengerNames.filter(id=>!/^(VAZ|Lada)-/.test(id))
+assert.equal(new Set(foreignNames.map(brand)).size,foreignNames.length)
+for(const name of ['VAZ-2101','VAZ-2104','VAZ-2107','Lada-Niva','Lada-Priora']){
+ assert.ok(catalog.local.some(([id])=>id===name),name)
+}
 assert.deepEqual(passengerNames.filter(id=>id.startsWith('Honda_')),['Honda_ACCORD_2020_fea3914433'])
+const rebuiltCars=new Set([
+ 'Lada-Priora','Lamborghini_HURACAN_2021_196187b593','GMC_SIERRA_2020_c276c8a322',
+ 'Ford_BRONCO_2021_858c4407ac','Chevrolet_MALIBU_2022_55aa80115e','Buick_REGAL_2018_f1543a3060',
+ 'Porsche_TAYCAN_2020_875072396e','Hyundai_KONA_2022_7d1d7fda8e','Volkswagen_PASSAT_2020_b6c08f2339',
+ 'Honda_ACCORD_2020_fea3914433','Tesla_MODEL_3_2018_5ef9b845aa'
+])
 for(const [name,len,h,w] of entries){
  const g=carGeometry(read(new URL(name+'.glb',root)))
  g.computeBoundingBox()
  const box=g.boundingBox,s=box.getSize(new T.Vector3())
- assert.ok(g.index.count<=54000&&g.index.array.every(i=>i<g.attributes.position.count))
+ const highDetail=/^(Hyundai_KONA_2022|Tesla_MODEL_3_2018)/.test(name)
+ const limit=highDetail?360000:rebuiltCars.has(name)?240000:54000
+ assert.ok(g.index.count<=limit&&g.index.array.every(i=>i<g.attributes.position.count),name)
+ if(rebuiltCars.has(name)){
+  const colors=g.attributes.color.array
+  const grey=colors.filter((v,i)=>i%4===0&&v>240&&colors[i+1]>240&&colors[i+2]>240)
+  assert.ok(grey.length<g.attributes.color.count*.55,name)
+ }
  assert.ok(g.attributes.normal.array.every(Number.isFinite))
  assert.ok(Math.abs(s.z-1)<.001&&Math.abs(box.min.y)<.001&&Math.abs(s.x*len-w)<.01&&Math.abs(s.y*len-h)<.01,name)
  assert.ok(h<2.5&&w<2.5&&h>.9,name)
@@ -42,6 +59,7 @@ for(const [id,[,file,length,height,width]] of Object.entries(yardAssets)){
  g.computeBoundingBox()
  const box=g.boundingBox,size=box.getSize(new T.Vector3())
  assert.ok(yardCredits.includes('href="'+file+'.glb"'),id)
+ if(id==='New-Holland-T7')assert.ok(g.index.count/3>=9000&&g.index.count/3<=35000,id)
  assert.ok(g.index.array.every(i=>i<g.attributes.position.count),id)
  assert.ok(Math.abs(size.z-1)<.001&&Math.abs(box.min.y)<.001&&Math.abs(size.x*length-width)<.01&&Math.abs(size.y*length-height)<.01,id)
 }

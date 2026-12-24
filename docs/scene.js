@@ -429,7 +429,7 @@ import {busDistrict,busTerminal,fleetYard,insideFleetYard,inspectionBays,prepare
 import {fountainSound} from './fountainSound.js?v=2'
 import {isZmkBuilding,paintZmk,zmk} from './zmk.js?v=2'
 import {boulevardPair} from './boulevardPair.js?v=6'
-import {vehicles as createVehicles} from './vehicles.js?v=15'
+import {vehicles as createVehicles} from './vehicles.js?v=16'
 import {createParking} from './parking.js?v=29'
 let parking
 import {trafficPlan,signalLights} from './junctions.js?v=29'

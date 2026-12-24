@@ -2,7 +2,7 @@ import * as T from './three.module.min.js'
 import {serviceBody,services,sedan} from './serviceVehicles.js?v=3'
 import {detailKamazCab} from './kamaz-cab.js?v=1'
 import {chineseCars,exoticFamily,isChineseCar,yardAssets,yardModels} from './yard-assets.js?v=3'
-import {driverGlazing,vehicleDetails,vehicleTrim} from './vehicle-details.js?v=3'
+import {driverGlazing,vehicleDetails,vehicleTrim} from './vehicle-details.js?v=4'
 
 // The traffic GLBs use a single indexed primitive with baked vertex colours.
 // The separate library includes other formats which never enter this loader.
@@ -21,7 +21,8 @@ export function carGeometry(data){
  }
  g.setAttribute('position',attr(0,Float32Array,3))
  g.setAttribute('color',attr(1,Uint8Array,4,true))
- g.setIndex(attr(2,Uint16Array,1))
+ const IndexType=header.accessors[2].componentType===5125?Uint32Array:Uint16Array
+ g.setIndex(attr(2,IndexType,1))
  g.computeVertexNormals()
  return g
 }
@@ -91,8 +92,14 @@ export function lampPositions(geometry,[name,length,height,width]){
  return result
 }
 
+const authoredRims=new Set([
+ 'Lada-Priora','Lamborghini_HURACAN_2021_196187b593','GMC_SIERRA_2020_c276c8a322',
+ 'Ford_BRONCO_2021_858c4407ac','Chevrolet_MALIBU_2022_55aa80115e','Buick_REGAL_2018_f1543a3060',
+ 'Porsche_TAYCAN_2020_875072396e','Hyundai_KONA_2022_7d1d7fda8e','Volkswagen_PASSAT_2020_b6c08f2339',
+ 'Honda_ACCORD_2020_fea3914433','Tesla_MODEL_3_2018_5ef9b845aa'
+])
 const labels={
- 'VAZ-2104':'ВАЗ-2104','VAZ-2101':'ВАЗ-2101','VAZ-2107':'ВАЗ-2107',
+ 'VAZ-2104':'ВАЗ-2104 «Жигули»','VAZ-2101':'ВАЗ-2101 «Жигули»','VAZ-2107':'ВАЗ-2107 «Жигули»',
  'UAZ-452':'УАЗ-452 «Буханка»','UAZ-469':'УАЗ-469','Volga-3102':'ГАЗ-3102 «Волга»',
  'GAZelle-Next':'ГАЗель NEXT','Lada-Priora':'LADA Priora','Lada-Niva':'LADA Niva',
  minibus:'Маршрутка · ГАЗель NEXT',delivery:'Грузовик · ГАЗель с фургоном',taxi:'Такси · Volkswagen Passat'
@@ -134,7 +141,7 @@ export function vehicles(parent,mobile,prepareFade){
   if(!r.ok)throw Error(path)
   return r
  }
- const ready=get('fleet.json?v=4').then(r=>r.json()).then(data=>{list=data})
+ const ready=get('fleet.json?v=6').then(r=>r.json()).then(data=>{list=data})
   .catch(error=>console.warn('Упрощённые машины',error))
  async function load(model){
   const [name]=model
@@ -142,10 +149,13 @@ export function vehicles(parent,mobile,prepareFade){
   try{
    const asset=yardAssets[name],spec=asset?null:Object.values(services).find(a=>a[0]===name)
    const file=asset?'yard/'+asset[1]:spec?sedan:name
-   const base=spec&&name!=='taxi'?null:carGeometry(await (await get(file+'.glb?v=3')).arrayBuffer())
+   const base=spec&&name!=='taxi'?null:carGeometry(await (await get(file+'.glb?v=9')).arrayBuffer())
    const geometry=spec?serviceBody(spec,base):name==='KamAZ-54901'?detailKamazCab(base,model[1]):base
    const roadCar=isChineseCar(name)
-   const material=new T.MeshLambertMaterial({vertexColors:true,flatShading:!roadCar,side:T.DoubleSide})
+   const surface={vertexColors:true,side:T.DoubleSide}
+   const material=roadCar
+    ?new T.MeshPhongMaterial({...surface,shininess:40,specular:0x444444})
+    :new T.MeshLambertMaterial({...surface,flatShading:!!spec})
    material.forceSinglePass=true
    const mesh=new T.InstancedMesh(geometry,material,32)
    mesh.name=name;mesh.count=0;mesh.visible=false;mesh.frustumCulled=false
@@ -154,7 +164,11 @@ export function vehicles(parent,mobile,prepareFade){
    mesh.geometry.setAttribute('cabinVisible',new T.InstancedBufferAttribute(new Float32Array(mesh.instanceMatrix.count),1))
    driverGlazing(material,model)
    if(!asset||roadCar){
-    if(details)mesh.userData.trim=vehicleTrim(geometry,model)
+    if(details){
+     const trim=vehicleTrim(geometry,model)
+     trim.authoredRims=roadCar||authoredRims.has(name)
+     mesh.userData.trim=trim
+    }
     model.lights=lampPositions(geometry,model)
    }
    mesh.userData.last=frame
@@ -197,7 +211,8 @@ export function vehicles(parent,mobile,prepareFade){
   }
   if(dist>radius*radius||failed.has(name))return
   // Give priority to the three service silhouettes and moving traffic.
-  const priority=dist*(car.inspection?(yardAssets[name]?.04:.26):car.parked?1.8:(car.bus||car.taxi||car.truck) ? .1 : 1)
+  const closeInspection=car.inspection&&dist<18*18
+  const priority=dist*(closeInspection?.018:car.inspection?(yardAssets[name]?.04:.26):car.parked?1.8:(car.bus||car.taxi||car.truck) ? .1 : 1)
   if(priority<(requested.get(name)?.priority??Infinity))requested.set(name,{priority,model})
   const mesh=cache.get(name)
   if(!mesh||mesh.count>=mesh.instanceMatrix.count){
