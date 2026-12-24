@@ -70,6 +70,16 @@ for(let i=0;i<=120;i++){
 }
 assert.ok(ground.blocked(57,823))
 assert.ok(ground.ground(57,822)>height(57,822)+1)
+// Continue off the deck onto the far landing and either mapped bank walk.
+for(let i=0;i<=12;i++){
+ const x=62+i*.2
+ assert.equal(ground.blocked(x,822),false,`East landing at ${x}`)
+ assert.ok(Math.abs(ground.ground(x,822)-ground.ground(x-.2,822))<.15)
+}
+for(const side of [-1,1])for(let i=1;i<=8;i++){
+ const x=62+.1*i,z=822+side*.5*i
+ assert.equal(ground.blocked(x,z),false,`Far bank walk at ${x}, ${z}`)
+}
 console.log('Straight through lane, one-way approaches,',decks.spans.length,'crossings, footbridge steps and handrails passed')
 
 // Four previously separate strips now cross the Podkumok on the same deck.

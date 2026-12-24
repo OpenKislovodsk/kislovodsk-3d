@@ -1210,8 +1210,8 @@ function surbVardan(studio,height){
 }
 
 import {narzan,smallCascade,redStones,cranes} from './heritage.js?v=2'
-import {flowerCalendar,lermontovGrotto} from './lower-park-landmarks.js?v=2'
-import {boulevard} from './boulevard.js?v=2'
+import {flowerCalendar,lermontovGrotto,lermontovEagle} from './lower-park-landmarks.js?v=5'
+import {boulevard} from './boulevard.js?v=3'
 import {staircase} from './staircase.js?v=1'
 import {restoreModel} from './model-library.js?v=5'
 import {krugozor} from './krugozor.js?v=1'
@@ -1249,14 +1249,15 @@ export function landmarks(studio,atlas,height,scene,models=new Map()){
  main(studio,at,height)
  flowerCalendar(studio,height,scene,atlas.keys.get('p7').n)
  lermontovGrotto(studio,height,{platform:atlas.keys.get('p13').n,grotto:atlas.keys.get('s60').n})
+ lermontovEagle(studio,height,atlas.keys.get('s22').n)
  boulevard(studio,scene,height)
- for(let [key,h] of Object.entries({p1:14,p2:12,p7:3.7,p10:10,p12:8,p13:9.2,s60:2.75,p17:26,p18:10,s83:10,r44:28}))atlas.keys.get(key).top=h
+ for(let [key,h] of Object.entries({p1:14,p2:12,p7:4.6,p10:10,p12:8,p13:10.4,s22:6.1,s60:2.75,p17:26,p18:10,s83:10,r44:28}))atlas.keys.get(key).top=h
  let covered=new Set([...atlas.facades.values()].map(e=>e.rec.code))
  for(let rec of atlas.records){
   const {code,x,z}=rec
-  if(['p8','p9','s16','s46','miraMuseumSquare','smallCascade'].includes(code))continue
+  if(['p8','p9','s16','s22','s46','miraMuseumSquare','smallCascade'].includes(code))continue
   if(x===-1124&&z===-1541)continue // Tsandera memorial is built by zanPark
-  if(code==='s113')Object.assign(rec,{top:2.6,r:42,a:-.68,p:.24})
+  if(code==='s113')Object.assign(rec,{top:2.6,r:22,a:-.14,p:.28})
   if(code==='s25')Object.assign(rec,{top:3,r:42,a:-1.31,p:.21,alias:'Грот любви Уголок поцелуев'})
   if(code==='s25'||code==='s113'||rec.ring||covered.has(code)||rec.k==='spa'||code==='view'||code==='lake')continue
   const p=at(x,z),i=code[0]==='s'?+code.slice(1):-1

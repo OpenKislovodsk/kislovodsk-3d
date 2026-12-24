@@ -54,7 +54,7 @@ export function paintLowerAlley(c,r,real,fine){
  line(marking,.112,'#f1eee1')
  c.restore()
 }
-export function lowerAlley(art,height,r,p,b){
+export function lowerAlley(art,height,r,p,b,pondClearing){
  // Следуем диагонали сетки рельефа, как у настила ближайшего моста.
  function ground(x,z){
   const u=Math.floor(x/20)*20,v=Math.floor(z/20)*20,a=(x-u)/20,b=(z-v)/20
@@ -72,7 +72,7 @@ export function lowerAlley(art,height,r,p,b){
   }
  }
  function free(x,z,radius){
-  return !links.some(a=>{
+  return !pondClearing(x,z)&&!links.some(a=>{
    const u=x-a.x,v=z-a.z,t=max(0,min(1,(u*a.dx+v*a.dz)/a.l))
    return hypot(u-t*a.dx,v-t*a.dz)<radius+a.w
   })
@@ -90,7 +90,6 @@ export function lowerAlley(art,height,r,p,b){
  }
  parapet(22,625,26,630,.84)
  parapet(13,618,2,610,.67)
- parapet(10,743,24,728,.52)
  function lamp(x,z,a){
   if(!free(x,z,.52))return
   const f=at(x,z,a)

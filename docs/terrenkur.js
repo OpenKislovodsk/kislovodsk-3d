@@ -1,6 +1,7 @@
 // Official GPX tracks are a guide layer. Paths on the ground keep their
 // existing alignment and access rules from the map database.
 import {officialTracks} from './terrenkur-data.js?v=1'
+import {parkLane} from './parkLane.js?v=2'
 
 const base='https://kispark.ru'
 const numbers={'1':'1','2':'2','2a':'2А','2b':'2Б','3':'3'}
@@ -22,6 +23,14 @@ export const terrenkurRoutes=officialTracks.map(([id,slug,km,gpx,tracks])=>{
 })
 const routeById=new Map(terrenkurRoutes.map(r=>[r.id,r]))
 const envelope=terrenkurRoutes.reduce(([l,t,r,b],{bounds:[x,z,X,Z]})=>[min(l,x),min(t,z),max(r,X),max(b,Z)],[Infinity,Infinity,-Infinity,-Infinity])
+
+// These riverside approaches are stored in the road table despite being
+// part of the pedestrian park. Include only verified connections and the
+// already designated car-free park lane.
+const lowerParkWalks=new Set([389,391,1073,1074])
+export function terrenkurWalkPaths({p,r}){
+ return [...p,...r.filter((road,id)=>lowerParkWalks.has(id)||parkLane(id))]
+}
 
 function boundsCross(a,b){
  return a[0]<=b[2]&&a[2]>=b[0]&&a[1]<=b[3]&&a[3]>=b[1]
@@ -217,9 +226,13 @@ export function paintTerrenkur(c,id,paths,x,z,b,span){
  stroke(solid)
  c.strokeStyle=route.color;c.lineWidth=width
  stroke(solid)
- c.setLineDash([4*max(1,width*.65),3*max(1,width*.65)])
- c.lineWidth=width*.71;c.strokeStyle=route.color;c.globalAlpha=.88
- stroke(gps)
+ // GPS fixes can sit off the physical centreline. At walking scale,
+ // keep only the parts tied to the walkway, steps or bridge.
+ if(span>=180){
+  c.setLineDash([4*max(1,width*.65),3*max(1,width*.65)])
+  c.lineWidth=width*.71;c.strokeStyle=route.color;c.globalAlpha=.88
+  stroke(gps)
+ }
  c.restore()
 }
 
@@ -253,7 +266,7 @@ export function setupTerrenkurExplorer(container,{select,focus}){
   const route=routeById.get(input.value)
   button.disabled=!route;output.hidden=!route
   if(route){
-   description.textContent=new Intl.NumberFormat('ru').format(route.km)+' км по описанию парка. Пунктир показывает GPS-трек без надёжной привязки к дорожке.'
+   description.textContent=new Intl.NumberFormat('ru').format(route.km)+' км по описанию парка. На общем плане пунктир показывает GPS-трек без надёжной привязки к дорожке.'
    source.href=route.source;gpx.href=route.gpx
   }
   select(route?.id||'')

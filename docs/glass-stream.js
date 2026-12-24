@@ -3,12 +3,25 @@
 import * as T from './three.module.min.js'
 
 const {sin,cos,hypot,PI,ceil,max,min}=Math
-const stone='#c9c0ad',cap='#e5ddc7',iron='#414746',roof='#666e69'
+const stone='#c9b493',cap='#e5d7b9',iron='#484741',roof='#909c9e'
 const masonry=['#857d6a','#afa38a','#b5a88e','#968c76','#a19680']
-const glassColors=['#a83237','#686c9f','#d5993f','#417b86','#cfaf61','#854a60']
-export const mirrorPondOutline=[[3.9,761.8],[8.2,753],[16.8,744],[23.1,735.2],[29,738.1],
- [35.7,745.6],[35.1,749.4],[30.6,752],[25,748.3],[16,757.5],[8.1,765.1]]
-const pavilion=[31,731.8,.72]
+const glassColors=['#b52c35','#2e4b9b','#e4ded3','#605242']
+const shoreline=[[20.7,734.4],[33.4,746.7],[30,752.5],[27,754],[24,749],[18.2,750.6],
+ [12.8,754],[6.5,761],[2.2,766.3],[-2.1,767.2],[-3.4,765.2],[-1.2,760.3],[2.2,753.9],[9.8,748]]
+// The oblique satellite shadow displaces the roof. The footprint sits on
+// the straight end of the pond, behind its coping, as seen from the water.
+const pavilion=[28.72,738.79,Math.atan2(12.3,12.7)]
+// Straight pavilion-side coping and the rounded, irregular ends visible from
+// the viewing walk. The quadratics round survey vertices without overshoot.
+export const mirrorPondOutline=shoreline.flatMap(([x,z],i)=>{
+ const prev=shoreline[(i+shoreline.length-1)%shoreline.length],next=shoreline[(i+1)%shoreline.length]
+ const t=i<2?.085:.27
+ const a=[x+(prev[0]-x)*t,z+(prev[1]-z)*t],b=[x+(next[0]-x)*t,z+(next[1]-z)*t]
+ return Array.from({length:5},(_,j)=>{
+  const v=j/4,u=1-v
+  return [a[0]*u*u+2*x*u*v+b[0]*v*v,a[1]*u*u+2*z*u*v+b[1]*v*v]
+ })
+})
 
 export function mirrorWaterAt(x,z){
  let inside=false
@@ -44,83 +57,131 @@ function joinedBanks(art,height,water){
  }
 }
 
-function glassRose(f,panes,x,y){
- const r=.64,N=12
+// Each of the four perpendicular faces repeats one red/blue rosette.
+function glassRose(f,panes,y){
+ const xy=(a,d)=>[d*cos(a),d*sin(a)]
  function panel(points,ink){
   const a=panes.get(ink)??[]
-  const vertices=points.map(([u,v])=>f.world(x+u,y+v,.038))
+  const vertices=points.map(([u,v])=>f.world(u,y+v,.03))
   const triangles=T.ShapeUtils.triangulateShape(points.map(p=>new T.Vector2(...p)),[])
   for(const tri of triangles)for(const i of tri)a.push(...vertices[i])
   panes.set(ink,a)
  }
- const xy=(a,d)=>[d*cos(a),d*sin(a)]
- for(let j=0;j<N;j++){
-  const a=j*2*PI/N,b=(j+1)*2*PI/N,m=(a+b)/2
-  panel([xy(a,r*.84),xy(a,r),xy(b,r),xy(b,r*.84)],glassColors[j%2?1:0])
-  panel([xy(a,r*.84),xy(b,r*.84),xy(m,r*.20)],glassColors[[2,3,4,5][j%4]])
-  panel([xy(a,r*.84),xy(m,r*.20),xy(a-.1,r*.19),xy(a-.08,r*.54)],glassColors[j%2?0:1])
-  for(const t of [r,r*.84,r*.2]){
-   const [s,h]=xy(a,t),[u,v]=xy(b,t)
-   f.rod(x+s,y+h,.048,x+u,y+v,.048,.037,iron)
+ function trace(points,w){
+  for(let i=0;i<points.length;i++){
+   const [u,v]=points[i],[x,z]=points[(i+1)%points.length]
+   f.rod(u,y+v,.043,x,y+z,.043,w,iron)
   }
-  const [s,h]=xy(a,r*.85),[u,v]=xy(m,r*.202)
-  f.rod(x+s,y+h,.043,x+u,y+v,.043,.031,iron)
-  const [p,q]=xy(b,r*.85)
-  f.rod(x+p,y+q,.043,x+u,y+v,.043,.031,iron)
  }
- panel(Array.from({length:N},(_,i)=>xy(i*2*PI/N,r*.2)),glassColors[4])
- for(let j=0;j<6;j++){
-  const a=j*PI/3
-  f.rod(x+.73*cos(a),y+.73*sin(a),.025,x+.86*cos(a),y+.86*sin(a),.025,.026,iron)
+ for(let j=0;j<8;j++){
+  const t=j*PI/4
+  const lobe=Array.from({length:14},(_,i)=>{
+   const a=i*PI/7
+   const u=.385+.202*cos(a),v=.154*sin(a)
+   return [u*cos(t)-v*sin(t),u*sin(t)+v*cos(t)]
+  })
+  panel(lobe,glassColors[j%2]);trace(lobe,.013)
  }
-}
-
-function pointedArc(f,x,width){
- const n=16,r=width/2
+ const circle=r=>Array.from({length:32},(_,i)=>xy(i*PI/16,r))
+ panel(circle(.222),glassColors[2]);trace(circle(.222),.024)
+ panel(circle(.148),glassColors[3]);trace(circle(.148),.015)
+ trace(circle(.588),.028)
  for(const side of [-1,1]){
-  let previous=[side*r,1.58]
-  for(let i=1;i<=n;i++){
-   const t=i/n,u=side*r*cos(t*PI/2),h=1.58+1.57*sin(t*PI/2)+.32*t*t
-   f.rod(x+previous[0],previous[1],0,x+u,h,0,.237,i%3?stone:cap)
-   f.rod(x+previous[0],previous[1]-.072,.119,x+u,h-.072,.119,.069,cap)
-   previous=[u,h]
+  let last=[side*1.25,y-.42,.033]
+  for(let i=0;i<18;i++){
+   const a=i*PI/9,r=.173*(1-i/23)
+   const pos=[side*(.86+r*cos(a)),y-.39+r*sin(a),.033]
+   f.rod(...last,...pos,.019,iron);last=pos
+  }
+  f.rod(side*1.28,y-.433,.03,side*.36,y-.433,.03,.028,iron)
+ }
+}
+
+const span=1.36,spring=2.08
+function rise(x){
+ const c=.69,k=span+c
+ return 1.58*Math.sqrt(Math.max(0,k*k-((Math.abs(x)+c)**2)))/Math.sqrt(k*k-c*c)
+}
+
+function pointedArch(f){
+ for(const side of [-1,1]){
+  let previous=[side*span,spring]
+  for(let i=1;i<=18;i++){
+   const x=side*span*cos(i*PI/36),y=spring+rise(x)
+   const [u,v]=previous,len=hypot(x-u,y-v)
+   const nx=side*(y-v)/len,ny=side*(u-x)/len
+   const pad=.12
+   f.box((x+u)/2+pad*nx,(y+v)/2+pad*ny,0,len+.025,.30,.42,i%3?stone:cap,0,Math.atan2(y-v,x-u))
+   f.rod(x,y,.211,u,v,.211,.053,cap)
+   f.rod(x,y,-.211,u,v,-.211,.046,cap)
+   previous=[x,y]
   }
  }
 }
 
-function column(f,x,z,tall=3.79){
- f.box(x,.16,z,.63,.32,.61,stone)
- f.box(x,.36,z,.47,.15,.46,cap)
- f.box(x,1.83,z,.34,2.88,.34,stone)
- for(let k=0;k<6;k++)f.box(x,.57+k*.48,z,.357,.071,.35,cap)
- f.box(x,3.39,z,.48,.25,.48,cap)
- f.part('ringRoof',x,tall-.33,z,.52,.23,.52,stone)
- f.box(x,tall-.2,z,.54,.074,.53,cap)
+function column(f,x,z){
+ f.box(x,.11,z,.72,.22,.72,stone)
+ f.box(x,.24,z,.69,.15,.69,cap)
+ f.box(x,.42,z,.56,.38,.56,stone)
+ f.box(x,1.16,z,.47,1.20,.47,stone)
+ f.box(x,1.91,z,.48,.32,.48,stone)
+ f.box(x,2.08,z,.61,.12,.61,cap)
+ f.box(x,2.17,z,.73,.08,.73,stone)
+ for(const side of [-1,1]){
+  f.box(x,1.03,z+side*.236,.435,.013,.017,'#b9a989')
+  f.box(x+side*.236,1.61,z,.017,.014,.435,'#b9a989')
+ }
 }
 
-function lion(f,x,z){
- f.box(x,.06,z,.38,.14,.26,stone)
- f.part('orb',x,.34,z,.47,.51,.29,'#b29759')
- f.part('orb',x,.34,z+.16,.26,.3,.19,'#c7aa65')
- for(const s of [-1,1]){
-  f.part('orb',x+s*.149,.515,z+.062,.104,.13,.084,'#a98951')
-  f.part('orb',x+s*.06,.372,z+.24,.035,.023,.045,'#685646')
+function lion(f){
+ const gold='#b19151'
+ f.part('orb',0,.129,-.115,.36,.22,.44,gold)
+ f.part('orb',0,.231,.054,.315,.29,.25,'#ad8b4e')
+ f.part('orb',0,.249,.162,.187,.168,.162,'#c3a15e')
+ f.part('orb',0,.21,.239,.12,.07,.100,'#ccb173')
+ for(const side of [-1,1]){
+  f.part('orb',side*.078,.30,.125,.056,.059,.044,gold)
+  f.part('orb',side*.051,.259,.219,.018,.022,.014,'#59462c')
+  f.part('orb',side*.119,.064,.203,.092,.075,.20,gold)
  }
- f.part('orb',x,.278,z+.259,.19,.12,.11,'#c2a26b')
 }
 
-function roofVault(f,x){
- const radius=1.65,segments=20
- for(let j=0;j<segments;j++){
-  const a=j*PI/segments,b=(j+1)*PI/segments
-  const A=x+radius*cos(a),B=x+radius*cos(b),h=3.37+.72*sin(a),H=3.37+.72*sin(b)
-  f.box((A+B)/2,(h+H)/2,0,hypot(A-B,h-H)+.026,.12,3.88,j%3===0?'#737b72':roof,0,Math.atan2(H-h,B-A))
-  for(const z of [-1.94,-.61,.61,1.94])f.rod(A,h+.065,z,B,H+.065,z,.049,'#a5a78f')
+// A single groin vault. Two perpendicular pointed barrels meet at a shared
+// ridge; the four diagonal valleys visibly divide the standing-seam panels.
+function crossVault(scene,f){
+ const half=1.72,steps=26,values=[]
+ const height=(x,z)=>spring+.16+Math.max(rise(x*.90),rise(z*.90))
+ for(let i=0;i<=steps;i++)for(let j=0;j<=steps;j++){
+  const x=(i*2/steps-1)*half,z=(j*2/steps-1)*half
+  values.push(...f.world(x,height(x,z),z))
  }
- for(const z of [-1.94,1.94]){
-  f.cyl(x,4.18,z,.16,.22,'#8e7956')
-  f.part('spire',x,4.38,z,.16,.27,.16,'#b3a27f')
+ const face=[]
+ for(let i=0;i<steps;i++)for(let j=0;j<steps;j++){
+  const a=i*(steps+1)+j,b=a+steps+1
+  face.push(a,a+1,b,b,a+1,b+1)
  }
+ const g=geometry(values)
+ g.setIndex(face);g.computeVertexNormals()
+ const m=new T.Mesh(g,new T.MeshLambertMaterial({color:roof,side:T.DoubleSide}))
+ m.name='Единый свод «Стеклянной струи»'
+ m.receiveShadow=m.castShadow=true
+ scene.add(m)
+ for(const cornerX of [-1,1])for(const cornerZ of [-1,1]){
+  for(let i=0;i<16;i++){
+   const a=i*half/16,b=(i+1)*half/16
+   f.rod(cornerX*a,height(a,a)+.025,cornerZ*a,cornerX*b,height(b,b)+.025,cornerZ*b,.038,'#aeb7b6')
+  }
+ }
+ for(const direction of [0,PI/2]){
+  const wing=f.frame(0,0,0,direction)
+  for(const x of [-1.21,-.79,-.39,0,.39,.79,1.21]){
+   const inner=Math.abs(x)
+   for(const sign of [-1,1])wing.rod(x,height(x,inner)+.018,sign*inner,x,height(x,half)+.018,sign*half,.025,'#a6afae')
+  }
+ }
+ f.cyl(0,3.997,0,.084,.45,'#7c8073')
+ f.rod(-.16,4.08,0,.16,4.08,0,.044,'#7c8073')
+ f.part('spire',0,4.258,0,.12,.24,.12,'#b8a88c')
 }
 
 function rail(f,left,right,z){
@@ -167,18 +228,18 @@ function stillWater(scene, outline, y, weather, ripple=0){
   vec2 normal=vec2(-axis.y,axis.x);
   vec2 local=q-vec2(${pavilion[0].toFixed(2)},${pavilion[1].toFixed(2)});
   float d=dot(r,normal);
-  float t=(1.78-dot(local,normal))/min(d,-.0001);
+  float t=(1.58-dot(local,normal))/min(d,-.0001);
   float X=dot(local,axis)+dot(r,axis)*t;
-  float Y=abs(V.y)*t;
-  float bay=abs(abs(X)-1.54);
-  float arc=1.83+1.66*sqrt(max(0.,1.-bay*bay/2.19));
-  float ceiling=3.32+.79*sqrt(max(0.,1.-bay*bay/2.73));
-  float face=smoothstep(.0,.17,t)*(1.-smoothstep(3.04,3.34,abs(X)))*
+  float Y=abs(V.y)*t-.73;
+  float bay=abs(X);
+  float arc=2.27+1.49*sqrt(max(0.,1.-bay*bay/1.92));
+  float ceiling=3.12+.94*sqrt(max(0.,1.-bay*bay/3.07));
+  float face=smoothstep(.0,.17,t)*(1.-smoothstep(1.62,1.87,abs(X)))*
     (1.-smoothstep(ceiling-.1,ceiling+.13,Y))*(1.-smoothstep(35.,82.,t));
   float solid=smoothstep(arc-.18,arc+.09,Y)+smoothstep(1.21,1.43,bay);
   vec3 gazebo=mix(reflection*.77,vec3(.56,.51,.38),min(solid,1.));
   gazebo=mix(gazebo,vec3(.24,.29,.24),smoothstep(3.47,3.71,Y));
-  vec2 radial=vec2(bay,Y-2.68);
+  vec2 radial=vec2(X,Y-3.0);
   float rose=1.-smoothstep(.51,.67,length(radial));
   float colored=.5+.5*sin(atan(radial.y,radial.x)*6.);
   gazebo=mix(gazebo,mix(vec3(.33,.13,.09),vec3(.17,.23,.30),colored),rose*.93);
@@ -232,65 +293,75 @@ function glassSheet(scene,p,uniforms,width,top,bottom){
 export function glassStream(scene,art,height){
  const [x,z,a]=pavilion
  const water=max(...mirrorPondOutline.map(([x,z])=>height(x,z)))+.10
- const p=art.place(x,water,z,a)
+ const floor=water+.52
+ const p=art.place(x,floor,z,a)
  const base=-.05,panes=new Map()
  const weather={clock:{value:0},night:{value:0},snow:{value:0}}
  art.level('land',1200)
  art.identify('Стеклянная струя')
  joinedBanks(art,height,water)
- // Open arcade, six dolomite piers, twin leaded rosettes and shallow metal vaults.
- for(const side of [-1,1])for(const x of [-3.06,0,3.06])column(p,x,side*1.68)
- for(const side of [-1,1]){
-  const f=p.frame(0,.24,side*1.73,side>0?0:PI)
-  for(const u of [-1.54,1.54]){
-   pointedArc(f,u,2.79)
-   glassRose(f,panes,u,2.44)
-  }
-  for(const u of [-3.09,0,3.09])lion(f.frame(u,2.78,0),0,0)
-  const wing=p.frame(side*3.065,.23,0,-side*PI/2)
-  pointedArc(wing,0,2.86)
-  glassRose(wing,panes,0,2.46)
+ // A square on four piers. In oblique views two perpendicular arches are visible.
+ const arcade=p.frame(0,.21,0)
+ for(const u of [-1,1])for(const v of [-1,1]){
+  column(arcade,u*1.59,v*1.59)
+  lion(arcade.frame(u*1.59,2.205,v*1.59,-u*v*PI/4+(v<0?PI:0)))
  }
- for(const x of [-1.55,1.55])roofVault(p,x)
+ for(let side=0;side<4;side++){
+  const face=arcade.frame(-1.58*sin(side*PI/2),0,1.58*cos(side*PI/2),side*PI/2)
+  pointedArch(face)
+  glassRose(face,panes,2.84)
+ }
+ crossVault(scene,arcade)
  for(const [color,verts] of panes){
   const material=new T.MeshBasicMaterial({color,side:T.DoubleSide})
   const mesh=new T.Mesh(geometry(verts),material)
   mesh.name='Витражи «Стеклянной струи»';scene.add(mesh)
  }
  const lowerGrade=height(x+2.14,z-2.35)
- const drop=min(-.18,max(-1.25,lowerGrade-water+.14))
- p.box(0,drop*.5+base,0,6.46,-drop+.18,3.81,stone)
- for(let row=0;row<Math.ceil(-drop/.22);row++)for(let j=-8;j<=8;j++){
+ const drop=min(-.56,max(-1.35,lowerGrade-floor+.11))
+ p.box(0,drop*.5+base,0,8.72,-drop+.18,3.81,stone)
+ for(let row=0;row<Math.ceil(-drop/.22);row++)for(let j=-11;j<=11;j++){
   const X=j*.37+(row%2===0?.08:-.08)
   p.box(X,-.17-row*.22,-1.931,.346,.194,.12,masonry[(j+9+row*3)%5])
  }
- p.box(0,.025,0,6.7,.17,4.04,cap)
+ p.box(0,.025,0,8.98,.17,4.04,cap)
  p.box(0,-.045,-1.89,1.29,.27,.38,'#79705d')
  p.box(0,-.12,-2.015,1.12,.088,.68,'#a19b85')
+ rail(p.frame(0,drop-.38,0),-1.28,1.28,-3.48)
  for(const side of [-1,1]){
-  const X=4.43*side
+  const X=5.25*side
   const [wx,,wz]=p.world(X,0,-4.4)
-  const bottom=min(-.18,height(wx,wz)-water+.05)
+  const bottom=min(-.18,height(wx,wz)-floor+.05)
   const steps=ceil(-bottom/.18)
   for(let i=0;i<steps;i++){
    const top=bottom*(i+1)/steps
    p.box(X,(top+bottom)/2-.03,-2.05-.29*i,1.52,top-bottom+.085,.31,stone)
    p.box(X,top+.012,-2.05-.29*i,1.60,.066,.34,cap)
   }
-  rail(p,side<0?-5.38:3.37,side<0?-3.37:5.38,-1.77)
-  p.box(X,-.095,-1.25,1.62,.21,1.48,cap)
-  p.box(X,.31,-1.72,.43,.63,.43,stone)
-  p.part('cup',X,.77,-1.72,.63,.36,.63,cap)
-  for(let k=0;k<7;k++){
-   const t=k*2*PI/7
-   p.part('hedge',X+.19*cos(t),.92,-1.72+.18*sin(t),.32,.46,.27,k%2?'#53653b':'#607743')
+  rail(p,side<0?-4.15:1.69,side<0?-1.69:4.15,-1.77)
+  const urn=4.14*side
+  // Clipped evergreens and low plants along the masonry terrace.
+  p.part('hedge',side*3.59,.84,.52,1.85,1.64,1.78,'#416137',side*.65)
+  for(let j=0;j<7;j++){
+   const u=side*(1.17+j*.41),h=.22+.09*cos(j*3.1)
+   p.part('hedge',u,.1+h*.48,-1.49,h*1.58,h,.58,j%2?'#5b7034':'#637740',j)
+  }
+  p.box(urn,.052,-1.53,.93,.21,.84,cap)
+  p.box(urn,.32,-1.53,.65,.51,.57,stone)
+  p.box(urn,.61,-1.53,.81,.105,.7,cap)
+  p.cyl(urn,.83,-1.53,.29,.39,stone)
+  p.part('cup',urn,1.10,-1.53,.78,.36,.78,'#bc9b62')
+  p.cyl(urn,1.255,-1.53,.825,.095,'#d8b981')
+  for(let k=0;k<8;k++){
+   const t=k*PI/4
+   p.part('hedge',urn+.24*cos(t),1.33,-1.53+.23*sin(t),.35,.31,.32,k%2?'#53653b':'#607743')
   }
  }
  art.identify(null)
  // Lower stilling pool, below the single continuous sheet from the overflow.
  const low=[[-1.62,-2.05],[1.40,-2.05],[1.74,-3.11],[1.05,-3.75],[-1.10,-3.60],[-1.77,-2.83]]
  const lower=low.map(([u,v])=>{const [a, ,b]=p.world(u,drop,v);return [a,b]})
- const basinFloor=water+drop-.18
+ const basinFloor=floor+drop-.18
  for(let i=0;i<low.length;i++){
   const [u,v]=low[i],[U,V]=low[(i+1)%low.length]
   p.rod(u,drop+.025,v,U,drop+.025,V,.27,stone)
