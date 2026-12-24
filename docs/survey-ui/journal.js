@@ -1,6 +1,8 @@
 import {estimate,weeklyGoal} from './estimate.js?v=2'
 import {samples,totals,newestFirst,progressRecords,panorama,view,format,reviewedObjects,objectView} from '../survey.js?v=6'
-import {surveyCategories,linkSurveyObjects,matchesSurveyCategory,prioritySurveyQueue,essentialSurveyObjects,surveyObjectSources} from '../survey-priority.js?v=1'
+import {surveyCategories,linkSurveyObjects,matchesSurveyCategory,prioritySurveyQueue,essentialSurveyObjects,surveyObjectSources} from '../survey-priority.js?v=2'
+
+import {loadAirViews,airStatus} from '../survey-air.js?v=2'
 
 const get=id=>document.getElementById(id)
 const key='kislovodsk-survey-1',size=20
@@ -9,6 +11,7 @@ const day=new Intl.DateTimeFormat('ru-RU',{timeZone:'Europe/Moscow',day:'2-digit
 let marks=new Set(),records,points,ordered,page=0,onlyMarked=false,busy=false
 let objectRows,linksByPoint,category='',categoryQueue=[]
 const categoryButtons=new Map()
+let air=[]
 try{marks=new Set(JSON.parse(localStorage.getItem(key)||'[]'))}catch{}
 function element(tag,cls,text){
  const el=document.createElement(tag)
@@ -36,10 +39,30 @@ function sourceLink(label,url,name){
  link.setAttribute('aria-label',label+' · '+name+' (новая вкладка)')
  return link
 }
+function showAir(){
+ const query=get('air-search').value.trim().toLowerCase().replaceAll('ё','е')
+ const filter=get('air-filter').value
+ const items=air.filter(item=>(!filter||filter===airStatus(item))&&
+  [item.name,...item.objects,...item.points].join(' ').toLowerCase().replaceAll('ё','е').includes(query))
+ get('air-empty').hidden=items.length>0
+ get('air-list').replaceChildren(...items.map(item=>{
+  const row=element('li')
+  row.id='air-'+item.id
+  const status={pending:'В очереди',fix:'Нужна правка',done:'Сверено'}[airStatus(item)]
+  const stamp=item.review?' · '+day.format(new Date(item.review.at)):''
+  const links=element('div','object-source-links')
+  links.append(sourceLink('С воздуха · '+item.year,item.source,item.name),sourceLink('В 3D',item.model,item.name))
+  row.append(element('strong','',item.name),element('small',airStatus(item),status+stamp))
+  if(item.review)row.append(element('p','',item.review.note))
+  row.append(links)
+  return row
+ }))
+}
+
 function objectLinks(object,include3d=false){
  const links=element('div','object-source-links')
  if(include3d)links.append(sourceLink('В 3D',view({...object,az:0}),object.name))
- for(const {label,url} of surveyObjectSources(object)){
+ for(const {label,url} of surveyObjectSources(object,air)){
   links.append(sourceLink(label,url,object.name))
  }
  return links
@@ -164,6 +187,8 @@ function row(p){
   link.append(icon(name),label)
   actions.append(link)
  }
+ for(const item of air)if(item.points.includes(p.id))
+  actions.append(sourceLink('С воздуха · '+item.year,item.source,item.name))
  item.append(point,badge,when,actions)
  const sourced=nearby.filter(object=>object.essential||category&&object.category===category)
  if(sourced.length){
@@ -271,6 +296,22 @@ async function refresh(){
    for(const name of [...new Set(points.map(p=>p.name))].sort((a,b)=>a.localeCompare(b,'ru')))
     get('street').add(new Option(name,name))
   }
+  try{
+   const views=await loadAirViews()
+   if(!get('air-count').textContent||JSON.stringify(views)!==JSON.stringify(air)){
+    air=views
+    const checked=air.filter(item=>item.review).length
+    const fixes=air.filter(item=>airStatus(item)==='fix').length
+    get('air-count').textContent=checked+' / '+air.length
+    get('air-state').textContent='Сравнено '+checked+' из '+air.length+' · С расхождениями '+fixes+' · В очереди '+(air.length-checked)+'. Уличные точки учитываются отдельно.'
+    showAir()
+    if(records&&linksByPoint)showEssential()
+    render()
+   }
+  }catch{
+   get('air-count').textContent=''
+   get('air-state').textContent='Не удалось обновить аэропанорамы. Повторите загрузку журнала.'
+  }
   const latest=await progressRecords()
   if(JSON.stringify(latest)!==JSON.stringify(records)){
    const s=totals(points,latest)
@@ -304,6 +345,7 @@ async function refresh(){
  }
 }
 function filter(){page=0;render()}
+get('air-search').oninput=get('air-filter').onchange=showAir
 get('search').oninput=filter
 get('street').onchange=get('status').onchange=filter
 get('marked').onclick=()=>{

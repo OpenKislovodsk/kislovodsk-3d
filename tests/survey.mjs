@@ -317,6 +317,34 @@ assert.ok(wallParts.some(([x,z])=>x>1485&&x<1491&&z> -769&&z< -763))
 assert.ok(wallParts.some(([x,z])=>x>1539&&x<1542&&z> -986&&z< -980))
 paintJinalStreet({save(){},restore(){},beginPath(){},stroke(){},rotate(){},fillRect(){},
  lineTo(x,z){assert.ok(Number.isFinite(x+z))},translate(x,z){assert.ok(Number.isFinite(x+z))}},roads,true)
+import {airViews,airSource,airStatus} from '../docs/survey-air.js'
+const aerial=airViews(read('survey-air.json'))
+const angles=new Set()
+for(const item of aerial){
+ assert.ok(item.name&&item.id&&Number.isInteger(item.year))
+ const source=airSource(item.source)
+ assert.equal(source.panorama,item.panorama)
+ assert.equal(source.point,item.point)
+ assert.equal(source.direction,item.direction)
+ const key=item.panorama+':'+item.direction
+ assert.ok(!angles.has(key))
+ angles.add(key)
+ assert.ok(item.camera.length===5&&item.camera.every(Number.isFinite))
+ assert.ok(item.model.startsWith('./#v3,'))
+ assert.ok(item.points.every(id=>known.has(id)))
+ assert.ok(item.objects.every(name=>anchors.some(([title])=>title===name)))
+ assert.ok(['done','fix','pending'].includes(airStatus(item)))
+ if(item.review){
+  assert.equal(new Date(item.review.at).toISOString(),item.review.at)
+  assert.ok(item.review.note)
+ }
+}
+assert.equal(new Set(aerial.map(item=>item.id)).size,aerial.length)
+assert.throws(()=>airSource(panorama(points[0])))
+assert.throws(()=>airSource(aerial[0].source.replace('yandex.com','example.org')))
+assert.equal(airStatus({}),'pending')
+assert.equal(surveyObjectSources({name:'Долина роз',x:1456,z:451},aerial)
+ .filter(({url})=>new URL(url).searchParams.get('panorama[air]')==='true').length,2)
 const categoryIds=new Set(surveyCategories.map(({id})=>id))
 assert.ok(anchors.every(([,x,z,category])=>Number.isFinite(x+z)&&categoryIds.has(category)))
 const linked=linkSurveyObjects(points,anchors)

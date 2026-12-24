@@ -80,7 +80,7 @@ export function essentialSurveyObjects(objectRows, linksByPoint, records) {
  return essential.map(object => ({...object, ...counts.get(object.id)}))
 }
 
-export function surveyObjectSources(object) {
+export function surveyObjectSources(object, air=[]) {
  const street = panorama({...object, az: 0})
  const satellite = new URL(street)
  const ll = satellite.searchParams.get('ll')
@@ -95,6 +95,8 @@ export function surveyObjectSources(object) {
   {label: 'Снимки на карте', url: mapPhotos.href},
   {label: 'Спутник', url: satellite.href},
  ]
+ for(const item of air)if(item.objects.includes(object.name))
+  links.push({label:'С воздуха · '+item.year, url:item.source})
  if (object.source) links.push({label: 'Официальный источник', url: object.source})
  return links
 }
