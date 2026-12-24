@@ -6,29 +6,51 @@ const V=T.Vector3
 const v=(...p)=>new V(...p)
 const startX=-2010,startZ=-5820,course=-PI+.48
 
-// The feather map runs from calamus to tip. Each instance has its own tint,
-// curvature and outline, but shares the shaft, vanes and fine barb pattern.
+// Four vanes share an atlas. Flight feathers have broken bars and worn tips,
+// while shorter coverts and the golden hackles have finer, tapered markings.
 function plumage(random){
- const c=document.createElement('canvas')
- c.width=256;c.height=512
- const g=c.getContext('2d')
- const wash=g.createLinearGradient(0,0,256,0)
- for(const [x,col] of [[0,'#847971'],[.04,'#fdf2d9'],[.43,'#c7bfbc'],[.5,'#958b83'],[.7,'#e1dacf'],[.97,'#fff6dd'],[1,'#afa399']])wash.addColorStop(x,col)
- g.fillStyle=wash;g.fillRect(0,0,256,512)
- for(let i=0;i<1350;i++){
-  const y=random()*600-80,s=random()>.5?1:-1
-  g.strokeStyle=random()<.5?'#31190740':'#fffad32e'
-  g.beginPath();g.moveTo(128,y);g.quadraticCurveTo(128+72*s,y+24,128+135*s,y+112+random()*15);g.stroke()
+ const c=document.createElement('canvas'),g=c.getContext('2d')
+ c.width=1024;c.height=768
+ for(let tile=0;tile<4;tile++){
+  g.save();g.translate(tile*256,0)
+  g.beginPath();g.rect(0,0,256,768);g.clip()
+  const wash=g.createLinearGradient(0,0,256,0)
+  for(const [x,col] of [[0,'#e1c59e'],[.11,'#bcafa2'],[.44,'#e1dcd5'],[.51,'#99897a'],[.62,'#dcd3c9'],[.93,'#aea198'],[1,'#eed0a6']])wash.addColorStop(x,col)
+  g.fillStyle=wash;g.fillRect(0,0,256,768)
+  for(const s of [-1,1]){
+   for(let j=0;j<1750;j++){
+    const y=random()*940-172
+    const bands=tile<2?sin(y*.051+tile+.6*sin(y*.021))*.5+.5:0
+    const dark=random()<.47
+    g.strokeStyle=dark?'#1f130c':'#fff0ce'
+    g.globalAlpha=random()*.33+(dark?bands*.14:0)
+    g.lineWidth=.5+random()*1.7
+    g.beginPath();g.moveTo(128,y)
+    g.quadraticCurveTo(128+s*85,y+39,128+s*132,y+130+random()*19)
+    g.stroke()
+   }
+  }
+  g.globalAlpha=1
+  const fade=g.createLinearGradient(0,0,0,768)
+  for(const [x,col] of [[0,'#180d07c9'],[.56,'#180f0920'],[.74,'#f8eaca14'],[.91,tile<2?'#190f0b65':'#66401b22'],[.985,'#fbe0b334'],[1,'#ffe9b680']])fade.addColorStop(x,col)
+  g.fillStyle=fade;g.fillRect(0,0,256,768)
+  for(let i=0;i<2;i++){
+   g.fillStyle=i?'#fff5cd9c':'#392515be'
+   g.beginPath();g.moveTo(121+i*5,0);g.lineTo(128,744);g.lineTo(130+i*3,0);g.fill()
+  }
+  // Narrow barb separations along the trailing edges.
+  g.globalCompositeOperation='destination-out'
+  for(let i=0;i<46;i++){
+   const x=random()<.5?0:256,y=270+random()*520
+   g.beginPath();g.moveTo(x,y);g.lineTo(x+(x?-1:1)*(9+random()**3*65),y-random()*64)
+   g.lineTo(x,y+random()*8+1);g.fill()
+  }
+  g.restore()
  }
- const fade=g.createLinearGradient(0,0,0,512)
- for(const [x,col] of [[0,'#120a06b0'],[.63,'#221b1510'],[.95,'#fff3d311'],[1,'#fff1c25a']])fade.addColorStop(x,col)
- g.fillStyle=fade;g.fillRect(0,0,256,512)
- g.fillStyle='#ffdfb28a';g.beginPath();g.moveTo(123,0);g.lineTo(128,494);g.lineTo(132,0);g.fill()
  const map=new T.CanvasTexture(c)
  map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
- return new T.MeshStandardMaterial({map,vertexColors:true,side:T.DoubleSide,roughness:.83})
+ return new T.MeshStandardMaterial({map,vertexColors:true,side:T.DoubleSide,roughness:.72,alphaTest:.47})
 }
-
 function mesh(parent,geo,mat,x=0,y=0,z=0){
  const m=new T.Mesh(geo,mat)
  m.position.set(x,y,z);parent.add(m);return m
@@ -39,17 +61,24 @@ function group(parent,x=0,y=0,z=0){
 function batch(parent,material,random){
  const pos=[],uv=[],colors=[],index=[]
  function feather(a,b,side,width,tint,arch=.005,bow=0,slim=false){
-  const c=new T.Color(tint).multiplyScalar(.88+random()*.26)
+  const c=new T.Color(tint).multiplyScalar(.92+random()*.23)
+  const long=a.distanceTo(b)>.305
+  const tile=(long?0:2)+Math.floor(random()*2)
+  const skew=(random()-.5)*.24
+  const normal=side.clone().cross(b.clone().sub(a)).normalize()
+  if(normal.y<0)normal.negate()
   const base=pos.length/3,delta=b.clone().sub(a)
   for(let i=0;i<=12;i++){
    const t=i/12
    const span=width*(slim?1-.38*smooth(t,.48,.96):1)*Math.pow(max(.0001,1-t**4),.47)*(.52+.48*smooth(t,0,.32))
    for(let j=0;j<=4;j++){
     const u=j/2-1
-    const p=a.clone().addScaledVector(delta,t).addScaledVector(side,span*u+bow*sin(PI*t))
-    p.y+=arch*sin(PI*t)-Math.abs(u)*span*.071
-    pos.push(...p.toArray());uv.push(j/4,1-t)
-    colors.push(c.r,c.g,c.b)
+    const p=a.clone().addScaledVector(delta,t).addScaledVector(side,span*u*(1+u*skew)+bow*sin(PI*t))
+    p.y+=arch*sin(PI*t)
+    p.addScaledVector(normal,-span*(.14*u*u+.035*Math.abs(u)))
+    pos.push(...p.toArray());uv.push((tile+.014+.972*j/4)/4,1-t)
+    const light=(.69+.31*smooth(t,.22,.74))*(1-.14*u)
+    colors.push(c.r*light,c.g*light,c.b*light)
     const k=base+5*i+j
     if(i&&j)index.push(k-6,k-1,k,k-6,k,k-5)
    }
@@ -71,48 +100,66 @@ function wing(parent,sign,material,random){
  const root=group(parent,sign*.066,.042,-.13)
  root.scale.x=sign
  const {feather,finish}=batch(root,material,random)
- const ends=[[.79,-.025],[.91,-.028],[1.003,.022],[1.052,.101],[1.057,.196],[1.035,.283],[.993,.354],[.931,.407],[.862,.427],[.792,.44]]
+ const ends=[[.79,-.054],[.92,-.074],[1.026,-.036],[1.079,.057],[1.09,.171],[1.058,.279],[1.008,.366],[.931,.42],[.862,.444],[.792,.45]]
  ends.forEach(([x,z],i)=>{
-  const a=v(.53-i*.006,.004,.023+i*.012),b=v(x,-.018,z)
-  feather(a,b,v(a.z-z,0,x-a.x).normalize(),.051,i<7?'#453a34':'#64554a',.017,-.022,true)
+  const a=v(.53-i*.006,.004,.023+i*.012),b=v(x+random()*.008,-.023+.026*cos(i*.61),z)
+  feather(a,b,v(a.z-z,0,x-a.x).normalize(),.057,i<7?'#4c433f':'#766658',.022,-.032,true)
  })
  for(let i=0;i<18;i++){
   const t=i/17,x=.018+.521*t
-  feather(v(x,.009,.048),v(x+.034+.167*t,-.021,.39+.072*sin(PI*t)+.024*t),v(1,0,-.32),.041,'#736355',.022,.013)
+  feather(v(x,.009,.048),v(x+.034+.167*t,-.021,.37+.093*sin(PI*t)+.043*t+random()*.014),v(1,0,-.32),.043,'#887565',.028,.013)
  }
  for(let row=0;row<5;row++){
   const n=19+row*2
   for(let i=0;i<n;i++){
-   const t=i/(n-1),x=.63*t,lead=.047*sin(PI*t)-.032*t
-   const y=.019+row*.007
-   feather(v(x*.96,y,lead),v(x+.026+t*(.15-.021*row),y-.013,lead+(.29-row*.051)*(1-.32*t)),v(1,0,-.45),.039-row*.002,['#524035','#68503d','#79593c','#674932','#553b29'][row],.014)
+   const t=i/(n-1),x=.646*t,lead=.038*sin(PI*t)-.057*t-.023*sin(2*PI*t)
+   const y=.024+row*.008+.022*sin(PI*t)+random()*.002
+   feather(v(x*.96,y,lead),v(x+.026+t*(.15-.021*row),y-.013,lead+(.318-row*.049+random()*.033)*(1-.28*t)),v(1,0,-.26),.032-row*.001,['#684f40','#745843','#7b5c43','#69503b','#5b4431'][row],.014)
   }
  }
  const m=finish(),attr=m.geometry.attributes.position,rest=attr.array.slice()
+ attr.setUsage(T.DynamicDrawUsage)
+ const spanSteps=72,step=1.2/spanSteps
+ const sx=new Float32Array(spanSteps+1),sy=sx.slice(),sz=sx.slice(),twist=sx.slice()
  let folded=false
- return (spread,beat,phase,bank)=>{
+ return (spread,beat,phase,bank,t,climb)=>{
   if(!spread&&folded)return
   folded=!spread
-  const p=attr.array,fold=1-spread
-  const shoulder=.105+beat*.74*sin(phase)+sign*bank*.09
-  const elbow=-.14+beat*.32*sin(phase-.65)
-  const wrist=.17+beat*.52*sin(phase-1.42)
-  const c1=cos(shoulder),s1=sin(shoulder),c2=cos(shoulder+elbow),s2=sin(shoulder+elbow)
-  const c3=cos(shoulder+elbow+wrist),s3=sin(shoulder+elbow+wrist)
+  // Shorter power stroke, longer recovery. Integrate the bending span in
+  // metres so the outer primaries lag the wrist without stretching.
+  const stroke=phase+.21*cos(phase)
+  const recovery=smooth(cos(stroke),-.55,.85)
+  const gust=.036*sin(2.07*t+sign*.49)+.017*sin(3.43*t+sign)
+  const lift=.12+gust+sign*bank*.14+climb*.12
+  for(let j=0;j<=spanSteps;j++){
+   const x=j*step,wrist=smooth(x,.38,.77),tip=smooth(x,.64,1.08)
+   const delay=x*.57+wrist*.49+tip*.41
+   const flex=sin(stroke-delay)
+   const angle=lift-.18*smooth(x,.16,.53)+.22*wrist+.07*tip+
+    beat*((.64+.23*wrist)*flex-.43*wrist*recovery+.18*tip*sin(stroke-1.6))
+   const sweep=beat*recovery*(.16+.5*wrist)+.035*bank*sign
+   twist[j]=beat*(.21+.53*wrist)*cos(stroke-delay)+.045*tip*sin(t*4.4+sign)
+   if(!j)continue
+   sx[j]=sx[j-1]+step*cos(angle)*cos(sweep)
+   sy[j]=sy[j-1]+step*sin(angle)
+   sz[j]=sz[j-1]+step*cos(angle)*sin(sweep)
+  }
+  const p=attr.array
   for(let k=0;k<p.length;k+=3){
-   const x=rest[k],y=rest[k+1],z=rest[k+2]
-   const a=min(.3,x),b=clamp(x-.3,0,.32),c=max(0,x-.62)
-   const f=smooth(z,0,.38)
-   p[k]=mix(.017+.049*sin(PI*f)+y*.55-.054*x,a*c1+b*c2+c*c3,spread)
-   p[k+1]=mix(.027-.188*f-.074*x+y*.48,a*s1+b*s2+c*s3+y,spread)
-   p[k+2]=mix(.47*x+.27*z,z+.085*c*beat*cos(phase),spread)
+   const x=rest[k],y=rest[k+1],z=rest[k+2],f=smooth(z,0,.38)
+   const u=clamp(x/step,0,spanSteps-.001),j=Math.floor(u),a=u-j
+   const torsion=mix(twist[j],twist[j+1],a)
+   const chord=z-.087
+   const ripple=smooth(x,.72,1.01)*(.005+beat*.013)*sin(phase*2+z*28+sign*.45)
+   p[k]=mix(.017+.049*sin(PI*f)+y*.55-.054*x,mix(sx[j],sx[j+1],a)+min(x,0),spread)
+   p[k+1]=mix(.027-.188*f-.074*x+y*.48,mix(sy[j],sy[j+1],a)+y*cos(torsion)-chord*sin(torsion)+ripple,spread)
+   p[k+2]=mix(.47*x+.27*z,mix(sz[j],sz[j+1],a)+.087+chord*cos(torsion)+y*sin(torsion),spread)
   }
   attr.needsUpdate=true
-  root.rotation.y=-fold*spread*.85
+  root.rotation.y=-(1-spread)*spread*.85
   m.geometry.computeVertexNormals()
  }
 }
-
 function anatomy(parent,random){
  const feathers=plumage(random)
  const sphere=new T.SphereGeometry(1,28,18)
@@ -162,25 +209,26 @@ function anatomy(parent,random){
  function mantle(g,center,rad,depth,rows,count,gold){
   const {feather,finish}=batch(g,feathers,random)
   for(let r=0;r<rows;r++){
-   const theta=.46+2.06*(r+random()*.15)/rows
+   const row=.36+2.19*r/rows
    for(let j=0;j<count;j++){
-    const a=2*PI*(j+r*.5+random()*.17)/count
+    const theta=row+random()*.055
+    const a=2*PI*(j+r*.5+random()*.27)/count
     const point=t=>{
      const radius=rad*sin(t)*(1+.018*random())
      return v(radius*sin(a),radius*cos(a),-depth*cos(t)).add(center)
     }
-    const tint=gold?(cos(a)>.1?'#cf914b':'#865126'):r<4?'#956032':r<8?'#6a482f':'#51392d'
-    feather(point(theta),point(theta+.27+random()*.09),v(cos(a),-sin(a),0),rad*4.4/count,tint,.001)
+    const tint=gold?(cos(a)>.1?'#da9d56':'#916031'):r<4?'#94623c':r<8?'#775238':'#594135'
+    feather(point(theta),point(theta+.245+random()*.095),v(cos(a),-sin(a),0),rad*4.6/count,tint,.001)
    }
   }
   finish()
  }
  mantle(body,v(0,0,0),.144,.333,17,43,false)
  const ruff=batch(body,feathers,random)
- for(let row=0;row<5;row++)for(let i=0;i<48;i++){
-  const a=2*PI*(i+row*.5)/48,depth=.283-.023*row
+ for(let row=0;row<5;row++)for(let i=0;i<64;i++){
+  const a=2*PI*(i+row*.5+random()*.35)/64,depth=.283-.021*row+random()*.013
   const point=(r,y,z)=>v(r*sin(a),y+r*cos(a),-z)
-  ruff.feather(point(.081+row*.009,.046-row*.009,depth),point(.123+row*.006,.026-row*.006,depth-.08-random()*.039),v(cos(a),-sin(a),0),.013,row<2?'#b57b41':'#81532c',.003)
+  ruff.feather(point(.081+row*.009,.046-row*.009,depth),point(.123+row*.006,.026-row*.006,depth-.079-random()*.057),v(cos(a),-sin(a),0),.010,['#dca460','#c18948','#a67340','#875934','#745039'][row],.003,0,true)
  }
  ruff.finish()
  mantle(neck,v(0,.019,-.041),.084,.106,13,38,true)
@@ -205,9 +253,9 @@ function anatomy(parent,random){
   for(const eye of eyes)eye.scale.y=1-.96*Math.pow(max(0,cos(t*1.91)),190)
   for(const foot of feet)foot.rotation.x=-tuck*1.83
   tail.scale.x=.64+.29*jump+.38*Math.abs(bank)+.3*beat
-  tail.rotation.y=-bank*.34
-  tail.rotation.x=-.57*(1-jump)+.06+beat*.084*sin(phase-.76)
-  for(const update of wings)update(spread,beat,phase,bank)
+  tail.rotation.y=-bank*.34+.026*jump*sin(t*2.15)
+  tail.rotation.x=-.57*(1-jump)+.06+beat*.084*sin(phase-.76)-climb*.44+.034*jump*sin(2*t)
+  for(const update of wings)update(spread,beat,phase,bank,t,climb)
  }
 }
 
@@ -255,7 +303,7 @@ export function goldenEagle(scene){
  const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
  const world=group(scene),bird=group(world)
  const animate=anatomy(bird,random),{rock,shade}=crag(world,random)
- let age,last,elapsed,phase,bank,pace,base,heading,climb,cameraDistance
+ let age,last,elapsed,phase,bank,pace,base,heading,climb,cameraDistance,zoomTarget,beat
  const input={turn:0,lift:0,forward:0,zoom:0}
  const clear=()=>{input.turn=input.lift=input.forward=input.zoom=0}
  const start=()=>{if(age<0)age=0}
@@ -265,12 +313,15 @@ export function goldenEagle(scene){
    if(forward>0||lift>0)start()
    input.turn+=turn-right;input.lift+=lift;input.forward+=forward;input.zoom+=zoom
   },
+  wheel(delta){
+   zoomTarget=clamp(zoomTarget*exp(clamp(delta,-240,240)*.00165),.45,3.8)
+  },
   launch(code){
    if(['KeyW','ArrowUp','KeyR','PageUp'].includes(code))start()
   },
   enter(obstacles){
    world.visible=true;clear()
-   last=elapsed=phase=bank=pace=climb=0;heading=course;age=-1;cameraDistance=1
+   last=elapsed=phase=bank=pace=climb=0;heading=course;age=-1;beat=0;cameraDistance=zoomTarget=1
    base=obstacles.floorAt(startX,startZ,true)+1
    rock.position.set(startX,base,startZ);rock.rotation.y=heading
    bird.position.set(startX,base+.321,startZ)
@@ -300,23 +351,37 @@ export function goldenEagle(scene){
    if(age<.3)c.y=base+.321
    else c.y=max(floor,age<2?base+.321+smooth(age,.3,1.65)*2.6:-Infinity,c.y+lift*dt*fly*6)
    c.y=min(c.y,3200)
-   const beat=spread*max(1-smooth(age,1.75,3.8),smooth(sin(elapsed*1.24),.32,.93)*.78,max(0,lift)*fly)
-   phase+=dt*(beat*9+3.1)
+   // Alternate brief flapping bouts and long glides. Start on a raised wing.
+   const bout=sin(age*.94+.62*sin(age*.41))
+   const effort=max(1-smooth(age,1.8,3.4),smooth(bout,.42,.89)*.78,max(0,lift)*fly)
+   beat+=(spread*effort-beat)*(1-exp(-dt*(effort>beat?7:4)))
+   if(age<.32)phase=PI*.5
+   else phase+=dt*(9.6+beat*2.2+sin(age*2.5)*.4)
    bird.position.set(x,c.y+.038*beat*sin(phase)+.014*jump*sin(elapsed*2),z)
    bird.rotation.set(0,heading,bank,'YXZ')
    animate(elapsed,age,bank,beat,phase,climb)
    shade.material.opacity=.35*(1-jump)
    rock.visible=Math.hypot(x-startX,z-startZ)<400
-   cameraDistance=clamp(cameraDistance*exp(input.zoom*.75),.78,1.85)
+   zoomTarget=clamp(zoomTarget*exp(input.zoom*.75),.45,3.8)
+   cameraDistance+=(zoomTarget-cameraDistance)*(1-exp(-dt*9))
    clear()
    return heading
   },
-  view(cam,gaze){
+  view(cam,gaze,obstacles,trees){
    const follow=smooth(age,0,1.68),azimuth=heading-.69*(1-follow)+gaze.yaw
    const depression=clamp(.24+.075*follow+gaze.pitch,.03,1.13)
-   const radius=mix(1.93,3.24,follow)*cameraDistance*max(1,1.28/cam.aspect)
+   const radius=max(1.27,mix(1.93,3.24,follow)*cameraDistance*max(1,1.28/cam.aspect))
    cam.clearViewOffset()
-   cam.position.copy(bird.position).addScaledVector(v(sin(azimuth)*cos(depression),sin(depression),cos(azimuth)*cos(depression)),radius)
+   const axis=v(sin(azimuth)*cos(depression),sin(depression),cos(azimuth)*cos(depression))
+   // Trim the camera boom before it enters a roof or hillside.
+   let reach=radius
+   for(let d=1.27;d<=radius+.5;d+=.5){
+    const r=min(d,radius),p=bird.position
+    if(p.y+axis.y*r<obstacles.floorAt(p.x+axis.x*r,p.z+axis.z*r,trees)-1){
+     reach=max(1.27,r-.5);break
+    }
+   }
+   cam.position.copy(bird.position).addScaledVector(axis,reach)
    cam.rotation.set(-depression+.062*follow,azimuth,bank*.09,'YXZ')
   }
  }
