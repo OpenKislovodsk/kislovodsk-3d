@@ -87,23 +87,19 @@ export function miraMiddle(art,height,roads){
   p.box(0,1.55,0,4.17,.16,.53,cream)
   p.box(0,.85,.2,3.68,.98,.13,'#e3c99e')
  }
- const stair=at(-424.3,434,-1.665)
- for(let i=0;i<12;i++)stair.box(4-i*.36,i*.15-.77,1.76,.39,1.74+i*.15,3.65,'#b9a585')
- stair.box(-2.06,1.01,1.76,3.9,1.5,3.65,'#b9a585')
- stair.box(-5.8,3.99,.61,8.1,1.09,.62,'#b72b30')
- stair.sign(-5.8,3.99,.94,7.8,.94,'МАГНИТ',cream,'#b72b30')
  shop(at(-379.7,490,1.453),'Пироговъ Дом')
  // Keep clear of the access lanes, parked vehicles and both bus shelters.
  for(const side of [-1,1]){
-  const row=side<0?[337,352,364,376,395,404,414,428,441,453,465,475,496,529,564,574]:
-   [338,349,359,371,383,394,405,416,445,456,466,476,503,514,525,537,555,567]
+  const row=side<0?[337,352,364,376,395,411,425,444,462,476,496,529,564,574]:
+   [338,349,359,371,383,397,419,446,468,503,514,525,537,555,567]
   for(const z of row){
-   const p=edge(z,side*7.63),h=7.6+Math.sin(z)
-   p.cyl(0,h*.5,0,.48,h+.4,'#5b4735')
+   const p=edge(z,side*7.63),within=z>=394&&z<=476,h=within?7.95+1.35*Math.sin(z):7.6+Math.sin(z)
+   p.cyl(0,h*.5,0,within?.38:.48,h+.4,'#5b4735')
    for(let j=0;j<4;j++){
-    const u=2.3*Math.cos(z+j*1.7),v=2.35*Math.sin(z+j*1.7)
+    const reach=within?1.55:2.3,u=reach*Math.cos(z+j*1.7),v=reach*Math.sin(z+j*1.7)
     p.rod(0,h*.52,0,u,h+j*.89,v,.2,'#544430')
-    p.part('hedge',u,h+j*.89,v,7.1,7.6,6.8,['#456332','#5e823b','#638446','#739344'][j])
+    const diameter=within?4.5+.63*Math.sin(z+j):7.1
+    p.part('hedge',u,h+j*.89,v,diameter,diameter*1.06,diameter*.96,['#456332','#5e823b','#638446','#739344'][j])
    }
   }
  }

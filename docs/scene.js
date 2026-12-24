@@ -375,7 +375,7 @@ import {herzenMiddle} from './herzenMiddle.js?v=1'
 import {herzenEast} from './herzenEast.js?v=1'
 import {mira,miraBays,paintMira} from './mira.js?v=17'
 import {miraNorth} from './miraNorth.js?v=2'
-import {miraMiddle} from './miraMiddle.js?v=3'
+import {miraMiddle} from './miraMiddle.js?v=5'
 import {miraSouth} from './miraSouth.js?v=1'
 import {birchChannel,birchWalk,birchBays,paintBirch} from './birchWalk.js?v=2'
 import {chaika} from './chaika.js?v=1'
@@ -469,13 +469,16 @@ import {atmosphere,seasonMaterials,lightPins} from './atmosphere.js?v=52'
 import {horizon} from './horizon.js?v=52'
 let updateEarth
 let sky,weather,pins,winter=false
-import {register} from './catalog.js?v=56'
+import {register} from './catalog.js?v=57'
+import {miraBuildings,miraQuarter,paintMiraQuarter} from './mira-quarter.js?v=2'
+import {krepostMuseum,museumGatePassage} from './krepost-museum.js?v=2'
+import {krepostSanatorium} from './krepost-sanatorium.js?v=2'
 import {pioneersBuilding,pioneersHouse} from './pioneers.js?v=1'
 import {studio} from './studio.js?v=42'
 import {dress} from './architecture.js?v=19'
 import {ranges,lakeBed,borgustan} from './ranges.js?v=52'
 import {waterfront} from './waterfront.js?v=37'
-import {landmarks,sportsGrade,sites} from './landmarks.js?v=63'
+import {landmarks,sportsGrade,sites} from './landmarks.js?v=64'
 import {ringClearing,isRingPath,addRingPaths,paintRingGround} from './ringMountain.js?v=2'
 import {castleBuildings,castleWater,castleTreeClear,castleCliff,castleComplex,addCastleGround} from './castleGorge.js?v=1'
 import {honeyElevation,westTerrain,honeyDetail,honeyGroundPaint,westLimit} from './honeyTerrain.js?v=1'
@@ -1429,6 +1432,7 @@ function roads(){
    paintChapelGate(c,d.r,real,span<=112)
    paintErmGate(c,d.r,real,span<=112)
   }
+  if(span<=384&&abs(x+360)<b+100&&abs(z-550)<b+200)paintMiraQuarter(c,real,span<=112)
   if(abs(x+413)<b+150&&abs(z-315)<b+184){
    paintMirWall(c,d.r,real,span<=112)
    paintMirPlaza(c,d.r,real,span<=112)
@@ -1803,7 +1807,7 @@ function buildings(){
   if(title==="Плаза"&&k==="spa"||[1592,1535,1585,2273,3139,15076,2565,2678,4300,5501,15070,15069,1802,290,288,207,1593,3592,5360,5357,1794,2793,12670,2276,137].includes(id))continue
   if([2367,7930,2859,4028,17,3660,1679,2801,190,1677,1608,3514,3515,1674,3516,3518,3998,1670,1584,1578,1581,17508,3225,3226,3227,15484,1542,1543,1544,1620,2269,2270,15447,1541,16929,1586,2364,2365,1686,1678,1675,15276,106,11266,3455,3456,13849,8,3452,3671,11546,11547,11548,11549,17507,5369,11394].includes(id))continue
   if(id===pyatCornerBuilding||vysotaFootprints.has(id)||isZmkBuilding(id)||castleBuildings.has(id))continue
-  if(id===pioneersBuilding)continue
+  if(id===pioneersBuilding||miraBuildings.has(id))continue
   if(id===3461)continue // Detailed gatehouse in safPost
   if(id===8629)continue // Rebuilt in olStreet
   if(id===189||id===201){k=city.b[id][0]='apart';f=city.b[id][2]=5;h=city.b[id][1]=15.9}
@@ -2715,6 +2719,9 @@ async function setup(){
  honeyWaters=honeyComplex(scene,art,height,honeyData,honeyBridges)
  ikarusStopSign(art,height)
  pioneersHouse(art,height)
+ miraQuarter(art,height)
+ krepostMuseum(art,height,atlas.keys.get('p8').n)
+ krepostSanatorium(art,height,atlas.keys.get('r52').n)
  art.finish()
  relays=studio(scene);borgustan(relays,height)
  await paintStep(83)
@@ -3894,7 +3901,7 @@ function interact(){
   terrain:obstacles.ground,buildings:city.b,roads:d.r,paths:d.p,vehicleTop,
   blocked(x,z){return obstacles.blocked(x,z)},
   blockedOnFoot(x,z,feet,from){
-   if(obstacles.blocked(x,z)||walkers.blocked(x,z,feet,from))return true
+   if((obstacles.blocked(x,z)&&!museumGatePassage(x,z))||walkers.blocked(x,z,feet,from))return true
    if(walkers.enabled&&updateBoulevardPair?.blocked(x,z,feet,from))return true
    const roof=vehicleTop(x,z)
    return roof!=null&&(feet==null||feet+.12<roof)

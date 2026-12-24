@@ -20,7 +20,7 @@ export function fortEdge(art,height,r,p,b){
  fence(-217,583,-241,601)
  fence(-250,643,-270,674)
  fence(-553,555,-533,563,true)
- function face(id,x,z,X,Z,color,bars=false){
+ function face(id,x,z,X,Z,color){
   const w=Math.hypot(X-x,Z-z),h=Math.min(6.6,b[id][1]),n=Math.floor(w/3)
   const f=at((x+X)/2,(z+Z)/2,Math.atan2(Z-z,X-x))
   f.box(0,h/2-.25,0,w,h+.5,.35,color)
@@ -28,7 +28,7 @@ export function fortEdge(art,height,r,p,b){
   for(let i=0;i<n;i++){
    const u=w*((i+.5)/n-.5)
    for(const y of [1.7,4.7]){
-    if(y+.8>h||bars&&y>2)continue
+    if(y+.8>h)continue
     if(id===3597&&i===0&&y<2){
      const g=f.frame(u,0,.24)
      g.box(0,1.44,0,3.01,3.25,.14,'#47342b')
@@ -42,12 +42,10 @@ export function fortEdge(art,height,r,p,b){
     }
     f.box(u,y,.2,1.5,1.7,.12,'#faf3da')
     f.box(u,y,.28,1.33,1.51,.06,'#48606b')
-    if(bars)for(let j=-2;j<=2;j++)f.box(u+j*.25,y,.35,.05,1.58,.05,iron)
-    else f.box(u,y,.32,.07,1.55,.04,stone)
+    f.box(u,y,.32,.07,1.55,.04,stone)
    }
   }
  }
- face(1718,-246,607,-211,579,stone,true)
  face(1725,-273,639,-266,628,'#e7ce92')
  face(3597,-470,530,-460,518,'#ebcb85')
  face(15475,-532,562,-507,576,'#e6ad86')

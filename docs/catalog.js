@@ -1,3 +1,4 @@
+import {groceryName,museumSquareName} from './mira-quarter.js?v=2'
 import {ikarusLabel,ikarusView} from './ikarus.js?v=1'
 import {pioneersName,pioneersView} from './pioneers.js?v=1'
 // OSM outlines use the stable building indices of this city.json release.
@@ -106,7 +107,7 @@ export function register(city,places){
   if(j===43){x=664;z=-733}
   if(j===62){x=809;z=127}
   if(j===11){x=180;z=130}
-  if(j===52){x=-227;z=511}
+  if(j===52){x=-238;z=509}
   if(j===31){x=770;z=1227}
   let type=j===33||j===53?'hotel':j===47?'sight':'spa'
   const rec=add('r'+j,n,x,z,type,r,a)
@@ -233,6 +234,11 @@ export function register(city,places){
  locate('mainBaths','Главные нарзанные ванны',-277,-254,'sight',63,1.57,'Курортный бульвар 4 нарзанные ванны Клепинин',13,.23)
  const restaurant=add('vysota','Высота 5642',-171,-277,'food',52,-1.57,.29,23)
  Object.assign(restaurant,{alias:'5642 Высота ресторан ресторанный комплекс бургерная булочная Курортный бульвар 13',top:9})
+ const museum=keys.get('p8')
+ Object.assign(museum,{r:94,a:-.66,p:.39,top:8,alias:'Кисловодский историко-краеведческий музей Крепость проспект Мира 11 круглая башня'})
+ Object.assign(keys.get('r52'),{r:158,a:-1.19,p:.35,top:41,alias:'Санаторий Крепость проспект Мира 9'})
+ locate('miraGrocery',groceryName,-441,451,'shop',64,1.53,'Гастроном Магнит аптека проспект Мира 14',10,.24)
+ locate('miraMuseumSquare',museumSquareName,-327,615,'sight',88,-.83,'сквер Крепость музейная площадка проспект Мира',2,.61)
  return {keys,index,hidden,facades,aliasTo,records}
 }
 

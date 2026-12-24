@@ -224,17 +224,6 @@ function main(studio,at,height){
  l.box(0,10.21,1,22.94,.42,3.73,stone)
  let bust=l.frame(-5,5.61,2.6)
  bust.box(0,.51,0,1.07,1.14,.91,stone);bust.part('orb',0,1.42,0,1.61,.91,.85,bronze);bust.part('orb',0,2,0,.71,.83,.72,bronze)
- // Historic fortress gate.
- let gate=at(-303,597,-.55)
- for(let k of [-1,1]){
-  gate.box(10*k,2.52,0,14,6.65,2.16,'#c7ab87')
-  gate.cyl(17*k,3,0,6.35,8.38,stone)
-  for(let j=0;j<7;j++)gate.box(k*(3.28+j*2),6.21,0,1.03,1.4,2.1,stone)
-  for(let j=0;j<3;j++)gate.box(k*(6+j*3),3.14,1.11,.26,1.6,.1,bronze)
- }
- gate.box(0,3.01,0,7,7.5,2.32,stone)
- gate.box(0,2.06,1.21,4.18,4.56,.14,'#825234')
- for(let i=0;i<17;i++)gate.box(i*.236-1.89,2.38+1.09*Math.sqrt(1-((i-8)/8)**2),1.32,.23,4.36,.1,'#77462b')
  let air=at(1328,331,1.6)
  gazebo(air,4.15,5.15,'#caae74',12)
  for(let s of [-1,1]){
@@ -1296,11 +1285,11 @@ export function landmarks(studio,atlas,height,scene,models=new Map()){
  let at=(x,z,a=0)=>studio.place(x,height(x,z),z,a)
  main(studio,at,height)
  boulevard(studio,scene,height)
- for(let [key,h] of Object.entries({p1:14,p2:12,p7:6,p8:10,p10:10,p12:8,p13:12,p17:26,p18:10,s83:10,r44:28}))atlas.keys.get(key).top=h
+ for(let [key,h] of Object.entries({p1:14,p2:12,p7:6,p10:10,p12:8,p13:12,p17:26,p18:10,s83:10,r44:28}))atlas.keys.get(key).top=h
  let covered=new Set([...atlas.facades.values()].map(e=>e.rec.code))
  for(let rec of atlas.records){
   const {code,x,z}=rec
-  if(['p9','s16','s46','smallCascade'].includes(code))continue
+  if(['p8','p9','s16','s46','miraMuseumSquare','smallCascade'].includes(code))continue
   if(x===-1124&&z===-1541)continue // Tsandera memorial is built by zanPark
   if(code==='s113')Object.assign(rec,{top:2.6,r:42,a:-.68,p:.24})
   if(code==='s25')Object.assign(rec,{top:3,r:42,a:-1.31,p:.21,alias:'Грот любви Уголок поцелуев'})
