@@ -443,14 +443,14 @@ import {glassStream,mirrorWaterAt,mirrorPondOutline} from './glass-stream.js?v=5
 import {parkRoutes} from './terrenkur.js?v=127'
 import {railwayScenery,terminusPlatformOffset,stationPlatformWalks} from './railway.js?v=5'
 import {updateBoulevard,boulevardClear} from './boulevard.js?v=123'
-import {garage} from './garage.js?v=201'
+import {garage} from './garage.js?v=204'
 import {excursion} from './excursion.js?v=203'
 let tripView,carPicker
 import {goldenEagle} from './eagle.js?v=135'
-import {walk} from './walk.js?v=201'
+import {walk,roadStart} from './walk.js?v=204'
 import {groundWalls,buildingParts} from './ground-walls.js?v=200'
 import {handlebars} from './handlebars.js?v=202'
-import {movement,keyboardNavigation} from './movement.js?v=203'
+import {movement,keyboardNavigation} from './movement.js?v=204'
 import {drone,MACH,groundSpeed,margin,cloudBand} from './drone.js?v=200'
 import {panels,sightList} from './panels.js?v=201'
 import {clearance} from './clearance.js?v=122'
@@ -472,16 +472,17 @@ let trafficControl,signalUpdate,routeSign
 import conflicts from './conflicts.js?v=10'
 import {trafficRoutes,demand} from './traffic.js?v=15'
 let streetWalls,rider,bars,carWalls,carTrip=false
-function streetBlocked(x,z){
+function streetBlocked(x,z,heading=yaw){
  if(!streetWalls){
   const shells=buildingParts(scene,complex.house,obstacles.ground)
   streetWalls=groundWalls(city.b,shells,museumGatePassage)
  }
  if(!carTrip)return streetWalls(x,z)
  carWalls??=groundWalls(city.b,buildingParts(scene,complex.house,obstacles.ground),museumGatePassage,1.35)
- return streetBlocked.turnBlocked(x,z,yaw)
+ return streetBlocked.turnBlocked(x,z,heading)
 }
 // Sample the full vehicle along its heading, especially the ends of the articulated bus.
+streetBlocked.camera=(x,z)=>streetWalls(x,z)
 streetBlocked.turnBlocked=(x,z,heading)=>{
  if(!carTrip)return false
  const {length}=carPicker.car,steps=Math.ceil(length/1.1)
@@ -556,7 +557,7 @@ import {honeyElevation,westTerrain,honeyDetail,honeyGroundPaint,westLimit} from 
 import {honeyComplex,honeyDecks,registerHoney} from './honeyWaterfalls.js?v=1'
 let honeyData,westHeight,westernGround,honeyDetailGround,honeyWaters
 import {loadModels} from './model-library.js?v=13'
-import {citySound} from './sound.js?v=203'
+import {citySound} from './sound.js?v=204'
 import {miniMap} from './minimap.js?v=134'
 let sound,groundMode,radar,updateClocks,relays,atlas,art,lake,waters,glassJet,parkJets,resortJets,ridgeData,mountains
 import * as T from './three.module.min.js'
@@ -3744,6 +3745,7 @@ let ringCliff
 const searchLight=new T.SpotLight(0xfff3df,8500,360,.265,.65,2)
 const droneButton=$('#drone')
 const signals={
+ bike:['Позвонить в велосипедный звонок','M2 16h20 M4 16a8 8 0 0 1 16 0 M10 5h4 M12 5v3 M6 18v2h12v-2 M18 7l3-3'],
  horn:['Подать звуковой сигнал','M3 9h5l8-5v16l-8-5H3z M19 8q4 4 0 8'],
  eagle:['Крик орла','M2 5l8 3 2 3 2-3 8-3-4 8-4 1-2 5-2-5-4-1z'],
  plane:['Выпустить тепловые ловушки','M12 3v9 M9 5L3 15 M15 5l6 10 M3 18v4 M1 20h4 M21 18v4 M19 20h4 M12 14v4 M10 16h4']
@@ -3759,7 +3761,8 @@ function signalButton(mode){
  beam(false)
 }
 function signal(){
- if(groundMode==='niva'||groundMode==='moto')sound.signal('horn',groundMode==='moto'?1.25:carPicker.car.key==='Ikarus-280'?.69:1)
+ if(groundMode==='niva'||groundMode==='moto')sound.signal('horn',groundMode==='moto'?1.25:1)
+ else if(groundMode==='bike')sound.signal('bell')
  else if(eagleActive)sound.signal('eagle')
  else if(flying&&airMode==='plane')tripView.flare()
  else if(flying)beam(!searchLight.visible)
@@ -3836,6 +3839,7 @@ function groundPanel(id){
  tripView.stop(cam)
  groundMode=id
  signalButton(id)
+ sound.selectHorn(carTrip?carPicker.car.horn:undefined)
  highlightTrip(id||'map')
  rider=id==='niva'?{steer:0,length:carPicker.car.length}:id==='moto'||id==='bike'?{steer:0}:null
  if(id)$('#tip').hidden=true
@@ -3901,6 +3905,8 @@ async function travel(id){
   else {carTrip=false;alert('Нет свободного места. Выберите другую точку карты.');return}
  }else if(document.body.classList.contains('theater'))await toggleScreen()
  cv.focus({preventScroll:true})
+ // Leaving the garage button fires blur, which clears keyboard motion.
+ if(id==='niva')keyboard.roll()
 }
 let keyboard,modes,drag,eagle,eagleActive=false
 function syncMeter(){
@@ -4173,6 +4179,13 @@ function interact(){
  const world={
   terrain:obstacles.ground,blocked:streetBlocked,ride:()=>rider,buildings:city.b,roads:d.r,paths:d.p,
   pilot,attitude,
+  startCar(view){
+   if(!carTrip)return
+   const traffic=[]
+   if(on.cars&&fleet)for(const car of fleet.values())if(car.active&&car.pose)traffic.push(car.pose)
+   return roadStart(view,roadRoutes,carPicker.car,streetBlocked,obstacles.ground,
+    (x,z,length)=>traffic.some(p=>hypot(p.x-x,p.z-z)<length/2+3))
+  },
   camera:{
    read:()=>({X,Z,dist,yaw,pitch,cruise,fov:cam.fov}),
    write(view){({X,Z,dist,yaw,pitch}=view);bound()}
@@ -4180,7 +4193,7 @@ function interact(){
  }
  modes=movement(world,{drone,eagle:()=>({move:input=>eagle.move(input)}),ground:w=>walk(w,null)})
  keyboard=keyboardNavigation({$,cv,modes,attitude,refresh,flying:()=>flying,plane:()=>flying&&airMode==='plane',returning:()=>flying&&airMode==='drone'&&cruise?.returning,riding:()=>!!rider,
-  busy:()=>flight||demo||(glide&&!glide.rotation),wake,signal,canSignal:()=>groundMode==='niva'||groundMode==='moto',
+  busy:()=>flight||demo||(glide&&!glide.rotation),wake,signal,canSignal:()=>!!rider,
   begin(code){
    if(eagleActive){
     eagle.launch(code)

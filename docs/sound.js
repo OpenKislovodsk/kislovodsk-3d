@@ -1,7 +1,7 @@
 const {min,max,hypot,sin,cos}=Math
 const unit=v=>max(0,min(1,v))
 const channels=[
- ['master','Звук',45],['cars','Машины',55],['horn','Клаксон',65],['wind','Ветер',42],
+ ['master','Звук',45],['cars','Машины',55],['horn','Клаксон',65],['bell','Велосипедный звонок',60],['wind','Ветер',42],
  ['eagle','Крик орла',45],['rotor','Винты вертолёта',48],['jet','Двигатель самолёта',45],
  ['moto','Мотоцикл',48],['bike','Велосипед',50],['steps','Шаги',60],['birds','Птицы в парке',24]
 ]
@@ -80,8 +80,9 @@ export function citySound($){
  window.addEventListener('pagehide',()=>visibility(false))
  window.addEventListener('pageshow',()=>visibility(true))
 
+ let horn='horn'
  function sample(id){
-  const file=id==='cars'?'moto':id
+  const file=id==='cars'?'moto':id==='horn'?horn:id
   if(!buffers.has(file)){
    buffers.set(file,null)
    fetch(new URL('./audio/'+file+'.mp3',import.meta.url))
@@ -92,7 +93,7 @@ export function citySound($){
   return buffers.get(file)
  }
  function play(id,amount,rate=1,pan=0){
-  const oneshot=id==='eagle'||id==='horn'
+  const oneshot=id==='eagle'||id==='horn'||id==='bell'
   let v=voices.get(id)
   const target=amount*level(id)
   if(!v&&target>.001){
@@ -135,6 +136,14 @@ export function citySound($){
  }
  return {
   visibility,
+  selectHorn(file='horn'){
+   pending=null
+   for(const id of ['horn','bell']){
+    voices.get(id)?.src.stop()
+    voices.delete(id)
+   }
+   horn=file
+  },
   signal(id,rate=1){
    unlock()
    if(!ctx||!shown||document.hidden||!level('master')||!level(id))return
@@ -144,10 +153,10 @@ export function citySound($){
   due:t=>ctx?.state==='running'&&shown&&t-last>=90,
   update(t,mode,speed,pos,yaw,agl,night,fleet,dive){
    last=t
-   const signal=mode==='niva'||mode==='moto'?'horn':mode==='eagle'?'eagle':null
+   const signal=mode==='niva'||mode==='moto'?'horn':mode==='bike'?'bell':mode==='eagle'?'eagle':null
    if(pending?.id!==signal)pending=null
    if(pending)fire()
-   if(signal==='horn'&&level('master')&&level('horn'))sample('horn')
+   if((signal==='horn'||signal==='bell')&&level('master')&&level(signal))sample(signal)
    else if(signal!=='horn'&&voices.has('horn')){voices.get('horn').src.stop();voices.delete('horn')}
    if(!level('master')){
     diving=!!dive

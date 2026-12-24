@@ -23,3 +23,27 @@ test('Garage models have working wheels, correct dimensions and usable speed lim
   }
  }
 })
+
+import {roadStart} from '../docs/walk.js'
+test('Each car has a separate local horn and the bike has a bell',()=>{
+ const files=[...cars.map(c=>c.horn),'bell']
+ assert.equal(new Set(files).size,10)
+ for(const name of files)assert.ok(readFileSync(new URL('../docs/audio/'+name+'.mp3',import.meta.url)).length>2500)
+})
+test('Start on the closest clear lane, accounting for heading, length and camera room',()=>{
+ const route=z=>({segments:[{x:0,z,dx:1,dz:0,start:0,end:90}]})
+ const routes=[{...route(0),footOnly:true},route(6),route(25)]
+ const blocked=Object.assign(()=>false,{camera:()=>false})
+ const start=(yaw,car=cars[0])=>roadStart({X:40,Z:0,yaw},routes,car,blocked,()=>0)
+ for(const car of cars){
+  const pos=start(-Math.PI/2,car)
+  assert.equal(pos.Z,7.5)
+  assert.equal(pos.X,40)
+  assert.equal(pos.yaw,-Math.PI/2)
+ }
+ assert.equal(start(Math.PI/2).Z,4.5)
+ blocked.camera=(x,z)=>z<10
+ assert.ok(start(0).Z>20)
+ blocked.camera=()=>true
+ assert.equal(start(0),null)
+})

@@ -28,13 +28,13 @@ export function keyboardNavigation({$,cv,modes,attitude,refresh,flying,plane=()=
  }
  const pad=$('#flightGuide'),buttons=new Map([...pad.querySelectorAll('button')].map(b=>[b.dataset.key,b]))
  const touches=new Map(),pressedAt=new Map()
- let last=null
+ let last=null,roll=0
  function stop(){
   for(const b of buttons.values())b.classList.remove('pressed')
   touches.clear();pressedAt.clear()
   if(last!==null||attitude.nose||attitude.bank)refresh()
   attitude.nose=attitude.bank=0
-  keys.clear();velocity.fill(0);last=null
+  keys.clear();velocity.fill(0);last=null;roll=0
  }
  function step(now){
   const cruising=plane()
@@ -48,6 +48,10 @@ export function keyboardNavigation({$,cv,modes,attitude,refresh,flying,plane=()=
   last=now
   const target=velocity.map(()=>0)
   for(const action of keys.values())action.forEach((v,i)=>target[i]+=v)
+  if(roll>0){
+   if(target[1])roll=0
+   else {target[1]=1;roll-=dt}
+  }
   const length=max(1,hypot(target[0],target[1]))
   target[0]/=length;target[1]/=length
   // Integrate the exponential velocity curve over elapsed time, including brief taps.
@@ -150,6 +154,8 @@ export function keyboardNavigation({$,cv,modes,attitude,refresh,flying,plane=()=
  document.addEventListener('visibilitychange',stop)
  return {
   step,stop,
+  // At 20 km/h this covers about 10 metres including coasting.
+  roll(){last=performance.now();velocity[1]=1;roll=1.35},
   get moving(){return last!==null&&(!plane()||keys.size>0||velocity.some(v=>abs(v)>.001))},
   get diveHeld(){return keys.has('KeyF')&&!keys.has('KeyR')&&!keys.has('PageUp')}
  }
