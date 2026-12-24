@@ -564,7 +564,8 @@ import {parkSanatoriumGrade,prepareParkSanatoria} from './parkSanatoria.js?v=1'
 import {dress} from './architecture.js?v=32'
 import {ranges,lakeBed,borgustan} from './ranges.js?v=350'
 import {waterfront} from './waterfront.js?v=37'
-import {landmarks,sportsGrade,sites} from './landmarks.js?v=350'
+import {landmarks,sportsGrade,sites} from './landmarks.js?v=362'
+import {approachView,approachStep} from './map-approach.js?v=2'
 import {stationHands,cityClocks} from './moscow-clock.js?v=134'
 import {pineWalks,middleParkClear,prepareMiddlePark,pineGrade} from './middle-park.js?v=3'
 import {raduga,radugaClear} from './raduga.js?v=2'
@@ -2612,6 +2613,7 @@ function camera(){
  // The Plaza lens normally depends on the focus. During yaw, the focus
  // circles the pilot, so keep the lens fixed until returning to map mode.
  if(flight?.fromSpace)fov=T.MathUtils.lerp(flight.fov,60+20*T.MathUtils.smoothstep(innerHeight/innerWidth,1.05,1.85),T.MathUtils.smoothstep(flight.progress,.71,1))
+ else if(flight?.approach)fov+=6*flight.approach.swell
  else if(flight?.home)fov=T.MathUtils.lerp(flight.fov,fov,flight.progress)
  else if(cruise?.turnFov!=null)fov=cruise.turnFov
  else if(settling?.fov!=null)fov=T.MathUtils.lerp(settling.fov,fov,T.MathUtils.smoothstep(performance.now()-settling.start,0,850))
@@ -2630,7 +2632,7 @@ function camera(){
  let h=focusHeight(),s=radius*cos(pitch)
  const pose=flight?.pose,rise=radius*sin(pitch)+(flight?.intro?0:zoomLift(dist))
  const cx=pose?.x??cruise?.x??(X+s*sin(yaw)),cz=pose?.z??cruise?.z??(Z+s*cos(yaw))
- const protect=cruise||flight?.home||(!modes?.ground&&$('#cameraPad').classList.contains('guided'))
+ const protect=cruise||flight?.home||flight?.approach||(!modes?.ground&&$('#cameraPad').classList.contains('guided'))
  const floorY=eagleActive?cruise.y:protect?obstacles.swept(tripView.position?.x??cam.position.x,tripView.position?.z??cam.position.z,cx,cz,on.trees):on.houses&&!modes?.ground?obstacles.orbitFloor(cx,cz):height(cx,cz)+8
  if(cruise){
   const c=cruise
@@ -3139,6 +3141,14 @@ function flyFrame(t){
  if(flight.intro){approachFrame(flight,t);return}
  let f=flight,q=clamp((t-f.start)/f.duration,0,1),p=q*q*(3-2*q)
  if(f.fromSpace){approachCity(f,q);return}
+ if(f.approach){
+  const step=approachStep(f.from,f.to,q)
+  ;[X,Z,dist,yaw,pitch]=step.view
+  f.approach.swell=step.swell
+  if(q===1){[X,Z,dist,,pitch]=f.to;yaw=f.targetYaw;flight=null}
+  bound()
+  return
+ }
  if(f.home)f.progress=p=q*q*q*(10+q*(-15+6*q))
  if(f.bus?.active){
   f.to[0]=f.bus.pose.x
@@ -3680,33 +3690,43 @@ function drawTags(t){
  }
  pulse=false
 }
-function objectLabel(x,y){
+function objectLabel(x,y,destination=false){
  ray.setFromCamera({x:x/innerWidth*2-1,y:1-y/innerHeight*2},cam)
  // Resolve the nearest visible hit before displaying a vehicle or landmark.
  const vehicle=on.cars&&nearCars.pick(ray)
  const house=complex.house.visible&&hypot(X-1037,Z+50)<1600?ray.intersectObject(complex.house,true)[0]:null
  const hit=ray.intersectObjects(blocks.filter(m=>m.visible),false)[0]
- const nearby=[ringCliff,riverDecks.mesh,...scene.children.filter(m=>m.isInstancedMesh&&(m.material.name==='Surb Vardan'||m.userData.labels))]
+ const nearby=[ringCliff,riverDecks.mesh,...scene.children.filter(m=>m.isInstancedMesh&&
+  (m.material.name==='Surb Vardan'||m.userData.labels||destination&&m.userData.buildingParts))]
  const landmark=ray.intersectObjects(nearby.filter(m=>m.visible),false)
-  .find(h=>!h.object.userData.labels||h.object.userData.labels[h.instanceId])
+  .find(h=>!h.object.userData.labels||h.object.userData.labels[h.instanceId]||destination&&h.object.userData.buildingParts)
  const closest=[vehicle,house,hit,landmark].filter(Boolean).sort((a,b)=>a.distance-b.distance)[0]
- if(!closest)return
- if(closest===vehicle||closest===landmark){
+ if(!closest&&!destination)return
+ if(destination||closest===vehicle||closest===landmark){
   const surface=ray.intersectObjects([near,ground].filter(m=>m.visible),false)[0]
-  if(surface&&surface.distance+1<closest.distance)return
+  if(surface&&(!closest||surface.distance+1<closest.distance))return destination?{point:surface.point}:undefined
+  if(!closest)return
  }
  if(closest===vehicle)return vehicle
- if(closest===house)return 'Плаза СПА'
+ if(closest===house)return destination?{point:house.point,rec:atlas.keys.get('p6')}:'Плаза СПА'
  if(closest===landmark){
   if(landmark.object===riverDecks.mesh){
    const {x,z}=landmark.point
+   if(destination)return {point:landmark.point}
    if(!riverDecks.at(x,z,.1)?.special)return
    return atlas.keys.get('s113').n
   }
-  return landmark.object.userData.labels?.[landmark.instanceId]||
+  const name=landmark.object.userData.labels?.[landmark.instanceId]
+  if(destination){
+   const point=landmark.point
+   const rec=name&&atlas.records.find(r=>r.n===name&&hypot(r.x-point.x,r.z-point.z)<max(60,r.r))
+   return {point,rec}
+  }
+  return name||
    (landmark.object===ringCliff?'Гора Кольцо':atlas.keys.get('vardan').n)
  }
  const id=hit.object.userData.ids[hit.faceIndex], [k,,,,title]=city.b[id]
+ if(destination)return {point:hit.point,rec:atlas.facades.get(id)?.rec,building:city.b[id]}
  return atlas.facades.get(id)?.rec.n||title||({private:'Частный дом',apart:'Многоквартирный дом',public:'Общественное здание',hotel:'Гостиница',spa:'Санаторий'})[k]||'Здание'
 }
 
@@ -3722,8 +3742,31 @@ function showVehicle(hit,x,y){
  vehicleHint.lastElementChild.textContent='Двойной щелчок · скопировать ID модели'
  vehicleHint.hidden=false
 }
+function doubleClick(event){
+ if(!event.isTrusted||event.button!==0||event.shiftKey||event.altKey||event.ctrlKey||event.metaKey)return
+ if(lastVehicleClick){copySelectedVehicle(event);return}
+ if(modes?.ground||flying||demo||dist>6800)return
+ const hit=objectLabel(event.clientX,event.clientY,true)
+ if(!hit?.point)return
+ const view=approachView(hit,cam.position,dist,yaw,innerWidth,innerHeight)
+ if(!view||view[0]<westLimit||view[0]>6820||view[1]<-7300||view[1]>6250)return
+ event.preventDefault()
+ hideObjectHint()
+ $('#card').hidden=true
+ chosen=hit.rec?.i??-1
+ fly(...view)
+ if(flight){
+  flight.approach={swell:0}
+  flight.duration=clamp(680+Math.sqrt(hypot(X-view[0],Z-view[1]))*30,780,1950)
+  if(staticLabels.matches){[X,Z,dist,yaw,pitch]=view;flight=null;bound();return}
+  const ring=$('#ripple')
+  ring.getAnimations().forEach(a=>a.cancel())
+  ring.style.left=(event.clientX-26)+'px'
+  ring.style.top=(event.clientY-26)+'px'
+  ring.animate([{opacity:.95,scale:.38},{opacity:0,scale:1.5}],{duration:430,easing:'ease-out'})
+ }
+}
 function copySelectedVehicle(event){
- if(!event.isTrusted||event.button!==0||event.shiftKey)return
  const selected=lastVehicleClick
  if(!selected||hypot(event.clientX-selected.x,event.clientY-selected.y)>5)return
  const hit=objectLabel(event.clientX,event.clientY)
@@ -4296,7 +4339,7 @@ function interact(){
   },{capture:true,passive:false})
  }
  cv.oncontextmenu=e=>e.preventDefault()
- cv.addEventListener('dblclick',copySelectedVehicle)
+ cv.addEventListener('dblclick',e=>{if(!moved)doubleClick(e)})
  cv.addEventListener('pointerleave',hideObjectHint)
  cv.onwheel=e=>{hideObjectHint();if(points.size)e.preventDefault();else wheelMotion(e)}
  let globeDrag=null

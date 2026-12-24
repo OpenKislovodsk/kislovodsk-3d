@@ -80,9 +80,9 @@ function roses(studio,at){
  }
 }
 import {parkColonnade,chessHouse} from './parkDetails.js?v=2'
-function main(studio,at,height){
+function main(studio,at,height,atlas){
  studio.level('public',3100)
- district(studio,at)
+ district(studio,at,atlas)
  let air=at(1328,331,1.6)
  gazebo(air,4.15,5.15,'#caae74',12)
  for(let s of [-1,1]){
@@ -271,8 +271,10 @@ function postOffice(studio,at){
   part('orb',x-.61,3.2,17,2.1,1.52,2.48,'#678443')
  }
 }
-function district(studio,at){
+function district(studio,at,atlas){
+ studio.identify(atlas.keys.get('post').n)
  postOffice(studio,at)
+ studio.identify(null)
  const cream='#eeeae1',silver='#b8c2c8',glass='#476579',red='#a53b2c'
  studio.level('public',1850)
  function block(x,z,a,w,d,h,floors,n,color=cream,ink=red){
@@ -1106,7 +1108,7 @@ export function landmarks(studio,atlas,height,scene,models=new Map()){
   studio.identify(null)
  }
  let at=(x,z,a=0)=>studio.place(x,height(x,z),z,a)
- main(studio,at,height)
+ main(studio,at,height,atlas)
  medicMemorial(studio,height)
  pumpRooms(studio,height)
  studio.updateCalendar=flowerCalendar(studio,height,scene,atlas.keys.get('p7').n)
