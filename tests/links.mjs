@@ -58,3 +58,26 @@ for(const [source,target] of [[at('улица Желябова',11,-722),at('п�
  assert.equal(car?.link.seed,target)
 }
 console.log('Routable after clearance checks:',enabled.length)
+
+// Board a car whose ordinary destination is a short way down the block.
+// It must continue onto legal lanes and stay under the same roof.
+const ride=demand(routes,18,5).find(c=>c.seed===150&&!c.reverse)
+assert.ok(ride)
+Object.assign(ride,{travel:59,end:92,destination:true,to:1,velocity:7})
+const service=new Map([[ride.key,ride]])
+const excursion=trafficPlan(routes,conflicts)
+excursion.arrange(service,0)
+assert.ok(ride.active)
+const poseBefore=ride.pose
+ride.pose.ridden=true
+const streetsTaken=new Set()
+for(let i=0;i<3000;i++){
+ const {x,z}=ride.pose
+ excursion.advance(service,i*.1)
+ assert.ok(ride.active&&ride.pose===poseBefore)
+ assert.ok(Math.hypot(ride.pose.x-x,ride.pose.z-z)<2)
+ assert.ok(!ride.reverse||!routes[ride.seed-1].one)
+ streetsTaken.add(ride.seed)
+}
+assert.ok(streetsTaken.size>=6&&ride.wheelTravel>1900)
+console.log('Five-minute roof ride',Math.round(ride.wheelTravel),'m across',streetsTaken.size,'road sections')

@@ -12,7 +12,7 @@ export function serviceBody(model,base){
  const [name,length]=model
  if(name==='minibus'&&base)return base
  const positions=[],colors=[],indices=[],v=new T.Vector3(),paint=new T.Color()
- const boxShape=new T.BoxGeometry(),round=new T.SphereGeometry(.5,8,5)
+ const boxShape=new T.BoxGeometry()
  const rimShape=new T.CylinderGeometry(.5,.5,1,16).rotateZ(Math.PI/2)
  const rotation=new T.Euler()
  function part(g,x,y,z,w,h,d,color,tilt=0,lean=0){
@@ -27,7 +27,7 @@ export function serviceBody(model,base){
   }
   for(const i of g.index.array)indices.push(n+i)
  }
- const box=(...a)=>part(boxShape,...a),oval=(...a)=>part(round,...a)
+ const box=(...a)=>part(boxShape,...a)
  const white=0xf7f6f1,black=0x20252a,steel=0x8f99a2,amber=0xffb313,glass=0x273d4b
  if(name==='taxi'){
   const {position:p,color:c}=base.attributes
@@ -88,27 +88,11 @@ export function serviceBody(model,base){
    box(0,1.97,-nose-.036,.063,.84,.025,white)
    box(0,1.894,back,1.959,1.03,.091,glass)
    box(0,2.056,nose-1.17,.688,.156,.067,amber,-.418)
-   // Open sightlines through the side windows: deep reveals, seats,
-   // aisle and individual seated passengers behind the frames.
    for(const side of [-1,1]){
-    box(side*.403,1.948,mid,.049,.95,span,glass)
+    box(side*.999,1.948,mid,.045,.95,span,glass)
     box(side*1.02,1.248,mid,.028,.076,span,amber)
     box(side*1.024,1.487,mid,.036,.12,span,black)
     for(let j=0;j<=4;j++)box(side*1.02,1.968,back-j*span/4,.085,.859,.081,j===0||j===4?white:black)
-    for(let j=0;j<4;j++){
-     const z=back-(j+.5)*span/4
-     const x=side*.72
-     box(x,1.652,z-.18,.457,.49,.13,0x3c5069,-.13)
-     if(j===1&&side===1)continue
-     // Passengers sit between the window frames and the interior
-     // panel behind them.
-     const coat=[0xb24f36,0x528273,0x606292,0xcc993f,0x993e53][j+1+side]
-     const h=1.989+.043*Math.sin(7*j+side)
-     oval(x,1.714,z,.376,.482,.389,coat)
-     oval(x,h,z+.026,.213,.271,.223,0xe8b192)
-     oval(x,h+.091,z-.006,.229,.162,.232,[0x482f25,0x8c6242,0xb89369][(j+side+1)%3])
-     oval(x,h+.008,z+.133,.056,.058,.063,0xe8b192)
-    }
    }
   }else{
    const mid=(back-nose)/2,span=nose+back-.12

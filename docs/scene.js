@@ -457,11 +457,11 @@ import {busDistrict,busTerminal,fleetYard,insideFleetYard,inspectionBays,prepare
 import {fountainSound} from './fountainSound.js?v=2'
 import {isZmkBuilding,paintZmk,zmk} from './zmk.js?v=2'
 import {boulevardPair} from './boulevardPair.js?v=6'
-import {vehicles as createVehicles} from './vehicles.js?v=19'
+import {vehicles as createVehicles} from './vehicles.js?v=20'
 import {createParking} from './parking.js?v=33'
 let parking
-import {ikarusRoute,ikarusDisplay,ikarusTrip,ikarusStopSign} from './ikarus.js?v=1'
-import {trafficPlan,signalLights} from './junctions.js?v=32'
+import {ikarusRoute,ikarusDisplay,ikarusTrip,ikarusStopSign,ikarusKey} from './ikarus.js?v=2'
+import {trafficPlan,signalLights} from './junctions.js?v=33'
 let trafficControl,signalUpdate,routeSign
 import conflicts from './conflicts.js?v=10'
 import {trafficRoutes,demand} from './traffic.js?v=13'
@@ -473,7 +473,7 @@ import {atmosphere,seasonMaterials,lightPins} from './atmosphere.js?v=52'
 import {horizon} from './horizon.js?v=52'
 let updateEarth
 let sky,weather,pins,winter=false
-import {register} from './catalog.js?v=60'
+import {register} from './catalog.js?v=61'
 import {miraBuildings,miraQuarter,paintMiraQuarter} from './mira-quarter.js?v=2'
 import {krepostMuseum,museumGatePassage} from './krepost-museum.js?v=2'
 import {krepostSanatorium} from './krepost-sanatorium.js?v=2'
@@ -2249,7 +2249,7 @@ function transitionFleet(next){
 let flow=5,tail
 function populate(){
  vehicles=demand(roadRoutes,time,flow)
- if(flow>0&&trafficControl.tour)vehicles.push(ikarusTrip(trafficControl.tour))
+ if(flow>0&&trafficControl.tour)vehicles.push(ikarusTrip(trafficControl.tour,!fleetReady))
  transitionFleet(vehicles)
  refresh()
 }
@@ -2262,8 +2262,8 @@ function drive(t){
  routeSign.hide()
  for(let m of [...targets,headlights,beams,tail])m.count=0
  for(let car of fleet.values()){
-  let alpha=opacity(car,t)
-  if(!car.to&&t-car.start>=3){fleet.delete(car.key);continue}
+  let alpha=car.pose?.ridden?1:opacity(car,t)
+  if(!car.to&&t-car.start>=3&&!car.pose?.ridden){fleet.delete(car.key);continue}
   if(!car.active||alpha<.002)continue
   const {len,length:L,color,bus,truck,taxi}=car
   if(!car.pose.ridden)alpha*=min(1,(t-(car.enteredAt??(t-1)))*3,car.link?1:(car.end-car.travel)/2)
@@ -2784,8 +2784,15 @@ function frame(t){
  const rider=modes?.riding
  if(rideNotice.hidden===!!rider)rideNotice.hidden=!rider
  if(rider){
-  const text=rider.atEnd?'Конец маршрута · Пробел — спрыгнуть':'Поездка на крыше · Пробел — спрыгнуть'
+  const street=rider.street||'Поездка на крыше'
+  const text=rider.atEnd?'Конец маршрута · Пробел — спрыгнуть':street+' · Пробел — спрыгнуть'
   if(rideNotice.textContent!==text)rideNotice.textContent=text
+ }
+ const bus=fleet.get(ikarusKey)
+ if(bus?.active&&on.cars){
+  const pin=atlas.keys.get('ikarus')
+  pin.x=places[pin.i][1]=bus.pose.x
+  pin.z=places[pin.i][2]=bus.pose.z
  }
  if(dirty){pins(on.lights?night:0);grow();camera();updateNear();lights();drawTags(t)}
  if(dirty||changing)art.update(X,Z,dist,on,night,exposure.buildingLight,exposure.late,viewRange)
@@ -2904,6 +2911,10 @@ function flyFrame(t){
  let f=flight,q=clamp((t-f.start)/f.duration,0,1),p=q*q*(3-2*q)
  if(f.fromSpace){approachCity(f,q);return}
  if(f.home)f.progress=p=q*q*q*(10+q*(-15+6*q))
+ if(f.bus?.active){
+  f.to[0]=f.bus.pose.x
+  f.to[1]=f.bus.pose.z
+ }
  let next=f.from.map((v,i)=>v+(f.to[i]-v)*p)
  ;[X,Z,dist,yaw,pitch]=next
  let lift=sin(PI*p)
@@ -2918,7 +2929,13 @@ function choose(i,keepSearch=false){
  let [n,x,z,k]=places[i]
  if(mobile.matches&&!keepSearch)hide(true)
  const dest=atlas.index.get(i)
- if(i===6){chosen=6;fly(...plazaView())}
+ const bus=dest?.code==='ikarus'?fleet.get(ikarusKey):null
+ if(bus?.active){
+  const {x,z,dx,dz}=bus.pose
+  fly(x,z,48,Math.atan2(dx,-dz)+.63,.46)
+  if(flight)flight.bus=bus
+ }
+ else if(i===6){chosen=6;fly(...plazaView())}
  else if(n===fleetYard||n===busTerminal)fly(...(n===fleetYard?yardView:terminalView))
  else if(dest){
   const margin=mobile.matches?0:334

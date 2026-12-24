@@ -1,5 +1,5 @@
-import {roadLinks} from './links.js?v=10'
-import {roadPose} from './vehicles.js?v=10'
+import {roadLinks} from './links.js?v=11'
+import {roadPose} from './vehicles.js?v=20'
 import {meetsVehicle} from './walkTraffic.js?v=3'
 // Signals here represent a simulated traffic plan, not surveyed light positions.
 const {min,max,hypot,abs,round,sqrt,floor,atan2}=Math
@@ -403,7 +403,7 @@ export function trafficPlan(routes,rows=[],ground,makeTour){
  const blockedLinks=new Set()
  for(const [id,list] of zones){
   const [seed,rev,lane]=id.split(':'),reverse=rev==='true'
-  const b=link({seed,reverse,lane})
+  const b=link({seed,reverse,lane},true)
   if(!b)continue
   const r=routes[seed-1],end=r.len+r.paths[+reverse].extra
   const target=zones.get(b.seed+':'+b.reverse+':'+b.lane)
@@ -420,6 +420,29 @@ export function trafficPlan(routes,rows=[],ground,makeTour){
   }
  }
  const transfers=[],waitingDrivers=[]
+ function continuation(c){
+  const next=link(c,c.excursion)
+  if(!next||blockedLinks.has(next))return null
+  if(next.lateral!=null){
+   // The receiving lane must be free before this car changes queues.
+   const segments=c.segments.slice()
+   segments.merge=c.segments.merge
+   segments.laneJoin={end:c.reverse?c.len-c.end:c.end,lateral:next.lateral}
+   c.segments=segments
+  }
+  return next
+ }
+ function extendRide(c){
+  if(c.tour||c.excursion)return
+  c.excursion=true
+  const path=routes[c.seed-1].paths?.[+c.reverse]
+  if(!path)return
+  const oldEnd=c.end
+  c.end=c.len+path.extra
+  c.link=continuation(c)
+  if(c.link)c.destination=false
+  else c.end=oldEnd
+ }
  function bind(c,t){
    const route=routes[c.seed-1]
    c.segments=route.paths?.[c.reverse?1:0].segments||route.segments
@@ -437,8 +460,7 @@ export function trafficPlan(routes,rows=[],ground,makeTour){
    const speedBump=kh?kh.start+(1166.6-kh.x)/kh.dx:hump?station:null
    c.hump=speedBump==null?null:c.reverse?route.len-speedBump:speedBump
    c.end??=c.len
-   c.link=c.destination?null:link(c)
-   if(blockedLinks.has(c.link))c.link=null
+   c.link=c.destination?null:continuation(c)
    c.stops=route.controls[c.reverse?1:0]
    c.travel??=(t*c.speed+c.offset)%c.len
    c.velocity??=c.speed
@@ -477,14 +499,18 @@ export function trafficPlan(routes,rows=[],ground,makeTour){
   release(c,Infinity)
   grid.remove(p)
   c.active=false
-  Object.assign(c,b)
+  c.seed=b.seed;c.reverse=b.reverse;c.lane=b.lane;c.travel=b.travel
+  c.destination=false
   c.end=r.len+path.extra;c.len=r.len
   c.step=0;c.leader=null;c.ticket=null;c.priority=0;c.wait=0
   c.hops=(c.hops||0)+1
   bind(c,t)
   while(c.next<c.stops.length&&c.stops[c.next].s<c.travel)c.next++
   // Distribute destinations along open blocks, away from intersections.
-  for(let d=c.travel+25+20*c.rank;!p.ridden&&d<min(c.len-19,c.end);d+=8){
+  // Keep cars on the arterial network for several blocks. Local trips
+  // may end between junctions, while a rider uses every available link.
+  const through=c.excursion||c.link&&r.main&&c.hops<4
+  for(let d=c.travel+25+20*c.rank;!through&&d<min(c.len-19,c.end);d+=8){
    if(c.stops.some(s=>abs(s.s-d)<s.gap+10))continue
    c.end=d;c.destination=true;c.link=null
    break
@@ -508,6 +534,18 @@ export function trafficPlan(routes,rows=[],ground,makeTour){
   for(const c of fleet.values()){
    if(!c.to||c.active)continue
    // Wait off the road for a free entry instead of popping into a jam.
+   // The initial view can start partway through the historical service.
+   // Subsequent departures always use the terminal. Never force a bus
+   // into a junction or a gap already occupied by the ordinary fleet.
+   if(c.tour&&c.onPobeda){
+    c.onPobeda=false
+    for(let s=c.tour.pobedaStart+150;s<c.tour.pobedaEnd-100;s+=36){
+     if(c.stops.some(stop=>abs(stop.s-s)<stop.gap+c.required+12))continue
+     c.travel=s
+     if(admit(c)){c.queue.push(c);break}
+    }
+    if(c.active)continue
+   }
    if(!c.tour&&c.travel>c.entry&&!c.zones.some(a=>a.start<=c.travel&&a.end>=c.travel)&&!c.stops.some(s=>abs(s.s-c.travel)<s.gap+c.required/2)&&admit(c))c.queue.push(c)
    else{c.travel=c.entry;c.velocity=0;c.active=false}
   }
@@ -571,6 +609,8 @@ export function trafficPlan(routes,rows=[],ground,makeTour){
     c.enteredAt=t
     c.queue.push(c)
    }
+   if(c.pose.ridden)extendRide(c)
+   if(c.pose.ridden)c.pose.street=c.tour?c.tour.segments.find(g=>g.end>=c.travel)?.street:routes[c.seed-1].name
    const list=c.stops
    while(c.next<list.length&&list[c.next].s+list[c.next].gap+c.required/2<c.travel)c.next++
    for(let i=c.next;i<list.length;i++){
@@ -654,7 +694,7 @@ export function trafficPlan(routes,rows=[],ground,makeTour){
   for(const q of lanes.values()){
    let kept=0
    for(const c of q){
-    const leaving=!c.to&&t-c.start>=3
+    const leaving=!c.to&&t-c.start>=3&&!c.pose.ridden
     if(!leaving&&c.link&&c.travel+c.step>=c.end){
      const rest=c.end-c.travel
      if((!rest||move(c,rest))&&transfer(c,t))continue
@@ -662,6 +702,7 @@ export function trafficPlan(routes,rows=[],ground,makeTour){
     }else if(leaving||c.travel+c.step>=c.end){
      release(c,Infinity);c.zone=0
      grid.remove(c.pose)
+     c.excursion=false
      c.active=c.pose.active=false;c.priority=0;c.ticket=null;c.next=0;c.wait=0;c.velocity=0;c.travel=c.entry
      if(c.tour){
       c.platform=0;c.departAt=null;c.restartAt=t+12

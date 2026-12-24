@@ -4,6 +4,7 @@ import {yardModels} from './yard-assets.js?v=3'
 export const ikarusModel=yardModels.find(([id])=>id==='Ikarus-280')
 export const ikarusLabel='Икарус-280 · исторический маршрут № 1'
 export const ikarusView=[935,-5145,68,.9,.43]
+export const ikarusKey='historic-ikarus'
 
 // Modern road alignment for a reconstruction of the remembered route.
 // Each pair names a surveyed street junction, not a straight shortcut.
@@ -36,12 +37,14 @@ function findLeg(routes,start,end){
 
 export function ikarusRoute(routes){
  const segments=[],controls=[[],[]],serviceStops=[]
- let len=0
+ let len=0,pobedaStart,pobedaEnd
  for(const [i,[from,to]] of legs.entries()){
   const leg=findLeg(routes,from,to)
   if(!leg)return
   const {r,reverse,edges}=leg
-  const lane=r.one&&r.road?r.road.w*(.5-.5/r.road.lanes):Math.max(1.58,(r.road?.w||6.4)/4)
+  const lane=r.one&&r.road?r.road.w*(.5-.5/r.road.lanes):Math.max(1.58,(r.road?.w||6.4)/(2*(r.road?.lanes||2)))
+  if(i===2)pobedaStart=len
+  if(i===4)pobedaEnd=len
   const origin=reverse?r.len-edges[0].end:edges[0].start
   const range=edges.reduce((sum,g)=>sum+g.end-g.start,0)
   for(const source of r.controls[+reverse]){
@@ -60,20 +63,20 @@ export function ikarusRoute(routes){
   if(i===9)serviceStops.push(len+range-57)
   for(const g of edges){
    const d=g.end-g.start
-   segments.push(reverse?{x:g.x+d*g.dx,z:g.z+d*g.dz,dx:-g.dx,dz:-g.dz,start:len,end:len+d,lane}
-    :{...g,start:len,end:len+d,lane})
+   segments.push(reverse?{x:g.x+d*g.dx,z:g.z+d*g.dz,dx:-g.dx,dz:-g.dz,start:len,end:len+d,lane,street:r.name}
+    :{...g,start:len,end:len+d,lane,street:r.name})
    len+=d
   }
  }
  // Finish on the terminal feeder, clear of the junction at each end.
  const end=len-43,entry=23
- const route={name:ikarusLabel,segments,len,controls,footOnly:true,serviceStops,entry,end}
+ const route={name:ikarusLabel,segments,len,controls,footOnly:true,serviceStops,entry,end,pobedaStart,pobedaEnd}
  for(const stop of controls[0])stop.junction.entries.push(stop)
  return route
 }
 
-export function ikarusTrip(route){
- return {key:'historic-ikarus',seed:route.seed,reverse:false,lane:0,end:route.end,len:route.len,
+export function ikarusTrip(route,onPobeda=false){
+ return {key:ikarusKey,onPobeda,seed:route.seed,reverse:false,lane:0,end:route.end,len:route.len,
   offset:route.entry,speed:8.3,rank:1,rankModel:.46,length:ikarusModel[1],model:ikarusModel,
   bus:true,jam:0,color:'#d9aa36',destination:true,tour:route}
 }

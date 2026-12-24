@@ -89,7 +89,7 @@ for(const mobile of [true,false]){
  const bays=inspectionBays(fleet.inspectionModels())
  const used=new Set(bays.map(b=>b.model[0]))
  assert.equal(used.size,bays.length)
- assert.ok(Object.keys(yardAssets).filter(id=>id!=='KamAZ-5320').every(id=>used.has(id)))
+ assert.ok(Object.keys(yardAssets).filter(id=>id!=='KamAZ-5320'&&id!=='Ikarus-280').every(id=>used.has(id)))
  assert.ok(passengerNames.every(id=>used.has(id)))
  assert.equal([...used].filter(id=>id.startsWith('KamAZ')).length,1)
  assert.equal([...used].filter(id=>id.startsWith('Honda')).length,1)
@@ -138,7 +138,8 @@ globalThis.document={createElement:()=>({getContext:()=>({
 })})}
 const rootNode=new T.Group()
 const decorations=vehicleDetails(rootNode)
-const [rims,,plates]=rootNode.children[0].children
+const [rims,plates]=rootNode.children[0].children
+assert.equal(rootNode.children[0].children.length,2)
 const matrix=new T.Matrix4()
 const transforms=wheelTravel=>{
  decorations.begin()

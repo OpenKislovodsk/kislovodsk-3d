@@ -31,6 +31,7 @@ for(const mobile of [false,true]){
  const parking=createParking(group,mobile,[],[])
  await Promise.all([fleet.ready,parking.ready])
  const bays=inspectionBays(fleet.inspectionModels())
+ assert.ok(!bays.some(bay=>bay.model[0]==='Ikarus-280'),'Only the route bus should appear on the map')
  assert.ok(bays.every(bay=>bay.showcase))
  assert.ok(terminalBays(services.bus).every(bay=>!bay.showcase))
  if(!mobile)for(const bay of bays){
@@ -107,7 +108,7 @@ for(const mobile of [false,true]){
    }
    assert.ok(deepest<.06,'Pavement covers more than the tread of '+name)
   }
-  assert.equal(picked,51)
+  assert.equal(picked,bays.length)
   const bicycle=group.getObjectByName('mountain-bicycle')
   bicycle.getMatrixAt(0,matrix)
   const box=bicycle.geometry.boundingBox

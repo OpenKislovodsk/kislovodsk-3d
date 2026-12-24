@@ -1,5 +1,5 @@
 import {groceryName,museumSquareName} from './mira-quarter.js?v=2'
-import {ikarusLabel,ikarusView} from './ikarus.js?v=1'
+import {ikarusLabel,ikarusView} from './ikarus.js?v=2'
 import {pioneersName,pioneersView} from './pioneers.js?v=1'
 // OSM outlines use the stable building indices of this city.json release.
 // Each entry sets its own palette, facade, roof, main block, camera and secondary wings.

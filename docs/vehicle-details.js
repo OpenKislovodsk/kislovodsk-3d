@@ -125,68 +125,33 @@ export function vehicleTrim(geometry,model){
   }
   end.push([side,y,side*(max(depth,length*.36)+.022)])
  }
- const commercial=name==='minibus'||name==='delivery'
- const headY=commercial?1.88:bodyHeight*.765,driverX=width*.215
- ray.ray.origin.set(driverX/length,headY/length,1)
- ray.ray.direction.set(0,0,-1)
- const windshield=ray.intersectObject(mesh,false)[0]
  mesh.material.dispose()
- const driver=windshield?[driverX,headY,windshield.point.z*length-.26]:null
- return {wheels,end,driver}
+ return {wheels,end}
 }
 
-export function driverGlazing(material,model){
+// Glass is part of the baked colour mesh. Keep the entire body opaque,
+// including window faces with zero source alpha. Only the fade animation
+// may lower opacity. Reflect the sky without exposing the cabin.
+export function tintGlazing(material,model){
  const [,length,height,width]=model
  const old=material.onBeforeCompile
  material.onBeforeCompile=shader=>{
   old.call(material,shader)
   shader.uniforms.carCabin={value:new T.Vector2(width/length,height/length)}
-  shader.vertexShader='attribute float cabinVisible; varying vec3 cabinPoint; varying float cabinDraw;\n'+shader.vertexShader
-   .replace('#include <begin_vertex>','#include <begin_vertex>\ncabinPoint=position;cabinDraw=cabinVisible;')
-  shader.fragmentShader='varying vec3 cabinPoint; varying float cabinDraw; uniform vec2 carCabin;\n'+shader.fragmentShader
+  shader.vertexShader='varying vec3 cabinPoint;\n'+shader.vertexShader
+   .replace('#include <begin_vertex>','#include <begin_vertex>\ncabinPoint=position;')
+  shader.fragmentShader='varying vec3 cabinPoint; uniform vec2 carCabin;\n'+shader.fragmentShader
    .replace('#include <color_fragment>',`#include <color_fragment>
     vec3 paint=diffuseColor.rgb;
     vec2 glassPos=cabinPoint.xy/carCabin;
-    bool windowTone=paint.b>paint.r*.98 && paint.g>paint.r*.9 && max(max(paint.r,paint.g),paint.b)<.55;
-    if(cabinDraw>.5 && windowTone && cabinPoint.z>.035 && cabinPoint.z<.43 &&
-       abs(glassPos.x)<.47 && glassPos.y>.56 && glassPos.y<.94){
-      diffuseColor.rgb=paint*.66+vec3(.033,.043,.055);
-      diffuseColor.a*=.50;
-    }`)
+    bool windowTone=paint.b>=paint.r*.98 && paint.g>=paint.r*.90 && max(max(paint.r,paint.g),paint.b)<.55;
+    if(windowTone && abs(glassPos.x)<.52 && glassPos.y>.51 && glassPos.y<.96){
+      float sky=clamp(glassPos.y-.51,0.,.45);
+      diffuseColor.rgb=vec3(.014,.029,.045)+sky*vec3(.039,.062,.077);
+    }
+    diffuseColor.a=1.0;`)
  }
- material.customProgramCacheKey=()=> 'car-cabin-and-fade-v2'
-}
-
-function seatedDriver(){
- const pieces=[
-  [.0,-.26,-.07,.42,.52,.27,0x465467],
-  [.0,-.063,-.006,.12,.15,.12,0xad795f],
-  [.0,.035,0,.196,.239,.189,0xc99879],
-  [.0,.095,-.023,.203,.13,.179,0x413329],
-  [.0,.032,.091,.043,.051,.045,0xbf8c70],
-  [-.147,-.22,.15,.12,.16,.35,0x465467],
-  [.147,-.22,.15,.12,.16,.35,0x465467],
-  [-.144,-.22,.31,.104,.078,.108,0xc99879],
-  [.144,-.22,.31,.104,.078,.108,0xc99879]
- ]
- const primitive=new T.SphereGeometry(.5,10,7)
- const pos=primitive.attributes.position,vertices=[],colours=[],indices=[]
- const paint=new T.Color()
- for(const [x,y,z,w,h,d,color] of pieces){
-  const start=vertices.length/3
-  paint.setHex(color)
-  for(let i=0;i<pos.count;i++){
-   vertices.push(x+pos.getX(i)*w,y+pos.getY(i)*h,z+pos.getZ(i)*d)
-   colours.push(paint.r,paint.g,paint.b)
-  }
-  for(const i of primitive.index.array)indices.push(start+i)
- }
- primitive.dispose()
- const geometry=new T.BufferGeometry()
- geometry.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
- geometry.setAttribute('color',new T.Float32BufferAttribute(colours,3))
- geometry.setIndex(indices);geometry.computeVertexNormals()
- return geometry
+ material.customProgramCacheKey=()=> 'car-tinted-glass-v3'
 }
 
 export function vehicleDetails(parent){
@@ -201,7 +166,6 @@ export function vehicleDetails(parent){
   return mesh
  }
  const rims=batch(alloyFace(),new T.MeshLambertMaterial({vertexColors:true}))
- const occupants=batch(seatedDriver(),new T.MeshLambertMaterial({vertexColors:true}))
  const plateGeometry=new T.PlaneGeometry(.52,.112)
  const plateCell=new T.InstancedBufferAttribute(new Float32Array(capacity*2),2)
  plateGeometry.setAttribute('plateCell',plateCell)
@@ -227,22 +191,19 @@ export function vehicleDetails(parent){
    push(rims,u,h,v,side*PI/2,side*phase,r)
   }
   if((x-eye.x)**2+(z-eye.z)**2>38**2)return false
-  const hasDriver=!!trim.driver&&!car.parked&&occupants.count<capacity
-  if(hasDriver)push(occupants,...trim.driver,0,0,1)
   const tile=plateTile(model,car.rankModel)
   for(const [side,h,v] of trim.end){
    if(plates.count>=capacity)break
    plateCell.setXY(plates.count,tile%columns,rows-1-Math.floor(tile/columns))
    push(plates,0,h,v,side<0?PI:0,0,1)
   }
-  return hasDriver
  }
  function finish(){
-  for(const mesh of [rims,plates,occupants]){
+  for(const mesh of [rims,plates]){
    mesh.visible=mesh.count>0
    if(mesh.count) mesh.instanceMatrix.needsUpdate=true
   }
   if(plates.count)plateCell.needsUpdate=true
  }
- return {begin(){rims.count=plates.count=occupants.count=0},draw,finish}
+ return {begin(){rims.count=plates.count=0},draw,finish}
 }
