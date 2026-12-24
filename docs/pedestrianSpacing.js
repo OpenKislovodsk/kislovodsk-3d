@@ -34,7 +34,7 @@ export function pedestrianSpacing(){
    }
   }
  }
- function place(w,surface){
+ function place(w,surface,vehicle){
   const radius=w.child?childRadius:adultRadius,a={radius,x:w.x,y:w.y,z:w.z,yaw:w.yaw}
   const si=sin(w.yaw),co=cos(w.yaw),limit=w.strict?1:starts.length
   for(let i=0;i<limit;i++){
@@ -42,21 +42,21 @@ export function pedestrianSpacing(){
    a.x=w.x+co*side+si*along
    a.z=w.z-si*side+co*along
    a.y=i?surface(w,a.x,a.z):w.y
-   if(!Number.isFinite(a.y)||obstacle(a,a.x,a.y,a.z))continue
+   if(!Number.isFinite(a.y)||vehicle(a.x,a.z,a.y,radius)||obstacle(a,a.x,a.y,a.z))continue
    a.seen=frame
    states.set(w.motionId,a)
    add(a)
    return a
   }
  }
- function travel(a,w,surface){
+ function travel(a,w,surface,vehicle){
   if(w.idle||!dt)return false
   const dx=w.x-a.x,dz=w.z-a.z,d=hypot(dx,dz)
   if(d<.015){a.yaw=w.yaw;return false}
   const step=min(d,dt*(w.speed+.25)),ux=dx/d,uz=dz/d
   const tx=sin(w.yaw),tz=cos(w.yaw)
   function tryStep(x,z,y,yaw){
-   if(!Number.isFinite(y)||abs(y-a.y)>.3||obstacle(a,x,y,z))return false
+   if(!Number.isFinite(y)||abs(y-a.y)>.3||vehicle(x,z,y,a.radius)||obstacle(a,x,y,z))return false
    a.bucket.delete(a);a.x=x;a.y=y;a.z=z;a.yaw=yaw
    add(a)
    return true
@@ -74,15 +74,19 @@ export function pedestrianSpacing(){
   }
   return false
  }
- function update(t,people,player,surface){
+ function update(t,people,player,surface,vehicle=()=>false){
   dt=previous==null?0:max(0,min(.13,t-previous))
   previous=t;frame++;grid.clear()
   if(player)add({x:player.x,y:player.y,z:player.z,radius:.36,player:true})
   for(const w of people){
-   if(w.seated){add({x:w.x,y:w.y,z:w.z,radius:.46});continue}
+   if(w.seated){
+    w.available=!vehicle(w.x,w.z,w.y,.46)
+    if(w.available)add({x:w.x,y:w.y,z:w.z,radius:.46})
+    continue
+   }
    const a=states.get(w.motionId)
    if(!a)continue
-   if(abs(a.y-w.y)>2.2||hypot(a.x-w.x,a.z-w.z)>65){
+   if(abs(a.y-w.y)>2.2||hypot(a.x-w.x,a.z-w.z)>65||vehicle(a.x,a.z,a.y,a.radius)){
     // Resample only after a long scene or route discontinuity.
     states.delete(w.motionId)
     continue
@@ -93,10 +97,10 @@ export function pedestrianSpacing(){
   for(const w of people){
    if(w.seated)continue
    const existing=states.get(w.motionId)
-   const a=existing??place(w,surface)
+   const a=existing??place(w,surface,vehicle)
    w.available=!!a
    if(!a)continue
-   if(existing&&!travel(a,w,surface))w.idle=true
+   if(existing&&!travel(a,w,surface,vehicle))w.idle=true
    w.x=a.x;w.y=a.y;w.z=a.z;w.yaw=a.yaw
   }
   for(const [id,a] of states)if(a.seen!==frame)states.delete(id)

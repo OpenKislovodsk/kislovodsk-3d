@@ -437,9 +437,10 @@ body.walking #cameraPad #flightGuide .walk-action:after{display:none}
 #walkView{display:none;position:fixed;z-index:3;top:50%;left:50%;width:6px;height:6px;
  transform:translate(-50%,-50%);border:1px solid white;border-radius:50%;box-shadow:0 0 3px #181915;pointer-events:none}
 body.walking #walkView{display:block}
-#walkWarning{position:fixed;z-index:5;top:max(78px,calc(env(safe-area-inset-top) + 74px));left:50%;
+#rideNotice,#walkWarning{position:fixed;z-index:5;top:max(78px,calc(env(safe-area-inset-top) + 74px));left:50%;
  transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);text-align:center;
  padding:7px 12px;border-radius:var(--map-radius,10px);color:#2c2417;background:#f4dcaa;pointer-events:none}
+#rideNotice{background:var(--glass);color:var(--map-ink);border:1px solid var(--edge);box-shadow:var(--shadow)}
 #pedestrianLine{position:fixed;z-index:5;bottom:max(78px,calc(env(safe-area-inset-bottom) + 56px));left:50%;
  transform:translateX(-50%);width:max-content;max-width:min(330px,calc(100vw - 44px));text-align:center;
  padding:8px 14px;border-radius:var(--map-radius,10px);color:var(--map-ink);

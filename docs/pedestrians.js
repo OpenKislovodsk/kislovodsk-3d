@@ -1,4 +1,4 @@
-import {pedestrianSpacing} from './pedestrianSpacing.js?v=1'
+import {pedestrianSpacing} from './pedestrianSpacing.js?v=2'
 import {pedestrianContacts} from './pedestrianContacts.js?v=1'
 import {crossingLights} from './walk-signals.js?v=2'
 import {carriageway,crosswalks,stepCrossing} from './crosswalks.js?v=8'
@@ -136,7 +136,7 @@ function shape(){
  const profile=[[0,-.5],[.29,-.48],[.45,-.36],[.50,.21],[.46,.38],[.31,.48],[0,.5]]
  return new T.LatheGeometry(profile.map(([x,y])=>new T.Vector2(x,y)),8)
 }
-export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,control,zebras=[],benches=[]){
+export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,control,zebras=[],benches=[],vehicle){
  let closePeople
  // The map remains usable on slow connections or a failed model request.
  const ready=typeof window==='undefined'?null:fetch(new URL('./walk.bin?v=1',import.meta.url))
@@ -417,7 +417,7 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,contr
     }
    }
   }
-  spacing.update(t,people,player,passable)
+  spacing.update(t,people,player,passable,vehicle)
   for(const w of people){
    if(!w.available)continue
    p.set(w.x,w.y+(w.seated?.75:.86),w.z)
