@@ -1,3 +1,4 @@
+import {resortViews} from './resortViews.js?v=1'
 import {groceryName,museumSquareName} from './mira-quarter.js?v=2'
 import {ikarusLabel,ikarusView} from './ikarus.js?v=2'
 import {pioneersName,pioneersView} from './pioneers.js?v=1'
@@ -215,8 +216,13 @@ export function register(city,places){
  const vardan=add('vardan','Армянская церковь Сурб Вардан',-1627,36,'sight',71,-1.18,.49)
  vardan.alias='Армянская апостольская церковь храм Святого Вардана Сурб Вардан';vardan.top=23
  facades.set(238,{rec:vardan})
- Object.assign(keys.get('r43'),{x:687,z:-729,a:-.59,r:139,p:.39,top:24})
- places[keys.get('r43').i].splice(1,2,687,-729)
+ const luxury=add('krugozor-lux','Кругозор · корпус «Люкс»',584,-759,'spa',98,.54,.45)
+ luxury.top=18
+ for(const [code,name,x,z,r,a,p,top] of resortViews){
+  const rec=keys.get(code)
+  Object.assign(rec,{x,z,r,a,p,top,alias:'Санаторий '+name+(code==='r42'||code==='r44'?' Пятигорская улица':'')})
+  places[rec.i].splice(1,2,x,z)
+ }
  const small=add('smallCascade','Малая Каскадная лестница',645,-262,'sight',89,-.29,.62)
  Object.assign(small,{alias:'Малая каскадная лестница Дзержинского ротонда шахматы',top:6})
  Object.assign(keys.get('s16'),{n:'Мемориал «Журавли»',top:16,r:59,a:.24,p:.42})

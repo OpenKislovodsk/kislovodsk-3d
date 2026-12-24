@@ -6994,6 +6994,9 @@
     },
     "91-23": {
       "at": "2026-12-24T04:52:22.137Z"
+    },
+    "1058-0": {
+      "at": "2026-12-24T09:55:58.190Z"
     }
   },
   "10-4": "done",
@@ -11560,6 +11563,108 @@
           "https://yandex.com/maps/11062/kislovodsk/?ll=42.741639%2C43.920933&z=19&l=stv%2Csta&panorama%5Bpoint%5D=42.741639%2C43.920933&panorama%5Bdirection%5D=125%2C0"
         ]
       ]
+    },
+    "7-2": {
+      "at": "2026-12-24T09:56:35.595Z",
+      "note": "Входная площадь «Целебного Нарзана», ограда, часы и чаша фонтана. На панораме улица подписана как Российская, в данных карты — Желябова.",
+      "sources": [
+        [
+          "Фотографии",
+          "https://sanatoriikislovodsk.ru/sanatorii/sanatoriy-celebnyy-narzan/foto"
+        ],
+        [
+          "Панорама улицы",
+          "https://yandex.com/maps/11062/kislovodsk/?l=stv%2Csta&ll=42.722108%2C43.906241&panorama%5Bdirection%5D=14%2C0&panorama%5Bfull%5D=true&panorama%5Bpoint%5D=42.722108%2C43.906241&z=19"
+        ]
+      ]
+    },
+    "7-4": {
+      "at": "2026-12-24T09:56:35.595Z",
+      "note": "У «Радуги» сверены ограда, боковой вход и будка с зелёной кровлей. На панораме улица подписана как Российская, в данных карты — Желябова.",
+      "sources": [
+        [
+          "Фотографии",
+          "https://raduga-kurort.ru/foto/"
+        ],
+        [
+          "Панорама улицы",
+          "https://yandex.com/maps/11062/kislovodsk/?l=stv%2Csta&ll=42.723456%2C43.906003&panorama%5Bdirection%5D=16%2C0&panorama%5Bfull%5D=true&panorama%5Bpoint%5D=42.723456%2C43.906003&z=19"
+        ]
+      ]
+    },
+    "7-6": {
+      "at": "2026-12-24T09:56:35.595Z",
+      "note": "У «Электроники» сверены лестница, облицовка и остекление со стороны улицы. На панораме улица подписана как Российская, в данных карты — Желябова.",
+      "sources": [
+        [
+          "Фотографии",
+          "https://www.kurort26.ru/sanatorium/kislovodsk/electronica/gallery/"
+        ],
+        [
+          "Панорама улицы",
+          "https://yandex.com/maps/11062/kislovodsk/?l=stv%2Csta&ll=42.724995%2C43.90574&panorama%5Bdirection%5D=170%2C0&panorama%5Bfull%5D=true&panorama%5Bpoint%5D=42.724995%2C43.90574&z=19"
+        ]
+      ]
+    },
+    "63-17": {
+      "at": "2026-12-24T09:56:35.595Z",
+      "note": "Со стороны улицы Клары Цеткин видны остекление корпуса «Кругозора», ограда и посадки. Кровлю сверили по виду сверху.",
+      "sources": [
+        [
+          "Фотографии",
+          "https://www.krugozor.su/gallery.html"
+        ],
+        [
+          "Панорама улицы",
+          "https://yandex.com/maps/11062/kislovodsk/?l=stv%2Csta&ll=42.728572%2C43.906014&panorama%5Bdirection%5D=95.931127%2C0&panorama%5Bfull%5D=true&panorama%5Bpoint%5D=42.728572%2C43.906014&z=19"
+        ],
+        [
+          "Спутник",
+          "https://yandex.com/maps/11062/kislovodsk/satellite/?ll=42.729677%2C43.90656&z=19"
+        ]
+      ]
+    },
+    "264-14": {
+      "at": "2026-12-24T09:56:35.595Z",
+      "note": "Со стороны Пятигорской у «Джинала» сверены рельеф стены, круглые отверстия и тротуар.",
+      "sources": [
+        [
+          "Пятигорская",
+          "https://yandex.com/maps/11062/kislovodsk/?l=stv%2Csta&ll=42.73912%2C43.908914&panorama%5Bdirection%5D=117.514856%2C0&panorama%5Bfull%5D=true&panorama%5Bpoint%5D=42.73912%2C43.908914&z=19"
+        ]
+      ]
+    },
+    "264-19": {
+      "at": "2026-12-24T09:56:35.595Z",
+      "note": "Проверен подход со стороны Пятигорской у санатория «Москва». В панораме видна подпорная стена. Фасад сверяли отдельно по фотографиям.",
+      "sources": [
+        [
+          "Пятигорская",
+          "https://yandex.com/maps/11062/kislovodsk/?l=stv%2Csta&ll=42.735544%2C43.910452&panorama%5Bdirection%5D=194%2C0&panorama%5Bfull%5D=true&panorama%5Bpoint%5D=42.735544%2C43.910452&z=19"
+        ],
+        [
+          "Фотографии",
+          "https://sanatorium-moskva-kislovodsk.ru/photo"
+        ]
+      ]
+    },
+    "1058-0": {
+      "at": "2026-12-24T09:56:35.595Z",
+      "note": "На Овражной у «Джинала» сверены ступенчатая ограда, въездные ворота, калитка и плитка вдоль дороги.",
+      "sources": [
+        [
+          "Ограда",
+          "https://yandex.com/maps/11062/kislovodsk/?l=stv%2Csta&ll=42.738414%2C43.906935&panorama%5Bdirection%5D=8%2C0&panorama%5Bfull%5D=true&panorama%5Bpoint%5D=42.738414%2C43.906935&z=19"
+        ],
+        [
+          "Въезд",
+          "https://yandex.com/maps/11062/kislovodsk/?l=stv%2Csta&ll=42.738414%2C43.906935&panorama%5Bdirection%5D=134.42%2C0&panorama%5Bfull%5D=true&panorama%5Bpoint%5D=42.738414%2C43.906935&z=19"
+        ],
+        [
+          "Калитка",
+          "https://yandex.com/maps/11062/kislovodsk/?l=stv%2Csta&ll=42.738068%2C43.907051&panorama%5Bdirection%5D=310.691584%2C0&panorama%5Bfull%5D=true&panorama%5Bpoint%5D=42.738068%2C43.907051&z=19"
+        ]
+      ]
     }
   },
   "1078-0": "done",
@@ -11745,5 +11850,182 @@
   "91-20": "done",
   "91-21": "done",
   "91-22": "done",
-  "91-23": "done"
+  "91-23": "done",
+  "1058-0": "done",
+  "_objects": {
+    "r43": {
+      "name": "Санаторий «Кругозор»",
+      "category": "spa",
+      "at": "2026-12-24T09:56:35.595Z",
+      "camera": [
+        696,
+        -715,
+        104,
+        -0.6,
+        0.4
+      ],
+      "note": "Обновлены оба корпуса, столовая и крытый переход. Уточнены тёмные кровли, остекление веранд, узор балконов и входная площадка. Положение пруда приблизительное.",
+      "sources": [
+        [
+          "Фотографии",
+          "https://www.krugozor.su/gallery.html"
+        ],
+        [
+          "Панорама улицы",
+          "https://yandex.com/maps/11062/kislovodsk/?l=stv%2Csta&ll=42.728572%2C43.906014&panorama%5Bdirection%5D=95.931127%2C0&panorama%5Bfull%5D=true&panorama%5Bpoint%5D=42.728572%2C43.906014&z=19"
+        ],
+        [
+          "Спутник",
+          "https://yandex.com/maps/11062/kislovodsk/satellite/?ll=42.729677%2C43.90656&z=19"
+        ]
+      ]
+    },
+    "r38": {
+      "name": "Санаторий «Радуга»",
+      "category": "spa",
+      "at": "2026-12-24T09:56:35.595Z",
+      "camera": [
+        265,
+        -699,
+        84,
+        0.12,
+        0.48
+      ],
+      "note": "Воссозданы три крыла, галерея на колоннах и открытый двор с фонтаном. У входа добавлены часы, гранитные стойки и будка с зелёной кровлей. Переходы во дворе частично скрыты деревьями.",
+      "sources": [
+        [
+          "Фотографии",
+          "https://raduga-kurort.ru/foto/"
+        ],
+        [
+          "Панорама улицы",
+          "https://yandex.com/maps/11062/kislovodsk/?l=stv%2Csta&ll=42.723456%2C43.906003&panorama%5Bdirection%5D=16%2C0&panorama%5Bfull%5D=true&panorama%5Bpoint%5D=42.723456%2C43.906003&z=19"
+        ],
+        [
+          "Спутник",
+          "https://yandex.com/maps/11062/kislovodsk/satellite/?ll=42.723854%2C43.906204&z=18"
+        ]
+      ]
+    },
+    "r36": {
+      "name": "Санаторий «Целебный Нарзан»",
+      "category": "spa",
+      "at": "2026-12-24T09:56:35.595Z",
+      "camera": [
+        179,
+        -745,
+        120,
+        -0.21,
+        0.42
+      ],
+      "note": "Обновлены фасад, стеклянный свод над входом и часы. На площади появились два павильона, фонтан со струями, флаги и дорожки. Размеры павильонов оценочные.",
+      "sources": [
+        [
+          "Фотографии",
+          "https://sanatoriikislovodsk.ru/sanatorii/sanatoriy-celebnyy-narzan/foto"
+        ],
+        [
+          "Панорама улицы",
+          "https://yandex.com/maps/11062/kislovodsk/?l=stv%2Csta&ll=42.722108%2C43.906241&panorama%5Bdirection%5D=14%2C0&panorama%5Bfull%5D=true&panorama%5Bpoint%5D=42.722108%2C43.906241&z=19"
+        ],
+        [
+          "Спутник",
+          "https://yandex.com/maps/11062/kislovodsk/satellite/?ll=42.722108%2C43.906241&z=18"
+        ]
+      ]
+    },
+    "r56": {
+      "name": "Санаторий «Электроника»",
+      "category": "spa",
+      "at": "2026-12-24T09:56:35.595Z",
+      "camera": [
+        418,
+        -596,
+        133,
+        -0.22,
+        0.42
+      ],
+      "note": "Уточнены остекление, красно-коричневая облицовка, лестница и пандус. Обновлены три виллы у улицы и галерея между корпусами.",
+      "sources": [
+        [
+          "Фотографии",
+          "https://www.kurort26.ru/sanatorium/kislovodsk/electronica/gallery/"
+        ],
+        [
+          "Панорама улицы",
+          "https://yandex.com/maps/11062/kislovodsk/?l=stv%2Csta&ll=42.724995%2C43.90574&panorama%5Bdirection%5D=170%2C0&panorama%5Bfull%5D=true&panorama%5Bpoint%5D=42.724995%2C43.90574&z=19"
+        ],
+        [
+          "Спутник",
+          "https://yandex.com/maps/11062/kislovodsk/satellite/?ll=42.724995%2C43.90574&z=18"
+        ]
+      ]
+    },
+    "r42": {
+      "name": "Санаторий «Москва»",
+      "category": "spa",
+      "at": "2026-12-24T09:56:35.595Z",
+      "camera": [
+        1216,
+        -1052,
+        139,
+        -0.41,
+        0.35
+      ],
+      "note": "По фотографиям фасадов и виду сверху восстановлены аркады, башня с часами, красные скатные крыши, терраса и клумба. Панорама Пятигорской показывает только подход к территории.",
+      "sources": [
+        [
+          "Фотографии",
+          "https://sanatorium-moskva-kislovodsk.ru/photo"
+        ],
+        [
+          "Панорама улицы",
+          "https://yandex.com/maps/11062/kislovodsk/?l=stv%2Csta&ll=42.735544%2C43.910452&panorama%5Bdirection%5D=194%2C0&panorama%5Bfull%5D=true&panorama%5Bpoint%5D=42.735544%2C43.910452&z=19"
+        ],
+        [
+          "Спутник",
+          "https://yandex.com/maps/11062/kislovodsk/satellite/?ll=42.736919%2C43.908926&z=18"
+        ],
+        [
+          "Галерея санатория",
+          "https://sanmoscow.ru/mediagalereja/"
+        ]
+      ]
+    },
+    "r44": {
+      "name": "Санаторий «Джинал»",
+      "category": "spa",
+      "at": "2026-12-24T09:56:35.595Z",
+      "camera": [
+        1428,
+        -918,
+        126,
+        -0.46,
+        0.41
+      ],
+      "note": "Добавлен отсутствовавший главный корпус с открытым двором, лестницами и террасой. По панорамам уточнены стена на Пятигорской и ворота на Овражной. Габариты боковых крыльев и высоты площадок оценочные.",
+      "sources": [
+        [
+          "Фотографии",
+          "https://www.djinal.ru/about/gallery/11/"
+        ],
+        [
+          "Панорама улицы",
+          "https://yandex.com/maps/11062/kislovodsk/?l=stv%2Csta&ll=42.73912%2C43.908914&panorama%5Bdirection%5D=117.514856%2C0&panorama%5Bfull%5D=true&panorama%5Bpoint%5D=42.73912%2C43.908914&z=19"
+        ],
+        [
+          "Овражная",
+          "https://yandex.com/maps/11062/kislovodsk/?l=stv%2Csta&ll=42.738414%2C43.906935&panorama%5Bdirection%5D=8%2C0&panorama%5Bfull%5D=true&panorama%5Bpoint%5D=42.738414%2C43.906935&z=19"
+        ],
+        [
+          "Спутник",
+          "https://yandex.com/maps/11062/kislovodsk/satellite/?ll=42.740672%2C43.907892&z=18"
+        ],
+        [
+          "Главный вход",
+          "https://kislovodsk-dzhinal.ru/foto"
+        ]
+      ]
+    }
+  }
 }

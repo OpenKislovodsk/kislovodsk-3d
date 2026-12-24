@@ -1,5 +1,5 @@
 import {readFileSync,writeFileSync,renameSync} from 'node:fs'
-import {samples,panorama,view,totals,queue,recordChecks} from '../docs/survey.js'
+import {samples,panorama,view,totals,queue,recordChecks,reviewedObjects,objectView} from '../docs/survey.js'
 import {essentialSurveyObjects,linkSurveyObjects,prioritySurveyQueue,surveyCategories,surveyObjectSources} from '../docs/survey-priority.js'
 const root=new URL('../docs/',import.meta.url)
 const read=file=>JSON.parse(readFileSync(new URL(file,root),'utf8'))
@@ -7,7 +7,7 @@ const points=samples(read('map.json').r),records=read('survey-progress.json')
 const [action,...ids]=process.argv.slice(2)
 const valid=new Set(points.map(p=>p.id))
 for(const [id,status] of Object.entries(records)){
- if(id==="_timestamps"||id==="_evidence")continue
+ if(id==="_timestamps"||id==="_evidence"||id==="_objects")continue
  if(!valid.has(id)||!['done','missing'].includes(status))throw Error('Invalid record '+id)
 }
 const categoryMode=action==='queue'||action==='objects'
@@ -31,6 +31,10 @@ let pending
 if(categoryMode){
  const objects=read('survey-objects.json'),links=linkSurveyObjects(points,objects)
  if(action==='objects'){
+  for(const review of reviewedObjects(records)){
+   if(category!=='essential'&&category!==review.category)continue
+   console.log(review.at,review.name,'·',review.note,new URL(objectView(review),site).href)
+  }
   const items=essentialSurveyObjects(objects,links,records).filter(object=>category==='essential'||object.category===category)
   for(const object of items){
    console.log(object.name,'·',object.roadCount?'Подходы в очереди '+object.pending+' из '+object.roadCount:'Вне дорожной сетки',

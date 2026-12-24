@@ -1,6 +1,6 @@
 import {landau} from './landau.js?v=1'
 import {cathedralSDF} from './plaza.js?v=41'
-import {cupola} from './architecture.js?v=22'
+import {cupola} from './architecture.js?v=29'
 const {abs,min,max,floor,cos,sin,PI,hypot,atan2}=Math
 const plaster='#fff9e9',stone='#dec094',slate='#637983',bronze='#645142',metal='#5c6765',water='#59c3cf',gold='#e6b959',leaf='#367345'
 function col(o,x,z,h,r=.35,c=plaster){
@@ -1114,8 +1114,8 @@ import {flowerCalendar,lermontovGrotto,lermontovEagle} from './lower-park-landma
 import {middlePark} from './middle-park.js?v=3'
 import {boulevard} from './boulevard.js?v=3'
 import {staircase} from './staircase.js?v=1'
-import {restoreModel} from './model-library.js?v=7'
-import {krugozor} from './krugozor.js?v=1'
+import {restoreModel} from './model-library.js?v=9'
+import {krugozor} from './krugozor.js?v=3'
 import {citySites,cityCodes,stadiumDetails} from './civic.js?v=3'
 export const sites=[
  ...citySites,
@@ -1152,7 +1152,7 @@ export function landmarks(studio,atlas,height,scene,models=new Map()){
  lermontovEagle(studio,height,atlas.keys.get('s22').n)
  middlePark(studio,height,atlas)
  boulevard(studio,scene,height)
- for(let [key,h] of Object.entries({p1:14,p2:12,p7:4.6,p10:10,p12:8,p13:10.4,s22:6.1,s60:2.75,p17:26,p18:10,s83:10,r44:28}))atlas.keys.get(key).top=h
+ for(let [key,h] of Object.entries({p1:14,p2:12,p7:4.6,p10:10,p12:8,p13:10.4,s22:6.1,s60:2.75,p17:26,p18:10,s83:10}))atlas.keys.get(key).top=h
  let covered=new Set([...atlas.facades.values()].map(e=>e.rec.code))
  for(let rec of atlas.records){
   const {code,x,z}=rec

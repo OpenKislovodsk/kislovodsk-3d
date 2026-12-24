@@ -18,8 +18,8 @@ import {nelyubinaWest} from './nelyubinaWest.js?v=1'
 import {kollektivEast,paintKollektivEast} from './kollektivEast.js?v=1'
 import {kollektivWest,paintKollektivWest} from './kollektivWest.js?v=1'
 import {paintOrdzhSurface} from './ordzhSurface.js?v=1'
-import {ordzhWest} from './ordzhWest.js?v=1'
-import {ordzhEast,paintOrdzhEast} from './ordzhEast.js?v=1'
+import {ordzhWest} from './ordzhWest.js?v=3'
+import {ordzhEast,paintOrdzhEast} from './ordzhEast.js?v=3'
 import {belorechWest} from './belorechWest.js?v=1'
 import {belorechEast} from './belorechEast.js?v=1'
 import {martaWest} from './martaWest.js?v=1'
@@ -309,10 +309,10 @@ import {dzCurve} from './dzCurve.js?v=1'
 import {dzCanopy} from './dzCanopy.js?v=1'
 import {dzTerrace} from './dzTerrace.js?v=1'
 import {prepareDz,dzNorth,dzBays,paintDz} from './dzNorth.js?v=1'
-import {zhWest} from './zhWest.js?v=1'
-import {zhEast} from './zhEast.js?v=1'
+import {zhWest} from './zhWest.js?v=3'
+import {zhEast} from './zhEast.js?v=3'
 import {kirovNorth} from './kirovNorth.js?v=1'
-import {prepareZh,zhPaint,zhStreet,zhBays,zhWalks} from './zhStreet.js?v=1'
+import {prepareZh,zhPaint,zhStreet,zhBays,zhWalks} from './zhStreet.js?v=2'
 import {lunaEast} from './lunaEast.js?v=1'
 import {lunaMid} from './lunaMid.js?v=1'
 import {lunaWest} from './lunaWest.js?v=1'
@@ -456,7 +456,7 @@ import {landscape} from './landscape.js?v=47'
 import {setupSettings} from './settings.js?v=113'
 import {pedestrians} from './pedestrians.js?v=25'
 import {busDistrict,busTerminal,fleetYard,insideFleetYard,inspectionBays,prepareBusDistrict,terminalBays,terminalView,terminalWalks,yardView} from './bus-yard.js?v=8'
-import {fountainSound} from './fountainSound.js?v=4'
+import {fountainSound} from './fountainSound.js?v=5'
 import {isZmkBuilding,paintZmk,zmk} from './zmk.js?v=2'
 import {boulevardPair} from './boulevardPair.js?v=6'
 import {vehicles as createVehicles} from './vehicles.js?v=21'
@@ -475,17 +475,21 @@ import {atmosphere,seasonMaterials,lightPins} from './atmosphere.js?v=52'
 import {horizon} from './horizon.js?v=53'
 let updateEarth
 let sky,weather,pins,winter=false
-import {register} from './catalog.js?v=66'
+import {register} from './catalog.js?v=69'
 import {miraBuildings,miraQuarter,paintMiraQuarter} from './mira-quarter.js?v=2'
 import {krepostMuseum,museumGatePassage} from './krepost-museum.js?v=2'
 import {krepostSanatorium} from './krepost-sanatorium.js?v=2'
 import {pioneersBuilding,pioneersHouse} from './pioneers.js?v=1'
 import {studio} from './studio.js?v=42'
-import {dress} from './architecture.js?v=22'
+import {dress} from './architecture.js?v=29'
 import {ranges,lakeBed,borgustan} from './ranges.js?v=52'
 import {waterfront} from './waterfront.js?v=37'
-import {landmarks,sportsGrade,sites} from './landmarks.js?v=72'
+import {landmarks,sportsGrade,sites} from './landmarks.js?v=79'
 import {pineWalks,middleParkClear,prepareMiddlePark,pineGrade} from './middle-park.js?v=3'
+import {raduga,radugaClear} from './raduga.js?v=2'
+import {prepareMoscowJinal,moscowJinalGround,moscowJinalGrade,moscowJinalClear} from './moscowJinal.js?v=8'
+import {jinalStreet,paintJinalStreet} from './jinalStreet.js?v=1'
+import {prepareElectronicsNarzan,paintElectronicsNarzan,electronicsNarzanClear,electronicsNarzanGrade,electronicsNarzanBlocked,electronicsNarzanWater} from './electronicsNarzan.js?v=4'
 import {prepareResortCampus,leonidovGrade,leonidovClear} from './resort-campus.js?v=3'
 import {readAsset,readImage} from './asset-store.js?v=1'
 import {cableway} from './cableway.js?v=1'
@@ -495,8 +499,8 @@ import {castleBuildings,castleWater,castleTreeClear,castleCliff,castleComplex,ad
 import {honeyElevation,westTerrain,honeyDetail,honeyGroundPaint,westLimit} from './honeyTerrain.js?v=1'
 import {honeyFalls,honeyComplex,honeyDecks,registerHoney} from './honeyWaterfalls.js?v=1'
 let honeyData,westHeight,westernGround,honeyDetailGround,honeyWaters
-import {loadModels} from './model-library.js?v=7'
-let relays,atlas,art,lake,waters,glassJet,parkJets,ridgeData,mountains
+import {loadModels} from './model-library.js?v=9'
+let relays,atlas,art,lake,waters,glassJet,parkJets,resortJets,ridgeData,mountains
 let selectedTerrenkur='',setRoute,drawRoutes
 import * as T from './three.module.min.js'
 import {plaza} from './plaza.js?v=41'
@@ -527,6 +531,8 @@ function height(x,z){
  if(x>-27&&x<67&&z>695&&z<801)original=mirrorPondGrade(x,z,original)
  original=gradeHospital(x,z,gradeVardan(x,z,sportsGrade(x,z,original)))
  original=pineGrade(x,z,original)
+ original=moscowJinalGrade(x,z,original)
+ original=electronicsNarzanGrade(x,z,original)
  original=parkGrade(x,z,original)
  original=leonidovGrade(x,z,original)
  return original+(12-original)*clamp(min(u0+19,144-u0,v0+19,80-v0)/19,0,1)
@@ -838,6 +844,8 @@ function markings(c,roads,junctions,x,z,b,real,fine){
  if(b<=212&&abs(x+165)<b+164&&abs(z+552)<b+170)paintKirov(c,d.r,real,fine)
  if(b<=212&&abs(x+468)<b+123&&abs(z+585)<b+252)riseSurface(c,d.r,real)
  if(b<=212&&abs(x-340)<b+355&&abs(z+860)<b+305)zhPaint(c,d.r,real,fine)
+ if(abs(x-325)<b+210&&abs(z+669)<b+120)paintElectronicsNarzan(c,x,z,b,fine)
+ if(abs(x-1500)<b+185&&abs(z+916)<b+175)paintJinalStreet(c,d.r,fine)
  if(b<=212&&abs(x-850)<b+240&&abs(z+810)<b+450)paintDz(c,d.r,real,fine)
  if(b<=212&&abs(x-950)<b+328&&abs(z+204)<b+130)perPaint(c,d.r,real,fine)
  if(b<=212&&abs(x-1180)<b+390&&abs(z+94)<b+123)paintSan(c,d.r,real,fine)
@@ -1819,7 +1827,7 @@ function buildings(){
   // Rebuilt frontages and the three open concrete frames along Volodarskogo.
   if(id===1704||id===3238||id===3837||id===3836||id===17494||id===17495||id===17496)continue
   if(id===3725||id===3726||id===3728||id===15165||id===15166)continue
-  if(id===1691||id===147||id===195||id===12664||id===1788||id===238||id===286||id===1625||id===2289||id===3462||id===1781||id===1540||id===2288||id===1636||id===1724||id===1711)continue
+  if(id===2260||id===1691||id===147||id===195||id===12664||id===1788||id===238||id===286||id===1625||id===2289||id===3462||id===1781||id===1540||id===2288||id===1636||id===1724||id===1711)continue
   if(title==="Плаза"&&k==="spa"||[1592,1535,1585,2273,3139,15076,2565,2678,4300,5501,15070,15069,1802,290,288,207,1593,3592,5360,5357,1794,2793,12670,2276,137].includes(id))continue
   if([2367,7930,2859,4028,17,3660,1679,2801,190,1677,1608,3514,3515,1674,3516,3518,3998,1670,1584,1578,1581,17508,3225,3226,3227,15484,1542,1543,1544,1620,2269,2270,15447,1541,16929,1586,2364,2365,1686,1678,1675,15276,106,11266,3455,3456,13849,8,3452,3671,11546,11547,11548,11549,17507,5369,11394].includes(id))continue
   if(id===pyatCornerBuilding||vysotaFootprints.has(id)||isZmkBuilding(id)||castleBuildings.has(id))continue
@@ -2065,7 +2073,9 @@ function grow(){
   if(x>15&&x<107&&z> -160&&z< -112)continue
   if(abs(x+347)<7.5&&abs(z-543)<9.6)continue
   if(x>181&&x<207&&z>-570&&z< -548)continue
-  if(x>-12&&x<30&&z>616&&z<886&&lowerClear(x,z)||x>-10&&x<55&&z>704&&z<790&&mirrorWaterAt(x,z)||lowerParkClearing(x,z)||middleParkClear(x,z)||leonidovClear(x,z))continue
+  if(x>-12&&x<30&&z>616&&z<886&&lowerClear(x,z)||x>-10&&x<55&&z>704&&z<790&&mirrorWaterAt(x,z)||lowerParkClearing(x,z)||middleParkClear(x,z)||leonidovClear(x,z)||electronicsNarzanClear(x,z))continue
+  if(x>220&&x<350&&z> -790&&z< -675&&radugaClear(x,z))continue
+  if(moscowJinalClear(x,z)||abs(x-692)<25&&abs(z+708)<25||abs(x-584)<30&&abs(z+759)<29)continue
   if(x>25&&x<42&&z>890&&z<913)continue
   // Keep generated garden trees outside the fenced basketball court.
   if(abs(x+81)<21&&abs(z+1672)<18){
@@ -2594,7 +2604,9 @@ async function setup(){
  scene.add(sun,sun.target,ambient,searchLight,searchLight.target)
  art=studio(scene);terrain();mountains=ranges(scene,ridgeData,height)
  await paintStep(72)
- buildings();busDistrict(scene,art,height);waters=waterfront(scene,art,lake);ringCliff=landmarks(art,atlas,height,scene,await models);trackwork()
+ buildings()
+ raduga(art,height,atlas.keys.get('r38').n)
+ busDistrict(scene,art,height);waters=waterfront(scene,art,lake);ringCliff=landmarks(art,atlas,height,scene,await models);trackwork()
  updateCable=cableway(scene,art,height)
  const alikonovkaCliff=castleCliff(scene,height)
  art.identify(atlas.keys.get('castle').n)
@@ -2636,6 +2648,8 @@ async function setup(){
  mainBaths(art,height)
  vysota(art,height)
  resortFronts(art,height)
+ jinalStreet(art,height,d.r)
+ moscowJinalGround(art,height)
  beshtau(art,height)
  marksWalk(art,height)
  marksArcade(art,height)
@@ -2730,6 +2744,7 @@ async function setup(){
  parkTerraces(art,height,d.r)
  parkPlantings(art,height)
  parkJets=parkWater(scene,height)
+ resortJets=electronicsNarzanWater(scene,height,art)
  venice(art,height)
  entry(art,height)
  gate161(art,height)
@@ -2764,6 +2779,7 @@ async function setup(){
  obstacles.blocked=(x,z)=>{
   const deck=northDeck.at(x,z)
   if(deck)return !deck.walk
+  if(electronicsNarzanBlocked(x,z)||(x-261)**2+(z+718)**2<16)return true
   const open=parkWalkable(x,z)
   return open===undefined?closed(x,z):!open
  }
@@ -2836,7 +2852,7 @@ function frame(t){
  updateBoulevardPair(t*.001,cam,walkers.enabled)
  if(on.cars)drive(t*.001)
  if(needsShadow){gl.shadowMap.needsUpdate=true;needsShadow=false}
- updateEarth.tick(t,exposure.solar,night);waters.update(t*.001,night,exposure.snow);glassJet.update(t*.001,night,exposure.snow);parkJets(t,winter);gl.render(scene,cam);last=t;countFrame(t)
+ updateEarth.tick(t,exposure.solar,night);waters.update(t*.001,night,exposure.snow);glassJet.update(t*.001,night,exposure.snow);parkJets(t,winter);resortJets(t,winter||!on.houses||!on.spa);gl.render(scene,cam);last=t;countFrame(t)
  // A drag, scroll or shared link can skip the introductory flight.
  if(!controlsReady&&!flight?.intro){
   controlsReady=true
@@ -4127,6 +4143,8 @@ async function start(){
  places.push([fleetYard,...yardView.slice(0,2),'sight'],[busTerminal,...terminalView.slice(0,2),'sight'])
  atlas=register(city,places)
  prepareResortCampus(city,atlas,places)
+ prepareMoscowJinal(city,atlas)
+ prepareElectronicsNarzan(city,atlas)
  prepareNarzanBlock(city,atlas,places)
  registerHospitals()
  registerDistricts()

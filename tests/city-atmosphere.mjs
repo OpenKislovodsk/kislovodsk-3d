@@ -6,6 +6,10 @@ import {isZmkBuilding,paintZmk,zmk} from '../docs/zmk.js'
 import {kurortBeds} from '../docs/kurortBeds.js'
 
 assert.deepEqual(fountainMix(0,0,0),[])
+for(const [x,z] of [[171,-718],[261,-718]]){
+ assert.ok(fountainMix(x,z,0).length)
+ assert.equal(fountainMix(x,z,0,true).length,0)
+}
 const center=fountainMix(-190,-278,0)
 assert.equal(center[0].gain,.52)
 assert.equal(fountainMix(-190,-278,0)[0].pan,0)

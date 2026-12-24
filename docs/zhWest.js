@@ -1,6 +1,6 @@
-// Желябова, западная часть. Габариты оград, витрин и ротонды оценочные.
+// Желябова, западная часть. Габариты оград, витрин оценочные.
 export function zhWest(art,height,r,p,b){
- const {PI,sin,cos,atan2,hypot,ceil}=Math
+ const {PI,sin,cos,hypot,ceil}=Math
  const iron='#303736',cream='#f7edd8',base='#a15f4a',brass='#b8955c'
  const road=r[7][2]
  const at=(x,z,t)=>art.place(x,height(x,z),z,t)
@@ -87,27 +87,4 @@ export function zhWest(art,height,r,p,b){
    f.part('orb',s*.61,s?3.87:4.27,0,.5,.5,.5,'#fff1c9',0,0,2)
   }
  }
- // Octagonal pavilion. Build each arcade between neighbouring columns.
- art.level('land',740)
- const f=side(175,-22),a=PI/8,radius=4.2,span=radius*sin(a),depth=radius*cos(a)
- f.cyl(0,-.2,0,9.7,1.12,'#b29c85')
- f.cyl(0,.43,0,9.28,.16,'#d8c9af')
- f.cyl(0,.58,0,8.97,.16,cream)
- for(let i=0;i<8;i++){
-  const bay=f.frame(0,0,0,i*PI/4)
-  bay.cyl(-span,2.02,depth,.41,2.91,cream)
-  for(const y of [.75,.94,3.2,3.39])bay.cyl(-span,y,depth,.63,.15,cream)
-  for(let k=0;k<12;k++){
-   const t=PI*(k+.5)/12,x=span*cos(t),low=3.36+1.16*sin(t)
-   bay.box(x,(low+4.77)/2,depth,2*span*sin(PI/24)*sin(t)+.03,4.77-low,.39,cream)
-   bay.rod(span*cos(t-PI/24),3.36+1.16*sin(t-PI/24),depth,span*cos(t+PI/24),3.36+1.16*sin(t+PI/24),depth,.22,cream)
-  }
- }
- f.cyl(0,4.78,0,8.97,.24,cream)
- f.cyl(0,4.98,0,9.48,.18,'#ede2c8')
- f.part('spire',0,5.74,0,9.66,1.43,9.66,'#777c79')
- f.cyl(0,6.4,0,1.28,.18,cream)
- f.part('spire',0,6.83,0,1.51,.72,1.51,'#6d7774')
- f.part('orb',0,7.21,0,.27,.27,.27,brass)
- art.level('land')
 }

@@ -1,5 +1,5 @@
 import {estimate,weeklyGoal} from './estimate.js?v=2'
-import {samples,totals,newestFirst,progressRecords,panorama,view,format} from '../survey.js?v=5'
+import {samples,totals,newestFirst,progressRecords,panorama,view,format,reviewedObjects,objectView} from '../survey.js?v=6'
 import {surveyCategories,linkSurveyObjects,matchesSurveyCategory,prioritySurveyQueue,essentialSurveyObjects,surveyObjectSources} from '../survey-priority.js?v=1'
 
 const get=id=>document.getElementById(id)
@@ -43,6 +43,21 @@ function objectLinks(object,include3d=false){
   links.append(sourceLink(label,url,object.name))
  }
  return links
+}
+function showReviewedObjects(){
+ const reviews=reviewedObjects(records)
+ get('reviewed-objects').hidden=!reviews.length
+ get('reviewed-count').textContent=format(reviews.length)
+ get('reviewed-list').replaceChildren(...reviews.map(review=>{
+  const item=element('li')
+  const date=new Date(review.at),stamp=element('time','',day.format(date)+' · '+clock.format(date)+' МСК')
+  stamp.dateTime=review.at
+  const links=element('div','object-source-links')
+  links.append(sourceLink('В 3D',objectView(review),review.name))
+  for(const [label,url] of review.sources)links.append(sourceLink(label,url,review.name))
+  item.append(element('strong','',review.name),stamp,element('p','',review.note),links)
+  return item
+ }))
 }
 function showEssential(){
  const objects=essentialSurveyObjects(objectRows,linksByPoint,records)
@@ -236,7 +251,7 @@ async function refresh(){
  get('refresh').setAttribute('aria-busy','true')
  try{
   if(!points){
-   const objects=fetch('./survey-objects.json?v=2').then(response=>{
+   const objects=fetch('./survey-objects.json?v=3').then(response=>{
     if(!response.ok)throw Error(response.status)
     return response.json()
    }).catch(()=>null)
@@ -261,6 +276,7 @@ async function refresh(){
    const s=totals(points,latest)
    ordered=newestFirst(points,latest)
    records=latest
+   showReviewedObjects()
    updateQueueCounts()
    if(linksByPoint)showEssential()
    get('left').textContent=format(s.remaining)

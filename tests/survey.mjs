@@ -36,8 +36,20 @@ assert.equal(forecourtHeight(900,-90,31),31)
 const {totals,queue}=await import('../docs/survey.js')
 const records=read('survey-progress.json')
 const known=new Set(points.map(p=>p.id))
+for(const review of reviewedObjects(records)){
+ assert.ok(review.name&&review.note&&review.category)
+ assert.equal(new Date(review.at).toISOString(),review.at)
+ assert.equal(review.camera.length,5)
+ assert.ok(review.camera.every(Number.isFinite))
+ assert.ok(objectView(review).startsWith('./#v3,'))
+ assert.ok(review.sources.length)
+ for(const [label,url] of review.sources){
+  assert.ok(label)
+  assert.equal(new URL(url).protocol,'https:')
+ }
+}
 for(const [id,status] of Object.entries(records)){
- if(id==='_timestamps'||id==='_evidence')continue
+ if(id==='_timestamps'||id==='_evidence'||id==='_objects')continue
  const stamp=records._timestamps[id]
  assert.equal(new Date(stamp.at).toISOString(),stamp.at)
  assert.ok(known.has(id))
@@ -104,7 +116,7 @@ for(const [x,z,a] of guestCars){
  }
 }
 
-import {recordChecks,newestFirst} from '../docs/survey.js'
+import {recordChecks,newestFirst,reviewedObjects,objectView} from '../docs/survey.js'
 const history={},older='2026-01-27T10:00:00.000Z',newer='2026-01-28T11:00:00.000Z'
 recordChecks(history,'done',[demo[0].id],older)
 recordChecks(history,'missing',[demo[1].id],newer)
@@ -284,6 +296,27 @@ import {
 } from '../docs/survey-priority.js'
 
 const anchors=read('survey-objects.json')
+import {resortViews,flatResortPins} from '../docs/resortViews.js'
+import {register} from '../docs/catalog.js'
+import {jinalStreet,paintJinalStreet} from '../docs/jinalStreet.js'
+const pins=read('places.json')
+flatResortPins(pins)
+const catalog=register(read('city.json'),read('places.json'))
+for(const [code,name,x,z] of resortViews){
+ assert.ok(anchors.some(([title,u,v,category,tier])=>title==='Санаторий «'+name+'»'&&u===x&&v===z&&category==='spa'&&tier===2))
+ assert.ok(pins.some(([title,u,v])=>title==='Санаторий «'+name+'»'&&u===x&&v===z))
+ const rec=catalog.keys.get(code)
+ assert.deepEqual([rec.x,rec.z],[x,z])
+}
+const wallParts=[]
+jinalStreet(studio(null,{part(geo,shape,m){
+ assert.ok(m.every(Number.isFinite))
+ wallParts.push([m[12],m[14]])
+},sign(){}}),()=>0,roads)
+assert.ok(wallParts.some(([x,z])=>x>1485&&x<1491&&z> -769&&z< -763))
+assert.ok(wallParts.some(([x,z])=>x>1539&&x<1542&&z> -986&&z< -980))
+paintJinalStreet({save(){},restore(){},beginPath(){},stroke(){},rotate(){},fillRect(){},
+ lineTo(x,z){assert.ok(Number.isFinite(x+z))},translate(x,z){assert.ok(Number.isFinite(x+z))}},roads,true)
 const categoryIds=new Set(surveyCategories.map(({id})=>id))
 assert.ok(anchors.every(([,x,z,category])=>Number.isFinite(x+z)&&categoryIds.has(category)))
 const linked=linkSurveyObjects(points,anchors)

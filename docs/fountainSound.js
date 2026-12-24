@@ -1,5 +1,6 @@
 // Water ambience for modeled fountains. The sound positions use scene metres.
 const sources=[
+ [171,-718,34,.31,4,true],[261,-718,24,.23,3,true],
  [-261,-2,29,.27,5,true],
  [-190,-278,51,.52,10],[-172,-303,24,.22],[-176,-254,24,.22],
  [122,584,36,.30],[-401.6,88,18,.23],[-300,-111,22,.23],

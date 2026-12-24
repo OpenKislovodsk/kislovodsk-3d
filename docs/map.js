@@ -1,3 +1,4 @@
+import {flatResortPins} from './resortViews.js?v=1'
 const $=q=>document.querySelector(q),canvas=$('canvas'),ctx=canvas.getContext('2d'),mobile=matchMedia('(max-width:980px)')
 const paths={
 search:'M17 17l5 5 M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 1 1 17 0',
@@ -245,6 +246,7 @@ function draw(){
 }
 onresize=resize;resize();reset()
 Promise.all(['map','places'].map(k=>fetch(k+'.json').then(r=>r.json()))).then(([raw,p])=>{
+ flatResortPins(p)
  places=p;places[6][0]='Плаза СПА';data=prepare(raw)
  chosen=6;X=p[6][1];Y=p[6][2];S=mobile.matches?1.8:3.2
  const hash=location.hash.slice(1).split(',').map(Number)

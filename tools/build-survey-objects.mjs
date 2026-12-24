@@ -1,3 +1,4 @@
+import {resortViews} from '../docs/resortViews.js'
 import {readFileSync, writeFileSync} from 'node:fs'
 
 const root = new URL('../docs/', import.meta.url)
@@ -35,10 +36,10 @@ const curated = [
  ['Санаторий им. С. М. Кирова', 1210, -107, 'spa', 1, 'https://kirova.ru/o-sanatorii/'],
  ['Санаторий им. Г. Димитрова', 1242, -2, 'spa', 1, 'https://dimitrowa.ru/'],
  ['Санаторий им. Н. А. Семашко', 293, -192, 'spa', 1, 'https://rzdz.ru/ru/kislovodsk/sanatorium-semashko'],
- ['Санаторий «Москва»', 1220, -1062, 'spa', 2, 'https://www.sanmoscow.ru/'],
  ['Санаторий «Крепость»', -227, 511, 'spa', 2, 'https://kmvfort.ru/'],
  ['Санаторий «Центросоюз»', 346, 323, 'spa', 2, 'https://centrosouz.com/'],
  ['Санаторий «Узбекистан»', -107, 652, 'spa', 2, 'https://uzbekistan-kmv.ru/contacts'],
+ ...resortViews.map(([,name,x,z,,,,,url]) => ['Санаторий «'+name+'»',x,z,'spa',2,url]),
  ['Санаторий «Кавказ»', -87, 1066, 'spa', 2, cityResorts],
  ['Санаторий «Смена»', 860, -312, 'spa', 2, 'https://skfmba.ru/smena-kontakty'],
  ['Санаторий «Родник»', 770, 1227, 'spa', 2, 'https://rodnik-cmw.ru/contacts/'],
@@ -49,7 +50,6 @@ const curated = [
  ['Автовокзал', 1072, -5320, 'transport', 2],
  ['Центральный рынок', -748, -1058, 'social', 2],
  ['Администрация города Кисловодска', -211, -1376, 'social', 2],
- ['Санаторий «Кругозор»', 687, -729, 'spa', 2, 'https://www.krugozor.su/gallery.html'],
  ['Санаторий МЧС', 273, -2539, 'spa', 2],
  ['Отель «Ле Бристоль»', -295, -958, 'hotel', 2],
  ['Желябовский источник', -25, -725, 'heritage', 2],

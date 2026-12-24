@@ -31,6 +31,15 @@ export function view({x,z,az}){
  return './#v3,'+[Math.round(x),Math.round(z),45,(-az*Math.PI/180).toFixed(3),.7,780,-1,'1111110000000111111',100,0].join(',')
 }
 
+// Object reviews describe a model and its sources. They are independent of
+// the street sampling grid, which can also include unverified approaches.
+export function reviewedObjects(records){
+ return Object.values(records._objects??{}).sort((a,b)=>b.at.localeCompare(a.at))
+}
+export function objectView({camera}){
+ return './#v3,'+[...camera,780,-1,'1111110000000111111',100,0].join(',')
+}
+
 export function totals(points,records){
  let done=0,missing=0
  for(const p of points){

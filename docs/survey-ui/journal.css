@@ -142,3 +142,10 @@ footer p+p{margin-top:6px}
 @media(max-width:640px){.queues{margin-top:16px;padding:14px}.queue-buttons .ds-button{font-size:.86rem}.object-source-links a{min-height:44px}}
 .key-objects li .object-source-links{flex-basis:100%}
 .key-objects li+li{border-top:1px solid var(--line);padding-top:8px}
+
+#reviewed-list{list-style:none;margin:12px 0 0;padding:0}
+#reviewed-list li{display:grid;grid-template-columns:1fr auto;gap:6px 14px;border-top:1px solid var(--line);padding:14px 0 6px}
+#reviewed-list p,#reviewed-list .object-source-links{grid-column:1/-1}
+#reviewed-list p{margin:0;color:inherit;line-height:1.5}
+#reviewed-list time{font-size:.82rem}
+@media(max-width:560px){#reviewed-list li{grid-template-columns:1fr}}
