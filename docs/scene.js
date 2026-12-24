@@ -193,7 +193,7 @@ import {stationStreet,forecourtHeight} from './vokzalnaya.js?v=2'
 import {addParkPaths,parkPaint,plantPark,parkShrubs} from './park.js?v=1'
 import {railwayScenery} from './railway.js?v=2'
 import {updateBoulevard,boulevardClear} from './boulevard.js?v=2'
-import {goldenEagle} from './eagle.js?v=119'
+import {goldenEagle} from './eagle.js?v=120'
 import {walk} from './walk.js?v=118'
 import {movement,keyboardNavigation} from './movement.js?v=119'
 import {drone,MACH,groundSpeed} from './drone.js?v=115'
@@ -208,7 +208,7 @@ import {pedestrians} from './pedestrians.js?v=10'
 let obstacles,walkers
 import {orbitPath} from './orbit.js?v=12'
 import {atmosphere,seasonMaterials,lightPins} from './atmosphere.js?v=51'
-import {horizon} from './horizon.js?v=115'
+import {horizon} from './horizon.js?v=120'
 let updateEarth
 let sky,weather,pins,winter=false
 import {register} from './catalog.js?v=114'
@@ -1902,10 +1902,10 @@ function camera(){
   cam.position.set(X,obstacles.ground(X,Z)+eyeHeight,Z)
   cam.rotation.set(-pitch,yaw,0,'YXZ')
  }
- if(eagleActive)eagle.view(cam,gaze)
+ if(eagleActive)eagle.view(cam,gaze,obstacles,on.trees)
  cam.updateMatrixWorld()
  showFences(cam.position,on,obstacles.ground,viewRange)
- updateEarth(night,!flight?.intro,flight?.fromSpace?flight.progress:0)
+ updateEarth(night,!flight?.intro,flight?.fromSpace?flight.progress:0,eagleActive?cruise:cam.position)
  ringCliff.visible=hypot(X+2111,Z+4613)<dist+2600*viewRange
  if(searchLight.visible){
   searchLight.intensity=clamp(dist*dist*3.1,1500,44000)
@@ -3082,9 +3082,13 @@ function interact(){
     const move=updateEarth?.grab(e,cv)
     if(move){globeDrag={id:e.pointerId,move};cv.setPointerCapture(e.pointerId);e.stopImmediatePropagation();return}
    }
-   if(globeDrag?.id===e.pointerId&&type!=='pointerdown')return
+   if(globeDrag&&globeDrag.id===e.pointerId&&type!=='pointerdown')return
    e.stopImmediatePropagation()
    if(e.cancelable)e.preventDefault()
+   if(type==='wheel'&&eagleActive){
+    eagle.wheel(e.deltaY*(e.deltaMode===1?32:e.deltaMode===2?innerHeight:1))
+    return
+   }
    if(type==='pointerdown'){
     if(drag||globeDrag||(flying&&flight))return
     cv.setPointerCapture(e.pointerId);drag=e
