@@ -48,7 +48,8 @@ test('Full speed and sustained opposing input cannot pin an aircraft to a corner
 import {excursion} from '../docs/excursion.js'
 import {Scene,PerspectiveCamera} from '../docs/three.module.min.js'
 test('Camera zoom preserves the pivot, clears previous models and restores map clipping',t=>{
- const context={createRadialGradient:()=>({addColorStop(){}}),fillRect(){}}
+ const gradient=()=>({addColorStop(){}})
+ const context={createRadialGradient:gradient,createLinearGradient:gradient,fillRect(){},clearRect(){}}
  globalThis.document={createElement:()=>({getContext:()=>context})}
  t.after(()=>delete globalThis.document)
  const scene=new Scene(),cam=new PerspectiveCamera(45,1.6,.65,120000),view=excursion(scene)
@@ -59,6 +60,17 @@ test('Camera zoom preserves the pivot, clears previous models and restores map c
   const d=cam.position.z
   view.wheel(340);frame(150)
   assert.ok(cam.position.z>d)
+  if(id==='drone'){
+   view.toggleDriver()
+   frame(210)
+   assert.ok(view.first&&view.driver&&cam.position.z<pilot.z)
+   view.wheel(400)
+   frame(260)
+   assert.ok(view.driver&&cam.fov>68)
+   view.toggleDriver()
+   frame(310)
+   assert.ok(!view.first&&cam.position.z>pilot.z)
+  }
   assert.equal(view.position.z,pilot.z)
   assert.ok(cam.position.toArray().every(Number.isFinite))
   view.stop(cam)
@@ -100,6 +112,28 @@ test('The bus stays on the road when zooming in and out of the cabin',t=>{
 import {mapRadius} from '../docs/minimap.js'
 import {addBlocks,blockDetails,blockStyle} from '../docs/city-corrections.js'
 import {readFileSync} from 'node:fs'
+import {carGeometry} from '../docs/vehicles.js'
+import {yardAssets} from '../docs/yard-assets.js'
+
+test('Both yard models keep their complete mesh, animate their wheels and carry a rider',()=>{
+ for(const [id,name] of [['moto','enduro-motorcycle'],['bike','mountain-bicycle']]){
+  const [,file,length]=yardAssets[name]
+  const bytes=readFileSync(new URL('../docs/cars/yard/'+file+'.glb',import.meta.url))
+  const geometry=carGeometry(bytes.buffer).scale(length,length,length).rotateY(Math.PI)
+  const {body,animate}=traveller(id,geometry)
+  const parts=[]
+  body.traverse(o=>{if(o.isMesh&&o.geometry.attributes.position===geometry.attributes.position)parts.push(o)})
+  assert.equal(parts.length,4)
+  assert.equal(parts.reduce((n,o)=>n+o.geometry.index.count,0),geometry.index.count)
+  const wheels=parts.filter(o=>o.parent.position.y<.5&&o.parent!==body)
+  assert.equal(wheels.length,2)
+  for(const w of wheels)assert.ok(w.geometry.index.count>300)
+  animate(.1,.12,.5,0,1)
+  for(const w of wheels)assert.ok(w.parent.rotation.x< -2)
+  body.updateMatrixWorld()
+  body.traverse(o=>assert.ok(o.matrixWorld.elements.every(Number.isFinite)))
+ }
+})
 test('Radar scales with actual speed and terrain-relative altitude',()=>{
  assert.equal(mapRadius(0,0),75)
  assert.ok(mapRadius(0,10)<mapRadius(200,10))

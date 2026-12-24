@@ -1,3 +1,5 @@
+import {twoWheelRig} from './vehicle-wheels.js?v=369'
+import {ka62} from './ka62.js?v=370'
 import * as T from './three.module.min.js'
 
 // Metres, facing -Z. Bake rigid parts into one coloured mesh per moving joint.
@@ -42,36 +44,8 @@ function kit(){
  return {root,paint,joint,box,oval,rod,add,finish}
 }
 
-function aircraft(k,jet){
+function aircraft(k){
  const {root:o,joint,box,oval,rod,add}=k
- if(!jet){
-  oval(o,red,0,0,0,1.15,1.22,2.38)
-  oval(o,glass,0,.19,-.68,1.12,1.06,1.84)
-  rod(o,ivory,[0,-.58,-2.36],[0,1.1,-1.66],.05)
-  rod(o,red,[0,.25,1],[0,1,6.6],.59,.13)
-  box(o,ivory,0,1.28,6.42,.15,1.95,.71,.31)
-  box(o,red,0,1.99,6.64,.17,.4,.72,.31)
-  box(o,ivory,0,.87,5.23,2.7,.1,.48)
-  for(const s of [-1,1]){
-   rod(o,ivory,[s*.95,-.47,-1.39],[s*.86,.86,-.82],.06)
-   rod(o,rubber,[s, -1.52,-1.95],[s,-1.52,1.82],.071)
-   rod(o,rubber,[s,-1.52,-1.95],[s,-1.32,-2.27],.07)
-   for(const z of [-.9,.87])rod(o,chrome,[s*.55,-.58,z],[s,-1.52,z],.05)
-   oval(o,ivory,s*.45,1.05,.48,.41,.38,1.09)
-   rod(o,rubber,[s*.45,1.13,1.32],[s*.45,1.16,1.74],.22)
-  }
-  rod(o,rubber,[0,1,0],[0,1.85,0],.13)
-  const rotor=joint(o,0,1.84,0),tail=joint(o,.19,1.36,6.51)
-  for(let i=0;i<4;i++){
-   const blade=joint(rotor,0,0,0)
-   blade.rotation.y=i*Math.PI/2
-   box(blade,rubber,0,0,2.84,.26,.045,5.68)
-   box(blade,ivory,0,0,5.68,.26,.05,.38)
-  }
-  box(tail,rubber,0,0,0,.05,.13,2)
-  box(tail,red,0,0,0,.05,2,.13)
-  return dt=>{rotor.rotation.y+=dt*31;tail.rotation.x+=dt*43}
- }
  // Swept planform, twin nacelles, spaced fins and centre tail boom.
  const ice=0x9ebdd6,slate=0x51749b
  function foil(points,depth,color,x,y,z,vertical=false){
@@ -106,10 +80,13 @@ function aircraft(k,jet){
  return (dt,turn,phase,climb)=>elevators.forEach((e,i)=>e.rotation.x=climb*.4+(i?1:-1)*turn*.18)
 }
 
-function street(k,id){
+function street(k,id,geometry){
  const {root:o,box,oval,rod,joint,add}=k
  const car=id==='niva',walk=id==='walk',motor=id==='moto',wheels=[],legs=[],arms=[]
  const radius=motor?.31:.35
+ const rig=geometry&&twoWheelRig(geometry,motor,o,k.paint)
+ const seat=rig?(motor?[1.065,.145]:[1.124,.32]):[.98,.18]
+ const grip=rig?(motor?[.36,1.18,-.32]:[.35,1.047,-.302]):[.313,1.06,-.41]
  if(car){
   box(o,blue,0,.758,0,1.65,.534,3.64)
   box(o,rubber,0,.387,0,1.31,.25,3.23)
@@ -148,7 +125,24 @@ function street(k,id){
    rod(o,ivory,[s*.61,.77,-1.9],[s*.61,.77,-1.91],.118)
    box(o,0xffa32d,s*.61,.982,-1.831,.23,.069,.04)
   }
- }else if(!walk){
+ }else if(rig&&motor){
+  // Enduro guards, lamp, mirrors and the rear light on the original frame.
+  const {fork}=rig
+  box(fork,rubber,0,-.22,-.235,.254,.201,.104,-.26)
+  box(fork,ivory,0,-.211,-.288,.18,.1,.023,-.26)
+  box(fork,chrome,0,-.205,-.3,.142,.055,.016,-.26)
+  for(const side of [-1,1]){
+   rod(fork,rubber,[side*.22,.018,0],[side*.346,.171,.002],.012)
+   oval(fork,rubber,side*.355,.193,.005,.071,.048,.021)
+   oval(fork,chrome,side*.355,.193,.016,.062,.04,.012)
+   rod(fork,chrome,[side*.216,-.018,-.034],[side*.38,-.046,-.092],.009)
+   box(o,rubber,side*.148,.39,.049,.149,.054,.102)
+   box(o,0xffaa22,side*.136,.85,.924,.052,.048,.066)
+  }
+  box(o,red,0,.87,.984,.22,.06,.047)
+  box(o,rubber,0,.758,.98,.175,.223,.035,.28)
+  box(o,ivory,0,.728,1.011,.168,.113,.012,.28)
+ }else if(!walk&&!rig){
   const r=motor?.056:.023
   for(const s of [-1,1]){
    rod(o,chrome,[s*.1,.34,-.67],[s*.1,1.04,-.44],r)
@@ -168,7 +162,7 @@ function street(k,id){
    box(o,red,0,.84,.69,.19,.09,.08)
   }
  }
- if(!walk)for(const z of [-1,1])for(const x of car?[-.755,.755]:[0]){
+ if(!walk&&!rig)for(const z of [-1,1])for(const x of car?[-.755,.755]:[0]){
   const wheel=joint(o,x,radius,z*(car?1.12:.67)),t=car?.105:motor?.084:.028
   wheels.push(wheel)
   add(wheel,new T.TorusGeometry(radius-t,t,8,24).rotateY(Math.PI/2),rubber,0,0,0)
@@ -181,10 +175,31 @@ function street(k,id){
   }
  }
  if(!car){
-  const h=walk?.91:.98,z=walk?0:.18
+  const h=walk?.91:seat[0],z=walk?0:seat[1]
   oval(o,walk?0x28726d:coat,0,h+.31,z-(walk?0:.14),.226,.39,.155)
   oval(o,skin,0,h+.741,z-(walk?0:.27),.122,.158,.134)
-  oval(o,walk?0x48322a:ivory,0,h+.81,z-(walk?-.02:.255),.15,.122,.16)
+  if(!rig)oval(o,walk?0x48322a:ivory,0,h+.81,z-(walk?-.02:.255),.15,.122,.16)
+  if(rig){
+   const helmet=motor?0xf6cc42:0x3b7b96
+   oval(o,helmet,0,h+.792,z-.28,.163,.158,.185)
+   oval(o,rubber,0,h+.751,z-.39,.146,.076,.084)
+   box(o,0x232d39,0,h+.7,z-.262,.246,.12,.175)
+   for(const side of [-1,1]){
+    rod(o,denim,[side*.115,h,z],[side*.102,h+.172,z-.07],.099,.108)
+    rod(o,rubber,[side*.13,h+.735,z-.292],[side*.085,h+.65,z-.385],.012)
+   }
+   oval(o,denim,0,h+.069,z-.032,.208,.132,.16)
+   box(o,rubber,0,h+.762,z-.429,.252,.073,.046)
+   if(motor){
+    box(o,helmet,0,h+.859,z-.463,.264,.027,.15,.19)
+    box(o,helmet,0,h+.66,z-.401,.198,.098,.118,-.35)
+    box(o,rubber,0,h+.66,z-.455,.09,.045,.019)
+    for(const side of [-1,1]){
+     oval(o,rubber,.157*side,h+.748,z-.266,.014,.035,.036)
+     box(o,0xf1b932,.207*side,h+.437,z-.225,.099,.141,.152,-.29)
+    }
+   }
+  }
   box(o,denim,0,h+.34,z+.09,.3,.43,.17,walk?0:-.34)
   box(o,0x53769a,0,h+.29,z+.185,.266,.216,.063,walk?0:-.34)
   box(o,ivory,0,h+.32,z+.225,.19,.021,.015,walk?0:-.34)
@@ -196,12 +211,18 @@ function street(k,id){
    box(knee,rubber,0,-.408,-.056,.139,.108,.247)
    const arm=joint(o,s*.205,h+.52,z-(walk?0:.23))
    arms.push(arm)
-   const elbow=[s*.088,-.31,walk?0:-.08],hand=[s*.108,walk?-.58:-.44,walk?-.095:-.36]
+   const elbow=[s*.088,-.31,walk?0:-.08]
+   const hand=walk?[s*.108,-.58,-.095]:[s*(grip[0]-.205),grip[1]-h-.52,grip[2]-z+.23]
    rod(arm,coat,[0,0,0],elbow,.083,.061);rod(arm,coat,elbow,hand,.062,.047)
-   oval(arm,skin,...hand,.061,.079,.055)
+   oval(arm,rig?rubber:skin,...hand,.061,.079,.055)
+   if(rig)box(knee,rubber,0,-.345,-.03,.149,.145,.143)
   }
  }
  return (dt,turn,phase,climb,travel)=>{
+  if(rig){
+   rig.fork.rotation.y=turn*.22
+   for(const {joint,r} of rig.wheels)joint.rotation.x-=travel/r
+  }
   for(const w of wheels){
    w.rotation.order='YXZ';w.rotation.x-=travel/radius
    if(w.position.z<0)w.rotation.y=turn*.36
@@ -213,8 +234,9 @@ function street(k,id){
     arms[i].rotation.x=-.49*step
    }else{
     // Solve a two-link leg to keep the feet on opposing crank arms.
-    const down=.54+(motor?0:.15*step),ahead=.18+(motor?.06:.15*s*Math.cos(phase))
-    const bend=Math.acos((down*down+ahead*ahead-.437**2-.408**2)/(2*.437*.408))
+    const down=rig?seat[0]-(motor?.45:.41)-.14*(motor?0:step):.54+(motor?0:.15*step)
+    const ahead=rig?seat[1]-(motor?.04:.075)+.14*(motor?0:s*Math.cos(phase)):.18+(motor?.06:.15*s*Math.cos(phase))
+    const bend=Math.acos(T.MathUtils.clamp((down*down+ahead*ahead-.437**2-.408**2)/(2*.437*.408),-1,1))
     hip.rotation.x=Math.atan2(ahead,down)+Math.atan2(.408*Math.sin(bend),.437+.408*Math.cos(bend))
     knee.rotation.x=-bend
    }
@@ -249,7 +271,7 @@ function quadcopter({root:o,joint,box,oval,rod}){
  }
 }
 
-export function traveller(id){
- const k=kit(),animate=id==='quad'?quadcopter(k):['plane','drone'].includes(id)?aircraft(k,id==='plane'):street(k,id)
+export function traveller(id,geometry){
+ const k=kit(),animate=id==='quad'?quadcopter(k):id==='drone'?ka62(k):id==='plane'?aircraft(k):street(k,id,geometry)
  return {body:k.finish(),animate,paint:k.paint}
 }

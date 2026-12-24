@@ -40,7 +40,7 @@ export function roadStart(view,routes,car,blocked,ground,occupied){
    const guide=car.length>10?{route,sign,lane,along}:null
    if(guide){
     const pose=guidedBus(guide,0,car.length)
-    if(!pose||blocked(pose.X,pose.Z,pose.yaw))continue
+    if(!pose||blocked(pose.X,pose.Z,pose.yaw)||occupied?.(pose.X,pose.Z,car.length,pose.yaw))continue
     return {X:pose.X,Z:pose.Z,yaw:pose.yaw,guide}
    }
    return {X,Z,yaw}

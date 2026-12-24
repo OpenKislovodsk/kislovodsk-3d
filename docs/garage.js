@@ -1,15 +1,15 @@
 import {driverPlates} from './vehicle-details.js?v=365'
 import * as T from './three.module.min.js'
 import {readAsset} from './asset-store.js?v=1'
-import {carGeometry} from './vehicles.js?v=365'
-import {traveller} from './travellers.js?v=356'
-import {animateVehicleWheels,bindVehicleWheels} from './vehicle-wheels.js?v=1'
+import {carGeometry} from './vehicles.js?v=369'
+import {traveller} from './travellers.js?v=370'
+import {animateVehicleWheels,bindVehicleWheels} from './vehicle-wheels.js?v=369'
 import {articulateIkarus,bindIkarusWheels,ikarusModel,paintIkarus} from './ikarus.js?v=2'
 import {services} from './serviceVehicles.js?v=5'
 
 // Dimensions are taken from the traffic fleet. Limits are game settings in km/h.
 export const cars=[
- ['Нива ВАЗ-2121',120,1.31,['niva',3.8,1.65,1.7],'horn-niva'],
+ ['Нива ВАЗ-2121',120,1.31,['niva',3.74,1.58,1.57],'horn-niva'],
  ['ВАЗ-2101',120,1.12,['VAZ-2101',4.07,1.36,1.65],'horn-lada'],
  ['Волга ГАЗ-3110',140,1.16,['Volga-3110',4.87,1.42,1.8],'horn-volga'],
  ['BMW X5',180,1.32,['BMW_X5_2020_e0cb9b7d5f',4.32,1.55,2.02],'horn-bmw'],
@@ -20,11 +20,12 @@ export const cars=[
  ['Икарус-280',80,2.12,ikarusModel,'horn-ikarus']
 ].map(([label,limit,eye,spec,horn])=>{
  const [key,length,height,width]=spec
- return {label,limit,eye,spec,horn,key,length,height,width}
+ const file=key==='Ikarus-280'?'yard/Ikarus-280':key==='minibus'?'GAZelle-Next':key==='niva'?'Lada-Niva':key
+ return {label,limit,eye,spec,horn,key,length,height,width,file}
 })
 
 export function drivingModel(car,bytes){
- if(car.key==='niva'){
+ if(car.key==='niva'&&!bytes){
   const model=traveller('niva')
   driverPlates(model.body,car)
   return model
@@ -109,8 +110,7 @@ export function garage(gl,$){
    b.dataset.loading='true';b.disabled=true
    info.textContent='Загрузка…'
    try{
-    const file=car.key==='Ikarus-280'?'yard/Ikarus-280':car.key==='minibus'?'GAZelle-Next':car.key
-    const bytes=car.key==='niva'?null:await readAsset(new URL('./cars/'+file+'.glb?v=12',import.meta.url))
+    const bytes=await readAsset(new URL('./cars/'+car.file+'.glb?v=12',import.meta.url))
     const model=drivingModel(car,bytes)
     model.body.updateMatrixWorld(true)
     preview(gl,model,canvas)

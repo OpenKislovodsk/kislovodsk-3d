@@ -11,7 +11,7 @@ export const interiors={
  minibus:{style:'gazelle',rim:227,hub:910,spokes:4,accent:'#b5c3cb',badge:'ГАЗ',pillar:590,trim:'#55595c'},
  'Ikarus-280':{style:'bus',rim:292,hub:902,spokes:2,accent:'#ffd056',badge:'IKARUS',pillar:676,trim:'#414347'},
  plane:{style:'jet',trim:'#609499',accent:'#a6e9db'},
- drone:{style:'heli',trim:'#454b4d',accent:'#e5e0c3'}
+ drone:{style:'heli',trim:'#445761',accent:'#b2c8cd',pillar:548}
 }
 const dark='#11151a',black='#070a0d',steel='#9ca5ab',cream='#eee7d3',orange='#ff743d',mint='#99e7c7'
 const {sin,cos,PI,max,min}=Math
@@ -114,7 +114,7 @@ export function paintCabin(c,spec){
    line(b,709,800+d*1440,541,5,steel)
   }
   if(bus||heli||s==='uaz'){
-   const x=bus?1076:heli?572:1056
+   const x=bus?1076:heli?440:1056
    line(x,roofY,x,700,heli?38:24,black);line(x-4,roofY,x-4,700,6,'#535c60')
   }
   if(bus){
@@ -195,15 +195,34 @@ export function paintCabin(c,spec){
   }
  }
  if(heli){
-  // Raised instrument pedestal, stacked engine instruments and the radio column.
-  poly('#171b1f',175,1100,307,909,458,878,505,704,554,647,1044,647,1081,704,1160,987,1420,1100)
-  poly(grad(652,997,'#878980','#454b49','#272b2c'),407,1080,524,704,561,658,1034,658,1065,706,1140,1080)
-  bezel(564,670,468,309,20)
-  for(let i=0;i<13;i++)rect(606+30*i,684,26,13,i===3?'#388765':'#401c17',2)
-  for(let i=0;i<6;i++)rocker(511,781+i*38,i===4?'#973127':dark)
-  for(let i=0;i<5;i++)knob(1063,782+i*47,14)
-  for(const x of [561,1032])for(const v of [679,929])screw(x,v)
-  line(553,660,553,584,6,dark);disc(553,584,11,dark)
+  // Ка-62, two main flight displays, centre avionics stack and glareshield.
+  poly('#121921',-80,1080,110,790,294,716,408,658,538,624,1067,624,1168,678,1366,738,1590,831,1710,1080)
+  poly(grad(644,1010,'#6c808a','#3f515d','#16242d'),271,1060,388,710,530,647,1062,647,1200,708,1320,1060)
+  line(505,629,1083,629,23,'#15191e')
+  for(const x of [509,814]){
+   bezel(x,675,276,230,12)
+   for(let i=0;i<8;i++){
+    rect(x+16+i*32,681,22,14,'#343d43',3)
+    rect(x+16+i*32,885,22,13,'#343d43',3)
+    line(x+22+i*32,687,x+31+i*32,687,1.5,steel)
+   }
+   for(const v of [682,895])for(const u of [x+7,x+268])screw(u,v)
+  }
+  for(const x of [430,1122]){
+   bezel(x,708,45,198)
+   for(let i=0;i<5;i++)rocker(x+8,725+i*36,i===2?'#983b32':dark)
+   for(let i=0;i<3;i++)knob(x+24,933+i*36,12)
+  }
+  bezel(666,913,269,179)
+  for(let i=0;i<2;i++){
+   rect(683,927+i*55,238,50,'#151e22',5)
+   rect(728,933+i*55,147,22,'#153337',3)
+   text(i?'118.70   121.50':'КБО   62',801,944+i*55,15,mint,'monospace')
+   for(const x of [704,899])knob(x,950+i*55,13)
+   for(let j=0;j<8;j++)rect(730+j*18,959+i*55,14,11,'#5a6367',2)
+  }
+  for(let i=0;i<12;i++)rect(593+i*34,651,27,11,i===2?'#45a471':'#263039',2)
+  for(const x of [591,1000]){line(x,624,x,585,5,dark);disc(x,583,9,dark)}
   return
  }
  if(jet){
@@ -368,20 +387,50 @@ export function paintInstruments(c,spec,{speed,alt,yaw,bank,slope,limit,reverse}
  const course=String(heading).padStart(3,'0')+'°'
  const height=Math.round(max(0,alt))
  if(heli){
-  // Rotor and engine needles share the left-hand tachometer.
-  dial(654,767,58,100,120,'ROTOR',20,mint)
-  line(654,767,697,752,2,orange)
-  dial(784,767,57,k,350,'km/h',50,cream)
-  dial(914,767,57,height%1000,1000,'m',100,cream)
-  for(const x of [633,724,815,906]){
-   const i=(x-633)/91
-   dial(x,870,41,[48+speed*.11,72,61,45+slope*50][i],100,['TQ','TEMP','FUEL','V/S'][i],20)
+  const sky='#277fb1',land='#996234',white='#e0f7ff',yellow='#ffc550'
+  for(const x of [525,830])rect(x,699,244,182,'#071317',4)
+  // Primary flight display with moving horizon, speed, altitude and heading.
+  c.save();c.beginPath();c.rect(557,711,180,134);c.clip()
+  c.translate(647,779);c.rotate(-bank);c.translate(0,slope*130)
+  rect(-175,-195,350,195,sky);rect(-175,0,350,195,land)
+  for(let i=-5;i<=5;i++){
+   const w=i===0?108:i%2?12:26
+   line(-w,i*13,w,i*13,1.5,white)
+   if(i&&i%2===0)text(Math.abs(i)*5,-38,i*13,11,white)
   }
-  for(const y of [749,815,881])dial(998,y,28,65,100,'%',25)
-  bezel(584,926,391,83)
-  for(const x of [608,951])disc(x,961,14,steel)
-  text(course,705,957,19,mint,'monospace')
-  text('ALT '+height,847,957,18,mint,'monospace')
+  c.restore()
+  for(const d of [-1,1]){
+   line(647+d*10,779,647+d*47,779,3,yellow)
+   line(647+d*10,779,647+d*10,785,3,yellow)
+   const x=647+d*91
+   rect(x-20,719,40,120,'#111a20e9')
+   for(let i=-4;i<=4;i++)line(x-d*18,779+i*13,x-d*10,779+i*13,1.5,white)
+   rect(x-23,767,46,24,black,3);text(d<0?k:height,x,779,15,white,'monospace')
+   text(d<0?'км/ч':'м',x,710,11,mint)
+  }
+  text(course,647,862,17,white,'monospace')
+  for(let i=-5;i<=5;i++)line(647+i*17,844,647+i*17,844+(i%2?4:8),1,white)
+  // Navigation and engine indications. The heading rose turns with the aircraft.
+  const x=904,y=785
+  c.save();c.translate(x,y);c.rotate(yaw)
+  for(const r of [31,59]){
+   c.beginPath();c.arc(0,0,r,0,2*PI);c.strokeStyle='#56848d';c.lineWidth=1;c.stroke()
+  }
+  for(let i=0;i<36;i++){
+   const a=i*PI/18,r=i%3?55:51
+   line(sin(a)*r,-cos(a)*r,sin(a)*60,-cos(a)*60,1.3,white)
+  }
+  for(const [i,n] of ['С','В','Ю','З'].entries())text(n,43*sin(i*PI/2),-43*cos(i*PI/2),13,white)
+  c.restore()
+  poly(yellow,x,y-13,x+7,y+10,x,y+6,x-7,y+10)
+  text(course,x,713,14,mint,'monospace')
+  text('КУРС',x,862,12,white)
+  for(const [i,caption] of ['НВ','ДВ 1','ДВ 2','ТОПЛ'].entries()){
+   const y=715+i*42
+   text(caption,993,y,12,white)
+   rect(974,y+12,90,8,'#2c444d');rect(974,y+12,[82,51+speed*.1,50+speed*.1,61][i],8,mint)
+   line(1056,y+10,1056,y+23,2,yellow)
+  }
   return
  }
  if(jet){

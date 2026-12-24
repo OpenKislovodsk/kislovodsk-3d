@@ -1,6 +1,6 @@
 import {excludedBays} from './conflicts.js?v=9'
 import * as T from './three.module.min.js'
-import {meetsVehicle,carTop,vehicleContact} from './walkTraffic.js?v=364'
+import {meetsVehicle,carTop,vehicleContact} from './walkTraffic.js?v=369'
 import {yardAssets} from './yard-assets.js?v=3'
 import {showcaseNearby,showcaseRadius} from './bus-yard.js?v=9'
 

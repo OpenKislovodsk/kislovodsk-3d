@@ -1,7 +1,7 @@
 import {addBlocks,blockStyle,blockDetails} from './city-corrections.js?v=206'
 import {pedestrianSpeech} from './pedestrianSpeech.js?v=1'
 import {fountainSound} from './fountainSound.js?v=6'
-import {walkerRadius,walkingHorn,carTop,vehicleFootprint,vehicleSurface,twoWheelers} from './walkTraffic.js?v=364'
+import {walkerRadius,walkingHorn,carTop,vehicleFootprint,vehicleSurface,twoWheelers} from './walkTraffic.js?v=369'
 import {addAtlasBuildings,addGastello} from './atlasBuildings.js?v=4'
 import {indexStreetLabels,layoutStreetLabels} from './street-labels.js?v=1'
 import {copyView} from './share.js?v=118'
@@ -449,11 +449,11 @@ import {glassStream,mirrorWaterAt,mirrorPondOutline} from './glass-stream.js?v=5
 import {parkRoutes} from './terrenkur.js?v=352'
 import {railwayScenery,railwayTraffic,terminusPlatformOffset,stationPlatformWalks} from './railway.js?v=5'
 import {updateBoulevard,boulevardClear} from './boulevard.js?v=350'
-import {garage} from './garage.js?v=365'
-import {excursion} from './excursion.js?v=364'
+import {garage} from './garage.js?v=371'
+import {excursion} from './excursion.js?v=370'
 let tripView,carPicker
 import {goldenEagle} from './eagle.js?v=350'
-import {walk,roadStart} from './walk.js?v=366'
+import {walk,roadStart} from './walk.js?v=369'
 import {groundWalls,buildingParts} from './ground-walls.js?v=200'
 import {handlebars} from './handlebars.js?v=202'
 import {movement,keyboardNavigation} from './movement.js?v=352'
@@ -474,11 +474,11 @@ import {landscape} from './landscape.js?v=350'
 import {pedestrians} from './pedestrians.js?v=366'
 import {busDistrict,fleetYard,yardView,insideFleetYard,inspectionBays,prepareBusDistrict} from './bus-yard.js?v=350'
 import {boulevardPair} from './boulevardPair.js?v=6'
-import {vehicles as createVehicles} from './vehicles.js?v=365'
-import {createParking} from './parking.js?v=364'
+import {vehicles as createVehicles} from './vehicles.js?v=369'
+import {createParking} from './parking.js?v=369'
 let parking
 import {ikarusRoute,ikarusDisplay,ikarusTrip,ikarusStopSign,ikarusKey} from './ikarus.js?v=2'
-import {trafficPlan,signalLights} from './junctions.js?v=364'
+import {trafficPlan,signalLights} from './junctions.js?v=369'
 let trafficControl,signalUpdate,routeSign
 import conflicts from './conflicts.js?v=10'
 import {trafficRoutes,demand} from './traffic.js?v=15'
@@ -508,7 +508,7 @@ streetBlocked.turnBlocked=(x,z,heading)=>{
  if(!vehicle)return false
  const {length}=vehicle
  if(vehicleObstructed(driverPose(x,z,heading,vehicle)))return true
- if(!carTrip)return streetBlocked(x,z)
+ if(!carTrip)return streetBlocked(x,z)||walkers?.blocked(x,z,bridgeGround(x,z))
  const steps=Math.ceil(length/1.1)
  const reach=length*.5-.7,u=sin(heading)*reach,v=cos(heading)*reach
  for(let i=0;i<=steps;i++){
@@ -3004,7 +3004,7 @@ function frame(t){
  updateClocks()
  if(on.cars){
   trafficControl.advance(fleet,t*.001,walkingPosition())
-  horn?.update(t*.001,trafficControl.waitingDrivers,X,Z,yaw)
+  horn?.update(t*.001,rider?null:trafficControl.waitingDrivers,X,Z,yaw)
  }else horn?.update(t*.001,null)
  if(modes?.follow())refresh()
  const roofRide=modes?.riding
@@ -3031,7 +3031,7 @@ function frame(t){
  const player=walkingPosition()
  if(player)player.yaw=yaw
  walkers.update(t*.001,cam,time,winter,player,player??{x:X,z:Z})
- passerbySpeech?.update(t*.001,sound.audible&&!carTrip?player:null,walkers.speaker(t*.001))
+ passerbySpeech?.update(t*.001,sound.audible&&!rider?player:null,walkers.speaker(t*.001))
  fountainAmbience?.update(cam.position,yaw,winter)
  updateBoulevardPair(t*.001,cam,walkers.enabled,sound.audible)
  if(on.cars)drive(t*.001)
@@ -4121,18 +4121,19 @@ function guide(active){
   }
  }
  flying=active
+ setDriverButton(active&&airMode==='drone')
  signalButton(active?airMode:null)
  syncMeter()
  resetSpeed()
  $('#cameraPad').classList.toggle('guided',active);refresh()
  droneButton.setAttribute('aria-pressed',String(active))
- droneButton.setAttribute('aria-label',active?(airMode==='plane'?'Самолёт':airMode==='quad'?'Квадрокоптер':'Вертолёт'):'Передвижение')
+ droneButton.setAttribute('aria-label',active?(airMode==='plane'?'Самолёт':airMode==='quad'?'Квадрокоптер':'Вертолёт Ка-62'):'Передвижение')
  if(!active){keyboard?.stop();beam(false)}
  window.dispatchEvent(new Event("resize"))
 }
-const trips={walk:[5,1.65],bike:[10,1.55],moto:[50,1.35],niva:[20,1.31]}
+const trips={walk:[5,1.65],bike:[10,1.65],moto:[50,1.7],niva:[20,1.31]}
 function changeDriverView(){
- if(!carTrip)return
+ if(!carTrip&&!(flying&&airMode==='drone'))return
  tripView.toggleDriver()
  const button=$('#driverView')
  button.setAttribute('aria-pressed',String(tripView.driver))
@@ -4166,14 +4167,17 @@ function groundPanel(id){
  speed.dispatchEvent(new Event('input',{bubbles:true}))
  $('#cameraPad').classList.toggle('guided',active)
  $('#cameraPad').classList.toggle('onGround',active)
- const button=$('#driverView')
- button.hidden=!carTrip
- button.setAttribute('aria-pressed','false')
- button.querySelector('span').textContent='Кабина'
+ setDriverButton(carTrip)
  droneButton.setAttribute('aria-pressed',String(active))
  droneButton.setAttribute('aria-label',carTrip?carPicker.car.label:active?document.querySelector('[data-trip="'+id+'"]').firstChild.textContent.trim():'Передвижение')
  resetSpeed();refresh()
  window.dispatchEvent(new Event('resize'))
+}
+function setDriverButton(show){
+ const button=$('#driverView')
+ button.hidden=!show
+ button.setAttribute('aria-pressed','false')
+ button.querySelector('span').textContent='Кабина'
 }
 function leaveGround(){
  if(!modes?.ground)return
@@ -4182,7 +4186,13 @@ function leaveGround(){
  carTrip=false;groundPanel(null)
 }
 let previousTip
+let tripRequest=0
 async function travel(id){
+ const request=++tripRequest
+ if(twoWheelers[id]){
+  await tripView.loadRide(id)
+  if(request!==tripRequest)return
+ }
  wake();stopMotion();stopGyro()
  if(flying)guide(false)
  leaveGround()
@@ -4378,7 +4388,7 @@ function playbackControls(){
 function interact(){
  $('#driverView').onclick=changeDriverView
  window.addEventListener('keydown',e=>{
-  if(!carTrip||e.repeat||e.code!=='KeyV'||e.ctrlKey||e.altKey||e.metaKey||e.isComposing||
+  if(!(carTrip||flying&&airMode==='drone')||e.repeat||e.code!=='KeyV'||e.ctrlKey||e.altKey||e.metaKey||e.isComposing||
      e.target.closest('input,textarea,select,dialog')||$('dialog[open]'))return
   e.preventDefault()
   changeDriverView()
@@ -4543,7 +4553,8 @@ function interact(){
 
   pilot,attitude,quad:()=>airMode==='quad',
   startCar(view){
-   if(rider)return roadStart(view,roadRoutes,rider,streetBlocked,bridgeGround)
+   if(rider)return roadStart(view,roadRoutes,rider,streetBlocked,bridgeGround,
+    (x,z,length,heading)=>vehicleObstructed(driverPose(x,z,heading,rider)))
   },
   camera:{
    read:()=>({X,Z,dist,yaw,pitch,cruise,fov:cam.fov}),

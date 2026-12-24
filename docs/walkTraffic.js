@@ -38,12 +38,14 @@ export function vehicleContact(a,b,ground){
 }
 
 export const twoWheelers={
- bike:{length:2.1,width:.8,height:1.8},
- moto:{length:2.25,width:.94,height:1.8}
+ bike:{length:2.1,width:.8,height:2.05},
+ moto:{length:2.25,width:.94,height:2.05}
 }
 
 export function vehicleFootprint(x,z,yaw,car){
- return {x,z,dx:-Math.sin(yaw),dz:-Math.cos(yaw),half:car.length/2+.08,w:car.width/2+.06}
+ // Leave room for the handlebars, front mudguard and the rider's elbows.
+ const narrow=car.width<1
+ return {x,z,dx:-Math.sin(yaw),dz:-Math.cos(yaw),half:car.length/2+(narrow?.26:.08),w:car.width/2+(narrow?.13:.06)}
 }
 
 // Fit the axles to the rendered surface. A crest between the axles must

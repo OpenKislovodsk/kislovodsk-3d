@@ -432,6 +432,9 @@ nav #cameraPad.guided>.instrument{
 nav #cameraPad.guided>#altitude{left:calc(200% + 24px);cursor:pointer}
 nav #cameraPad.guided>#altitude:hover{border-color:var(--gold)}
 #airspeed{pointer-events:none}
+@media(min-width:821px){
+ body:has(#cameraPad.guided) #fps{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 58px)}
+}
 @media(max-width:820px){
  body:has(#cameraPad.guided) #fps{bottom:calc(max(18px,env(safe-area-inset-bottom)) + 3 * clamp(34px,5.6dvh,46px) + 32px)}
  nav #cameraPad.guided{left:max(8px,env(safe-area-inset-left))}
@@ -545,8 +548,8 @@ nav #tools #gyro[hidden]{display:none}
 #cameraPad.onGround #flightGuide :is([data-key=KeyR],[data-key=KeyF],[data-key=KeyC]){display:none}
 #cameraPad.onGround #flightGuide button{left:0}
 #cameraPad.onGround #flightGuide :is([data-signal=horn],[data-signal=bike]){display:flex;grid-area:4/2}
-#cameraPad.onGround #flightGuide [data-key=KeyZ]{grid-column:1}
-#cameraPad.onGround #flightGuide [data-key=KeyX]{grid-column:3}
+#cameraPad.onGround #flightGuide [data-key=KeyZ]{grid-area:3/1}
+#cameraPad.onGround #flightGuide [data-key=KeyX]{grid-area:3/3}
 @media(max-height:582px){
  nav #tools{max-height:calc(100dvh - 210px);overflow-y:auto;scrollbar-width:thin}
  nav #tools .grip{flex:none}
@@ -662,7 +665,7 @@ nav #cameraPad.guided:not(.tripFolded){
  body.inCabin nav #cameraPad.guided.tripFolded>:is(#altitude,#airspeed){display:none}
 }
 /* The dashboard has its own gauges. Keep the driving controls clear of them. */
-body.inCabin nav #cameraPad.guided.onGround>:is(#altitude,#airspeed){display:none}
+body.inCabin nav #cameraPad.guided:has(#driverView[aria-pressed=true])>:is(#altitude,#airspeed){display:none}
 body.inCabin nav #cameraPad.guided,
 body.inCabin nav #cameraPad.guided>.instrument{
  background:color-mix(in srgb,var(--paper) 86%,transparent)
@@ -699,6 +702,7 @@ body.tagGlow #tags .street-name{color:#f5f0e4;-webkit-text-stroke-color:#222824}
 body.night :is(#objectHint,#vehicleHint:not([hidden]),#pedestrianLine,#rideNotice){
  background:linear-gradient(145deg,#25272af0,#181c20de);color:#f1eee6
 }
+#cameraPad #flightGuide #driverView[hidden]{display:none}
 #cameraPad #flightGuide #driverView:not([hidden]){
  display:flex;grid-column:1/-1;grid-row:5;width:auto;flex-direction:row;gap:6px;font-size:13px
 }

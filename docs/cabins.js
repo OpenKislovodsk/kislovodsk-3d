@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js'
-import {interiors,paintCabin,paintHub,paintInstruments} from './cabin-art.js?v=361'
+import {interiors,paintCabin,paintHub,paintInstruments} from './cabin-art.js?v=369'
 
 // A dedicated near pass keeps the steering column, glass and controls independent
 // of the very long clipping range used by the terrain and the globe.
@@ -77,7 +77,7 @@ function assembly(spec){
  const rubber='#181a1d',chrome='#b2babd',ink='#101216'
  const bus=s==='bus',jet=s==='jet',heli=s==='heli'
  if(jet||heli){
-  column.position.set(heli?184:0,heli?-245:-278,-525)
+  column.position.set(heli?34:0,heli?-285:-278,-525)
   column.scale.setScalar(.68)
   rod(control,[0,-210,-24],[0,-72,0],16,'#42464a')
   sphere(control,0,-108,0,25,79,22,ink)
@@ -86,7 +86,14 @@ function assembly(spec){
   sphere(control,-14,-32,23,9,10,5,'#bc4230')
   sphere(control,11,-46,25,10,11,7,'#65686c')
   for(let i=0;i<5;i++)box(control,-6,-83-i*12,18,33,3,7,'#35383a')
-  if(heli)rod(control,[0,-182,0],[-260,-243,4],15,ink)
+  if(heli){
+   rod(control,[0,-182,0],[-260,-243,4],15,ink)
+   const second=control.clone()
+   second.position.set(-625,0,0);column.add(second)
+   box(column,-303,-190,-96,148,135,167,'#313e44')
+   for(const x of [-326,-276])rod(column,[x,-147,-64],[x,-19,-132],8,chrome)
+   for(const x of [-326,-276])box(column,x,-19,-132,32,25,32,ink)
+  }
  }else{
   const veteran=['classic','uaz','niva','bus'].includes(s),sport=s==='lambo',classic=s==='classic'
   const k=535/focal
