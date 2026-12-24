@@ -29,14 +29,24 @@ const rebuiltCars=new Set([
  'Lada-Priora','Lamborghini_HURACAN_2021_196187b593','GMC_SIERRA_2020_c276c8a322',
  'Ford_BRONCO_2021_858c4407ac','Chevrolet_MALIBU_2022_55aa80115e','Buick_REGAL_2018_f1543a3060',
  'Porsche_TAYCAN_2020_875072396e','Hyundai_KONA_2022_7d1d7fda8e','Volkswagen_PASSAT_2020_b6c08f2339',
- 'Honda_ACCORD_2020_fea3914433','Tesla_MODEL_3_2018_5ef9b845aa'
+  'Honda_ACCORD_2020_fea3914433','Tesla_MODEL_3_2018_5ef9b845aa',
+ 'BMW_X5_2020_e0cb9b7d5f','Bugatti_CHIRON_2018_705cf3261f','Lexus_ES_2021_ec3a23f565',
+ 'Lincoln_CONTINENTAL_2018_52d39390a0','Subaru_BRZ_2018_2d34d10d64','Mitsubishi_MIRAGE_2020_35965c7eb6'
 ])
+const detailBudget={
+ Hyundai_KONA_2022_7d1d7fda8e:360000,
+ Tesla_MODEL_3_2018_5ef9b845aa:445000,
+ Bugatti_CHIRON_2018_705cf3261f:405000,
+ Lincoln_CONTINENTAL_2018_52d39390a0:270000,
+ Subaru_BRZ_2018_2d34d10d64:250000,
+ Porsche_TAYCAN_2020_875072396e:250000,
+ Mitsubishi_MIRAGE_2020_35965c7eb6:105000
+}
 for(const [name,len,h,w] of entries){
  const g=carGeometry(read(new URL(name+'.glb',root)))
  g.computeBoundingBox()
  const box=g.boundingBox,s=box.getSize(new T.Vector3())
- const highDetail=/^(Hyundai_KONA_2022|Tesla_MODEL_3_2018)/.test(name)
- const limit=highDetail?360000:rebuiltCars.has(name)?240000:54000
+ const limit=detailBudget[name]??(rebuiltCars.has(name)?240000:54000)
  assert.ok(g.index.count<=limit&&g.index.array.every(i=>i<g.attributes.position.count),name)
  if(rebuiltCars.has(name)){
   const colors=g.attributes.color.array

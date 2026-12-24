@@ -4,7 +4,9 @@ import {isChineseCar,yardAssets} from './yard-assets.js?v=3'
 export const busTerminal='Автовокзал Кисловодск'
 export const fleetYard='Автоколонна № 1721 · Осмотр автопарка'
 export const yardView=[657.23,-5132.75,163,.325,.83]
+export const showcaseRadius=240
 const yardCenter=[655,-5132],columns=13
+const showcaseRange=(showcaseRadius+66)**2
 export const terminalView=[902,-5256,96,.66,.46]
 const angle=.325
 const {sin,cos}=Math
@@ -12,6 +14,10 @@ const yard=(u,v)=>[yardCenter[0]+cos(angle)*u+sin(angle)*v,yardCenter[1]-sin(ang
 const terminal=(u,v)=>[895+.791*u+.612*v,-5266-.612*u+.791*v]
 const local=(x,z)=>[(x-yardCenter[0])*cos(angle)-(z-yardCenter[1])*sin(angle),
  (x-yardCenter[0])*sin(angle)+(z-yardCenter[1])*cos(angle)]
+
+export function showcaseNearby(x,z){
+ return (x-yardCenter[0])**2+(z-yardCenter[1])**2<showcaseRange
+}
 
 export function insideFleetYard(x,z){
  const [u,v]=local(x,z)
@@ -22,6 +28,26 @@ const displayRow=[18,9.45,.9,-7.65,-16.2,-24.75,-33.3,-41.85,-50.4]
 const heavyRow=[50,42,34,26]
 const displayPriority=id=>isChineseCar(id)?2:yardAssets[id]?1:0
 const bayWidth=4.7,heavyBayLength=20.1
+const stripeHalfWidth=.055,displayBayHalfLength=3.3,heavyBayHalfWidth=2.1
+
+export function fleetYardMarkings(){
+ const markings=[]
+ for(const v of displayRow)for(let i=0;i<=columns;i++){
+  const u=(i-columns/2)*bayWidth
+  markings.push([u-stripeHalfWidth,u+stripeHalfWidth,v-displayBayHalfLength,v+displayBayHalfLength])
+ }
+ for(const v of heavyRow){
+  for(const side of [-1,1]){
+   const z=v+side*heavyBayHalfWidth
+   markings.push([-1.5*heavyBayLength,1.5*heavyBayLength,z-stripeHalfWidth,z+stripeHalfWidth])
+  }
+  for(let i=0;i<=3;i++){
+   const u=(i-1.5)*heavyBayLength
+   markings.push([u-stripeHalfWidth,u+stripeHalfWidth,v-heavyBayHalfWidth,v+heavyBayHalfWidth])
+  }
+ }
+ return markings
+}
 
 export function inspectionBays(models){
  const long=[],regular=[]
@@ -31,12 +57,12 @@ export function inspectionBays(models){
  return [
   ...long.map((model,i)=>{
    const [x,z]=yard((i%3-1)*heavyBayLength,heavyRow[Math.floor(i/3)])
-   return {x,z,model,inspection:true,parked:true,yaw:angle+Math.PI/2}
+   return {x,z,model,showcase:true,inspection:true,parked:true,yaw:angle+Math.PI/2}
   }),
   ...regular.map((model,i)=>{
    const row=Math.floor(i/columns)
    const [x,z]=yard((i%columns-(columns-1)/2)*bayWidth,displayRow[row])
-   return {x,z,model,inspection:true,parked:true,yaw:angle+(row%2)*Math.PI}
+   return {x,z,model,showcase:true,inspection:true,parked:true,yaw:angle+(row%2)*Math.PI}
   })
  ]
 }
@@ -83,19 +109,7 @@ export function busDistrict(scene,art,height){
   mesh.name=name;mesh.receiveShadow=true;scene.add(mesh)
  }
  paving('Автоколонна · асфальт',yard,[[-31.8,31.8,-56.8,56.8]],0x70716c)
- const markings=[]
- for(let row=0;row<11;row++){
-  const v=(row-5)*9.65
-  for(let i=0;i<=columns;i++){
-   const u=(i-columns/2)*bayWidth
-   markings.push([u-.055,u+.055,v-3.3,v+3.3])
-  }
- }
- for(const v of heavyRow)for(let i=-1;i<=1;i++){
-  const u=i*heavyBayLength
-  for(const side of [-1,1])markings.push([u-9.05,u+9.05,v+side*2.1-.055,v+side*2.1+.055])
- }
- paving('Разметка парковки',yard,markings,0xe4dfc8,.094)
+ paving('Разметка парковки',yard,fleetYardMarkings(),0xe4dfc8,.094)
  paving('Автовокзал · посадочная площадка',terminal,[[-69,-28,1.7,28]],0x83817b)
  paving('Автовокзал · входная площадка',terminal,[[-32,31,1.6,10.2]],0xb49980,.115)
  paving('Автовокзал · подъезд и двор',terminal,[[-30,29,10.15,20],[-52,-28,27.85,58]],0x777670)

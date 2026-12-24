@@ -12,7 +12,11 @@ import struct
 import fast_simplification
 import numpy as np
 from PIL import Image
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
+
+from fleet_paint import BODY_MATERIALS, MODEL_PAINT
 from scipy.spatial.transform import Rotation
 
 CARS = Path(__file__).resolve().parents[1] / 'docs/cars'
@@ -21,6 +25,12 @@ MODELS = {
     'Lamborghini_HURACAN_2021_196187b593': None,
     'Chevrolet_MALIBU_2022_55aa80115e': None,
     'Buick_REGAL_2018_f1543a3060': None,
+    'Subaru_BRZ_2018_2d34d10d64': None,
+    'BMW_X5_2020_e0cb9b7d5f': None,
+    'Bugatti_CHIRON_2018_705cf3261f': None,
+    'Lexus_ES_2021_ec3a23f565': None,
+    'Mitsubishi_MIRAGE_2020_35965c7eb6': None,
+    'Lincoln_CONTINENTAL_2018_52d39390a0': None,
     'Porsche_TAYCAN_2020_875072396e': None,
     'Hyundai_KONA_2022_7d1d7fda8e': None,
     'Volkswagen_PASSAT_2020_b6c08f2339': None,
@@ -61,16 +71,26 @@ def rgb(hex_code):
 def material_color(model, node, material, bounds):
     name = material.get('name', '').lower()
     low, high = bounds
+    palette = MODEL_PAINT.get(model.split('_')[0], {})
+    if name in palette:
+        return palette[name]
+    if model.startswith('Chevrolet'):
+        return CHEVROLET_PARTS.get(name)
     if model.startswith('Buick'):
         return BUICK_PARTS.get(node, '596775')
-    if 'brakelightsglass' in name or 'tembus_red' in name:
+    if 'brakelightsglass' in name:
         return 'ba2434'
     if 'headlights_glass' in name:
         return '889cad'
     if model.startswith('Tesla') and name.startswith('primary'):
         return 'd8d9d8'
-    if model.startswith('Tesla') and name.startswith(('hub_', 'wheels')):
-        return '535960'
+    if model.startswith('Tesla') and name.startswith('wheels'):
+        return {
+            'wheels.0': '727c86', 'wheels.1': '383d44', 'wheels.2': '34383d',
+            'wheels.3': '282b2f', 'wheels.4': '565c65', 'wheels.6': '78818a'
+        }.get(name)
+    if model.startswith('Tesla') and name.startswith('hub_'):
+        return '717a84'
     if 'vidro' in name:
         if 'vermelho' in name:
             return 'bd2735'
@@ -109,18 +129,31 @@ def material_color(model, node, material, bounds):
         if 'red' in name or 'caliper' in name:
             return 'a33631'
         return '34373b'
-    if model.startswith('Chevrolet') and name == 'malibupaint':
-        return '4d6b85'
     return None
 
 
 # Partitioned source components with recognizable trim, glass and lights.
 BUICK_PARTS = {f'Object_{i}': color for color, components in {
-    '303238': [5, 10, 15, 16, 17],
-    '3d5363': [14, 18],
+    '303238': [5, 7, 14, 15, 16, 17],
+    '436072': [8],
     'c9d0d5': [2, 3, 13],
-    'ac3039': [6],
+    'ac3039': [6, 18],
 }.items() for i in components}
+
+
+CHEVROLET_PARTS = {
+    'malibupaint': '597d9a',
+    'malibuchrome': '949ca2',
+    'malibu_blackmetal': '2a2d30',
+    'malibured': 'a81f30',
+    'malibu_rim': '9fa5a8',
+    'material': 'dce4ea',
+    'malibuorange': 'e29d44',
+    'tled': 'a92e35',
+    'malibuglass': '3b546a',
+    'white': 'a2a7ad',
+    'malibutyre': '25272a',
+}
 
 
 def source_parts(path):
@@ -172,8 +205,9 @@ def source_parts(path):
                 if channel in attrs:
                     pixels = image(texture['index'])
                     uv = access(doc, data, attrs[channel]) % 1
-                    sample = pixels[(uv[:, 1] * pixels.shape[0]).astype(int),
-                                    (uv[:, 0] * pixels.shape[1]).astype(int)]
+                    v, u = pixels.shape[:2]
+                    sample = pixels[np.minimum((uv[:, 1] * v).astype(int), v - 1),
+                                    np.minimum((uv[:, 0] * u).astype(int), u - 1)]
                     colors *= linear(sample / 255)
                 yield node.get('name', ''), material, points, indices, colors
         for child in node.get('children', []):
@@ -210,13 +244,14 @@ def alignment(points, reference):
 
 
 def simplify(points, indices, colors, target, preserve=False):
-    if len(indices) <= target:
+    if len(indices) <= target and not preserve:
         return points, indices, colors
     # UV seams often split a geometrically continuous surface into many tiny
     # islands. Join coincident positions before collapsing edges and transfer
     # sampled paint back to the resulting vertices.
-    _, original, remap = np.unique(np.round(points, 5), axis=0,
-                                   return_index=True, return_inverse=True)
+    # Keep coincident vertices separate where the original material changes.
+    key = np.column_stack((np.round(points, 5), np.rint(colors * 255)))
+    _, original, remap = np.unique(key, axis=0, return_index=True, return_inverse=True)
     welded = remap[indices]
     different = ((welded[:, 0] != welded[:, 1]) & (welded[:, 0] != welded[:, 2])
                  & (welded[:, 1] != welded[:, 2]))
@@ -259,14 +294,197 @@ def encode(path, points, colors, indices):
                      + header + struct.pack('<2I', len(binary), 0x004e4942) + binary)
 
 
+def colored_faces(points, faces, palette, paint):
+    """Split paint boundaries while retaining the original triangle positions."""
+    vertices, remap = np.unique(
+        np.column_stack((faces.ravel(), np.repeat(paint, 3))), axis=0, return_inverse=True)
+    colors = np.array([rgb(color) for color in palette])
+    return points[vertices[:, 0]], remap.reshape(-1, 3), colors[vertices[:, 1]]
+
+
+def paint_subaru(points, faces):
+    # This source has one grey material for the whole car. Use its separate
+    # wheel shells and exterior surface positions to recover paint and trim.
+    triangles = points[faces]
+    _, compact = np.unique(np.round(points, 5), axis=0, return_inverse=True)
+    welded = compact[faces]
+    graph = coo_matrix((np.ones(welded.size), (welded.ravel(), np.roll(welded, 1, axis=1).ravel())),
+                       shape=(compact.max() + 1,) * 2).tocsr()
+    _, groups = connected_components(graph, directed=False)
+    face_groups = groups[welded[:, 0]]
+    limits = np.column_stack((triangles.min(axis=1), triangles.max(axis=1)))
+    low = np.full((groups.max() + 1, 3), np.inf)
+    high = np.full_like(low, -np.inf)
+    np.minimum.at(low, face_groups, limits[:, :3])
+    np.maximum.at(high, face_groups, limits[:, 3:])
+    outer = np.maximum(abs(low[:, 0]), abs(high[:, 0]))
+    inner = np.minimum(abs(low[:, 0]), abs(high[:, 0]))
+    middle = abs((low[:, 2] + high[:, 2]) / 2)
+    wheel = (inner > .134) & (outer < .215) & (middle > .22) & (middle < .365) & (high[:, 1] < .14)
+    tires = wheel & (low[:, 1] < .006)
+    # The crew, seats, console and dashboard are behind opaque glazing.
+    interior = (outer < .145) & (low[:, 2] > -.39) & (high[:, 2] < .28) & (high[:, 1] < .253)
+    outside = ~interior[face_groups]
+    wheel_faces = wheel[face_groups] & outside
+    body_faces = outside & ~wheel_faces
+    body_indices, body_faces = np.unique(faces[body_faces], return_inverse=True)
+    body_points = points[body_indices]
+    x, y, z = body_points.T
+    x = np.abs(x)
+    window_top = .263 - .24 * np.maximum(z - .045, 0) - .16 * np.maximum(-z - .135, 0)
+    front_glass = np.minimum.reduce([z - .029, .185 - z, y - .176,
+                                    y - (.240 - .43 * (z - .03)), .121 + .17 * z - x])
+    rear_glass = np.minimum.reduce([-.204 - z, z + .343, y - .201,
+                                   y - (.218 + .24 * (z + .34)), .128 - x])
+    side_glass = np.minimum.reduce([z + .239, .142 - z, y - .194, window_top - y,
+                                   x - .138, .185 - x])
+    glass = np.maximum.reduce([front_glass, rear_glass, side_glass])
+    headlights = np.minimum.reduce([z - .366, .465 - z, x - .097, .181 - x,
+                                    y - .12, .156 - y])
+    tail_lights = np.minimum.reduce([-.358 - z, x - .127, y - .178, .218 - y])
+    grille = np.minimum.reduce([z - .445, .108 - x, .111 - y])
+
+    # Evaluate the boundaries per vertex so large faces don't turn into entire
+    # patches of glass or lamp paint. Keep wheel shells separately colored.
+    body_colors = np.tile(rgb('286497'), (len(body_points), 1)).astype(float)
+    for margin, color, feather in [(glass, '25343e', .005), (headlights, 'a5b1b8', .005),
+                                    (tail_lights, 'a52637', .004), (grille, '25292d', .004)]:
+        mix = np.clip(.5 + margin / (2 * feather), 0, 1)[:, None]
+        body_colors += (np.array(rgb(color)) - body_colors) * mix
+    wheel_points, wheel_indices, wheel_colors = colored_faces(
+        points, faces[wheel_faces], ('b4bac0', '25292d'), tires[face_groups[wheel_faces]].astype(int))
+    return (np.vstack([body_points, wheel_points]),
+            np.vstack([body_faces.reshape(-1, 3), wheel_indices + len(body_points)]),
+            np.vstack([body_colors, wheel_colors]))
+
+
+def paint_tesla_lenses(points, faces):
+    # Front lenses and rear lenses share one material in the source.
+    paint = (points[faces, 2].mean(axis=1) < 0).astype(int)
+    return colored_faces(points, faces, ('798b9b', 'a72735'), paint)
+
+
+def paint_mirage_wheel(points, faces):
+    center = (points.min(axis=0) + points.max(axis=0)) * .5
+    radius = np.linalg.norm(points[faces, 1:].mean(axis=1) - center[1:], axis=1)
+    tire = radius > .0385
+    return colored_faces(points, faces, ('a7aeb5', '292d31'), tire.astype(int))
+
+
+def buick_wheels():
+    # Tire mouldings are absent from this source. The centers follow the two
+    # measured wheel arches; all sections are independent of the body mesh.
+    sides = 40
+    radii = [.044, .063, .071, .071, .063, .044]
+    depths = [.024, .026, .019, -.019, -.026, -.024]
+    center_y = .071
+    for side in [-1, 1]:
+        for center_z in [-.282, .301]:
+            x = side * .168
+            points, paint, faces = [], [], []
+
+            def vertex(depth, radius, angle, color):
+                points.append((x+side*depth, center_y+radius*np.cos(angle), center_z+radius*np.sin(angle)))
+                paint.append(color)
+
+            angles = np.arange(sides) * 2*np.pi / sides
+            for radius, depth in zip(radii, depths):
+                for angle in angles:
+                    vertex(depth, radius, angle, '282a2d')
+            for ring in range(len(radii)):
+                following = (ring + 1) % len(radii)
+                for j in range(sides):
+                    k = (j + 1) % sides
+                    a, b = ring*sides + j, ring*sides + k
+                    c, d = following*sides + j, following*sides + k
+                    faces.extend(((a, b, d), (a, d, c)))
+            # An alloy hoop and ten forked spokes expose a recessed dark hub.
+            for ring, (depth, radius, color) in enumerate([
+                (.024, .039, '89949e'), (.025, .045, 'b8c1c8'),
+                (.015, .039, '353b40'), (.015, 0, '353b40')
+            ]):
+                start = len(radii)*sides + ring*sides
+                for j, angle in enumerate(angles):
+                    vertex(depth, radius, angle, color)
+                    if ring:
+                        a, b = start + j - sides, start + (j + 1) % sides - sides
+                        c, d = start + j, start + (j + 1) % sides
+                        faces.extend(((a, d, b), (a, c, d)))
+            for i in range(10):
+                angle = i * np.pi / 5
+                start = len(points)
+                for depth, radius, shift in [(.022, .009, -.18), (.022, .012, .18),
+                                              (.025, .041, .11), (.025, .041, -.08)]:
+                    vertex(depth, radius, angle + shift, 'b0bac4')
+                faces.extend(((start, start + 2, start + 1), (start, start + 3, start + 2)))
+            indices = np.array(faces)
+            if side > 0:
+                indices = indices[:, ::-1]
+            yield np.array(points), np.array([rgb(color) for color in paint]), indices
+
+
+def priora_alignment(parts):
+    axle_names = ['Cylinder.005_Material.011_0', 'Cylinder.016_Material.011_0']
+    centers = []
+    for name in axle_names:
+        points = next(part[2] for part in parts if part[0] == name)
+        centers.append((points.min(axis=0) + points.max(axis=0)) / 2)
+    rear, front = centers
+    forward = front - rear
+    forward[1] = 0
+    forward /= np.linalg.norm(forward)
+    basis = np.column_stack(([forward[2], 0, -forward[0]], [0, 1, 0], forward))
+    return lambda points: points @ basis
+
+
+def bugatti_side_glass():
+    # The donor has two open side windows. Follow the window gasket in scene
+    # units, with a small crown toward the door so the pane covers the cabin.
+    edge = np.array([
+        (.186, .197, .173), (.170, .224, .127), (.156, .246, .066),
+        (.153, .249, .016), (.152, .250, -.036), (.158, .246, -.085),
+        (.175, .232, -.118), (.189, .214, -.146), (.193, .197, -.150),
+        (.192, .189, -.080), (.191, .190, -.006), (.190, .192, .077),
+    ])
+    for side in (1, -1):
+        pane = np.vstack((edge, [.180, .215, .017])) * [side, 1, 1]
+        ring = np.arange(len(edge))
+        faces = np.column_stack((np.full(len(edge), len(edge)), ring, np.roll(ring, -1)))
+        if side > 0:
+            faces = faces[:, ::-1]
+        paint = np.tile(rgb('3a505e'), (len(pane), 1))
+        yield pane, paint, faces
+
+
 def rebuild(model, source, output, inspect=False):
     filename = Path(model + '.glb')
     old_doc, old_data = read_glb(CARS / filename)
     baseline = access(old_doc, old_data, 0)
     parts = [part for part in source_parts(source)
-             if not any(token in part[1].get('name', '').lower() for token in ('license_plate', 'platnomor'))
+             if not any(token in (part[0] + ' ' + part[1].get('name', '')).lower()
+                        for token in ('license_plate', 'platnomor'))
              and not part[1].get('name', '').startswith('edge_color')]
-    if model.startswith(('Hyundai', 'Porsche', 'Volkswagen', 'Honda', 'Tesla')):
+    family = model.split('_')[0]
+    if family == 'Bugatti':
+        hidden_trim = {'0133_gray', '0095_lightblue', 'bqni6k__paint_4', '0100_steelblue',
+                       '0135_darkgray', 'interior', 'material_19',
+                       'bugatti-chiron-2017-1600-1', 'bugatti-chiron-2017-1600-38'}
+        parts = [part for part in parts if part[1].get('name', '').lower() not in hidden_trim]
+    if family == 'Mitsubishi':
+        # These near-coplanar black overlays sketch the original tread.
+        # The solid Wheel1Mtl shells already have the complete wheel profile.
+        parts = [part for part in parts if part[0] not in {'Object_28', 'Object_32', 'Object_36', 'Object_40'}]
+    if family == 'Tesla':
+        interior = {'movsteer_1.0.0', 'putih.0', 'satin_red.0', 'belt.0',
+                    'texture_buttons.0', 'lcds.0', 'mirror_inside.0', 'light_night'}
+        closures = {'door_lf_primary_0', 'door_lr_primary_0', 'door_rf_primary_0', 'door_rr_primary_0',
+                    'boot_primary_0', 'bonnet_ok_primary_0', 'rear_bumper_ok_primary_0'}
+        parts = [(node, dict(material, name='primary.closed_panel') if node in closures else material,
+                  points, faces, colors)
+                 for node, material, points, faces, colors in parts
+                 if material['name'].lower() not in interior
+                 and not material['name'].lower().startswith(('seat_', 'carpet'))]
+    if family in {'Hyundai', 'Porsche', 'Volkswagen', 'Honda', 'Tesla', *MODEL_PAINT} - {'Mitsubishi'}:
         groups = {}
         for node, material, points, indices, colors in parts:
             name = material.get('name', '')
@@ -279,10 +497,18 @@ def rebuild(model, source, output, inspect=False):
             paint.append(colors)
         parts = [('', material, np.concatenate(positions), np.concatenate(faces), np.concatenate(paint))
                  for material, positions, faces, paint in groups.values()]
-    transform = alignment(np.concatenate([part[2] for part in parts]), baseline)
+    if family == 'Lada-Priora':
+        transform = priora_alignment(parts)
+    else:
+        transform = alignment(np.concatenate([part[2] for part in parts]), baseline)
+    if family == 'Chevrolet':
+        # The source contains two identical instances of both right wheels.
+        parts = [part for part in parts
+                 if 'wheel.001_' not in part[0] and part[1].get('name') != 'malibuleather']
     counts = np.array([len(part[3]) for part in parts])
     weights = np.sqrt(counts)
-    targets = np.floor(weights / weights.sum() * 15500).astype(int)
+    target_total = 9200 if family == 'Tesla' else 15500
+    targets = np.floor(weights / weights.sum() * target_total).astype(int)
     baked = []
     sizes = []
     for (node, material, original, faces, colors), target in zip(parts, targets):
@@ -296,15 +522,49 @@ def rebuild(model, source, output, inspect=False):
         if paint:
             colors[:] = rgb(paint)
         name = material.get('name', '').lower()
+        if family == 'Buick':
+            points[:, 1] += .031
+        if family == 'Subaru':
+            points, faces, colors = paint_subaru(points, faces)
+        if family == 'Tesla' and name == 'tembus_red.0':
+            points, faces, colors = paint_tesla_lenses(points, faces)
+        if family == 'Mitsubishi' and name.startswith('wheel1mtl'):
+            points, faces, colors = paint_mirage_wheel(points, faces)
         # The windshield and painted shell have neighboring trim meshes. Keep
         # the original exterior surfaces here so their shared edges stay put.
-        preserve = (model.startswith('Volkswagen') and name in {'carro_pintura1', 'carro_vidros'}
+        preserve = (name in BODY_MATERIALS.get(family, ())
+                    or family == 'Buick' and node in {'Object_8', 'Object_9', 'Object_10',
+                                                       'Object_11', 'Object_12', 'Object_14'}
+                    or family == 'Subaru'
+                    or family == 'Chevrolet' and name in {'malibupaint', 'malibuglass', 'malibu_blackmetal',
+                                                               'malibuchrome'}
+                    or family == 'Chevrolet' and 'wheel' in node
+                    or family == 'Tesla' and name in {'tembus_red.0', 'primary.closed_panel', 'just_black.0'}
+                    or family == 'Tesla' and name in {'wheels.0', 'wheels.2', 'wheels.3'}
+                    or family == 'Mitsubishi' and name.startswith('wheel1mtl')
+                    or model.startswith('Volkswagen') and name in {'carro_pintura1', 'carro_vidros'}
                     or model.startswith('Hyundai') and name.endswith(('cactus_fern', 'd_glass', 'black_roof'))
                     or model.startswith('Honda') and name.endswith(('steel_metallic', '__windows'))
                     or model.startswith('Tesla') and name.startswith('glass.')
                     or model.startswith('Lamborghini') and name in {'csr2_carpaint', 'csr2_carbon1', 'window'})
-        if model.startswith('Tesla') and name.startswith('primary'):
-            target = max(target, min(len(faces), 14000))
+        if family == 'Tesla' and name == 'primary':
+            target = max(target, min(len(faces), 10000))
+        if family == 'Bugatti':
+            if name == 'vehicle_generic':
+                # The same front body panels exist under 0093_AliceBlue.
+                # Their duplicate coated surface intersects the base shell.
+                faces = faces[points[faces][:, :, 2].mean(axis=1) < .22]
+                if not len(faces):
+                    continue
+            detail = {'vehiclelights': 2000, 'paintablechironw': 5000, 'aluminum': 1200}
+            target = max(target, detail.get(name, 0))
+        if family == 'Porsche' and name == 'wire_057008136':
+            target = max(target, 8500)
+        if family == 'Lexus' and name.endswith(('lowrimbright', 'lowtire')):
+            target = max(target, 8200 if name.endswith('lowrimbright') else 4900)
+            if name.endswith('lowrimbright'):
+                # Keep the spoke face clear of the donor tire's overlapping hub surface.
+                points[:, 0] += np.sign(points[:, 0]) * .004
         positions, faces, colors = simplify(points, faces, colors, max(48, int(target)), preserve)
         used, compact = np.unique(faces, return_inverse=True)
         positions, colors, faces = positions[used], colors[used], compact.reshape(-1, 3)
@@ -312,6 +572,14 @@ def rebuild(model, source, output, inspect=False):
         sizes.append(len(positions))
     if inspect:
         return
+    if family == 'Bugatti':
+        for positions, paint, faces in bugatti_side_glass():
+            baked.append((positions, paint, faces + sum(sizes)))
+            sizes.append(len(positions))
+    if family == 'Buick':
+        for positions, paint, faces in buick_wheels():
+            baked.append((positions, paint, faces + sum(sizes)))
+            sizes.append(len(positions))
     points, colors, indices = map(np.concatenate, zip(*baked))
     lower, upper = points.min(axis=0), points.max(axis=0)
     points = (points - lower)/(upper-lower)*np.ptp(baseline, axis=0) + baseline.min(axis=0)

@@ -425,14 +425,14 @@ function overBridge(x,z){return !!riverDecks?.at(x,z,2)}
 import {landscape} from './landscape.js?v=46'
 import {setupSettings} from './settings.js?v=112'
 import {pedestrians} from './pedestrians.js?v=22'
-import {busDistrict,busTerminal,fleetYard,insideFleetYard,inspectionBays,prepareBusDistrict,terminalBays,terminalView,terminalWalks,yardView} from './bus-yard.js?v=7'
+import {busDistrict,busTerminal,fleetYard,insideFleetYard,inspectionBays,prepareBusDistrict,terminalBays,terminalView,terminalWalks,yardView} from './bus-yard.js?v=8'
 import {fountainSound} from './fountainSound.js?v=2'
 import {isZmkBuilding,paintZmk,zmk} from './zmk.js?v=2'
 import {boulevardPair} from './boulevardPair.js?v=6'
-import {vehicles as createVehicles} from './vehicles.js?v=16'
-import {createParking} from './parking.js?v=29'
+import {vehicles as createVehicles} from './vehicles.js?v=18'
+import {createParking} from './parking.js?v=31'
 let parking
-import {trafficPlan,signalLights} from './junctions.js?v=29'
+import {trafficPlan,signalLights} from './junctions.js?v=30'
 let trafficControl,signalUpdate
 import conflicts from './conflicts.js?v=9'
 import {trafficRoutes,demand} from './traffic.js?v=12'
@@ -1847,6 +1847,38 @@ function put(m,x,y,z,w,h,d,color,angle=0,slope=0){
  m.setMatrixAt(m.count++,tmp.matrix)
 }
 const matte=color=>new T.MeshLambertMaterial({color,flatShading:true}),box=new T.BoxGeometry()
+// The traffic proxy uses one instance for the two wheels on an axle.
+// Its hub pattern remains visible while the detailed mesh is loading.
+function fallbackAxle(){
+ const segments=12,positions=[],colours=[]
+ const rubber=new C('#26292c'),rim=new C('#87909a'),hub=new C('#454b51')
+ const point=(x,r,i)=>{
+  const az=i*2*PI/segments
+  return [x,cos(az)*r,sin(az)*r]
+ }
+ function triangle(color,a,b,c){
+  positions.push(...a,...b,...c)
+  for(let i=0;i<3;i++)colours.push(color.r,color.g,color.b)
+ }
+ for(const side of [-1,1]){
+  const outer=side*.5,inner=side*.386
+  const face=(color,a,b,c)=>side>0?triangle(color,a,b,c):triangle(color,c,b,a)
+  for(let i=0;i<segments;i++){
+   const a=point(outer,.5,i),b=point(outer,.5,i+1)
+   const c=point(inner,.5,i),d=point(inner,.5,i+1)
+   const u=point(outer,.324,i),v=point(outer,.324,i+1)
+   face(rubber,a,c,b);face(rubber,b,c,d)
+   face(rubber,a,b,u);face(rubber,b,v,u)
+   face(rubber,[inner,0,0],d,c)
+   face(i%2?hub:rim,[outer,0,0],u,v)
+  }
+ }
+ const geo=new T.BufferGeometry()
+ geo.setAttribute('position',new T.Float32BufferAttribute(positions,3))
+ geo.setAttribute('color',new T.Float32BufferAttribute(colours,3))
+ geo.computeVertexNormals()
+ return geo
+}
 function upload(...arr){for(let m of arr){m.instanceMatrix.needsUpdate=true;m.instanceMatrix.clearUpdateRanges();if(m.count)m.instanceMatrix.addUpdateRange(0,16*m.count);if(m.instanceColor){m.instanceColor.clearUpdateRanges();if(m.count)m.instanceColor.addUpdateRange(0,3*m.count);m.instanceColor.needsUpdate=true}}}
 import {canopyBatches,speciesAt} from './canopy.js?v=1'
 import {fences} from './fences.js?v=32'
@@ -1990,7 +2022,7 @@ function traffic(){
  })
  let cap=8400
  tail=batch(box,new T.MeshBasicMaterial({color:0xff351a}),cap*2,carGroup)
- targets=[batch(box,matte(0xffffff),cap*4,carGroup),batch(box,matte('#354960'),cap,carGroup),batch(box,matte('#212635'),cap*2,carGroup)]
+ targets=[batch(box,matte(0xffffff),cap*4,carGroup),batch(box,matte('#354960'),cap,carGroup),batch(fallbackAxle(),new T.MeshLambertMaterial({vertexColors:true}),cap*2,carGroup)]
  headlights=batch(box,new T.MeshBasicMaterial({color:'#fff8bd'}),cap*2,carGroup)
  beams=batch(new T.PlaneGeometry(1,1).rotateX(-PI/2),halo(),cap,carGroup)
  for(let m of [...targets,headlights,beams,tail])prepareFade(m)
@@ -2109,11 +2141,11 @@ function drive(t){
   if(r>clamp(dist*1.6,430,2100)**2)continue
   let y=bridgeGround(x,z)+.05,angle=Math.atan2(dx,dz),slope=Math.atan((bridgeGround(x+dx*2,z+dz*2)-bridgeGround(x-dx*2,z-dz*2))/4)
   const tilt=sin(slope),flat=cos(slope)
-  const part=(m,p,h,w,v,l,col,side=0)=>{
+  const part=(m,p,h,w,v,l,col,side=0,spin=0)=>{
    if(m.count>=m.instanceMatrix.count)return
    const forward=p*flat-h*tilt
    m.geometry.attributes.carOpacity.setX(m.count,alpha)
-   put(m,x+dx*forward+dz*side,y+h*flat+p*tilt,z+dz*forward-dx*side,w,v,l,col,angle,slope)
+   put(m,x+dx*forward+dz*side,y+h*flat+p*tilt,z+dz*forward-dx*side,w,v,l,col,angle,slope-spin)
   }
   const braking=car.braking
   const model=nearCars.draw(car,cam.position,x,y,z,angle,slope,alpha)
@@ -2132,8 +2164,10 @@ function drive(t){
   }
   let w=bus||truck?2.08:L>4.6?2.02:1.82
   part(targets[0],0,.79,w,.94,L,color)
+  const wheelRadius=bus||truck?.38:.33
+  const spin=(car.wheelTravel||0)/wheelRadius%(2*PI)
   for(let sign of [-1,1]){
-   part(targets[2],sign*L*.32,.37,w+.07,.66,.76)
+   part(targets[2],sign*L*.32,wheelRadius,w+.10,wheelRadius*2,wheelRadius*2,null,0,spin)
    if(night)part(headlights,L/2+.007,.87,.48,.32,.13,null,sign*w*.33)
    if((night||braking)&&tail.count<tail.instanceMatrix.count){
     part(tail,-L/2-.007,.88,.4,.32,.14,null,sign*w*.33)

@@ -509,7 +509,8 @@ export function trafficPlan(routes,rows=[],ground){
   next.half=p.half;next.w=p.w
   locate(c,c.travel+step,next)
   // Check intermediate orientations as well on tight bends and slow frames.
-  const sweep=hypot(next.x-p.x,next.z-p.z)+3.6*hypot(next.dx-p.dx,next.dz-p.dz)
+  const distance=hypot(next.x-p.x,next.z-p.z)
+  const sweep=distance+3.6*hypot(next.dx-p.dx,next.dz-p.dz)
   const close=walker&&(p.x-walker.x)**2+(p.z-walker.z)**2<64
   const interval=close?.28:.65
   if(sweep>(close?interval:1.3)){
@@ -527,7 +528,7 @@ export function trafficPlan(routes,rows=[],ground){
   p.x=next.x;p.z=next.z;p.dx=next.dx;p.dz=next.dz
   grid.add(p)
   c.travel+=step
-  c.wheelTravel=((c.wheelTravel??0)+step)%100000
+  c.wheelTravel=(c.wheelTravel??0)+distance
   return true
  }
  function advance(fleet,t,player){
