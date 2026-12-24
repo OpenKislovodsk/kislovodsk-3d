@@ -156,3 +156,5 @@
 ### Фасады и территории санаториев
 
 Планы, фотографии и панорамы для отдельных объектов указаны в [журнале проверки](https://kislovodsk.net/survey.html#reviewed-objects). Для «Кругозора» использован [план территории](https://www.krugozor.su/3d_plan.html), для памятника медикам — [фотография скульптуры](https://fotokto.ru/photo/view/8314958.html). Модели и покрытия нарисованы вручную. Расстановка дворовых деталей, размеры и отделка закрытых от обзора сторон приблизительные.
+
+Для [дополнительных зданий и адресов](docs/atlasBuildings.js) и продолжения улицы Гастелло использованы данные © [участников OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL 1.0, выгрузка Geofabrik от 23 декабря 2026 года. Высота рассчитана по этажности. При уточнении терренкуров сверены схемы парка [№ 2](https://kispark.ru/routes/terrenkur-2/) и [№ 2Б](https://kispark.ru/routes/terrenkur-2b/) с маршрутами OpenStreetMap [7185230](https://www.openstreetmap.org/relation/7185230) и [7185231](https://www.openstreetmap.org/relation/7185231).

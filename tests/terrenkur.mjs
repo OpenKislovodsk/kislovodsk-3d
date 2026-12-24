@@ -30,6 +30,23 @@ const aligned=terrenkurPathMatches(combined)
 for(const [id,length] of [['2',4900],['2b',8200],['3',4150]]){
  assert.ok(measure(aligned.byRoute.get(id).solid)>length,id)
 }
+// Обе трассы проходят через лестницу и расходятся у станции 27.
+function distanceToRoute(id,x,z){
+ const pieces=aligned.byRoute.get(id).solid
+ return Math.min(...pieces.map(a=>{
+  const dx=a.X-a.x,dz=a.Z-a.z
+  const t=Math.max(0,Math.min(1,((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz)))
+  return Math.hypot(x-a.x-t*dx,z-a.z-t*dz)
+ }))
+}
+for(const id of ['2','2b']){
+ for(const point of [[79,557],[100,633],[201,602],[157,796],[417,675],[1036,299]]){
+  assert.ok(distanceToRoute(id,...point)<16,id+' '+point)
+ }
+}
+assert.ok(distanceToRoute('2b',1174,423)<1)
+assert.ok(distanceToRoute('2',1174,423)>100)
+assert.ok(distanceToRoute('2',1131,268)<1)
 for(const id of ['all','1','2','2a','2b','3','trail']){
  const [x,z,d,yaw]=routeView(id,375,812)
  assert.ok([x,z,d,yaw].every(Number.isFinite))

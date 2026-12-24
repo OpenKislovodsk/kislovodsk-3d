@@ -1,3 +1,4 @@
+import {addAtlasBuildings,addGastello} from './atlasBuildings.js?v=1'
 import {indexStreetLabels,layoutStreetLabels} from './street-labels.js?v=1'
 import {prepareForest,forestRoad,forestLamp,paintForestRoad} from './forestRoad.js?v=1'
 import {forestSlope} from './forestSlope.js?v=1'
@@ -437,10 +438,10 @@ import {mallGrade,mallBays,mallStreet,paintMall,adjustMallLights} from './city-c
 import {hotelFront} from './bristol.js?v=1'
 import {bridgeGrove,pobedyStreet,paintPobedy,hotelBays,hotelGrade} from './pobedy.js?v=11'
 import {stationStreet,forecourtHeight} from './vokzalnaya.js?v=3'
-import {addParkPaths,parkPaint,plantPark,parkShrubs} from './park.js?v=7'
+import {addParkPaths,parkPaint,plantPark,parkShrubs} from './park.js?v=8'
 import {prepareLowerPark,lowerParkCanopy,lowerParkClearing,paintLowerPark,lowerParkDetails,mirrorPondGrade} from './lower-park.js?v=5'
 import {glassStream,mirrorWaterAt,mirrorPondOutline} from './glass-stream.js?v=5'
-import {routeOverlay,setupTerrenkurExplorer,terrenkurWalkPaths} from './terrenkur.js?v=9'
+import {routeOverlay,setupTerrenkurExplorer,terrenkurWalkPaths} from './terrenkur.js?v=10'
 import {railwayScenery,railwayTraffic,terminusPlatformOffset,stationPlatformWalks} from './railway.js?v=5'
 import {updateBoulevard,boulevardClear} from './boulevard.js?v=2'
 import {movement,keyboardNavigation} from './movement.js?v=114'
@@ -4130,6 +4131,7 @@ async function start(){
   ;[survey,city,d,raw,dem,roofs,lake,ridgeData,gardens,honeyHeights,honeyData]=await Promise.all([images,...downloads])
  westHeight=honeyElevation(honeyHeights,ridgeData,honeyData.rivers)
  await paintStep(58)
+ addGastello(d)
  prepareProf(d,city)
  preparePik(d,city)
  prepareWood(d)
@@ -4219,6 +4221,7 @@ async function start(){
  registerHospitals()
  registerDistricts()
  registerHoney(atlas,places)
+ addAtlasBuildings(city.b,places,atlas)
  if(embedded){
   // Fetch in the background, but keep the heavy geometry build off the first screen.
   await new Promise(resolve=>{
