@@ -1,3 +1,5 @@
+import {ikarusLabel,ikarusView} from './ikarus.js?v=1'
+import {pioneersName,pioneersView} from './pioneers.js?v=1'
 // OSM outlines use the stable building indices of this city.json release.
 // Each entry sets its own palette, facade, roof, main block, camera and secondary wings.
 // An optional last argument supplies estimates only for blocks lacking recorded storeys.
@@ -110,6 +112,9 @@ export function register(city,places){
   const rec=add('r'+j,n,x,z,type,r,a)
   ids.forEach((id,l)=>facades.set(id,{rec,style,wall,roof,level:levels[id],main:!l}))
  }
+ const [px,pz,pr,pa,pp]=pioneersView
+ add('pioneers',pioneersName,px,pz,'sight',pr,pa,pp)
+ add('ikarus',ikarusLabel,...ikarusView.slice(0,2),'sight',...ikarusView.slice(2))
  for(let [code,n,x,z,r,a,p] of extras)add(code,n,x,z,code==='view'?'view':'sight',r,a,p)
  const people={1:'Дзержинский Ф. Э.',2:'Орджоникидзе С.',6:'Арустамов Г. А.',11:'Ге К. М.',13:'Ленин В. И.',15:'Тюленев Д. И.',17:'Пушкин А. С.',35:'Николай Чудотворец',40:'Губин А. (барельеф)',41:'Лермонтов М. Ю.',42:'Катыхин и Вашкевич',44:'Ленин В. И.',45:'Лермонтов М. Ю.',46:'Ленин В. И.',47:'Киров С. М.',48:'Горький М.',52:'Солженицын А. И.',56:'Пушкин А. С.',62:'Ленин В. И.',64:'Ребров А. Ф.',69:'Шаляпин Ф. И.',88:'Ленин В. И.',107:'Ходжаев Э. Б.'}
  for(let [j,[n,x,z]] of ss.entries()){

@@ -454,11 +454,12 @@ import {busDistrict,busTerminal,fleetYard,insideFleetYard,inspectionBays,prepare
 import {fountainSound} from './fountainSound.js?v=2'
 import {isZmkBuilding,paintZmk,zmk} from './zmk.js?v=2'
 import {boulevardPair} from './boulevardPair.js?v=6'
-import {vehicles as createVehicles} from './vehicles.js?v=18'
-import {createParking} from './parking.js?v=31'
+import {vehicles as createVehicles} from './vehicles.js?v=19'
+import {createParking} from './parking.js?v=32'
 let parking
-import {trafficPlan,signalLights} from './junctions.js?v=30'
-let trafficControl,signalUpdate
+import {ikarusRoute,ikarusDisplay,ikarusTrip,ikarusStopSign} from './ikarus.js?v=1'
+import {trafficPlan,signalLights} from './junctions.js?v=31'
+let trafficControl,signalUpdate,routeSign
 import conflicts from './conflicts.js?v=10'
 import {trafficRoutes,demand} from './traffic.js?v=13'
 import {pedestrianSpeech} from './pedestrianSpeech.js?v=1'
@@ -468,7 +469,8 @@ import {atmosphere,seasonMaterials,lightPins} from './atmosphere.js?v=52'
 import {horizon} from './horizon.js?v=52'
 let updateEarth
 let sky,weather,pins,winter=false
-import {register} from './catalog.js?v=55'
+import {register} from './catalog.js?v=56'
+import {pioneersBuilding,pioneersHouse} from './pioneers.js?v=1'
 import {studio} from './studio.js?v=42'
 import {dress} from './architecture.js?v=19'
 import {ranges,lakeBed,borgustan} from './ranges.js?v=52'
@@ -1801,6 +1803,7 @@ function buildings(){
   if(title==="Плаза"&&k==="spa"||[1592,1535,1585,2273,3139,15076,2565,2678,4300,5501,15070,15069,1802,290,288,207,1593,3592,5360,5357,1794,2793,12670,2276,137].includes(id))continue
   if([2367,7930,2859,4028,17,3660,1679,2801,190,1677,1608,3514,3515,1674,3516,3518,3998,1670,1584,1578,1581,17508,3225,3226,3227,15484,1542,1543,1544,1620,2269,2270,15447,1541,16929,1586,2364,2365,1686,1678,1675,15276,106,11266,3455,3456,13849,8,3452,3671,11546,11547,11548,11549,17507,5369,11394].includes(id))continue
   if(id===pyatCornerBuilding||vysotaFootprints.has(id)||isZmkBuilding(id)||castleBuildings.has(id))continue
+  if(id===pioneersBuilding)continue
   if(id===3461)continue // Detailed gatehouse in safPost
   if(id===8629)continue // Rebuilt in olStreet
   if(id===189||id===201){k=city.b[id][0]='apart';f=city.b[id][2]=5;h=city.b[id][1]=15.9}
@@ -2124,7 +2127,8 @@ function traffic(){
  lampSites=lampSites.filter(([x,z])=>!herzenLamp(x,z))
  lampSites=zaryaLights(lampSites,d.r).filter(a=>!forestLamp(a,d.r))
  roadRoutes=routes;carGroup=new T.Group();scene.add(carGroup)
- trafficControl=trafficPlan(roadRoutes,conflicts,bridgeGround)
+ trafficControl=trafficPlan(roadRoutes,conflicts,bridgeGround,ikarusRoute)
+ routeSign=ikarusDisplay(carGroup)
  signalUpdate=signalLights(trafficControl.signals,carGroup,T,batch,put,upload,bridgeGround,touchDevice)
  nearCars=createVehicles(carGroup,touchDevice,prepareFade)
  parking=createParking(carGroup,touchDevice,lampSites,zebraSites,hotelBays(d.r[10][2]).concat(mallBays(),hallBays(),shopBays(),lyceumBays(),bays94(d.r),bays151(d.r),rebrovaBays(),stationBays(),slopeBays(d.r),firstBays(),birchBays(),miraBays(),herzenBays(),libraryBays(),yanBays(),chkalovBays(),roseBays(),museumBays(),hillBays(),cascadeBays(d.r),volBays(d.r),pruBays(d.r),kirovBays(d.r),gateBays(),riseBays(d.r),aviationBays(d.r),zhBays(d.r),dzBays(d.r),perBays(d.r),sanBays(d.r),geBays(d.r),kolBays(d.r),lerBays(d.r),darBays(d.r),marketBays(d.r),oktBays(d.r),interBays(d.r),kurgBays(d.r),katBays(d.r),ermBays(d.r),zetBays(d.r),velBays(d.r),mosBays(d.r),shirBays(d.r),kubBays(d.r),rubBays(d.r),krupBays(d.r),telBays(d.r),kutBays(d.r),upperKutBays(),ozBays(d.r),kuiBays(d.r),gubBays(d.r),linBays(d.r),dekBays(d.r),dobBays(d.r),zhukBays(d.r),profBays(d.r),pikBays(d.r),olBays(d.r),pruBays(d.r),voyBays(d.r),podBays(d.r),lomBays(d.r),erBays(d.r),octBays(d.r),medBays(d.r),zanBays(d.r),kirBays(d.r),ostBays(d.r),lakeBays(d.r),woodBays(d.r),safBays(d.r),luchBays(d.r),gorBays(d.r),rowBays(d.r),shaRowBays(d.r),eskRowBays(d.r),mirWallBays(d.r),plazaBays(),clinicDriveBays(d.r),clinicBays(),fortYardBays(d.r),climbBays(),ravineBays(),forestBays()),insideFleetYard)
@@ -2229,6 +2233,7 @@ function transitionFleet(next){
 let flow=5,tail
 function populate(){
  vehicles=demand(roadRoutes,time,flow)
+ if(flow>0&&trafficControl.tour)vehicles.push(ikarusTrip(trafficControl.tour))
  transitionFleet(vehicles)
  refresh()
 }
@@ -2240,6 +2245,7 @@ function drive(t){
  horn?.update(t,waiting,X,Z,yaw)
  signalUpdate(t,cam.position.x,cam.position.z)
  nearCars.begin(cam)
+ routeSign.hide()
  for(let m of [...targets,headlights,beams,tail])m.count=0
  for(let car of fleet.values()){
   let alpha=opacity(car,t)
@@ -2263,6 +2269,7 @@ function drive(t){
   const model=nearCars.draw(car,cam.position,x,y,z,angle,slope,alpha)
   if(model){
    const length=model[1]
+   if(car.tour)routeSign.draw(x,y,z,angle,slope,cam.position,alpha)
    if(night||braking)for(const lamp of model.lights){
     if(lamp.front){
      if(night)part(headlights,lamp.z,lamp.y,.25,.107,.058,null,lamp.x)
@@ -2706,6 +2713,8 @@ async function setup(){
  riverDecks=buildBridges(scene,art,d,height)
  const honeyBridges=honeyDecks(honeyData,height)
  honeyWaters=honeyComplex(scene,art,height,honeyData,honeyBridges)
+ ikarusStopSign(art,height)
+ pioneersHouse(art,height)
  art.finish()
  relays=studio(scene);borgustan(relays,height)
  await paintStep(83)

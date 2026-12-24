@@ -101,3 +101,10 @@
 ### Кисловодская городская больница
 
 Корпуса и дворы комплекса на Кутузова, 127 смоделированы по [спутниковому виду](https://yandex.com/maps/11062/kislovodsk/?ll=42.70005%2C43.89618&z=18&l=sat) и [панораме со стороны улицы Кутузова](https://yandex.com/maps/11062/kislovodsk/?l=stv%2Csta&panorama%5Bpoint%5D=42.699087%2C43.896903&panorama%5Bdirection%5D=130%2C1&panorama%5Bfull%5D=true). Назначение и вид нового корпуса сверены по [сайту больницы](https://kgb26.ru/o_bolnice/), [материалам правительства Ставропольского края](https://stavregion.ru/news/offcoment/2025/05/05/anatolij-artamonov-i-vladimir-vladimirov-proinspek/) и [фотографии нового входа](https://kisgazeta.ru/tpost/omedi3v8i1-ilya-natroshvili-rasskazal-o-zapuske-nov). Высоты, входные детали, дорожки и парковочные места приблизительные.
+
+
+### Икарус-280 и Дом пионеров
+
+Маршрут № 1 воссоздан по воспоминанию о рейсе «Автовокзал — улица Гагарина». Для привязки использованы современные дороги и [перечень маршрутов у автовокзала](https://stavtrans.ru/kislovodsk/stations/avtovokzal/). Заводской облик автобуса сопоставлен с [музейным Икарусом-280](https://transport.mos.ru/mostrans/all_news/129194). Модель Rail Island Factory адаптирована по [условиям библиотеки](docs/cars/yard/index.html).
+
+Торговый дом Н. Тер-Погосова на проспекте Мира, 12 смоделирован по контуру OpenStreetMap, [сведениям об объекте культурного наследия](https://kislovodsk-cbs.ru/images/stories/2024/ekospisok2kv24.pdf#page=14) и [фотографии фасада после реставрации](https://atvmedia.ru/news/social/60678).

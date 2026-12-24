@@ -15,7 +15,7 @@ const geometry=file=>carGeometry(load(new URL(file+'.glb',root)))
 const fleet=[...Object.values(catalog).flat(),...chineseCars,...Object.values(services)]
 for(const model of fleet){
  const [id,length,height]=model
- const mesh=id==='minibus'||id==='delivery'?serviceBody(model):
+ const mesh=id==='minibus'?serviceBody(model,geometry('GAZelle-Next')):id==='delivery'?serviceBody(model):
   geometry(id==='taxi'?sedan:chineseCars.includes(model)?'yard/'+id:id)
  const pivots=bindVehicleWheels(mesh,model)
  assert.equal(pivots.filter(Boolean).length,4,id)

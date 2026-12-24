@@ -10,6 +10,7 @@ export const services={
 export const sedan='Volkswagen_PASSAT_2020_b6c08f2339'
 export function serviceBody(model,base){
  const [name,length]=model
+ if(name==='minibus'&&base)return base
  const positions=[],colors=[],indices=[],v=new T.Vector3(),paint=new T.Color()
  const boxShape=new T.BoxGeometry(),round=new T.SphereGeometry(.5,8,5)
  const rimShape=new T.CylinderGeometry(.5,.5,1,16).rotateZ(Math.PI/2)

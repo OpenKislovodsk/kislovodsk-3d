@@ -45,13 +45,13 @@ const showcaseContacts={
  'Bugatti_CHIRON_2018_705cf3261f':[-1.275,1.245,.027,0],
  'farm-tractor':[-1.48,1.16,0,.056],
  'KamAZ-54901':[-6.34,6.87,0,0],
- 'Lada-Priora':[-1.33,1.285,0,.022],
+ 'Lada-Priora':[-1.28,1.212,0,0],
  'New-Holland-T7':[-3.62,4.40,.020,0],
  'Shacman-X3000':[-3.14,3.32,0,0],
  'street-sweeper':[-1.25,.66,.015,.022],
  'tow-truck':[-1.475,3.375,0,0],
  'tracked-excavator':[-3.25,-.10,0,0],
- 'Volga-3102':[-1.26,1.59,0,.028]
+ 'Volga-3110':[-1.4,1.4,0,0]
 }
 
 function showcaseSurface(b,ground,dx,dz){

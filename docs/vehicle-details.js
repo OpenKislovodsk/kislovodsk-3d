@@ -3,16 +3,27 @@ import {plateGlyphs} from './plate-glyphs.js?v=1'
 
 const {abs,atan2,cos,max,min,sin,PI}=Math
 const letters='АВЕКМНОРСТУХ'
-const tiles=8
+const columns=8,rows=16
+const chironTiles=8
 const regions=[
- ...Array(23).fill('26'),...Array(9).fill('126'),
- '09','07','15','06','95','05','08','23','93','123','61','30','34','01',
- '09','07','15','06','95','05','08','23','93','123','61','30','34','01','09','07','15','23'
+ ...Array(33).fill('26'),...Array(10).fill('126'),
+ ...Array(2).fill(['09','07','15','06','95','05','08','23','93','123','193','61','161','761','30','34','134','01']).flat(),
+ '77','97','99','177','197','199','777','797','977','50','90','150','190','750','790',
+ '78','98','178','198','66','96','196','74','174','45','72','36','136','31','46',
+ '71','62','57','68','76','33','40','52','152','16','716'
 ]
+const ordinaryTiles=columns*rows-chironTiles
+export function plateTile(model,rank=0){
+ const seed=Math.max(0,Math.min(1-Number.EPSILON,rank))
+ return model?.startsWith('Bugatti_CHIRON_')?ordinaryTiles+Math.floor(seed*chironTiles):Math.floor(seed*ordinaryTiles)
+}
+export function plateRegion(tile){
+ return tile>=ordinaryTiles?(tile%2?'777':'95'):regions[(tile*17)%regions.length]
+}
 
 function plateAtlas(){
  const canvas=document.createElement('canvas')
- canvas.width=tiles*260;canvas.height=tiles*56
+ canvas.width=columns*260;canvas.height=rows*56
  const ctx=canvas.getContext('2d')
  const outlines=new Map(Object.entries(plateGlyphs).map(([letter,[width,shape]])=>[letter,[width,new Path2D(shape)]]))
  function glyph(letter,x,baseline,height){
@@ -23,15 +34,15 @@ function plateAtlas(){
   ctx.fill(path,'evenodd')
   ctx.restore()
  }
- for(let i=0;i<tiles**2;i++){
+ for(let i=0;i<columns*rows;i++){
   const number=String(1+(i*313+437)%999).padStart(3,'0')
   const text=letters[i%12]+number+letters[(i*7+3)%12]+letters[(i*11+5)%12]
-  const region=regions[(i*17)%regions.length],three=region.length===3
+  const region=plateRegion(i),three=region.length===3
   const main=three?[53,113,167,220,279,334]:[58,121,176,230,294,350]
   const code=three?[403,441,479]:[428,472]
   const divider=three?372:392
   ctx.save()
-  ctx.translate(i%tiles*260,Math.floor(i/tiles)*56)
+  ctx.translate(i%columns*260,Math.floor(i/columns)*56)
   ctx.scale(.5,.5)
   ctx.fillStyle='#e8e8e3'
   ctx.beginPath();ctx.roundRect(0,0,520,112,15);ctx.fill()
@@ -197,7 +208,7 @@ export function vehicleDetails(parent){
  const license=new T.MeshLambertMaterial({map:plateAtlas(),alphaTest:.42,polygonOffset:true,polygonOffsetFactor:-1})
  license.onBeforeCompile=shader=>{
   shader.vertexShader='attribute vec2 plateCell;\n'+shader.vertexShader
-   .replace('#include <uv_vertex>','#include <uv_vertex>\nvMapUv=(vMapUv+plateCell)/8.0;')
+   .replace('#include <uv_vertex>','#include <uv_vertex>\nvMapUv=(vMapUv+plateCell)/vec2(8.0,16.0);')
  }
  const plates=batch(plateGeometry,license)
  const world=new T.Matrix4(),local=new T.Matrix4(),axis=new T.Euler(0,0,0,'YXZ')
@@ -208,7 +219,7 @@ export function vehicleDetails(parent){
   local.multiplyMatrices(world,dummy.matrix)
   mesh.setMatrixAt(mesh.count++,local)
  }
- function draw(car,x,y,z,yaw,slope,trim,eye,alpha){
+ function draw(car,x,y,z,yaw,slope,trim,eye,alpha,model){
   if(alpha<.7||(x-eye.x)**2+(z-eye.z)**2>52**2)return
   world.makeRotationFromEuler(axis.set(-slope,yaw,car.roll||0,'YXZ')).setPosition(x,y,z)
   for(const [u,h,v,r,side] of car.parked&&trim.authoredRims?[]:trim.wheels){
@@ -218,10 +229,10 @@ export function vehicleDetails(parent){
   if((x-eye.x)**2+(z-eye.z)**2>38**2)return false
   const hasDriver=!!trim.driver&&!car.parked&&occupants.count<capacity
   if(hasDriver)push(occupants,...trim.driver,0,0,1)
-  const tile=Math.floor((car.rankModel||0)*tiles**2)%(tiles**2)
+  const tile=plateTile(model,car.rankModel)
   for(const [side,h,v] of trim.end){
    if(plates.count>=capacity)break
-   plateCell.setXY(plates.count,tile%tiles,tiles-1-Math.floor(tile/tiles))
+   plateCell.setXY(plates.count,tile%columns,rows-1-Math.floor(tile/columns))
    push(plates,0,h,v,side<0?PI:0,0,1)
   }
   return hasDriver

@@ -1,7 +1,7 @@
 """Bake selected source GLBs for the map. Requires numpy, scipy, Pillow and fast-simplification.
 
 Usage: python tools/rebuild-fleet-models.py SOURCE_DIRECTORY [SOURCE_DIRECTORY ...]
-Source filenames must match their map IDs, except Priora-source.glb.
+Source filenames must match their map IDs.
 """
 import argparse
 from io import BytesIO
@@ -21,7 +21,6 @@ from scipy.spatial.transform import Rotation
 
 CARS = Path(__file__).resolve().parents[1] / 'docs/cars'
 MODELS = {
-    'Lada-Priora': 'Priora-source',
     'Lamborghini_HURACAN_2021_196187b593': None,
     'Chevrolet_MALIBU_2022_55aa80115e': None,
     'Buick_REGAL_2018_f1543a3060': None,
@@ -423,20 +422,6 @@ def buick_wheels():
             yield np.array(points), np.array([rgb(color) for color in paint]), indices
 
 
-def priora_alignment(parts):
-    axle_names = ['Cylinder.005_Material.011_0', 'Cylinder.016_Material.011_0']
-    centers = []
-    for name in axle_names:
-        points = next(part[2] for part in parts if part[0] == name)
-        centers.append((points.min(axis=0) + points.max(axis=0)) / 2)
-    rear, front = centers
-    forward = front - rear
-    forward[1] = 0
-    forward /= np.linalg.norm(forward)
-    basis = np.column_stack(([forward[2], 0, -forward[0]], [0, 1, 0], forward))
-    return lambda points: points @ basis
-
-
 def bugatti_side_glass():
     # The donor has two open side windows. Follow the window gasket in scene
     # units, with a small crown toward the door so the pane covers the cabin.
@@ -497,10 +482,7 @@ def rebuild(model, source, output, inspect=False):
             paint.append(colors)
         parts = [('', material, np.concatenate(positions), np.concatenate(faces), np.concatenate(paint))
                  for material, positions, faces, paint in groups.values()]
-    if family == 'Lada-Priora':
-        transform = priora_alignment(parts)
-    else:
-        transform = alignment(np.concatenate([part[2] for part in parts]), baseline)
+    transform = alignment(np.concatenate([part[2] for part in parts]), baseline)
     if family == 'Chevrolet':
         # The source contains two identical instances of both right wheels.
         parts = [part for part in parts
@@ -528,10 +510,25 @@ def rebuild(model, source, output, inspect=False):
             points, faces, colors = paint_subaru(points, faces)
         if family == 'Tesla' and name == 'tembus_red.0':
             points, faces, colors = paint_tesla_lenses(points, faces)
-        if family == 'Mitsubishi' and name.startswith('wheel1mtl'):
-            points, faces, colors = paint_mirage_wheel(points, faces)
+        if family == 'Mitsubishi':
+            if name.startswith('wheel1mtl'):
+                points, faces, colors = paint_mirage_wheel(points, faces)
+            if name == 'brake1mtl':
+                rear_lens = (points[faces, 2].mean(axis=1) < -.36).astype(int)
+                points, faces, colors = colored_faces(points, faces, ('a8b8c7', 'aa2037'), rear_lens)
+            if name in {'material.003', 'material.004', 'rv1mtl'}:
+                # Opaque vertex colours replace the donor's white upper lens
+                # shell without covering the narrow clear reverse-light strip.
+                x, y, z = points[faces].mean(axis=1).T
+                lens = (z < -.385) & (abs(x) > .12) & (y > .178)
+                color = np.where(lens, np.where((y > .210) & (y < .217), 2, 1), 0)
+                points, faces, colors = colored_faces(points, faces, ('c5cdd4', 'ae2639', 'b3b4ba'), color)
+            if name == 'reflectors1mtl':
+                colors[:] = rgb('942b34')
         # The windshield and painted shell have neighboring trim meshes. Keep
         # the original exterior surfaces here so their shared edges stay put.
+        # The Mirage uses many thin, adjoining body, bumper and trim panels.
+        # Simplifying them separately leaves gaps and folded front corners.
         preserve = (name in BODY_MATERIALS.get(family, ())
                     or family == 'Buick' and node in {'Object_8', 'Object_9', 'Object_10',
                                                        'Object_11', 'Object_12', 'Object_14'}
@@ -541,12 +538,15 @@ def rebuild(model, source, output, inspect=False):
                     or family == 'Chevrolet' and 'wheel' in node
                     or family == 'Tesla' and name in {'tembus_red.0', 'primary.closed_panel', 'just_black.0'}
                     or family == 'Tesla' and name in {'wheels.0', 'wheels.2', 'wheels.3'}
-                    or family == 'Mitsubishi' and name.startswith('wheel1mtl')
+                    or family == 'Mitsubishi' and (name in {'rb1mtl', 'material.002', 'brake1mtl'}
+                                                  or name.startswith('wheel1mtl'))
                     or model.startswith('Volkswagen') and name in {'carro_pintura1', 'carro_vidros'}
                     or model.startswith('Hyundai') and name.endswith(('cactus_fern', 'd_glass', 'black_roof'))
                     or model.startswith('Honda') and name.endswith(('steel_metallic', '__windows'))
                     or model.startswith('Tesla') and name.startswith('glass.')
                     or model.startswith('Lamborghini') and name in {'csr2_carpaint', 'csr2_carbon1', 'window'})
+        if family == 'Mitsubishi':
+            target = max(target, min(len(faces), 9200 if name == 'material.001' else 5200))
         if family == 'Tesla' and name == 'primary':
             target = max(target, min(len(faces), 10000))
         if family == 'Bugatti':

@@ -40,7 +40,7 @@ const detailBudget={
  Lincoln_CONTINENTAL_2018_52d39390a0:270000,
  Subaru_BRZ_2018_2d34d10d64:250000,
  Porsche_TAYCAN_2020_875072396e:250000,
- Mitsubishi_MIRAGE_2020_35965c7eb6:105000
+ Mitsubishi_MIRAGE_2020_35965c7eb6:250000
 }
 for(const [name,len,h,w] of entries){
  const g=carGeometry(read(new URL(name+'.glb',root)))
