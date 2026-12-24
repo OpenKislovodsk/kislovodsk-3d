@@ -4,7 +4,7 @@ const {cos,sin,PI,floor,hypot,max,min}=Math
 export function studio(scene,record){
  const geometries={ringRoof:new T.CylinderGeometry(.18,.5,1,16),mansard:new T.CylinderGeometry(.33,.5,1,4).rotateY(PI/4).scale(1.414,1,1.414),box:new T.BoxGeometry(),cyl:new T.CylinderGeometry(.5,.5,1,16),spire:new T.ConeGeometry(.5,1,12),pyr:new T.ConeGeometry(.5,1,4).rotateY(PI/4).scale(1.414,1,1.414),orb:new T.SphereGeometry(.5,12,8),stone:new T.DodecahedronGeometry(.5,0),hedge:new T.IcosahedronGeometry(.5,0),cup:new T.CylinderGeometry(.5,.32,1,16)}
  const batches=new Map(),tmp=new T.Object3D(),materials=new Map(),signs=[],seats=[]
- const indoorLayers=new Set(['apart','spa','hotel','public'])
+ const indoorLayers=new Set(['apart','private','spa','hotel','public'])
  let litIndex=0,label=null
  let layer='land',far=1550
  function level(key,distance=1550){layer=key;far=distance}
@@ -64,6 +64,7 @@ export function studio(scene,record){
    if(finishPart){surface=surface.clone();finishPart(surface,geo)}
    const m=new T.InstancedMesh(geometries[geo],surface,matrices.length/16)
    m.instanceMatrix.array.set(matrices);m.instanceColor=new T.InstancedBufferAttribute(new Float32Array(rgb),3)
+   if(geo==='box'&&indoorLayers.has(layer))m.userData.buildingParts=true
    if(labels)m.userData.labels=labels
    m.castShadow=far>900&&layer!=='water'&&!lit;m.receiveShadow=true;m.computeBoundingSphere()
    scene.add(m);groups.push({m,layer,far})
@@ -71,7 +72,7 @@ export function studio(scene,record){
   batches.clear()
  }
  function update(x,z,d,on,night,buildingLight,late,range=1){
-  const show={land:true,water:true,trees:on.trees,lamps:on.lights,apart:on.houses&&on.apart,spa:on.houses&&on.spa,hotel:on.houses&&on.hotel,public:on.houses&&on.public}
+  const show={bronzeEagle:on.bronzeEagle!==false,land:true,water:true,trees:on.trees,lamps:on.lights,apart:on.houses&&on.apart,private:on.houses&&on.private,spa:on.houses&&on.spa,hotel:on.houses&&on.hotel,public:on.houses&&on.public}
   for(let [key,m] of materials)if(key){
    const warm=Math.abs(key)%10===2
    m.emissive.set(warm?'#ffcd70':'#ffe6b4')

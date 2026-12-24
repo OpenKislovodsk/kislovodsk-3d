@@ -1,3 +1,4 @@
+import {moscowTime} from './moscow-clock.js?v=134'
 import * as T from './three.module.min.js'
 import {terrainSurface} from './clearance.js?v=115'
 
@@ -6,11 +7,6 @@ const moss='#374c27',ivory='#e4dbc0',iron='#343532'
 const bronze='#645448',darkBronze='#423831'
 const warmStone=['#d0b795','#c1a684','#d5bf9d','#bfa381','#ceaf8b']
 const random=(i,seed=0)=>{const a=sin(i*52.28+seed*29.43)*43758.5453;return a-Math.floor(a)}
-const monthName=new Intl.DateTimeFormat('ru-RU',{timeZone:'Europe/Moscow',month:'long'})
-const moscow=new Intl.DateTimeFormat('ru-RU',{
- timeZone:'Europe/Moscow',day:'numeric',month:'long',year:'numeric',
- hour:'2-digit',minute:'2-digit',hourCycle:'h23'
-})
 
 function axes(x,z,yaw){
  const c=cos(yaw),s=sin(yaw)
@@ -147,32 +143,20 @@ function calendarPanel(scene,base,x,z,a){
  const hub=new T.Mesh(new T.SphereGeometry(.105,14,8),handMat)
  hub.position.set(0,faceCenter,.181);hub.scale.z=.41
  slope.add(hub)
- let previousMinute='',previousDate='',checkedAt=0
- function update(){
-  const now=Date.now()
-  if(now-checkedAt<5000)return
-  checkedAt=now
-  const parts=Object.fromEntries(moscow.formatToParts(new Date(now)).map(p=>[p.type,p.value]))
+ let previousDate=''
+ return parts=>{
+  hour.rotation.z=-parts.hourAngle
+  minute.rotation.z=-parts.minuteAngle
   const display=parts.day+parts.month+parts.year
   if(display!==previousDate){
-   const month=monthName.format(new Date(now)).toUpperCase()
    for(const [part,p] of dates){
     const h=p.canvas.height
     p.context.clearRect(0,0,p.canvas.width,h)
-    plantedText(p,part==='month'?month:parts[part],Math.round(h*.75),foliage,false,Math.round(h*.69))
+    plantedText(p,parts[part],Math.round(h*.75),foliage,false,Math.round(h*.69))
    }
    previousDate=display
   }
-  const time=parts.hour+':'+parts.minute
-  if(time!==previousMinute){
-   hour.rotation.z=-(+parts.hour%12+parts.minute/60)*PI/6
-   minute.rotation.z=-parts.minute*PI/30
-   hour.updateMatrixWorld(true);minute.updateMatrixWorld(true)
-   previousMinute=time
-  }
  }
- update()
- panel.onBeforeRender=update
 }
 
 export function flowerCalendar(studio,height,scene,name){
@@ -258,7 +242,9 @@ export function flowerCalendar(studio,height,scene,name){
   }
  }
  studio.identify(null)
- calendarPanel(scene,base,x,z,a)
+ const update=calendarPanel(scene,base,x,z,a)
+ update(moscowTime(Date.now()))
+ return update
 }
 
 function masonry(f,x,z,w,y0,y1,depth){
@@ -550,6 +536,9 @@ export function lermontovEagle(studio,height,name){
   f.part('stone',u*scale,y,1.55*scale+.13*cos(j*.61),.148+.27*random(i,6),
    .39+.49*random(i,8),.26+.23*random(i,10),rock[i%7],i*.49,-.37+.45*random(i,4),0,.24)
  }
+ // Stone surface between the talons, facing the city.
+ studio.eaglePerch=f.world(.16,4.066,-.25)
+ studio.level("bronzeEagle",1000)
  const bird=f.frame(.16,4.06,-.25,-.16)
  const bronzeColors=['#6b523f','#624b3a','#795e47','#503e30','#675140']
  bird.part('orb',0,.61,0,.62,1.01,.91,'#6d523e',0,.04,0,-.35)
@@ -584,5 +573,6 @@ export function lermontovEagle(studio,height,name){
   last=pt
  }
  bird.part('orb',.47,.073,.32,.1,.061,.112,'#705136')
+ studio.level('land',1000)
  studio.identify(null)
 }

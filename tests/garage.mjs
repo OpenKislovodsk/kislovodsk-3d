@@ -1,0 +1,49 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {cars,drivingModel} from '../docs/garage.js'
+import {Box3,Vector3} from '../docs/three.module.min.js'
+
+test('Garage models have working wheels, correct dimensions and usable speed limits',()=>{
+ assert.equal(new Set(cars.map(c=>c.key)).size,9)
+ assert.ok(cars.some(c=>c.key==='Ikarus-280'))
+ for(const car of cars){
+  const file=car.key==='Ikarus-280'?'yard/Ikarus-280':car.key==='minibus'?'GAZelle-Next':car.key
+  const b=car.key==='niva'?null:readFileSync(new URL('../docs/cars/'+file+'.glb',import.meta.url))
+  const model=drivingModel(car,b?.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength))
+  const size=new Box3().setFromObject(model.body).getSize(new Vector3())
+  assert.ok(Math.abs(size.z-car.length)<.25,car.label)
+  assert.ok(car.eye>0&&car.eye<car.height)
+  assert.equal(car.limit%20,0)
+  model.animate(.1,.8,0,0,1.2)
+  if(b){
+   const attrs=model.body.children[0].geometry.attributes
+   assert.equal(attrs.wheelTravel?.getX(0),Math.fround(1.2),car.key)
+   if(car.key==='Ikarus-280')assert.ok(attrs.rearAngle.getX(0)<0)
+  }
+ }
+})
+
+import {roadStart} from '../docs/walk.js'
+test('Each car has a separate local horn and the bike has a bell',()=>{
+ const files=[...cars.map(c=>c.horn),'bell']
+ assert.equal(new Set(files).size,10)
+ for(const name of files)assert.ok(readFileSync(new URL('../docs/audio/'+name+'.mp3',import.meta.url)).length>2500)
+})
+test('Start on the closest clear lane, accounting for heading, length and camera room',()=>{
+ const route=z=>({segments:[{x:0,z,dx:1,dz:0,start:0,end:90}]})
+ const routes=[{...route(0),footOnly:true},route(6),route(25)]
+ const blocked=Object.assign(()=>false,{camera:()=>false})
+ const start=(yaw,car=cars[0])=>roadStart({X:40,Z:0,yaw},routes,car,blocked,()=>0)
+ for(const car of cars){
+  const pos=start(-Math.PI/2,car)
+  assert.equal(pos.Z,7.5)
+  assert.equal(pos.X,40)
+  assert.equal(pos.yaw,-Math.PI/2)
+ }
+ assert.equal(start(Math.PI/2).Z,4.5)
+ blocked.camera=(x,z)=>z<10
+ assert.ok(start(0).Z>20)
+ blocked.camera=()=>true
+ assert.equal(start(0),null)
+})

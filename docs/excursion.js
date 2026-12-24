@@ -1,0 +1,258 @@
+import * as T from './three.module.min.js'
+import {driverCabin} from './cabins.js?v=202'
+import {traveller} from './travellers.js?v=205'
+import {margin,cloudBand} from './drone.js?v=205'
+const {sin,cos,min,max,hypot,random}=Math
+const {smoothstep:smooth,clamp}=T.MathUtils
+const distance={walk:3.4,bike:4.2,moto:4.6,niva:7.6,plane:32,drone:18,quad:2.9}
+const clouds=[[-3680,312,-2650],[2950,490,-3050],[-2650,618,3170],[4100,472,1800],[-7620,590,1350],[740,326,-5420]]
+
+export function mist(x,y,z,band=450){
+ let density=1-smooth(margin(x,z),band,band*3.3)
+ for(const [a,b,c] of clouds)density=max(density,.86*(1-smooth(hypot(a-x,3*(b-y),c-z),100,590)))
+ return density
+}
+function canvas(w,h){
+ const el=document.createElement('canvas')
+ el.width=w;el.height=h
+ const map=new T.CanvasTexture(el)
+ map.colorSpace=T.SRGBColorSpace
+ return [el.getContext('2d'),map]
+}
+function weather(scene){
+ const [c,map]=canvas(128,128),gradient=c.createRadialGradient(64,64,0,64,64,64)
+ gradient.addColorStop(0,'#ffffffef');gradient.addColorStop(.58,'#ecf3ff98');gradient.addColorStop(1,'#ffffff00')
+ c.fillStyle=gradient;c.fillRect(0,0,128,128)
+ const bank=new T.Group(),material=new T.SpriteMaterial({map,depthWrite:false,opacity:.75})
+ for(const [x,y,z] of clouds)for(let i=0;i<9;i++){
+  const p=new T.Sprite(material)
+  p.position.set(x+sin(i*4)*248,y+sin(i*7)*49,z+cos(i*4)*215)
+  p.scale.set(800,280+120*cos(i),1);bank.add(p)
+ }
+ const veil=new T.Mesh(new T.SphereGeometry(1,16,10),new T.MeshBasicMaterial({side:T.BackSide,transparent:true,depthWrite:false,fog:false}))
+ veil.renderOrder=9000
+ bank.add(veil);scene.add(bank)
+ return {bank,veil}
+}
+
+// Draw the canopy in vehicle coordinates so marks stay on the glass during a head turn.
+function windshield(scene){
+ const [c,map]=canvas(1024,512)
+ map.generateMipmaps=false;map.minFilter=T.LinearFilter
+ const pane=new T.Mesh(new T.PlaneGeometry(2.4,1.2),new T.MeshBasicMaterial({map,transparent:true,fog:false,depthWrite:false}))
+ pane.renderOrder=9100;scene.add(pane)
+ const marks=[]
+ let next=0,painted=0
+ function circle(x,y,r,color){
+  c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=color;c.fill()
+ }
+ function line(x,y,u,v,width,color){
+  c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.lineWidth=width;c.strokeStyle=color;c.stroke()
+ }
+ return {pane,reset(){marks.length=0;next=0},draw(t,dt,car,speed,wet,alt){
+  if(!car&&marks.length<92&&random()<dt*(wet*54+min(1,speed/90)*(alt<320?1.1:.25))){
+   marks.push({x:110+random()*804,y:70+random()*307,r:1.6+random()*4,start:t,bug:wet<.1&&random()<.29})
+  }
+  // Resting drops are static for two seconds before the fade begins.
+  if(t<next||next&&marks.length===painted&&(!marks.length||t-marks[0].start<2))return
+  next=car?Infinity:t+1/18
+  c.clearRect(0,0,1024,512)
+  const tint=c.createLinearGradient(0,0,0,410)
+  tint.addColorStop(0,'#4289ad62');tint.addColorStop(.52,'#addff414');tint.addColorStop(1,'#ffffff24')
+  c.fillStyle=tint;c.fillRect(0,0,1024,410)
+  for(let i=marks.length-1;i>=0;i--){
+   const {x,y,r,start,bug}=marks[i],age=t-start
+   if(age>8){marks.splice(i,1);continue}
+   c.globalAlpha=1-smooth(age,2,8)
+   if(bug){
+    for(let n=0;n<9;n++)circle(x+sin(n*8)*r*1.6,y+cos(n)*r,.9,'#574120aa')
+    line(x,y,x+2,y-2*r,r,'#624728ac')
+   }else{
+    circle(x,y,r,'#344e6077');circle(x,y-1,r*.88,'#caeaff90');circle(x-r*.28,y-r*.47,r*.3,'white')
+   }
+  }
+  c.globalAlpha=1
+  painted=marks.length
+  map.needsUpdate=true
+ }}
+}
+
+export function excursion(scene,garage){
+ const cache=new Map(),anchor=new T.Vector3(),axis=new T.Vector3()
+ let drawCabin,cabin,flares
+ let id,model,sky,dash,goal=1,zoom=1,last,phase,turn,slope,previous,initialNear
+ function stop(cam){
+  if(!id)return
+  flares?.clear()
+  model.body.visible=false
+  if(sky)sky.bank.visible=false
+  if(dash)dash.pane.visible=false
+  cam.near=initialNear;cam.updateProjectionMatrix()
+  id=null;previous=null;cabin=null
+ }
+ return {
+  stop,
+  flare(){if(id==='plane')(flares??=flareShow(scene)).start()},
+  renderCabin(gl,cam,speed,night){
+   gl.domElement.ownerDocument.body.classList.toggle('inCabin',!!cabin)
+   if(!cabin)return
+   drawCabin??=driverCabin()
+   cabin.speed=speed;drawCabin(gl,cam,cabin,night,scene)
+  },
+  get animating(){return id&&(id==='quad'||id==='drone'||id==='plane'||zoom!==goal||Math.abs(turn)>.001)},
+  get first(){return !!id&&!model.body.visible},
+  get position(){return previous},
+  wheel(delta){goal=clamp(goal+clamp(delta*.0018,-.52,.52),0,3.8)},
+  view(cam,key,p,yaw,gaze,ground,blocked,attitude,speed,steer,time,kph){
+   const vehicle=key==='niva'?garage?.car:null
+   const modelKey=vehicle?.key??key
+   if(id!==key){
+    stop(cam);id=key;initialNear=cam.near
+    if(!cache.has(modelKey)){
+     const m=vehicle?garage.model:traveller(id)
+     if(id!=='plane'&&id!=='drone'&&id!=='quad'){
+      const [c,map]=canvas(64,64),g=c.createRadialGradient(32,32,1,32,32,32)
+      g.addColorStop(0,'#101420aa');g.addColorStop(1,'#10142000')
+      c.fillStyle=g;c.fillRect(0,0,64,64)
+      const shadow=new T.Mesh(new T.PlaneGeometry(vehicle?vehicle.width*1.7:1.24,id==='walk'?1.1:vehicle?vehicle.length*1.42:2.86),new T.MeshBasicMaterial({map,transparent:true,depthWrite:false}))
+      shadow.rotation.x=-Math.PI/2;shadow.position.y=.044;m.body.add(shadow)
+     }
+     scene.add(m.body);cache.set(modelKey,m)
+    }
+    model=cache.get(modelKey);last=time;goal=zoom=id==='quad'?0:1;phase=turn=slope=0
+    dash?.reset()
+   }
+   const dt=clamp((time-last)/1000,0,.2)
+   last=time
+   const quad=id==='quad',air=quad||id==='plane'||id==='drone',car=id==='niva',walk=id==='walk'
+   const dx=previous?p.x-previous.x:0,dz=previous?p.z-previous.z:0
+   const travel=hypot(dx,dz)*(-dx*sin(yaw)-dz*cos(yaw)<0?-1:1)
+   const change=previous?yaw-previous.yaw:0
+   previous={x:p.x,y:p.y,z:p.z,yaw}
+   const blend=1-Math.exp(-dt*10)
+   turn+=((steer??clamp(change/max(.001,dt),-1,1))-turn)*blend
+   phase+=travel*(walk?4.4:1.44)
+   zoom+=(goal-zoom)*blend
+   if(Math.abs(zoom-goal)<.001)zoom=goal
+   const body=model.body,base=air?p.y:ground(p.x,p.z)
+   const tilt=air?Math.atan2(p.y-(model.y??p.y),max(.4,Math.abs(travel))):
+    Math.atan2(ground(p.x-sin(yaw),p.z-cos(yaw))-ground(p.x+sin(yaw),p.z+cos(yaw)),2)
+   model.y=p.y
+   slope+=(clamp(tilt,-.45,.45)-slope)*(dt?blend:air?0:1)
+   const orbit=air?smooth(p.y,12000,150000):0
+   const bank=quad?-attitude.bank:air?turn*(id==='plane'?.76:.23)-attitude.bank*.46:walk?0:turn*(car?-.042:.32)*min(1,speed/15)
+   body.position.set(p.x,base+(walk?.044*Math.abs(sin(phase)):0),p.z)
+   body.rotation.set(walk?0:(quad?0:slope)-orbit*1.3-(air?attitude.nose:0),yaw,bank,'YXZ')
+   model.animate(dt,turn,phase,slope,travel)
+   if(id==='plane')flares?.step(dt,body,speed)
+   cam.clearViewOffset()
+   cam.near=air?.32:.14;cam.fov=68;cam.updateProjectionMatrix()
+   const az=yaw+gaze.yaw,external=smooth(zoom,0,.94)
+   const elevation=clamp(.24*external+orbit*1.3-gaze.pitch,-1.42,1.55)
+   const follow=vehicle?Math.max(7.6,vehicle.length*1.42+2.2):distance[id]
+   const radius=follow*zoom*max(1,1.13/cam.aspect)
+   axis.set(sin(az)*cos(elevation),sin(elevation),cos(az)*cos(elevation))
+   anchor.set(p.x,p.y+(air?0:(base+(vehicle?vehicle.height*.52:.99)-p.y)*external),p.z)
+   let reach=radius
+   for(let d=.22;d<=radius+.4;d+=air?1:.32){
+    const r=min(d,radius),x=p.x+r*axis.x,z=p.z+r*axis.z
+    if(anchor.y+r*axis.y<ground(x,z)+.18||(!air&&blocked(x,z))){
+     reach=max(0,r-(air?1:.32));break
+    }
+   }
+   cam.position.copy(anchor).addScaledVector(axis,reach)
+   const fraction=reach/follow,inside=1-smooth(fraction,.02,.31)
+   const fade=smooth(fraction,air?.37:car?.26:.18,air?.65:.5)
+   body.visible=fade>0
+   model.paint.opacity=fade
+   model.paint.transparent=fade<1
+   cam.rotation.set(-elevation-.085*inside+(air?slope*.42:walk?0:slope)*inside,az,bank*(.09+.6*inside),'YXZ')
+   if(quad){
+    cam.rotation.set(-elevation-orbit*1.3-attitude.nose*inside,az,bank*(.09+.91*inside),'YXZ')
+   }
+   const wet=air?mist(p.x,p.y,p.z,cloudBand(id==='plane',kph)):0
+   if(air){
+    sky??=weather(scene);sky.bank.visible=true
+    sky.veil.position.copy(cam.position);sky.veil.material.opacity=wet;sky.veil.visible=wet>0
+   }
+   if(!quad&&(air||car)&&inside>0){
+    dash??=windshield(scene)
+    const pane=dash.pane
+    pane.visible=true;pane.material.opacity=inside
+    pane.rotation.set(-.085-orbit*1.3+(air?slope*.42:slope),yaw,bank*.69,'YXZ')
+    pane.scale.setScalar(1+reach/.87)
+    pane.position.set(0,0,-.87-reach).applyQuaternion(pane.quaternion).add(cam.position)
+    const alt=p.y-ground(p.x,p.z)
+    dash.draw(time/1000,dt,car,speed,wet,alt)
+    cabin={key:modelKey,orientation:pane.quaternion,opacity:inside,reverse:travel<0,speed,alt,yaw,bank,slope,turn,limit:vehicle?.limit??(id==='plane'?1235:300)}
+   }else{
+    cabin=null
+    if(dash)dash.pane.visible=false
+   }
+  }
+ }
+}
+
+// A fixed pool draws the entire burst in one pass. Each pair leaves in the
+// aircraft's local frame, then drifts independently while the pilot turns.
+function flareShow(scene){
+ const count=10,samples=42
+ const geometry=new T.BufferGeometry()
+ const attribute=(name,n)=>{
+  const a=new T.BufferAttribute(new Float32Array(count*samples*n),n)
+  geometry.setAttribute(name,a);return a
+ }
+ const positions=attribute('position',3),style=attribute('style',3)
+ const points=new T.Points(geometry,new T.ShaderMaterial({
+  transparent:true,depthWrite:false,
+  vertexShader:`
+   attribute vec3 style;
+   varying vec2 tint;
+   void main(){
+    vec4 p=modelViewMatrix*vec4(position,1.);
+    gl_Position=projectionMatrix*p;
+    gl_PointSize=clamp(style.x/max(1.,-p.z),2.,150.);
+    tint=style.yz;
+   }`,
+  fragmentShader:`
+   varying vec2 tint;
+   void main(){
+    float r=length(gl_PointCoord-.5)*2.;
+    float core=1.-smoothstep(.07,.24,r);
+    vec3 fire=mix(vec3(1.,.34,.045),vec3(1.,1.,.84),core);
+    vec3 color=mix(vec3(.86,.81,.77),fire,tint.y);
+    gl_FragColor=vec4(color,tint.x*(1.-smoothstep(0.,1.,r))*(.63+.37*core));
+   }`
+ }))
+ points.frustumCulled=false;points.visible=false;scene.add(points)
+ const tracks=Array.from({length:count},()=>({origin:new T.Vector3(),v:new T.Vector3()}))
+ let elapsed=0
+ return {
+  start(){if(!points.visible){elapsed=0;points.visible=true}},
+  clear(){points.visible=false},
+  step(dt,body,speed){
+   if(!points.visible)return
+   elapsed+=dt
+   if(elapsed>3.5){points.visible=false;return}
+   let n=0
+   tracks.forEach(({origin,v},i)=>{
+    const pair=i>>1,side=i%2?1:-1,age=elapsed-pair*.19
+    if(age<0||age>=2.7)return
+    if(age<=dt){
+     origin.set(side*2.15,-.55,7.5).applyQuaternion(body.quaternion).add(body.position)
+     v.set(side*(19+pair*4),6-pair*4,24-speed/3.6).applyQuaternion(body.quaternion)
+    }
+    for(let j=0;j<samples;j++){
+     const lag=j*.027,t=age-lag
+     if(t<0)break
+     const drag=(1-Math.exp(-1.35*t))/1.35
+     positions.setXYZ(n,origin.x+v.x*drag,origin.y+v.y*drag-4.9*t*t,origin.z+v.z*drag)
+     const hot=Math.exp(-lag*15),fade=1-smooth(age,1.25,2.7)
+     style.setXYZ(n++,650+4700*hot+2400*lag,fade*(.17+.83*hot)*(1-lag/1.12),hot)
+    }
+   })
+   geometry.setDrawRange(0,n)
+   positions.needsUpdate=style.needsUpdate=true
+  }
+ }
+}

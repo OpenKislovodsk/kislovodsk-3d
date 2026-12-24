@@ -1,121 +1,232 @@
 <!doctype html>
-<html lang="ru" data-size="sm" class="city-map"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
 <title>Кисловодск · Объёмная карта города</title>
-<link rel="stylesheet" href="survey-ui/ds.css">
-<link rel="stylesheet" href="survey-ui/theme.css">
-<link rel="stylesheet" href="style.css?v=13"><link rel="stylesheet" href="scene.css?v=122">
-<link rel="stylesheet" href="map-controls.css?v=12">
-<body data-color-scheme="light" data-color="accent">
-<canvas tabindex="0" aria-label="Карта Кисловодска. Чтобы начать прогулку, нажмите «Пешком». В полноэкранном режиме стрелки или WASD перемещают карту, R и F или Page Up и Page Down меняют высоту, Q и E поворачивают камеру на месте."></canvas>
+<link rel="stylesheet" href="style.css?v=350"><link rel="stylesheet" href="scene.css?v=354">
+<body>
+<canvas tabindex="0" aria-label="Карта Кисловодска. Самолёт летит вперёд автоматически, A и D меняют курс. На квадрокоптере и вертолёте стрелки или WASD задают движение, R и F или Page Up и Page Down меняют высоту, Q и E меняют курс."></canvas>
 <div id="cityLoad">
  <img src="kislovodsk-august.jpg" fetchpriority="high" alt="">
  <div id="cityColor"><img src="kislovodsk-august.jpg" alt=""></div>
  <div id="status" role="status">Создаём объёмную карту…</div>
 </div>
 <div id="ripple" aria-hidden="true"></div><div id="tags"></div><aside class="hide">
-<header><h1>Кисловодск</h1><button class="ds-button" data-variant="tertiary" id="resetSight" hidden title="Снять выбор достопримечательности" aria-label="Снять выбор достопримечательности">Сбросить</button><button class="ds-button" data-variant="tertiary" id="fold" aria-label="Открыть меню карты" aria-expanded="false" aria-controls="foldArea"><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg?v=2#ri-arrow-up-s-line"></use></svg></button></header>
+<header><h1>Кисловодск</h1><button id="resetSight" hidden title="Снять выбор достопримечательности" aria-label="Снять выбор достопримечательности">Сбросить</button><button id="fold" aria-label="Свернуть или развернуть меню" aria-expanded="false" aria-controls="foldArea" data-icon="fold"></button></header>
 <div id="foldArea" inert><div id="content"><div id="controls">
-<div id="tabs"><button class="ds-button" data-variant="tertiary" aria-label="Достопримечательности"><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg?v=2#ri-star-line"></use></svg>Места</button><button class="ds-button" data-variant="tertiary" aria-label="Слои"><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg?v=2#ri-stack-line"></use></svg>Слои</button></div>
 <div id="layers"></div>
 <div id="favorites" hidden></div>
-</div><label><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg?v=2#ri-search-line"></use></svg><input class="ds-input" type="search" placeholder="Найти место или улицу" aria-label="Найти место или улицу"></label>
+<div id="clock"><div><strong>Время суток</strong><output>13:00</output></div>
+<input id="hour" type="range" min="0" max="1439" step="1" value="780" aria-label="Время суток">
+<div id="presets"><button data-hour="7">Утро</button><button data-hour="13">День</button><button data-hour="18">Закат</button><button data-hour="23">Ночь</button></div>
+<div id="season" role="group" aria-label="Время года"><button data-season="summer" aria-pressed="true">Лето</button><button data-season="winter" aria-pressed="false">Зима</button></div></div>
+<section id="traffic" hidden>
+<label class="density" for="flow">Плотность трафика <b id="amount">500%</b></label>
+<input id="flow" aria-label="Плотность трафика" type="range" min="0" max="500" value="500" step="5"><div class="scale" aria-hidden="true"><span>0</span><span>100%</span><span>500%</span></div>
+</section>
+<label class="toggle"><i></i>Пешеходы<input id="pedestrianToggle" type="checkbox" role="switch" checked></label>
+<section id="sound" hidden aria-label="Звук">
+ <div id="masterSound"></div>
+ <button id="walkAudio" aria-pressed="true">Звуки воды и сигналы машин при прогулке</button>
+ <details><summary>Звуки по отдельности</summary><div id="soundChannels"></div></details>
+ <small id="soundNote" role="status" hidden></small>
+</section>
+<section id="pilot" hidden>
+ <label for="leanPower">Наклон в полёте <output id="leanValue"></output></label>
+ <input id="leanPower" type="range" min="0" max="200" value="100" step="5" aria-label="Наклон в полёте" aria-describedby="leanAngles">
+ <div id="leanAngles"></div>
+ <label for="flightSpeed">Скорость <output id="speedValue"></output></label>
+ <input id="flightSpeed" type="range" min="5" max="1235" step="5" aria-label="Скорость, км/ч">
+ <label class="toggle">Поменять кнопки мыши местами<input id="swapMouse" type="checkbox" role="switch"></label>
+ <label class="toggle">Инверсия по горизонтали<input id="reverseX" type="checkbox" role="switch"></label>
+ <label class="toggle">Инверсия по вертикали<input id="reverseY" type="checkbox" role="switch"></label>
+</section>
+<section id="graphics" hidden>
+ <label for="quality">Текстуры дорог и рельефа</label>
+ <select id="quality"><option value="low">Низкое качество</option><option value="medium">Среднее качество</option><option value="high" selected>Высокое качество</option></select>
+ <label for="viewRange">Дальность обзора <output id="viewValue">100%</output></label>
+ <input id="viewRange" type="range" min="25" max="100" step="5" value="100">
+</section>
+
+</div><label><span data-icon="search"></span><input type="search" placeholder="Найти место или улицу" aria-label="Найти место или улицу"></label>
 <section id="results" hidden></section>
 </div></div></aside>
 <nav aria-label="Управление картой">
- <div><button class="ds-button" data-variant="tertiary" id="full" aria-label="На весь экран" aria-pressed="false"><svg class="controlIcon iconOff" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg?v=2#ri-fullscreen-line"></use></svg><svg class="controlIcon iconOn" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg?v=2#ri-fullscreen-exit-line"></use></svg></button></div>
- <div>
-  <button class="ds-button" data-variant="tertiary" id="share" aria-label="Поделиться картой"><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg?v=2#ri-share-line"></use></svg></button>
-  <button class="ds-button" data-variant="tertiary" id="north" aria-label="Север вверх · вид сверху" aria-pressed="false"><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg?v=2#ri-compass-4-line"></use></svg></button>
-  <button class="ds-button" data-variant="tertiary" id="home" aria-label="Вернуться к Плаза СПА"><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg?v=2#plaza"></use></svg></button>
-  <button class="ds-button" data-variant="tertiary" id="walk" aria-label="Пешком"><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg?v=2#ri-walk-line"></use></svg></button>
-  <button class="ds-button" data-variant="tertiary" id="drone" aria-pressed="false" aria-label="Полёт на дроне"><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg?v=2#ri-flight-takeoff-line"></use></svg></button>
-  <button class="ds-button" data-variant="tertiary" id="mode" aria-label="Изменить вид"></button>
+ <div><button id="full" aria-label="На весь экран" aria-pressed="false"><!-- @license lucide-static v0.468.0 - ISC -->
+<svg aria-hidden="true"
+  class="lucide lucide-maximize"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8 3H5a2 2 0 0 0-2 2v3" />
+  <path d="M21 8V5a2 2 0 0 0-2-2h-3" />
+  <path d="M3 16v3a2 2 0 0 0 2 2h3" />
+  <path d="M16 21h3a2 2 0 0 0 2-2v-3" />
+</svg><span data-icon="x" aria-hidden="true"></span></button></div>
+ <div id="tools" class="nearLeft">
+  <div class="grip" title="Перетащить панель"></div>
+<button id="wide" aria-label="Развернуть меню"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 12h8M4 19h16m-4-10 3 3-3 3"/></svg></button>
+  <button id="share" data-icon="share" aria-label="Поделиться картой"></button>
+  <button id="north" aria-label="Север вверх · вид сверху" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 5 15 12 12 19 9 12Z"/><path fill="currentColor" d="M12 5 15 12H9Z"/></svg></button>
+  <button id="home" aria-label="Вернуться к Плаза СПА"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+ <path d="M9.5 7.8h3.8a3.6 3.6 0 0 1 0 7.2h-1.5l-2.3 3V7.8Z"/>
+ <circle cx="12" cy="2" r="1.35"/><circle cx="12" cy="2" r="1.35" transform="rotate(30 12 12)"/><circle cx="12" cy="2" r="1.35" transform="rotate(60 12 12)"/><circle cx="12" cy="2" r="1.35" transform="rotate(90 12 12)"/><circle cx="12" cy="2" r="1.35" transform="rotate(120 12 12)"/><circle cx="12" cy="2" r="1.35" transform="rotate(150 12 12)"/><circle cx="12" cy="2" r="1.35" transform="rotate(180 12 12)"/><circle cx="12" cy="2" r="1.35" transform="rotate(210 12 12)"/><circle cx="12" cy="2" r="1.35" transform="rotate(240 12 12)"/><circle cx="12" cy="2" r="1.35" transform="rotate(270 12 12)"/><circle cx="12" cy="2" r="1.35" transform="rotate(300 12 12)"/><circle cx="12" cy="2" r="1.35" transform="rotate(330 12 12)"/></svg></button>
+  <button id="drone" aria-pressed="false" aria-label="Передвижение"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+   <path d="M6 4h15m-7.5 0v4M2 7v5l7 1m-7-3 7 1m3 5-1 3m7-3 1 3M8 19h12l2-1"/>
+   <path d="M9 12a4 4 0 0 1 4-4h3c3 0 6 4 6 6 0 1.4-1.6 2-4 2h-5a4 4 0 0 1-4-4Zm7-4v5h5"/>
+  </svg></button>
+  <button id="mode" aria-label="Изменить вид"></button>
+<button id="sights" aria-expanded="false" aria-label="Достопримечательности"><!-- @license lucide-static v1.94.0 - ISC -->
+<svg aria-hidden="true"
+  class="lucide lucide-star"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z" />
+</svg>
+</button>
+  <button id="tagsMenu" data-icon="pin" data-pref="tags" aria-controls="preferences" aria-expanded="false" aria-label="Слои и терренкуры"></button>
+  <button id="timeMenu" data-icon="clock" data-pref="time" aria-controls="preferences" aria-expanded="false" aria-label="Время"></button>
+  <button id="cityMenu" data-icon="buildings" data-pref="city" aria-controls="preferences" aria-expanded="false" aria-label="Город"></button>
+
+  <button id="gyro" hidden aria-label="Гироскоп" aria-pressed="false"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><path d="M10.4 21.9a10 10 0 0 0 9.94-15.42M13.5 2.1a10 10 0 0 0-9.84 15.42"/></svg></button>
+
+<button id="photo" aria-label="Сделать снимок"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5h4L9 4h6l2 2.5h4a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7.5a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4"/></svg></button>
+  <button id="demo" aria-label="Демонстрация" aria-pressed="false"><!-- @license lucide-static v0.468.0 - ISC -->
+<svg aria-hidden="true"
+  class="lucide lucide-circle-play"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <circle cx="12" cy="12" r="10" />
+  <polygon points="10 8 16 12 10 16 10 8" />
+  <path class="pause" d="M10 15V9m4 6V9" />
+</svg></button>
  </div>
  <div id="cameraPad" role="group" aria-label="Управление камерой">
-  <button class="ds-button" data-variant="tertiary" type="button" id="altitude" aria-pressed="false" title="Показать высоту над землёй"><svg class="controlIcon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg?v=2#ri-landscape-line"></use></svg><i aria-hidden="true"></i><span>Над уровнем моря</span><strong>— м</strong></button>
+  <div class="grip" title="Перетащить панель"></div>
+  <button id="padFold" data-icon="fold" aria-expanded="true" aria-label="Свернуть управление картой"></button>
+  <div id="airspeed" class="instrument"><span>Скорость</span><strong>0</strong><small>км/ч</small><i aria-hidden="true"></i><span>До <b id="speedLimit"></b></span></div>
+  <button class="instrument" type="button" id="altitude" aria-pressed="true" title="Показать высоту над уровнем моря"><span>Высота</span><strong>—</strong><small>м</small><span class="reference">Над землёй</span></button>
+  <canvas id="miniMap" width="320" height="320" role="img" aria-label="Мини-карта по курсу движения, С — север"></canvas>
   <div id="flightGuide">
-   <button class="ds-button" data-variant="tertiary" type="button" data-key="KeyQ" aria-label="Q · Поворот влево"><kbd>Q</kbd><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg?v=2#ri-arrow-go-back-line"></use></svg></button>
-   <button class="ds-button" data-variant="tertiary" type="button" data-key="KeyW" aria-label="W · Вперёд"><kbd>W</kbd><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg?v=2#ri-arrow-up-line"></use></svg></button>
-   <button class="ds-button" data-variant="tertiary" type="button" data-key="KeyE" aria-label="E · Поворот вправо"><kbd>E</kbd><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg?v=2#ri-arrow-go-forward-line"></use></svg></button>
-   <button class="ds-button" data-variant="tertiary" type="button" data-key="KeyR" aria-label="R · Подняться"><kbd>R</kbd><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg?v=2#ri-arrow-up-double-line"></use></svg></button>
-   <button class="ds-button" data-variant="tertiary" type="button" data-key="KeyA" aria-label="A · Влево"><kbd>A</kbd><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg?v=2#ri-arrow-left-line"></use></svg></button>
-   <button class="ds-button" data-variant="tertiary" type="button" data-key="KeyS" aria-label="S · Назад"><kbd>S</kbd><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg?v=2#ri-arrow-down-line"></use></svg></button>
-   <button class="ds-button" data-variant="tertiary" type="button" data-key="KeyD" aria-label="D · Вправо"><kbd>D</kbd><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg?v=2#ri-arrow-right-line"></use></svg></button>
-   <button class="ds-button" data-variant="tertiary" type="button" data-key="KeyF" aria-label="F · Снизиться"><kbd>F</kbd><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg?v=2#ri-arrow-down-double-line"></use></svg></button>
-   <button class="ds-button" data-variant="tertiary" type="button" data-key="KeyZ" aria-label="Z · Сбавить скорость"><kbd>Z</kbd><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg?v=2#ri-subtract-line"></use></svg></button>
-   <button class="ds-button" data-variant="tertiary" type="button" data-key="KeyX" aria-label="X · Прибавить скорость"><kbd>X</kbd><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg?v=2#ri-add-line"></use></svg></button>
-   <button class="ds-button" data-variant="tertiary" type="button" data-key="KeyC" aria-label="C · Прожектор ночью"><kbd>C</kbd><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg?v=2#ri-sun-line"></use></svg></button>
-   <button class="ds-button walk-action" data-variant="tertiary" type="button" id="walkRun" aria-keyshortcuts="R" aria-pressed="false"><kbd>R</kbd> Бег</button>
-   <button class="ds-button walk-action" data-variant="tertiary" type="button" id="walkJump" aria-keyshortcuts="Space"><kbd>␣</kbd> Прыжок</button>
-   <output id="throttle" aria-label="Скорость полёта"><svg class="controlIcon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg?v=2#ri-flight-takeoff-line"></use></svg><strong></strong><span>км/ч</span></output>
+   <button id="walkRun" class="walk-action" aria-pressed="false" aria-label="Бег · R"><kbd>R</kbd> Бег</button>
+   <button id="walkJump" class="walk-action" aria-label="Прыжок · Пробел"><kbd>␣</kbd> Прыжок</button>
+   <button type="button" data-key="KeyQ" aria-label="Q · Поворот влево"><kbd>Q</kbd><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M5.82843 6.99955L8.36396 9.53509L6.94975 10.9493L2 5.99955L6.94975 1.0498L8.36396 2.46402L5.82843 4.99955H13C17.4183 4.99955 21 8.58127 21 12.9996C21 17.4178 17.4183 20.9996 13 20.9996H4V18.9996H13C16.3137 18.9996 19 16.3133 19 12.9996C19 9.68584 16.3137 6.99955 13 6.99955H5.82843Z"/></svg></button>
+   <button type="button" data-key="KeyW" aria-label="W · Вперёд"><kbd>W</kbd><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M13.0001 7.82843V20H11.0001V7.82843L5.63614 13.1924L4.22192 11.7782L12.0001 4L19.7783 11.7782L18.3641 13.1924L13.0001 7.82843Z"/></svg></button>
+   <button type="button" data-key="KeyE" aria-label="E · Поворот вправо"><kbd>E</kbd><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M18.1716 6.99955H11C7.68629 6.99955 5 9.68584 5 12.9996C5 16.3133 7.68629 18.9996 11 18.9996H20V20.9996H11C6.58172 20.9996 3 17.4178 3 12.9996C3 8.58127 6.58172 4.99955 11 4.99955H18.1716L15.636 2.46402L17.0503 1.0498L22 5.99955L17.0503 10.9493L15.636 9.53509L18.1716 6.99955Z"/></svg></button>
+   <button type="button" data-key="KeyR" aria-label="R · Подняться"><kbd>R</kbd><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 4.83582L5.79291 11.0429L7.20712 12.4571L12 7.66424L16.7929 12.4571L18.2071 11.0429L12 4.83582ZM12 10.4857L5.79291 16.6928L7.20712 18.107L12 13.3141L16.7929 18.107L18.2071 16.6928L12 10.4857Z"/></svg></button>
+   <button type="button" data-key="KeyA" aria-label="A · Влево"><kbd>A</kbd><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M7.82843 10.9999H20V12.9999H7.82843L13.1924 18.3638L11.7782 19.778L4 11.9999L11.7782 4.22168L13.1924 5.63589L7.82843 10.9999Z"/></svg></button>
+   <button type="button" data-key="KeyS" aria-label="S · Назад"><kbd>S</kbd><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M13.0001 16.1716L18.3641 10.8076L19.7783 12.2218L12.0001 20L4.22192 12.2218L5.63614 10.8076L11.0001 16.1716V4H13.0001V16.1716Z"/></svg></button>
+   <button type="button" data-key="KeyD" aria-label="D · Вправо"><kbd>D</kbd><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M16.1716 10.9999L10.8076 5.63589L12.2218 4.22168L20 11.9999L12.2218 19.778L10.8076 18.3638L16.1716 12.9999H4V10.9999H16.1716Z"/></svg></button>
+   <button type="button" data-key="KeyF" aria-label="F · Снизиться"><kbd>F</kbd><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 19.1642L18.2071 12.9571L16.7929 11.5429L12 16.3358L7.20712 11.5429L5.79291 12.9571L12 19.1642ZM12 13.5143L18.2071 7.30722L16.7929 5.89301L12 10.6859L7.20712 5.89301L5.79291 7.30722L12 13.5143Z"/></svg></button>
+   <button type="button" data-key="KeyZ" aria-label="Z · Снизить скорость"><kbd>Z</kbd><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M5 11V13H19V11H5Z"/></svg></button>
+   <button type="button" data-key="KeyX" aria-label="X · Увеличить скорость"><kbd>X</kbd><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M11 11V5H13V11H19V13H13V19H11V13H5V11H11Z"/></svg></button>
+   <button type="button" data-key="KeyC" aria-label="C · Прожектор на закате и ночью"><kbd>C</kbd><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 18C8.68629 18 6 15.3137 6 12C6 8.68629 8.68629 6 12 6C15.3137 6 18 8.68629 18 12C18 15.3137 15.3137 18 12 18ZM12 16C14.2091 16 16 14.2091 16 12C16 9.79086 14.2091 8 12 8C9.79086 8 8 9.79086 8 12C8 14.2091 9.79086 16 12 16ZM11 1H13V4H11V1ZM11 20H13V23H11V20ZM3.51472 4.92893L4.92893 3.51472L7.05025 5.63604L5.63604 7.05025L3.51472 4.92893ZM16.9497 18.364L18.364 16.9497L20.4853 19.0711L19.0711 20.4853L16.9497 18.364ZM19.0711 3.51472L20.4853 4.92893L18.364 7.05025L16.9497 5.63604L19.0711 3.51472ZM5.63604 16.9497L7.05025 18.364L4.92893 20.4853L3.51472 19.0711L5.63604 16.9497ZM23 11V13H20V11H23ZM4 11V13H1V11H4Z"/></svg></button>
+   <output id="throttle" aria-label="Заданная скорость"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M21.949 10.1118C22.1634 10.912 21.6886 11.7345 20.8884 11.9489L5.2218 16.1467C4.77856 16.2655 4.31138 16.0674 4.08866 15.6662L1.46582 10.9415L2.91471 10.5533L5.3825 12.9979L10.4778 11.6326L5.96728 4.55896L7.89913 4.04132L14.8505 10.4609L20.1119 9.05113C20.9121 8.83671 21.7346 9.31159 21.949 10.1118ZM4.00013 19H20.0001V21H4.00013V19Z"/></svg><strong></strong><span>км/ч</span></output>
   </div>
-  <button class="ds-button" data-variant="tertiary" id="plus" aria-label="Приблизить"><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg?v=2#ri-add-line"></use></svg></button>
-  <button class="ds-button" data-variant="tertiary" id="minus" aria-label="Отдалить"><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg?v=2#ri-subtract-line"></use></svg></button>
-  <button class="ds-button" data-variant="tertiary" id="leftTurn" aria-label="Повернуть влево"><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg?v=2#ri-arrow-go-back-line"></use></svg></button>
-  <button class="ds-button" data-variant="tertiary" id="tilt" aria-label="Изменить наклон"><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg?v=2#ri-landscape-line"></use></svg></button>
-  <button class="ds-button" data-variant="tertiary" id="rightTurn" aria-label="Повернуть вправо"><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg?v=2#ri-arrow-go-forward-line"></use></svg></button>
-<button class="ds-button" data-variant="tertiary" data-pan="0,1" aria-label="Сдвинуть вид вверх"><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg?v=2#ri-arrow-up-line"></use></svg></button><button class="ds-button" data-variant="tertiary" data-pan="1,0" aria-label="Сдвинуть вид влево"><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg?v=2#ri-arrow-left-line"></use></svg></button><button class="ds-button" data-variant="tertiary" data-pan="-1,0" aria-label="Сдвинуть вид вправо"><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg?v=2#ri-arrow-right-line"></use></svg></button><button class="ds-button" data-variant="tertiary" data-pan="0,-1" aria-label="Сдвинуть вид вниз"><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg?v=2#ri-arrow-down-line"></use></svg></button>
+  <button id="plus" data-icon="plus" aria-label="Приблизить"></button>
+  <button id="minus" data-icon="minus" aria-label="Отдалить"></button>
+  <button id="leftTurn" aria-label="Повернуть влево">↶</button>
+  <button id="tilt" aria-label="Изменить угол обзора"><svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 9-4 9 4-9 4zM12 2v9m-3-6 3-3 3 3m-6 3 3 3 3-3"/></svg></button>
+  <button id="rightTurn" aria-label="Повернуть вправо">↷</button>
+<button data-pan="0,1" aria-label="Сдвинуть вид вверх">↑</button><button data-pan="1,0" aria-label="Сдвинуть вид влево">←</button><button data-pan="-1,0" aria-label="Сдвинуть вид вправо">→</button><button data-pan="0,-1" aria-label="Сдвинуть вид вниз">↓</button>
  </div>
- <div>
-  <button class="ds-button" data-variant="tertiary" id="gyro" hidden aria-label="Гироскоп" aria-pressed="false"><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg?v=2#ri-rotate-lock-line"></use></svg></button>
-
-  <button class="ds-button" data-variant="tertiary" id="demo" aria-label="Запустить демонстрацию" aria-pressed="false"><svg class="controlIcon iconOff" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg?v=2#ri-play-circle-line"></use></svg><svg class="controlIcon iconOn" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg?v=2#ri-pause-circle-line"></use></svg></button>
+ <div id="mapActions">
+  <button id="info" data-icon="info" aria-label="О проекте" aria-haspopup="dialog"></button>
+  <button id="settings" data-icon="sliders" data-pref="pilot" aria-controls="preferences" aria-expanded="false" aria-label="Настройки"></button>
  </div>
-</nav><div id="walkBar" hidden><button class="ds-button" data-variant="tertiary" id="mapBack">Карта</button><button class="ds-button" data-variant="tertiary" id="takeOff">Дрон</button><button class="ds-button" data-variant="tertiary" id="walkAudio" aria-label="Звуки прогулки и сигналы машин" aria-pressed="true"><svg class="controlIcon iconOn" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg?v=2#ri-volume-up-line"></use></svg><svg class="controlIcon iconOff" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg?v=2#ri-volume-mute-line"></use></svg></button><span class="walk-help">WASD · R — бег · Пробел — прыжок</span></div>
-<div id="walkView" aria-hidden="true"></div><div id="rideNotice" role="status" hidden></div><div id="walkWarning" role="status" hidden>Машина ждёт. Освободи проезд.</div><div id="pedestrianLine" role="status" hidden></div><div id="sensorNotice" role="status" hidden></div>
-<span id="fps" hidden></span><div id="bar"></div><div id="tip">Левая кнопка — вращение и наклон · Правая — сдвиг · Колесо — масштаб</div><div id="card" hidden></div><div id="vehicleHint" role="status" hidden><strong></strong><span></span></div><div id="objectHint" aria-hidden="true" hidden></div><footer><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · <a href="cars/" target="_blank" rel="noopener">Автомобили</a></footer>
-<button class="ds-button" data-variant="tertiary" id="settingsButton" aria-haspopup="dialog" aria-controls="settingsPanel" aria-expanded="false" aria-label="Настройки"><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg?v=2#ri-equalizer-line"></use></svg></button>
-<button class="ds-button" data-variant="tertiary" id="info" aria-haspopup="dialog" aria-controls="mapHelp" aria-label="О проекте"><svg class="controlIcon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg?v=2#ri-information-line"></use></svg></button>
-<dialog class="ds-dialog" id="mapHelp" aria-labelledby="helpTitle">
- <div class="helpHead"><h2 id="helpTitle">О проекте</h2><button class="ds-button" data-variant="tertiary" id="close" aria-label="Закрыть"><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg?v=2#ri-close-line"></use></svg></button></div>
+</nav>
+<section id="travel" aria-label="Передвижение" hidden>
+ <div id="tripList">
+ <strong>Передвижение</strong>
+ <button data-trip="walk">Пешком <small>до 15 км/ч</small></button>
+ <button data-trip="bike">Велосипед <small>до 30 км/ч</small></button>
+ <button data-trip="moto">Мотоцикл <small>до 100 км/ч</small></button>
+ <button id="chooseCar" aria-controls="garage"><span id="carLabel">Автомобиль</span><small>Выбрать ›</small></button>
+ <button data-trip="eagle">Орёл <small>до 100 км/ч</small></button>
+ <button data-trip="quad">Квадрокоптер <small>до 200 км/ч</small></button>
+ <button data-trip="drone">Вертолёт <small>до 300 км/ч</small></button>
+ <button data-trip="plane">Самолёт Су-27 <small>до 1 235 км/ч</small></button>
+ <button data-trip="map">Вернуться к карте</button>
+ <p>Орёл взлетает с памятника № 106 по W, ↑ или R. R — набор высоты, Page Down — снижение. Удерживайте F для пике, отпустите для выхода. Колесо меняет дистанцию во всех режимах. Прокрутите вперёд для вида от первого лица. Зажмите кнопку мыши для обзора.</p>
+ <p>Пешком A и D — шаг в сторону, на велосипеде, мотоцикле и автомобиле — поворот руля. W — вперёд, S — назад или торможение.</p>
+ <p>Z и X меняют скорость, самолёт летит вперёд автоматически. Поворот на самолёте — A и D, на квадрокоптере и вертолёте — Q и E.</p>
+ </div>
+ <div id="garage" hidden>
+  <button id="garageBack">‹ Передвижение</button>
+  <strong>Выберите машину</strong>
+  <div id="carGrid"></div>
+ </div>
+</section>
+<output id="photoStatus" hidden></output><section id="preferences" aria-labelledby="prefTitle" hidden><strong id="prefTitle"></strong></section><div id="sensorNotice" role="status" hidden></div>
+<span id="fps" hidden></span><div id="bar"></div><div id="tip">Левая кнопка — вращение и наклон · Правая — сдвиг · Колесо — масштаб</div><div id="card" hidden></div>
+<div id="rideNotice" role="status" hidden></div><div id="walkWarning" role="status" hidden>Машина ждёт. Освободи проезд.</div>
+<div id="pedestrianLine" role="status" hidden></div>
+<div id="vehicleHint" role="status" hidden><strong></strong><span></span></div><div id="objectHint" aria-hidden="true" hidden></div><footer><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></footer>
+<dialog id="mapHelp" aria-labelledby="helpTitle">
+ <div class="helpHead"><h2 id="helpTitle">О карте</h2><button id="close" data-icon="x" aria-label="Закрыть"></button></div>
  <div class="helpBody">
-  <section class="projectIntro">
-   <h3>Кисловодск в 3D</h3>
-   <p>Гуляйте по городу, изучайте парк с высоты и находите санатории по названию. В режиме «Пешком» можно запрыгнуть на крышу машины и проехать по улицам. Пробел возвращает на землю.</p>
-   <div class="projectLinks">
-    <a href="./survey.html" id="surveyLink" target="_blank" rel="noopener"><svg class="controlIcon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg?v=2#ri-map-pin-2-line"></use></svg>Журнал сверки улиц</a>
-    <a href="https://kispark.ru/routes/" target="_blank" rel="noopener"><svg class="controlIcon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg?v=2#ri-route-line"></use></svg>Маршруты парка</a>
-   </div>
-  </section>
-  <details>
+ <p><a id="surveyLink" target="_blank" rel="noopener" href="survey.html">Журнал сверки улиц</a></p>
+ <p>Пешком нажмите R для бега и пробел для прыжка. Запрыгните на крышу движущегося автомобиля для поездки по его маршруту.</p>
+  <details open>
    <summary>Управление мышью и жестами</summary>
    <p><strong>Мышь.</strong> <span id="mouseHelp">Левой кнопкой поворачивайте и наклоняйте карту. Правой перемещайте её.</span> Колесо меняет масштаб.</p>
    <p><strong>Сенсорный экран.</strong> Ведите одним пальцем, чтобы повернуть или наклонить карту. Перемещайте её двумя пальцами. Разведите их для приближения или сведите для отдаления.</p>
-   <p><strong>На iPad</strong> можно включить гироскоп на правой панели. Разрешите доступ к датчику и наклоняйте планшет. Повторное нажатие отключит гироскоп.</p>
+   <p><strong>На iPad</strong> можно включить гироскоп на боковой панели. Разрешите доступ к датчику и наклоняйте планшет. Повторное нажатие отключит гироскоп.</p>
   </details>
   <details>
-   <summary>Клавиатура в полноэкранном режиме</summary>
-   <p>Разверните карту кнопкой в правом верхнем углу. Удерживайте клавиши для плавного движения. В горизонтальном полёте камера сохраняет высоту и приподнимается перед склоном. Колесо в полноэкранном режиме меняет масштаб втрое медленнее. Чтобы повернуть в полёте, зажмите <span id="turnKey">левую</span> кнопку мыши и ведите её в сторону. При разгоне камера слегка наклоняется, а при остановке выравнивается.</p>
+   <summary>Управление в полёте</summary>
+   <p>Нажмите кнопку с вертолётом и выберите «Квадрокоптер», «Вертолёт» или «Самолёт». Курс самолёта меняют A и D, квадрокоптера и вертолёта — Q и E. Чтобы осмотреться, ведите мышью с зажатой кнопкой или пальцем. Отпустите, и взгляд плавно вернётся вперёд. Колесо и перемещение карты работают после выхода из полёта. Нажмите на высотомер, чтобы переключаться между высотой над уровнем моря и над землёй.</p>
    <dl>
-    <dt>W / S или ↑ / ↓</dt><dd>Вперёд и назад</dd>
-    <dt>A / D или ← / →</dt><dd>Влево и вправо</dd>
+    <dt>W / S или ↑ / ↓</dt><dd>Самолёт — увеличить или снизить скорость. Квадрокоптер и вертолёт — вперёд и назад.</dd>
+    <dt>A / D или ← / →</dt><dd>Боковое движение на квадрокоптере и вертолёте. На самолёте — поворот.</dd>
     <dt>R или Page Up</dt><dd>Вертикально вверх</dd>
     <dt>F или Page Down</dt><dd>Вертикально вниз</dd>
-    <dt>Q / E или Shift + ← / →</dt><dd>Поворот на месте влево и вправо</dd>
-    <dt>Z / X</dt><dd>Изменить горизонтальную скорость от 110 до 1310 км/ч с шагом 100 км/ч.</dd>
-    <dt>C</dt><dd>Включить или выключить прожектор ночью. Свет направлен по взгляду камеры.</dd>
+    <dt>Q / E или Shift + ← / →</dt><dd>Повернуть на квадрокоптере и вертолёте</dd>
+    <dt>Z / X</dt><dd>Скорость до 200 км/ч на квадрокоптере, до 300 км/ч на вертолёте и до 1 235 км/ч (1 Мах) на самолёте. Шаг до 50 — 10, до 300 — 50, затем 100 км/ч. Спидометр показывает скорость над землёй.</dd>
+    <dt>C</dt><dd>Автомобиль и мотоцикл — клаксон. Велосипед — звонок. Орёл — крик. Су-27 — тепловые ловушки. Квадрокоптер и вертолёт — прожектор по направлению взгляда на закате и ночью.</dd>
     <dt>Shift + ↑ / ↓</dt><dd>Наклон</dd>
    </dl>
   </details>
   <details>
    <summary>Поиск, метки и настройки</summary>
-   <p>Разверните меню «Кисловодск» вверху слева. За заголовок его можно перетащить.</p>
-   <p><strong>Достопримечательности.</strong> Введите название, улицу или номер из списка. Выберите место для перелёта. Очистите поиск, чтобы вернуться к списку. Листайте список стрелками или колесом мыши. Кнопка «Сбросить» снимает выделение.</p>
-   <p><strong>Слои.</strong> Включите терренкуры и подписи зданий в меню «Кисловодск». Нажмите на название маршрута, чтобы увидеть его целиком. На общих участках цвета чередуются. Номера станций видны при приближении к отдельному маршруту. В пешем режиме переходите реки по мостам.</p>
-   <p><strong>Настройки.</strong> Нажмите кнопку с ползунками в правом нижнем углу карты. В разделе «Время» выберите время суток, сезон и плотность движения. При 0% машины исчезнут. Переключатель «Пешеходы» показывает или скрывает людей на дорожках. В разделе «Город» можно менять цвета, видимость объектов, качество текстур и дальность обзора. В полном экране справа внизу показана частота кадров (FPS). Сравнивайте её во время движения.</p><p><strong>Управление.</strong> Здесь можно поменять кнопки мыши местами, изменить скорость полёта с клавиатуры и силу наклона камеры. При 0% наклон отключается. Когда Земля целиком в кадре, её можно вращать левой кнопкой мыши. При снижении камера вернётся к Кисловодску. Инверсия меняет направление поворота и наклона мышью или одним пальцем по каждой оси отдельно.</p>
+   <p>Нажмите звезду на левой панели, чтобы открыть поиск и достопримечательности. За заголовок его можно перетащить.</p>
+   <p><strong>Достопримечательности.</strong> Введите название, улицу или номер из списка. Выберите место для перелёта. Очистите поиск, чтобы вернуться к списку. Прокручивайте список колесом мыши или листайте стрелками внизу. Кнопка «Сбросить» снимает выделение.</p>
+   <p><strong>Слои и терренкуры.</strong> Нажмите значок метки под звёздочкой слева и включите нужные категории. Ниже можно выбрать один или несколько терренкуров. Цвета на дорожках совпадают с отметками у переключателей. Для поиска нажмите звезду и введите название места, улицу либо номер из списка достопримечательностей. Нажмите на метку для перехода к месту, на здание — чтобы увидеть название.</p>
+   <p><strong>Левая панель.</strong> В разделе «Время» выберите время суток, сезон и плотность движения. При 0% машины исчезнут. В разделе «Город» можно менять цвета, видимость слоёв, качество текстур и дальность обзора. В полёте справа внизу показана частота кадров (FPS). Сравнивайте её во время движения.</p><p><strong>Управление.</strong> Нажмите значок с ползунками, чтобы поменять кнопки мыши местами, изменить скорость полёта с клавиатуры и силу наклона камеры. При 0% наклон отключается. Когда Земля целиком в кадре, её можно вращать левой кнопкой мыши. При снижении камера вернётся к Кисловодску. Инверсия меняет направление поворота и наклона мышью или одним пальцем по каждой оси отдельно.</p>
   </details>
   <details>
    <summary>Навигация, демонстрация и ссылки</summary>
-   <p>Кнопка дрона справа открывает карту на весь экран и показывает клавиши полёта. Нажмите повторно, чтобы вернуть панель навигации. Панель внизу слева управляет движением, масштабом, наклоном и поворотом. Компас разворачивает карту севером вверх и переключает вид сверху. Повторное нажатие возвращает наклон. Кнопка с буквой P переносит к «Плаза СПА».</p>
-   <p><strong>Демонстрация.</strong> Нажмите кнопку воспроизведения справа, чтобы начать облёт выбранной точки. Та же кнопка ставит облёт на паузу и возобновляет его. Если панели скрылись, пошевелите мышью или коснитесь карты.</p>
-   <p><strong>Поделиться картой.</strong> Кнопка справа создаёт ссылку с текущим ракурсом, выбранным местом и настройками.</p>
+   <p>Кнопка с вертолётом открывает выбор режима движения. Для выхода нажмите на вертолёт ещё раз. Мини-карта плавно меняет масштаб по текущей скорости и высоте над землёй. Стрелка над кнопками внизу слева сворачивает и разворачивает панель. Панель управляет движением, масштабом, наклоном и поворотом. Слева компас возвращает север наверх, а кнопка с прицелом переносит к «Плаза СПА».</p>
+   <p><strong>Демонстрация.</strong> Нажмите кнопку воспроизведения слева, чтобы начать облёт выбранной точки. В полёте включается автоматический маршрут между достопримечательностями, на земле — движение с обходом препятствий. Нажмите ещё раз или возьмите управление, чтобы завершить автопилот. Закрытие полного экрана сохраняет режим. Если панели скрылись, пошевелите мышью или коснитесь карты.</p>
+   <p><strong>Поделиться картой.</strong> Кнопка слева создаёт ссылку с текущим ракурсом, выбранным местом и настройками.</p>
   </details>
   <details>
    <summary>Техническая информация</summary>
    <p><strong>Здания.</strong> Контуры и фасады приближённые. Там, где нет измерений, высота рассчитана по этажности или оценена по типу и площади здания. Списки мест могут быть неполными.</p>
    <p><strong>Цвета.</strong> В режиме «Реальные цвета» рельеф показан с сезонной коррекцией. Для 2 625 крыш цвет оценён по снимку Sentinel-2 от 22 октября 2025 года с разрешением 10 м. Для остальных типовых зданий выбран серый цвет. Крыши «Плазы» смоделированы по фотографиям. В схематическом режиме цвет крыши обозначает тип здания.</p>
    <p><strong>Свет и движение.</strong> Направление теней зависит от координат города и выбранного времени. Для лета расчёт выполнен на 15 июля, для зимы — на 15 января. Облака, положение Луны, трафик, озеленение, освещение и цвета улиц и фасадов условны.</p>
-   <p>Скачать данные модели — <a href="city.json?v=13" download>Данные 3D</a> · <a href="roofs.json" download>Оценки цвета</a></p>
+   <p>Скачать данные модели — <a href="city.json?v=12" download>Данные 3D</a> · <a href="roofs.json" download>Оценки цвета</a></p>
   </details>
   <details>
    <summary>Источники и авторские права</summary>
@@ -123,67 +234,11 @@
 <p>Высоты и ширина улиц обработаны с помощью <a target="_blank" rel="noopener" href="https://github.com/shalenchanka/Tyaicoon/tree/721dc5d8df65b2491c7d28ebcdaca1ee110d7509">Tyaicoon</a> © 2026 Viktoryia Shalenchanka, GPLv3+. Визуализация разработана отдельно.</p>
    <p>Рельеф города, окрестностей и Эльбруса — <a target="_blank" rel="noopener" href="https://registry.opendata.aws/terrain-tiles/">Mapzen Terrain Tiles</a> (SRTM, USGS, NASA). Снимки — <a target="_blank" rel="noopener" href="https://dataspace.copernicus.eu/data-collections/copernicus-sentinel-missions/sentinel-2">Sentinel-2</a>. Снимок окрестностей от 23 августа 2025 года. Contains modified Copernicus Sentinel data (2025). Текстуры поверхности — Poly Haven (CC0). Земля и Кавказ — NASA Earth Observatory, Blue Marble, GIBS. <a href="lab-license.txt" target="_blank" rel="noopener">Lucide Lab</a>.</p>
    <p>Здания и памятники воссозданы по открытым картам и фотографиям разных лет. Для Старого озера использованы <a target="_blank" rel="noopener" href="https://kavkaz.mk.ru/photo/gallery/66372-1305635.html">фотографии июля 2026 года</a>.</p>
-   <p>Лицензии — <a href="three-license.txt">Three.js</a> · <a href="survey-ui/LICENSE-RemixIcon.txt">Remix Icon</a></p>
+   <p>Лицензии — <a href="three-license.txt">Three.js</a> · <a href="lucide-license.txt">Значки Lucide</a></p>
   </details>
  </div>
  <div class="helpContact"><a target="_blank" rel="noopener noreferrer" href="https://github.com/mxmsmnv/kislovodsk-3d">Проект на GitHub</a></div>
-</dialog>
-<dialog class="ds-dialog" id="settingsPanel" aria-labelledby="settingsTitle">
- <div class="settingsHead">
-  <h2 id="settingsTitle">Настройки</h2>
-  <button class="ds-button" data-variant="tertiary" id="settingsClose" aria-label="Закрыть настройки"><svg class="controlIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg?v=2#ri-close-line"></use></svg></button>
- </div>
- <div id="options" role="group" aria-label="Раздел настроек">
-  <button class="ds-button" data-variant="tertiary" aria-controls="timeSettings" aria-pressed="true"><svg class="controlIcon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg?v=2#ri-time-line"></use></svg><span>Время</span></button>
-  <button class="ds-button" data-variant="tertiary" aria-controls="citySettings" aria-pressed="false"><svg class="controlIcon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg?v=2#ri-building-2-line"></use></svg><span>Город</span></button>
-  <button class="ds-button" data-variant="tertiary" aria-controls="pilot" aria-pressed="false"><svg class="controlIcon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg?v=2#ri-gamepad-line"></use></svg><span>Управление</span></button>
- </div>
- <div id="settingsBody">
- <div id="timeSettings">
-<div id="clock"><div><strong>Время суток</strong><output>13:00</output></div>
-<input id="hour" type="range" min="0" max="1439" step="1" value="780" aria-label="Время суток">
-<div id="presets"><button class="ds-button" data-variant="tertiary" data-hour="7"><svg class="controlIcon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg?v=2#ri-sun-foggy-line"></use></svg><span>Утро</span></button><button class="ds-button" data-variant="tertiary" data-hour="13"><svg class="controlIcon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg?v=2#ri-sun-line"></use></svg><span>День</span></button><button class="ds-button" data-variant="tertiary" data-hour="18"><svg class="controlIcon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg?v=2#ri-sun-cloudy-line"></use></svg><span>Закат</span></button><button class="ds-button" data-variant="tertiary" data-hour="23"><svg class="controlIcon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg?v=2#ri-moon-clear-line"></use></svg><span>Ночь</span></button></div>
-<div id="season" role="group" aria-label="Время года"><button class="ds-button" data-variant="tertiary" data-season="summer" aria-pressed="true">Лето</button><button class="ds-button" data-variant="tertiary" data-season="winter" aria-pressed="false">Зима</button></div></div>
-<section id="traffic">
-<h3><svg class="controlIcon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg?v=2#ri-car-line"></use></svg>Движение</h3>
-<div id="trafficViews" role="group" aria-label="Перейти к месту">
-<button class="ds-button" data-variant="tertiary" data-camera="-758,403,58,0.42,0.69">Переход</button>
-<button class="ds-button" data-variant="tertiary" data-camera="586,-131,63,0.49,0.58">Перекрёсток</button>
-<button class="ds-button" data-variant="tertiary" data-camera="45,-236,165,-1.08,0.55">Вокзал</button>
-</div>
-<label class="density" for="flow">Плотность трафика <b id="amount">500%</b></label>
-<input id="flow" aria-label="Плотность трафика" type="range" min="0" max="500" value="500" step="5"><div class="scale" aria-hidden="true"><span>0</span><span>100%</span><span>500%</span></div>
- <label class="toggle">Пешеходы<input class="ds-input" type="checkbox" id="pedestrianToggle" role="switch" checked></label>
-</section>
-</div>
-<section id="pilot" hidden>
- <h3><svg class="controlIcon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg?v=2#ri-flight-takeoff-line"></use></svg>Полёт на дроне</h3>
- <label for="leanPower">Наклон в полёте <output id="leanValue"></output></label>
- <input id="leanPower" type="range" min="0" max="100" step="5" aria-label="Наклон в полёте">
- <label for="flightSpeed">Скорость полёта <output id="speedValue"></output></label>
- <input id="flightSpeed" type="range" min="110" max="1310" step="10" aria-label="Скорость полёта, км/ч">
- <h3><svg class="controlIcon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg?v=2#ri-mouse-line"></use></svg>Мышь и жесты</h3>
- <label class="toggle">Поменять кнопки мыши местами<input class="ds-input" id="swapMouse" type="checkbox" role="switch"></label>
- <label class="toggle">Инверсия по горизонтали<input class="ds-input" id="reverseX" type="checkbox" role="switch"></label>
- <label class="toggle">Инверсия по вертикали<input class="ds-input" id="reverseY" type="checkbox" role="switch"></label>
-</section>
-<div id="citySettings" hidden>
-<section id="graphics">
-<h3><svg class="controlIcon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg?v=2#ri-landscape-line"></use></svg>Отображение</h3>
- <label for="quality">Текстуры дорог и рельефа</label>
- <select class="ds-input" id="quality"><option value="low">Низкое качество</option><option value="medium">Среднее качество</option><option value="high" selected>Высокое качество</option></select>
- <label for="viewRange">Дальность обзора <output id="viewValue">100%</output></label>
- <input id="viewRange" type="range" min="25" max="100" step="5" value="100">
-</section>
-<div id="cityLayers"></div>
-<h3 id="buildingTypes">Типы зданий</h3>
-<div id="buildingLayers"></div>
-</div>
-</div>
-
-
-</dialog>
-<script type="module" src="scene.js?v=349"></script></body></html>
+</dialog><script src="icons.js?v=350"></script><script type="module" src="scene.js?v=355"></script></body></html>
 
 
 

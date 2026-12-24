@@ -1,0 +1,409 @@
+import * as T from './three.module.min.js'
+
+const {sin,cos,PI,max,min,exp}=Math
+const {lerp:mix,smoothstep:smooth,clamp}=T.MathUtils
+const V=T.Vector3
+const v=(...p)=>new V(...p)
+
+// Four vanes share an atlas. Flight feathers have broken bars and worn tips,
+// while shorter coverts and the golden hackles have finer, tapered markings.
+function plumage(random){
+ const c=document.createElement('canvas'),g=c.getContext('2d')
+ c.width=1024;c.height=768
+ for(let tile=0;tile<4;tile++){
+  g.save();g.translate(tile*256,0)
+  g.beginPath();g.rect(0,0,256,768);g.clip()
+  const wash=g.createLinearGradient(0,0,256,0)
+  for(const [x,col] of [[0,'#e1c59e'],[.11,'#bcafa2'],[.44,'#e1dcd5'],[.51,'#99897a'],[.62,'#dcd3c9'],[.93,'#aea198'],[1,'#eed0a6']])wash.addColorStop(x,col)
+  g.fillStyle=wash;g.fillRect(0,0,256,768)
+  for(const s of [-1,1]){
+   for(let j=0;j<1750;j++){
+    const y=random()*940-172
+    const bands=tile<2?sin(y*.051+tile+.6*sin(y*.021))*.5+.5:0
+    const dark=random()<.47
+    g.strokeStyle=dark?'#1f130c':'#fff0ce'
+    g.globalAlpha=random()*.33+(dark?bands*.14:0)
+    g.lineWidth=.5+random()*1.7
+    g.beginPath();g.moveTo(128,y)
+    g.quadraticCurveTo(128+s*85,y+39,128+s*132,y+130+random()*19)
+    g.stroke()
+   }
+  }
+  g.globalAlpha=1
+  const fade=g.createLinearGradient(0,0,0,768)
+  for(const [x,col] of [[0,'#180d07c9'],[.56,'#180f0920'],[.74,'#f8eaca14'],[.91,tile<2?'#190f0b65':'#66401b22'],[.985,'#fbe0b334'],[1,'#ffe9b680']])fade.addColorStop(x,col)
+  g.fillStyle=fade;g.fillRect(0,0,256,768)
+  for(let i=0;i<2;i++){
+   g.fillStyle=i?'#fff5cd9c':'#392515be'
+   g.beginPath();g.moveTo(121+i*5,0);g.lineTo(128,744);g.lineTo(130+i*3,0);g.fill()
+  }
+  // Narrow barb separations along the trailing edges.
+  g.globalCompositeOperation='destination-out'
+  for(let i=0;i<46;i++){
+   const x=random()<.5?0:256,y=270+random()*520
+   g.beginPath();g.moveTo(x,y);g.lineTo(x+(x?-1:1)*(9+random()**3*65),y-random()*64)
+   g.lineTo(x,y+random()*8+1);g.fill()
+  }
+  g.restore()
+ }
+ const map=new T.CanvasTexture(c)
+ map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
+ return new T.MeshStandardMaterial({map,bumpMap:map,bumpScale:.00048,vertexColors:true,side:T.DoubleSide,roughness:.72,alphaTest:.47})
+}
+function mesh(parent,geo,mat,x=0,y=0,z=0){
+ const m=new T.Mesh(geo,mat)
+ m.position.set(x,y,z);parent.add(m);return m
+}
+function group(parent,x=0,y=0,z=0){
+ const g=new T.Group();g.position.set(x,y,z);parent.add(g);return g
+}
+function batch(parent,material,random){
+ const pos=[],uv=[],colors=[],index=[]
+ function feather(a,b,side,width,tint,arch=.005,bow=0,slim=false){
+  const c=new T.Color(tint).multiplyScalar(.92+random()*.23)
+  const long=a.distanceTo(b)>.305
+  const tile=(long?0:2)+Math.floor(random()*2)
+  const skew=(random()-.5)*.24
+  const normal=side.clone().cross(b.clone().sub(a)).normalize()
+  if(normal.y<0)normal.negate()
+  const base=pos.length/3,delta=b.clone().sub(a)
+  for(let i=0;i<=12;i++){
+   const t=i/12
+   const span=width*(slim?1-.38*smooth(t,.48,.96):1)*Math.pow(max(.0001,1-t**4),.47)*(.52+.48*smooth(t,0,.32))
+   for(let j=0;j<=4;j++){
+    const u=j/2-1
+    const p=a.clone().addScaledVector(delta,t).addScaledVector(side,span*u*(1+u*skew)+bow*sin(PI*t))
+    p.y+=arch*sin(PI*t)
+    p.addScaledVector(normal,-span*(.14*u*u+.035*Math.abs(u)))
+    pos.push(...p.toArray());uv.push((tile+.014+.972*j/4)/4,1-t)
+    const light=(.69+.31*smooth(t,.22,.74))*(1-.14*u)
+    colors.push(c.r*light,c.g*light,c.b*light)
+    const k=base+5*i+j
+    if(i&&j)index.push(k-6,k-1,k,k-6,k,k-5)
+   }
+  }
+ }
+ function finish(){
+  const geo=new T.BufferGeometry()
+  for(const [key,data,size] of [['position',pos,3],['uv',uv,2],['color',colors,3]])geo.setAttribute(key,new T.Float32BufferAttribute(data,size))
+  geo.setIndex(index);geo.computeVertexNormals()
+  const m=mesh(parent,geo,material)
+  m.frustumCulled=false
+  return m
+ }
+ return {feather,finish}
+}
+
+// Shoulder, elbow and wrist bend in sequence. Folded vanes lie along the flanks.
+function wing(parent,sign,material,random){
+ const root=group(parent,sign*.066,.042,-.13)
+ root.scale.x=sign
+ const {feather,finish}=batch(root,material,random)
+ const ends=[[.79,-.054],[.92,-.074],[1.026,-.036],[1.079,.057],[1.09,.171],[1.058,.279],[1.008,.366],[.931,.42],[.862,.444],[.792,.45]]
+ ends.forEach(([x,z],i)=>{
+  const a=v(.53-i*.006,.004,.023+i*.012),b=v(x+random()*.008,-.023+.026*cos(i*.61),z)
+  feather(a,b,v(a.z-z,0,x-a.x).normalize(),.057,i<7?'#4c433f':'#766658',.022,-.032,true)
+ })
+ for(let i=0;i<18;i++){
+  const t=i/17,x=.018+.521*t
+  feather(v(x,.009,.048),v(x+.034+.167*t,-.021,.37+.093*sin(PI*t)+.043*t+random()*.014),v(1,0,-.32),.043,'#887565',.028,.013)
+ }
+ for(let row=0;row<5;row++){
+  const n=19+row*2
+  for(let i=0;i<n;i++){
+   const t=i/(n-1),x=.646*t,lead=.038*sin(PI*t)-.057*t-.023*sin(2*PI*t)
+   const y=.024+row*.008+.022*sin(PI*t)+random()*.002
+   feather(v(x*.96,y,lead),v(x+.026+t*(.15-.021*row),y-.013,lead+(.318-row*.049+random()*.033)*(1-.28*t)),v(1,0,-.26),.032-row*.001,['#684f40','#745843','#7b5c43','#69503b','#5b4431'][row],.014)
+  }
+ }
+ const m=finish(),attr=m.geometry.attributes.position,rest=attr.array.slice()
+ attr.setUsage(T.DynamicDrawUsage)
+ const spanSteps=72,step=1.2/spanSteps
+ const sx=new Float32Array(spanSteps+1),sy=sx.slice(),sz=sx.slice(),twist=sx.slice()
+ let folded=false
+ return (spread,beat,phase,bank,t,climb)=>{
+  if(!spread&&folded)return
+  folded=!spread
+  // Shorter power stroke, longer recovery. Integrate the bending span in
+  // metres so the outer primaries lag the wrist without stretching.
+  const stroke=phase+.21*cos(phase)
+  const recovery=smooth(cos(stroke),-.55,.85)
+  const gust=.036*sin(2.07*t+sign*.49)+.017*sin(3.43*t+sign)
+  const lift=.12+gust+sign*bank*.14+climb*.12
+  for(let j=0;j<=spanSteps;j++){
+   const x=j*step,wrist=smooth(x,.38,.77),tip=smooth(x,.64,1.08)
+   const delay=x*.57+wrist*.49+tip*.41
+   const flex=sin(stroke-delay)
+   const angle=lift-.18*smooth(x,.16,.53)+.22*wrist+.07*tip+
+    beat*((.64+.23*wrist)*flex-.43*wrist*recovery+.18*tip*sin(stroke-1.6))
+   const sweep=beat*recovery*(.16+.5*wrist)+.035*bank*sign
+   twist[j]=beat*(.21+.53*wrist)*cos(stroke-delay)+.045*tip*sin(t*4.4+sign)
+   if(!j)continue
+   sx[j]=sx[j-1]+step*cos(angle)*cos(sweep)
+   sy[j]=sy[j-1]+step*sin(angle)
+   sz[j]=sz[j-1]+step*cos(angle)*sin(sweep)
+  }
+  const p=attr.array
+  for(let k=0;k<p.length;k+=3){
+   const x=rest[k],y=rest[k+1],z=rest[k+2],f=smooth(z,0,.38)
+   const u=clamp(x/step,0,spanSteps-.001),j=Math.floor(u),a=u-j
+   const torsion=mix(twist[j],twist[j+1],a)
+   const chord=z-.087
+   const ripple=smooth(x,.72,1.01)*(.005+beat*.013)*sin(phase*2+z*28+sign*.45)
+   p[k]=mix(.009+.036*sin(PI*f)+y*.46-.049*x,mix(sx[j],sx[j+1],a)+min(x,0),spread)
+   p[k+1]=mix(.027-.151*f-.074*x+y*.48,mix(sy[j],sy[j+1],a)+y*cos(torsion)-chord*sin(torsion)+ripple,spread)
+   p[k+2]=mix(.47*x+.27*z,mix(sz[j],sz[j+1],a)+.087+chord*cos(torsion)+y*sin(torsion),spread)
+  }
+  attr.needsUpdate=true
+  root.rotation.y=-(1-spread)*spread*.85
+  m.geometry.computeVertexNormals()
+ }
+}
+function anatomy(parent,random){
+ const feathers=plumage(random)
+ const sphere=new T.SphereGeometry(1,28,18)
+ function oval(g,x,y,z,w,h,d,color){
+  const m=mesh(g,sphere,new T.MeshStandardMaterial({color,roughness:.79}),x,y,z)
+  m.scale.set(w,h,d);return m
+ }
+ function tube(g,points,r,color){
+  const path=new T.CatmullRomCurve3(points.map(a=>v(...a)))
+  const geom=new T.TubeGeometry(path,12,r,8,false),p=geom.attributes.position
+  for(let i=0;i<=12;i++){
+   const center=path.getPointAt(i/12)
+   for(let j=0;j<=8;j++){
+    const k=i*9+j,q=v().fromBufferAttribute(p,k).lerp(center,(i/12)**2*.97)
+    p.setXYZ(k,q.x,q.y,q.z)
+   }
+  }
+  mesh(g,geom,new T.MeshStandardMaterial({color}))
+ }
+ const body=group(parent),torso=group(body)
+ // Narrow the breast and mantle independently of the wing span and head.
+ torso.scale.set(.81,.84,1)
+ oval(torso,0,0,0,.124,.136,.312,0x382418)
+ oval(torso,0,.025,-.199,.092,.096,.141,0x56391e)
+ const neck=group(body,0,.053,-.245)
+ oval(neck,0,.019,-.041,.079,.081,.099,0x80502a)
+ neck.scale.set(.93,.88,1)
+ const bill=group(neck,0,.003,-.12)
+ oval(bill,0,0,0,.039,.028,.04,0xd99825)
+ tube(bill,[[0,0,-.008],[0,.002,-.041],[0,-.021,-.069],[0,-.044,-.066]],.028,0x362b22)
+ oval(bill,0,-.013,-.024,.025,.012,.033,0x96723f)
+ const eyes=[],feet=[],legs=group(parent)
+ for(const s of [-1,1]){
+  const eye=group(neck,s*.064,.025,-.094)
+  eyes.push(eye)
+  oval(eye,0,0,0,.012,.013,.013,0xc17a22)
+  oval(eye,s*.008,0,-.004,.006,.009,.009,0x120e0a)
+  oval(eye,s*.014,.004,-.005,.002,.002,.002,0xfffcdd)
+  oval(neck,s*.056,.047,-.089,.019,.008,.036,0x634529).rotation.x=.19
+  const foot=group(legs,s*.052,-.075,-.016)
+  feet.push(foot)
+  oval(foot,0,-.093,0,.039,.118,.046,0x51341f)
+  oval(foot,0,-.198,0,.019,.058,.02,0xc48b31)
+  for(const x of [-1,0,1,2]){
+   const z=x===2?.059:-.084,dx=x===2?0:x*.033
+   tube(foot,[[0,-.24,0],[dx*.7,-.242,z*.47],[dx,-.251,z]],.012,0xd69d34)
+   tube(foot,[[dx,-.247,z*.78],[dx,-.249,z],[dx,-.274,z*1.14]],.008,0x271c14)
+  }
+ }
+ function mantle(g,center,rad,depth,rows,count,gold){
+  const {feather,finish}=batch(g,feathers,random)
+  for(let r=0;r<rows;r++){
+   const row=.36+2.19*r/rows
+   for(let j=0;j<count;j++){
+    const theta=row+random()*.105
+    const a=2*PI*(j+r*.618+random()*.49)/count
+    const point=t=>{
+     const radius=rad*sin(t)*(1+.009*random())
+     return v(radius*sin(a),radius*cos(a),-depth*cos(t)).add(center)
+    }
+    const tint=gold?(cos(a)>.1?'#da9d56':'#916031'):r<4?'#94623c':r<8?'#775238':'#594135'
+    feather(point(theta),point(theta+.245+random()*.095),v(cos(a),-sin(a),0),rad*5/count,tint,.0004,0,true)
+   }
+  }
+  finish()
+ }
+ mantle(torso,v(0,0,0),.144,.333,17,43,false)
+ const ruff=batch(torso,feathers,random)
+ for(let row=0;row<5;row++)for(let i=0;i<64;i++){
+  const a=2*PI*(i+row*.5+random()*.35)/64,depth=.283-.021*row+random()*.013
+  const point=(r,y,z)=>v(r*sin(a),y+r*cos(a),-z)
+  ruff.feather(point(.081+row*.009,.046-row*.009,depth),point(.123+row*.006,.026-row*.006,depth-.079-random()*.057),v(cos(a),-sin(a),0),.010,['#dca460','#c18948','#a67340','#875934','#745039'][row],.003,0,true)
+ }
+ ruff.finish()
+ mantle(neck,v(0,.019,-.041),.084,.106,16,49,true)
+ const tail=group(body,0,.008,.176)
+ const fan=batch(tail,feathers,random)
+ for(let j=0;j<12;j++){
+  const f=(j-5.5)/5.5
+  fan.feather(v(f*.044,.006,0),v(f*.146,-.012-.024*f*f,.375-.069*f*f),v(1,0,-.32*f),.034,'#59493d',.014)
+ }
+ fan.finish()
+ const wings=[-1,1].map(s=>wing(body,s,feathers,random))
+ return (t,age,bank,beat,phase,climb,dive)=>{
+  const spread=smooth(age,.15,.74),jump=smooth(age,.5,1.22),tuck=smooth(age,.84,1.76)
+  const crouch=sin(PI*smooth(age,0,.68)),push=sin(PI*smooth(age,.48,1.12))
+  body.rotation.x=.81*(1-jump)-crouch*.31+climb*jump+.03*beat*sin(phase)
+  body.scale.y=1+.016*sin(t*3.1)
+  body.position.y=-.082*crouch+.058*push
+  neck.position.y=.053+.034*(1-jump)
+  neck.rotation.x=-body.rotation.x*(.89-.6*dive)+.105*sin(t*1.84)+.14*jump
+  neck.rotation.y=(1-.77*jump)*(1-smooth(age,0,.47)+.25*jump)*1.32*Math.tanh(2.4*sin(t*1.13+.47))+.42*bank
+  neck.rotation.z=-bank*.74
+  for(const eye of eyes)eye.scale.y=1-.96*Math.pow(max(0,cos(t*1.91)),190)
+  legs.rotation.x=climb*tuck
+  legs.position.y=-.06*push+.045*dive-.005*(1-tuck)
+  legs.position.z=-.043*(1-tuck)
+  legs.scale.x=1-.5*dive
+  for(const foot of feet)foot.rotation.x=mix(-.18,-1.83,tuck)
+  tail.scale.x=(.64+.44*spread*(1-tuck)+.29*jump+.38*Math.abs(bank)+.3*beat)*(1-.59*dive)
+  tail.rotation.y=-bank*.34+.026*jump*sin(t*2.15)
+  tail.rotation.x=-.57*(1-jump)+.06+beat*.084*sin(phase-.76)-climb*(.44-.36*dive)+.034*jump*sin(2*t)
+  for(const update of wings)update(spread*(1-.89*dive),beat,phase,bank,t,climb)
+ }
+}
+
+// Positive sink is downward. Predict the distance needed to arrest descent,
+// including a frame of latency and terrain under both wings.
+export function diveControl(){
+ const brake=32
+ let sink=0,fold=0,boost=0,locked=false
+ return {
+  get fold(){return fold},
+  get boost(){return boost},
+  get active(){return fold>.002||sink>0},
+  step(dt,held,c,heading,pace,obstacles,trees){
+   if(!held)locked=false
+   const before=sink
+   if(held&&!locked){
+    const candidate=min(46,sink+dt*14)
+    const stop=candidate/brake
+    const forwardX=-sin(heading),forwardZ=-cos(heading)
+    const horizon=stop+.35
+    const travel=max(1,(pace+5)*horizon)
+    // Each obstacle must clear the descending arc at the time we reach it.
+    for(let d=0;d<=travel&&!locked;d+=1){
+     const x=c.x+d*forwardX,z=c.z+d*forwardZ
+     const t=min(stop,d/max(1,pace))
+     const loss=candidate*(t+.16)-.5*brake*t*t
+     for(const side of [-1,0,1]){
+      const floor=obstacles.floorAt(x+side*forwardZ,z-side*forwardX,trees)
+      if(c.y-loss<=floor+1.25){locked=true;break}
+     }
+    }
+   }
+   const dive=held&&!locked
+   sink=dive?min(46,sink+dt*14):max(0,sink-dt*brake)
+   const tucked=dive?1:.6*smooth(sink,0,46)
+   fold+=(tucked-fold)*(1-exp(-dt*(dive?3.8:3.2)))
+   boost+=(sink*.61-boost)*(1-exp(-dt*(dive?2.8:1.75)))
+   return (before+sink)*.5
+  }
+ }
+}
+
+export function goldenEagle(scene,[startX,perchY,startZ]){
+ let seed=814
+ const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+ const world=group(scene),bird=group(world)
+ const animate=anatomy(bird,random)
+ let dive,look,tilt,wide
+ let age,last,elapsed,phase,bank,pace,base,heading,climb,cameraDistance,zoomTarget,beat
+ const input={turn:0,lift:0,forward:0,zoom:0}
+ const clear=()=>{input.turn=input.lift=input.forward=input.zoom=0}
+ const start=()=>{if(age<0)age=0}
+ world.visible=false
+ return {
+  move({right,turn,lift,forward,zoom}){
+   if(forward>0||lift>0)start()
+   input.turn+=turn-right;input.lift+=lift;input.forward+=forward;input.zoom+=zoom
+  },
+  wheel(delta){
+   zoomTarget=clamp(zoomTarget*exp(clamp(delta,-240,240)*.00165),.45,3.8)
+  },
+  launch(code){
+   if(['KeyW','ArrowUp','KeyR','PageUp'].includes(code))start()
+  },
+  enter(){
+   world.visible=true;clear();dive=diveControl()
+   wide=look=tilt=last=elapsed=phase=bank=pace=climb=0;heading=PI-1.42;age=-1;beat=0;cameraDistance=zoomTarget=1
+   base=perchY
+   bird.position.set(startX,base+.321,startZ)
+   return {x:startX,z:startZ,y:base+.321,lens:1,turnFov:45}
+  },
+  get diving(){return dive.fold>.34},
+  exit(){world.visible=false},
+  update(t,c,pilot,obstacles,trees,held,tour){
+   const dt=last?clamp((t-last)/1000,0,.15):0
+   last=t;elapsed+=dt
+   if(age>=0)age+=dt
+   const spread=smooth(age,.15,.74),jump=smooth(age,.5,1.22),fly=smooth(age,.78,2.42)
+   // Bank back toward the valley before hitting the edge of the survey.
+   const margin=min(c.x+11360,6820-c.x,c.z+7300,6250-c.z)
+   const inward=Math.atan2(c.x,c.z)-heading
+   const avoid=clamp(Math.atan2(sin(inward),cos(inward))*2,-1,1)
+   const steering=mix(clamp(input.turn/max(.001,dt),-1,1),avoid,1-smooth(margin,85,180))*fly
+   bank+=(steering*.68-bank)*(1-exp(-4.3*dt))
+   heading+=bank*dt*1.1
+   const speed=pilot.kph/3.6
+   const sink=dive.step(dt,held&&age>=2.1,c,heading,pace,obstacles,trees)
+   const target=speed*(1+.7*clamp(input.forward/max(.001,dt),-1,0))*fly+dive.boost
+   pace+=(min(100/3.6,target)-pace)*(1-exp(-3*dt))
+   const x=clamp(c.x-sin(heading)*pace*dt,-11360,6820)
+   const z=clamp(c.z-cos(heading)*pace*dt,-7300,6250)
+   const floor=obstacles.swept(c.x,c.z,x,z,trees)
+   const lift=tour?tour.rate/23:clamp(input.lift/max(.001,dt),held||dive.active?0:-1,1)
+   const angle=sink>0?-Math.atan2(sink,max(1,pace)):lift*.31+.23*(1-fly)
+   climb+=(angle*jump-climb)*(1-exp(-5*dt))
+   c.x=x;c.z=z
+   // Ease through the flight safety margin while pushing off the rock.
+   const perch=base+.321
+   if(age<.5)c.y=perch
+   else if(age<1.46)c.y=mix(perch,max(floor,perch+3.4),smooth(age,.5,1.46))
+   else if(tour&&age>=2)c.y=max(floor,tour.altitude(c.y,x,z,dt))
+   else c.y=max(floor,c.y+(lift*fly*6-sink)*dt)
+   c.y=min(c.y,3200)
+   const ease=1-exp(-dt*1.35)
+   wide+=((tour?fly:0)-wide)*ease
+   look+=((tour?.look??0)*fly-look)*ease
+   tilt+=((tour?tour.tilt-.315:0)*fly-tilt)*ease
+   // Alternate brief flapping bouts and long glides. Start on a raised wing.
+   const bout=sin(age*.94+.62*sin(age*.41))
+   const effort=max(1-smooth(age,1.8,3.4),smooth(bout,.42,.89)*.78,max(0,lift)*fly)
+   beat+=(spread*effort*(1-smooth(dive.fold,0,.4))-beat)*(1-exp(-dt*(effort>beat?7:4)))
+   // Reach overhead, drive down from the shoulders, then accelerate the beat.
+   if(age<.71)phase=PI*(.15+.56*smooth(age,.12,.71))
+   else phase+=dt*(6.9+smooth(age,.71,2)*(2.7+beat*2.2)+sin(age*2.5)*.4)
+   bird.position.set(x,c.y+.038*beat*sin(phase)+.014*jump*sin(elapsed*2),z)
+   bird.rotation.set(0,heading,bank,'YXZ')
+   animate(elapsed,age,bank,beat*(1+.24*spread*(1-smooth(age,1.3,2.3))),phase,climb,smooth(dive.fold,0,1))
+   zoomTarget=clamp(zoomTarget*exp(input.zoom*.75),.45,3.8)
+   cameraDistance+=(zoomTarget-cameraDistance)*(1-exp(-dt*9))
+   clear()
+   return heading
+  },
+  view(cam,gaze,obstacles,trees){
+   const follow=smooth(age,.25,2.48),azimuth=heading-.48*(1-follow)+gaze.yaw+look
+   const depression=clamp(.31+.005*follow+gaze.pitch+tilt-.84*(1-wide)*min(0,climb),.03,1.38+.15*wide)
+   const radius=max(1.27,(mix(3.35,3.24,follow)+.68*sin(PI*follow))*cameraDistance*(1+1.25*wide)*max(1,1.28/cam.aspect))
+   cam.clearViewOffset()
+   const axis=v(sin(azimuth)*cos(depression),sin(depression),cos(azimuth)*cos(depression))
+   // Trim the camera boom before it enters a roof or hillside.
+   let reach=radius
+   for(let d=1.27;d<=radius+.5;d+=.5){
+    const r=min(d,radius),p=bird.position
+    // The perch is below the normal eight-metre flying clearance.
+    // Use real terrain for the short camera boom until we clear the rock.
+    const x=p.x+axis.x*r,z=p.z+axis.z*r
+    const limit=age<1.46?obstacles.ground(x,z)+.4:obstacles.floorAt(x,z,trees)-1
+    if(p.y+axis.y*r<limit){
+     reach=max(1.27,r-.5);break
+    }
+   }
+   cam.position.copy(bird.position).addScaledVector(axis,reach)
+   cam.rotation.set(-depression+.062*follow+.083*wide,azimuth,bank*.09,'YXZ')
+  }
+ }
+}

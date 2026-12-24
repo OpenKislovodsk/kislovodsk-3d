@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs'
 import * as T from '../docs/three.module.min.js'
 import {studio} from '../docs/studio.js'
 import {boulevard,updateBoulevard,boulevardClear} from '../docs/boulevard.js'
+import {moscowTime} from '../docs/moscow-clock.js'
 import {flowerCalendar} from '../docs/lower-park-landmarks.js'
 import {crossings} from '../docs/bridges.js'
 import {decodeModel} from '../docs/model-library.js'
@@ -21,7 +22,7 @@ globalThis.document={createElement:()=>({getContext(){return {
 }}})}
 const scene=new T.Scene(),art=studio(scene)
 boulevard(art,scene,(x,z)=>x*.08-z*.04)
-flowerCalendar(art,(x,z)=>x*.08-z*.04,scene,'Цветочный календарь')
+const calendar=flowerCalendar(art,(x,z)=>x*.08-z*.04,scene,'Цветочный календарь')
 art.finish()
 assert.ok(labels.includes('К'))
 assert.ok(labels.some(label=>/20\d\d/.test(label)))
@@ -32,12 +33,10 @@ assert.equal(jets.count,129)
 const before=cars.instanceMatrix.array.slice(),water=jets.instanceMatrix.array.slice()
 const hands=dial.children.filter(c=>c.isGroup)
 assert.equal(hands.length,2)
+const now=Date.now()
+calendar(moscowTime(now))
 const hand=hands[1],angle=hand.rotation.z
-const now=Date.now
-try{
- Date.now=()=>now()+60000
- dial.children[0].onBeforeRender()
-}finally{Date.now=now}
+calendar(moscowTime(now+60000))
 updateBoulevard(34,13.5,.7,-116,0,175)
 scene.updateMatrixWorld(true)
 scene.traverse(m=>{

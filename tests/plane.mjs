@@ -1,0 +1,37 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {drone,MACH} from '../docs/drone.js'
+
+function aircraft(kph,yaw=0){
+ const state={cruise:{x:0,z:0,lens:1},dist:150,pitch:.3,yaw}
+ const camera={read:()=>state,write:view=>Object.assign(state,view)}
+ const flight=drone({camera,pilot:{lean:1,kph},attitude:{nose:0,bank:0}})
+ const step=(options={})=>flight.move({dt:.1,right:0,forward:0,turn:0,velocity:[0,0],target:[0,0],cruising:true,...options})
+ return {step,state}
+}
+test('Plane keeps its speed without keys and cannot strafe or reverse',()=>{
+ const {step,state}=aircraft(360)
+ for(let i=0;i<100;i++)step(i<10?{right:.1,forward:-.1}:{})
+ assert.equal(state.cruise.x,0)
+ assert.equal(state.cruise.z,-1000)
+ step({turn:.1})
+ assert.ok(state.cruise.x<0&&state.cruise.z< -1000)
+})
+test('Plane turns inside the survey without stopping at maximum speed',()=>{
+ for(let i=0;i<16;i++){
+  const {step,state:{cruise:c}}=aircraft(MACH,i*Math.PI/8)
+  for(let j=0;j<1800;j++){
+   const {x,z}=c
+   step()
+   assert.ok(Math.abs(Math.hypot(c.x-x,c.z-z)-MACH/36)<.001)
+   assert.ok(c.x>=-11360&&c.x<=6820&&c.z>=-7300&&c.z<=6250)
+  }
+ }
+})
+test('Helicopter still hovers and can move sideways',()=>{
+ const {step,state:{cruise:c}}=aircraft(180)
+ step({cruising:false})
+ assert.equal(c.z,0)
+ step({cruising:false,right:.1})
+ assert.equal(c.x,5)
+})

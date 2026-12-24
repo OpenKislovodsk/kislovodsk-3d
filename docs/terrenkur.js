@@ -303,11 +303,11 @@ export function terrenkurPathMatches(paths){
 }
 
 function routeLines(id,paths,tile){
- const ids=id==='all'?terrenkurRoutes.map(route=>route.id):[id]
+ const ids=id==='all'?terrenkurRoutes.map(route=>route.id):id.split('+')
  const selected=ids.map(id=>routeById.get(id)).filter(route=>route&&boundsCross(route.bounds,tile))
  if(!selected.length)return []
  const {byRoute,byPath}=terrenkurPathMatches(paths)
- const lines=[]
+ const lines=[],painted=new Set()
  for(const route of selected){
   const pieces=byRoute.get(route.id).solid
   const plain=[],shared=[]
@@ -315,12 +315,13 @@ function routeLines(id,paths,tile){
   for(const piece of pieces){
    if(!boundsCross(piece.bounds,tile)){endX=Infinity;continue}
    const owners=byPath.get(piece.line)
-   const combined=id==='all'&&owners?.size>1&&owners.has(route.id)&&owners.values().next().value!==route.id
+   const combined=owners?.has(route.id)&&[...owners].some(id=>painted.has(id))
    const segments=combined?shared:plain
    if(segments!==previous||hypot(piece.x-endX,piece.z-endZ)>.16)segments.push([piece.x,piece.z])
    segments.at(-1).push(piece.X,piece.Z)
    endX=piece.X;endZ=piece.Z;previous=segments
   }
+  painted.add(route.id)
   lines.push({route,segments:plain})
   if(shared.length)lines.push({route,segments:shared,shared:true})
  }
@@ -383,151 +384,102 @@ export function routeStations(paths,places){
  return signs
 }
 
-export function routeOverlay(paths,height,places=[]){
- const canvas=document.createElement('canvas')
- canvas.id='routeOverlay';canvas.hidden=true
- canvas.setAttribute('aria-hidden','true')
- document.querySelector('canvas').after(canvas)
- const c=canvas.getContext('2d'),cache=new Map()
- const signs=routeStations(paths,places)
- function prepare(id){
-  if(cache.has(id))return cache.get(id)
-  const lines=routeLines(id,paths,envelope)
-  for(const route of lines)route.segments=route.segments.map(line=>{
-   const points=[]
-   for(let i=2;i<line.length;i+=2){
-    const x=line[i-2],z=line[i-1],dx=line[i]-x,dz=line[i+1]-z
-    const n=ceil(hypot(dx,dz)/6)
-    for(let j=0;j<n;j++){
-     const a=x+j*dx/n,b=z+j*dz/n
-     points.push(a,height(a,b)+.3,b)
-    }
-   }
-   const x=line.at(-2),z=line.at(-1)
-   points.push(x,height(x,z)+.3,z)
-   return points
-  })
-  cache.set(id,lines)
-  return lines
- }
- return (id,camera,dist,walking)=>{
-  canvas.hidden=!id||walking||dist>9500
-  if(canvas.hidden)return
-  const w=innerWidth,h=innerHeight,ratio=min(devicePixelRatio,1.5)
-  if(canvas.width!==round(w*ratio)||canvas.height!==round(h*ratio)){
-   canvas.width=round(w*ratio);canvas.height=round(h*ratio)
-  }
-  c.setTransform(ratio,0,0,ratio,0,0)
-  c.clearRect(0,0,w,h)
-  const v=camera.matrixWorldInverse.elements,p=camera.projectionMatrix.elements
-  function project(x,y,z){
-   const depth=-(v[2]*x+v[6]*y+v[10]*z+v[14])
-   if(depth<camera.near||depth>camera.far)return
-   const sx=(v[0]*x+v[4]*y+v[8]*z+v[12])*p[0]/depth-p[8]
-   const sy=(v[1]*x+v[5]*y+v[9]*z+v[13])*p[5]/depth-p[9]
-   if(abs(sx)>1.5||abs(sy)>1.5)return
-   return [(sx+1)*w/2,(1-sy)*h/2]
-  }
-  const lines=prepare(id).map(({route,segments,shared})=>{
-   const projected=[]
-   for(const line of segments){
-    let row=null
-    for(let i=0;i<line.length;i+=3){
-     const x=line[i],y=line[i+1],z=line[i+2]
-     const screen=project(x,y,z)
-     if(!screen){row=null;continue}
-     if(!row){row=[];projected.push(row)}
-     row.push(...screen)
-    }
-   }
-   return {route,segments:projected,shared}
-  })
-  drawLines(c,lines,clamp(h/170,4.5,7.5))
-  // Station numbers are read from the map. Show them on a single route,
-  // only at walking scale, where they have enough room to be legible.
-  if(dist>1800||!signs.has(id))return
-  const shown=[]
-  c.font='bold 12px Arial,sans-serif';c.textAlign='center';c.textBaseline='middle'
-  for(const {x,z,number} of signs.get(id)){
-   const point=project(x,height(x,z)+1.5,z)
-   if(!point)continue
-   const [u,v]=point
-   if(shown.some(([a,b])=>hypot(a-u,b-v)<32))continue
-   shown.push(point)
-   c.beginPath();c.arc(u,v,11,0,Math.PI*2)
-   c.fillStyle=routeById.get(id).color;c.fill()
-   c.strokeStyle='#212429';c.lineWidth=2;c.stroke()
-   c.fillStyle='#141515';c.fillText(number,u,v+.5)
-  }
- }
-}
-
 export function routeView(id,width,height){
  const [x,z,X,Z]=routeById.get(id)?.bounds||envelope
  const turn=width<height&&X-x>Z-z
  const spanX=turn?Z-z:X-x,spanZ=turn?X-x:Z-z
- const scale=max(spanX*height/max(180,width-82),spanZ)
+ // Учитываем смещение центра камеры на широких экранах и запас на рельеф.
+ const inset=width>900?360:82
+ const scale=max(spanX*height/max(180,width-inset),spanZ)
  return [(x+X)/2,(z+Z)/2,clamp(scale*1.47,700,6800),turn?Math.PI/2:0,1.54]
 }
 
-export function setupTerrenkurExplorer(container,{select,focus}){
- const section=document.createElement('section')
- section.className='terrenkur-control'
- const head=document.createElement('h3')
- head.textContent='Терренкуры и тропы'
- const controls=document.createElement('div')
- controls.className='routeActions'
- const all=document.createElement('button')
- all.type='button';all.className='ds-button';all.dataset.variant='tertiary'
- all.textContent='Все маршруты';all.dataset.route='all'
- const clear=document.createElement('button')
- clear.type='button';clear.className='ds-button';clear.dataset.variant='tertiary'
- clear.textContent='Скрыть';clear.dataset.route=''
- controls.append(all,clear)
- const list=document.createElement('div')
- list.className='routeList'
- const output=document.createElement('div')
- output.className='terrenkur-details';output.hidden=true
- const source=document.createElement('a')
- source.textContent='Описание на сайте парка';source.target='_blank';source.rel='noopener noreferrer'
- const focusButton=document.createElement('button')
- focusButton.type='button';focusButton.className='ds-button';focusButton.dataset.variant='tertiary'
- focusButton.textContent='Показать целиком'
- output.append(focusButton,source)
- section.append(head,controls,list,output)
- container.append(section)
- for(const route of terrenkurRoutes){
-  const button=document.createElement('button')
-  button.type='button';button.className='ds-button';button.dataset.variant='tertiary'
-  button.dataset.route=route.id
-  const chip=document.createElement('i')
-  chip.style.background=route.color
-  const name=document.createElement('span')
-  name.textContent=route.name
-  const km=document.createElement('span')
-  km.textContent=new Intl.NumberFormat('ru').format(route.km)+' км'
-  button.append(chip,name,km)
-  list.append(button)
+export function parkRoutes(T,map,terrain,refresh,mobile,focus){
+ const paths=terrenkurWalkPaths(map)
+ const mask={value:null},enabled={value:false},inputs=[]
+ for(const {material} of terrain){
+  const before=material.onBeforeCompile,key=material.customProgramCacheKey()
+  material.customProgramCacheKey=()=>key+'parkRoutes127'
+  material.onBeforeCompile=(shader,renderer)=>{
+   before.call(material,shader,renderer)
+   shader.uniforms.routeMask=mask
+   shader.uniforms.routesOn=enabled
+   shader.fragmentShader='uniform sampler2D routeMask; uniform bool routesOn;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+    if(routesOn){
+     vec2 routeUV=(groundPos.xz+vec2(384.,192.))/vec2(4352.,2176.);
+     if(all(greaterThan(routeUV,vec2(0.))) && all(lessThan(routeUV,vec2(1.)))){
+      vec4 ink=texture2D(routeMask,routeUV);
+      outgoingLight=mix(outgoingLight,ink.rgb,.86*ink.a);
+     }
+    }
+    #include <opaque_fragment>`)
+  }
  }
- const buttons=[...section.querySelectorAll('[data-route]')]
- let selected=''
- function setRoute(id){
-  selected=id==='all'||routeById.has(id)?id:''
-  for(const b of buttons)b.setAttribute('aria-pressed',String(b.dataset.route===selected))
-  clear.disabled=!selected
-  output.hidden=!selected
-  source.href=routeById.get(selected)?.source||base+'/routes/'
-  select(selected)
+ const selection=()=>inputs.filter(b=>b.checked).map(b=>b.value).join('+')
+ function render(){
+  enabled.value=!!selection()
+  if(!enabled.value){
+   mask.value?.dispose();mask.value=null;refresh();return
+  }
+  const lines=routeLines(selection(),paths,[-384,-192,3968,1984])
+  if(!mask.value){
+   const tx=new T.CanvasTexture(document.createElement('canvas'))
+   tx.flipY=false;tx.colorSpace=T.SRGBColorSpace
+   tx.generateMipmaps=false
+   // Widen the ink slightly on overview levels while keeping a narrow
+   // stripe on close approaches. Allocate only when a route is selected.
+   for(let w=mobile?2048:4096;w>=1;w/=2){
+    const c=tx.mipmaps.length?document.createElement('canvas'):tx.image
+    c.width=w;c.height=max(1,w/2)
+    tx.mipmaps.push(c)
+   }
+   mask.value=tx
+  }
+  for(const canvas of mask.value.mipmaps){
+   const ctx=canvas.getContext('2d'),scale=canvas.width/4352
+   ctx.resetTransform();ctx.clearRect(0,0,canvas.width,canvas.height)
+   if(canvas.width<64)continue
+   ctx.scale(scale,scale);ctx.translate(384,192)
+   drawLines(ctx,lines,clamp(2.2/scale,1.4,26))
+  }
+  mask.value.needsUpdate=true
+  refresh()
  }
- function show(){
-  if(!selected)return
-  focus(routeView(selected,innerWidth,innerHeight))
+ return {selection,
+  mount(container){
+   const group=document.createElement('section')
+   group.id='parkRoutes';group.hidden=true
+   const title=document.createElement('strong')
+   title.textContent='Терренкуры и тропы';group.append(title)
+   const actions=document.createElement('div')
+   actions.className='routeActions'
+   for(const [caption,checked] of [['Все маршруты',true],['Скрыть',false],['Показать целиком',null]]){
+    const button=document.createElement('button')
+    button.textContent=caption
+    button.onclick=()=>{
+     if(checked!==null){
+      for(const input of inputs)input.checked=checked
+      render()
+     }
+     if(checked!==false&&selection())focus(routeView(selection(),innerWidth,innerHeight))
+    }
+    actions.append(button)
+   }
+   group.append(actions)
+   for(const {color,name,id,km} of terrenkurRoutes){
+    const row=document.createElement('label')
+    row.className='toggle'
+    row.innerHTML='<i style="--ink:'+color+'"></i>'+name+'<small>'+String(km).replace('.',',')+' км</small><input type="checkbox" role="switch" value="'+id+'">'
+    const input=row.lastChild
+    input.setAttribute('aria-label',name)
+    input.onchange=render;inputs.push(input);group.append(row)
+   }
+   container.append(group)
+  },
+  restore(value=''){
+   const ids=new Set(value==='all'?terrenkurRoutes.map(r=>r.id):value.split('+'))
+   for(const b of inputs)b.checked=ids.has(b.value)
+   if(enabled.value||selection())render()
+  }
  }
- focusButton.onclick=show
- for(const b of buttons)b.onclick=()=>{
-  setRoute(b.dataset.route)
-  if(selected)show()
- }
- setRoute('')
- return setRoute
 }

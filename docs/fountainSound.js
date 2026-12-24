@@ -25,7 +25,7 @@ export function fountainMix(x,z,yaw,winter=false,extra=[]){
  return mix.sort((a,b)=>b.gain-a.gain).slice(0,limit)
 }
 
-export function fountainSound(button,extra=[]){
+export function fountainSound(button,extra=[],audible=()=>true){
  let enabled=true,context,walking=false
  const buffers=new Map(),loads=new Map(),voices=new Map()
  try{enabled=localStorage.getItem('plaza.city.fountains')!=='off'}catch{}
@@ -82,6 +82,7 @@ export function fountainSound(button,extra=[]){
    else silence()
   },
   update(camera,yaw,winter){
+   if(!audible()){silence();return}
    if(!walking||!enabled||document.hidden||context?.state!=='running')return
    const mix=fountainMix(camera.x,camera.z,yaw,winter,extra)
    for(const [i,v] of voices)if(!mix.some(m=>m.i===i))stop(i,v)

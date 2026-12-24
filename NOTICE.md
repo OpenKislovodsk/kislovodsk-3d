@@ -5,6 +5,8 @@
 | Файлы в docs | Источники и условия |
 | --- | --- |
 | monuments/ | Собственные стилизованные модели по схемам проекта. Исходные контуры © участники OpenStreetMap (ODbL). Геометрия пересобирается командой `node tools/build-monuments.mjs`. Использовано расширение EXT_mesh_gpu_instancing. |
+| cabins.js, cabin-art.js, handlebars.js | Собственная геометрия, рисунки салонов и приборов (MIT). Фото и текстуры из каталогов не включены. Визуальные ориентиры — [панель Икаруса](https://www.bus-bild.de/bild/Bustypen~Stadtbusse~Ikarus%2B280/210896/der-fahrerarbeitsplatz-des-ikarus-280-vom.html), [BMW X5](https://www.press.bmwgroup.com/france/photo/detail/P90331803/Nouvelle-BMW-X5-%E2%80%93-On-location-Marrakech), [Dodge Challenger](https://www.motortrend.com/cars/dodge/challenger/2018/), [Huracán EVO](https://www.lorbek.com.au/recent-sales/details/326812-C000438/2021-lamborghini-huracan-evo-prestige-cars), [УАЗ](https://www.novinky.cz/clanek/auto-automoto-testy-ridili-jsme-legendarni-buchanku-aneb-jak-vypada-model-uaz-452-po-53-letech-17903). Названия и обозначения марок принадлежат их владельцам. |
+| travellers.js, excursion.js | Оригинальные процедурные модели версии 2, приборы и эффекты стекла проекта «Кисловодск 3D» (MIT). |
 | cars/ | [Модели автомобилей, авторы и лицензии](docs/cars/index.html) · Sketchfab / Objaverse. Геометрия упрощена, изменены масштаб и ориентация, материалы перенесены в цвета вершин. Отдельные файлы CC BY-SA сохраняют эту лицензию. |
 | cars/yard/ | [Модели автоколонны и условия распространения](docs/cars/yard/index.html) · Rail Island Factory, Tevy, Mint, JUFF, Lassi Kaukonen. |
 | city.json, map.json, places.json, gardens.json, lake.json, parking.json, frontages.js и производные картографические данные | © [участники OpenStreetMap](https://www.openstreetmap.org/copyright), выгрузка [Geofabrik](https://download.geofabrik.de/russia/north-caucasus-fed-district.html). Производная база распространяется по [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Файлы доступны в исходном виде в дереве проекта. Внесены локальные координаты, классификация и оценочные размеры. |
@@ -160,3 +162,18 @@
 Для [дополнительных зданий и адресов](docs/atlasBuildings.js) и продолжения улицы Гастелло использованы данные © [участников OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL 1.0, выгрузка Geofabrik от 23 декабря 2026 года. Высота рассчитана по этажности. При уточнении терренкуров сверены схемы парка [№ 2](https://kispark.ru/routes/terrenkur-2/) и [№ 2Б](https://kispark.ru/routes/terrenkur-2b/) с маршрутами OpenStreetMap [7185230](https://www.openstreetmap.org/relation/7185230) и [7185231](https://www.openstreetmap.org/relation/7185231).
 
 Положение [горы Малое Седло](https://kispark.ru/places/gora-maloe-sedlo/) уточнено по координатам национального парка (43.884852, 42.767407). Одноимённое кафе у верхней станции отмечено отдельно по [OpenStreetMap](https://www.openstreetmap.org/way/723869571). Для сверки терренкура № 3 использован [маршрут 3622919](https://www.openstreetmap.org/relation/3622919).
+
+### Беркут
+
+Геометрия, анимация и процедурные текстуры беркута и скалы созданы для проекта. Внешние фотографии в карту не включены. Визуальные ориентиры для формы и окраски — [Cornell Lab of Ornithology](https://www.allaboutbirds.org/guide/Golden_Eagle/id) и [беркут в Кавказском заповеднике, Михаил Поляков](https://35photo.pro/polyakovmihail/photo_10928800/).
+
+### Звуки города
+Эффекты в docs/audio созданы для карты в OpenAI Sound. Записи обрезаны, выровнены по уровню и сжаты в MP3. Для машин и мотоцикла используется один мотор с разной обработкой. Девять клаксонов и велосипедный звонок созданы в OpenAI Sound как имитации, это не заводские записи.
+
+## Три здания в версии 2.0.5
+
+Для дома на проспекте Победы, 151 сохранён контур атласа. Остальные модели и размеры ориентировочные. Для сверки использованы [Esri World Imagery](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer) и панорамы Яндекса. Снимки в проект не включены.
+
+- Победы, 151. Девять этажей по [карточке дома](https://nashdom.info/building/d-470272), [вид с проспекта](https://yandex.com/maps/11062/kislovodsk/?l=stv%2Csta&panorama%5Bpoint%5D=42.7269%2C43.93606&panorama%5Bdirection%5D=278%2C13&panorama%5Bfull%5D=true).
+- Ленина, 24. Пансионат по [городскому перечню проектов](https://kislovodsk-kurort.org/uploads/images/docum/ekonomika/1_2022/---2021-_2_3.pdf#page=8). Девять уровней по [виду с улицы](https://yandex.com/maps/11062/kislovodsk/?l=stv%2Csta&panorama%5Bpoint%5D=42.73116%2C43.90106&panorama%5Bdirection%5D=158%2C32&panorama%5Bfull%5D=true), оценка.
+- Дзержинского, 20. Сохранён исходный контур. [Домпаспорт](https://dompassport.ru/ulica/kislovodsk/dzerzhinskogo/) указывает 11 этажей. В модели девять видимых уровней по [панораме](https://yandex.com/maps/11062/kislovodsk/?l=stv%2Csta&panorama%5Bpoint%5D=42.72819%2C43.9035&panorama%5Bdirection%5D=65%2C13&panorama%5Bfull%5D=true) и [объявлению о квартире](https://realty.yandex.ru/offer/7567068763317880813/).

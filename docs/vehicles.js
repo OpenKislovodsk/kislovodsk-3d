@@ -248,6 +248,12 @@ export function vehicles(parent,mobile,prepareFade){
   if(car.inspection)return [model[1]/2,model[3]/2,model[2]]
   return [Math.max(2.2,(model?.[1]??0)/2),Math.max(.97,(model?.[3]??0)/2),model?.[2]??1.42]
  }
+ // Reuse the camera frustum for distant proxy vehicles as well.
+ function visible(x,y,z,length){
+  bounds.center.set(x,y+1.5,z)
+  bounds.radius=length*.55+3
+  return clip.intersectsSphere(bounds)
+ }
  function draw(car,eye,x,y,z,yaw,slope,alpha){
   if(!list)return
   const model=modelOf(car)
@@ -332,7 +338,7 @@ export function vehicles(parent,mobile,prepareFade){
    load(request.model,request.showcase)
   }
  }
- return {begin,draw,finish,ready,pick,parkedFootprint,inspectionModels:()=>list?[...list.local,...list.city,...fleetPools(list).infrequent,...fleetPools(list).exotic,services.bus,...yardModels.filter(([id])=>id!=='KamAZ-5320'&&id!=='Ikarus-280')]:[],bodyHeight:car=>modelOf(car)?.[2]??(car.bus?2.72:car.truck?3.04:1.66)}
+ return {begin,draw,visible,finish,ready,pick,parkedFootprint,inspectionModels:()=>list?[...list.local,...list.city,...fleetPools(list).infrequent,...fleetPools(list).exotic,services.bus,...yardModels.filter(([id])=>id!=='KamAZ-5320'&&id!=='Ikarus-280')]:[],bodyHeight:car=>modelOf(car)?.[2]??(car.bus?2.72:car.truck?3.04:1.66)}
 }
 
 // Fit the heading to a wheelbase either side of the centre. Averaging

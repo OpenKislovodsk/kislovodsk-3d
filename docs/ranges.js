@@ -18,16 +18,17 @@ export function ranges(scene,data,height){
  geom.setAttribute('position',new T.Float32BufferAttribute(pts,3))
  geom.setAttribute('color',new T.Float32BufferAttribute(shade,3))
  geom.setIndex(idx);geom.computeVertexNormals()
- let mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,fog:false})
+ let mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,fog:true})
  mat.onBeforeCompile=s=>{
   s.uniforms.haze={value:scene.fog.color}
   s.fragmentShader='uniform vec3 haze;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
    #include <opaque_fragment>
-   if(groundPos.x< -7999. && groundPos.x> -12000. && groundPos.z> -400. && groundPos.z<3600.)discard;
    // Apply aerial perspective after satellite albedo and seasonal colouring.
+   vec3 localSurface=gl_FragColor.rgb;
    float depth=length(vViewPosition);
    vec3 norm=inverseTransformDirection(normal,viewMatrix);
    float day=smoothstep(.018,.28,haze.g);
+   if(groundPos.x< -7999. && groundPos.x> -12000. && groundPos.z> -400. && groundPos.z<3600.)discard;
    float rock=smoothstep(1300.,2600.,groundPos.y);
    float cap=smoothstep(2080.,2850.,groundPos.y+350.*norm.y-320.*abs(norm.x));
    vec3 tint=mix(haze,haze*vec3(.48,.72,1.08),.76*day);
@@ -37,7 +38,13 @@ export function ranges(scene,data,height){
    vec3 ice=mix(vec3(.31,.44,.63),vec3(1.,.992,.98),face);
    vec3 surface=mix(gl_FragColor.rgb,mix(stone,ice,cap),rock*day);
    mist=mix(mist*(1.-cap*.74),1.,smoothstep(78600.,92500.,depth));
-   gl_FragColor.rgb=mix(surface,tint,mist);`)
+   // Blend in linear colour, then taper the city fog in output colour space.
+   vec2 rim=abs(groundPos.xz+vec2(0.,1000.));
+   float farBlend=smoothstep(8000.,11000.,max(rim.x,rim.y));
+   gl_FragColor.rgb=mix(localSurface,mix(surface,tint,mist),farBlend);`).replace('#include <fog_fragment>',`
+   vec3 distantSurface=gl_FragColor.rgb;
+   #include <fog_fragment>
+   gl_FragColor.rgb=mix(gl_FragColor.rgb,distantSurface,farBlend);`)
  }
  const m=new T.Mesh(geom,mat);scene.add(m)
  return m

@@ -173,11 +173,11 @@ export function boulevardPair(scene,ground){
  const sound=boulevardSound()
  const lastCracks=[-Infinity,-Infinity]
  let animated=false
- function update(t,camera,enabled=true){
+ function update(t,camera,enabled=true,audible=true){
   const distance=camera.position.distanceToSquared(center)
   pair.visible=enabled&&distance<135**2
   const metres=Math.sqrt(distance)
-  const audibleLine=sound.update(t,metres,enabled)
+  const audibleLine=sound.update(t,metres,enabled&&audible)
   if(pair.visible&&distance<26**2){
    const beat=t%cycle
    const silentGestures=metres>=quietRange||!sound.canSpeak

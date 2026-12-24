@@ -1,4 +1,3 @@
-import {readImage} from './asset-store.js?v=1'
 import * as T from './three.module.min.js'
 
 // NASA Earth Observatory, Blue Marble shaded relief and bathymetry, GIBS EPSG:4326.
@@ -20,22 +19,13 @@ export function horizon(scene,camera,refresh,height,imagery){
  noise.wrapS=noise.wrapT=T.RepeatWrapping
  noise.needsUpdate=true
  uniforms.noiseMap={value:noise}
+ const loader=new T.TextureLoader()
  let ready=0
- let requested=false
- function loadDistantMaps(){
-  requested=true
-  for(const key of ['world','caucasus']){
-   const tx=new T.Texture()
-   readImage(new URL(key+'.jpg?v=1',import.meta.url)).then(image=>{
-    tx.image=image
-    tx.needsUpdate=true
-    ready++
-    refresh()
-   }).catch(error=>console.warn('Текстура горизонта',key,error))
-   tx.colorSpace=T.SRGBColorSpace
-   if(key==='world')tx.wrapS=T.RepeatWrapping
-   uniforms[key]={value:tx}
-  }
+ for(const key of ['world','caucasus']){
+  const tx=loader.load(key+'.jpg',()=>{ready++;refresh()})
+  tx.colorSpace=T.SRGBColorSpace
+  if(key==='world')tx.wrapS=T.RepeatWrapping
+  uniforms[key]={value:tx}
  }
  const mat=new T.ShaderMaterial({
   transparent:true,depthTest:false,depthWrite:false,uniforms,
@@ -203,8 +193,8 @@ export function horizon(scene,camera,refresh,height,imagery){
  const layer=new T.Mesh(new T.PlaneGeometry(2,2),mat)
  layer.frustumCulled=false;layer.renderOrder=10000;layer.visible=false;scene.add(layer)
  const dial=document.getElementById('altitude'),readout=dial.querySelector('strong')
- const label=dial.querySelector('span')
- let agl=false
+ const label=dial.querySelector('.reference'),unit=dial.querySelector('small')
+ let agl=dial.getAttribute('aria-pressed')==='true'
  dial.onclick=()=>{
   agl=!agl
   dial.setAttribute('aria-pressed',String(agl))
@@ -212,9 +202,8 @@ export function horizon(scene,camera,refresh,height,imagery){
   dial.title=agl?'Показать высоту над уровнем моря':'Показать высоту над землёй'
   refresh()
  }
- function update(night,active,returning){
-  const y=camera.position.y,m=Math.round(agl?Math.max(0,y-height(camera.position.x,camera.position.z)):y+880)
-  if(!requested&&y>1500)loadDistantMaps()
+ function update(night,active,returning,position=camera.position){
+  const y=camera.position.y,m=Math.round(agl?Math.max(0,position.y-height(position.x,position.z)):position.y+880)
   if(y<2000000)spin.identity()
   const fraction=T.MathUtils.smoothstep(y,2000000,8500000)*(1-T.MathUtils.smoothstep(returning,0,.24))
   view.identity().slerp(spin,fraction)
@@ -222,8 +211,10 @@ export function horizon(scene,camera,refresh,height,imagery){
   uniforms.sunlight.value=1-.86*night
   layer.visible=ready===2&&active&&y>3100
   if(dial.parentElement.classList.contains('guided')){
-   readout.textContent=m<100000?m.toLocaleString('ru-RU')+' м':Math.round(m/1000).toLocaleString('ru-RU')+' км'
-   dial.style.setProperty('--angle',(m%1000)*.36+'deg')
+   const value=(m<100000?m:Math.round(m/1000)).toLocaleString('ru-RU')
+   const suffix=m<100000?'м':'км'
+   if(readout.textContent!==value)readout.textContent=value
+   if(unit.textContent!==suffix)unit.textContent=suffix
   }
  }
  const turn=new T.Quaternion(),coastAxis=new T.Vector3()

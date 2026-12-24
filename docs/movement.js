@@ -23,7 +23,7 @@ export function movement(world,factories){
  }
 }
 
-export function keyboardNavigation({$,cv,modes,attitude,rotatesMap,refresh,expandedMap,busy,wake,beam,lit,begin,holdAltitude}){
+export function keyboardNavigation({$,cv,modes,attitude,refresh,flying,plane=()=>false,returning=()=>false,riding=()=>false,walking=()=>false,busy,wake,signal,canSignal,begin,holdAltitude}){
  const keys=new Map(),velocity=[0,0,0,0,0,0]
  const actions={
   KeyW:[0,1],ArrowUp:[0,1],KeyS:[0,-1],ArrowDown:[0,-1],
@@ -33,77 +33,82 @@ export function keyboardNavigation({$,cv,modes,attitude,rotatesMap,refresh,expan
   Equal:[0,0,0,0,0,-1],Minus:[0,0,0,0,0,1],NumpadAdd:[0,0,0,0,0,-1],NumpadSubtract:[0,0,0,0,0,1]
  }
  const pad=$('#flightGuide'),buttons=new Map([...pad.querySelectorAll('button[data-key]')].map(b=>[b.dataset.key,b]))
- const touches=new Map()
- const run=$('#walkRun'),jump=$('#walkJump'),shift=new Set()
- let runToggle=false
- function showRun(){run?.setAttribute('aria-pressed',String(runToggle||shift.size>0))}
- function toggleRun(){runToggle=!runToggle;showRun();cv.focus({preventScroll:true})}
+ const touches=new Map(),pressedAt=new Map()
+ const run=$('#walkRun'),jump=$('#walkJump')
+ let running=false
+ function toggleRun(){
+  running=!running
+  run?.setAttribute('aria-pressed',String(running))
+  cv.focus({preventScroll:true})
+ }
  if(run)run.onclick=toggleRun
  if(jump)jump.onclick=()=>{modes.jump();cv.focus({preventScroll:true})}
- let last=null,pace=0
- function stop(releaseShift=true){
+ let last=null,roll=0
+ function stop(){
   for(const b of buttons.values())b.classList.remove('pressed')
-  touches.clear();pace=0
+  touches.clear();pressedAt.clear()
   if(last!==null||attitude.nose||attitude.bank)refresh()
   attitude.nose=attitude.bank=0
-  keys.clear();velocity.fill(0);last=null
-  if(releaseShift){shift.clear();showRun()}
+  keys.clear();velocity.fill(0);last=null;roll=0
  }
  function step(now){
-  if(last===null)return
-  if((!modes.ground&&!expandedMap())||document.hidden||busy()){stop();return}
-  const elapsed=clamp((now-last)/1000,0,.08)
-  // Smooth frame-time spikes without quantising movement to the FPS badge.
-  if(elapsed>0)pace=pace?pace+.22*(min(elapsed,max(.033,pace*1.65))-pace):clamp(elapsed,.012,.035)
-  const dt=elapsed?min(elapsed*1.5,pace):0
+  const cruising=plane()
+  if(last===null){
+   if((cruising||returning())&&!document.hidden&&!busy()){holdAltitude();last=now}
+   return
+  }
+  if((!modes.ground&&!flying())||document.hidden||busy()){stop();return}
+  const dt=clamp((now-last)/1000,0,.2)
   if(!dt)return
   last=now
   const target=velocity.map(()=>0)
   for(const action of keys.values())action.forEach((v,i)=>target[i]+=v)
+  if(roll>0){
+   if(target[1])roll=0
+   else {target[1]=1;roll-=dt}
+  }
   const length=max(1,hypot(target[0],target[1]))
   target[0]/=length;target[1]/=length
   // Integrate the exponential velocity curve over elapsed time, including brief taps.
   const [right,forward,lift,turn,tilt,zoom]=target.map((v,i)=>{
    v=clamp(v,-1,1)
-   const tau=v ? .16 : .125,amount=-Math.expm1(-dt/tau)
+   const tau=riding()&&i===1 ? (v>0 ? .36 : v<0 ? .12 : .42) : (v ? .16 : .125)
+   const amount=-Math.expm1(-dt/tau)
    const delta=v-velocity[i]
    velocity[i]+=delta*amount
    return v*dt-delta*tau*amount
   })
-  modes.move({right,forward,lift,turn,tilt,zoom,velocity,target,dt,sprint:modes.ground&&(runToggle||shift.size>0)})
+  modes.move({right,forward,lift,turn,tilt,zoom,velocity,target,dt,cruising,sprint:walking()&&running})
   refresh()
-  if(!keys.size&&velocity.every(v=>abs(v)<.001)&&hypot(attitude.nose,attitude.bank)<.0001)stop(false)
+  if(!cruising&&!returning()&&!keys.size&&velocity.every(v=>abs(v)<.001)&&hypot(attitude.nose,attitude.bank)<.0001)stop()
  }
  function down(e){
   const code=e.code||e.key
-  if((!modes.ground&&!expandedMap())||e.altKey||e.ctrlKey||e.metaKey||e.isComposing||e.defaultPrevented||
+  if((!modes.ground&&!flying())||e.altKey||e.ctrlKey||e.metaKey||e.isComposing||e.defaultPrevented||
    e.target.isContentEditable||e.target.closest?.('input,textarea,select,dialog,[role="slider"]')||$('dialog[open]'))return
-  if(modes.ground){
-   if(code==='KeyR'){
-    e.preventDefault()
-    if(!e.repeat)toggleRun()
-    return
-   }
-   if(code==='Space'||e.key===' '){
-    if(e.target.closest?.('button')&&!pad.contains(e.target))return
-    e.preventDefault()
-    if(!e.repeat)modes.jump()
-    return
-   }
-   if(code==='ShiftLeft'||code==='ShiftRight'){
-    shift.add(code);showRun();return
-   }
-   if(!/^(Key[WASDQE]|Arrow(Up|Down|Left|Right))$/.test(code))return
+  if(walking()&&(code==='KeyR'||code==='Space')){
+   if(code==='Space'&&e.target.closest?.('button')&&!pad.contains(e.target))return
+   e.preventDefault()
+   if(!e.repeat)code==='KeyR'?toggleRun():modes.jump()
+   return
   }
+  if(modes.ground&&!(code==='KeyC'&&canSignal())&&!/^(Key[WASDQEZX]|Arrow(Up|Down|Left|Right))$/.test(code))return
+  const fixedWing=plane()
+  if(fixedWing&&['KeyQ','KeyE'].includes(code)){
+   e.preventDefault();return
+  }
+  const throttle=fixedWing&&(['KeyW','KeyS'].includes(code)||(!e.shiftKey&&['ArrowUp','ArrowDown'].includes(code)))
   buttons.get(code)?.classList.add('pressed')
-  if(['KeyZ','KeyX','KeyC'].includes(code)){
+  if(throttle||['KeyZ','KeyX','KeyC'].includes(code)){
    e.preventDefault()
    if(e.repeat)return
    wake()
-   if(code==='KeyC')beam(!lit())
+   if(code==='KeyC')signal()
    else{
     const speed=$('#flightSpeed')
-    speed.value=speed.valueAsNumber+(code==='KeyX'?100:-100)
+    const k=speed.valueAsNumber,up=['KeyX','KeyW','ArrowUp'].includes(code)
+    const step=modes.ground||speed.dataset.fixedStep?Number(speed.step):up?(k<50?10:k<300?50:100):(k<=50?10:k<=300?50:100)
+    speed.value=(up?Math.floor(k/step)+1:Math.ceil(k/step)-1)*step
     speed.dispatchEvent(new Event('input',{bubbles:true}))
    }
    return
@@ -111,20 +116,40 @@ export function keyboardNavigation({$,cv,modes,attitude,rotatesMap,refresh,expan
   if(!Object.hasOwn(actions,code))return
   e.preventDefault()
   if(keys.has(code)||e.repeat)return
-  wake();begin()
+  wake();begin(code)
   const t=performance.now()
   step(t);last=t
+  if(modes.ground)pressedAt.set(code,t)
   if(!modes.ground)holdAltitude()
   const a=actions[code]
-  keys.set(code,!modes.ground&&e.shiftKey&&code.startsWith('Arrow')?[0,0,0,-a[0],a[1]]:a)
+  if((fixedWing||riding())&&a[0]){
+   keys.set(code,[0,0,0,-a[0]])
+   return
+  }
+  keys.set(code,e.shiftKey&&code.startsWith('Arrow')?[0,0,0,-a[0],a[1]]:a)
  }
  window.addEventListener('keydown',down)
  function up(e){
   const code=e.code||e.key
-  if(shift.delete(code))showRun()
   buttons.get(code)?.classList.remove('pressed')
   if(!keys.has(code))return
-  step(performance.now());keys.delete(code)
+  const now=performance.now(),action=keys.get(code)
+  step(now);keys.delete(code)
+  // A short tap on the glass pad should still produce a visible step.
+  // Add only the missing travel to the existing release curve.
+  const since=pressedAt.get(code)
+  pressedAt.delete(code)
+  if(since!=null&&modes.ground){
+   const elapsed=(now-since)/1000
+   const speed=$('#flightSpeed').valueAsNumber/3.6
+   action.forEach((value,i)=>{
+    if(!value)return
+    const wheel=riding()&&i===1
+    const duration=i>=3 ? .09 : min(.24,.65/(wheel&&value<0?min(speed,5/3.6):speed))
+    const extra=max(0,duration-elapsed)/(wheel ? .42 : .125)
+    velocity[i]=clamp(velocity[i]+value*extra,-1,1)
+   })
+  }
  }
  window.addEventListener('keyup',up)
  for(const [code,b] of buttons){
@@ -139,13 +164,20 @@ export function keyboardNavigation({$,cv,modes,attitude,rotatesMap,refresh,expan
   }
   b.onclick=e=>{if(!e.detail){press();up({code})}}
  }
- // A right drag and the focus it gives the canvas must not release WASD.
+ // Looking around must never release the flight keys.
  for(const name of ['pointerdown','focusin'])window.addEventListener(name,e=>{
   if(pad.contains(e.target))return
-  if(e.target!==cv||(name==='pointerdown'&&!modes.ground&&!rotatesMap(e)))stop()
+  if(e.target!==cv&&!e.target.closest?.('#altitude'))stop()
  },true)
- for(const name of ['blur','wheel','pagehide','hashchange'])
+ for(const name of ['blur','pagehide','hashchange'])
   window.addEventListener(name,stop,{capture:true,passive:true})
+ window.addEventListener('wheel',e=>{if(!flying()&&!modes.ground)stop()},{capture:true,passive:true})
  document.addEventListener('visibilitychange',stop)
- return {step,stop,resetRun(){runToggle=false;showRun()},get moving(){return last!==null}}
+ return {
+  step,stop,resetRun(){running=false;run?.setAttribute("aria-pressed","false")},
+  // At 20 km/h this covers about 10 metres including coasting.
+  roll(){last=performance.now();velocity[1]=1;roll=1.35},
+  get moving(){return last!==null&&(!plane()||keys.size>0||velocity.some(v=>abs(v)>.001))},
+  get diveHeld(){return keys.has('KeyF')&&!keys.has('KeyR')&&!keys.has('PageUp')}
+ }
 }

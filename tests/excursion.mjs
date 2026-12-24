@@ -1,0 +1,115 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {drone,margin,MACH} from '../docs/drone.js'
+import {mist} from '../docs/excursion.js'
+import {traveller} from '../docs/travellers.js'
+
+test('All seven animated bodies stay finite, with a bounded number of draw calls',()=>{
+ for(const id of ['walk','bike','moto','niva','plane','quad','drone']){
+  const {body,animate}=traveller(id)
+  let calls=0
+  for(let i=0;i<64;i++){
+   animate(.05,Math.cos(i),i*.1,.17,.5)
+   body.updateMatrixWorld()
+   body.traverse(m=>{
+    assert.ok(m.matrixWorld.elements.every(Number.isFinite))
+    if(i===0&&m.isMesh){
+     calls++
+     assert.ok(m.geometry.attributes.position.array.every(Number.isFinite))
+    }
+   })
+  }
+  assert.ok(calls>1&&calls<=10,id)
+ }
+})
+test('Clear centre, wet cloud core and opaque outer boundary',()=>{
+ assert.equal(mist(0,320,0),0)
+ assert.ok(mist(-3680,312,-2650)>.8)
+ assert.equal(mist(6819,3100,0),1)
+})
+test('Full speed and sustained opposing input cannot pin an aircraft to a corner',()=>{
+ for(const cruising of [true,false])for(const x of [-11359,6819])for(const z of [-7299,6249]){
+  const cruise={x,y:340,z,lens:1}
+  const v={cruise,yaw:Math.atan2(-x,-z),pitch:.3,dist:80}
+  const m=drone({camera:{read:()=>v,write:p=>Object.assign(v,p)},pilot:{kph:cruising?MACH:300,lean:1},attitude:{nose:0,bank:0}})
+  let clear=false
+  for(let i=0;i<240;i++){
+   const dt=i%2?.2:.016
+   m.move({dt,cruising,turn:dt,right:0,forward:dt,velocity:[0,1],target:[0,1]})
+   const d=margin(cruise.x,cruise.z)
+   assert.ok(d>=0)
+   if(d>(cruising?1500:840)){clear=true;break}
+  }
+  assert.ok(clear)
+ }
+})
+
+import {excursion} from '../docs/excursion.js'
+import {Scene,PerspectiveCamera} from '../docs/three.module.min.js'
+test('Camera zoom preserves the pivot, clears previous models and restores map clipping',t=>{
+ const context={createRadialGradient:()=>({addColorStop(){}}),fillRect(){}}
+ globalThis.document={createElement:()=>({getContext:()=>context})}
+ t.after(()=>delete globalThis.document)
+ const scene=new Scene(),cam=new PerspectiveCamera(45,1.6,.65,120000),view=excursion(scene)
+ const pilot={x:100,y:145,z:230}
+ for(const id of ['plane','quad','drone','walk','bike','moto','niva']){
+  const frame=time=>view.view(cam,id,pilot,0,{yaw:0,pitch:0},()=>0,()=>false,{bank:0,nose:0},10,0,time,100)
+  frame(0)
+  const d=cam.position.z
+  view.wheel(340);frame(150)
+  assert.ok(cam.position.z>d)
+  assert.equal(view.position.z,pilot.z)
+  assert.ok(cam.position.toArray().every(Number.isFinite))
+  view.stop(cam)
+  assert.equal(cam.near,.65)
+  assert.ok(scene.children.every(o=>!o.visible))
+ }
+})
+
+import {mapRadius} from '../docs/minimap.js'
+import {addBlocks,blockDetails,blockStyle} from '../docs/city-corrections.js'
+import {readFileSync} from 'node:fs'
+test('Radar scales with actual speed and terrain-relative altitude',()=>{
+ assert.equal(mapRadius(0,0),75)
+ assert.ok(mapRadius(0,10)<mapRadius(200,10))
+ assert.ok(mapRadius(200,10)<mapRadius(200,400))
+ assert.equal(mapRadius(MACH,10000),8500)
+})
+import {addAtlasBuildings} from '../docs/atlasBuildings.js'
+
+test('Landmarks preserve existing indices and reuse the atlas footprint on Pobedy',()=>{
+ const city=JSON.parse(readFileSync(new URL('../docs/city.json',import.meta.url)))
+ const places=[]
+ addAtlasBuildings(city.b,places,{keys:new Map()})
+ const n=city.b.length
+ const pobedy=city.b.find(b=>b[4]==='проспект Победы 151')
+ addBlocks(city,places)
+ assert.equal(city.b.filter(b=>b[4]==='проспект Победы 151').length,1)
+ assert.equal(pobedy[2],9)
+ const fronts=[]
+ const art={level(){},identify(){},place(x,y,z,a){
+  fronts.push([x,z,a])
+  return {box(){},sign(){}}
+ }}
+ blockDetails(art,pobedy,0,pobedy[1],blockStyle(pobedy[4]))
+ // На длинном фасаде в сторону проспекта наружная нормаль направлена на восток.
+ assert.ok(-Math.sin(fronts[10][2])>.9)
+ assert.ok(-Math.sin(fronts[5][2])<-.9)
+ assert.ok(places.some(p=>p[0].includes('Ленина 24')))
+ assert.equal(city.b[12639][2],9)
+ assert.equal(city.b.length,n+1)
+ for(const [,,levels,,,points] of city.b.slice(n)){
+  assert.equal(levels,9)
+  assert.deepEqual(points.slice(-2),points.slice(0,2))
+ }
+})
+test('Quad tilts forward during acceleration and raises nose on braking',()=>{
+ const v={cruise:{x:0,y:300,z:0,lens:1},yaw:0,pitch:.3,dist:80}
+ const attitude={nose:0,bank:0}
+ const m=drone({camera:{read:()=>v,write:p=>Object.assign(v,p)},pilot:{kph:200,lean:1},attitude,quad:()=>true})
+ for(const target of [1,0]){
+  for(let i=0;i<30;i++)m.move({dt:.05,cruising:false,turn:0,right:0,forward:.025,velocity:[0,.5],target:[0,target]})
+  assert.ok((target?1:-1)*attitude.nose>0)
+  assert.ok(Math.abs(attitude.nose)<=Math.PI/12)
+ }
+})
