@@ -1,9 +1,10 @@
+import {pedestrianSpacing} from './pedestrianSpacing.js?v=1'
 import {pedestrianContacts} from './pedestrianContacts.js?v=1'
 import {crossingLights} from './walk-signals.js?v=2'
 import {carriageway,crosswalks,stepCrossing} from './crosswalks.js?v=8'
 import * as T from './three.module.min.js'
 
-import {party,companion} from './companions.js?v=4'
+import {party,companion} from './companions.js?v=5'
 import {crowd,decodeWalks} from './walkers.js?v=2'
 
 const {abs,cos,sin,hypot,min,max,floor,ceil,PI}=Math
@@ -153,7 +154,7 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,contr
  bodies.name='Пешеходы';shadows.name='Тени пешеходов'
  const color=new T.Color(),matrix=new T.Matrix4(),clip=new T.Frustum()
  const p=new T.Vector3(),before=new T.Vector3(),after=new T.Vector3(),sphere=new T.Sphere(p,1.22)
- const visible=[],pool=[],cache=new Map(),contacts=pedestrianContacts(),offscreen={}
+ const visible=[],people=[],pool=[],cache=new Map(),contacts=pedestrianContacts(),spacing=pedestrianSpacing()
  bodies.setColorAt(0,color)
  bodies.instanceColor.setUsage(T.DynamicDrawUsage)
  for(const mesh of [bodies,shadows]){
@@ -171,9 +172,17 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,contr
   return walk.terminal?w.type:type
  }
  function onScreen(range){return range>=.85&&range<=radius&&clip.intersectsSphere(sphere)}
- function samplePerson(w,key,render){
-  contacts.observe(w,key,modelType(w)<4)
-  if(render)visible.push(w)
+ function candidate(key,motionId,strict=false){
+  const w=pool[people.length]??={}
+  w.key=key;w.motionId=motionId;w.strict=strict;w.available=true
+  people.push(w)
+  return w
+ }
+ function passable(w,x,z){
+  const {walk}=w
+  if(!w.strict&&abs((x-w.centerX)*w.sideX+(z-w.centerZ)*w.sideZ)>w.sideLimit)return NaN
+  if(walk.deck==null&&(obstacles.blocked(x,z)||!w.strict&&roads?.(x,z)))return NaN
+  return deckLevel(walk.deck,x,z)??obstacles.ground(x,z)
  }
  function draw(w,t,cold){
   const {x,y,z,yaw,speed,seed,range,walk}=w
@@ -283,7 +292,8 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,contr
    part(arm,handH-.036,handF,.09,.13,.103,cold?legs:face,low)
    if(holding){
     const ground=(r,f)=>walk.deck!=null?0:(obstacles.ground(x+size*(dz*r+dx*f),z+size*(-dx*r+dz*f))-y)/size
-    const {r,f}=companion(part,t,phase,seed,[arm,handH-.036,handF],ground,walk.width)
+    const safe=(r,f)=>Number.isFinite(passable(w,x+size*(dz*r+dx*f),z+size*(-dx*r+dz*f)))
+    const {r,f}=companion(part,t,phase,seed,[arm,handH-.036,handF],ground,walk.width,safe)
     matrix.set(.23,0,0,x+size*(dz*r+dx*f),.23*sx,1,.23*sz,y+size*ground(r,f)+.022,0,0,.23,z+size*(-dx*r+dz*f),0,0,0,1)
     shadows.setMatrixAt(shadows.count++,matrix)
    }
@@ -307,7 +317,7 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,contr
  }
  function update(t,camera,hour=13,cold=false,player=null,focus=player){
   contacts.begin(t,this.enabled?player:null,this.enabled?focus:null)
-  visible.length=0
+  visible.length=people.length=0
   const eye=camera.position
   const nearby=eye.y-obstacles.ground(eye.x,eye.z)<radius
   signals?.(t,eye,nearby&&this.enabled)
@@ -319,13 +329,8 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,contr
     const seed=5931+i*113
     if(hash(seed+11)>daylight||(eye.x-x)**2+(eye.z-z)**2>138**2)continue
     const y=top-(.49-.085*sizeFor(seed))
-    p.set(x,y+.75,z)
-    const range=p.distanceTo(eye)
-    const render=onScreen(range)
-    if(!render&&(!player||range>7))continue
-    const w=render?(pool[visible.length]??={}):offscreen
-    Object.assign(w,{x,y,z,yaw,range,seed,seated:true,idle:true,child:false,solo:false,mother:false,owner:false,family:-1,walk:{park:true}})
-    samplePerson(w,null,render)
+    const w=candidate(null,0)
+    Object.assign(w,{x,y,z,yaw,seed,seated:true,idle:true,child:false,solo:false,mother:false,owner:false,family:-1,walk:{park:true}})
    }
    for(const walk of crossings){
     if((walk.x-eye.x)**2+(walk.z-eye.z)**2>(radius+12)**2)continue
@@ -333,14 +338,9 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,contr
      if(hash(agent.seed+11)>daylight)continue
      const key=agent
      stepCrossing(walk,agent,control,t,contacts.held(key)?contacts.delay:0)
-     p.set(agent.x,obstacles.ground(agent.x,agent.z)+.86,agent.z)
-     const range=p.distanceTo(eye)
-     const render=onScreen(range)
-     if(!render&&(!player||range>7))continue
-     const w=render?(pool[visible.length]??={}):offscreen
-     Object.assign(w,{walk,range,x:p.x,y:p.y-.86,z:p.z,seed:agent.seed,yaw:agent.yaw,speed:agent.speed,
+     const w=candidate(key,-agent.seed,true)
+     Object.assign(w,{walk,x:agent.x,y:obstacles.ground(agent.x,agent.z),z:agent.z,seed:agent.seed,yaw:agent.yaw,speed:agent.speed,
       idle:agent.idle||contacts.held(key),elapsed:agent.elapsed,solo:true,child:false,owner:false,family:-1,seated:false,mother:false})
-     samplePerson(w,key,render)
     }
    }
    const ix=floor(eye.x/cell),iz=floor(eye.z/cell),span=ceil(radius/cell)+1
@@ -393,6 +393,7 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,contr
         const front=(rank-(group.length-1)/2)*.85
         const along=s+dir*(lead+(front-lead)*pass+(role==='child'?.12*sin(clock*1.7+seed+m):0))
         position(path,loop?(along+length)%length:along,p)
+        const centerX=p.x,centerZ=p.z
         const ox=cos(angle)*(laneOffset+side*(1-pass)),oz=-sin(angle)*(laneOffset+side*(1-pass))
         if(walk.deck==null&&(obstacles.blocked(p.x+ox,p.z+oz)||roads?.(p.x+ox,p.z+oz))){
          // File behind the leader if a wall takes up part of the pavement.
@@ -402,22 +403,27 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,contr
          }
          if(obstacles.blocked(p.x,p.z)||roads?.(p.x,p.z))continue
         }else{p.x+=ox;p.z+=oz}
-        p.y=(deckLevel(walk.deck,p.x,p.z)??obstacles.ground(p.x,p.z))+.86
-        const range=p.distanceTo(eye)
-        const render=onScreen(range)
-        if(!render&&(!player||range>7))continue
-        const w=render?(pool[visible.length]??={}):offscreen
+        p.y=deckLevel(walk.deck,p.x,p.z)??obstacles.ground(p.x,p.z)
+        const w=candidate(seed,seed*4+m)
+        w.centerX=centerX;w.centerZ=centerZ;w.sideX=cos(angle);w.sideZ=-sin(angle);w.sideLimit=max(.55,.5*walk.width-.16)
         w.idle=contacts.held(seed);w.elapsed=clock;w.seated=false
         if(walk.terminal)w.type=(walk.seed+k+m)%10
-        w.x=p.x;w.y=p.y-.86;w.z=p.z;w.yaw=yaw;w.speed=speed;w.range=range;w.seed=seed+m*101;w.walk=walk
+        w.x=p.x;w.y=p.y;w.z=p.z;w.yaw=yaw;w.speed=speed;w.seed=seed+m*101;w.walk=walk
         w.family=group.length===3&&group[1][2]==='child'?m:-1
         w.child=role==='child';w.owner=role==='owner';w.mother=role==='mother';w.solo=group.length===1&&!role
-        samplePerson(w,seed,render)
        }
       }
      }
     }
    }
+  }
+  spacing.update(t,people,player,passable)
+  for(const w of people){
+   if(!w.available)continue
+   p.set(w.x,w.y+(w.seated?.75:.86),w.z)
+   w.range=p.distanceTo(eye)
+   if(onScreen(w.range))visible.push(w)
+   contacts.observe(w,w.key,modelType(w)<4)
   }
   if(closePeople||visible.length>limit)visible.sort((a,b)=>a.range-b.range)
   bodies.count=shadows.count=0
