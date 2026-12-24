@@ -1,6 +1,7 @@
 import {excludedBays} from './conflicts.js?v=9'
 import * as T from './three.module.min.js'
 import {meetsVehicle,carTop} from './walkTraffic.js?v=2'
+import {yardAssets} from './yard-assets.js?v=2'
 
 // A small, always-available car for distant spaces and during GLB streaming.
 function silhouette(){
@@ -137,7 +138,8 @@ export function createParking(group,mobile,lights,crossings,extraBays=[],reserve
      if((b.x-eye.x)**2+(b.z-eye.z)**2>radius*radius)continue
      b.valid??=surface(b,terrain,overBridge)
      if(!b.valid)continue
-     sphere.center.set(b.x,b.y+.74,b.z)
+     sphere.center.set(b.x,b.y+(b.model?.[2]??1.48)/2,b.z)
+     sphere.radius=b.inspection?Math.max(3.3,b.model[1]*.55):3.3
      b.d=sphere.center.distanceToSquared(eye)
      if(b.d<radius*radius&&clip.intersectsSphere(sphere))nearby.push(b)
     }
@@ -147,7 +149,7 @@ export function createParking(group,mobile,lights,crossings,extraBays=[],reserve
   for(let i=0;i<Math.min(limit,nearby.length);i++){
    const b=nearby[i],{x,y,z,yaw,slope,kind}=b
    const model=draw(b,eye,x,y,z,yaw,slope,1)
-   if(!model){
+   if(!model&&!yardAssets[b.model?.[0]]){
     const w=b.inspection?b.model[3]/1.93:1,h=b.inspection?b.model[2]/1.42:1,l=b.inspection?b.model[1]/4.38:1
     put(fallback,x,y,z,yaw,slope,w,h,l,b.tint,b.roll)
    }
@@ -170,7 +172,7 @@ export function createParking(group,mobile,lights,crossings,extraBays=[],reserve
   const center=key(x,z)
   for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
    for(const b of cells.get(center+i*1024+j)||[]){
-    if((x-b.x)**2+(z-b.z)**2>(b.inspection?25:16))continue
+    if((x-b.x)**2+(z-b.z)**2>(b.inspection?(b.model[1]/2+1.5)**2:16))continue
     b.valid??=surface(b,terrain,overBridge)
     if(!b.valid||Math.abs(y-b.y)>1.65)continue
     const [half,w,height=1.5]=footprint(b)

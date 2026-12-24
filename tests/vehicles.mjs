@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import {readFileSync,readdirSync} from 'node:fs'
 import * as T from '../docs/three.module.min.js'
 import {vehicles,carGeometry,chooseModel} from '../docs/vehicles.js'
+import {yardAssets,exoticFamily} from '../docs/yard-assets.js'
+import {insideFleetYard,inspectionBays} from '../docs/bus-yard.js'
 import {vehicleDetails,vehicleTrim} from '../docs/vehicle-details.js'
 
 const root=new URL('../docs/cars/',import.meta.url)
@@ -24,7 +26,20 @@ for(const [name,len,h,w] of entries){
  assert.ok(Math.abs(s.z-1)<.001&&Math.abs(box.min.y)<.001&&Math.abs(s.x*len-w)<.01&&Math.abs(s.y*len-h)<.01,name)
  assert.ok(h<2.5&&w<2.5&&h>.9,name)
 }
-assert.equal(new Set(Array.from({length:10000},(_,i)=>chooseModel(catalog,i/10000))).size,entries.length)
+const ranks=Array.from({length:10000},(_,i)=>chooseModel(catalog,i/10000)[0])
+const exotic=ranks.filter(exoticFamily)
+assert.equal(exotic.length,30)
+assert.deepEqual(new Set(exotic.map(exoticFamily)),new Set(['Bugatti_CHIRON','Lamborghini_HURACAN']))
+assert.equal(new Set(exotic).size,2)
+const yardCredits=readFileSync(new URL('yard/index.html',root),'utf8')
+for(const [id,[,file,length,height,width]] of Object.entries(yardAssets)){
+ const g=carGeometry(read(new URL('yard/'+file+'.glb',root)))
+ g.computeBoundingBox()
+ const box=g.boundingBox,size=box.getSize(new T.Vector3())
+ assert.ok(yardCredits.includes('href="'+file+'.glb"'),id)
+ assert.ok(g.index.array.every(i=>i<g.attributes.position.count),id)
+ assert.ok(Math.abs(size.z-1)<.001&&Math.abs(box.min.y)<.001&&Math.abs(size.x*length-width)<.01&&Math.abs(size.y*length-height)<.01,id)
+}
 let loads=0
 globalThis.fetch=async url=>({ok:true,json:async()=>catalog,arrayBuffer:async()=>{loads++;return read(url)}})
 for(const mobile of [true,false]){
@@ -32,6 +47,21 @@ for(const mobile of [true,false]){
  cam.updateMatrixWorld()
  const fleet=vehicles(scene,mobile,m=>m.geometry.setAttribute('carOpacity',new T.InstancedBufferAttribute(new Float32Array(32),1)))
  await fleet.ready
+ const bays=inspectionBays(fleet.inspectionModels())
+ const used=new Set(bays.map(b=>b.model[0]))
+ assert.equal(used.size,bays.length)
+ assert.ok(Object.keys(yardAssets).every(id=>used.has(id)))
+ for(const bay of bays){
+  assert.ok(insideFleetYard(bay.x,bay.z),bay.model[0])
+  const yaw=.325,dx=Math.cos(yaw),dz=Math.sin(yaw)
+  const extent=b=>b.model[1]>7?[b.model[1],b.model[3]]:[b.model[3],b.model[1]]
+  for(const other of bays)if(other!==bay){
+   const x=other.x-bay.x,z=other.z-bay.z
+   const u=Math.abs(dx*x-dz*z),v=Math.abs(dz*x+dx*z)
+   const [w,l]=extent(bay),[W,L]=extent(other)
+   assert.ok(u>=(w+W)/2+1.1||v>=(l+L)/2+1.1,bay.model[0]+' / '+other.model[0])
+  }
+ }
  const frame=async(rank,z=-15)=>{
   fleet.begin(cam)
   const result=fleet.draw({rankModel:rank},cam.position,0,0,z,1,.1,.7)
@@ -85,4 +115,4 @@ assert.deepEqual(plate0,plate1)
 assert.deepEqual(transforms(.25)[0],rim1)
 delete globalThis.document
 delete globalThis.Path2D
-console.log('144 credited GLBs, 126 traffic models, dimensions, orientation matrix, visibility and cache limits passed')
+console.log('Fleet and gallery GLBs, exotic spawn share, walking clearance, model visibility and cache limits passed')

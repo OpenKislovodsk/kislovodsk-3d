@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js'
-import {equipment} from './yard-equipment.js?v=1'
+import {yardAssets} from './yard-assets.js?v=2'
 
 export const busTerminal='Автовокзал Кисловодск'
 export const fleetYard='Автоколонна № 1721 · Осмотр автопарка'
@@ -18,12 +18,27 @@ export function insideFleetYard(x,z){
  return Math.abs(u)<32&&Math.abs(v)<57
 }
 
+const displayRow=[18,9.45,.9,-7.65,-16.2,-24.75,-33.3,-41.85,-50.4]
+const heavyRow=[50,42,34,26]
+const isEquipment=id=>Boolean(yardAssets[id])
+const bayWidth=4.7,heavyBayLength=20.1
+
 export function inspectionBays(models){
- return [...models].sort(([a],[b])=>Number(!!equipment[b])-Number(!!equipment[a])||a.localeCompare(b)).map((model,i)=>{
-  const row=Math.floor(i/columns)
-  const [x,z]=yard((i%columns-(columns-1)/2)*4.7,(5-row)*9.65)
-  return {x,z,model,inspection:true,parked:true,yaw:angle+(row%2)*Math.PI}
- })
+ const long=[],regular=[]
+ for(const model of models)(model[1]>7?long:regular).push(model)
+ regular.sort(([a],[b])=>Number(isEquipment(b))-Number(isEquipment(a))||a.localeCompare(b))
+ long.sort(([a],[b])=>a.localeCompare(b))
+ return [
+  ...long.map((model,i)=>{
+   const [x,z]=yard((i%3-1)*heavyBayLength,heavyRow[Math.floor(i/3)])
+   return {x,z,model,inspection:true,parked:true,yaw:angle+Math.PI/2}
+  }),
+  ...regular.map((model,i)=>{
+   const row=Math.floor(i/columns)
+   const [x,z]=yard((i%columns-(columns-1)/2)*bayWidth,displayRow[row])
+   return {x,z,model,inspection:true,parked:true,yaw:angle+(row%2)*Math.PI}
+  })
+ ]
 }
 
 export function terminalBays(model){
@@ -73,9 +88,13 @@ export function busDistrict(scene,art,height){
  for(let row=0;row<11;row++){
   const v=(row-5)*9.65
   for(let i=0;i<=columns;i++){
-   const u=(i-columns/2)*4.7
+   const u=(i-columns/2)*bayWidth
    markings.push([u-.055,u+.055,v-3.3,v+3.3])
   }
+ }
+ for(const v of heavyRow)for(let i=-1;i<=1;i++){
+  const u=i*heavyBayLength
+  for(const side of [-1,1])markings.push([u-9.05,u+9.05,v+side*2.1-.055,v+side*2.1+.055])
  }
  paving('Разметка парковки',yard,markings,0xe4dfc8,.094)
  paving('Автовокзал · посадочная площадка',terminal,[[-69,-28,1.7,28]],0x83817b)

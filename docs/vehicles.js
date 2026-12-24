@@ -1,6 +1,6 @@
 import * as T from './three.module.min.js'
-import {serviceBody,services,sedan} from './serviceVehicles.js?v=2'
-import {equipment,equipmentModels} from './yard-equipment.js?v=1'
+import {serviceBody,services,sedan} from './serviceVehicles.js?v=3'
+import {exoticFamily,yardAssets,yardModels} from './yard-assets.js?v=2'
 import {driverGlazing,vehicleDetails,vehicleTrim} from './vehicle-details.js?v=3'
 
 // The traffic GLBs use a single indexed primitive with baked vertex colours.
@@ -25,10 +25,31 @@ export function carGeometry(data){
  return g
 }
 
+const roadPools=new WeakMap()
+function fleetPools(list){
+ if(!roadPools.has(list)){
+  const exotic=new Map(),infrequent=[]
+  for(const model of list.rare){
+   const family=exoticFamily(model[0])
+   if(family){
+    if(!exotic.has(family))exotic.set(family,model)
+   }else infrequent.push(model)
+  }
+  const display=['Bugatti_CHIRON','Lamborghini_HURACAN'].map(family=>exotic.get(family)).filter(Boolean)
+  roadPools.set(list,{exotic:display,infrequent})
+ }
+ return roadPools.get(list)
+}
 export function chooseModel(list,rank){
- const pool=rank<.37?list.local:rank<.93?list.city:list.rare
- const fraction=rank<.37?rank/.37:rank<.93?(rank-.37)/.56:(rank-.93)/.07
- return pool[Math.min(pool.length-1,Math.floor(fraction*pool.length))]
+ const {exotic,infrequent}=fleetPools(list)
+ const bands=[[.43,list.local],[.971,list.city],[.997,infrequent],[1,exotic]]
+ let start=0
+ for(const [end,pool] of bands){
+  if(rank<end&&pool.length)return pool[Math.floor((rank-start)/(end-start)*pool.length)]
+  if(rank<end)break
+  start=end
+ }
+ return list.city.at(-1)??list.local.at(-1)
 }
 
 // Intersect the four lamp centres with the actual body, including recessed
@@ -76,7 +97,7 @@ const labels={
  minibus:'Маршрутка · ГАЗель NEXT',delivery:'Грузовик · ГАЗель с фургоном',taxi:'Такси · Volkswagen Passat'
 }
 export function carLabel(id){
- if(equipment[id])return equipment[id][0]
+ if(yardAssets[id])return yardAssets[id][0]
  if(labels[id])return labels[id]
  const clean=id.replace(/_[a-f\d]{10}$/,'').replaceAll('_',' ').replace(' check','')
  return clean.replace(/\b[A-Z]{4,}\b/g,m=>m[0]+m.slice(1).toLowerCase())
@@ -118,8 +139,9 @@ export function vehicles(parent,mobile,prepareFade){
   const [name]=model
   pending.add(name)
   try{
-   const spec=equipment[name]?model:Object.values(services).find(a=>a[0]===name)
-   const base=spec&&name!=='taxi'?null:carGeometry(await (await get((spec?sedan:name)+'.glb?v=3')).arrayBuffer())
+   const asset=yardAssets[name],spec=asset?null:Object.values(services).find(a=>a[0]===name)
+   const file=asset?'yard/'+asset[1]:spec?sedan:name
+   const base=spec&&name!=='taxi'?null:carGeometry(await (await get(file+'.glb?v=3')).arrayBuffer())
    const geometry=spec?serviceBody(spec,base):base
    const material=new T.MeshLambertMaterial({vertexColors:true,flatShading:true,side:T.DoubleSide})
    material.forceSinglePass=true
@@ -129,7 +151,7 @@ export function vehicles(parent,mobile,prepareFade){
    prepareFade(mesh)
    mesh.geometry.setAttribute('cabinVisible',new T.InstancedBufferAttribute(new Float32Array(mesh.instanceMatrix.count),1))
    driverGlazing(material,model)
-   if(!equipment[name]){
+   if(!asset){
     if(details)mesh.userData.trim=vehicleTrim(geometry,model)
     model.lights=lampPositions(geometry,model)
    }
@@ -160,11 +182,12 @@ export function vehicles(parent,mobile,prepareFade){
  }
  function draw(car,eye,x,y,z,yaw,slope,alpha){
   if(!list)return
-  bounds.center.set(x,y+.85,z)
+  const model=modelOf(car)
+  const [name,length,height]=model
+  bounds.center.set(x,y+height/2,z)
+  bounds.radius=Math.max(3.4,length*.55)
   const dist=bounds.center.distanceToSquared(eye)
   if(dist>350*350||!clip.intersectsSphere(bounds))return
-  const model=modelOf(car)
-  const [name,length]=model
   const roll=car.parked?car.roll||0:0
   if(alpha>.2){
    const slot=picks[hits++]??={}
@@ -172,7 +195,7 @@ export function vehicles(parent,mobile,prepareFade){
   }
   if(dist>radius*radius||failed.has(name))return
   // Give priority to the three service silhouettes and moving traffic.
-  const priority=dist*(car.inspection?.26:car.parked?1.8:(car.bus||car.taxi||car.truck) ? .1 : 1)
+  const priority=dist*(car.inspection?(yardAssets[name]?.04:.26):car.parked?1.8:(car.bus||car.taxi||car.truck) ? .1 : 1)
   if(priority<(requested.get(name)?.priority??Infinity))requested.set(name,{priority,model})
   const mesh=cache.get(name)
   if(!mesh||mesh.count>=mesh.instanceMatrix.count){
@@ -217,7 +240,7 @@ export function vehicles(parent,mobile,prepareFade){
    load(requested.get(name).model)
   }
  }
- return {begin,draw,finish,ready,pick,parkedFootprint,inspectionModels:()=>list?[...list.local,...list.city,...list.rare,...Object.values(services),...equipmentModels]:[],bodyHeight:car=>modelOf(car)?.[2]??(car.bus?2.72:car.truck?3.04:1.66)}
+ return {begin,draw,finish,ready,pick,parkedFootprint,inspectionModels:()=>list?[...list.local,...list.city,...fleetPools(list).infrequent,...fleetPools(list).exotic,...Object.values(services),...yardModels]:[],bodyHeight:car=>modelOf(car)?.[2]??(car.bus?2.72:car.truck?3.04:1.66)}
 }
 
 // Fit the heading to a wheelbase either side of the centre. Averaging

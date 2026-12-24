@@ -1,5 +1,4 @@
 import * as T from './three.module.min.js'
-import {buildEquipment,equipment} from './yard-equipment.js?v=1'
 
 // All cars face local +Z. Dimensions in metres, normalized to unit length
 // when packed into one geometry per service type.
@@ -29,8 +28,7 @@ export function serviceBody(model,base){
  }
  const box=(...a)=>part(boxShape,...a),oval=(...a)=>part(round,...a)
  const white=0xf7f6f1,black=0x20252a,steel=0x8f99a2,amber=0xffb313,glass=0x273d4b
- if(equipment[name])buildEquipment(name,{box,oval,wheel:(...a)=>part(rimShape,...a)})
- else if(name==='taxi'){
+ if(name==='taxi'){
   const {position:p,color:c}=base.attributes
   for(let i=0;i<p.count;i++){
    v.fromBufferAttribute(p,i)
