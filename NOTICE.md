@@ -85,3 +85,10 @@
 Аликоновское ущелье и комплекс «Замок коварства и любви» уточнены по [описанию скалы на сайте Кисловодска](https://kislovodsk-kurort.org/o-gorode-kurorte/putevoditel/dostoprimechatelnosti1547716151/skala-zamok-kovarstva-i-liubvi), [сайту комплекса](https://www.zamoklove.ru/), [панораме со стороны реки](https://yandex.com/maps/11062/kislovodsk/?ll=42.665780%2C43.897110&z=19&l=stv%2Csta&panorama%5Bpoint%5D=42.665858%2C43.897029&panorama%5Bdirection%5D=273%2C0) и [спутниковому виду](https://yandex.com/maps/11062/kislovodsk/?ll=42.66475%2C43.89717&z=18&l=sat). Геометрия скал, террас и корпусов сделана для карты.
 
 Бетонные плиты, ограды и озеленение Минеральной улицы уточнены по [панорамам Яндекс Карт](https://yandex.com/maps/11062/kislovodsk/?ll=42.738735%2C43.915237&z=19&l=stv%2Csta&panorama%5Bpoint%5D=42.738678%2C43.915325&panorama%5Bdirection%5D=300%2C0). Наличие уличной съёмки на соседних проездах проверено по [слою панорам](https://yandex.com/maps/11062/kislovodsk/?l=stv%2Csta&ll=42.73710%2C43.91572&z=17).
+
+### Медовые водопады и Аликоновское ущелье
+
+- `docs/honey-sites.json` — выбранные участки рек, дорог, троп и переправ © [участники OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL 1.0. Координаты пересчитаны в метры сцены.
+- `docs/honey-elevation.bin` — локальная сетка высот с шагом 20 м из [Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (плитки Terrarium z14, SRTM/USGS/NASA). Размер сетки 211 × 261, начало X −12000, Z −1000, значения в дециметрах над уровнем моря, Int16 little-endian, X меняется быстрее Z.
+- Формы уступов, навесы, смотровая площадка и малые каскады смоделированы приблизительно по [спутниковому виду](https://yandex.com/maps/?ll=42.58685%2C43.88356&z=19&l=sat), [описанию пяти водопадов](https://kavkaz.travel/attractions/96/medovye-vodopady) и [материалам туркомплекса](https://medovye-vodopady.com/) и [фотографии каскада с пешеходного моста](https://stavturist.ru/shkolnye-tury/kislovodsk-medovye-vodopady-gora-kolco).
+- `docs/honey-water.mp3` — сгенерированное журчание воды, подготовленное как монофоническая петля для позиционного воспроизведения.

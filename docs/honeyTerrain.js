@@ -1,0 +1,107 @@
+import * as T from './three.module.min.js'
+
+export const westLimit=-11360
+const westX=-10000,westZ=1600,span=4000
+const originX=-12000,originZ=-1000,step=20,columns=211,rows=261
+const {floor,min,max}=Math
+const clamp=T.MathUtils.clamp
+const mix=T.MathUtils.lerp
+
+export const honeyDetailBounds=[-10925,-10490,1620,2070]
+export const honeyDetailStep=2.5
+export function inHoneyDetail(x,z){
+ const [l,r,t,b]=honeyDetailBounds
+ return x>l&&x<r&&z>t&&z<b
+}
+export function channelDistance(x,z,lines){
+ let best=Infinity
+ for(const line of lines)for(let i=1;i<line.length;i++){
+  const [a,b]=line[i-1],[c,d]=line[i],dx=c-a,dz=d-b,squared=dx*dx+dz*dz
+  if(!squared)continue
+  const t=clamp(((x-a)*dx+(z-b)*dz)/squared,0,1)
+  best=min(best,(x-a-dx*t)**2+(z-b-dz*t)**2)
+ }
+ return Math.sqrt(best)
+}
+export function honeyElevation(data,ridges,rivers){
+ const [nx,nz]=new Int32Array(ridges,0,2)
+ const xs=new Int32Array(ridges,8,nx),zs=new Int32Array(ridges,8+4*nx,nz)
+ const h=new Int16Array(ridges,8+4*(nx+nz))
+ function index(axis,target){
+  let a=0,b=axis.length-1
+  while(b-a>1){
+   const m=(a+b)>>1
+   if(axis[m]<=target)a=m
+   else b=m
+  }
+  return a
+ }
+ function distant(x,z){
+  const i=index(xs,x),j=index(zs,z)
+  const u=clamp((x-xs[i])/(xs[i+1]-xs[i]),0,1),v=clamp((z-zs[j])/(zs[j+1]-zs[j]),0,1),k=j*nx+i
+  return mix(mix(h[k],h[k+1],u),mix(h[k+nx],h[k+nx+1],u),v)-880
+ }
+ const local=rivers.map(line=>line.filter(([x,z])=>x>=-10980&&x<=-10470&&z<2110))
+ return (x,z,city)=>{
+  if(x>=-7800)return city
+  const base=x>=-8000?city:distant(x,z)
+  const edge=min(x-originX,originX+step*(columns-1)-x,z-originZ,originZ+step*(rows-1)-z)
+  if(edge<=0)return base
+  const u=(x-originX)/step,v=(z-originZ)/step,i=floor(u),j=floor(v),k=j*columns+i
+  const d=mix(mix(data[k],data[k+1],u-i),mix(data[k+columns],data[k+columns+1],u-i),v-j)/10-880
+  const elevation=mix(base,d,min(1,edge/220))
+  if(!inHoneyDetail(x,z))return elevation
+  const [l,r,t,b]=honeyDetailBounds
+  const dBank=channelDistance(x,z,local),fade=clamp(min(x-l,r-x,z-t,b-z)/35,0,1)
+  const channel=3.5*Math.exp(-((dBank/6.3)**2))+2.3*Math.exp(-((dBank/17)**2))
+  return elevation-channel*fade
+ }
+}
+
+export function westTerrain(scene,height,paint,near){
+ const g=new T.PlaneGeometry(span,span,100,100).rotateX(-Math.PI/2)
+ g.translate(westX,0,westZ)
+ const position=g.attributes.position
+ for(let i=0;i<position.count;i++)position.setY(i,height(position.getX(i),position.getZ(i)))
+ g.computeVertexNormals()
+ const m=new T.MeshLambertMaterial({map:paint(1536,westX,westZ,span)})
+ m.onBeforeCompile=s=>{
+  s.uniforms.westNear={value:near.position}
+  s.uniforms.westNearActive={get value(){return near.visible?1:0}}
+  s.fragmentShader='uniform vec3 westNear; uniform float westNearActive;\n'+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+   vec2 westPosition=vec2(-10000.,1600.)+(vMapUv-.5)*vec2(4000.,-4000.);
+   if(westNearActive>.5 && all(lessThan(abs(westPosition-westNear.xz),vec2(1594.)))) discard;
+   if(westPosition.x> -10925. && westPosition.x< -10490. && westPosition.y>1620. && westPosition.y<2070.)discard;`)
+ }
+ const mesh=new T.Mesh(g,m)
+ mesh.receiveShadow=true
+ scene.add(mesh)
+ return mesh
+}
+
+export function honeyGroundPaint(add,data){
+ for(const line of data.parking)add(line.flat(),'#9b988c')
+ for(const line of data.road)add(line.flat(),'#8f8c81',5.1)
+ for(const line of data.trails)add(line.flat(),'#b29e7d',1.55)
+ for(const line of data.steps)add(line.flat(),'#b8ac94',1.9)
+ for(const [i,line] of data.rivers.entries()){
+  add(line.flat(),'#706f5b',i?3.3:6)
+  add(line.flat(),'#618788',i?1.8:4.15)
+ }
+}
+
+export function honeyDetail(scene,height,paint){
+ const [l,r,t,b]=honeyDetailBounds,x=(l+r)/2,z=(t+b)/2
+ const g=new T.PlaneGeometry(r-l,b-t,(r-l)/honeyDetailStep,(b-t)/honeyDetailStep).rotateX(-Math.PI/2)
+ g.translate(x,0,z)
+ const p=g.attributes.position,uv=g.attributes.uv,mapSpan=480
+ for(let i=0;i<p.count;i++){
+  p.setY(i,height(p.getX(i),p.getZ(i))+.056)
+  uv.setXY(i,.5+(p.getX(i)-x)/mapSpan,.5-(p.getZ(i)-z)/mapSpan)
+ }
+ g.computeVertexNormals()
+ const m=new T.Mesh(g,new T.MeshLambertMaterial({map:paint(2048,x,z,mapSpan)}))
+ m.receiveShadow=true
+ scene.add(m)
+ return m
+}

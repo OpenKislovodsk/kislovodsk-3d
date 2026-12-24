@@ -8,21 +8,24 @@ const sources=[
 ]
 const limit=3
 
-export function fountainMix(x,z,yaw,winter=false){
+export function fountainMix(x,z,yaw,winter=false,extra=[]){
  const mix=[]
- for(const [i,[u,v,r,volume,edge=0,seasonal]] of sources.entries()){
+ for(const [i,[u,v,r,volume,edge=0,seasonal,asset]] of [...sources,...extra].entries()){
   if(seasonal&&winter)continue
   const dx=u-x,dz=v-z,d=Math.hypot(dx,dz)
   if(d>=r)continue
   const falloff=1-Math.max(0,d-edge)/(r-edge)
   const pan=d?(dx*Math.cos(yaw)-dz*Math.sin(yaw))/d:0
-  mix.push({i, gain:volume*falloff**2, pan:pan*.78})
+  const entry={i,gain:volume*falloff**2,pan:pan*.78}
+  if(asset)entry.asset=asset
+  mix.push(entry)
  }
  return mix.sort((a,b)=>b.gain-a.gain).slice(0,limit)
 }
 
-export function fountainSound(button){
- let enabled=true,context,buffer,loading,walking=false,voices=new Map()
+export function fountainSound(button,extra=[]){
+ let enabled=true,context,walking=false
+ const buffers=new Map(),loads=new Map(),voices=new Map()
  try{enabled=localStorage.getItem('plaza.city.fountains')!=='off'}catch{}
  function show(){button.setAttribute('aria-pressed',String(enabled))}
  function wake(){
@@ -31,14 +34,16 @@ export function fountainSound(button){
   context??=new Audio()
   if(context.state!=='running')context.resume().catch(()=>{})
  }
- function load(){
-  if(!loading)loading=fetch(new URL('./fountain.mp3?v=1',import.meta.url))
+ function load(asset){
+  if(loads.has(asset))return
+  const loading=fetch(new URL('./'+asset+'?v=1',import.meta.url))
    .then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()})
    .then(bytes=>context.decodeAudioData(bytes))
-   .then(data=>{buffer=data})
+   .then(data=>buffers.set(asset,data))
    .catch(()=>{})
+  loads.set(asset,loading)
  }
- function add(i){
+ function add(i,buffer){
   const source=context.createBufferSource(),gain=context.createGain()
   const pan=context.createStereoPanner?.()
   source.buffer=buffer;source.loop=true
@@ -76,11 +81,12 @@ export function fountainSound(button){
   },
   update(camera,yaw,winter){
    if(!walking||!enabled||document.hidden||context?.state!=='running')return
-   const mix=fountainMix(camera.x,camera.z,yaw,winter)
-   if(!buffer){if(mix.length)load();return}
+   const mix=fountainMix(camera.x,camera.z,yaw,winter,extra)
    for(const [i,v] of voices)if(!mix.some(m=>m.i===i))stop(i,v)
-   for(const {i,gain,pan} of mix){
-    const voice=voices.get(i)||add(i)
+   for(const {i,gain,pan,asset='fountain.mp3'} of mix){
+    const buffer=buffers.get(asset)
+    if(!buffer){load(asset);continue}
+    const voice=voices.get(i)||add(i,buffer)
     voice.gain.gain.setTargetAtTime(gain,context.currentTime,.075)
     voice.pan?.pan.setTargetAtTime(pan,context.currentTime,.12)
    }

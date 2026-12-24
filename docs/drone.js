@@ -1,3 +1,4 @@
+import {westLimit} from './honeyTerrain.js?v=1'
 const {max,min,sin,cos,PI}=Math
 const clamp=(v,a,b)=>max(a,min(v,b))
 
@@ -30,7 +31,7 @@ export function drone({camera,pilot,attitude}){
    const next=yaw+turn*1.1
    // Move the orbit target by the inverse of the camera's arc.
    const nx=X+reach*(sin(yaw)-sin(next)),nz=Z+reach*(cos(yaw)-cos(next))
-   if(nx>=-6050&&nx<=6820&&nz>=-7300&&nz<=6250){X=nx;Z=nz;yaw=next}
+   if(nx>=westLimit&&nx<=6820&&nz>=-7300&&nz<=6250){X=nx;Z=nz;yaw=next}
   }
   if(tilt)pitch=clamp(pitch+tilt*.75,.15,1.5707)
   camera.write({X,Z,dist,yaw,pitch})
