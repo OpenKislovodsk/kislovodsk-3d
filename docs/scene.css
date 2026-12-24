@@ -524,7 +524,8 @@ nav #tools :is(#settings,#sights,#drone)[aria-expanded=true]{background:var(--go
 }
 #travel strong{display:block;margin:4px 8px 10px;font-size:18px}
 #travel button{width:100%;padding:11px 8px;border-radius:10px;justify-content:space-between;font-size:15px}
-#travel small{font-size:12px;opacity:.82}
+nav #tools #gyro[hidden]{display:none}
+#travel small{font-variant-numeric:tabular-nums;font-size:12px;opacity:.82}
 #travel button:hover,#travel button:focus-visible{background:var(--hover)}
 #travel button[aria-pressed=true]{background:var(--gold);color:#241f16}
 #travel p{margin:8px;font-size:13px;line-height:1.4}

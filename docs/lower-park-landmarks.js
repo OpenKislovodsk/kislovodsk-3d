@@ -550,6 +550,8 @@ export function lermontovEagle(studio,height,name){
   f.part('stone',u*scale,y,1.55*scale+.13*cos(j*.61),.148+.27*random(i,6),
    .39+.49*random(i,8),.26+.23*random(i,10),rock[i%7],i*.49,-.37+.45*random(i,4),0,.24)
  }
+ studio.eaglePerch=f.world(.16,4.18,-.25)
+ studio.level("bronzeEagle",1000)
  const bird=f.frame(.16,4.06,-.25,-.16)
  const bronzeColors=['#6b523f','#624b3a','#795e47','#503e30','#675140']
  bird.part('orb',0,.61,0,.62,1.01,.91,'#6d523e',0,.04,0,-.35)
@@ -584,5 +586,6 @@ export function lermontovEagle(studio,height,name){
   last=pt
  }
  bird.part('orb',.47,.073,.32,.1,.061,.112,'#705136')
+ studio.level('land',1000)
  studio.identify(null)
 }
