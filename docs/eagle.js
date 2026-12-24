@@ -4,7 +4,6 @@ const {sin,cos,PI,max,min,exp}=Math
 const {lerp:mix,smoothstep:smooth,clamp}=T.MathUtils
 const V=T.Vector3
 const v=(...p)=>new V(...p)
-const startX=-2010,startZ=-5820,course=-PI+.48
 
 // Four vanes share an atlas. Flight feathers have broken bars and worn tips,
 // while shorter coverts and the golden hackles have finer, tapered markings.
@@ -262,45 +261,6 @@ function anatomy(parent,random){
  }
 }
 
-function crag(parent,random){
- const c=document.createElement('canvas')
- c.width=c.height=512
- const ctx=c.getContext('2d')
- ctx.fillStyle='#817568';ctx.fillRect(0,0,512,512)
- for(let size=64;size>=1;size/=2){
-  for(let i=0;i<600000/(size*size);i++){
-   const x=random()*512,y=random()*512
-   ctx.fillStyle=random()<.5?'#33251b33':'#e5dfcb3a'
-   ctx.beginPath();ctx.ellipse(x,y,size,size*(.12+random()*.5),-.17,0,PI*2);ctx.fill()
-  }
- }
- const map=new T.CanvasTexture(c)
- map.colorSpace=T.SRGBColorSpace;map.wrapS=map.wrapT=T.RepeatWrapping;map.repeat.set(8,4)
- const mat=new T.MeshStandardMaterial({map,bumpMap:map,bumpScale:.043,roughness:1,flatShading:true})
- const rock=group(parent)
- for(let i=0;i<16;i++){
-  const r=i===0?.8:.44+random()*.92
-  const geo=new T.CylinderGeometry(r,r*2.35,15,24,16)
-  const p=geo.attributes.position
-  for(let k=0;k<p.count;k++){
-   const x=p.getX(k),z=p.getZ(k),y=p.getY(k)
-   const f=1+.16*sin(8*x+3*y)*cos(6*z)+.064*sin(z*18)
-   const drop=smooth(x*x+z*z,.03,.65)*(.14+.07*sin(8*z+3*x)+.06*sin(17*x+2*z))
-   p.setXYZ(k,x*f,y-drop,z*f)
-  }
-  mesh(rock,geo,mat,i?(random()-.5)*5:0,-7.5-(i?.23+random()*5:0),i?random()*3:0)
- }
- for(let j=0;j<90;j++){
-  const a=j*2.4,r=.24+random()*.5
-  const chunk=mesh(rock,new T.DodecahedronGeometry(.012+random()**3*.105),mat,r*sin(a),-.13*smooth(r,.18,.76),r*cos(a))
-  chunk.scale.y=.25+random()*.6
-  chunk.rotation.y=a
- }
- const shade=mesh(rock,new T.CircleGeometry(.21,36),new T.MeshBasicMaterial({color:0x160d08,transparent:true,opacity:.32}),0,.014,0)
- shade.rotation.x=-PI/2;shade.scale.y=.65
- return {rock,shade}
-}
-
 // Positive sink is downward. Predict the distance needed to arrest descent,
 // including a frame of latency and terrain under both wings.
 export function diveControl(){
@@ -340,11 +300,11 @@ export function diveControl(){
  }
 }
 
-export function goldenEagle(scene){
+export function goldenEagle(scene,[startX,perchY,startZ]){
  let seed=814
  const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
  const world=group(scene),bird=group(world)
- const animate=anatomy(bird,random),{rock,shade}=crag(world,random)
+ const animate=anatomy(bird,random)
  let dive
  let age,last,elapsed,phase,bank,pace,base,heading,climb,cameraDistance,zoomTarget,beat
  const input={turn:0,lift:0,forward:0,zoom:0}
@@ -362,11 +322,10 @@ export function goldenEagle(scene){
   launch(code){
    if(['KeyW','ArrowUp','KeyR','PageUp'].includes(code))start()
   },
-  enter(obstacles){
+  enter(){
    world.visible=true;clear();dive=diveControl()
-   last=elapsed=phase=bank=pace=climb=0;heading=course;age=-1;beat=0;cameraDistance=zoomTarget=1
-   base=obstacles.floorAt(startX,startZ,true)+1
-   rock.position.set(startX,base,startZ);rock.rotation.y=heading
+   last=elapsed=phase=bank=pace=climb=0;heading=-1.42;age=-1;beat=0;cameraDistance=zoomTarget=1
+   base=perchY
    bird.position.set(startX,base+.321,startZ)
    return {x:startX,z:startZ,y:base+.321,lens:1,turnFov:45}
   },
@@ -386,7 +345,7 @@ export function goldenEagle(scene){
    const speed=pilot.kph/3.6
    const sink=dive.step(dt,held&&age>=2.1,c,heading,pace,obstacles,trees)
    const target=speed*(1+.7*clamp(input.forward/max(.001,dt),-1,0))*fly+dive.boost
-   pace+=(target-pace)*(1-exp(-3*dt))
+   pace+=(min(100/3.6,target)-pace)*(1-exp(-3*dt))
    const x=clamp(c.x-sin(heading)*pace*dt,-11360,6820)
    const z=clamp(c.z-cos(heading)*pace*dt,-7300,6250)
    const floor=obstacles.swept(c.x,c.z,x,z,trees)
@@ -406,8 +365,6 @@ export function goldenEagle(scene){
    bird.position.set(x,c.y+.038*beat*sin(phase)+.014*jump*sin(elapsed*2),z)
    bird.rotation.set(0,heading,bank,'YXZ')
    animate(elapsed,age,bank,beat,phase,climb,smooth(dive.fold,0,1))
-   shade.material.opacity=.35*(1-jump)
-   rock.visible=Math.hypot(x-startX,z-startZ)<400
    zoomTarget=clamp(zoomTarget*exp(input.zoom*.75),.45,3.8)
    cameraDistance+=(zoomTarget-cameraDistance)*(1-exp(-dt*9))
    clear()
@@ -416,7 +373,7 @@ export function goldenEagle(scene){
   view(cam,gaze,obstacles,trees){
    const follow=smooth(age,0,1.68),azimuth=heading-.69*(1-follow)+gaze.yaw
    const depression=clamp(.24+.075*follow+gaze.pitch-.84*min(0,climb),.03,1.38)
-   const radius=max(1.27,mix(1.93,3.24,follow)*cameraDistance*max(1,1.28/cam.aspect))
+   const radius=max(1.27,mix(3.35,3.24,follow)*cameraDistance*max(1,1.28/cam.aspect))
    cam.clearViewOffset()
    const axis=v(sin(azimuth)*cos(depression),sin(depression),cos(azimuth)*cos(depression))
    // Trim the camera boom before it enters a roof or hillside.

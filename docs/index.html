@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
 <title>Кисловодск · Объёмная карта города</title>
-<link rel="stylesheet" href="style.css?v=12"><link rel="stylesheet" href="scene.css?v=118">
+<link rel="stylesheet" href="style.css?v=12"><link rel="stylesheet" href="scene.css?v=125">
 <body>
-<canvas tabindex="0" aria-label="Карта Кисловодска. В режиме «Полёт» стрелки или WASD перемещают вертолёт, R и F или Page Up и Page Down меняют высоту, Q и E меняют курс."></canvas>
+<canvas tabindex="0" aria-label="Карта Кисловодска. В полёте стрелки или WASD задают движение, R и F или Page Up и Page Down меняют высоту, Q и E меняют курс."></canvas>
 <div id="cityLoad">
  <img src="kislovodsk-august.jpg" fetchpriority="high" alt="">
  <div id="cityColor"><img src="kislovodsk-august.jpg" alt=""></div>
@@ -25,8 +25,8 @@
 <section id="pilot" hidden>
  <label for="leanPower">Наклон в полёте <output id="leanValue"></output></label>
  <input id="leanPower" type="range" min="0" max="100" step="5" aria-label="Наклон в полёте">
- <label for="flightSpeed">Газ <output id="speedValue"></output></label>
- <input id="flightSpeed" type="range" min="5" max="1235" step="5" aria-label="Газ, км/ч">
+ <label for="flightSpeed">Скорость <output id="speedValue"></output></label>
+ <input id="flightSpeed" type="range" min="5" max="1235" step="5" aria-label="Скорость, км/ч">
  <label class="toggle">Поменять кнопки мыши местами<input id="swapMouse" type="checkbox" role="switch"></label>
  <label class="toggle">Инверсия по горизонтали<input id="reverseX" type="checkbox" role="switch"></label>
  <label class="toggle">Инверсия по вертикали<input id="reverseY" type="checkbox" role="switch"></label>
@@ -91,7 +91,7 @@
   <button id="gyro" hidden aria-label="Гироскоп" aria-pressed="false"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><path d="M10.4 21.9a10 10 0 0 0 9.94-15.42M13.5 2.1a10 10 0 0 0-9.84 15.42"/></svg></button>
 
 <button id="photo" aria-label="Сделать снимок"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5h4L9 4h6l2 2.5h4a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7.5a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4"/></svg></button>
-  <button id="demo" aria-label="Запустить демонстрацию" aria-pressed="false"><!-- @license lucide-static v0.468.0 - ISC -->
+  <button id="demo" aria-label="Демонстрация" aria-pressed="false"><!-- @license lucide-static v0.468.0 - ISC -->
 <svg aria-hidden="true"
   class="lucide lucide-circle-play"
   xmlns="http://www.w3.org/2000/svg"
@@ -111,7 +111,7 @@
  </div>
  <div id="cameraPad" role="group" aria-label="Управление камерой">
   <div class="grip" title="Перетащить панель"></div>
-  <div id="airspeed" class="instrument"><span>Скорость</span><strong>0</strong><small>км/ч</small><i aria-hidden="true"></i><span>Газ <b id="speedLimit"></b></span></div>
+  <div id="airspeed" class="instrument"><span>Скорость</span><strong>0</strong><small>км/ч</small><i aria-hidden="true"></i><span>До <b id="speedLimit"></b></span></div>
   <button class="instrument" type="button" id="altitude" aria-pressed="false" title="Показать высоту над землёй"><span>Высота</span><strong>—</strong><small>м</small><span class="reference">Над уровнем моря</span></button>
   <div id="flightGuide">
    <button type="button" data-key="KeyQ" aria-label="Q · Поворот влево"><kbd>Q</kbd><span aria-hidden="true">↶</span></button>
@@ -122,8 +122,8 @@
    <button type="button" data-key="KeyS" aria-label="S · Назад"><kbd>S</kbd><span aria-hidden="true">↓</span></button>
    <button type="button" data-key="KeyD" aria-label="D · Вправо"><kbd>D</kbd><span aria-hidden="true">→</span></button>
    <button type="button" data-key="KeyF" aria-label="F · Снизиться"><kbd>F</kbd><span aria-hidden="true">⇊</span></button>
-   <button type="button" data-key="KeyZ" aria-label="Z · Убавить газ"><kbd>Z</kbd><span aria-hidden="true">−</span></button>
-   <button type="button" data-key="KeyX" aria-label="X · Прибавить газ"><kbd>X</kbd><span aria-hidden="true">+</span></button>
+   <button type="button" data-key="KeyZ" aria-label="Z · Снизить скорость"><kbd>Z</kbd><span aria-hidden="true">−</span></button>
+   <button type="button" data-key="KeyX" aria-label="X · Увеличить скорость"><kbd>X</kbd><span aria-hidden="true">+</span></button>
    <button type="button" data-key="KeyC" aria-label="C · Прожектор ночью"><kbd>C</kbd><span aria-hidden="true">☼</span></button>
   </div>
   <button id="plus" data-icon="plus" aria-label="Приблизить"></button>
@@ -136,13 +136,14 @@
 </nav>
 <section id="travel" aria-label="Передвижение" hidden>
  <strong>Передвижение</strong>
- <button data-trip="drone">Полёт <small>Вертолёт</small></button>
- <button data-trip="eagle">Орёл <small>Беркут · 30–90 км/ч</small></button>
- <button data-trip="walk">Пешком <small>5 · 10 · 15 км/ч</small></button>
- <button data-trip="bike">Велосипед <small>10 · 20 · 30 км/ч</small></button>
- <button data-trip="moto">Мотоцикл <small>50 · 100 · 150 км/ч</small></button>
+ <button data-trip="walk">Пешком <small>до 15 км/ч</small></button>
+ <button data-trip="bike">Велосипед <small>до 30 км/ч</small></button>
+ <button data-trip="moto">Мотоцикл <small>до 100 км/ч</small></button>
+ <button data-trip="eagle">Орёл <small>до 100 км/ч</small></button>
+ <button data-trip="drone">Вертолёт <small>до 300 км/ч</small></button>
+ <button data-trip="plane">Самолёт <small>до 1 235 км/ч</small></button>
  <button data-trip="map">Вернуться к карте</button>
- <p>Орёл взлетает со скалы по W, ↑ или R. R — набор высоты, Page Down — снижение. Удерживайте F для пике, отпустите для выхода. Колесо мыши приближает и отдаляет камеру от орла.</p>
+ <p>Орёл взлетает с памятника № 106 по W, ↑ или R. R — набор высоты, Page Down — снижение. Удерживайте F для пике, отпустите для выхода. Колесо мыши приближает и отдаляет камеру от орла.</p>
  <p>Z и X меняют скорость, WASD или стрелки задают движение, Q и E поворачивают.</p>
 </section>
 <output id="photoStatus" hidden></output><section id="preferences" aria-label="Настройки" hidden></section><div id="sensorNotice" role="status" hidden></div>
@@ -154,18 +155,18 @@
    <summary>Управление мышью и жестами</summary>
    <p><strong>Мышь.</strong> <span id="mouseHelp">Левой кнопкой поворачивайте и наклоняйте карту. Правой перемещайте её.</span> Колесо меняет масштаб.</p>
    <p><strong>Сенсорный экран.</strong> Ведите одним пальцем, чтобы повернуть или наклонить карту. Перемещайте её двумя пальцами. Разведите их для приближения или сведите для отдаления.</p>
-   <p><strong>На iPad</strong> можно включить гироскоп на правой панели. Разрешите доступ к датчику и наклоняйте планшет. Повторное нажатие отключит гироскоп.</p>
+   <p><strong>На iPad</strong> можно включить гироскоп на боковой панели. Разрешите доступ к датчику и наклоняйте планшет. Повторное нажатие отключит гироскоп.</p>
   </details>
   <details>
-   <summary>Управление в режиме «Полёт»</summary>
-   <p>Нажмите кнопку с вертолётом и выберите «Полёт». Задавайте курс клавишами Q и E. Чтобы осмотреться, ведите мышью с зажатой кнопкой или пальцем. Отпустите, и взгляд плавно вернётся вперёд. Колесо и перемещение карты работают после выхода из полёта. Нажмите на высотомер, чтобы переключаться между высотой над уровнем моря и над землёй.</p>
+   <summary>Управление в полёте</summary>
+   <p>Нажмите кнопку с вертолётом и выберите «Вертолёт» или «Самолёт». Задавайте курс клавишами Q и E. Чтобы осмотреться, ведите мышью с зажатой кнопкой или пальцем. Отпустите, и взгляд плавно вернётся вперёд. Колесо и перемещение карты работают после выхода из полёта. Нажмите на высотомер, чтобы переключаться между высотой над уровнем моря и над землёй.</p>
    <dl>
     <dt>W / S или ↑ / ↓</dt><dd>Вперёд и назад</dd>
     <dt>A / D или ← / →</dt><dd>Влево и вправо</dd>
     <dt>R или Page Up</dt><dd>Вертикально вверх</dd>
     <dt>F или Page Down</dt><dd>Вертикально вниз</dd>
-    <dt>Q / E или Shift + ← / →</dt><dd>Повернуть вертолёт влево и вправо</dd>
-    <dt>Z / X</dt><dd>Газ от 5 до 1 235 км/ч (1 Мах). Шаг до 50 — 10, до 300 — 50, затем 100 км/ч. Спидометр показывает скорость над землёй.</dd>
+    <dt>Q / E или Shift + ← / →</dt><dd>Повернуть влево и вправо</dd>
+    <dt>Z / X</dt><dd>Скорость до 300 км/ч на вертолёте и до 1 235 км/ч (1 Мах) на самолёте. Шаг до 50 — 10, до 300 — 50, затем 100 км/ч. Спидометр показывает скорость над землёй.</dd>
     <dt>C</dt><dd>Включить или выключить прожектор ночью. Свет направлен по взгляду камеры.</dd>
     <dt>Shift + ↑ / ↓</dt><dd>Наклон</dd>
    </dl>
@@ -180,7 +181,7 @@
   <details>
    <summary>Навигация, демонстрация и ссылки</summary>
    <p>Кнопка с вертолётом открывает выбор режима движения. Для выхода выберите «Вернуться к карте». Панель внизу слева управляет движением, масштабом, наклоном и поворотом. Слева компас возвращает север наверх, а кнопка с прицелом переносит к «Плаза СПА».</p>
-   <p><strong>Демонстрация.</strong> Нажмите кнопку воспроизведения слева, чтобы начать облёт выбранной точки. Та же кнопка ставит облёт на паузу и возобновляет его. Если панели скрылись, пошевелите мышью или коснитесь карты.</p>
+   <p><strong>Демонстрация.</strong> Нажмите кнопку воспроизведения слева, чтобы начать облёт выбранной точки. В полёте включается автоматический маршрут между достопримечательностями, на земле — движение с обходом препятствий. Нажмите ещё раз или возьмите управление, чтобы завершить автопилот. Закрытие полного экрана сохраняет режим. Если панели скрылись, пошевелите мышью или коснитесь карты.</p>
    <p><strong>Поделиться картой.</strong> Кнопка слева создаёт ссылку с текущим ракурсом, выбранным местом и настройками.</p>
   </details>
   <details>
@@ -200,7 +201,7 @@
   </details>
  </div>
  <div class="helpContact"><a target="_blank" rel="noopener noreferrer" href="https://github.com/OpenKislovodsk/kislovodsk-3d">Проект на GitHub</a></div>
-</dialog><script src="icons.js"></script><script type="module" src="scene.js?v=124"></script></body></html>
+</dialog><script src="icons.js"></script><script type="module" src="scene.js?v=125"></script></body></html>
 
 
 
