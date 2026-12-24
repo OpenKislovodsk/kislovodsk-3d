@@ -17,7 +17,7 @@ export function movement(world,factories){
  }
 }
 
-export function keyboardNavigation({$,cv,modes,attitude,refresh,flying,plane=()=>false,busy,wake,beam,lit,begin,holdAltitude}){
+export function keyboardNavigation({$,cv,modes,attitude,refresh,flying,plane=()=>false,riding=()=>false,busy,wake,beam,lit,begin,holdAltitude}){
  const keys=new Map(),velocity=[0,0,0,0,0,0]
  const actions={
   KeyW:[0,1],ArrowUp:[0,1],KeyS:[0,-1],ArrowDown:[0,-1],
@@ -27,11 +27,11 @@ export function keyboardNavigation({$,cv,modes,attitude,refresh,flying,plane=()=
   Equal:[0,0,0,0,0,-1],Minus:[0,0,0,0,0,1],NumpadAdd:[0,0,0,0,0,-1],NumpadSubtract:[0,0,0,0,0,1]
  }
  const pad=$('#flightGuide'),buttons=new Map([...pad.querySelectorAll('button')].map(b=>[b.dataset.key,b]))
- const touches=new Map()
+ const touches=new Map(),pressedAt=new Map()
  let last=null
  function stop(){
   for(const b of buttons.values())b.classList.remove('pressed')
-  touches.clear()
+  touches.clear();pressedAt.clear()
   if(last!==null||attitude.nose||attitude.bank)refresh()
   attitude.nose=attitude.bank=0
   keys.clear();velocity.fill(0);last=null
@@ -53,7 +53,8 @@ export function keyboardNavigation({$,cv,modes,attitude,refresh,flying,plane=()=
   // Integrate the exponential velocity curve over elapsed time, including brief taps.
   const [right,forward,lift,turn,tilt,zoom]=target.map((v,i)=>{
    v=clamp(v,-1,1)
-   const tau=v ? .16 : .125,amount=-Math.expm1(-dt/tau)
+   const tau=riding()&&i===1 ? (v>0 ? .36 : v<0 ? .12 : .42) : (v ? .16 : .125)
+   const amount=-Math.expm1(-dt/tau)
    const delta=v-velocity[i]
    velocity[i]+=delta*amount
    return v*dt-delta*tau*amount
@@ -93,8 +94,13 @@ export function keyboardNavigation({$,cv,modes,attitude,refresh,flying,plane=()=
   wake();begin(code)
   const t=performance.now()
   step(t);last=t
+  if(modes.ground)pressedAt.set(code,t)
   if(!modes.ground)holdAltitude()
   const a=actions[code]
+  if(riding()&&a[0]){
+   keys.set(code,[0,0,0,-a[0]])
+   return
+  }
   keys.set(code,e.shiftKey&&code.startsWith('Arrow')?[0,0,0,-a[0],a[1]]:a)
  }
  window.addEventListener('keydown',down)
@@ -102,7 +108,23 @@ export function keyboardNavigation({$,cv,modes,attitude,refresh,flying,plane=()=
   const code=e.code||e.key
   buttons.get(code)?.classList.remove('pressed')
   if(!keys.has(code))return
-  step(performance.now());keys.delete(code)
+  const now=performance.now(),action=keys.get(code)
+  step(now);keys.delete(code)
+  // A short tap on the glass pad should still produce a visible step.
+  // Add only the missing travel to the existing release curve.
+  const since=pressedAt.get(code)
+  pressedAt.delete(code)
+  if(since!=null&&modes.ground){
+   const elapsed=(now-since)/1000
+   const speed=$('#flightSpeed').valueAsNumber/3.6
+   action.forEach((value,i)=>{
+    if(!value)return
+    const wheel=riding()&&i===1
+    const duration=i>=3 ? .09 : min(.24,.65/(wheel&&value<0?min(speed,5/3.6):speed))
+    const extra=max(0,duration-elapsed)/(wheel ? .42 : .125)
+    velocity[i]=clamp(velocity[i]+value*extra,-1,1)
+   })
+  }
  }
  window.addEventListener('keyup',up)
  for(const [code,b] of buttons){
