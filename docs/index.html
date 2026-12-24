@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
 <title>Кисловодск · Объёмная карта города</title>
-<link rel="stylesheet" href="style.css?v=12"><link rel="stylesheet" href="scene.css?v=125">
+<link rel="stylesheet" href="style.css?v=12"><link rel="stylesheet" href="scene.css?v=126">
 <body>
 <canvas tabindex="0" aria-label="Карта Кисловодска. В полёте стрелки или WASD задают движение, R и F или Page Up и Page Down меняют высоту, Q и E меняют курс."></canvas>
 <div id="cityLoad">
@@ -12,19 +12,20 @@
 <div id="ripple" aria-hidden="true"></div><div id="tags"></div><aside class="hide">
 <header><h1>Кисловодск</h1><button id="resetSight" hidden title="Снять выбор достопримечательности" aria-label="Снять выбор достопримечательности">Сбросить</button><button id="fold" aria-label="Свернуть или развернуть меню" aria-expanded="false" aria-controls="foldArea" data-icon="fold"></button></header>
 <div id="foldArea" inert><div id="content"><div id="controls">
-<div id="options" hidden><button>Время</button><button>Город</button><button>Управление</button><button>Метки</button></div><div id="layers"></div>
+<div id="layers"></div>
 <div id="favorites" hidden></div>
 <div id="clock"><div><strong>Время суток</strong><output>13:00</output></div>
 <input id="hour" type="range" min="0" max="1439" step="1" value="780" aria-label="Время суток">
 <div id="presets"><button data-hour="7">Утро</button><button data-hour="13">День</button><button data-hour="18">Закат</button><button data-hour="23">Ночь</button></div>
 <div id="season" role="group" aria-label="Время года"><button data-season="summer" aria-pressed="true">Лето</button><button data-season="winter" aria-pressed="false">Зима</button></div></div>
 <section id="traffic" hidden>
-<label class="density" for="flow">Плотность трафика <b id="amount">10%</b></label>
-<input id="flow" aria-label="Плотность трафика" type="range" min="0" max="500" value="10" step="5"><div class="scale" aria-hidden="true"><span>0</span><span>100%</span><span>500%</span></div>
+<label class="density" for="flow">Плотность трафика <b id="amount">100%</b></label>
+<input id="flow" aria-label="Плотность трафика" type="range" min="0" max="500" value="100" step="5"><div class="scale" aria-hidden="true"><span>0</span><span>100%</span><span>500%</span></div>
 </section>
 <section id="pilot" hidden>
  <label for="leanPower">Наклон в полёте <output id="leanValue"></output></label>
- <input id="leanPower" type="range" min="0" max="100" step="5" aria-label="Наклон в полёте">
+ <input id="leanPower" type="range" min="0" max="200" value="100" step="5" aria-label="Наклон в полёте" aria-describedby="leanAngles">
+ <div id="leanAngles"></div>
  <label for="flightSpeed">Скорость <output id="speedValue"></output></label>
  <input id="flightSpeed" type="range" min="5" max="1235" step="5" aria-label="Скорость, км/ч">
  <label class="toggle">Поменять кнопки мыши местами<input id="swapMouse" type="checkbox" role="switch"></label>
@@ -87,7 +88,10 @@
   <path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z" />
 </svg>
 </button>
-  <button id="settings" aria-controls="preferences" aria-expanded="false" aria-label="Настройки"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></svg></button>
+  <button id="tagsMenu" data-icon="pin" data-pref="tags" aria-controls="preferences" aria-expanded="false" aria-label="Метки"></button>
+  <button id="timeMenu" data-icon="clock" data-pref="time" aria-controls="preferences" aria-expanded="false" aria-label="Время"></button>
+  <button id="cityMenu" data-icon="buildings" data-pref="city" aria-controls="preferences" aria-expanded="false" aria-label="Город"></button>
+  <button id="settings" data-icon="sliders" data-pref="pilot" aria-controls="preferences" aria-expanded="false" aria-label="Управление"></button>
   <button id="gyro" hidden aria-label="Гироскоп" aria-pressed="false"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><path d="M10.4 21.9a10 10 0 0 0 9.94-15.42M13.5 2.1a10 10 0 0 0-9.84 15.42"/></svg></button>
 
 <button id="photo" aria-label="Сделать снимок"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5h4L9 4h6l2 2.5h4a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7.5a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4"/></svg></button>
@@ -111,6 +115,7 @@
  </div>
  <div id="cameraPad" role="group" aria-label="Управление камерой">
   <div class="grip" title="Перетащить панель"></div>
+  <button id="padFold" data-icon="fold" aria-expanded="true" aria-label="Свернуть управление картой"></button>
   <div id="airspeed" class="instrument"><span>Скорость</span><strong>0</strong><small>км/ч</small><i aria-hidden="true"></i><span>До <b id="speedLimit"></b></span></div>
   <button class="instrument" type="button" id="altitude" aria-pressed="false" title="Показать высоту над землёй"><span>Высота</span><strong>—</strong><small>м</small><span class="reference">Над уровнем моря</span></button>
   <div id="flightGuide">
@@ -124,7 +129,7 @@
    <button type="button" data-key="KeyF" aria-label="F · Снизиться"><kbd>F</kbd><span aria-hidden="true">⇊</span></button>
    <button type="button" data-key="KeyZ" aria-label="Z · Снизить скорость"><kbd>Z</kbd><span aria-hidden="true">−</span></button>
    <button type="button" data-key="KeyX" aria-label="X · Увеличить скорость"><kbd>X</kbd><span aria-hidden="true">+</span></button>
-   <button type="button" data-key="KeyC" aria-label="C · Прожектор ночью"><kbd>C</kbd><span aria-hidden="true">☼</span></button>
+   <button type="button" data-key="KeyC" aria-label="C · Прожектор на закате и ночью"><kbd>C</kbd><span aria-hidden="true">☼</span></button>
   </div>
   <button id="plus" data-icon="plus" aria-label="Приблизить"></button>
   <button id="minus" data-icon="minus" aria-label="Отдалить"></button>
@@ -146,7 +151,7 @@
  <p>Орёл взлетает с памятника № 106 по W, ↑ или R. R — набор высоты, Page Down — снижение. Удерживайте F для пике, отпустите для выхода. Колесо мыши приближает и отдаляет камеру от орла.</p>
  <p>Z и X меняют скорость, WASD или стрелки задают движение, Q и E поворачивают.</p>
 </section>
-<output id="photoStatus" hidden></output><section id="preferences" aria-label="Настройки" hidden></section><div id="sensorNotice" role="status" hidden></div>
+<output id="photoStatus" hidden></output><section id="preferences" aria-labelledby="prefTitle" hidden><strong id="prefTitle"></strong></section><div id="sensorNotice" role="status" hidden></div>
 <span id="fps" hidden></span><div id="bar"></div><div id="tip">Левая кнопка — вращение и наклон · Правая — сдвиг · Колесо — масштаб</div><div id="card" hidden></div><footer><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></footer>
 <dialog id="mapHelp" aria-labelledby="helpTitle">
  <div class="helpHead"><h2 id="helpTitle">О карте</h2><button id="close" data-icon="x" aria-label="Закрыть"></button></div>
@@ -167,7 +172,7 @@
     <dt>F или Page Down</dt><dd>Вертикально вниз</dd>
     <dt>Q / E или Shift + ← / →</dt><dd>Повернуть влево и вправо</dd>
     <dt>Z / X</dt><dd>Скорость до 300 км/ч на вертолёте и до 1 235 км/ч (1 Мах) на самолёте. Шаг до 50 — 10, до 300 — 50, затем 100 км/ч. Спидометр показывает скорость над землёй.</dd>
-    <dt>C</dt><dd>Включить или выключить прожектор ночью. Свет направлен по взгляду камеры.</dd>
+    <dt>C</dt><dd>Включить или выключить прожектор на закате и ночью. Свет направлен по взгляду камеры.</dd>
     <dt>Shift + ↑ / ↓</dt><dd>Наклон</dd>
    </dl>
   </details>
@@ -175,12 +180,12 @@
    <summary>Поиск, метки и настройки</summary>
    <p>Нажмите звезду на левой панели, чтобы открыть поиск и достопримечательности. За заголовок его можно перетащить.</p>
    <p><strong>Достопримечательности.</strong> Введите название, улицу или номер из списка. Выберите место для перелёта. Очистите поиск, чтобы вернуться к списку. Прокручивайте список колесом мыши или листайте стрелками внизу. Кнопка «Сбросить» снимает выделение.</p>
-   <p><strong>Метки.</strong> Откройте «Настройки» → «Метки» и включите нужные категории. Для поиска нажмите звезду и введите название места, улицу либо номер из списка достопримечательностей. Нажмите на метку для перехода к месту, на здание — чтобы увидеть название.</p>
-   <p><strong>Настройки.</strong> Нажмите кнопку под звёздочкой слева. В разделе «Время» выберите время суток, сезон и плотность движения. При 0% машины исчезнут. В разделе «Город» можно менять цвета, видимость слоёв, качество текстур и дальность обзора. В полном экране справа внизу показана частота кадров (FPS). Сравнивайте её во время движения.</p><p><strong>Управление.</strong> Здесь можно поменять кнопки мыши местами, изменить скорость полёта с клавиатуры и силу наклона камеры. При 0% наклон отключается. Когда Земля целиком в кадре, её можно вращать левой кнопкой мыши. При снижении камера вернётся к Кисловодску. Инверсия меняет направление поворота и наклона мышью или одним пальцем по каждой оси отдельно.</p>
+   <p><strong>Метки.</strong> Нажмите значок метки под звёздочкой слева и включите нужные категории. Для поиска нажмите звезду и введите название места, улицу либо номер из списка достопримечательностей. Нажмите на метку для перехода к месту, на здание — чтобы увидеть название.</p>
+   <p><strong>Левая панель.</strong> В разделе «Время» выберите время суток, сезон и плотность движения. При 0% машины исчезнут. В разделе «Город» можно менять цвета, видимость слоёв, качество текстур и дальность обзора. В полёте справа внизу показана частота кадров (FPS). Сравнивайте её во время движения.</p><p><strong>Управление.</strong> Нажмите значок с ползунками, чтобы поменять кнопки мыши местами, изменить скорость полёта с клавиатуры и силу наклона камеры. При 0% наклон отключается. Когда Земля целиком в кадре, её можно вращать левой кнопкой мыши. При снижении камера вернётся к Кисловодску. Инверсия меняет направление поворота и наклона мышью или одним пальцем по каждой оси отдельно.</p>
   </details>
   <details>
    <summary>Навигация, демонстрация и ссылки</summary>
-   <p>Кнопка с вертолётом открывает выбор режима движения. Для выхода выберите «Вернуться к карте». Панель внизу слева управляет движением, масштабом, наклоном и поворотом. Слева компас возвращает север наверх, а кнопка с прицелом переносит к «Плаза СПА».</p>
+   <p>Кнопка с вертолётом открывает выбор режима движения. Для выхода выберите «Вернуться к карте». Стрелка над кнопками внизу слева сворачивает и разворачивает панель. Панель управляет движением, масштабом, наклоном и поворотом. Слева компас возвращает север наверх, а кнопка с прицелом переносит к «Плаза СПА».</p>
    <p><strong>Демонстрация.</strong> Нажмите кнопку воспроизведения слева, чтобы начать облёт выбранной точки. В полёте включается автоматический маршрут между достопримечательностями, на земле — движение с обходом препятствий. Нажмите ещё раз или возьмите управление, чтобы завершить автопилот. Закрытие полного экрана сохраняет режим. Если панели скрылись, пошевелите мышью или коснитесь карты.</p>
    <p><strong>Поделиться картой.</strong> Кнопка слева создаёт ссылку с текущим ракурсом, выбранным местом и настройками.</p>
   </details>
@@ -201,7 +206,7 @@
   </details>
  </div>
  <div class="helpContact"><a target="_blank" rel="noopener noreferrer" href="https://github.com/OpenKislovodsk/kislovodsk-3d">Проект на GitHub</a></div>
-</dialog><script src="icons.js"></script><script type="module" src="scene.js?v=125"></script></body></html>
+</dialog><script src="icons.js?v=126"></script><script type="module" src="scene.js?v=126"></script></body></html>
 
 
 

@@ -98,7 +98,7 @@ input[type=range]{accent-color:var(--gold);cursor:pointer;height:23px;margin:4px
 #tip,#card{position:fixed;bottom:42px;left:calc(50% + 100px);transform:translateX(-50%);background:#26221ced;color:#fcfbf8;border-radius:18px;padding:10px 16px;font-size:14px;text-align:center;max-width:calc(100% - 110px);width:max-content;pointer-events:none}
 #card{padding:14px 19px;font-size:16px;line-height:1.55;white-space:pre-line}
 #bar,footer{background:var(--surface);text-shadow:none}
-#bar{bottom:14px}dialog::backdrop{background:#25221870}
+#bar{left:auto;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));pointer-events:none}dialog::backdrop{background:#25221870}
 @media(max-width:1260px){#tip{display:none}}
 @media(max-width:850px){#card{left:50%}#share{width:46px;padding:0}#share span{display:none}h1{font-size:22px}}
 @media(max-width:540px){aside{padding:11px;width:calc(100vw - 80px)}#tabs button{font-size:13px}.toggle{font-size:14px;min-height:32px}#presets button{font-size:13px}#card{bottom:85px;max-width:70%;font-size:14px}}
@@ -147,7 +147,7 @@ body.tagGlow #tags .tag:not(.street){
 #favorites .row,#results .row{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;font-variant-numeric:tabular-nums}
 #favorites .row{height:100%}
 @media(max-height:650px){#favorites>div:first-child{grid-template-rows:repeat(10,31px)}}
-body:not(.night) :is(aside,nav){--ink:#221f19;--muted:#362e24}
+body:not(.night) :is(aside,nav,#preferences){--ink:#221f19;--muted:#362e24}
 aside,aside *{text-shadow:none}
 aside{
  --pane-top:#fffef9b8;--pane-bottom:#f8f6f18a;
@@ -231,7 +231,7 @@ body.quiet :is(aside,nav,#bar,#tip,#card,#tags){opacity:0;transition-duration:5s
 body.quiet.manual :is(aside,nav,#bar,#tip,#card,#tags){transition-duration:1.5s}
 body.away :is(aside,nav,#bar,#tip,#card,#tags,.tag){pointer-events:none}
 body.away canvas{cursor:none}
-body.theater #bar,body.theater #tip,body.theater #card{display:none}
+body.theater #tip,body.theater #card{display:none}
 body.theater nav{top:18px;transform:none}
 body.theater #demo:before{display:none}
 
@@ -257,7 +257,6 @@ nav #cameraPad{display:grid;grid-template-columns:repeat(3,var(--size));grid-tem
 #cameraPad button{border-radius:10px;font-size:min(25px,calc(var(--size)*.58))}
 nav #cameraPad{position:fixed;left:max(20px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom))}
 #cameraPad button:after{right:auto;left:calc(100% + 10px + var(--offset,0px))}
-#bar{left:calc(max(20px,env(safe-area-inset-left)) + 154px);bottom:max(20px,env(safe-area-inset-bottom))}
 #info{height:34px;width:100%;margin-top:5px;border-top:1px solid var(--line);border-radius:0 0 10px 10px;font-size:14px;gap:6px}
 #info svg{width:17px}
 #options button{font-size:clamp(12px,3vw,14px)}
@@ -285,8 +284,7 @@ nav #cameraPad{position:fixed;left:max(20px,env(safe-area-inset-left));bottom:ma
 @media(max-height:460px){nav{--size:clamp(24px,calc((100dvh - 48px)/11),36px);max-height:calc(100dvh - 20px);overflow-y:auto;scrollbar-width:none}nav>div{flex:none}}
 @media(max-width:500px){aside{width:calc(100vw - 150px)}#options{flex-wrap:wrap}#options button{flex-basis:45%}}
 @media(max-height:755px){
- #bar{left:24px;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 3 * clamp(25px,calc((100dvh - 78px)/11),46px) + 12px)}
- #preferences section .toggle{height:clamp(24px,calc((100dvh - 272px)/11),34px)}
+ #preferences section .toggle{height:clamp(26px,calc((100dvh - 410px)/11),31px)}
  #layers section{padding-top:3px}
  #tabs{margin-top:5px}
  #options{padding:3px 0}
@@ -437,7 +435,6 @@ nav #cameraPad.guided>#altitude:hover{border-color:var(--gold)}
  .guided #flightGuide{--key:clamp(23px,7vw,34px)}
  #cameraPad .instrument span:last-child{letter-spacing:0;flex-wrap:wrap;row-gap:1px}
 }
-body:has(#cameraPad.guided) #bar{left:20px;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 3 * clamp(34px,5.6dvh,46px) + 32px)}
 #tags .tag,#tags .stems div{left:0;top:0}
 body.ready.quiet #tags{opacity:1}
 #tags .crowded{background:none;position:absolute;inset:0;pointer-events:none}
@@ -477,8 +474,6 @@ nav #cameraPad{padding-top:16px}
  overflow:auto;overscroll-behavior:contain;scrollbar-width:thin
 }
 #preferences [hidden],#preferences[hidden]{display:none}
-#preferences #options{flex-wrap:nowrap}
-#preferences #options button{flex:1}
 #preferences section+section{padding-top:6px}
 #preferences .toggle{font-size:14px}
 #controls #favorites .sightList{
@@ -488,16 +483,14 @@ nav #cameraPad{padding-top:16px}
 }
 #controls #favorites .sightList .row{flex:none;height:var(--row);min-height:0}
 #pages button:disabled{opacity:.42;cursor:default}
-body:has(#cameraPad.guided) #bar{bottom:calc(max(18px,env(safe-area-inset-bottom)) + 3 * clamp(34px,5.6dvh,46px) + 48px)}
 @media(max-width:720px){nav #tools{right:max(10px,env(safe-area-inset-right))}}
-@media(max-height:755px){body:not(:has(.guided)) #bar{bottom:calc(max(18px,env(safe-area-inset-bottom)) + 3 * clamp(25px,calc((100dvh - 78px)/11),46px) + 30px)}}
 
 /* Compact and labelled versions of the same movable menu. */
 body aside.hide,#travel[hidden],#photoStatus[hidden]{display:none}
 body aside:not(.hide){width:min(324px,calc(100vw - 80px))}
 nav #tools{
  top:max(12px,env(safe-area-inset-top));left:max(16px,env(safe-area-inset-left));right:auto;
- --size:clamp(23px,calc((100dvh - 244px)/11),46px);
+ --size:clamp(24px,calc((100dvh - 224px)/13),46px);
  width:calc(var(--size) + 2px);transition:width .2s ease
 }
 nav #tools.wide{width:min(260px,calc(100vw - 80px))}
@@ -516,7 +509,7 @@ nav #tools.wide button:after{
 }
 nav #tools #mode:after{content:"Изменить вид"}
 nav #tools #wide[aria-expanded=true] svg{transform:scaleX(-1)}
-nav #tools :is(#settings,#sights,#drone)[aria-expanded=true]{background:var(--gold);color:#241f16}
+nav #tools :is([data-pref],#sights,#drone)[aria-expanded=true]{background:var(--gold);color:#241f16}
 #travel{
  position:fixed;z-index:7;width:min(295px,calc(100vw - 76px));padding:14px;
  border:1px solid var(--edge);border-radius:18px;background:var(--glass);color:var(--ink);
@@ -530,15 +523,14 @@ nav #tools #gyro[hidden]{display:none}
 #travel button[aria-pressed=true]{background:var(--gold);color:#241f16}
 #travel p{margin:8px;font-size:13px;line-height:1.4}
 #photoStatus{top:18px;left:50%;transform:translateX(-50%)}
-#preferences #options{display:grid;grid-template-columns:1fr 1fr}
 #preferences #layers .toggle i{display:block}
 #cameraPad.onGround #flightGuide{grid-template-columns:repeat(3,var(--key))}
 #cameraPad.onGround #flightGuide :is([data-key=KeyR],[data-key=KeyF],[data-key=KeyC]){display:none}
 #cameraPad.onGround #flightGuide button{left:0}
 #cameraPad.onGround #flightGuide [data-key=KeyZ]{grid-column:1}
 #cameraPad.onGround #flightGuide [data-key=KeyX]{grid-column:3}
-@media(max-height:520px){
- nav #tools{max-height:calc(100dvh - 158px);overflow-y:auto;scrollbar-width:thin}
+@media(max-height:582px){
+ nav #tools{max-height:calc(100dvh - 210px);overflow-y:auto;scrollbar-width:thin}
  nav #tools .grip{flex:none}
 }
 @media(max-width:620px){
@@ -546,8 +538,18 @@ nav #tools #gyro[hidden]{display:none}
  #preferences,#travel,body aside:not(.hide){z-index:5}
 }
 
-#preferences #options button{width:100%;justify-content:center}
 #photoStatus{pointer-events:auto}
 #photoStatus a{color:inherit;text-decoration:underline}
 #travel button{font-weight:500}
 #tools .grip{flex-shrink:0}
+body:not(.night) #preferences{--glass:linear-gradient(145deg,#fffef9c9,#f8f6f1a8)}
+#prefTitle{display:block;font-size:17px;margin:3px 4px 8px}
+#leanAngles{font-size:12px;line-height:1.35;opacity:.82;margin:0 0 10px}
+nav #cameraPad:not(.guided){padding-top:26px}
+#cameraPad:not(.guided) .grip{height:26px;right:28px}
+nav #cameraPad #padFold{position:absolute;top:0;right:0;width:30px;height:26px}
+#padFold[aria-expanded=true] svg{transform:rotate(180deg)}
+nav #cameraPad.folded:not(.guided){display:block;width:74px;height:28px;box-sizing:border-box;padding:0}
+#cameraPad.folded:not(.guided)>button:not(#padFold),nav #cameraPad.guided>#padFold{display:none}
+#cameraPad.folded:not(.guided) .grip:before{width:20px}
+.ipad nav #tools{--size:clamp(24px,calc((100dvh - 224px)/14),46px)}
