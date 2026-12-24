@@ -712,6 +712,13 @@ function markings(c,roads,junctions,x,z,b,real,fine){
  for(let [extra,color] of [[1.94,real?'#aca698':'#e4dac3'],[1.04,'#827f77'],[.87,'#d1cdc0'],[.52,'#484a4b'],[.17,'#757579'],[0,asphalt]]){
   for(let r of roads){
    if(r.walk||r.a===d.r[396][2]||r.a===d.r[508][2])continue
+   // Kutuzova's residential connector has a pale worn surface and
+   // irregular shoulders, rather than the standard arterial kerbs.
+   if(r.a===d.r[1008][2]){
+    if(extra===1.94)stroke(r.p,r.w+.64,real?'#88806e':'#a49b89')
+    if(extra===0)stroke(r.p,r.w,real?'#a39782':'#b9ad99')
+    continue
+   }
    if(r.a===d.r[101][2]){
     if(extra===1.94)stroke(r.p,r.w+1.2,real?'#8f8678':'#b8ad99')
     if(extra===1.04)stroke(r.p,r.w+.52,real?'#a29c90':'#c0b7a8')
