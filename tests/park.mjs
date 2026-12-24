@@ -16,7 +16,7 @@ for(const [,name,a] of d.p){
  if(/Двушка|Тропа Косыгина|Ореховый путь/.test(name)){
   assert.equal(layers.length,3)
   assert.ok(layers[0][1]>layers[1][1]&&layers[1][1]>layers[2][1])
-  assert.equal(parkPaint(null,layers[2][0],1),'#cf8054')
+  assert.ok(['#c58c6a','#c98763'].includes(parkPaint(null,layers[2][0],1)))
  }
  if(/Каскадная лестница|Курортный бульвар|Дамский каприз/.test(name)){
   assert.equal(layers.length,1)

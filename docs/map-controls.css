@@ -207,3 +207,17 @@ nav .controlIcon { max-width: 68%; max-height: 68%; }
 @media (prefers-reduced-motion: reduce) {
  #fold, #foldArea, nav button::after, #settingsButton::after { transition: none; }
 }
+
+.terrenkur-control {
+ display: grid;
+ gap: .45rem;
+ padding: .6rem .65rem;
+ border-block-start: 1px solid var(--map-border, #b8b3a2);
+}
+.terrenkur-control:not([open]) > :not(summary) { display: none; }
+.terrenkur-control summary { cursor: pointer; font-weight: 650; }
+.terrenkur-control > select { width: 100%; }
+.terrenkur-control > button.ds-button { justify-self: start; width: max-content; min-height: 32px; white-space: nowrap; padding: 4px 11px; border: 1px solid var(--line); border-radius: 8px; }
+.terrenkur-details { margin: 0; font-size: .79rem; line-height: 1.4; }
+.terrenkur-sources { display: flex; flex-wrap: wrap; column-gap: .75rem; margin-top: .28rem; }
+.terrenkur-sources > a { color: inherit; }

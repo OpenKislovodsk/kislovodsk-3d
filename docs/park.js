@@ -2,6 +2,8 @@
 // around the city, controls path surfacing and additional planting.
 // https://kispark.ru/routes/terrenkur-1/
 // https://dslov.ru/geo/229/g229_1.htm
+import {terrenkurPathMatches} from './terrenkur.js?v=1'
+
 const {abs,min,max,floor,ceil,hypot}=Math
 function contains(poly,x,z){
  let odd=false
@@ -15,7 +17,8 @@ function parkBoundary(woods){
  // The main park polygon contains both the Rose Valley and the Air Temple.
  return woods.find(([ring])=>contains(ring,1456,451)&&contains(ring,1328,331))
 }
-const ochre='#b96341',sand='#cf8054',earth='#945438'
+const ochre='#b4775a',sand='#c58c6a',earth='#8b624e'
+const routeEdge='#a46b52',routeSand='#c98763'
 const walks=/Двушка|Косыгина|Круг "340 м"|Ореховый путь|Аллея роз|Аллея Желаний|Тактильная тропа/
 function isParkPath(poly,name,a){
  if(name&&!walks.test(name))return false
@@ -28,16 +31,17 @@ function isParkPath(poly,name,a){
 }
 export function addParkPaths(add,paths,woods){
  const boundary=parkBoundary(woods),trails=[]
+ const {byPath}=terrenkurPathMatches(paths)
  for(const [width,name,line] of paths){
   const w=max(1.9,width)
-  if(isParkPath(boundary,name,line))trails.push([line,w])
+  if(isParkPath(boundary,name,line))trails.push([line,w,byPath.has(line)])
   else add(line,'#f4e3ba',w)
  }
  // Paint by band so junctions have a continuous worn centre, with no
  // brown crossbars where map ways end or begin.
  for(const [line,w] of trails)add(line,earth,w+.42)
- for(const [line,w] of trails)add(line,ochre,w+.14)
- for(const [line,w] of trails)add(line,sand,w*.72)
+ for(const [line,w,route] of trails)add(line,route?routeEdge:ochre,w+.14)
+ for(const [line,w,route] of trails)add(line,route?routeSand:sand,w*.72)
  return trails.length
 }
 function random(seed){
@@ -47,13 +51,13 @@ function random(seed){
 // a world-space transform, so grains stay fixed when new tiles are loaded.
 const fields=new WeakMap()
 export function parkPaint(ctx,color,scale){
- if(scale<2||color!==ochre&&color!==sand)return color
+ if(scale<2||color!==ochre&&color!==sand&&color!==routeEdge&&color!==routeSand)return color
  let cache=fields.get(ctx)
  if(!cache)fields.set(ctx,cache=new Map())
  if(cache.has(color))return cache.get(color)
  const tile=document.createElement('canvas')
  tile.width=tile.height=192
- const c=tile.getContext('2d'),sample=random(color===sand?881:673)
+ const c=tile.getContext('2d'),sample=random(color===sand||color===routeSand?881:673)
  c.fillStyle=color;c.fillRect(0,0,192,192)
  for(let i=0;i<450;i++){
   c.fillStyle=sample()<.5?'#ffdf9820':'#6c321418'

@@ -172,6 +172,9 @@ export function register(city,places){
  Object.assign(keys.get('p14'),{x:-46,z:-162,r:124,a:1.84,p:.46,top:27,alias:'Курзал Курсал Северо-Кавказская государственная филармония имени В. И. Сафонова зал Скрябина'})
  Object.assign(keys.get('p15'),{r:118,a:-1.04,p:.48,top:54,alias:'Святоникольский Никольский храм Николая Чудотворца кафедральный собор'})
  Object.assign(keys.get('p5'),{r:128,a:1.04,p:.4,top:15,alias:'ЖД Ж/Д станция перрон электричка'})
+ Object.assign(keys.get('p7'),{alias:'Цветочные часы Цветочный календарь',r:58,a:-1.27,p:.42})
+ Object.assign(keys.get('p13'),{alias:'Грот Лермонтова Грот Демона Лермонтовская площадка',r:50,a:-1.21,p:.34})
+ Object.assign(keys.get('s60'),{alias:'Пещера Демона Грот Лермонтова',r:18,a:-1.23,p:.10})
  Object.assign(keys.get('p12'),{alias:'Стеклянные струи Зеркальный пруд',r:42,a:.22,p:.65})
  Object.assign(keys.get('s132'),{r:42,a:.66,p:.71,top:9})
  // Reuse existing pins so saved links keep their original identifiers.

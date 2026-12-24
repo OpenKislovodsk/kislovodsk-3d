@@ -222,13 +222,20 @@ export function buildBridges(scene,art,map,height){
    }
    return ground+.033+(road?.28:.56)*max(0,1-(s/half)**2)
   }
-  const steps=special?40:ceil(2*half/1.55),start=special?-3.7:-half,step=(half-start)/steps
+  const steps=special?82:ceil(2*half/1.55),start=special?-3.7:-half,step=(half-start)/steps
   art.level('land',1200)
   for(let j=0;j<steps;j++){
    const a=start+j*step,e=a+step
    const strip=(u,v,h,c)=>quad(point(b,a,u,h),point(b,e,u,h),point(b,e,v,h),point(b,a,v,h),c)
    const sections=ceil(width/2.1)
-   for(let i=0;i<sections;i++)strip(-r+width*i/sections,-r+width*(i+1)/sections,0,b.kislovodskaya?0x888075:prof?0xa69a86:road?0x616467:special?0x685951:b.castle?0x9b8266:j%2?0xa58059:0xb08c67)
+   for(let i=0;i<sections;i++){
+    const color=b.kislovodskaya?0x888075:prof?0xa69a86:road?0x616467:special?0x877b6d:b.castle?0x9b8266:j%2?0xa58059:0xb08c67
+    strip(-r+width*i/sections,-r+width*(i+1)/sections,0,color)
+   }
+   if(special&&a>=-3.7){
+    const tint=[0xa19380,0xb1a28d,0x988b7b,0xa99b8a,0x9d9385,0xb0a390][(j*11+floor(j/4))%6]
+    quad(point(b,a+.013,-r,.012),point(b,e-.012,-r,.012),point(b,e-.012,r,.012),point(b,a+.013,r,.012),tint)
+   }
    if(b.kirov){
     for(const k of [3.36,3.69])strip(k,k+.15,.021,0xf4f0df)
     if(j%4<2)for(const k of [-9.46,-.24,7.73])strip(k,k+.14,.021,0xf4f0df)
@@ -383,63 +390,89 @@ function kislovodskayaRails(art,b,point){
  }
 }
 
-// The western stone flight, black lattice, white iron scrolls and warm
-// handrail follow the park photograph on kavkaz.travel/touristRoutes/12.
+// Лестница и ажурное ограждение по фотографиям национального парка.
+// Меш настила и пешеходная поверхность используют тот же профиль.
 function lady(art,b,point,height){
- const black='#2b3235',white='#f5f4ed',wood='#b66b31',cream='#c4ab89'
+ const black='#393d3b',white='#f1eee1',wood='#955d36',cream='#c5b295'
  const base=terrain(height,52,822),p=art.place(52,base,822)
  const y=x=>point(b,x-3.7,0)[1]-base
+ art.identify('Мостик «Дамский каприз»')
  for(let j=0;j<8;j++){
   const x=-2.6+(j+.5)*.325,h=.17*(j+1)
   p.box(x,h*.5-.08,0,.335,h+.16,2.14,cream)
-  p.box(x,h-.02,0,.35,.045,2.17,'#d9c2a3')
-  for(let side of [-1,1]){
-   p.box(x,h*.5,1.3*side,.36,h+.57,.47,'#a48c71')
-   for(let k=0;k<4;k++)p.part('stone',x+.09*cos(j*k),h+.24+k*.061,side*(1.26+.13*sin(k*5)),.51,.33,.46,k%2?'#96816b':cream,j,.2)
+  p.box(x,h-.02,0,.35,.045,2.17,'#d7c5a7')
+  for(const side of [-1,1]){
+   p.box(x,h*.5,1.31*side,.36,h+.38,.46,'#9d8871')
+   for(let k=0;k<3;k++){
+    const v=side*(1.27+.09*sin(k*5))
+    p.part('stone',x+.09*cos(j*k),h+.096+k*.087,v,.46,.28,.43,k%2?'#99846a':cream,j,.2)
+   }
   }
  }
- p.box(0,.49,0,1.08,1.55,2.62,'#938574')
+ for(const [x,depth] of [[-.13,.88],[9.84,.64]]){
+  const bottom=min(-1.22,y(x)-1.27)
+  p.box(x,(bottom+y(x)-.075)/2,0,depth,y(x)-.075-bottom,2.45,'#9a8a76')
+  for(const side of [-1,1])for(let j=0;j<4;j++)for(let k=0;k<3;k++){
+   const X=x+(k-1)*depth*.32+(j%2-.5)*.07
+   p.box(X,y(x)-.22-j*.26,side*1.22,depth*.32,.229,.121,j%2?cream:'#aa977d')
+  }
+ }
  for(const side of [-1,1]){
-  const w=side*1.015
-  for(let j=0;j<=12;j++){
-   const x=j*10/12,h=y(x)
-   p.box(x,h+.55,w,.044,1.13,.046,white)
-   if(j===12)continue
-   const u=(j+1)*10/12
-   p.rod(x,h-.04,w,u,y(u)-.04,w,.12,black)
-   p.rod(x,h-.31,w,u,y(u)-.31,w,.071,black)
-   p.rod(x,h-.31,w,u,y(u)-.04,w,.051,black)
-   p.rod(x,h+.04,w,u,y(u)+.04,w,.042,white)
-   p.rod(x,h+1.13,w,u,y(u)+1.13,w,.085,wood)
-   art.level('land',330)
-   // Paired scrolls sit in each arched panel.
+  const w=side*1.012,count=12,step=10/count
+  for(let j=0;j<=count;j++){
+   const x=j*step,h=y(x)
+   p.box(x,h+.54,w,.049,1.11,.05,white)
+   p.box(x,h+1.076,w,.079,.084,.083,white)
+   if(j===0||j===count)p.box(x,h+.51,w,.104,1.06,.105,black)
+   if(j===count)continue
+   const u=x+step,m=(x+u)/2
+   p.rod(x,h-.065,w,u,y(u)-.065,w,.173,black)
+   p.rod(x,h-.32,w,u,y(u)-.32,w,.087,black)
+   p.rod(x,h-.32,w,m,y(m)-.067,w,.061,black)
+   p.rod(m,y(m)-.067,w,u,y(u)-.32,w,.061,black)
+   p.rod(x,h+.098,w,u,y(u)+.098,w,.043,white)
+   p.rod(x,h+1.10,w,u,y(u)+1.10,w,.044,white)
+   p.rod(x,h+1.166,w,u,y(u)+1.166,w,.081,wood)
+   art.level('land',470)
+   // Twinned spirals with a continuous stem and a small central rosette.
    for(const sign of [-1,1]){
-    let last=[(x+u)/2,y((x+u)/2)+.04,w]
-    for(let k=0;k<=19;k++){
-     const a=-1.36+k*.418,r=.185*(1-k/23)
-     const v=(x+u)/2+sign*(.19+r*cos(a))
-     const next=[v,y(v)+.7+1.76*r*sin(a),w]
-     p.rod(...last,...next,.023,white);last=next
+    let previous=[m,y(m)+.15,w]
+    for(let k=0;k<=16;k++){
+     const a=-1.34+k*.46,r=.163*(1-k/21)
+     const X=m+sign*(.159+r*cos(a))
+     const next=[X,y(X)+.666+r*1.92*sin(a),w]
+     p.rod(...previous,...next,.022,white)
+     previous=next
     }
+    p.rod(m,y(m)+.47,w,m+sign*.252,y(m+sign*.252)+.28,w,.019,white)
    }
+   p.part('orb',m,y(m)+.56,w,.079,.105,.055,white)
    art.level('land',1200)
   }
  }
- // Recess in a solid sandstone ledge. Leave the riverside path at x=62 open.
- const q=art.place(65.7,terrain(height,65.7,822),822,PI/2)
- const palette=['#947150','#a27f60','#ac8562','#84654e','#9b7756']
- q.part('stone',0,1.56,-2.3,10.4,6.9,4.9,'#755d48')
- q.part('stone',0,.91,.12,4.78,3.2,.95,'#423329')
- for(let j=0;j<7;j++){
-  for(let i=-5;i<=5;i++){
-   if(abs(i)<(j<3?2.5:j===3?1.5:0))continue
-   q.part('stone',i+.17*sin(j*9+i),.51*j-.18,.72+.38*sin(i+j*3),1.84,.91+.16*cos(j*i),2.1+.35*cos(i*j),palette[(j+i+5)%5],.27*sin(i*4),.16*cos(j))
+ art.identify('Грот любви')
+ // Каменная ниша имеет открытый свод и заглублённую стенку.
+ const q=art.place(66.45,terrain(height,66.45,822),822,PI/2)
+ const palette=['#9e896e','#ae977a','#b9a58a','#8f7c65','#a39078']
+ q.box(0,1.36,-2.2,4.31,2.72,.34,'#68604f')
+ for(const side of [-1,1]){
+  q.box(side*2.26,1.2,-.91,.84,2.4,2.78,'#877660')
+  for(let i=0;i<8;i++)for(let k=0;k<3;k++){
+   const x=side*(2.05+k*.57)+.12*sin(i*7+k)
+   q.part('stone',x,.35+i*.42,.45+.32*cos(i+k*3),.94,.64,.99,palette[(i+2*k)%5],.32*cos(i*2),.28*sin(k+i))
   }
  }
- for(const k of [-1,1]){
-  q.box(k*1.3,.23,.9,.28,.47,.58,'#675245')
-  q.box(0,.47,k*.11+.94,3.23,.11,.22,wood)
+ for(let i=0;i<=14;i++){
+  const t=i*PI/14,x=2.17*cos(t),h=1.23+1.78*sin(t)
+  q.part('stone',x,h,.44,.67,.62,1.16,palette[i%5],.17*sin(i),t-PI/2)
+  if(i%2===0)q.part('stone',x,h+.42,-.38,.99,.72,1.8,palette[(i+2)%5],.18*i,.15)
  }
+ q.box(0,2.72,-.97,3.17,.37,2.21,'#8e7d68')
+ q.box(0,.11,-1.27,3.52,.22,2.16,'#baaa8d')
+ q.box(0,.61,-1.86,2.62,.10,.32,wood)
+ for(const side of [-1,1])q.box(side*.91,.36,-1.86,.2,.47,.3,black)
+ q.seat(0,.665,-1.82)
+ art.identify(null)
 }
 
 // Победы, 423-0 и 423-1. Пролёты с кольцами между белыми парапетами.

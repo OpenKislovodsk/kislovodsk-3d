@@ -174,33 +174,6 @@ function colonnade(studio,at){
 function main(studio,at,height){
  studio.level('public',3100)
  district(studio,at)
- // Travertine pavilion above the glass jet.
- let j=at(31,732,.2)
- j.cyl(0,.28,5,21.8,.82,stone);j.cyl(0,.72,5,21.3,.14,'#579594')
- for(let x of [-4,0,4])for(let z of [-2,2])col(j,x,z,4.6,.4,stone)
- for(let x of [-2,2])for(let i=0;i<12;i++){
-  let a=i*PI/12
-  j.box(x+1.97*cos(a),2.52+1.96*sin(a),2,.72,.44,.58,stone,0,a+PI/2)
- }
- j.box(0,4.66,0,9.3,.59,5.1,stone)
- j.box(0,4.97,0,9.64,.15,5.42,plaster)
- j.part('pyr',0,5.43,0,9.8,1.2,5.6,slate)
- j.box(0,1.59,0,8,1.8,2.4,'#a98c65')
- for(let x of [-2,2]){
-  j.box(x,2.48,1.48,3.54,.18,.98,stone)
-  for(let k=-15;k<=15;k++){
-   let u=x+k*.107
-   j.rod(u,2.51,1.97,u,2.26,2.32,.115,'#b3e1e3')
-   j.rod(u,2.27,2.32,u,.83,2.68,.112,k%5?'#84c4d2':'#e7ffff')
-   j.part('orb',u,.84,2.73,.19,.16,.29+.17*cos(k),plaster)
-  }
-  for(let r of [2.4,3.5,4.6])j.part('orb',x,.799,r,.98,.014,.09,'#b7e5df')
- }
- for(let k=0;k<37;k++){
-  const a=k*2*PI/37
-  j.box(10.73*sin(a),.83,5+10.73*cos(a),1.81,.18,.46,stone,-a)
- }
- 
  // Corrugated bus terminal with covered bays, on the forecourt.
  const terminal=at(1072,-5320,-.96)
  terminal.box(0,2.52,0,33,7.28,12,'#c7c9c7')
@@ -213,17 +186,6 @@ function main(studio,at,height){
   if(i%2!==0)col(terminal,i*2.83,13.07,3.56,.23,metal)
  }
  terminal.sign(0,7.19,5.87,18,1.83,'АВТОВОКЗАЛ','#bc452e','#f3eee5')
- let l=at(-190,121,-.15)
- l.box(0,2.5,0,26,6.56,6,stone)
- for(let i=0;i<14;i++)for(let k of [-1,1])l.box(k*(13-.61*i),.18*i,4,1.2,1+.38*i,4.8,stone)
- l.box(0,1.76,3.07,4.55,3.63,.19,'#302d2d')
- l.part('orb',0,1.45,3.29,1.14,1.69,.75,bronze);l.part('orb',0,2.43,3.47,.73,.81,.62,bronze)
- for(let k of [-1,1])l.part('orb',k*.86,1.97,3.16,1.97,.41,.38,bronze,0,k*.74)
- for(let i=-6;i<=6;i++)l.box(.33*i,1.69,3.89,.079,3.59,.13,metal)
- for(let k=-3;k<=3;k++)col(l.frame(k*3.3,5.69,1),0,0,4.25,.29,stone)
- l.box(0,10.21,1,22.94,.42,3.73,stone)
- let bust=l.frame(-5,5.61,2.6)
- bust.box(0,.51,0,1.07,1.14,.91,stone);bust.part('orb',0,1.42,0,1.61,.91,.85,bronze);bust.part('orb',0,2,0,.71,.83,.72,bronze)
  let air=at(1328,331,1.6)
  gazebo(air,4.15,5.15,'#caae74',12)
  for(let s of [-1,1]){
@@ -1248,6 +1210,7 @@ function surbVardan(studio,height){
 }
 
 import {narzan,smallCascade,redStones,cranes} from './heritage.js?v=2'
+import {flowerCalendar,lermontovGrotto} from './lower-park-landmarks.js?v=2'
 import {boulevard} from './boulevard.js?v=2'
 import {staircase} from './staircase.js?v=1'
 import {restoreModel} from './model-library.js?v=5'
@@ -1284,8 +1247,10 @@ export function landmarks(studio,atlas,height,scene,models=new Map()){
  }
  let at=(x,z,a=0)=>studio.place(x,height(x,z),z,a)
  main(studio,at,height)
+ flowerCalendar(studio,height,scene,atlas.keys.get('p7').n)
+ lermontovGrotto(studio,height,{platform:atlas.keys.get('p13').n,grotto:atlas.keys.get('s60').n})
  boulevard(studio,scene,height)
- for(let [key,h] of Object.entries({p1:14,p2:12,p7:6,p10:10,p12:8,p13:12,p17:26,p18:10,s83:10,r44:28}))atlas.keys.get(key).top=h
+ for(let [key,h] of Object.entries({p1:14,p2:12,p7:3.7,p10:10,p12:8,p13:9.2,s60:2.75,p17:26,p18:10,s83:10,r44:28}))atlas.keys.get(key).top=h
  let covered=new Set([...atlas.facades.values()].map(e=>e.rec.code))
  for(let rec of atlas.records){
   const {code,x,z}=rec

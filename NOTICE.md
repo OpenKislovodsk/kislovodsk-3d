@@ -113,3 +113,12 @@
 ### Проспект Мира, 9–14
 
 Санаторий «Крепость» смоделирован по [официальному панорамному туру](https://kmvfort.ru/tour/tour.html), включая арочные лоджии, верхнее остекление и нижние корпуса. Ворота, башня и двор музея сверены с [фотографиями входа](https://kislovodsk-kurort.org/uploads/krepost.jpg) и [описанием экспозиции музея](https://museum-krepost.ru/expo/). Фасад бывшего гастронома, покрытия и зелёные зоны квартала сверены с [уличной съёмкой Яндекс Карт 2025 года](https://yandex.com/maps/11062/kislovodsk/?l=stv&panorama%5Bpoint%5D=42.715320%2C43.894353&panorama%5Bdirection%5D=134.24%2C0) и [спутниковым видом](https://yandex.com/maps/11062/kislovodsk/?ll=42.71573%2C43.89453&z=19&l=sat). Геометрия и материалы созданы для карты по этим ориентирам. Точные обмеры отсутствуют.
+
+
+### Нижний парк и терренкуры
+
+Покрытия, границы полян и древесные группы сверены со [спутниковым видом Нижнего парка](https://yandex.com/maps/11062/kislovodsk/?ll=42.71940%2C43.89566&z=17&l=sat) и [панорамой аллеи у пруда](https://yandex.com/maps/11062/kislovodsk/?l=stv&panorama%5Bpoint%5D=42.720060%2C43.893921&panorama%5Bdirection%5D=4.879855%2C0.000000). Цветочный календарь и Лермонтовская площадка с гротом Демона выполнены по [материалам о Цветочном календаре](https://kavkaz.travel/attractions/21/cvetochnyi-kalendar) и [фоторепортажу о Нижнем парке](https://kislovodskiy.ru/articles/kultura/2024-06-25/poety-fontany-i-starinnye-zdaniya-kak-vyglyadit-nizhniy-park-kislovodska-fotoreportazh-295397).
+
+Геометрия [Зеркального пруда и Стеклянной струи](https://kispark.ru/places/zerkalnyy-prud-i-steklyannaya-struya/) и [мостика «Дамский каприз»](https://kispark.ru/places/mostik-damskiy-kapriz/) построена по фотографиям парка, [спутниковому контуру пруда](https://yandex.com/maps/11062/kislovodsk/?ll=42.72025%2C43.89323&z=19&l=sat) и [панораме у воды](https://yandex.com/maps/11062/kislovodsk/?l=stv&panorama%5Bpoint%5D=42.720358%2C43.893450&panorama%5Bdirection%5D=227.363744%2C0.000000).
+
+Шесть [официальных GPX национального парка «Кисловодский»](https://kispark.ru/routes/) приведены к системе координат карты. Сплошная линия следует нанесённым дорожкам, а пунктир передаёт официальный трек там, где надёжной привязки нет. В списке маршрутов указана длина из официального описания.
