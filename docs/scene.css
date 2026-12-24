@@ -606,3 +606,25 @@ nav #cameraPad.guided:not(.tripFolded){
 #sound .mixRow:has(input:not(:checked)) :is(output,input[type=range]){opacity:.55}
 #sound #masterSound label{font-weight:600}
 #soundNote{display:block;font-size:12px}
+
+/* Vehicle chooser in the travel panel */
+#travel.choosing{width:min(590px,calc(100vw - 76px));box-sizing:border-box}
+#travel :is(#garage,#tripList)[hidden]{display:none}
+#travel #garageBack{width:auto;height:auto;padding:5px 8px;color:var(--ink);font-size:14px;opacity:.85}
+#travel #garage strong{margin:8px 8px 16px;font-size:21px}
+#carGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#travel #carGrid button{
+ display:flex;flex-direction:column;justify-content:flex-start;align-items:center;
+ gap:3px;height:auto;padding:4px 4px 11px;background:var(--surface);border:1px solid var(--edge);
+ border-radius:13px;font-size:14px;line-height:1.24;text-align:center;white-space:normal
+}
+#carGrid canvas{position:static;pointer-events:none;display:block;width:100%;height:auto;filter:drop-shadow(0 5px 3px #16223432)}
+#travel #carGrid span{font-weight:600;letter-spacing:-.25px}
+#travel #carGrid button:is(:hover,:focus-visible){border-color:var(--gold);background:var(--hover)}
+#travel #carGrid button[aria-pressed=true]{background:var(--gold);color:#241f16}
+#travel #carGrid button:disabled{opacity:.6;cursor:progress}
+@media(max-width:570px){
+ #travel.choosing{padding:10px;width:calc(100vw - 30px)}
+ #carGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #travel #carGrid button{font-size:13px}
+}

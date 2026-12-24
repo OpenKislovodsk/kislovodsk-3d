@@ -48,7 +48,7 @@ function cockpit(scene){
  function line(x,y,u,v,width,color){
   c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.lineWidth=width;c.strokeStyle=color;c.stroke()
  }
- return {pane,reset(){marks.length=0;next=0},draw(t,dt,id,speed,turn,wet,alt){
+ return {pane,reset(){marks.length=0;next=0},draw(t,dt,id,speed,turn,wet,alt,limit){
   const car=id==='niva',jet=id==='plane'
   if(!car&&marks.length<92&&random()<dt*(wet*54+min(1,speed/90)*(alt<320?1.1:.25))){
    marks.push({x:110+random()*804,y:70+random()*307,r:1.6+random()*4,start:t,bug:wet<.1&&random()<.29})
@@ -100,7 +100,7 @@ function cockpit(scene){
     const a=j*.23
     line(x+sin(a)*21,y-cos(a)*21,x+sin(a)*25,y-cos(a)*25,2,'#d7eae3')
    }
-   const a=-2.3+4.6*(i===0?speed/(jet?1235:car?120:300):i===1?min(1,alt/1000):.45+i*.08)
+   const a=-2.3+4.6*(i===0?speed/(jet?1235:car?limit:300):i===1?min(1,alt/1000):.45+i*.08)
    line(x,y,x+sin(a)*21,y-cos(a)*21,3,'#ff8151')
    circle(x,y,4,'#ccc')
   }
@@ -116,7 +116,7 @@ function cockpit(scene){
  }}
 }
 
-export function excursion(scene){
+export function excursion(scene,garage){
  const cache=new Map(),anchor=new T.Vector3(),axis=new T.Vector3()
  let id,model,sky,dash,goal=1,zoom=1,last,phase,turn,slope,previous,initialNear
  function stop(cam){
@@ -134,20 +134,22 @@ export function excursion(scene){
   get position(){return previous},
   wheel(delta){goal=clamp(goal+clamp(delta*.0018,-.52,.52),0,3.8)},
   view(cam,key,p,yaw,gaze,ground,blocked,attitude,speed,steer,time,kph){
+   const vehicle=key==='niva'?garage?.car:null
+   const modelKey=vehicle?.key??key
    if(id!==key){
     stop(cam);id=key;initialNear=cam.near
-    if(!cache.has(id)){
-     const m=traveller(id)
+    if(!cache.has(modelKey)){
+     const m=vehicle?garage.model:traveller(id)
      if(id!=='plane'&&id!=='drone'){
       const [c,map]=canvas(64,64),g=c.createRadialGradient(32,32,1,32,32,32)
       g.addColorStop(0,'#101420aa');g.addColorStop(1,'#10142000')
       c.fillStyle=g;c.fillRect(0,0,64,64)
-      const shadow=new T.Mesh(new T.PlaneGeometry(id==='niva'?2.9:1.24,id==='walk'?1.1:id==='niva'?5.4:2.86),new T.MeshBasicMaterial({map,transparent:true,depthWrite:false}))
+      const shadow=new T.Mesh(new T.PlaneGeometry(vehicle?vehicle.width*1.7:1.24,id==='walk'?1.1:vehicle?vehicle.length*1.42:2.86),new T.MeshBasicMaterial({map,transparent:true,depthWrite:false}))
       shadow.rotation.x=-Math.PI/2;shadow.position.y=.044;m.body.add(shadow)
      }
-     scene.add(m.body);cache.set(id,m)
+     scene.add(m.body);cache.set(modelKey,m)
     }
-    model=cache.get(id);last=time;goal=zoom=1;phase=turn=slope=0
+    model=cache.get(modelKey);last=time;goal=zoom=1;phase=turn=slope=0
     dash?.reset()
    }
    const dt=clamp((time-last)/1000,0,.2)
@@ -176,9 +178,10 @@ export function excursion(scene){
    cam.near=air?.32:.14;cam.fov=68;cam.updateProjectionMatrix()
    const az=yaw+gaze.yaw,external=smooth(zoom,0,.94)
    const elevation=clamp(.24*external+orbit*1.3-gaze.pitch,-1.42,1.55)
-   const radius=distance[id]*zoom*max(1,1.13/cam.aspect)
+   const follow=vehicle?Math.max(7.6,vehicle.length*1.42+2.2):distance[id]
+   const radius=follow*zoom*max(1,1.13/cam.aspect)
    axis.set(sin(az)*cos(elevation),sin(elevation),cos(az)*cos(elevation))
-   anchor.set(p.x,p.y+(air?0:(base+(car?.84:.99)-p.y)*external),p.z)
+   anchor.set(p.x,p.y+(air?0:(base+(vehicle?vehicle.height*.52:.99)-p.y)*external),p.z)
    let reach=radius
    for(let d=.22;d<=radius+.4;d+=air?1:.32){
     const r=min(d,radius),x=p.x+r*axis.x,z=p.z+r*axis.z
@@ -187,7 +190,7 @@ export function excursion(scene){
     }
    }
    cam.position.copy(anchor).addScaledVector(axis,reach)
-   const fraction=reach/distance[id],inside=1-smooth(fraction,.02,.31)
+   const fraction=reach/follow,inside=1-smooth(fraction,.02,.31)
    const fade=smooth(fraction,air?.37:car?.26:.18,air?.65:.5)
    body.visible=fade>0
    model.paint.opacity=fade
@@ -205,7 +208,7 @@ export function excursion(scene){
     pane.rotation.set(-.085-orbit*1.3+(air?slope*.42:slope),yaw,bank*.69,'YXZ')
     pane.scale.setScalar(1+reach/.87)
     pane.position.set(0,0,-.87-reach).applyQuaternion(pane.quaternion).add(cam.position)
-    dash.draw(time/1000,dt,id,speed,turn,wet,p.y-ground(p.x,p.z))
+    dash.draw(time/1000,dt,id,speed,turn,wet,p.y-ground(p.x,p.z),vehicle?.limit??120)
    }else if(dash)dash.pane.visible=false
   }
  }

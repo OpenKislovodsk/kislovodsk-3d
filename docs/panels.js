@@ -48,7 +48,7 @@ export function sightList(rows,pages){
  new ResizeObserver(update).observe(rows)
 }
 
-export function panels($,hide,travel,section){
+export function panels($,hide,travel,section,garage){
  const tools=$('#tools'),pad=$('#cameraPad'),wide=$('#wide'),aside=$('aside')
  const prefs=$('#preferences')
  const menus=new Map([[$('#drone'),$('#travel')],[$('#sights'),aside]])
@@ -71,7 +71,18 @@ export function panels($,hide,travel,section){
   target.style.top=px(clamp(r.top,6,innerHeight-target.offsetHeight-6))
   if(target===aside)window.dispatchEvent(new Event('panelmove'))
  }
+ function cars(show){
+  $('#tripList').hidden=show
+  $('#garage').hidden=!show
+  $('#travel').classList.toggle('choosing',show)
+  $('#travel').scrollTop=0
+  if(show)garage.show()
+  align()
+ }
+ $('#chooseCar').onclick=()=>{cars(true);$('#garageBack').focus({preventScroll:true})}
+ $('#garageBack').onclick=()=>{cars(false);$('#chooseCar').focus()}
  function open(button){
+  if(!$('#garage').hidden)cars(false)
   if(button&&innerWidth<620&&tools.classList.contains("wide"))wide.click()
   current=button
   for(const [b,menu] of menus){
@@ -94,6 +105,7 @@ export function panels($,hide,travel,section){
  observer.observe(prefs);observer.observe($('#travel'))
  $('#fold').onclick=()=>open(null)
  $('#travel').onclick=e=>{
+  if(e.target.closest('[data-car]')){open(null);travel('niva');return}
   const choice=e.target.closest('[data-trip]')
   if(choice){open(null);travel(choice.dataset.trip)}
  }
@@ -109,7 +121,9 @@ export function panels($,hide,travel,section){
  },true)
  window.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&current&&!$('dialog').open&&!e.target.matches('input[type=search]')){
-   e.stopImmediatePropagation();const b=current;open(null);b.focus()
+   e.stopImmediatePropagation()
+   if(!$('#garage').hidden){$('#garageBack').click();return}
+   const b=current;open(null);b.focus()
   }
  },true)
  const fold=$('#padFold')
