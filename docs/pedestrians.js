@@ -4,12 +4,12 @@ import {carriageway,crosswalks,stepCrossing} from './crosswalks.js?v=8'
 import * as T from './three.module.min.js'
 
 import {party,companion} from './companions.js?v=4'
-import {boulevardSeats} from './kurortBeds.js?v=3'
 import {crowd,decodeWalks} from './walkers.js?v=2'
 
 const {abs,cos,sin,hypot,min,max,floor,ceil,PI}=Math
 const clamp=(x,a,b)=>max(a,min(b,x))
 const hash=i=>{const f=Math.sin(i*127.13+31.79)*43758.55;return f-floor(f)}
+const sizeFor=(seed,child)=>(child?.59:.89)+hash(seed+1)*.17
 const coats=[0xb04236,0x1d6571,0x425b84,0xe8b144,0x783756,0xe3d5ba,0x336853,0x495052,0x168d97,0xd37143]
 const pants=[0x323a49,0x4a5051,0x405c7b,0x6b5950,0x282835,0x9e9076]
 const hair=[0x372827,0x785340,0xb7875b,0x312424,0x55443b,0xb6afa6]
@@ -135,7 +135,7 @@ function shape(){
  const profile=[[0,-.5],[.29,-.48],[.45,-.36],[.50,.21],[.46,.38],[.31,.48],[0,.5]]
  return new T.LatheGeometry(profile.map(([x,y])=>new T.Vector2(x,y)),8)
 }
-export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,control,zebras=[]){
+export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,control,zebras=[],benches=[]){
  let closePeople
  // The map remains usable on slow connections or a failed model request.
  const ready=typeof window==='undefined'?null:fetch(new URL('./walk.bin?v=1',import.meta.url))
@@ -146,7 +146,6 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,contr
  const crossings=control?crosswalks(control,zebras,roads,obstacles):[]
  const signals=crossingLights(scene,crossings,control,obstacles)
  const grid=routeIndex(map,entrance,control),limit=touchDevice?108:210,radius=touchDevice?225:345
- const benches=[...(map.r.some(([,name])=>name==='Курортный бульвар')?boulevardSeats():[]),...(map.terminalSeats||[])]
  const material=new T.MeshLambertMaterial()
  const bodies=new T.InstancedMesh(shape(),material,limit*72)
  const shadows=new T.InstancedMesh(new T.CircleGeometry(1,12).rotateX(-PI/2),
@@ -178,7 +177,7 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,contr
  }
  function draw(w,t,cold){
   const {x,y,z,yaw,speed,seed,range,walk}=w
-  const dx=sin(yaw),dz=cos(yaw),size=w.child?.59+hash(seed+1)*.17:.89+hash(seed+1)*.17
+  const dx=sin(yaw),dz=cos(yaw),size=sizeFor(seed,w.child)
   const pick=(a,i)=>a[floor(hash(seed+i)*a.length)]
   const top=pick(coats,2),legs=pick(pants,3),face=pick(skin,4),head=pick(hair,5)
   const phase=w.idle?.25:(w.elapsed??t)*speed/(1.33*size)+hash(seed+6)
@@ -316,10 +315,10 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,contr
    camera.updateMatrixWorld()
    clip.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
    const daylight=clamp(min(hour-5,23-hour)/2,.09,1)
-   for(const [i,[x,z,yaw]] of benches.entries()){
+   for(const [i,{x,z,top,yaw}] of benches.entries()){
     const seed=5931+i*113
     if(hash(seed+11)>daylight||(eye.x-x)**2+(eye.z-z)**2>138**2)continue
-    const y=obstacles.ground(x,z)-.04
+    const y=top-(.49-.085*sizeFor(seed))
     p.set(x,y+.75,z)
     const range=p.distanceTo(eye)
     const render=onScreen(range)

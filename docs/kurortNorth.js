@@ -48,7 +48,8 @@ export function paintKurortNorth(c){
  }
  c.restore()
 }
-export function bench(p){
+export function bench(p,hasSitter=false){
+ if(hasSitter)p.seat(0,.5085,.032)
  for(let i=-2;i<=2;i++)p.box(0,.48,i*.1,2.12,.057,.089,wood)
  for(let i=0;i<4;i++)p.box(0,.63+i*.095,-.23-i*.027,2.12,.076,.06,wood)
  for(const s of [-.86,.86]){
