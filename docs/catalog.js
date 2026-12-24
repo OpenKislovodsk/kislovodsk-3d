@@ -122,7 +122,7 @@ export function register(city,places){
   if(j===58)Object.assign(sight,{alias:n+' Stella Стелла город солнца въезд',a:2.74,p:.19,r:49,top:19})
   if(x===-2111&&z===-4613){
    sight.n=places[sight.i][0]='Гора Кольцо'
-   Object.assign(sight,{ring:true,r:42,a:.2,p:.16,top:13})
+   Object.assign(sight,{ring:true,r:40,a:-1.27,p:.28,top:12})
   }
  }
  for(let [j,n,t] of [[5,'Дальний кордон','pin'],[14,'Медовые холмы','hotel'],[57,'Конный клуб «Каньон»','pin']]){
