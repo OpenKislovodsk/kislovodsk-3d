@@ -1,4 +1,4 @@
-import {bench,lamp} from './kurortNorth.js?v=2'
+import {bench,lamp} from './kurortNorth.js?v=5'
 const {PI,cos,sin}=Math
 // South entrance and forecourt. Keep the survey polyline for navigation,
 // but don't draw an asphalt loop through the mineral spring pavilion.

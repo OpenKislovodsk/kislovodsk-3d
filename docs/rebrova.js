@@ -1,4 +1,4 @@
-import {bench,lamp} from './kurortNorth.js?v=2'
+import {bench,lamp} from './kurortNorth.js?v=5'
 const {abs,PI,hypot,atan2,sin,cos}=Math
 const iron='#34373b',blue='#25556b',stone='#c8ad87',white='#f0e6d2'
 // Walk the original centreline toward the gallery. Positive offsets face the uphill side.

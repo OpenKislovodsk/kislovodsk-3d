@@ -3,6 +3,8 @@ import {readFileSync,writeFileSync} from 'node:fs'
 import * as T from '../docs/three.module.min.js'
 import {studio} from '../docs/studio.js'
 import {sites} from '../docs/landmarks.js'
+import {forecourtHeight} from '../docs/vokzalnaya.js'
+import {krugozorGrade} from '../docs/krugozor.js'
 const dem=new Int16Array(Uint8Array.from(readFileSync(new URL('../docs/elevation.bin',import.meta.url))).buffer)
 function height(x,z){
  const u=x/20+400,v=z/20+450,i=Math.floor(u)+801*Math.floor(v),s=u%1,t=v%1
@@ -14,7 +16,9 @@ function height(x,z){
 const selected=process.argv.slice(2)
 for(const [name,x,z,build] of sites){
  if(selected.length&&!selected.includes(name))continue
- const y=height(x,z),groups=new Map(),signs=[],chunks=[],shapes=new Map()
+ const terrain=name==='station'?(x,z)=>forecourtHeight(x,z,height(x,z))
+  :name==='krugozor'?(x,z)=>krugozorGrade(x,z,height(x,z)):height
+ const y=terrain(x,z),groups=new Map(),signs=[],chunks=[],shapes=new Map()
  const v=new T.Vector3(),q=new T.Quaternion(),s=new T.Vector3(),m=new T.Matrix4()
  build(studio(null,{
   part(geo,geometry,matrix,col,layer,far,lit,detail){
@@ -25,7 +29,7 @@ for(const [name,x,z,build] of sites){
    g.pos.push(v.x-x,v.y-y,v.z-z);g.rot.push(...q.toArray());g.size.push(...s.toArray())
   },
   sign(layer,far,u,h,w,...data){signs.push([layer,far,u-x,h-y,w-z,...data])}
- }),height)
+ }),terrain)
  const doc={asset:{version:'2.0',generator:'Kislovodsk 3D'},scene:0,scenes:[{name,nodes:[]}],extensionsUsed:['EXT_mesh_gpu_instancing'],extensionsRequired:['EXT_mesh_gpu_instancing'],nodes:[],materials:[],meshes:[],bufferViews:[],accessors:[],extras:{signs}}
  let offset=0
  function access(array,n,bounds=false){

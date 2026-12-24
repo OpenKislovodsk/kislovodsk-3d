@@ -304,7 +304,7 @@ import {sanWalks,sanBays,sanStreet,paintSan,addSan} from './sanWalk.js?v=1'
 import {perWest} from './perWest.js?v=1'
 import {perEast} from './perEast.js?v=1'
 import {leninFair} from './leninFair.js?v=1'
-import {preparePer,perWalks,perBays,perStreet,perPaint,addLenin} from './perovskaya.js?v=1'
+import {preparePer,perWalks,perBays,perStreet,perPaint,addLenin} from './perovskaya.js?v=2'
 import {dzCurve} from './dzCurve.js?v=1'
 import {dzCanopy} from './dzCanopy.js?v=1'
 import {dzTerrace} from './dzTerrace.js?v=1'
@@ -379,7 +379,7 @@ import {miraNorth} from './miraNorth.js?v=2'
 import {miraMiddle} from './miraMiddle.js?v=5'
 import {miraSouth} from './miraSouth.js?v=1'
 import {birchChannel,birchWalk,birchBays,paintBirch} from './birchWalk.js?v=2'
-import {chaika} from './chaika.js?v=1'
+import {chaika} from './chaika.js?v=2'
 import {eskova} from './eskova.js?v=2'
 import {eskovaSteps,paintEskovaSteps} from './eskovaSteps.js?v=1'
 import {firstAvenue,firstBays,paintFirst} from './firstAvenue.js?v=1'
@@ -388,22 +388,23 @@ import {firstWest} from './firstWest.js?v=1'
 import {firstNorth} from './firstNorth.js?v=1'
 import {vokzalSlope,paintSlope,slopeBays} from './vokzalSlope.js?v=2'
 import {vokzalShops} from './vokzalShops.js?v=2'
-import {stationDrive,paintStationDrive,stationBays} from './stationDrive.js?v=1'
+import {stationDrive,paintStationDrive,stationBays,addStationPaving,paintStationPaving} from './stationDrive.js?v=2'
 import {marksWalk,paintMarks} from './marksWalk.js?v=1'
 import {marksArcade} from './marksArcade.js?v=1'
 import {narzanBlock,narzanBuildings,prepareNarzanBlock} from './narzanBlock.js?v=4'
-import {narzanHotel} from './narzanHotel.js?v=1'
+import {narzanHotel} from './narzanHotel.js?v=2'
 import {rebrova,paintRebrova,rebrovaBays} from './rebrova.js?v=2'
-import {kurortBeds,paintKurortBeds} from './kurortBeds.js?v=4'
-import {lowerWalk,paintLowerWalk,walkClear,centreWalks} from './lowerWalk.js?v=5'
+import {kurortBeds,paintKurortBeds} from './kurortBeds.js?v=7'
+import {lowerWalk,paintLowerWalk,walkClear,centreWalks} from './lowerWalk.js?v=6'
 import {mainBaths} from './mainBaths.js?v=2'
 import {vysota,vysotaFootprints} from './vysota.js?v=2'
 import {resortFronts} from './resortFronts.js?v=1'
 import {beshtau} from './beshtau.js?v=1'
 import {northExit,paintExit} from './northExit.js?v=1'
 import {fuel1b,paintFuel1b} from './fuel1b.js?v=1'
-import {kurortNorth,paintKurortNorth} from './kurortNorth.js?v=3'
-import {venice} from './venice.js?v=1'
+import {paintMemorial} from './medicMemorial.js?v=2'
+import {kurortNorth,paintKurortNorth,paintShopSquare} from './kurortNorth.js?v=5'
+import {venice} from './venice.js?v=5'
 import {entry,paintEntry} from './podkumok.js?v=2'
 import {gate161,paintGate161} from './gate161.js?v=1'
 import {chapel163,paintChapel163} from './chapel163.js?v=1'
@@ -435,12 +436,12 @@ import {squareGrade,squareDeck,intersection,roundedFront,paintSquare} from './li
 import {mallGrade,mallBays,mallStreet,paintMall,adjustMallLights} from './city-centre.js?v=1'
 import {hotelFront} from './bristol.js?v=1'
 import {bridgeGrove,pobedyStreet,paintPobedy,hotelBays,hotelGrade} from './pobedy.js?v=11'
-import {stationStreet,forecourtHeight} from './vokzalnaya.js?v=2'
+import {stationStreet,forecourtHeight} from './vokzalnaya.js?v=3'
 import {addParkPaths,parkPaint,plantPark,parkShrubs} from './park.js?v=7'
 import {prepareLowerPark,lowerParkCanopy,lowerParkClearing,paintLowerPark,lowerParkDetails,mirrorPondGrade} from './lower-park.js?v=5'
 import {glassStream,mirrorWaterAt,mirrorPondOutline} from './glass-stream.js?v=5'
 import {routeOverlay,setupTerrenkurExplorer,terrenkurWalkPaths} from './terrenkur.js?v=9'
-import {railwayScenery,railwayTraffic,terminusPlatformOffset,stationPlatformWalks} from './railway.js?v=3'
+import {railwayScenery,railwayTraffic,terminusPlatformOffset,stationPlatformWalks} from './railway.js?v=5'
 import {updateBoulevard,boulevardClear} from './boulevard.js?v=2'
 import {movement,keyboardNavigation} from './movement.js?v=114'
 import {drone} from './drone.js?v=111'
@@ -476,19 +477,31 @@ import {atmosphere,seasonMaterials,lightPins} from './atmosphere.js?v=52'
 import {horizon} from './horizon.js?v=53'
 let updateEarth
 let sky,weather,pins,winter=false
-import {register} from './catalog.js?v=69'
+import {register} from './catalog.js?v=73'
 import {miraBuildings,miraQuarter,paintMiraQuarter} from './mira-quarter.js?v=2'
 import {krepostMuseum,museumGatePassage} from './krepost-museum.js?v=2'
-import {krepostSanatorium} from './krepost-sanatorium.js?v=2'
+import {krepostSanatorium,krepostBuildings} from './krepost-sanatorium.js?v=3'
 import {pioneersBuilding,pioneersHouse} from './pioneers.js?v=1'
-import {studio} from './studio.js?v=43'
+import {pumpRoomGrade,paintZhelyabovsky} from './pumpRooms.js?v=3'
+import {mayrveda,mayrvedaGrade,prepareMayrveda} from './mayrveda.js?v=2'
+import {kurortEast,paintKurortEast} from './kurortEast.js?v=2'
+import {prepareKavkazHotel,kavkazHotel,kavkazGrade} from './kavkazHotel.js?v=2'
+import {krugozorGrade,paintKrugozor,krugozorClear} from './krugozor.js?v=6'
+import {studio} from './studio.js?v=44'
 import {pobedy124} from './pobedy124.js?v=1'
 import {pobedy134} from './pobedy134.js?v=1'
 import {pobedy157Style,pobedy157Front,pobedy157Grade} from './pobedy157.js?v=1'
-import {dress} from './architecture.js?v=29'
+import {prepareLeninSanatoria,leninSanatoria,leninSanatoriaGrade,leninSanatoriumBuildings} from './leninSanatoria.js?v=1'
+import {prepareClassicSanatoria} from './classicSanatoria.js?v=1'
+import {prepareVillaSanatoria,villaSanatoriumGrade,villaSanatoriumClear} from './villaSanatoria.js?v=1'
+import {prepareHillsideSanatoria,hillsideSanatoriaGrade,hillsideSanatoria,hillsideBuildings} from './hillsideSanatoria.js?v=1'
+import {prepareCentralResorts,centralResortGrade} from './centralResorts.js?v=4'
+import {prepareHillSanatoria,hillSanatoriumGrade} from './hillSanatoria.js?v=1'
+import {parkSanatoriumGrade,prepareParkSanatoria} from './parkSanatoria.js?v=1'
+import {dress} from './architecture.js?v=32'
 import {ranges,lakeBed,borgustan} from './ranges.js?v=52'
 import {waterfront} from './waterfront.js?v=37'
-import {landmarks,sportsGrade,sites} from './landmarks.js?v=80'
+import {landmarks,sportsGrade,sites} from './landmarks.js?v=86'
 import {pineWalks,middleParkClear,prepareMiddlePark,pineGrade} from './middle-park.js?v=3'
 import {raduga,radugaClear} from './raduga.js?v=2'
 import {prepareMoscowJinal,moscowJinalGround,moscowJinalGrade,moscowJinalClear} from './moscowJinal.js?v=8'
@@ -503,7 +516,7 @@ import {castleBuildings,castleWater,castleTreeClear,castleCliff,castleComplex,ad
 import {honeyElevation,westTerrain,honeyDetail,honeyGroundPaint,westLimit} from './honeyTerrain.js?v=1'
 import {honeyFalls,honeyComplex,honeyDecks,registerHoney} from './honeyWaterfalls.js?v=1'
 let honeyData,westHeight,westernGround,honeyDetailGround,honeyWaters
-import {loadModels} from './model-library.js?v=9'
+import {loadModels} from './model-library.js?v=13'
 let relays,atlas,art,lake,waters,glassJet,parkJets,resortJets,ridgeData,mountains
 let selectedTerrenkur='',setRoute,drawRoutes
 import * as T from './three.module.min.js'
@@ -550,6 +563,15 @@ function height(x,z){
  original=leonidovGrade(x,z,original)
  original=pobedy157Grade(x,z,original)
  original=houseGrade(x,z,original)
+ original=krugozorGrade(x,z,kavkazGrade(x,z,original))
+ original=parkSanatoriumGrade(x,z,original)
+ original=hillSanatoriumGrade(x,z,original)
+ original=villaSanatoriumGrade(x,z,original)
+ original=centralResortGrade(x,z,original)
+ original=hillsideSanatoriaGrade(x,z,original)
+ original=leninSanatoriaGrade(x,z,original)
+ original=mayrvedaGrade(x,z,original)
+ original=pumpRoomGrade(x,z,original)
  return original+(12-original)*clamp(min(u0+19,144-u0,v0+19,80-v0)/19,0,1)
 }
 function refresh(shadow=false){dirty=true;needsShadow||=shadow}
@@ -1375,6 +1397,7 @@ function roads(){
  addParkPaths(add,d.p.filter(([, ,line])=>!isRingPath(line)),city.woods)
  addRingPaths(add,d.p)
  for(let a of d.t)add(a,'#686358',3.6)
+ addStationPaving(add)
  // Station promenade and the paved access loop.
  add([56,-123,119,-123,155,-114,188,-99,188,-89,158,-98,129,-103,62,-105],'#d4b898')
  add([61,-107,130,-105,152,-98,137,-94,116,-80,100,-76,84,-82,61,-98],'#797979')
@@ -1504,9 +1527,15 @@ function roads(){
   if(abs(x+136)<b+155&&abs(z+133)<b+167)paintLowerWalk(c,d.r,span<=112)
   if(abs(x+117)<b+108&&abs(z-60)<b+158)paintRebrova(c,d.r)
   if(abs(x+100)<b+125&&abs(z+105)<b+38)paintMarks(c,d.r)
+  if(abs(x-48)<b+58&&abs(z+185)<b+78)paintStationPaving(c,span<=112)
   if(abs(x-99)<b+76&&abs(z+96)<b+49)paintStationDrive(c,d.r)
   if(abs(x+176)<b+252&&abs(z+231)<b+141)paintSlope(c,d.r)
   if(abs(x+248)<b+33&&abs(z+278)<b+177)paintKurortBeds(c)
+  if(abs(x-635)<b+110&&abs(z+740)<b+85)paintKrugozor(c)
+  if(abs(x+295)<b+21&&abs(z+393)<b+32)paintMemorial(c)
+  if(abs(x+25)<b+16&&abs(z+725)<b+10)paintZhelyabovsky(c)
+  if(abs(x+220)<b+55&&abs(z+380)<b+44)paintKurortEast(c)
+  if(abs(x+281)<b+48&&abs(z+476)<b+54)paintShopSquare(c)
   if(abs(x+257)<b+54&&abs(z+505)<b+75)paintKurortNorth(c)
   if(abs(x-738)<b+100&&abs(z+4680)<b+246){
    paintEntry(c,real?surfaces['#919599']:'#919599')
@@ -1841,10 +1870,11 @@ function buildings(){
   if(id===7996){a[0]=a[8]=-544.3;a[6]=-545.15}
   // Rebuilt frontages and the three open concrete frames along Volodarskogo.
   if(id===1704||id===3238||id===3837||id===3836||id===17494||id===17495||id===17496)continue
+  if(krepostBuildings.has(id)||hillsideBuildings.has(id)||leninSanatoriumBuildings.has(id)||id===1594||id===2755||id===1680||id===2819||id===12653||id===12654||id===12655||id===12656||id===12667)continue
   if(id===3725||id===3726||id===3728||id===15165||id===15166)continue
   if(id===2260||id===1691||id===147||id===195||id===12664||id===1788||id===238||id===286||id===1625||id===2289||id===3462||id===1781||id===1540||id===2288||id===1636||id===1724||id===1711)continue
   if(title==="Плаза"&&k==="spa"||[1592,1535,1585,2273,3139,15076,2565,2678,4300,5501,15070,15069,1802,290,288,207,1593,3592,5360,5357,1794,2793,12670,2276,137].includes(id))continue
-  if([2367,7930,2859,4028,17,3660,1679,2801,190,1677,1608,3514,3515,1674,3516,3518,3998,1670,1584,1578,1581,17508,3225,3226,3227,15484,1542,1543,1544,1620,2269,2270,15447,1541,16929,1586,2364,2365,1686,1678,1675,15276,106,11266,3455,3456,13849,8,3452,3671,11546,11547,11548,11549,17507,5369,11394].includes(id))continue
+  if([2367,7930,2859,4028,17,3660,1679,2801,190,1677,1608,3514,3515,1674,3516,3518,3998,1670,1584,1578,1581,17508,3225,3226,3227,15484,1542,1543,1544,1620,2269,2270,15447,1541,16929,1586,2364,2365,1686,1681,1688,1678,1675,15276,106,11266,3455,3456,13849,8,3452,3671,11546,11547,11548,11549,17507,5369,11394].includes(id))continue
   if(id===pyatCornerBuilding||vysotaFootprints.has(id)||isZmkBuilding(id)||castleBuildings.has(id))continue
   if(id===pioneersBuilding||miraBuildings.has(id)||narzanBuildings.has(id))continue
   if(id===3461||id===1790)continue // Detailed gatehouse and tea house
@@ -2097,6 +2127,10 @@ function grow(){
    if(abs(.251*u-.968*v+26)<10&&abs(.968*u+.251*v+40)<16)continue
   }
   if(abs(x+50)<82&&abs(z+1536)<76&&circusPaving(x,z))continue
+  if(krugozorClear(x,z)||villaSanatoriumClear(x,z))continue
+  if(hypot(x-710,z+201)<18||hypot(x-143,z-401)<22)continue
+  if(hypot(x+170,z+367)<14||hypot(x+25,z+725)<8||hypot(x-921,z+133)<12)continue
+  if(hypot(x+295,z+393)<13||abs(x+280)<8&&abs(z+393)<9||abs(x+231)<6&&abs(z+394)<20)continue
   if(clearDrive(x,z)||boulevardClear(x,z)||sportsGrade(x,z,null)||hypot(x-230,z+123)<8||hypot(x+248,z+256)<5)continue
   if((x+1902)**2+(z+1490)**2<12**2||(x-30)**2+(z-737)**2<15**2)continue
   if((x+239)**2+(z-712)**2<27**2||(x+453)**2+(z-604)**2<19**2)continue
@@ -2660,6 +2694,7 @@ async function setup(){
  fuel1b(art,height)
  kurortNorth(art,height)
  kurortBeds(art,height)
+ kurortEast(art,height)
  lowerWalk(art,height)
  mainBaths(art,height)
  vysota(art,height)
@@ -2680,6 +2715,10 @@ async function setup(){
  firstWest(art,height)
  firstAvenue(art,height)
  chaika(art,height)
+ kavkazHotel(art,height)
+ mayrveda(art,height)
+ leninSanatoria(art,height,city)
+ hillsideSanatoria(art,height,city)
  eskova(art,height,d.r)
  eskovaSteps(art,height,d.r)
  birchWalk(art,height,d.r)
@@ -4164,6 +4203,15 @@ async function start(){
  if(terminalEntry)terminalEntry.splice(1,2,...terminalView.slice(0,2))
  places.push([fleetYard,...yardView.slice(0,2),'sight'],[busTerminalAlias,...terminalView.slice(0,2),'pin'])
  atlas=register(city,places)
+ prepareKavkazHotel(city,atlas,places)
+ prepareMayrveda(city,atlas,places)
+ prepareParkSanatoria(city,atlas,places)
+ prepareHillSanatoria(city,atlas,places)
+ prepareVillaSanatoria(city,atlas,places)
+ prepareCentralResorts(city,atlas,places)
+ prepareHillsideSanatoria(city,atlas,places)
+ prepareClassicSanatoria(city,atlas,places)
+ prepareLeninSanatoria(city,atlas,places)
  prepareResortCampus(city,atlas,places)
  prepareMoscowJinal(city,atlas)
  prepareElectronicsNarzan(city,atlas)

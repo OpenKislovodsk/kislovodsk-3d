@@ -32,7 +32,7 @@ for(const f of [marksWalk,marksArcade,narzanHotel,rebrova]){
  f(art,(x,z)=>x*.035-z*.09,map.r)
  assert.ok(count>before)
 }
-for(const s of ['САНАТОРИЙ НАРЗАН','АЛЕКСЕЕВСКАЯ ЧАСОВНЯ','СТАРЫЙ БАКУ','СОЮЗ'])assert.ok(labels.has(s))
+for(const s of ['САНАТОРИЙ НАРЗАН','АПТЕКА','АЛЕКСЕЕВСКАЯ ЧАСОВНЯ','СТАРЫЙ БАКУ','СОЮЗ'])assert.ok(labels.has(s))
 const c=new Proxy({save(){depth++},restore(){depth--}},{get:(o,k)=>o[k]??((...args)=>assert.ok(args.flat().every(Number.isFinite)))})
 for(const paint of [paintMarks,paintRebrova]){
  paint(c,map.r)

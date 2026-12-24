@@ -1,4 +1,4 @@
-import {lamp} from './kurortNorth.js?v=2'
+import {lamp} from './kurortNorth.js?v=5'
 import {noStop} from './rebrova.js?v=2'
 const {PI,atan2,hypot,ceil}=Math
 const iron='#394c48',blue='#295173',chalk='#ebe6d8',stone='#c4a983'

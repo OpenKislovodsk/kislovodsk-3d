@@ -1,4 +1,4 @@
-import {bench,lamp} from './kurortNorth.js?v=3'
+import {bench,lamp,paintAlleys} from './kurortNorth.js?v=5'
 import {terrainSurface} from './clearance.js?v=115'
 // Ось продолжает верхнюю аллею. n растёт на север, w — на восток от оси.
 const {PI,cos,sin,abs,hypot,atan2}=Math
@@ -13,7 +13,7 @@ const trunks=[114,124,134,144,154,164,174,184,194,204,214,224,234,244,274,284,29
 const seats=[118,147,167,198,218,238,278,298,318,365,385,405,428]
 const lights=[129,149,169,189,209,229,249,270,289,309,357,377,397,417,437]
 // Свободные места на восточной стороне под киоски и подходы.
-const occupied=(s,n)=>s>0&&[236,400,424].some(k=>abs(n-k)<4.5)
+const occupied=(s,n)=>s>0&&[236,400,424,444].some(k=>abs(n-k)<4.5)
 const scarlet='#c52f39',cream='#f7e4c7',pink='#ed8496',gold='#fec44a'
 
 // Общая схема посадки для наземной текстуры и объёмных цветов.
@@ -47,26 +47,10 @@ export function paintKurortBeds(c){
  }
  const t=c.getTransform?.()
  const close=t&&hypot(t.a,t.b)>6
- for(const [a,b] of walks){
-  strip(a,0,b-a+.08,31,'#dec59f')
-  for(const s of [-1,1]){
-   const w=s*8.95
-   strip(a,w,b-a+.08,6.16,'#ba9285')
-   for(const edge of [-1,1]){
-    strip(a,w+edge*2.65,b-a,.46,'#dfbc90')
-    strip(a,w+edge*2.65,b-a,.24,'#e1d4ba')
-   }
-   for(let n=a;n<b;n+=11){
-    const l=Math.min(9.7,b-n)
-    strip(n,w,l,1.86,'#e5c598')
-    strip(n+.39,w,l-.78,.32,'#e5d7b9')
-    strip(n,w,.27,6.1,'#e7d8bf')
-   }
-   if(close){
-    for(let k=-10;k<=10;k++)strip(a,w+.29*k,b-a,.019,'#88694a60')
-    for(let n=a;n<b;n+=.58)strip(n,w,.018,6,'#88694a54')
-   }
-  }
+ for(const [a,b] of walks)paintAlleys(c,a,b)
+ for(const [a,b] of beds){
+  strip(a-2,0,.35,31,'#e5d8c2')
+  strip(b+1,0,.35,31,'#e5d8c2')
  }
  for(const s of [-1,1])for(const n of trunks)if(!occupied(s,n))strip(n-1,s*13,2,1.62,'#708342')
  for(const [a,b] of beds){

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import * as T from '../docs/three.module.min.js'
 import {studio} from '../docs/studio.js'
+import {decodeModel} from '../docs/model-library.js'
 import {railwayScenery,railwayTraffic,stationPlaza,trip,railRoute} from '../docs/railway.js'
 const read=name=>readFileSync(new URL('../docs/'+name,import.meta.url))
 const lines=JSON.parse(read('map.json')).t
@@ -51,11 +52,23 @@ assert.deepEqual(matrix(local()[0]),initial)
 const route=railRoute(lines,[55,9],height)
 assert.equal(route.point(-1).x,47)
 assert.equal(route.point(route.length+2).z,-632)
-let parts=0
+let parts=0,letters=0
 const labels=[]
-const art=studio(null,{part(geo,g,m){assert.ok(g&&m.every(Number.isFinite));parts++},sign(a,b,x,y,z,yaw,w,h,text){labels.push(text)}})
+const art=studio(null,{part(geo,g,m,color){assert.ok(g&&m.every(Number.isFinite));parts++
+ if(color==='#c31b26')letters++
+},sign(a,b,x,y,z,yaw,w,h,text){labels.push(text)}})
 railwayScenery(art,lines,height,height)
 stationPlaza(art,height)
 assert.ok(parts>1800)
 assert.ok(labels.includes('МИНУТКА'))
+// Одна надпись из объёмных букв на фасаде у часовой башни.
+// Модель GLB и запасная геометрия обязаны совпадать.
+const station=decodeModel(Uint8Array.from(read('monuments/station.glb')).buffer)
+const red=station.groups.find(g=>g.color.getHexString()==='c31b26')
+assert.equal(letters,red.pos.length/3)
+assert.equal(letters,43)
+for(let i=0;i<red.pos.length;i+=3){
+ assert.ok(red.pos[i]+12>80&&red.pos[i]+12<93)
+ assert.ok(red.pos[i+2]-210> -147&&red.pos[i+2]-210< -124)
+}
 console.log('Station square, Minutka, 5-car ES1, 10 stationary coaches with EP1M, 21 parked coaches, 730s cycle passed')

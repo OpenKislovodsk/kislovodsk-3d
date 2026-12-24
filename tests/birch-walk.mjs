@@ -17,9 +17,12 @@ for(const {segments} of routes)for(const g of segments){
  assert.ok(Math.hypot(g.x+t*g.dx+554,g.z+t*g.dz+308)>2,'No vehicle route through the bollards')
 }
 let n=0,depth=0
-const art=studio(null,{part(k,g,m){assert.ok(g&&m.every(Number.isFinite));n++},sign(){}})
+const labels=[]
+const art=studio(null,{part(k,g,m){assert.ok(g&&m.every(Number.isFinite));n++},sign(...a){labels.push(a[8])}})
 for(const build of [chaika,eskova,eskovaSteps,birchWalk])build(art,(x,z)=>.022*z-.08*x,map.r)
 assert.ok(n>5000)
+for(const label of ['Чайка','Ресторан','Гостиница'])assert.equal(labels.filter(t=>t===label).length,1)
+assert.ok(!labels.some(t=>t.includes('КИНОКОНЦЕРТНЫЙ')))
 const c=new Proxy({save(){depth++},restore(){depth--}},{get:(o,k)=>o[k]??((...args)=>assert.ok(args.flat().every(Number.isFinite)))})
 paintBirch(c,map.r,true)
 paintEskovaSteps(c,map.r)

@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import * as T from '../docs/three.module.min.js'
+import {krugozorGrade} from '../docs/krugozor.js'
+import {forecourtHeight} from '../docs/vokzalnaya.js'
 import {studio} from '../docs/studio.js'
 import {register} from '../docs/catalog.js'
 import {landmarks,sites} from '../docs/landmarks.js'
@@ -37,8 +39,10 @@ for(const [name,x,z,build] of sites){
   run(art)
   return {n,box:new T.Box3().setFromArray(points)}
  }
- const original=record(art=>build(art,height))
- const loaded=record(art=>restoreModel(art,data.get(name),x,height(x,z),z))
+ const terrain=name==='station'?(x,z)=>forecourtHeight(x,z,height(x,z))
+  :name==='krugozor'?(x,z)=>krugozorGrade(x,z,height(x,z)):height
+ const original=record(art=>build(art,terrain))
+ const loaded=record(art=>restoreModel(art,data.get(name),x,terrain(x,z),z))
  assert.equal(original.n,loaded.n,name)
  assert.ok(loaded.n>50)
  for(const side of ['min','max'])assert.ok(original.box[side].distanceTo(loaded.box[side])<.001,name)

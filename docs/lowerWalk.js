@@ -1,4 +1,4 @@
-import {bench,lamp} from './kurortNorth.js?v=2'
+import {bench,lamp} from './kurortNorth.js?v=5'
 const {PI,cos,sin,abs}=Math
 export function walkClear(x,z){
  return (abs(x+283)<16&&abs(z+263)<55)||((z< -105&&z> -323||z< -350&&z> -450)&&abs(x+237-.04*z)<16)||
@@ -65,8 +65,16 @@ export function paintLowerWalk(c,roads,fine){
   }
   c.restore()
  }
- rect(-289,-105,84,33,rose)
- rect(-289,-75,19,99,rose)
+ // Плитка на Пятачке: серо-розовые секции разделяют светлые поперечные полосы.
+ rect(-289,-105,84,33,'#c29e96')
+ if(fine){
+  for(let j=0;j<137;j++){
+   const v=-105+j*.24
+   rect(-289,v,84,.015,'#745f5949')
+   for(let u=-289+(j%2)*.24;u< -205;u+=.48)rect(u,v,.015,.24,'#745f5949')
+  }
+ }
+ rect(-289,-75,19,99,'#c29e96')
  for(let i=0;i<7;i++)rect(-288,-104+4.96*i,82,.43,cream)
  for(let i=0;i<10;i++)rect(-286+8.8*i,-105,.51,33,cream)
  for(let i=0;i<=15;i++)for(let j=0;j<3;j++){

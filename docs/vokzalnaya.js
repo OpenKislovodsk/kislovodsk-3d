@@ -93,8 +93,14 @@ export function stationStreet(art,height){
 // A 20 m terrain sample includes the retaining slope behind the lot.
 // Blend a single mild forecourt grade back into the surrounding hills.
 export function forecourtHeight(x,z,original){
- if(x<=30||x>=170||z<=-140||z>=-52)return original
+ if(x<=20||x>=170||z<=-160||z>=-52)return original
+ // От башни к фасаду площадь почти горизонтальна. Перепад высоты
+ // начинается у тротуара и не должен проходить через оконные проёмы.
+ const s=Math.max(0,Math.min(1,(x-20)/20,(132-x)/28,(z+160)/20,(-103-z)/20))
+ const level=-44.6+.018*(z+146)
+ original+=(level-original)*s*s*(3-2*s)
+ if(x<=30||z<=-140)return original
  const t=Math.min(1,(x-30)/30,(170-x)/30,(z+140)/20,(-52-z)/28)
  const plane=-37.6-.032*(x-100)+.042*(z+100)
- return original+(plane-original)*t*t*(3-2*t)
+ return original+(plane-original)*t*t*(3-2*t)*(1-s*s*(3-2*s))
 }
