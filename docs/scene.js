@@ -444,13 +444,13 @@ import {parkRoutes} from './terrenkur.js?v=127'
 import {railwayScenery,terminusPlatformOffset,stationPlatformWalks} from './railway.js?v=5'
 import {updateBoulevard,boulevardClear} from './boulevard.js?v=123'
 import {garage} from './garage.js?v=201'
-import {excursion} from './excursion.js?v=202'
+import {excursion} from './excursion.js?v=203'
 let tripView,carPicker
 import {goldenEagle} from './eagle.js?v=135'
 import {walk} from './walk.js?v=201'
 import {groundWalls,buildingParts} from './ground-walls.js?v=200'
 import {handlebars} from './handlebars.js?v=202'
-import {movement,keyboardNavigation} from './movement.js?v=200'
+import {movement,keyboardNavigation} from './movement.js?v=203'
 import {drone,MACH,groundSpeed,margin,cloudBand} from './drone.js?v=200'
 import {panels,sightList} from './panels.js?v=201'
 import {clearance} from './clearance.js?v=122'
@@ -509,7 +509,7 @@ import {busTerminal,busTerminalAlias,drawTerminal,prepareTerminal,terminalBays,t
 import {isZmkBuilding,paintZmk,zmk} from './zmk.js?v=2'
 import {airTour,eagleTour,groundTour} from './tour.js?v=131'
 import {orbitPath} from './orbit.js?v=12'
-import {atmosphere,seasonMaterials,lightPins} from './atmosphere.js?v=52'
+import {atmosphere,seasonMaterials,lightPins} from './atmosphere.js?v=203'
 import {horizon} from './horizon.js?v=136'
 let updateEarth
 let sky,weather,pins,winter=false
@@ -556,7 +556,7 @@ import {honeyElevation,westTerrain,honeyDetail,honeyGroundPaint,westLimit} from 
 import {honeyComplex,honeyDecks,registerHoney} from './honeyWaterfalls.js?v=1'
 let honeyData,westHeight,westernGround,honeyDetailGround,honeyWaters
 import {loadModels} from './model-library.js?v=13'
-import {citySound} from './sound.js?v=135'
+import {citySound} from './sound.js?v=203'
 import {miniMap} from './minimap.js?v=134'
 let sound,groundMode,radar,updateClocks,relays,atlas,art,lake,waters,glassJet,parkJets,resortJets,ridgeData,mountains
 import * as T from './three.module.min.js'
@@ -3743,10 +3743,37 @@ const attitude={nose:0,bank:0}
 let ringCliff
 const searchLight=new T.SpotLight(0xfff3df,8500,360,.265,.65,2)
 const droneButton=$('#drone')
+const signals={
+ horn:['Подать звуковой сигнал','M3 9h5l8-5v16l-8-5H3z M19 8q4 4 0 8'],
+ eagle:['Крик орла','M2 5l8 3 2 3 2-3 8-3-4 8-4 1-2 5-2-5-4-1z'],
+ plane:['Выпустить тепловые ловушки','M12 3v9 M9 5L3 15 M15 5l6 10 M3 18v4 M1 20h4 M21 18v4 M19 20h4 M12 14v4 M10 16h4']
+}
+let lampIcon
+function signalButton(mode){
+ const b=$('#flightGuide [data-key=KeyC]')
+ lampIcon??=b.querySelector('svg').innerHTML
+ const key=mode==='niva'||mode==='moto'?'horn':mode
+ const spec=signals[key]
+ b.dataset.signal=key||''
+ b.querySelector('svg').innerHTML=spec?'<path d="'+spec[1]+'" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/>':lampIcon
+ beam(false)
+}
+function signal(){
+ if(groundMode==='niva'||groundMode==='moto')sound.signal('horn',groundMode==='moto'?1.25:carPicker.car.key==='Ikarus-280'?.69:1)
+ else if(eagleActive)sound.signal('eagle')
+ else if(flying&&airMode==='plane')tripView.flare()
+ else if(flying)beam(!searchLight.visible)
+}
 function beam(enabled){
  const dark=solar(time)[1]<=-.022
  searchLight.visible=dark&&enabled
  const lamp=$('#flightGuide [data-key=KeyC]')
+ const spec=signals[lamp.dataset.signal]
+ if(spec){
+  lamp.removeAttribute('aria-pressed')
+  lamp.setAttribute('aria-label','C · '+spec[0])
+  refresh();return
+ }
  lamp.setAttribute('aria-pressed',String(searchLight.visible))
  lamp.setAttribute('aria-label','C · '+(!dark?'Прожектор доступен на закате и ночью':searchLight.visible?'Выключить прожектор':'Включить прожектор'))
  refresh()
@@ -3795,6 +3822,7 @@ function guide(active){
   }
  }
  flying=active
+ signalButton(active?airMode:null)
  syncMeter()
  resetSpeed()
  $('#cameraPad').classList.toggle('guided',active);refresh()
@@ -3807,6 +3835,7 @@ const trips={walk:[5,1.65],bike:[10,1.55],moto:[50,1.35],niva:[20,1.31]}
 function groundPanel(id){
  tripView.stop(cam)
  groundMode=id
+ signalButton(id)
  highlightTrip(id||'map')
  rider=id==='niva'?{steer:0,length:carPicker.car.length}:id==='moto'||id==='bike'?{steer:0}:null
  if(id)$('#tip').hidden=true
@@ -4151,7 +4180,7 @@ function interact(){
  }
  modes=movement(world,{drone,eagle:()=>({move:input=>eagle.move(input)}),ground:w=>walk(w,null)})
  keyboard=keyboardNavigation({$,cv,modes,attitude,refresh,flying:()=>flying,plane:()=>flying&&airMode==='plane',returning:()=>flying&&airMode==='drone'&&cruise?.returning,riding:()=>!!rider,
-  busy:()=>flight||demo||(glide&&!glide.rotation),wake,beam,lit:()=>searchLight.visible,
+  busy:()=>flight||demo||(glide&&!glide.rotation),wake,signal,canSignal:()=>groundMode==='niva'||groundMode==='moto',
   begin(code){
    if(eagleActive){
     eagle.launch(code)

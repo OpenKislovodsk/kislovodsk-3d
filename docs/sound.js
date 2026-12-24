@@ -1,7 +1,7 @@
 const {min,max,hypot,sin,cos}=Math
 const unit=v=>max(0,min(1,v))
 const channels=[
- ['master','Звук',45],['cars','Машины',55],['wind','Ветер',42],
+ ['master','Звук',45],['cars','Машины',55],['horn','Клаксон',65],['wind','Ветер',42],
  ['eagle','Крик орла',45],['rotor','Винты вертолёта',48],['jet','Двигатель самолёта',45],
  ['moto','Мотоцикл',48],['bike','Велосипед',50],['steps','Шаги',60],['birds','Птицы в парке',24]
 ]
@@ -92,7 +92,7 @@ export function citySound($){
   return buffers.get(file)
  }
  function play(id,amount,rate=1,pan=0){
-  const oneshot=id==='eagle'
+  const oneshot=id==='eagle'||id==='horn'
   let v=voices.get(id)
   const target=amount*level(id)
   if(!v&&target>.001){
@@ -122,11 +122,33 @@ export function citySound($){
   ease(v.src.playbackRate,rate)
   if(v.stereo)ease(v.stereo.pan,pan)
  }
+ let pending
+ function fire(){
+  const {id,rate,until}=pending
+  if(performance.now()>until||!level(id)||!level('master')){pending=null;return}
+  if(!sample(id))return
+  pending=null
+  voices.get(id)?.src.stop()
+  voices.delete(id)
+  if(id==='eagle')cryAt=performance.now()
+  play(id,id==='horn'?1:.85,rate)
+ }
  return {
   visibility,
+  signal(id,rate=1){
+   unlock()
+   if(!ctx||!shown||document.hidden||!level('master')||!level(id))return
+   pending={id,rate,until:performance.now()+1500}
+   fire()
+  },
   due:t=>ctx?.state==='running'&&shown&&t-last>=90,
   update(t,mode,speed,pos,yaw,agl,night,fleet,dive){
    last=t
+   const signal=mode==='niva'||mode==='moto'?'horn':mode==='eagle'?'eagle':null
+   if(pending?.id!==signal)pending=null
+   if(pending)fire()
+   if(signal==='horn'&&level('master')&&level('horn'))sample('horn')
+   else if(signal!=='horn'&&voices.has('horn')){voices.get('horn').src.stop();voices.delete('horn')}
    if(!level('master')){
     diving=!!dive
     for(const v of voices.values())v.src.stop()

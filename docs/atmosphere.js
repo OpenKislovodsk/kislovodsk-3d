@@ -65,6 +65,31 @@ export function atmosphere(scene){
     clouds=mix(clouds,mix(shade,vec3(1.,.992,.97),billow),daylight*(1.-twilight)*.85);
     clouds+=vec3(.09,.1,.12)*(wisp-.46);
     clouds=mix(clouds,sky,.43*exp(-h*12.));
+    float evening=twilight*(1.-morning);
+    if(evening>.001){
+     // High, wind-stretched cirrus behind the darker foreground banks.
+     float west=pow(toSun,3.);
+     float band=exp(-h*4.);
+     float silk=field(p*vec2(1.7,8.6)+vec2(wisp,broad)*1.6);
+     float streak=smoothstep(.43,.69,silk+.13*(detail-.5))*smoothstep(.01,.12,h);
+     vec3 rose=mix(vec3(.99,.597,.625),vec3(.69,.627,.867),smoothstep(.07,.38,h));
+     vec3 horizon=mix(vec3(.976,.603,.691),vec3(1.,.729,.517),west);
+     vec3 gradient=mix(horizon,vec3(.594,.526,.813),smoothstep(.015,.184,h));
+     gradient=mix(gradient,vec3(.186,.344,.682),smoothstep(.10,.51,h));
+     gradient+=vec3(.27,.173,.07)*west*exp(-abs(h-.045)*10.);
+     gradient=mix(gradient,rose,streak*(.25+.46*band+.16*west));
+     sky=mix(sky,gradient,evening);
+     // Warm light across the lower faces, a narrow peach rim, cool shaded tops.
+     float thin=1.-smoothstep(.423,.625,density);
+     float lightness=clamp(.65*billow+.43*thin+.22*band,0.,1.);
+     vec3 violet=mix(vec3(.225,.285,.536),vec3(.526,.428,.645),band);
+     vec3 bank=mix(violet,rose,lightness*lightness);
+     bank=mix(bank,vec3(1.,.794,.566),west*(.21+.76*thin)*(.34+.66*billow));
+     bank+=vec3(.19,.109,.063)*thin*(.4+west);
+     bank=mix(bank,gradient,.55*exp(-h*13.));
+     clouds=mix(clouds,bank,evening);
+     cloud*=1.-evening*(.13+.44*streak);
+    }
     sky=mix(sky,clouds,cloud);
     sky+=vec3(.57,.426,.223)*smoothstep(.99965,.99999,toSun)*smoothstep(-.03,.024,sunDir.y);
     // Stars and a textured moon. The light source follows this same vector.

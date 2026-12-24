@@ -528,6 +528,7 @@ nav #tools #gyro[hidden]{display:none}
 #cameraPad.onGround #flightGuide{grid-template-columns:repeat(3,var(--key))}
 #cameraPad.onGround #flightGuide :is([data-key=KeyR],[data-key=KeyF],[data-key=KeyC]){display:none}
 #cameraPad.onGround #flightGuide button{left:0}
+#cameraPad.onGround #flightGuide [data-signal=horn]{display:flex;grid-area:4/2}
 #cameraPad.onGround #flightGuide [data-key=KeyZ]{grid-column:1}
 #cameraPad.onGround #flightGuide [data-key=KeyX]{grid-column:3}
 @media(max-height:582px){
