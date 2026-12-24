@@ -443,7 +443,7 @@ import {glassStream,mirrorWaterAt,mirrorPondOutline} from './glass-stream.js?v=5
 import {parkRoutes} from './terrenkur.js?v=127'
 import {railwayScenery,terminusPlatformOffset,stationPlatformWalks} from './railway.js?v=5'
 import {updateBoulevard,boulevardClear} from './boulevard.js?v=123'
-import {goldenEagle} from './eagle.js?v=129'
+import {goldenEagle} from './eagle.js?v=131'
 import {walk} from './walk.js?v=122'
 import {movement,keyboardNavigation} from './movement.js?v=121'
 import {drone,MACH,groundSpeed} from './drone.js?v=122'
@@ -469,7 +469,7 @@ import {trafficRoutes,demand} from './traffic.js?v=15'
 let obstacles,walkers,nearCars,updateBoulevardPair
 import {busTerminal,busTerminalAlias,drawTerminal,prepareTerminal,terminalBays,terminalBuilding,terminalView,terminalWalks} from './bus-terminal.js?v=1'
 import {isZmkBuilding,paintZmk,zmk} from './zmk.js?v=2'
-import {airTour,groundTour} from './tour.js?v=125'
+import {airTour,eagleTour,groundTour} from './tour.js?v=131'
 import {orbitPath} from './orbit.js?v=12'
 import {atmosphere,seasonMaterials,lightPins} from './atmosphere.js?v=52'
 import {horizon} from './horizon.js?v=120'
@@ -2925,7 +2925,7 @@ function frame(t){
   refresh()
  }
  if(eagleActive){
-  yaw=eagle.update(t,cruise,pilot,obstacles,on.trees,keyboard.diveHeld)
+  yaw=eagle.update(t,cruise,pilot,obstacles,on.trees,keyboard.diveHeld,demo?.eagleCommand)
   X=cruise.x-dist*cos(pitch)*sin(yaw)
   Z=cruise.z-dist*cos(pitch)*cos(yaw)
   refresh()
@@ -3881,7 +3881,7 @@ function startDemo(){
   resetGaze()
   if(flying)holdAltitude()
   if(eagleActive){eagle.launch('KeyW');$('#tip').hidden=true}
-  demo={auto:modes.ground?groundTour(obstacles.blocked):airTour(atlas.keys),last:activityAt}
+  demo={auto:modes.ground?groundTour(obstacles.blocked):eagleActive?eagleTour(atlas):airTour(atlas.keys),last:activityAt}
  }else{
   releaseAltitude()
   demo={path:resume?pausedDemo.path:orbitPath(dist,yaw,pitch),last:activityAt}
@@ -3902,7 +3902,8 @@ function idleFrame(t){
    const cmd=ground?demo.auto(dt,X,Z,yaw,pilot.kph):demo.auto(dt,cruise,yaw,pilot.kph,height)
    const {forward,turn,lift=0}=cmd
    if(ground)pitch*=Math.exp(-dt*2)
-   else if(!eagleActive){
+   else if(eagleActive)demo.eagleCommand=cmd
+   else{
     pitch+=(.33-pitch)*(1-Math.exp(-dt*.7))
     const offset=height(cruise.x,cruise.z)+93-cruise.y
     cruise.y+=clamp(offset*.45+lift/dt*18,-max(18,cruise.y*.45),32)*dt
