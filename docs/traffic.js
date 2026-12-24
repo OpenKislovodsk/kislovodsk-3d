@@ -80,7 +80,11 @@ export function trafficRoutes(d,city,streetsByPath,lampSites=[]){
   // No simulated through trips along the narrow tracks of Spokoyny.
   const spokoyny=name==='Спокойный переулок'&&(a[0]===-423||a[0]===-643)
   const footOnly=spokoyny||dirtLane||gatedClub||a[0]===-283&&a[1]===933&&a.at(-2)===-215&&a.at(-1)===937
-  routes.push({name,segments,len,one,road,central,main,footOnly,seed:routes.length+1})
+  // Two local approaches terminate at the park. Keep the road network
+  // connected, but avoid feeding the cul-de-sacs like city through routes.
+  const parkAccess=name==='улица Декабристов'&&a[0]===1366&&a[1]===-313||
+    name==='улица Софьи Перовской'&&a.at(-2)===1257&&a.at(-1)===-135
+  routes.push({name,segments,len,one,road,central,main,footOnly,parkAccess,seed:routes.length+1})
  }
  return exits(routes)
 }
@@ -100,9 +104,10 @@ export function demand(roadRoutes,time,flow){
   let {len,segments,seed,one,central,main}=route
   let jam=peak*central*(main?1:.06)
   let amount=density*len*((1+central*2.15+(main?.85:0))/142+jam*.088)
+  if(route.parkAccess)amount*=.16
   let n=min(floor(len/(one?12:7)),floor(amount+mixSeed(seed+11)))
   const limit=floor(len/(one?22:12))
-  const spare=max(0,limit-n)*(len>400?1:0)
+  const spare=route.parkAccess?0:max(0,limit-n)*(len>400?1:0)
   excess+=max(0,n-limit);capacity+=spare
   counts.push({route,n:min(n,limit),spare,jam})
  }

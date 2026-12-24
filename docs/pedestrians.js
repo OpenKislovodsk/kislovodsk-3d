@@ -6,6 +6,7 @@ import * as T from './three.module.min.js'
 
 import {party,companion} from './companions.js?v=5'
 import {crowd,decodeWalks} from './walkers.js?v=2'
+import {readAsset} from './asset-store.js?v=1'
 
 const {abs,cos,sin,hypot,min,max,floor,ceil,PI}=Math
 const clamp=(x,a,b)=>max(a,min(b,x))
@@ -139,8 +140,7 @@ function shape(){
 export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,control,zebras=[],benches=[],vehicle){
  let closePeople
  // The map remains usable on slow connections or a failed model request.
- const ready=typeof window==='undefined'?null:fetch(new URL('./walk.bin?v=1',import.meta.url))
-  .then(response=>{if(!response.ok)throw Error(response.status);return response.arrayBuffer()})
+ const ready=typeof window==='undefined'?null:readAsset(new URL('./walk.bin?v=1',import.meta.url))
   .then(bytes=>{closePeople=crowd(scene,touchDevice,decodeWalks(bytes))})
   .catch(error=>console.warn('Упрощённые модели пешеходов',error))
  const roads=control&&carriageway(map)

@@ -201,15 +201,15 @@ nav :is(#leftTurn,#rightTurn){font-size:min(26px,calc(var(--size)*.66));line-hei
 nav #mode{font-weight:700}
 nav svg{max-width:60%;max-height:74%;pointer-events:none}
 nav #full span{justify-content:center;width:100%}
-nav button:after,#settingsButton:after{
+nav button:after,#settingsButton:after,#info:after{
  content:attr(aria-label);position:absolute;right:calc(100% + 10px);top:50%;
  opacity:0;visibility:hidden;transform:translate(5px,-50%);pointer-events:none;white-space:nowrap;
  padding:8px 12px;border:1px solid var(--edge);border-radius:11px;background:var(--glass);
  color:var(--ink);box-shadow:var(--shadow);backdrop-filter:blur(18px);font:500 14px "Segoe UI",Arial;
  transition:transform .18s,opacity .18s,visibility .18s
 }
-@media(hover:hover){nav button:hover:after,#settingsButton:hover:after{opacity:1;visibility:visible;transform:translate(0,-50%)}}
-nav button:focus-visible:after,#settingsButton:focus-visible:after{opacity:1;visibility:visible;transform:translate(0,-50%)}
+@media(hover:hover){nav button:hover:after,#settingsButton:hover:after,#info:hover:after{opacity:1;visibility:visible;transform:translate(0,-50%)}}
+nav button:focus-visible:after,#settingsButton:focus-visible:after,#info:focus-visible:after{opacity:1;visibility:visible;transform:translate(0,-50%)}
 @media(max-height:700px){aside{--pad:9px 12px}}
 @media(max-width:720px){nav{right:max(10px,env(safe-area-inset-right));--size:clamp(28px,calc((100dvh - 94px)/12),42px)}}
 @media(max-width:540px){aside{--pad:11px}aside #content,aside.hide #content{max-height:calc(100dvh - 100px)}}
@@ -219,12 +219,12 @@ nav button:focus-visible:after,#settingsButton:focus-visible:after{opacity:1;vis
  nav>div{flex:none}
  nav button:after{display:none}
 }
-body:not(.ready) :is(aside,nav,#settingsButton,#bar,#tip,#card,#tags){opacity:0;visibility:hidden;pointer-events:none}
-body.ready :is(aside,nav,#settingsButton,#bar,#tip,#card,#tags){transition:opacity .28s ease-out}
-body.revealing :is(aside,nav,#settingsButton,#bar,#tip,#card,#tags){transition:opacity 1.5s ease-in-out}
-body.quiet :is(aside,nav,#settingsButton,#bar,#tip,#card,#tags){opacity:0;transition-duration:5s;transition-timing-function:ease-in-out}
-body.quiet.manual :is(aside,nav,#settingsButton,#bar,#tip,#card,#tags){transition-duration:1.5s}
-body.away :is(aside,nav,#settingsButton,#bar,#tip,#card,#tags,.tag){pointer-events:none}
+body:not(.ready) :is(aside,nav,#settingsButton,#info,#bar,#tip,#card,#tags){opacity:0;visibility:hidden;pointer-events:none}
+body.ready :is(aside,nav,#settingsButton,#info,#bar,#tip,#card,#tags){transition:opacity .28s ease-out}
+body.revealing :is(aside,nav,#settingsButton,#info,#bar,#tip,#card,#tags){transition:opacity 1.5s ease-in-out}
+body.quiet :is(aside,nav,#settingsButton,#info,#bar,#tip,#card,#tags){opacity:0;transition-duration:5s;transition-timing-function:ease-in-out}
+body.quiet.manual :is(aside,nav,#settingsButton,#info,#bar,#tip,#card,#tags){transition-duration:1.5s}
+body.away :is(aside,nav,#settingsButton,#info,#bar,#tip,#card,#tags,.tag){pointer-events:none}
 body.away canvas{cursor:none}
 body.theater aside,body.theater #bar,body.theater #tip,body.theater #card,body.theater:not(:has(.guided)) nav button:not(#full):not(#demo),body.theater:not(:has(.guided)) nav>div:not(:first-child):not(:last-child){display:none}
 body.theater nav{top:18px;transform:none}
@@ -460,14 +460,14 @@ body.walking #walkView{display:block}
 body:not(.night) #settingsButton{color:#221f19;--pane-top:#fffef9c9;--pane-bottom:#f8f6f19e}
 #settingsButton:is(:hover,:focus-visible){background:var(--paper)}
 #settingsButton[aria-expanded=true]{background:var(--gold);color:#241f16}
-body.theater #settingsButton{display:none}
-body:not(.theater) #fps{right:calc(max(18px,env(safe-area-inset-right)) + 58px);bottom:max(26px,env(safe-area-inset-bottom))}
+body.theater :is(#settingsButton,#info){display:none}
+body:not(.theater) #fps{right:calc(max(18px,env(safe-area-inset-right)) + 110px);bottom:max(26px,env(safe-area-inset-bottom))}
 @media(max-width:720px){
  #settingsButton{right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom))}
 }
 @media(max-height:365px){
  #settingsButton{right:calc(max(18px,env(safe-area-inset-right)) + 34px);bottom:max(10px,env(safe-area-inset-bottom));width:42px;height:42px}
- body:not(.theater) #fps{right:calc(max(18px,env(safe-area-inset-right)) + 86px)}
+ body:not(.theater) #fps{right:calc(max(18px,env(safe-area-inset-right)) + 125px)}
 }
 /* The drone altimeter occupies most of the bottom row on small phones. */
 @media(max-width:630px){
@@ -506,7 +506,6 @@ body:not(.theater) #fps{right:calc(max(18px,env(safe-area-inset-right)) + 58px);
 #traffic .toggle{margin-top:10px;padding-top:8px;border-top:1px solid var(--line);border-radius:0}
 #settingsPanel .toggle{min-height:38px;height:auto}
 #buildingTypes{border-top:1px solid var(--line);margin:8px 0 2px;padding:12px 4px 2px;font-size:12px;color:var(--muted)}
-#settingsPanel #info{flex:none;height:38px;margin-top:6px}
 #settingsPanel :is(button,input,select):focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
 @media(max-width:480px),(max-height:540px){
  #settingsPanel{
@@ -515,7 +514,6 @@ body:not(.theater) #fps{right:calc(max(18px,env(safe-area-inset-right)) + 58px);
  }
  #settingsPanel #options{margin:2px 0}
  #settingsPanel #options button{font-size:13px}
- #settingsPanel #info{margin:0;height:34px}
 }
 @media(prefers-reduced-transparency:reduce){#settingsPanel{background:var(--paper)}}
 

@@ -1,16 +1,19 @@
 import * as T from './three.module.min.js'
+import {readImage} from './asset-store.js?v=1'
 
 // Copernicus Sentinel-2 L2A, S2A_38TLP_20250823_0_L2A. Grid spans 32 by 40 km.
 // Fine-scale albedo from Poly Haven, aerial_grass_rock and rocky_terrain_02.
 export function landscape(ground,near,hills,refresh){
- const loader=new T.TextureLoader()
  const regionReady={value:0},detailReady={value:0}
  function load(name,repeat){
-  const tx=loader.load(name+'.jpg',()=>{
+  const tx=new T.Texture()
+  readImage(new URL(name+'.jpg?v=1',import.meta.url)).then(image=>{
+   tx.image=image
+   tx.needsUpdate=true
    if(repeat)detailReady.value+=.5
    else regionReady.value=1
    refresh()
-  })
+  }).catch(error=>console.warn('Текстура рельефа',name,error))
   tx.colorSpace=T.SRGBColorSpace
   if(repeat)tx.wrapS=tx.wrapT=T.RepeatWrapping
   tx.anisotropy=4

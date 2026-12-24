@@ -1,3 +1,4 @@
+import {readImage} from './asset-store.js?v=1'
 import * as T from './three.module.min.js'
 
 // NASA Earth Observatory, Blue Marble shaded relief and bathymetry, GIBS EPSG:4326.
@@ -19,13 +20,22 @@ export function horizon(scene,camera,refresh,height,imagery){
  noise.wrapS=noise.wrapT=T.RepeatWrapping
  noise.needsUpdate=true
  uniforms.noiseMap={value:noise}
- const loader=new T.TextureLoader()
  let ready=0
- for(const key of ['world','caucasus']){
-  const tx=loader.load(key+'.jpg',()=>{ready++;refresh()})
-  tx.colorSpace=T.SRGBColorSpace
-  if(key==='world')tx.wrapS=T.RepeatWrapping
-  uniforms[key]={value:tx}
+ let requested=false
+ function loadDistantMaps(){
+  requested=true
+  for(const key of ['world','caucasus']){
+   const tx=new T.Texture()
+   readImage(new URL(key+'.jpg?v=1',import.meta.url)).then(image=>{
+    tx.image=image
+    tx.needsUpdate=true
+    ready++
+    refresh()
+   }).catch(error=>console.warn('Текстура горизонта',key,error))
+   tx.colorSpace=T.SRGBColorSpace
+   if(key==='world')tx.wrapS=T.RepeatWrapping
+   uniforms[key]={value:tx}
+  }
  }
  const mat=new T.ShaderMaterial({
   transparent:true,depthTest:false,depthWrite:false,uniforms,
@@ -204,6 +214,7 @@ export function horizon(scene,camera,refresh,height,imagery){
  }
  function update(night,active,returning){
   const y=camera.position.y,m=Math.round(agl?Math.max(0,y-height(camera.position.x,camera.position.z)):y+880)
+  if(!requested&&y>1500)loadDistantMaps()
   if(y<2000000)spin.identity()
   const fraction=T.MathUtils.smoothstep(y,2000000,8500000)*(1-T.MathUtils.smoothstep(returning,0,.24))
   view.identity().slerp(spin,fraction)

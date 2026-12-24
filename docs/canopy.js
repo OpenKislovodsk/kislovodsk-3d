@@ -15,7 +15,7 @@ export function speciesAt(x,z,seed){
  const dx=x-2890,dz=z-1603
  if(dx> -10&&dx<150&&abs(dz-dx*.51)<9)return 'thuja'
  // Pine Grove, Pine Hill and the outer pine forest from places.json.
- if((x-483)**2+(z-275)**2<98**2||(x-1087)**2+(z-326)**2<123**2||
+ if((x-483)**2+(z-275)**2<98**2||(x-220)**2+(z-805)**2<151**2||
     (x-3016)**2+(z-2361)**2<334**2)return seed%6?'pine':'fir'
  const park=x> -310&&x<3150&&z> -125&&z<2450
  const t=seed%20

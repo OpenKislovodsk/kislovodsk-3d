@@ -16,7 +16,12 @@ function height(x,z){
 }
 const city=JSON.parse(read('city.json')),places=JSON.parse(read('places.json'))
 const atlas=register(city,places)
-globalThis.document={createElement:()=>({getContext:()=>({fillText(){},fillRect(){}})})}
+// The flower calendar uses a separate canvas as a mask for planted text.
+globalThis.document={createElement:()=>({getContext(){return {
+ canvas:this,fillText(){},fillRect(){},clearRect(){},drawImage(){},
+ save(){},restore(){},translate(){},rotate(){},beginPath(){},ellipse(){},fill(){},
+ getImageData(x,y,w,h){return {data:new Uint8ClampedArray(w*h*4)}}
+}}})}
 globalThis.fetch=async url=>({ok:true,arrayBuffer:async()=>Uint8Array.from(readFileSync(url)).buffer})
 const data=await loadModels(sites)
 assert.equal(data.size,sites.length)

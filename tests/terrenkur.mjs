@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {terrenkurRoutes,terrenkurPathMatches,terrenkurWalkPaths,paintTerrenkur} from '../docs/terrenkur.js'
+import {terrenkurRoutes,terrenkurPathMatches,terrenkurWalkPaths,paintTerrenkur,routeView} from '../docs/terrenkur.js'
 import {addParkPaths} from '../docs/park.js'
 
 const data=JSON.parse(readFileSync(new URL('../docs/map.json',import.meta.url)))
@@ -25,7 +25,17 @@ assert.ok(measure(lower.solid)>1250)
 assert.ok(measure(lower.gps)<400)
 const combined=terrenkurWalkPaths(data)
 const extraPaths=combined.slice(data.p.length)
-assert.equal(extraPaths.length,9)
+assert.ok(extraPaths.length>9)
+const aligned=terrenkurPathMatches(combined)
+for(const [id,length] of [['2',4900],['2b',8200],['3',4150]]){
+ assert.ok(measure(aligned.byRoute.get(id).solid)>length,id)
+}
+for(const id of ['all','1','2','2a','2b','3','trail']){
+ const [x,z,d,yaw]=routeView(id,375,812)
+ assert.ok([x,z,d,yaw].every(Number.isFinite))
+ assert.ok(d<=6800)
+ if(id==='all')assert.equal(yaw,Math.PI/2)
+}
 const motorRoads=new Set(city.lines.map(([,line])=>line.join(',')))
 assert.ok(extraPaths.every(([, ,line])=>!motorRoads.has(line.join(','))))
 const nearPond=terrenkurPathMatches(combined).byRoute.get('1')
@@ -52,7 +62,16 @@ assert.equal(segments.length,0)
 paintTerrenkur(ctx,'1',data.p,-140,410,400,720)
 assert.ok(segments.length>700)
 assert.ok(segments.flat().every(Number.isFinite))
-assert.ok(dashes.some(pattern=>pattern.length>0))
+assert.ok(dashes.every(pattern=>pattern.length===0))
+assert.equal(nearPond.gps.length,0)
+for(let i=1;i<nearPond.solid.length;i++){
+ const a=nearPond.solid[i-1],b=nearPond.solid[i]
+ assert.ok(Math.hypot(a.X-b.x,a.Z-b.z)<.01)
+}
+const colors=new Set()
+ctx.stroke=function(){colors.add(this.strokeStyle)}
+paintTerrenkur(ctx,'all',combined,1500,800,2600,5200)
+assert.ok(terrenkurRoutes.every(({color})=>colors.has(color)))
 dashes.length=0
 paintTerrenkur(ctx,'1',combined,-30,680,85,110)
 assert.ok(dashes.length>0&&dashes.every(pattern=>pattern.length===0))

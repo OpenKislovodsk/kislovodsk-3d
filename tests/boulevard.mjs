@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs'
 import * as T from '../docs/three.module.min.js'
 import {studio} from '../docs/studio.js'
 import {boulevard,updateBoulevard,boulevardClear} from '../docs/boulevard.js'
+import {flowerCalendar} from '../docs/lower-park-landmarks.js'
 import {crossings} from '../docs/bridges.js'
 import {decodeModel} from '../docs/model-library.js'
 const read=name=>readFileSync(new URL('../docs/'+name,import.meta.url))
@@ -13,9 +14,14 @@ assert.ok(Math.hypot(near[0].x+264,near[0].z-151)>25)
 for(const [x,z] of [[-190,-278],[-104,-357],[-264,151],[-116,353],[562,112],[-237,-89]])assert.ok(boulevardClear(x,z))
 assert.ok(!boulevardClear(122,310))
 const labels=[]
-globalThis.document={createElement:()=>({getContext:()=>({fillText(t){labels.push(t)},fillRect(){}})})}
+globalThis.document={createElement:()=>({getContext(){return {
+ canvas:this,fillText(t){labels.push(t)},fillRect(){},clearRect(){},drawImage(){},
+ save(){},restore(){},translate(){},rotate(){},beginPath(){},ellipse(){},fill(){},
+ getImageData(x,y,w,h){return {data:new Uint8ClampedArray(w*h*4)}}
+}}})}
 const scene=new T.Scene(),art=studio(scene)
 boulevard(art,scene,(x,z)=>x*.08-z*.04)
+flowerCalendar(art,(x,z)=>x*.08-z*.04,scene,'Цветочный календарь')
 art.finish()
 assert.ok(labels.includes('К'))
 assert.ok(labels.some(label=>/20\d\d/.test(label)))
@@ -24,7 +30,14 @@ const jets=fountain.children[0],cars=wheel.children[1]
 assert.equal(cars.count,18*8)
 assert.equal(jets.count,129)
 const before=cars.instanceMatrix.array.slice(),water=jets.instanceMatrix.array.slice()
-const hand=dial.children.at(-12),angle=hand.rotation.y
+const hands=dial.children.filter(c=>c.isGroup)
+assert.equal(hands.length,2)
+const hand=hands[1],angle=hand.rotation.z
+const now=Date.now
+try{
+ Date.now=()=>now()+60000
+ dial.children[0].onBeforeRender()
+}finally{Date.now=now}
 updateBoulevard(34,13.5,.7,-116,0,175)
 scene.updateMatrixWorld(true)
 scene.traverse(m=>{
@@ -33,11 +46,11 @@ scene.traverse(m=>{
 })
 assert.notDeepEqual(cars.instanceMatrix.array,before)
 assert.notDeepEqual(jets.instanceMatrix.array,water)
-assert.notEqual(angle,hand.rotation.y)
+assert.notEqual(angle,hand.rotation.z)
 assert.ok(Math.abs(cars.instanceMatrix.array[1])<1e-7)
 assert.ok(Math.abs(cars.instanceMatrix.array[5]-.82)<1e-6)
 updateBoulevard(35,13.5,.7,-2400,4200,175)
-for(const group of [fountain,wheel,dial])assert.ok(!group.visible)
+for(const group of [fountain,wheel])assert.ok(!group.visible)
 const circus=decodeModel(Uint8Array.from(read('monuments/circus.glb')).buffer)
 assert.ok(circus.groups.some(g=>g.info.geo==='ringRoof'))
 for(const {pos,rot,size} of circus.groups){

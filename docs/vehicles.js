@@ -1,3 +1,4 @@
+import {readAsset} from './asset-store.js?v=1'
 import {paintIkarus,articulateIkarus,bindIkarusWheels} from './ikarus.js?v=2'
 import * as T from './three.module.min.js'
 import {serviceBody,services,sedan} from './serviceVehicles.js?v=5'
@@ -182,7 +183,7 @@ export function vehicles(parent,mobile,prepareFade){
    const file=asset?'yard/'+asset[1]:name==='minibus'?'GAZelle-Next':spec?sedan:name
    let base=null
    if(!spec||name==='taxi'||name==='minibus'){
-    try{base=carGeometry(await (await get(file+'.glb?v=12')).arrayBuffer())}
+    try{base=carGeometry(await readAsset(new URL('./cars/'+file+'.glb?v=12',import.meta.url)))}
     catch(error){if(name!=='minibus')throw error}
    }
    const geometry=spec?serviceBody(spec,base):name==='KamAZ-54901'?detailKamazCab(base,model[1]):base

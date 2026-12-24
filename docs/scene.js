@@ -435,10 +435,10 @@ import {mallGrade,mallBays,mallStreet,paintMall,adjustMallLights} from './city-c
 import {hotelFront} from './bristol.js?v=1'
 import {bridgeGrove,pobedyStreet,paintPobedy,hotelBays,hotelGrade} from './pobedy.js?v=11'
 import {stationStreet,forecourtHeight} from './vokzalnaya.js?v=2'
-import {addParkPaths,parkPaint,plantPark,parkShrubs} from './park.js?v=2'
+import {addParkPaths,parkPaint,plantPark,parkShrubs} from './park.js?v=5'
 import {prepareLowerPark,lowerParkCanopy,lowerParkClearing,paintLowerPark,lowerParkDetails,mirrorPondGrade} from './lower-park.js?v=5'
 import {glassStream,mirrorWaterAt,mirrorPondOutline} from './glass-stream.js?v=5'
-import {paintTerrenkur,setupTerrenkurExplorer,terrenkurWalkPaths} from './terrenkur.js?v=3'
+import {routeOverlay,setupTerrenkurExplorer,terrenkurWalkPaths} from './terrenkur.js?v=7'
 import {railwayScenery,railwayTraffic,terminusPlatformOffset,stationPlatformWalks} from './railway.js?v=3'
 import {updateBoulevard,boulevardClear} from './boulevard.js?v=2'
 import {movement,keyboardNavigation} from './movement.js?v=114'
@@ -450,47 +450,52 @@ import {alignKislovodskayaBridgePaths,buildBridges,postOfficeJunction,paintPostO
 let riverDecks
 function bridgeGround(x,z){return riverDecks?.deck(x,z,true)??height(x,z)}
 function overBridge(x,z){return !!riverDecks?.at(x,z,2)}
-import {landscape} from './landscape.js?v=46'
-import {setupSettings} from './settings.js?v=112'
-import {pedestrians} from './pedestrians.js?v=23'
+import {landscape} from './landscape.js?v=47'
+import {setupSettings} from './settings.js?v=113'
+import {pedestrians} from './pedestrians.js?v=24'
 import {busDistrict,busTerminal,fleetYard,insideFleetYard,inspectionBays,prepareBusDistrict,terminalBays,terminalView,terminalWalks,yardView} from './bus-yard.js?v=8'
-import {fountainSound} from './fountainSound.js?v=2'
+import {fountainSound} from './fountainSound.js?v=3'
 import {isZmkBuilding,paintZmk,zmk} from './zmk.js?v=2'
 import {boulevardPair} from './boulevardPair.js?v=6'
-import {vehicles as createVehicles} from './vehicles.js?v=20'
+import {vehicles as createVehicles} from './vehicles.js?v=21'
 import {createParking} from './parking.js?v=33'
 let parking
 import {ikarusRoute,ikarusDisplay,ikarusTrip,ikarusStopSign,ikarusKey} from './ikarus.js?v=2'
-import {trafficPlan,signalLights} from './junctions.js?v=33'
+import {trafficPlan,signalLights} from './junctions.js?v=35'
 let trafficControl,signalUpdate,routeSign
 import conflicts from './conflicts.js?v=10'
-import {trafficRoutes,demand} from './traffic.js?v=13'
+import {trafficRoutes,demand} from './traffic.js?v=14'
 import {pedestrianSpeech} from './pedestrianSpeech.js?v=1'
 let obstacles,walkers,nearCars,updateBoulevardPair,fountainAmbience,horn,passerbySpeech
 const rideNotice=document.getElementById('rideNotice')
 import {orbitPath} from './orbit.js?v=12'
 import {atmosphere,seasonMaterials,lightPins} from './atmosphere.js?v=52'
-import {horizon} from './horizon.js?v=52'
+import {horizon} from './horizon.js?v=53'
 let updateEarth
 let sky,weather,pins,winter=false
-import {register} from './catalog.js?v=61'
+import {register} from './catalog.js?v=63'
 import {miraBuildings,miraQuarter,paintMiraQuarter} from './mira-quarter.js?v=2'
 import {krepostMuseum,museumGatePassage} from './krepost-museum.js?v=2'
 import {krepostSanatorium} from './krepost-sanatorium.js?v=2'
 import {pioneersBuilding,pioneersHouse} from './pioneers.js?v=1'
 import {studio} from './studio.js?v=42'
-import {dress} from './architecture.js?v=19'
+import {dress} from './architecture.js?v=20'
 import {ranges,lakeBed,borgustan} from './ranges.js?v=52'
 import {waterfront} from './waterfront.js?v=37'
-import {landmarks,sportsGrade,sites} from './landmarks.js?v=68'
+import {landmarks,sportsGrade,sites} from './landmarks.js?v=70'
+import {pineWalks,middleParkClear,prepareMiddlePark} from './middle-park.js?v=2'
+import {prepareResortCampus} from './resort-campus.js?v=1'
+import {readAsset,readImage} from './asset-store.js?v=1'
+import {cableway} from './cableway.js?v=1'
+let updateCable
 import {ringClearing,isRingPath,addRingPaths,paintRingGround} from './ringMountain.js?v=2'
 import {castleBuildings,castleWater,castleTreeClear,castleCliff,castleComplex,addCastleGround} from './castleGorge.js?v=1'
 import {honeyElevation,westTerrain,honeyDetail,honeyGroundPaint,westLimit} from './honeyTerrain.js?v=1'
 import {honeyFalls,honeyComplex,honeyDecks,registerHoney} from './honeyWaterfalls.js?v=1'
 let honeyData,westHeight,westernGround,honeyDetailGround,honeyWaters
-import {loadModels} from './model-library.js?v=5'
+import {loadModels} from './model-library.js?v=6'
 let relays,atlas,art,lake,waters,glassJet,ridgeData,mountains
-let selectedTerrenkur=''
+let selectedTerrenkur='',setRoute,drawRoutes
 import * as T from './three.module.min.js'
 import {plaza} from './plaza.js?v=41'
 let complex,roadRoutes=[]
@@ -531,9 +536,7 @@ function texture(w,h=w){
 // adapting the dry vegetation to the summer scene. One sample per 10 m cell.
 let survey
 async function landCover(){
- const img=new Image()
- img.src='sentinel.jpg'
- await img.decode()
+ const img=await readImage(new URL('./sentinel.jpg?v=1',import.meta.url))
  const canvas=document.createElement('canvas')
  canvas.width=canvas.height=1600
  const c=canvas.getContext('2d')
@@ -1293,16 +1296,16 @@ function roadDetail(mat){
    if(quality==='low'&&span===112)continue
    if(touchDevice){
     if(flight||dist>span*2.7){
-     if(l.real!==on.real||l.terrenkur!==selectedTerrenkur)center.value.set(50000,50000)
+     if(l.real!==on.real)center.value.set(50000,50000)
      continue
     }
    }
-   if(map.value&&l.real===on.real&&l.terrenkur===selectedTerrenkur&&(flight||dist>span*2.7||max(abs(X-center.value.x),abs(Z-center.value.y))<step))continue
+   if(map.value&&l.real===on.real&&(flight||dist>span*2.7||max(abs(X-center.value.x),abs(Z-center.value.y))<step))continue
    const x=round(X/step)*step,z=round(Z/step)*step
    try{
     map.value=paint(size,x,z,span,map.value)
     center.value.set(x,z)
-    l.real=on.real;l.terrenkur=selectedTerrenkur
+    l.real=on.real
    }catch(error){
     if(!touchDevice)throw error
     center.value.set(50000,50000)
@@ -1318,7 +1321,7 @@ function roadDetail(mat){
 }
 function roads(){
  const {network,junctions}=streetNetwork()
- const routePaths=terrenkurWalkPaths(d)
+ drawRoutes=routeOverlay(terrenkurWalkPaths(d),height)
  let items=[]
  function add(a,fill,width=0,dash=false){
   let l=Infinity,r=-l,t=l,b=r
@@ -1496,7 +1499,6 @@ function roads(){
   if(abs(x-574)<b+42&&abs(z+4154)<b+34)paintFuel151(c)
   if(abs(x-635)<b+25&&abs(z+4292)<b+55)paintEuro157(c)
   if(abs(x+120)<b+245&&abs(z-456)<b+400)paintLowerPark(c,real,span<=112,x,z,b)
-  if(selectedTerrenkur)paintTerrenkur(c,selectedTerrenkur,routePaths,x,z,b,span)
   tx.needsUpdate=true
   return tx
  }
@@ -1818,7 +1820,7 @@ function buildings(){
   if([2367,7930,2859,4028,17,3660,1679,2801,190,1677,1608,3514,3515,1674,3516,3518,3998,1670,1584,1578,1581,17508,3225,3226,3227,15484,1542,1543,1544,1620,2269,2270,15447,1541,16929,1586,2364,2365,1686,1678,1675,15276,106,11266,3455,3456,13849,8,3452,3671,11546,11547,11548,11549,17507,5369,11394].includes(id))continue
   if(id===pyatCornerBuilding||vysotaFootprints.has(id)||isZmkBuilding(id)||castleBuildings.has(id))continue
   if(id===pioneersBuilding||miraBuildings.has(id))continue
-  if(id===3461)continue // Detailed gatehouse in safPost
+  if(id===3461||id===1790)continue // Detailed gatehouse and tea house
   if(id===8629)continue // Rebuilt in olStreet
   if(id===189||id===201){k=city.b[id][0]='apart';f=city.b[id][2]=5;h=city.b[id][1]=15.9}
   if(id===11545){
@@ -2009,7 +2011,7 @@ function fallbackAxle(){
  return geo
 }
 function upload(...arr){for(let m of arr){m.instanceMatrix.needsUpdate=true;m.instanceMatrix.clearUpdateRanges();if(m.count)m.instanceMatrix.addUpdateRange(0,16*m.count);if(m.instanceColor){m.instanceColor.clearUpdateRanges();if(m.count)m.instanceColor.addUpdateRange(0,3*m.count);m.instanceColor.needsUpdate=true}}}
-import {canopyBatches,speciesAt} from './canopy.js?v=1'
+import {canopyBatches,speciesAt} from './canopy.js?v=2'
 import {fences} from './fences.js?v=32'
 let showFences,canopy,px=Infinity,pz=Infinity,pd=0,treeEyeX=Infinity,treeEyeZ=Infinity
 function forest(){
@@ -2059,7 +2061,7 @@ function grow(){
   if(x>15&&x<107&&z> -160&&z< -112)continue
   if(abs(x+347)<7.5&&abs(z-543)<9.6)continue
   if(x>181&&x<207&&z>-570&&z< -548)continue
-  if(x>-12&&x<30&&z>616&&z<886&&lowerClear(x,z)||x>-10&&x<55&&z>704&&z<790&&mirrorWaterAt(x,z)||lowerParkClearing(x,z))continue
+  if(x>-12&&x<30&&z>616&&z<886&&lowerClear(x,z)||x>-10&&x<55&&z>704&&z<790&&mirrorWaterAt(x,z)||lowerParkClearing(x,z)||middleParkClear(x,z))continue
   if(x>25&&x<42&&z>890&&z<913)continue
   // Keep generated garden trees outside the fenced basketball court.
   if(abs(x+81)<21&&abs(z+1672)<18){
@@ -2517,6 +2519,7 @@ function camera(){
  const nearClip=modes?.ground ? .18 : .65
  if(cam.near!==nearClip){cam.near=nearClip;cam.updateProjectionMatrix()}
  cam.updateMatrixWorld()
+ drawRoutes(selectedTerrenkur,cam,dist,modes?.ground)
  showFences(cam.position,on,obstacles.ground,viewRange)
  updateEarth(night,!flight?.intro,flight?.fromSpace?flight.progress:0)
  ringCliff.visible=hypot(X+2111,Z+4613)<dist+2600*viewRange
@@ -2547,7 +2550,13 @@ function camera(){
   sun.position.sub(sun.target.position);sun.target.position.set(X,h,Z);sun.position.add(sun.target.position)
   Object.assign(sc,{left:-r,right:r,top:r,bottom:-r,near:1,far:4200});sc.updateProjectionMatrix();needsShadow=true
  }
- $('#north svg').style.transform='rotate('+yaw+'rad)'
+ const north=$('#north')
+ north.querySelector('svg').style.transform='rotate('+yaw+'rad)'
+ const aligned=pitch>1.55&&abs(sin(yaw/2))<.001
+ if(north.getAttribute('aria-pressed')!==String(aligned)){
+  north.setAttribute('aria-pressed',String(aligned))
+  north.setAttribute('aria-label',aligned?'Вернуть наклон карты':'Север вверх · вид сверху')
+ }
  const mode=pitch>1.55?'3D':'2D'
  if($('#mode').textContent!==mode)$('#mode').textContent=mode
  let scale=max(dist,cam.position.y-880)*.828/innerHeight,num=[5,10,20,50,100,200,500,1000,2000,5000,10000,20000,50000,100000,200000,500000,1000000,2000000,5000000,10000000].find(n=>n/scale>50)||10000000
@@ -2582,6 +2591,7 @@ async function setup(){
  art=studio(scene);terrain();mountains=ranges(scene,ridgeData,height)
  await paintStep(72)
  buildings();busDistrict(scene,art,height);waters=waterfront(scene,art,lake);ringCliff=landmarks(art,atlas,height,scene,await models);trackwork()
+ updateCable=cableway(scene,art,height)
  const alikonovkaCliff=castleCliff(scene,height)
  art.identify(atlas.keys.get('castle').n)
  castleComplex(art,height)
@@ -2741,6 +2751,7 @@ async function setup(){
  forest();traffic();trains=railway();complex=plaza(scene)
  sky=atmosphere(scene);pins=lightPins(scene,lampSites,height);weather=seasonMaterials(scene,ground,near,mountains,complex,carGroup,westernGround,honeyDetailGround)
  obstacles=clearance(scene,blocks.concat(alikonovkaCliff,honeyWaters.rocks),complex,ringCliff,height,riverDecks,spans,honeyBridges)
+ pineWalks(obstacles)
  walkers=pedestrians(scene,upperKutWalks(terminalWalks(engelsWalks(climbWalks(valleyWalks(sanTrailWalks(sanWalks(perWalks(zhWalks(lunaWalks(aviationWalks(riseWalks(fitnessWalks(recreationalWalks(kirovPaths(volPaths(cascadePaths(hillPaths(walkingMap(lerWalks(marketWalks(oktWalks(kurgWalks(katWalks(ermWalks(zetWalks(velWalks(mosWalks(shirWalks(kubWalks(rubWalks(krupWalks(telWalks(kutWalks(ozWalks(kuiWalks(gubWalks(linWalks(lakeWalks(ostWalks(kirWalks(zanWalks(medWalks(octWalks(erWalks(lomWalks(podWalks(voyWalks(pruWalks(olWalks(pikWalks(profWalks(zhukWalks(dobWalks(dekWalks(d))))))))))))))))))))))))))))))))))))))))))))))))))))),obstacles.ground)),obstacles,touchDevice,complex.entrance,trafficControl,zebraSites,art.seats,
   (x,z,y,radius)=>on.cars&&parking.topAt(x,z,y,obstacles,overBridge,nearCars.parkedFootprint,radius)!=null)
  updateBoulevardPair=boulevardPair(scene,height)
@@ -2804,6 +2815,7 @@ function frame(t){
  walkers.update(t*.001,cam,time,winter,player,player??{x:X,z:Z})
  passerbySpeech?.update(t*.001,player,walkers.speaker(t*.001))
  fountainAmbience?.update(cam.position,yaw,winter)
+ updateCable(t*.001,on.public&&dist<6100)
  honeyWaters.update(t*.001,night,cam.position)
  updateBoulevardPair(t*.001,cam,walkers.enabled)
  if(on.cars)drive(t*.001)
@@ -3081,7 +3093,7 @@ function pilotSettings(){
   pilot.kph=speed.valueAsNumber
   pilot.x=x.checked?-1:1;pilot.y=y.checked?-1:1
   $('#leanValue').textContent=power.value+'%'
-  $('#throttle').textContent=speed.value+'\nкм/ч'
+  $('#throttle strong').textContent=speed.value
   $('#speedValue').textContent=speed.value+' км/ч'
   if(event)try{localStorage.setItem(storageKey,JSON.stringify({lean:power.valueAsNumber,kph:speed.valueAsNumber,x:x.checked,y:y.checked,swap:pilot.swap}))}catch{}
  }
@@ -3116,18 +3128,21 @@ function menu(){
  $('#tabs').after(field,$('#results'))
  setupSettings(groups,d.r)
  const routeControls=document.createElement('div')
- $('#layers').after(routeControls)
- setupTerrenkurExplorer(routeControls,{
+ routeControls.id='routeControls'
+ const labels=document.createElement('h3')
+ labels.textContent='Подписи на карте'
+ groups[1].prepend(labels)
+ $('#layers').before(routeControls)
+ setRoute=setupTerrenkurExplorer(routeControls,{
   select(id){
    if(selectedTerrenkur===id)return
    selectedTerrenkur=id
-   baseX=Infinity
-   ground.material.map=paint(2048,0,-1000,16000,ground.material.map)
    wake()
    refresh()
   },
   focus(view){
    if(modes?.ground)groundMode(null)
+   if(mobile.matches)hide(true)
    chosen=-1
    $('#card').hidden=true
    wake()
@@ -3151,7 +3166,7 @@ function menu(){
  }
  function open(i){
   const search=!!field.querySelector('input').value.trim()
-  routeControls.hidden=search
+  routeControls.hidden=search||i!==1
   $('#favorites').hidden=search||i!==0
   groups[1].hidden=search||i!==1
   $('#content').scrollTop=0
@@ -3191,7 +3206,8 @@ function menu(){
   picks.slice(num*pageSize,(num+1)*pageSize).forEach((i,j)=>button(i,rows,num*pageSize+j+1))
   for(let direction of [-1,0,1]){
    const b=document.createElement(direction?'button':'output')
-   b.textContent=direction<0?'‹':direction?'›':(num+1)+' / '+total
+   if(direction)b.innerHTML='<svg class="controlIcon" width="18" height="18" aria-hidden="true"><use href="map-icons.svg?v=2#ri-arrow-'+(direction<0?'left':'right')+'-s-line"></use></svg>'
+   else b.textContent=(num+1)+' / '+total
    if(direction){
     b.setAttribute('aria-label',direction<0?'Предыдущая страница':'Следующая страница')
     b.onclick=()=>page((num+direction+total)%total)
@@ -3203,6 +3219,7 @@ function menu(){
  input.oninput=()=>{
   const raw=norm(input.value),spas=/^[сc]анаторий(?:\s|$)/.test(raw),q=raw.replace(/^[сc]анаторий(?:\s|$)/,'')
   results.hidden=!raw;results.replaceChildren()
+  routeControls.hidden=!!raw||tabs[1].getAttribute('aria-pressed')!=='true'
   fav.hidden=!!raw||tabs[0].getAttribute('aria-pressed')!=='true'
   groups[1].hidden=!!raw||tabs[1].getAttribute('aria-pressed')!=='true'
   if(!raw)return
@@ -3216,8 +3233,6 @@ function menu(){
  }
  input.onkeydown=e=>{if(e.key==='Enter')results.firstElementChild?.click();if(e.key==='Escape'){input.value='';input.oninput()}}
  $('#fold').onclick=()=>hide(!aside.classList.contains('hide'))
- $('#info').onclick=()=>$('#mapHelp').showModal()
- $('#close').onclick=()=>$('#mapHelp').close()
  document.querySelectorAll('[data-season]').forEach(b=>b.onclick=()=>{
   if((b.dataset.season==='winter')===winter)return
   let preset=document.querySelector('[data-hour][aria-pressed=true]')
@@ -3241,14 +3256,19 @@ function menu(){
   Object.assign(flight,{start:performance.now(),duration:fromSpace?15000:3000,home:true,fromSpace,startAngle,offset,fov,progress:0})
   if(fromSpace)flight.path=arrival(flight)
  }
- $('#north').onclick=()=>fly(X,Z,dist,0,pitch)
+ let lastTilt=.68
+ $('#north').onclick=()=>{
+  const top=$('#north').getAttribute('aria-pressed')==='true'
+  if(pitch<1.55)lastTilt=pitch
+  fly(X,Z,dist,0,top?lastTilt:PI/2-.0001)
+ }
  $('#mode').onclick=()=>fly(X,Z,dist,yaw,pitch>1.55?.68:PI/2-.0001)
  const zoomTo=f=>fly(X,Z,clamp((flight?.local?flight.to[2]:dist)*f,42,6800))
  $('#plus').onclick=()=>zoomTo(.7);$('#minus').onclick=()=>zoomTo(1.43)
  $('#share').onclick=async()=>{
   let url=new URL(location.href);url.searchParams.delete('embed')
   const [x,z,r,a,p]=flight?.intro?flight.to:[X,Z,dist,yaw,pitch]
-  url.hash=['v3',round(x),round(z),round(r),a.toFixed(3),p.toFixed(4),round(time*60),chosen,Object.keys(on).map(key=>(key==='tagsight'?'1':'')+Number(on[key])).join(''),round(flow*100),+winter].join(',')
+  url.hash=['v3',round(x),round(z),round(r),a.toFixed(3),p.toFixed(4),round(time*60),chosen,Object.keys(on).map(key=>(key==='tagsight'?'1':'')+Number(on[key])).join(''),round(flow*100),+winter,...(selectedTerrenkur?[selectedTerrenkur]:[])].join(',')
   try{
    if(mobile.matches&&navigator.share)await navigator.share({title:document.title,url:url.href})
    else{await navigator.clipboard.writeText(url.href);status.hidden=false;status.textContent='Ссылка скопирована';setTimeout(()=>status.hidden=true,2400)}
@@ -3261,6 +3281,7 @@ function restore(initial=false){
  wake()
  flight=null;let a=location.hash.slice(1).split(',')
  winter=a[0]==='v3'&&a[10]==='1'
+ setRoute(a[0]==='v3'?a[11]:'')
  lightPresets()
  if(!location.hash){
   flow=5;$('#flow').value=500;$('#amount').textContent='500%'
@@ -3315,7 +3336,7 @@ function drawStreetNames(layer,W,H,markers){
    if(!streetWidths.has(name))streetWidths.set(name,Math.ceil(streetMeasure.measureText(name).width))
    return streetWidths.get(name)
   }
-  const avoid=[...document.querySelectorAll('aside,nav,#bar,#settingsButton')].map(el=>el.getBoundingClientRect())
+  const avoid=[...document.querySelectorAll('aside,nav,#bar,#settingsButton,#info')].map(el=>el.getBoundingClientRect())
   for(const {n,u,v} of markers.values()){
    const halfWidth=min(215,22+n.length*8)/2+6
    avoid.push({left:u-halfWidth,right:u+halfWidth,top:v-34,bottom:v+5})
@@ -4000,16 +4021,23 @@ async function start(){
  const images=landCover().catch(()=>null).then(img=>completed(img,0))
  const downloads=data.map(async(n,i)=>{
   const url=n==='city.json'?n+'?v=12':n
-  let response
+  let value
   for(let attempt=0;attempt<3;attempt++){
    try{
-    response=await fetch(url)
-    if(response.ok||response.status<500)break
-   }catch(error){if(attempt===2)throw error}
-   if(attempt<2)await new Promise(done=>setTimeout(done,350*(attempt+1)))
+    if(n.endsWith('.bin')){
+     const bytes=await readAsset(new URL(n+'?v=1',import.meta.url))
+     value=n==='ridges.bin'?bytes:new Int16Array(bytes)
+    }else{
+     const response=await fetch(url)
+     if(!response.ok)throw Error(n)
+     value=await response.json()
+    }
+    break
+   }catch(error){
+    if(attempt===2)throw error
+    await new Promise(done=>setTimeout(done,350*(attempt+1)))
+   }
   }
-  if(!response.ok)throw Error(n)
-  const value=n==='ridges.bin'?await response.arrayBuffer():n.endsWith('.bin')?new Int16Array(await response.arrayBuffer()):await response.json()
   return completed(value,i+1)
  })
   ;[survey,city,d,raw,dem,roofs,lake,ridgeData,gardens,honeyHeights,honeyData]=await Promise.all([images,...downloads])
@@ -4023,6 +4051,7 @@ async function start(){
  prepareSap(d)
  prepareValley(d)
  prepareClimb(d)
+ prepareMiddlePark(d)
  prepareForest(d)
  prepareVilla(city)
  prepareParkGate(city)
@@ -4080,6 +4109,7 @@ async function start(){
  }
  places.push([fleetYard,...yardView.slice(0,2),'sight'],[busTerminal,...terminalView.slice(0,2),'sight'])
  atlas=register(city,places)
+ prepareResortCampus(city,atlas,places)
  registerHospitals()
  registerDistricts()
  registerHoney(atlas,places)

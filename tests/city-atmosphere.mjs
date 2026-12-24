@@ -76,6 +76,6 @@ paintZmk({save(){depth++},restore(){depth--},rotate(){},translate(){},fillRect(.
 assert.equal(depth,0)
 const html=readFileSync(new URL('../docs/index.html',import.meta.url),'utf8')
 const icons=readFileSync(new URL('../docs/map-icons.svg',import.meta.url),'utf8')
-for(const [,ref] of html.matchAll(/map-icons\.svg#([^"]+)/g))
+for(const [,ref] of html.matchAll(/map-icons\.svg(?:\?v=\d+)?#([^"]+)/g))
  assert.ok(icons.includes('id="'+ref+'"'))
 console.log('Spatial water gain, walking and mute lifecycle, factory geometry and Remix sprite passed')

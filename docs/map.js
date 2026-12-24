@@ -13,7 +13,10 @@ water:'M12 2Q5 11 5 15a7 7 0 0 0 14 0Q19 11 12 2M9 15q0 2 2 3',
 pin:'M12 22S4 14 4 10a8 8 0 1 1 16 0q0 4-8 12M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
 flower:'M12 11C1 8 9 0 12 5c4-5 10 4 0 6C22 5 25 17 18 15c2 6-7 6-6-4 1 10-9 10-6 4C0 17 0 6 12 11M12 15v7'}
 const colors={museum:'#c55b36',park:'#917747',train:'#5266ac',mount:'#995285',water:'#147cb4',pin:'#70542b',flower:'#c7496a'}
-const svg=k=>'<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
+const glyphs={search:'search',fold:'arrow-up-s',plus:'add',minus:'subtract',x:'close',
+ home:'focus-3',share:'share',info:'information',museum:'building-2',park:'tree',train:'train',
+ mount:'landscape',water:'drop',pin:'map-pin-2',flower:'flower'}
+const svg=k=>'<svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg?v=2#ri-'+glyphs[k]+'-line"></use></svg>'
 document.querySelectorAll('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',svg(el.dataset.icon)))
 let W,H,dpr,X,Y,S,tilt=true,chosen=-1,places=[],data,queued=false,markers=[],timer
 const clamp=(v,l,h)=>Math.max(l,Math.min(v,h)),cx=()=>W/2+(mobile.matches||$('aside').classList.contains('hide')?0:160),cy=()=>H*.54,sy=()=>S*(tilt?.68:1)

@@ -12,6 +12,15 @@ export function setupSettings([city, ,buildings],roads){
    link.textContent='Сверка улиц · осталось '+format(s.remaining)+' из '+format(s.total)
   }catch{link.textContent='Открыть журнал сверки улиц'}
  }
+ const about=document.getElementById('mapHelp')
+ const info=document.getElementById('info')
+ info.onclick=()=>{
+  about.showModal()
+  updateSurvey()
+  info.setAttribute('aria-expanded','true')
+ }
+ about.onclose=()=>info.setAttribute('aria-expanded','false')
+ document.getElementById('close').onclick=()=>about.close()
  const panel=document.getElementById('settingsPanel')
  const trigger=document.getElementById('settingsButton')
  const body=document.getElementById('settingsBody')
@@ -32,7 +41,7 @@ export function setupSettings([city, ,buildings],roads){
  }
  trigger.onclick=()=>{
   panel.showModal()
-  updateSurvey()
+
   trigger.setAttribute('aria-expanded','true')
   panel.querySelector('#options [aria-pressed="true"]').focus({preventScroll:true})
  }

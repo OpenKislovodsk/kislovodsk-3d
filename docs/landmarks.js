@@ -1,6 +1,6 @@
 import {landau} from './landau.js?v=1'
 import {cathedralSDF} from './plaza.js?v=41'
-import {cupola} from './architecture.js?v=19'
+import {cupola} from './architecture.js?v=20'
 const {abs,min,max,floor,cos,sin,PI,hypot,atan2}=Math
 const plaster='#fff9e9',stone='#dec094',slate='#637983',bronze='#645142',metal='#5c6765',water='#59c3cf',gold='#e6b959',leaf='#367345'
 function col(o,x,z,h,r=.35,c=plaster){
@@ -77,34 +77,6 @@ function roses(studio,at){
  for(let j=0;j<7;j++)for(let i=0;i<47;i++){
   const a=i/47*2*PI+.37*j,r=2+j*2.1+sin(a*5+j*.87)*1.71
   base(31+r*cos(a),37+r*sin(a)).part('orb',0,.86,0,2,1.16,2,j%2?'#b52f45':'#e66368')
- }
-}
-function cable(studio,height){
- const stops=[[1379,228,7],[1719,216,34],[2250,198,48],[2744,182,32],[3084,178,6]]
- studio.level('public',2700)
- const p=studio.place(0,0,0)
- for(let i=0;i<stops.length;i++){
-  let [x,z,h]=stops[i],y=height(x,z)
-  if(i&&i<4){
-   let s=studio.place(x,y,z)
-   for(let dir of [-1,1]){
-    s.rod(-3,0,dir*3,0,h,dir,.44,metal);s.rod(3,0,dir*3,0,h,dir,.44,metal)
-    for(let j=0;j<h-4;j+=4)s.rod((j%8?1:-1)*2,j,dir*2,(j%8?-1:1)*2,j+4,dir*2,.21,metal)
-   }
-   s.box(0,h,0,1,.76,9,metal)
-  }
-  if(!i)continue
-  let [u,v,b]=stops[i-1],w=height(u,v)+b
-  for(let k of [-1,1]){
-   let coord=t=>[u+(x-u)*t,w+(y+h-w)*t-sin(t*PI)*7,v+(z-v)*t+3*k]
-   for(let j=0;j<16;j++)p.rod(...coord(j/16),...coord((j+1)/16),.14,'#32383a')
-   if(i===1&&k===1||i===4&&k===-1){
-    const c=studio.place(...coord(i===1?.26:.74))
-    c.cyl(0,-1.13,0,.2,2.5,metal);c.box(0,-3.22,0,5.66,2.97,2.72,'#eab02e')
-    c.box(0,-2.97,0,5.76,1.37,2.8,'#385671')
-    for(let j=-2;j<=2;j++)c.box(j,-3,0,.09,1.49,2.86,plaster)
-   }
-  }
  }
 }
 function colonnade(studio,at){
@@ -200,7 +172,7 @@ function main(studio,at,height){
  fountain(at(122,584),4.3)
  gazebo(at(-269,48),2.46,3.61)
  cupola(at(1696,-3581),2.8)
- cable(studio,height);roses(studio,at)
+ roses(studio,at)
 }
 const glass='#6d858e'
 function rocks(o,size,gray=false,opening=false){
@@ -1209,11 +1181,12 @@ function surbVardan(studio,height){
  }
 }
 
-import {narzan,smallCascade,redStones,cranes} from './heritage.js?v=2'
+import {narzan,smallCascade,cranes} from './heritage.js?v=3'
 import {flowerCalendar,lermontovGrotto,lermontovEagle} from './lower-park-landmarks.js?v=5'
+import {middlePark} from './middle-park.js?v=2'
 import {boulevard} from './boulevard.js?v=3'
 import {staircase} from './staircase.js?v=1'
-import {restoreModel} from './model-library.js?v=5'
+import {restoreModel} from './model-library.js?v=6'
 import {krugozor} from './krugozor.js?v=1'
 import {citySites,cityCodes,stadiumDetails} from './civic.js?v=3'
 export const sites=[
@@ -1228,7 +1201,6 @@ export const sites=[
  ['station',12,-210,station16],
  ['cathedral',-239,712,(s,h)=>temples16(s,h,true)],
  ['mosque',-453,604,(s,h)=>temples16(s,h,false)],
- ['red-stones',714,275,redStones],
  ['cranes',-341,688,cranes]
 ]
 export function landmarks(studio,atlas,height,scene,models=new Map()){
@@ -1237,7 +1209,7 @@ export function landmarks(studio,atlas,height,scene,models=new Map()){
  studio.identify(null)
  ringSite(studio,height)
  const codes={...cityCodes,krugozor:'r43',colonnade:'p1',cascade:'p2',narzan:'p0','small-cascade':'smallCascade',
-  philharmonic:'p14',station:'p5',cathedral:'p15',mosque:'mosque','red-stones':'p9',cranes:'s16'}
+  philharmonic:'p14',station:'p5',cathedral:'p15',mosque:'mosque',cranes:'s16'}
  for(const [name,x,z,build] of sites){
   studio.identify(atlas.keys.get(codes[name]).n)
   const asset=models.get(name)
@@ -1250,12 +1222,13 @@ export function landmarks(studio,atlas,height,scene,models=new Map()){
  flowerCalendar(studio,height,scene,atlas.keys.get('p7').n)
  lermontovGrotto(studio,height,{platform:atlas.keys.get('p13').n,grotto:atlas.keys.get('s60').n})
  lermontovEagle(studio,height,atlas.keys.get('s22').n)
+ middlePark(studio,height,atlas)
  boulevard(studio,scene,height)
  for(let [key,h] of Object.entries({p1:14,p2:12,p7:4.6,p10:10,p12:8,p13:10.4,s22:6.1,s60:2.75,p17:26,p18:10,s83:10,r44:28}))atlas.keys.get(key).top=h
  let covered=new Set([...atlas.facades.values()].map(e=>e.rec.code))
  for(let rec of atlas.records){
   const {code,x,z}=rec
-  if(['p8','p9','s16','s22','s46','miraMuseumSquare','smallCascade'].includes(code))continue
+  if(['pineSteps','pineView','teaHouse','p8','p9','s16','s22','s46','miraMuseumSquare','smallCascade'].includes(code))continue
   if(x===-1124&&z===-1541)continue // Tsandera memorial is built by zanPark
   if(code==='s113')Object.assign(rec,{top:2.6,r:22,a:-.14,p:.28})
   if(code==='s25')Object.assign(rec,{top:3,r:42,a:-1.31,p:.21,alias:'Грот любви Уголок поцелуев'})
@@ -1309,17 +1282,14 @@ export function landmarks(studio,atlas,height,scene,models=new Map()){
    for(let n=-8;n<=8;n++)p.part('stone',n*3.4,15.2+.67*cos(n*8),1.41,6.12,2.48+sin(n*.61),5.88,shades[(n+9)%6],sin(4*n)*.31,cos(n)*.21)
    for(let k of [-1,1])for(let n=0;n<6;n++)p.part('stone',k*(29+2.7*n),1.5,-4,12,22-2.7*n,14,shades[n],n,.3*k)
    for(let n=-6;n<=6;n++)p.part('stone',n*4,15.22-.027*n*n,-3,8.43,4.12+sin(n),10.85,shades[floor((n+6)/2)%6],.17*n,.1)
-  }else if(['p9','p20','p16'].includes(code)||[20,21,25,28,37,49,53,57,73,74,78,84,93,94,108,109,110,135].includes(i)){
-   const size=i===84?19:i===93?15:i===53?3.9:code==='p9'?4.21:i===57?1.52:6.42
+  }else if(['p20','p16'].includes(code)||[20,21,25,28,37,49,53,57,73,74,78,84,93,94,108,109,110,135].includes(i)){
+   const size=i===84?19:i===93?15:i===53?3.9:i===57?1.52:6.42
    rocks(p,size,[21,20,84,109,110,135].includes(i),[25,28,53,110].includes(i))
    rec.top=size*1.5
    if(code==='p16')for(let j=-5;j<=5;j++)p.rod(j*.42,5,0,j*.4,.26,2.3,.57,j%2?'#b9e3ed':'#ebf3ee')
    if(i===37)for(let k of [-1,1]){
     p.part('stone',k*5,4,0,3.8,8,3.45,'#ad6846');p.part('stone',k*5,7.66,0,9,2.36,8.48,'#bb6943')
    }
-  }else if(i===18||i===22){
-   p.part('stone',0,1.02,0,3.57,2.62,3.7,'#a06449')
-   bird(p.frame(0,2.54,0),1.86,bronze)
   }else if(i===8||i===79||i===71||i===87||i===105||i===112||i===29){
    if(i===29)bird(p.frame(0,.63,0),1.33,'#315a61')
    else if(i===105){

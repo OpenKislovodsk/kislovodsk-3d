@@ -84,6 +84,12 @@ const lastHill=descent.segments.at(-1)
 assert.ok(Math.hypot(lastHill.x+lastHill.dx*(lastHill.end-lastHill.start)+891,
  lastHill.z+lastHill.dz*(lastHill.end-lastHill.start)+334)<.01,'Through route must end at the paved fork')
 const fleet=new Map(demand(routes,18,5).map(c=>[c.key,{...c,to:1}]))
+const approaches=routes.filter(r=>r.parkAccess)
+assert.equal(approaches.length,2)
+for(const route of approaches){
+ const count=[...fleet.values()].filter(c=>c.seed===route.seed).length
+ assert.ok(count>0&&count<=12,'Light access traffic on '+route.name)
+}
 assert.equal(routes.filter(r=>r.name==='Спокойный переулок'&&r.footOnly).length,2)
 assert.equal(routes.filter(r=>r.footOnly).length,5)
 assert.ok(routes.some(r=>r.footOnly&&r.name==="Клубная улица"))
