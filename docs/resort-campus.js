@@ -555,7 +555,7 @@ function redStones(art,b,id,base,top,height){
  const body=id===1690,roof='#994839',trim='#f3dbaf'
  edges(art,b,base,(f,l,e)=>{
   if(l<5)return
-  if(body&&[7,20,21].includes(e))return
+  if(body&&[7,19].includes(e))return
   const n=round(l/4.15),pitch=l/n
   f.box(0,top-base-.1,.14,l+.26,.22,.54,trim)
   for(let j=0;j<n;j++){
@@ -591,6 +591,7 @@ function redStones(art,b,id,base,top,height){
  const y=height(822,118)+.54
  const terrace=art.place(...front.world(0,y-base,0),.365+PI)
  terrace.box(0,7.96,-2.91,13.13,15.95,6.25,'#ac8778')
+ terrace.box(0,4.19,3.8,13.53,.16,7.64,ivory)
  portico(terrace)
  terrace.box(0,14.8,3.67,13.41,2.83,7.46,'#ad8a7c')
  terrace.box(0,16.45,1.16,14.56,.53,13.66,ivory)
@@ -601,10 +602,20 @@ function redStones(art,b,id,base,top,height){
   terrace.box(x,7.52,.42,.11,3.02,.09,brass)
   window(terrace,x,11.35,.12,2.16,1.66,trim,0,2)
   window(terrace,x,14.85,7.43,3.81,1.77,brass,1,3)
+  terrace.box(x,13.36,3.7,3.81,.09,6.56,'#804c3c')
+  for(const z of [1.83,5.49])terrace.cyl(x,13.27,z,.89,.12,ivory)
+  for(const side of [-1,1]){
+   terrace.box(x+side*1.73,8.51,.24,.38,8.64,.33,stone)
+   terrace.box(x+side*1.73,12.79,.29,.59,.31,.45,trim)
+  }
  }
  for(const x of [-6.48,-2.16,2.16,6.48]){
   col(terrace,x,4.09,7.12,.74,9.33,trim)
   terrace.cyl(x,12.96,7.12,1.13,.35,ivory)
+  for(let i=0;i<8;i++){
+   const a=i*PI/4
+   terrace.rod(x+.36*cos(a),12.69,7.12+.36*sin(a),x+.54*cos(a),13.15,7.12+.54*sin(a),.17,ivory)
+  }
  }
  terrace.box(0,4.13,7.6,13.65,.36,.87,ivory)
  rail(terrace,0,4.27,7.51,12.87,bronze)
@@ -639,20 +650,30 @@ function redStones(art,b,id,base,top,height){
    terrace.part('hedge',bedSide,h+.66,v,2.5,1.39,2.52,'#41643a')
   }
  }
- // The long garden facade has a separate upper terrace and water basin.
- const rear=f.frame(9.1,0,25.38)
- rear.box(0,9.72,-6.15,11.76,3.76,12.14,'#b39580')
- rear.box(0,11.77,-6.14,12.08,.42,12.51,trim)
- for(const x of [-3.66,0,3.66]){
-  window(rear,x,9.91,.06,2.73,1.89,brass,1,3)
-  arch(rear,x,.88,.11,2.45,2.85,trim,glass)
+ // The short central projection faces the park. Follow the actual end
+ // wall of the polygon and keep the approach on the garden side.
+ const rear=art.place(799.5,height(799.5,177),177,atan2(4,11))
+ const h=top-base
+ for(const x of [-3.62,0,3.62]){
+  arch(rear,x,.27,.14,2.59,3.15,trim,glass)
+  rear.box(x,1.58,.28,.1,2.61,.1,brass)
+  rear.box(x,2.34,.28,2.59,.1,.1,brass)
+  window(rear,x,5.71,.14,2.41,1.97,trim,0,3)
  }
- const [x,,z]=rear.world(0,0,8)
- const courtyard=height(x,z)-base
- fountain(rear,0,courtyard,8,2.82)
- for(const s of [-1,1]){
-  const [bx,,bz]=rear.world(s*9,0,10)
-  bench(rear,s*9,height(bx,bz)-base,10)
+ rear.box(0,3.78,.2,11.75,.2,.48,trim)
+ rear.box(0,h-.1,.14,11.96,.28,.53,trim)
+ rear.box(0,.12,1.5,11.72,.24,3.11,stone)
+ rail(rear,1.47,.24,3.04,8.67,bronze)
+ // The side opening leads around the terrace to the walk towards the rocks.
+ const walk=[[795,181],[792,187],[790,196],[789,211],[789,237]]
+ for(let i=1;i<walk.length;i++){
+  const [x,z]=walk[i-1],[u,v]=walk[i]
+  const length=hypot(u-x,v-z),count=Math.ceil(length/1.2)
+  for(let j=0;j<count;j++){
+   const t=(j+.5)/count,px=x+t*(u-x),pz=z+t*(v-z)
+   const tile=art.place(px,height(px,pz),pz,atan2(v-z,u-x))
+   tile.box(0,.015,0,length/count+.04,.19,2.37,'#bfb19c')
+  }
  }
 }
 

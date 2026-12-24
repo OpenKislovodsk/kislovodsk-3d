@@ -180,11 +180,20 @@ function eagle(f){
 function relief(f){
  const bronze='#554436',light='#aa8964'
  // The former carved star still frames a round metal portrait.
+ // The star is carved into the sandstone. Fill its five arms behind
+ // the portrait, leaving a narrow raised lip along each edge.
+ for(let i=0;i<5;i++){
+  const a=i*2*PI/5,arm=f.frame(0,0,0)
+  for(let j=0;j<12;j++){
+   const t=(j+.5)/12,r=.63+2.03*t
+   arm.box(r*sin(a),r*cos(a),.09,1.57*(1-t),.18,.12,'#b66247',0,-a)
+  }
+ }
  for(let i=0;i<10;i++){
   const a=i*PI/5,b=(i+1)*PI/5,r=i%2?1.25:2.66,R=i%2?2.66:1.25
   f.rod(r*sin(a),r*cos(a),.09,R*sin(b),R*cos(b),.09,.17,'#cf9b83')
  }
- f.part('cyl',0,0,.16,1.82,.22,1.82,stone,0,0,0,PI/2)
+ f.part('cyl',0,0,.16,1.82,.22,1.82,'#d9ad72',0,0,0,PI/2)
  f.part('cyl',0,0,.3,1.58,.12,1.58,bronze,0,0,0,PI/2)
  f.part('orb',-.035,.15,.385,.76,.91,.24,light,0,-.15)
  f.part('orb',-.19,-.06,.446,.53,.5,.15,'#a48665')
@@ -195,6 +204,12 @@ function relief(f){
  f.part('orb',.14,.096,.503,.11,.143,.057,'#bf9873')
  f.part('orb',.19,-.457,.39,.86,.34,.092,'#856343',0,.22)
  f.rod(.157,-.29,.45,-.09,-.58,.45,.063,stone)
+ f.rod(-.34,.23,.53,-.48,.015,.53,.087,light)
+ f.part('orb',-.32,.157,.544,.152,.053,.09,'#3f3229')
+ f.part('orb',-.31,.211,.546,.23,.055,.088,'#b58c61',0,-.21)
+ f.part('orb',.14,.09,.538,.068,.102,.029,bronze)
+ f.part('orb',.22,.21,.44,.22,.44,.16,'#755336',0,-.38)
+ f.part('orb',-.26,-.234,.498,.16,.35,.101,'#69503b',0,-.25)
 }
 function redStones(s,ground){
  s.level('land',1540)
@@ -216,17 +231,23 @@ function redStones(s,ground){
  }
  f.part('orb',0,3.82,-.13,9.1,5.63,5.8,'#9d5139')
  f.part('orb',0,3.36,2.16,7.01,5.2,2.1,'#af6245')
- relief(f.frame(0,3.54,3.16))
+ relief(f.frame(0,3.54,3.28))
  // The twin stairways run along the sides of an elongated flower bed.
- const wall=s.place(681,ground(681,248),248,.25)
+ const wall=f.frame(0,ground(681,248)-ground(683,241),7)
  wall.box(0,-.23,-2.91,10.8,.7,5.96,'#ccb293')
- wall.box(0,1,-4.62,6.4,2,.48,'#ddcbb2')
- wall.sign(0,1.62,-4.37,2.44,.41,'1870 — 1924','#9e815d','#ddcbb2')
- wall.box(0,.94,-4.32,1.98,.67,.12,'#e8e3d7')
- for(let j=0;j<5;j++)wall.box(0,1.14-.1*j,-4.25,1.59-.07*j,.031,.02,'#8e7e69')
+ wall.box(0,1,-2.89,5.4,2,.48,'#ddcbb2')
+ wall.sign(0,1.62,-2.64,2.44,.41,'1870 — 1924','#9e815d','#ddcbb2')
+ wall.box(0,.94,-2.59,1.98,.67,.12,'#e8e3d7')
+ for(let j=0;j<5;j++)wall.box(0,1.14-.1*j,-2.52,1.59-.07*j,.031,.02,'#8e7e69')
  for(const k of [-1,1]){
-  wall.box(k*4.25,.6,-4.62,2.23,1.21,.48,'#d9c4a7')
+  wall.box(k*3.54,.6,-2.89,1.77,1.21,.48,'#d9c4a7')
   wall.box(k*4.9,.7,-2.69,1.03,1.55,3.51,'#d1b799')
+  wall.box(k*2.12,1.26,-2.6,.36,.31,.18,'#aa7855')
+  for(let row=0;row<4;row++){
+   for(let j=0;j<2;j++){
+    wall.box(k*(4.65+j*.49),row*.29+.16,-.91,.46,.269,.22,row%2?'#b69577':'#d3b392')
+   }
+  }
   wall.box(k*4.9,1.49,-2.69,1.2,.155,3.61,'#e5d7b9')
   wall.box(k*5.06,.94,-.92,.63,.44,.035,'#615951')
   for(let i=0;i<5;i++)wall.box(k*3.36,.04-.12*i,i*.36,2.36,.34,.37,stone)
@@ -234,15 +255,18 @@ function redStones(s,ground){
   const a=s.place(...start,.25)
   for(let i=0;i<41;i++){
    const z=i*.4,[x,,Z]=a.world(0,0,z),h=ground(x,Z)-start[1]
-   a.box(0,h+.017,z,2.08,.14,.42,i%2?'#bc816b':'#c8917e')
+   a.box(0,h+.017,z,2.08,.14,.42,i%2?'#d9cebb':'#d5c9b8')
+   for(const edge of [-1,1])a.box(edge*1.08,h+.05,z,.1,.18,.42,'#ab9e89')
    if(i%8===0)a.part('orb',k*1.64,h+.335,z,.8,.8,.79,'#385027')
   }
   for(let j=0;j<22;j++){
    const z=1.83+j*.63,[x,,Z]=wall.world(1.02*k,0,z)
-   s.place(x,ground(x,Z),Z).part('orb',0,.14,0,.75,.42,.74,j%3?'#9c2845':'#e28a86')
+   const bed=s.place(x,ground(x,Z),Z,.25)
+   bed.box(0,.01,0,.81,.11,.67,'#78543e')
+   for(const u of [-.23,0,.23])bed.part('orb',u,.1,0,.2,.23,.42,'#665729')
   }
  }
- for(let i=0;i<16;i++)wall.part('orb',(i-7.5)*.31,.32,-3.86,.57,.56,.65,'#3c5a2b')
+
 }
 
 // The tea pavilion has an open gable above a separate, low veranda roof.

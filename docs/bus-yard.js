@@ -1,7 +1,7 @@
 import {yardPaving} from './yard-paving.js?v=1'
 import {isChineseCar,yardAssets} from './yard-assets.js?v=3'
 
-export {busTerminal,terminalBays,terminalView,terminalWalks} from './bus-terminal.js?v=1'
+export {busTerminal,terminalBays,terminalView,terminalWalks} from './bus-terminal.js?v=2'
 export const fleetYard='Автоколонна № 1721 · Осмотр автопарка'
 export const yardView=[657.23,-5132.75,163,.325,.83]
 export const showcaseRadius=240

@@ -92,7 +92,7 @@ export function gubinEdge(art,height,r,p,b){
   f.part('hedge',0,.69,0,1.96,1.16,1.2,Math.floor(z)%2?'#577233':'#6a863f')
  }
  art.level('land',520)
- for(const [id,i,j,cols] of [[4379,0,2,7],[2825,0,6,9],[15629,2,0,3],[15628,0,10,4]]){
+ for(const [id,i,j,cols] of [[15629,2,0,3],[15628,0,10,4]]){
   const [f,w]=edge(id,i,j),h=b[id][1],mall=id<10000
   f.box(0,h/2,.033,w,h,.21,mall?'#dcd6c9':'#bfac91')
   f.box(0,.27,.12,w,1.51,.26,'#867766')
@@ -109,11 +109,5 @@ export function gubinEdge(art,height,r,p,b){
    for(let y=4.95;y<h;y+=1.68)f.box(0,y,.16,w,.044,.055,'#b7ad9e')
   }
  }
- const [villa,w]=edge(171,4,2)
- villa.box(0,3.4,.04,w,6.8,.22,'#c3ab84')
- villa.box(0,3.43,.15,w,.24,.29,light)
- villa.box(0,6.78,.14,w+.15,.24,.63,light)
- villa.part('box',0,6.95,.34,w+.36,.18,1.49,'#9c473e',0,0,0,.31)
- for(let i=-5;i<=5;i++)for(const y of [1.83,5.15])window(villa,i*3.31,y,1.62,1.86)
  art.level('land')
 }

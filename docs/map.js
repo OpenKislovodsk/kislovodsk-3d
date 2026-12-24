@@ -1,9 +1,10 @@
-import {prepareAddresses} from './address-buildings.js?v=5'
+import {northPins} from './industrial.js?v=5'
+import {prepareAddresses} from './address-buildings.js?v=10'
 import {registerChurches} from './churches.js?v=3'
 import {loadBuildingCoverage,applyBuildingCoverage} from './building-coverage.js?v=1'
 import {addFlatBlocks} from './city-corrections.js?v=207'
 import {addAtlasBuildings,addGastello} from './atlasBuildings.js?v=4'
-import {busTerminal,terminalView} from './bus-terminal.js?v=1'
+import {busTerminal,terminalView} from './bus-terminal.js?v=2'
 import {flatResortPins} from './resortViews.js?v=1'
 const $=q=>document.querySelector(q),canvas=$('canvas'),ctx=canvas.getContext('2d'),mobile=matchMedia('(max-width:980px)')
 const paths={
@@ -254,6 +255,7 @@ onresize=resize;resize();reset()
 const base=['map','places'].map(k=>fetch(k+'.json').then(r=>r.json()))
 Promise.all([...base,loadBuildingCoverage()]).then(([raw,p,coverage])=>{
  flatResortPins(p)
+ northPins(p)
  const terminal=p.find(([name])=>name===busTerminal)
  if(terminal)terminal.splice(1,2,...terminalView.slice(0,2))
  addGastello(raw)

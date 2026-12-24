@@ -1,3 +1,4 @@
+import {octBaths} from './oct-baths.js?v=1'
 // Западная сторона у Нарзанной галереи. Местные оси вдоль витрин и на улицу.
 const white='#fff6df',frame='#593e32',glass='#405668',iron='#292a2e',slate='#756e65'
 function windowBay(p,x,y,z){
@@ -17,7 +18,8 @@ function row(art,height,hotel){
  art.identify(hotel?'Бештау · Курортный бульвар, 10':'Санаторий «Нарзан» · МИМ кафе')
  art.level(layer,3300)
  p.box(0,h/2-1.6,-d/2,w,h+3.2,d,stucco)
- p.part('mansard',0,h+.89,-d/2,w+.42,1.85,d+.42,slate)
+ if(hotel)p.box(0,h+.15,-d/2,w+.3,.33,d+.45,'#596063')
+ else p.part('mansard',0,h+.89,-d/2,w+.42,1.85,d+.42,slate)
  for(const y of [3.8,h-.45,h-.12])p.box(0,y,-d/2,w+.65,.23,d+.65,white)
  art.level(layer,850)
  for(let j=0;j<bays;j++){
@@ -42,9 +44,68 @@ function row(art,height,hotel){
    for(let y=2;y<h;y+=3.6)windowBay(end,u,y,0)
  }
  if(hotel){
-  p.sign(-8.8,3.36,.42,11,.78,'S O K O L O V',white,'#382f2d')
+  // Архивный фасад гостиницы «Бештау». Сохраняем два выступа с парными окнами.
+  for(const y of [4.24,7.38,7.79,10.83])p.box(0,y,.28,w+.28,.21,.44,white)
+  for(let j=0;j<=10;j++){
+   const x=(j-5)*3.6
+   p.box(x,7.65,.25,.44,7.21,.32,white)
+   for(const y of [4.32,7.58,10.86])p.box(x,y,.42,.75,.31,.57,white)
+   p.box(x,h+.59,.14,.07,.94,.09,iron)
+  }
+  for(const y of [h+.45,h+.94])p.box(0,y,.15,w,.069,.084,iron)
+  for(const x of [-5.4,5.4]){
+   const f=p.frame(x,0,.45)
+   f.box(0,7.71,0,3.54,7.48,.43,stucco)
+   for(const u of [-1.47,1.47]){
+    f.box(u,7.72,.33,.44,7.76,.36,white)
+    for(const y of [4.3,7.82,10.87])f.box(u,y,.42,.72,.33,.66,white)
+    f.part('spire',u,12.47,.38,.62,1.3,.62,white)
+    f.part('orb',u,11.92,.38,.52,.66,.47,white)
+   }
+   for(const y of [5.56,9.13]){
+    const top=y+.55
+    for(const t of y<6?[0]:[-.53,.53]){
+     const width=y<6?1.49:.86
+     f.box(t,y,.34,width,1.97,.23,frame)
+     f.part('cyl',t,top+.41,.34,width,.24,width,frame,0,0,0,Math.PI/2)
+     f.box(t,y,.49,width-.2,1.78,.1,glass)
+     f.box(t,y,.57,.07,1.96,.1,frame)
+     f.box(t,y+.51,.57,width,.067,.09,frame)
+     for(let j=0;j<12;j++){
+      const a=(j+.5)*Math.PI/12
+      f.box(t+Math.cos(a)*width*.54,top+.41+Math.sin(a)*width*.54,.5,.16,width*.17,.29,white,0,a)
+     }
+    }
+   }
+   f.box(0,11.62,.12,3.57,.31,.61,white)
+   f.part('pyr',0,12.27,.12,2.77,1.38,.83,white)
+   f.part('orb',0,12.99,.24,.36,.52,.42,white)
+  }
+  const corner=p.frame(-15.79,0,-2.34)
+  corner.box(0,5.02,0,4.7,12.17,5.32,stucco)
+  for(const y of [3.94,7.6,11.22])corner.box(0,y,0,5.16,.36,5.8,white)
+  corner.part('mansard',0,12.27,0,5.21,1.8,5.95,'#394751')
+  corner.box(0,13.2,0,3.68,.18,4.12,'#323b42')
+  for(const angle of [0,Math.PI/2]){
+   const f=corner.frame(0,0,0,angle)
+   const z=angle?2.36:2.67
+   for(const x of [-1.6,0,1.6]){
+    f.box(x,7.36,z+.1,.27,6.96,.28,white)
+    if(x===0)continue
+    for(const y of [5.67,9.39]){
+     f.box(x*.51,y,z+.12,.56,2.01,.24,frame)
+     f.part('cyl',x*.51,y+1,z+.12,.56,.24,.56,frame,0,0,0,Math.PI/2)
+    }
+   }
+  }
+  corner.box(0,1.91,2.7,2.31,3.49,.21,frame)
+  for(const x of [-.54,.54])corner.box(x,1.91,2.84,.92,2.7,.18,glass)
+  for(let i=0;i<5;i++)corner.box(0,.51-i*.11,2.91+i*.27,3.91,.23,.37,'#b6a590')
+  corner.box(0,3.7,3.37,4.2,.19,1.76,'#645448')
+  for(const x of [-1.73,1.73])corner.cyl(x,1.9,4.1,.18,3.5,white)
+  p.sign(-8.8,3.36,.42,8,.78,'S O K O L O V',white,'#382f2d')
   p.sign(7.3,3.36,.42,14,.78,'Кисловодский сувенир','#6a402a',white)
-  p.sign(0,11.23,.59,7.6,.78,'Б Е Ш Т А У',frame,white)
+
  }else{
   const cafe=p.frame(-11,0,0)
   cafe.box(0,3.26,.39,22,.92,.4,'#39261e')
@@ -61,50 +122,9 @@ function row(art,height,hotel){
   }
  }
 }
-function baths(art,height){
- const p=art.place(-297,height(-297,-113),-101)
- const ochre='#d8a74e',cement='#a7a29a'
- art.identify('Октябрьские ванны')
- art.level('public',3200)
- // Два выступающих крыла и внутренний двор за главным залом.
- for(const [x,z,w,d] of [[-19,-20,12,41],[18,-31,12,62],[-.5,-18.5,25,12],[-9,-33,9,17],[1,-56.5,20,12]]){
-  p.box(x,3.45,z,w,13.1,d,ochre)
-  p.box(x,10.12,z,w+.44,.28,d+.44,slate)
-  p.box(x,9.55,z,w+.18,.19,d+.18,white)
- }
- p.box(0,4.94,-11,16,11,3.6,ochre)
- p.box(0,13.52,-13,7.5,6.28,7.4,cement)
- p.box(0,16.81,-13,8.1,.36,8,slate)
- art.level('public',1100)
- p.box(0,5.51,-9.16,13.9,8.85,.16,glass,0,0,1)
- for(let i=-6;i<=6;i++)p.box(i*1.15,5.51,-9,.1,8.9,.17,frame)
- for(let i=0;i<6;i++)p.box(0,1.15+i*1.75,-9,14,.11,.2,frame)
- p.box(0,3.62,-8.3,15,.32,2.56,white)
- p.sign(0,4.25,-8.77,12,.86,'ОКТЯБРЬСКИЕ ВАННЫ',frame,white)
- for(let i=0;i<7;i++)p.box(0,.08+i*.15,-7.36-i*.17,14,.18,3.9-i*.34,cement)
- for(const [x,z] of [[-19,.5],[18,0]]){
-  for(const y of [2.18,5.1,8]){
-   for(let j=-2;j<=2;j++)p.box(x+j*2,y,z+.05,1.51,1.96,.17,glass,0,0,1)
-   p.box(x,y-1.08,z+.08,11.8,.14,.24,white)
-  }
- }
- const east=p.frame(24,0,-31,-Math.PI/2)
- for(let u=-28;u<=28;u+=3.5)for(const y of [2.18,5.1,8])
-  east.box(u,y,.05,2.22,2,.16,glass,0,0,1)
- const face=p.frame(0,13.57,-9.19)
- face.box(0,0,0,5.2,5.2,.36,iron)
- face.box(0,0,.21,4.86,4.86,.09,'#f2ecda')
- for(let i=0;i<12;i++){
-  const a=i*Math.PI/6
-  face.box(2.05*Math.sin(a),2.05*Math.cos(a),.29,.14,.47,.08,iron,0,-a)
- }
- face.box(0,0,.51,.24,.24,.12,iron)
- face.rod(0,0,.36,1.38,0,.36,.17,iron)
- face.rod(0,0,.46,1.89,0,.46,.105,iron)
-}
 export function beshtau(art,height){
  row(art,height,false)
  row(art,height,true)
- baths(art,height)
+ octBaths(art,height)
  art.identify(null)
 }

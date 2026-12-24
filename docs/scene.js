@@ -1,4 +1,9 @@
-import {addressStyles,prepareAddresses,addressFront,sevenStars} from './address-buildings.js?v=5'
+import {solShalyapin} from './sol-shalyapin.js?v=1'
+import {marketFacades} from './market-facades.js?v=2'
+import {shaumyanFront,polyClinicFront,greenPark} from './shaumyan-clinic.js?v=1'
+import {industrialStyle,industrialFront,northPins} from './industrial.js?v=5'
+import {yarEstateBuildings,renderYarEstate} from './yar-estate.js?v=1'
+import {addressStyles,prepareAddresses,addressFront,sevenStars,stoneFront} from './address-buildings.js?v=10'
 import {churchBuildings,registerChurches,renderChurches} from './churches.js?v=3'
 import {addBlocks,blockStyle,blockDetails} from './city-corrections.js?v=207'
 import {pedestrianSpeech} from './pedestrianSpeech.js?v=1'
@@ -138,8 +143,8 @@ import {woodStreet,prepareWood,paintWood,woodLamp} from './woodStreet.js?v=2'
 import {woodWall} from './woodWall.js?v=1'
 import {woodGate,paintWoodGate,woodBays} from './woodGate.js?v=1'
 import {woodTrees} from './woodTrees.js?v=1'
-import {lakeBays,lakeWalks,paintLake,lakeRoof,lakeWall,prepareLake} from './lakeStreet.js?v=1'
-import {lakeEast} from './lakeEast.js?v=1'
+import {lakeBays,lakeWalks,paintLake,lakeRoof,lakeWall,prepareLake} from './lakeStreet.js?v=2'
+import {lakeEast} from './lakeEast.js?v=2'
 import {lakePark} from './lakePark.js?v=1'
 import {lakeTrees} from './lakeTrees.js?v=1'
 import {ostBays,ostWalks,paintOst,ostStreet,ostRoof,ostWall,prepareOst} from './ostStreet.js?v=1'
@@ -210,11 +215,11 @@ import {linWest} from './linWest.js?v=1'
 import {linGast} from './linGast.js?v=1'
 import {linHill} from './linHill.js?v=1'
 import {linBays,linWalks,paintLin,linSigns} from './linStreet.js?v=1'
-import {gubNorth} from './gubNorth.js?v=1'
+import {gubNorth} from './gubNorth.js?v=3'
 import {gubMiddle} from './gubMiddle.js?v=1'
 import {gubSouth} from './gubSouth.js?v=1'
 import {gubBays,gubWalks,paintGub} from './gubStreet.js?v=1'
-import {kuiNorth} from './kuiNorth.js?v=1'
+import {kuiNorth} from './kuiNorth.js?v=2'
 import {kuiMiddle} from './kuiMiddle.js?v=1'
 import {kuiSouth} from './kuiSouth.js?v=1'
 import {kuiBays,kuiWalks,paintKui} from './kuiStreet.js?v=1'
@@ -286,8 +291,8 @@ import {oktFront} from './oktFront.js?v=2'
 import {odesFront} from './odesFront.js?v=1'
 import {liebFront} from './liebFront.js?v=1'
 import {oktStreet,oktBays,paintOkt,oktWalks} from './oktStreet.js?v=1'
-import {marketFront} from './marketFront.js?v=1'
-import {gubinEdge} from './gubinEdge.js?v=1'
+import {marketFront} from './marketFront.js?v=2'
+import {gubinEdge} from './gubinEdge.js?v=2'
 import {kuibEdge} from './kuibEdge.js?v=1'
 import {marketStreet,marketBays,paintMarket,marketWalks} from './marketStreet.js?v=1'
 import {darFront} from './darFront.js?v=1'
@@ -296,7 +301,7 @@ import {yarSouth} from './yarSouth.js?v=1'
 import {darStreet,darBays,paintDar} from './darStreet.js?v=1'
 import {lerFront} from './lerFront.js?v=1'
 import {gagFront} from './gagFront.js?v=1'
-import {yarFront} from './yarFront.js?v=1'
+import {yarFront} from './yarFront.js?v=2'
 import {lerStreet,lerBays,paintLer,lerWalks} from './lerStreet.js?v=1'
 import {kolFront} from './kolFront.js?v=2'
 import {sapFront} from './sapFront.js?v=1'
@@ -408,7 +413,7 @@ import {lowerWalk,paintLowerWalk,walkClear,centreWalks} from './lowerWalk.js?v=6
 import {mainBaths} from './mainBaths.js?v=2'
 import {vysota,vysotaFootprints} from './vysota.js?v=2'
 import {resortFronts} from './resortFronts.js?v=1'
-import {beshtau} from './beshtau.js?v=350'
+import {beshtau} from './beshtau.js?v=352'
 import {northExit,paintExit} from './northExit.js?v=1'
 import {fuel1b,paintFuel1b} from './fuel1b.js?v=1'
 import {paintMemorial} from './medicMemorial.js?v=2'
@@ -416,8 +421,8 @@ import {kurortNorth,paintKurortNorth,paintShopSquare} from './kurortNorth.js?v=5
 import {venice} from './venice.js?v=5'
 import {entry,paintEntry} from './podkumok.js?v=2'
 import {gate161,paintGate161} from './gate161.js?v=1'
-import {chapel163,paintChapel163} from './chapel163.js?v=1'
-import {palace140,paintPalace140} from './palace140.js?v=1'
+import {chapel163,paintChapel163} from './chapel163.js?v=3'
+import {palace140,paintPalace140} from './palace140.js?v=2'
 import {pobedy151,paint151,bays151,liftPaths151} from './pobedy151.js?v=1'
 import {over151,paintOver151} from './over151.js?v=1'
 import {fuel151,paintFuel151} from './fuel151.js?v=1'
@@ -537,7 +542,7 @@ function renderStreet(){
 }
 let obstacles,walkers,nearCars,updateBoulevardPair,fountainAmbience,horn,passerbySpeech
 const rideNotice=document.getElementById("rideNotice")
-import {busTerminal,busTerminalAlias,drawTerminal,prepareTerminal,terminalBays,terminalBuilding,terminalView,terminalWalks} from './bus-terminal.js?v=350'
+import {busTerminal,busTerminalAlias,drawTerminal,prepareTerminal,terminalBays,terminalBuilding,terminalView,terminalWalks} from './bus-terminal.js?v=351'
 import {isZmkBuilding,paintZmk,zmk} from './zmk.js?v=2'
 import {airTour,eagleTour,groundTour} from './tour.js?v=131'
 import {orbitPath} from './orbit.js?v=12'
@@ -548,7 +553,7 @@ const seasons=['summer','winter','spring','fall']
 const seasonMonths={spring:3,summer:6,fall:9,winter:0}
 let sky,weather,pins,season='summer',winter=false
 import {register} from './catalog.js?v=352'
-import {miraBuildings,miraQuarter,paintMiraQuarter} from './mira-quarter.js?v=2'
+import {miraBuildings,miraQuarter,paintMiraQuarter} from './mira-quarter.js?v=3'
 import {krepostMuseum,museumGatePassage} from './krepost-museum.js?v=2'
 import {krepostSanatorium,krepostBuildings} from './krepost-sanatorium.js?v=3'
 import {pioneersBuilding,pioneersHouse} from './pioneers.js?v=1'
@@ -564,24 +569,24 @@ import {pobedy124} from './pobedy124.js?v=1'
 import {pobedy134} from './pobedy134.js?v=1'
 import {pobedy157Style,pobedy157Front,pobedy157Grade} from './pobedy157.js?v=1'
 import {prepareLeninSanatoria,leninSanatoria,leninSanatoriaGrade,leninSanatoriumBuildings} from './leninSanatoria.js?v=1'
-import {prepareClassicSanatoria} from './classicSanatoria.js?v=1'
+import {prepareClassicSanatoria} from './classicSanatoria.js?v=2'
 import {prepareVillaSanatoria,villaSanatoriumGrade,villaSanatoriumClear} from './villaSanatoria.js?v=1'
 import {prepareHillsideSanatoria,hillsideSanatoriaGrade,hillsideSanatoria,hillsideBuildings} from './hillsideSanatoria.js?v=1'
 import {prepareCentralResorts,centralResortGrade} from './centralResorts.js?v=4'
 import {prepareHillSanatoria,hillSanatoriumGrade} from './hillSanatoria.js?v=1'
-import {parkSanatoriumGrade,prepareParkSanatoria} from './parkSanatoria.js?v=1'
-import {dress} from './architecture.js?v=32'
+import {parkSanatoriumGrade,prepareParkSanatoria} from './parkSanatoria.js?v=4'
+import {dress} from './architecture.js?v=36'
 import {ranges,lakeBed,borgustan} from './ranges.js?v=350'
 import {waterfront} from './waterfront.js?v=37'
-import {landmarks,sportsGrade,sites} from './landmarks.js?v=365'
+import {landmarks,sportsGrade,sites} from './landmarks.js?v=367'
 import {approachView,approachStep} from './map-approach.js?v=2'
 import {stationHands,cityClocks} from './moscow-clock.js?v=134'
-import {pineWalks,middleParkClear,prepareMiddlePark,pineGrade} from './middle-park.js?v=368'
+import {pineWalks,middleParkClear,prepareMiddlePark,pineGrade} from './middle-park.js?v=369'
 import {raduga,radugaClear} from './raduga.js?v=2'
 import {prepareMoscowJinal,moscowJinalGround,moscowJinalGrade,moscowJinalClear} from './moscowJinal.js?v=8'
 import {jinalStreet,paintJinalStreet} from './jinalStreet.js?v=1'
 import {prepareElectronicsNarzan,paintElectronicsNarzan,electronicsNarzanClear,electronicsNarzanGrade,electronicsNarzanBlocked,electronicsNarzanWater} from './electronicsNarzan.js?v=4'
-import {prepareResortCampus,leonidovGrade,leonidovClear} from './resort-campus.js?v=3'
+import {prepareResortCampus,leonidovGrade,leonidovClear} from './resort-campus.js?v=4'
 import {readAsset,readImage} from './asset-store.js?v=1'
 import {cableway} from './cableway.js?v=1'
 let updateCable
@@ -1786,6 +1791,9 @@ function registerDistricts(){
  for(const [id,n,x,z,r,a,level,wall,roof,front,accent,label,alias] of [
  [241,'Межрайонный родильный дом',-1955,-302,140,.35,5,'eee3d7','919ea2',1,'#417c89','РОДИЛЬНЫЙ ДОМ','роддом Кутузова 48а'],
  [1113,'Гинекологическое отделение',-2037,-317,82,1.96,3,'ead6bb','936553',0,'#527982','ГИНЕКОЛОГИЯ','гинекология роддом Кутузова 48а'],
+ [3544,'Детская художественная школа им. Н. А. Ярошенко',-498,-513,74,.16,2,'e7d4bb','687978',2,'#754539','ХУДОЖЕСТВЕННАЯ ШКОЛА','Чкалова 69 69Б'],
+ [2522,'Кисловодский институт экономики и права',-934,-765,99,.66,3,'e2d6c2','8a7e74',12,'#375675','ИНСТИТУТ ЭКОНОМИКИ И ПРАВА','Розы Люксембург 42'],
+ [3169,'Начальная школа № 2',-353,-1843,109,.57,2,'e4ddca','879b9d',18,'#795644','НАЧАЛЬНАЯ ШКОЛА № 2','Ленинградская 22'],
  [198,'Городская поликлиника №1',-374,-437,102,-1.32,4,'e4d7b8','9c9b95',3,'#267452','ГОРОДСКАЯ ПОЛИКЛИНИКА №1','Первомайский проспект 10 поликлиника 1'],
  [1684,'Городская стоматологическая поликлиника',-201,-428,56,-1.12,2,'eee4cd','7c8a83',3,'#32678c','СТОМАТОЛОГИЯ','Курортный бульвар 7 стоматология'],
  [1539,'Курортная поликлиника',-208,-210,73,-1.34,3,'edcf93','697978',4,'#55483c','КУРОРТНАЯ ПОЛИКЛИНИКА','Курортный бульвар'],
@@ -1817,7 +1825,7 @@ function registerDistricts(){
 function districtDetails(entry,b,id,base,top){
  const [,,floors,,,a]=b,h=top-base,step=h/floors,{accent,label}=entry
  const white='#fcf8ed',glass=id===2825?'#365771':'#527084',stone='#ada698'
- const school=id===4273,education=id===287||id===12600,classic=id===1539,shop=id===3130||id===2825,bank=id===3136
+ const school=id===4273||id===3169,education=id===287||id===12600||id===2522||id===3544,classic=id===1539,shop=id===3130||id===2825,bank=id===3136
  const width=id===198?13:id===185?12:shop?11:education?11:school?5:8
  let area=0,front
  for(let j=0;j<a.length-2;j+=2)area+=a[j]*a[j+3]-a[j+1]*a[j+2]
@@ -1937,6 +1945,7 @@ function buildings(){
  const groups=new Map()
  for(let id=0;id<city.b.length;id++){
   let [k,h,f,src,title,a]=city.b[id],pts=[]
+  if(yarEstateBuildings.has(id))continue
   if(churchBuildings.has(id)||src==='church')continue
   const engelsStyle=engelsFrontStyle[id]
   if(engelsStyle){
@@ -1952,8 +1961,8 @@ function buildings(){
   if(krepostBuildings.has(id)||hillsideBuildings.has(id)||leninSanatoriumBuildings.has(id)||id===1594||id===2755||id===1680||id===2819||id===12653||id===12654||id===12655||id===12656||id===12667)continue
   if(id===3725||id===3726||id===3728||id===15165||id===15166)continue
   if(id===2260||id===1691||id===147||id===195||id===12664||id===1788||id===238||id===286||id===1625||id===2289||id===3462||id===1781||id===1540||id===2288||id===1636||id===1724||id===1711)continue
-  if(title==="Плаза"&&k==="spa"||[1592,1535,1585,2273,3139,15076,2565,2678,4300,5501,15070,15069,1802,290,288,207,1593,3592,5360,5357,1794,2793,12670,2276,137].includes(id))continue
-  if([2367,7930,2859,4028,17,3660,1679,2801,190,1677,1608,3514,3515,1674,3516,3518,3998,1670,1584,1578,1581,17508,3225,3226,3227,15484,1542,1543,1544,1620,2269,2270,15447,1541,16929,1586,2364,2365,1686,1681,1688,1678,1675,15276,106,11266,3455,3456,13849,8,3452,3671,11546,11547,11548,11549,17507,5369,11394].includes(id))continue
+  if(title==="Плаза"&&k==="spa"||[1592,1535,1585,2273,3139,15076,2565,2678,4300,5501,15070,15069,15071,1802,290,288,207,1593,3592,5360,5357,1794,2793,12670,2276,137].includes(id))continue
+  if([2367,7930,2859,4028,17,3660,1679,2801,190,1677,1608,3514,3515,1674,3516,3518,3998,1670,1584,1578,1581,17508,3225,3226,3227,15484,1542,1543,1544,1620,2269,2270,15447,1541,16929,1586,1671,12008,3454,2364,2365,1686,1681,1688,1678,1675,15276,106,11266,3455,3456,13849,8,3452,3671,11546,11547,11548,11549,17507,5369,11394].includes(id))continue
   if(id===pyatCornerBuilding||vysotaFootprints.has(id)||isZmkBuilding(id)||castleBuildings.has(id))continue
   if(id===pioneersBuilding||miraBuildings.has(id)||narzanBuildings.has(id))continue
   if(id===3461||id===1790)continue // Detailed gatehouse and tea house
@@ -2003,6 +2012,7 @@ function buildings(){
   if(id===3528){city.b[id][2]=f=3;city.b[id][1]=h=9.8} // Krasnoarmeyskaya 9
   let entry=atlas.facades.get(id)
   if(entry?.civic)continue
+  if(id===1694||id===1797){solShalyapin(art,id,city.b[id],height);continue}
   if(entry){
    k=entry.district||entry.clinic||entry.rec.k==='sight'?'public':entry.rec.k
    city.b[id][0]=k
@@ -2020,7 +2030,9 @@ function buildings(){
    const datum=entry.campus.datum??entry.campus
    base=height(datum.x,datum.z);top=base+h;low=min(low,base-1)
   }
+  if(id===3124)top=base+6.7
   const address=addressStyles.get(id)
+  const industry=industrialStyle(id,city.b[id])
   const block=blockStyle(title)
   if(id===1760)stationOffice(art,base)
   const tower=id===2839&&title==='улица 40 лет Октября 6'
@@ -2043,14 +2055,15 @@ function buildings(){
   if(entry){
    color.set('#'+entry.wall);roof.set('#'+entry.roof)
    if(id===1723)color.set("#edece6")
-   if(entry.district)districtDetails(entry,city.b[id],id,base,top)
+   if(id===198)polyClinicFront(art,city.b[id],base,top,height)
+   else if(entry.district&&id!==2825)districtDetails(entry,city.b[id],id,base,top)
    else if(entry.clinic){
     if(!entry.campus)hospitalDetails(entry,city.b[id],base,top)
    }
    else if(id!==1569&&id!==1567)dress(art,entry,city.b[id],id,base,top,height,d.r,city.b)
   }
   const pobedyStyle=pobedy157Style[id]
-  const localRoof=address?.roof??block?.roof??pobedyStyle?.roof??upperKutFinishes[id]?.roof??({3666:'#787a77',2:'#7d8587',9:'#bcbdb8',1782:'#284e87',2569:'#687777',[terminalBuilding]:'#7e8683'})[id]??engelsStyle?.roof??osipStyle?.roof??({12062:'#724335',7894:'#6f5651',7895:'#94374e',7896:'#756460',16435:'#777573',16436:'#85847c',7902:'#a4503c',1569:"#7d3036",1567:"#686568"})[id]??villaRoofs[id]??(id===1752?'#74665e':id===3578?'#684537':id===3524?'#777974':lakeRoof[id]??ostRoof[id]??kirRoof[id]??zanRoof[id]??medRoof[id]??octRoof[id]??erRoof[id]??lomRoof[id]??podRoof[id]??(id===16589?'#ad4134':voyRoof(id))),localWall=address?.wall??pobedyStyle?.wall??upperKutFinishes[id]?.wall??engelsStyle?.wall??osipStyle?.wall??({2:'#b0b4b1',9:'#e7e6df',[terminalBuilding]:'#969c9a',12062:'#f5f2e4',7894:'#afa394',7895:'#eee7d8',7896:'#b8b5a7',16435:'#eee9e0',1569:"#b54d58",1567:"#bcb0a1"})[id]??villaWalls[id]??(id===1752?'#f3ede4':kolColors[id]??clinicColors[id]??mirColors[id]??(id===7918?'#dd9a67':id===15662?'#d6b061':id===1642?'#e4d9bf':lakeWall[id]??ostWall[id]??kirWall[id]??zanWall[id]??medWall[id]??octWall[id]??erWall[id]??lomWall[id]??podWall[id]??voyWall(id)))
+  const localRoof=({12588:'#687d80',4275:'#765347'})[id]??industry?.roof??address?.roof??block?.roof??pobedyStyle?.roof??upperKutFinishes[id]?.roof??({3666:'#787a77',2:'#7d8587',9:'#bcbdb8',1782:'#284e87',2569:'#687777',[terminalBuilding]:'#7e8683'})[id]??engelsStyle?.roof??osipStyle?.roof??({12062:'#724335',7894:'#6f5651',7895:'#94374e',7896:'#756460',16435:'#777573',16436:'#85847c',7902:'#a4503c',1569:"#7d3036",1567:"#686568"})[id]??villaRoofs[id]??(id===1752?'#74665e':id===3578?'#684537':id===3524?'#777974':lakeRoof[id]??ostRoof[id]??kirRoof[id]??zanRoof[id]??medRoof[id]??octRoof[id]??erRoof[id]??lomRoof[id]??podRoof[id]??(id===16589?'#ad4134':voyRoof(id))),localWall=({2581:'#914c39',2679:'#b1a092',2680:'#ae977b',12588:'#c6c0ad',3124:'#cda98e',198:'#e6dfd0'})[id]??industry?.wall??address?.wall??pobedyStyle?.wall??upperKutFinishes[id]?.wall??engelsStyle?.wall??osipStyle?.wall??({2:'#b0b4b1',9:'#e7e6df',[terminalBuilding]:'#969c9a',12062:'#f5f2e4',7894:'#afa394',7895:'#eee7d8',7896:'#b8b5a7',16435:'#eee9e0',1569:"#b54d58",1567:"#bcb0a1"})[id]??villaWalls[id]??(id===1752?'#f3ede4':kolColors[id]??clinicColors[id]??mirColors[id]??(id===7918?'#dd9a67':id===15662?'#d6b061':id===1642?'#e4d9bf':lakeWall[id]??ostWall[id]??kirWall[id]??zanWall[id]??medWall[id]??octWall[id]??erWall[id]??lomWall[id]??podWall[id]??voyWall(id)))
   if(localRoof)roof.set(localRoof)
   if(localWall)color.set(localWall)
   const wallTone=['#e3dbca','#c4b8aa','#e4dfd4','#cac1ae','#d2b7a0','#d3cabe','#ded6c9']
@@ -2058,15 +2071,17 @@ function buildings(){
   function vertex(p,y,u,v,col){g.p.push(p.x,y,p.y);g.uv.push(u,v);g.rgb.push(col.r,col.g,col.b)}
   let begin=g.rgb.length
   const tris=T.ShapeUtils.triangulateShape(pts,[])
-  if(id===3666||id===1760||address||block||tower||id===2||id===9||pobedyStyle?.flat||id===terminalBuilding||engelsStyle?.flat||entry||rounded||lakeWall[id]||clinicColors[id]||mirColors[id]||id===7918||id===15662||id===1642||id===4564||id===6186||id===3469){
+  if(id===2581||id===2679||id===2680||id===12588||id===3271||id===15652||id===3666||id===1760||(industry&&!industry.house)||address?.flat||block||tower||id===2||id===9||pobedyStyle?.flat||id===terminalBuilding||engelsStyle?.flat||(entry&&id!==3169&&id!==3544)||rounded||lakeWall[id]||clinicColors[id]||mirColors[id]||id===7918||id===15662||id===1642||id===4564||id===6186||id===3469){
    for(const tri of tris)for(const j of tri)vertex(pts[j],top,0,0,roof)
   }else{
-   roofscape(pts,tris,id,k,f,(p,h)=>vertex(p,top+h,0,0,roof))
+   roofscape(pts,tris,id,address&&!address.flat?'other':k,address&&!address.flat?3:f,(p,h)=>vertex(p,top+h,0,0,roof))
   }
   for(let i=begin;i<g.rgb.length;i+=9)g.ids.push(id)
   g.roofs.push([begin,g.rgb.length,roof,new C(localRoof??(id===8659||id===8660||id===8684?'#a4a5a2':id===8617?'#764d3a':id===8561?'#797c7b':id===8556?'#938a7b':id===8831?'#ad4932':id===8832||id===8833?'#979da2':entry?roofs[id]||'#'+entry.roof:roofTone(id,a)))])
   if(id===2)pobedy124(art,city.b[id],base,top,height)
-  const customEdges=id===3666?sevenStars(art,base,a):address?addressFront(art,id,city.b[id],base,top):block?blockDetails(art,city.b[id],base,top,block):id===9?pobedy134(art,a,base,top,height)
+  const customEdges=[2581,2679,2680].includes(id)?stoneFront(art,city.b[id],id,base,top):id===3124?greenPark(art,city.b[id],base,top,height)
+   :id===3271||id===15652?shaumyanFront(art,city.b[id],base,top)
+   :industry?industrialFront(art,city.b[id],id,base,top,industry):id===3666?sevenStars(art,base,a):address?addressFront(art,id,city.b[id],base,top):block?blockDetails(art,city.b[id],base,top,block):id===9?pobedy134(art,a,base,top,height)
    :pobedyStyle?pobedy157Front(art,id,a,base,top,height)
    :engelsStyle?engelsFront(art,id,a,base,top):osipStyle?osipFront(art,id,a,base,top,height):null
   const wallStart=g.rgb.length
@@ -2085,7 +2100,7 @@ function buildings(){
     if(j===3||j===10)q=q.clone().lerp(p,2.68/p.distanceTo(q))
     if(j===4||j===11)p=p.clone().lerp(q,2.68/p.distanceTo(q))
    }
-   const plain=id===1760||tower||id===2||id===terminalBuilding||customEdges?.has(j)||entry||(id===2775&&(j<=9||j>=20))||rounded||lakeWall[id]||(kolColors[id]&&q.x>p.x&&q.y>=p.y)
+   const plain=id===12588||id===1713||id===1715||id===1760||tower||id===2||id===terminalBuilding||customEdges?.has(j)||entry||(id===2775&&(j<=9||j>=20))||rounded||lakeWall[id]||(kolColors[id]&&q.x>p.x&&q.y>=p.y)
    let len=p.distanceTo(q),w=round(len/3.6)/8
    if(!len)continue
    for(let [a1,u,y,v] of [[p,0,base,0],[q,w,base,0],[q,w,top,f/8],[q,w,top,f/8],[p,0,top,f/8],[p,0,base,0]])vertex(a1,y,plain?0:seed+u,plain?0:seed+v,color)
@@ -2183,6 +2198,7 @@ function grow(){
   if(insideFleetYard(x,z)||meadow(x,z)||walkClear(x,z)||hypot(x+192,z+22)<8||castleTreeClear(x,z))continue
   if(x===-261&&z===-492||x===-259&&(z===-511||z===-486))continue
   if(x===846&&z===-4985||x===821&&z===-4969||x===834&&z===-4995||z===-5014&&(x===839||x===843)||x===850&&z===-5029)continue
+  if(hypot(x-698,z+4569)<13||hypot(x-680,z+4550)<12)continue
   if(x===207&&z===-2558||x===752&&z===-4568)continue
   if(x>600&&x<630&&z< -4062&&z> -4098||x>545&&x<605&&z< -4129&&z> -4178)continue
   if(abs(x+46)<60&&abs(z+1820)<65&&lyceumPaving(x,z))continue
@@ -2755,6 +2771,7 @@ async function setup(){
  art=studio(scene);terrain();mountains=ranges(scene,ridgeData,height)
  await paintStep(72)
  buildings()
+ renderYarEstate(art,height,city.b,atlas)
  renderChurches(art,height,atlas)
  raduga(art,height,atlas.keys.get('r38').n)
  busDistrict(scene,art,height)
@@ -2885,6 +2902,7 @@ async function setup(){
  for(const build of [sanRed,sanWall,sanTrail,healingCourt,villaFour,villaTower,villaWest,parkGate,dzerGate,greenStreet,parkCafe,fortYard,clinicDrive,clinicCourt,chapelGate,ermGate,mirWall,mirGarden,sapLane,mirPlaza,rowStreet,rowShops,rowSha,rowEsk,gorGate,gorLane,gorSouth,gorWalk,luchTunnel,luchBend,luchCanopy,luchGrove,luchService,safCourt,safIron,safNorth,safPost,galleryCourt,hotelCourt,kurzalCourt,rebDetail])build(art,height,d.r,d.p,city.b)
  for(const build of [kurgStreet,kurgWest,kurgMid,kurgEast])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [interStreet,interEdge,elbrEdge,oktFront,odesFront,liebFront,oktStreet])build(art,height,d.r,d.p,city.b,lampSites)
+ marketFacades(art,height,city.b)
  for(const build of [marketFront,gubinEdge,kuibEdge,marketStreet])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [darFront,gagSouth,yarSouth,darStreet])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [lerFront,gagFront,yarFront,lerStreet])build(art,height,d.r,d.p,city.b,lampSites)
@@ -4670,6 +4688,13 @@ async function start(){
  city.trees.push(801,-4502,809,-4496,800,-4487,810,-4479,817,-4470,829,-4474,837,-4472,807,-4516,818,-4526,829,-4528,845,-4520,855,-4513)
  prepareBusDistrict(city)
  prepareTerminal(city)
+ for(const [id,row] of city.b.entries())if(row[0]!=='private'&&industrialStyle(id,row))row[0]='public'
+ city.b[14876].splice(0,4,'public',4.7,1,'model')
+ city.b[3271].splice(0,4,'apart',13.5,4,'model')
+ city.b[12588].splice(0,4,'public',11,1,'model')
+ city.b[3544].splice(0,4,'public',7.3,2,'model')
+ city.b[3169].splice(0,4,'public',7.3,2,'model')
+ city.b[2680].splice(0,4,'apart',12.9,4,'model')
  prepareHospitalPaths(d)
  alignKislovodskayaBridgePaths(d)
  alignParkCrossings(d)
@@ -4690,6 +4715,7 @@ async function start(){
  const terminalEntry=places.find(p=>p[0]===busTerminal)
  if(terminalEntry)terminalEntry.splice(1,2,...terminalView.slice(0,2))
  places.push([fleetYard,...yardView.slice(0,2),'sight'],[busTerminalAlias,...terminalView.slice(0,2),'pin'])
+ northPins(places)
  atlas=register(city,places)
  prepareKavkazHotel(city,atlas,places)
  prepareMayrveda(city,atlas,places)

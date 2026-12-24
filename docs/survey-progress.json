@@ -12616,7 +12616,7 @@
     "r39": {
       "name": "Санаторий «Узбекистан»",
       "category": "spa",
-      "at": "2026-12-24T11:02:02.809Z",
+      "at": "2026-12-24T22:54:56.973Z",
       "camera": [
         -104,
         646,
@@ -12624,15 +12624,15 @@
         1.13,
         0.37
       ],
-      "note": "Переработаны три корпуса, парапеты, лестница, пандус и посадки вдоль входа. Рисунок мозаики и дворовые фасады оценочные.",
+      "note": "Восстановлены ворота, купол, панно, лестница и парапеты. Расположение входов оценочное.",
       "sources": [
         [
-          "Фотографии",
-          "https://www.kurort26.ru/sanatorium/kislovodsk/uzbekistan/"
+          "Галерея",
+          "https://uzbekistan-kmv.ru/gallery"
         ],
         [
-          "План объекта",
-          "https://www.yalta.uz/uploads/2025/04/biznes-plan-kslv.pdf#page=4"
+          "Этажность",
+          "https://narzantravel.ru/sanatorii-uzbekistan-kislovodsk/"
         ]
       ]
     },
@@ -12796,30 +12796,30 @@
     "r58": {
       "name": "Санаторий «Смена»",
       "category": "spa",
-      "at": "2026-12-24T11:07:01.837Z",
+      "at": "2026-12-24T22:54:56.973Z",
       "camera": [
         860,
         -288,
         142,
-        0.14,
+        -0.25,
         0.41
       ],
-      "note": "Арочные лоджии трёхэтажного крыла, качели и клумбы. Расстановка во дворе оценочная.",
+      "note": "Уточнены павильон, галерея, козырёк, ограждения, выступ и двор. Привязка к корпусам ориентировочная.",
       "sources": [
         [
-          "Фотографии",
+          "Фото",
           "https://www.kurort26.ru/sanatorium/kislovodsk/smena/gallery/"
         ],
         [
-          "Дополнительный ракурс",
-          "https://bronkmv.ru/sanatorii-kislovodska/sanatorij-smena-kislovodsk/"
+          "Галерея",
+          "https://sanatorex.ru/hotels/smena-kislovodsk/gallery"
         ]
       ]
     },
     "r59": {
       "name": "Санаторий «Кисловодск»",
       "category": "spa",
-      "at": "2026-12-24T11:07:01.837Z",
+      "at": "2026-12-24T22:54:56.973Z",
       "camera": [
         1029,
         -265,
@@ -12827,15 +12827,11 @@
         0.11,
         0.41
       ],
-      "note": "Белый криволинейный фасад, балконы, ступени и фонтан по архивным снимкам. Современное состояние требует сверки.",
+      "note": "Уточнены лоджии, пилоны и вход по архивным снимкам. Вид после реконструкции требует проверки.",
       "sources": [
         [
-          "Фотографии",
-          "https://etoretro.ru/pic60040.htm"
-        ],
-        [
-          "Дополнительный ракурс",
-          "https://etoretro.ru/pic61849.htm"
+          "Архив",
+          "https://etoretro.ru/pic99033.htm"
         ]
       ]
     },
@@ -13347,19 +13343,23 @@
     "r62": {
       "name": "Санаторий «Красные Камни»",
       "category": "spa",
-      "at": "2026-12-24T11:23:43.342Z",
+      "at": "2026-12-24T22:45:36.742Z",
       "camera": [
-        809,
-        138,
-        137,
-        2.78,
-        0.36
+        800,
+        180,
+        68,
+        -0.4,
+        0.43
       ],
-      "note": "Проверены общий силуэт главного корпуса, верхний ярус и выступающие карнизы. Для обратной стороны и боковых крыльев нужна дополнительная сверка.",
+      "note": "Выход обращён к парку, добавлен подход от дорожки. Уточнены окна, колонны и памятник Ленину. Положение ступеней оценочное.",
       "sources": [
         [
-          "Галерея",
+          "Фотографии санатория",
           "https://red-stones.ru/o-sanatorii/fotogalereya/"
+        ],
+        [
+          "Памятник Ленину",
+          "https://commons.wikimedia.org/wiki/File:Lenin_at_Krasnie_Kamni.jpg"
         ]
       ]
     },
@@ -14023,25 +14023,775 @@
       ]
     },
     "shaumyan31": {
-      "name": "Улица Шаумяна, 31/33",
+      "name": "Грин Парк · Шаумяна, 31/33",
       "category": "apart",
-      "at": "2026-12-24T21:33:02.703Z",
+      "at": "2026-12-24T22:45:36.742Z",
       "camera": [
-        -575,
-        -157,
-        177,
-        1.21,
-        0.49
+        -577,
+        -153,
+        156,
+        0.73,
+        0.52
       ],
-      "note": "Сверены ступенчатые карнизы, светло-розовая отделка и тёмные оконные блоки. Число этажей уточнено по видимой части фасада, дворовая сторона требует проверки.",
+      "note": "Вместо единого низкого дома сделаны три корпуса с террасами, арками и внутренним двором. Высота оценочная.",
       "sources": [
         [
-          "Панорама",
-          "https://yandex.com/maps/11062/kislovodsk/?l=stv%2Csta&panorama%5Bpoint%5D=42.713142%2C43.901422&panorama%5Bdirection%5D=251%2C0&panorama%5Bfull%5D=true"
+          "Двор",
+          "https://greenpark26.ru/greenpark/a/307/photo/a8.jpg"
         ],
         [
-          "Апартаменты",
-          "https://travel.yandex.ru/hotels/kislovodsk/shaumiana-31-33-411045163/"
+          "Уличный фасад",
+          "https://www.greenpark26.ru/parts/img/jk/1.jpg"
+        ]
+      ]
+    },
+    "chapel163": {
+      "name": "Часовня на въезде в Кисловодск",
+      "category": "heritage",
+      "at": "2026-12-24T22:45:36.742Z",
+      "camera": [
+        698,
+        -4569,
+        48,
+        1.26,
+        0.59
+      ],
+      "note": "По трём ракурсам уточнены полукруглые выступы, ступени, окна, карнизы и золочёные своды. Рисунок иконы условный.",
+      "sources": [
+        [
+          "Соборная галерея",
+          "https://sobory.ru/article/?object=28088"
+        ]
+      ]
+    },
+    "palace140": {
+      "name": "Дворец торжеств · проспект Победы, 140А",
+      "category": "food",
+      "at": "2026-12-24T22:45:36.742Z",
+      "camera": [
+        763,
+        -4555,
+        57,
+        -1.32,
+        0.29
+      ],
+      "note": "На фасаде появились стрельчатые окна, балкон, навес и вывеска White Horse. Размеры по контуру и снимку сверху.",
+      "sources": [
+        [
+          "Фотография входа",
+          "https://white-horse.clients.site/"
+        ],
+        [
+          "Снимок сверху · Esri World Imagery",
+          "https://www.arcgis.com/apps/mapviewer/index.html?basemap=satellite&center=42.729514,43.940992&level=18"
+        ]
+      ]
+    },
+    "restaurant140": {
+      "name": "Снежный барс · проспект Победы, 140",
+      "category": "food",
+      "at": "2026-12-24T22:45:36.742Z",
+      "camera": [
+        788,
+        -4607,
+        67,
+        -1.29,
+        0.48
+      ],
+      "note": "Выделен отдельный корпус по адресу ресторана. Подтверждены адрес и форма крыши. Окна, оформление входа и вывеска ориентировочные.",
+      "sources": [
+        [
+          "Адрес ресторана",
+          "https://kislovodsk.su/restorans/restoran-snezhnyy-bars/"
+        ],
+        [
+          "Снимок сверху · Esri World Imagery",
+          "https://www.arcgis.com/apps/mapviewer/index.html?basemap=satellite&center=42.729825,43.941460&level=18"
+        ]
+      ]
+    },
+    "busTerminal": {
+      "name": "Автовокзал · Промышленная, 4",
+      "category": "transport",
+      "at": "2026-12-24T22:45:36.742Z",
+      "camera": [
+        987,
+        -5264,
+        68,
+        1.25,
+        0.36
+      ],
+      "note": "По снимкам уточнены площадь, перрон, торец здания, вентиляция, стойка с часами и двускатная кровля.",
+      "sources": [
+        [
+          "Вид с площади",
+          "https://nashaplaneta.net/europe/russia/stavropolskiy-krai-kislovodsk-kak-dobratsa_en"
+        ],
+        [
+          "Снимок сверху · Esri World Imagery",
+          "https://www.arcgis.com/apps/mapviewer/index.html?basemap=satellite&center=42.732157,43.947309&level=18"
+        ]
+      ]
+    },
+    "factory14": {
+      "name": "Мебельная фабрика «Биштау» · Промышленная, 14",
+      "category": "social",
+      "at": "2026-12-24T22:45:36.742Z",
+      "camera": [
+        215,
+        -4948,
+        158,
+        0.24,
+        0.49
+      ],
+      "note": "Уточнены длинная кровля, вентиляционные выходы, узкий корпус и навес. Оконные ряды и ворота требуют сверки с улицы.",
+      "sources": [
+        [
+          "Сайт фабрики",
+          "https://beshtau-mebel.ru/"
+        ],
+        [
+          "Снимок сверху · Esri World Imagery",
+          "https://www.arcgis.com/apps/mapviewer/index.html?basemap=satellite&center=42.722444,43.944519&level=18"
+        ]
+      ]
+    },
+    "industry3a": {
+      "name": "Спортшкола · Промышленная, 3А",
+      "category": "social",
+      "at": "2026-12-24T22:45:36.742Z",
+      "camera": [
+        506,
+        -4658,
+        96,
+        1.4,
+        0.43
+      ],
+      "note": "Сверено положение корпуса относительно поля. Добавлена надстройка крыши. Отделка входа и окна условные.",
+      "sources": [
+        [
+          "Спортшкола",
+          "https://football-kislovodsk.ru/"
+        ],
+        [
+          "Снимок сверху · Esri World Imagery",
+          "https://www.arcgis.com/apps/mapviewer/index.html?basemap=satellite&center=42.726322,43.941928&level=18"
+        ]
+      ]
+    },
+    "industry12": {
+      "name": "Промышленная, 12 и 12А",
+      "category": "social",
+      "at": "2026-12-24T22:45:36.742Z",
+      "camera": [
+        482,
+        -5064,
+        253,
+        0.23,
+        0.69
+      ],
+      "note": "Уточнены плоские крыши и расположение выступов. Отделка стен и ворота требуют фотографий.",
+      "sources": [
+        [
+          "Снимок сверху · Esri World Imagery",
+          "https://www.arcgis.com/apps/mapviewer/index.html?basemap=satellite&center=42.726010,43.945572&level=18"
+        ]
+      ]
+    },
+    "octBaths": {
+      "name": "Октябрьские ванны и веранда",
+      "category": "heritage",
+      "at": "2026-12-24T22:45:36.742Z",
+      "camera": [
+        -297,
+        -110,
+        60,
+        0.02,
+        0.36
+      ],
+      "note": "Уточнены портал, часы, рельефы и арочные окна. Веранда и сквер приблизительные. Назначение соседнего павильона пока не установлено.",
+      "sources": [
+        [
+          "Фото 2024 года",
+          "https://www.windoftravel.ru/inkislovodsk/270-oktyabrskie-vanny-v-kislovodske.html"
+        ],
+        [
+          "Архивная фотография",
+          "https://russiainphoto.ru/photos/119667/"
+        ],
+        [
+          "Кафе",
+          "https://cafe-veranda.clients.site/"
+        ]
+      ]
+    },
+    "yarEstate": {
+      "name": "Музей-усадьба Н. А. Ярошенко и дача Дондукова-Корсакова",
+      "category": "heritage",
+      "at": "2026-12-24T22:45:36.742Z",
+      "camera": [
+        -116,
+        795,
+        60,
+        1.55,
+        0.4
+      ],
+      "note": "Обновлены Белая вилла, флигели, дача и сад. План по контурам и дорожкам карты. Отделка домов на Ярошенко, 3 и 5 оценочная.",
+      "sources": [
+        [
+          "История усадьбы",
+          "https://museumyaroshenko.ru/history"
+        ],
+        [
+          "Фотографии усадьбы",
+          "https://kislovodsk-kurort.org/o-gorode-kurorte/putevoditel/dostoprimechatelnosti1547716151/muzei-usadba-hudozhnika-na-iaroshenko"
+        ],
+        [
+          "Дача",
+          "https://commons.wikimedia.org/wiki/File:Дача_Дондукова-Корсакова.JPG"
+        ]
+      ]
+    },
+    "upperSport": {
+      "name": "Верхняя олимпийская база и канатная дорога",
+      "category": "social",
+      "at": "2026-12-24T22:45:36.742Z",
+      "camera": [
+        3376,
+        270,
+        424,
+        0.59,
+        0.43
+      ],
+      "note": "Обновлены корпуса, переходы, спортивные залы и верхняя станция. Габариты навесов и залов оценочные.",
+      "sources": [
+        [
+          "База",
+          "https://www.xn--c1awcfcj2f.xn--p1ai/about-us-2/"
+        ],
+        [
+          "Вершина 1240",
+          "https://www.sanatoriikislovodsk.ru/sanatorii/gostinichnyy-kompleks-vershina-1240/foto"
+        ],
+        [
+          "Канатная дорога",
+          "https://commons.wikimedia.org/wiki/Category:Kislovodsk_Cableway"
+        ]
+      ]
+    },
+    "clinic1": {
+      "name": "Городская поликлиника № 1",
+      "category": "social",
+      "at": "2026-12-24T22:45:36.742Z",
+      "camera": [
+        -374,
+        -437,
+        102,
+        -1.32,
+        0.42
+      ],
+      "note": "Сверены главный вход, лестница, колонны и вывеска. Окна со двора требуют сверки.",
+      "sources": [
+        [
+          "Фото поликлиники",
+          "https://yandex.ru/maps/org/gorodskaya_poliklinika_1/207860038328/"
+        ]
+      ]
+    },
+    "market": {
+      "name": "Центральный рынок и Горького, 29 и 31",
+      "category": "social",
+      "at": "2026-12-24T22:45:36.742Z",
+      "camera": [
+        -754,
+        -1035,
+        190,
+        0.3,
+        0.62
+      ],
+      "note": "Обновлены три павильона, крыши и торцы торгового ряда. Отделка «Кристалла» и бывшего «Детского мира» условная.",
+      "sources": [
+        [
+          "Рынок",
+          "https://kislovodskrynok.ru/o-rynke/"
+        ],
+        [
+          "Горького",
+          "https://kalugafoto.net/images/foto/2020kislovodsk/2020kislovodsk016.jpg"
+        ]
+      ]
+    },
+    "school16": {
+      "name": "Школа № 16 и спортивный корпус · Губина, 53",
+      "category": "social",
+      "at": "2026-12-24T22:45:36.742Z",
+      "camera": [
+        -500,
+        -1960,
+        130,
+        1.57,
+        0.4
+      ],
+      "note": "По виду сверху уточнён спортивный корпус. Размеры проёмов и отделка ориентировочные.",
+      "sources": [
+        [
+          "Карточка школы",
+          "https://opedagoge.ru/edu/kislovodsk/school/1702"
+        ],
+        [
+          "Снимок сверху · Esri World Imagery",
+          "https://www.arcgis.com/apps/mapviewer/index.html?basemap=satellite&center=42.714140,43.917909&level=18"
+        ]
+      ]
+    },
+    "kuib53": {
+      "name": "Куйбышева, 53",
+      "category": "apart",
+      "at": "2026-12-24T22:45:36.742Z",
+      "camera": [
+        -314,
+        -1585,
+        85,
+        1.32,
+        0.27
+      ],
+      "note": "Уточнены панельные швы и лоджии девятиэтажного дома.",
+      "sources": [
+        [
+          "Фото фасада",
+          "https://domophoto.ru/photo/329961/"
+        ]
+      ]
+    },
+    "kuib77": {
+      "name": "Куйбышева, 77",
+      "category": "apart",
+      "at": "2026-12-24T22:45:36.742Z",
+      "camera": [
+        -266,
+        -1772,
+        154,
+        1.48,
+        0.37
+      ],
+      "note": "Уточнены девять этажей и полосы остекления.",
+      "sources": [
+        [
+          "Фото фасада",
+          "https://domophoto.ru/photo/337978/"
+        ]
+      ]
+    },
+    "kuib81": {
+      "name": "Куйбышева, 81",
+      "category": "apart",
+      "at": "2026-12-24T22:45:36.742Z",
+      "camera": [
+        -343,
+        -1975,
+        136,
+        0.2,
+        0.34
+      ],
+      "note": "Уточнены лоджии на торцах и песочный цвет отделки.",
+      "sources": [
+        [
+          "Фото фасада",
+          "https://domophoto.ru/photo/329981/"
+        ]
+      ]
+    },
+    "chaik38": {
+      "name": "Чайковского, 38",
+      "category": "apart",
+      "at": "2026-12-24T22:45:36.742Z",
+      "camera": [
+        333,
+        -4067,
+        162,
+        1.35,
+        0.49
+      ],
+      "note": "По общему виду уточнены отделка и ритм фасада.",
+      "sources": [
+        [
+          "Фото фасада",
+          "https://domophoto.ru/photo/348073/"
+        ]
+      ]
+    },
+    "gork26": {
+      "name": "Горького, 26",
+      "category": "apart",
+      "at": "2026-12-24T22:45:36.742Z",
+      "camera": [
+        -891,
+        -1028,
+        82,
+        1.32,
+        0.32
+      ],
+      "note": "Уточнены этажность, остекление и рельеф на торце.",
+      "sources": [
+        [
+          "Фото фасада",
+          "https://domophoto.ru/photo/345601/"
+        ]
+      ]
+    },
+    "gork32": {
+      "name": "Горького, 32",
+      "category": "apart",
+      "at": "2026-12-24T22:45:36.742Z",
+      "camera": [
+        -861,
+        -1071,
+        72,
+        1.28,
+        0.4
+      ],
+      "note": "Восстановлены кирпичная отделка, балконы и ограждение кровли.",
+      "sources": [
+        [
+          "Фото фасада",
+          "https://domophoto.ru/photo/345390/"
+        ]
+      ]
+    },
+    "gork36": {
+      "name": "Горького, 36",
+      "category": "apart",
+      "at": "2026-12-24T22:45:36.742Z",
+      "camera": [
+        -955,
+        -1057,
+        96,
+        0.88,
+        0.38
+      ],
+      "note": "Уточнены двор, каменная отделка и балконы.",
+      "sources": [
+        [
+          "Фото фасада",
+          "https://domophoto.ru/photo/346918/"
+        ]
+      ]
+    },
+    "oct17": {
+      "name": "40 лет Октября, 17",
+      "category": "apart",
+      "at": "2026-12-24T22:45:36.742Z",
+      "camera": [
+        -934,
+        -1153,
+        74,
+        0.38,
+        0.38
+      ],
+      "note": "Сверены карниз, окна и балконы каменного дома.",
+      "sources": [
+        [
+          "Фото фасада",
+          "https://domophoto.ru/photo/348650/"
+        ]
+      ]
+    },
+    "oct28": {
+      "name": "40 лет Октября, 28",
+      "category": "apart",
+      "at": "2026-12-24T22:45:36.742Z",
+      "camera": [
+        -1134,
+        -1394,
+        117,
+        -1.08,
+        0.41
+      ],
+      "note": "Уточнены торец и остекление лоджий пятиэтажного дома.",
+      "sources": [
+        [
+          "Фото фасада",
+          "https://domophoto.ru/photo/338564/"
+        ]
+      ]
+    },
+    "hotelBeshtau": {
+      "name": "Гостиница «Бештау» · Курортный бульвар, 10",
+      "category": "heritage",
+      "at": "2026-12-24T22:54:56.973Z",
+      "camera": [
+        -290,
+        -58,
+        62,
+        1.61,
+        0.34
+      ],
+      "note": "Уточнены угловая башня, карниз, окна, парапет и балконы. Вывески и назначение помещений требуют уточнения.",
+      "sources": [
+        [
+          "Фасад",
+          "https://commons.wikimedia.org/wiki/File:Гостиница_Бештау.jpg"
+        ]
+      ]
+    },
+    "mar96b": {
+      "name": "Марцинкевича, 96Б",
+      "category": "apart",
+      "at": "2026-12-24T22:54:56.973Z",
+      "camera": [
+        -1331,
+        -2125,
+        101,
+        1.5,
+        0.45
+      ],
+      "note": "По проекту застройщика восстановлены шесть этажей, зелёные балконы и тёмное остекление. Отделка после сдачи дома требует сверки.",
+      "sources": [
+        [
+          "Проект",
+          "https://sjs.ru/projects"
+        ],
+        [
+          "Снимок сверху · Esri World Imagery",
+          "https://www.arcgis.com/apps/mapviewer/index.html?basemap=satellite&center=42.703404,43.919123&level=18"
+        ]
+      ]
+    },
+    "marDistrict": {
+      "name": "Марцинкевича, 85, 87, 88, 90, 92, 94, 96 и Азербайджанская, 19 и 27",
+      "category": "apart",
+      "at": "2026-12-24T22:54:56.973Z",
+      "camera": [
+        -1240,
+        -2165,
+        425,
+        0.26,
+        0.7
+      ],
+      "note": "Уточнена этажность и расположение секций. Ритм окон и отделка по типовым домам, нужна сверка с улицы.",
+      "sources": [
+        [
+          "Марцинкевича",
+          "https://dompassport.ru/ulica/kislovodsk/martsinkevicha/"
+        ],
+        [
+          "Азербайджанская",
+          "https://dompassport.ru/ulica/kislovodsk/azerbaydzhanskaya/"
+        ],
+        [
+          "Снимок сверху · Esri World Imagery",
+          "https://www.arcgis.com/apps/mapviewer/index.html?basemap=satellite&center=42.704414,43.919708&level=18"
+        ]
+      ]
+    },
+    "zhmakina": {
+      "name": "Жмакина, 56 и 58",
+      "category": "apart",
+      "at": "2026-12-24T22:54:56.973Z",
+      "camera": [
+        -610,
+        -2960,
+        190,
+        0.37,
+        0.52
+      ],
+      "note": "Уточнены пять этажей, секции и скатные крыши. Отделка и окна приблизительные.",
+      "sources": [
+        [
+          "Дом 56",
+          "https://domscanner.ru/houses/stavropolskiy-kray/kislovodsk/ul-zhmakina-84b1032/56-1112d61f/"
+        ],
+        [
+          "Дом 58",
+          "https://domscanner.ru/houses/stavropolskiy-kray/g-kislovodsk-555ff77/ul-zhmakina-84b1032/58-a8376bcb/"
+        ],
+        [
+          "Снимок сверху · Esri World Imagery",
+          "https://www.arcgis.com/apps/mapviewer/index.html?basemap=satellite&center=42.712394,43.926638&level=18"
+        ]
+      ]
+    },
+    "gubina": {
+      "name": "Андрея Губина, 39, 42, 44, 46, 51, 58, 60 и 62",
+      "category": "apart",
+      "at": "2026-12-24T22:54:56.973Z",
+      "camera": [
+        -485,
+        -1760,
+        360,
+        0.4,
+        0.58
+      ],
+      "note": "Обработаны контуры, окна, крыши и входы. Для отдельных домов требуется сверить этажность, цвет и план лоджий.",
+      "sources": [
+        [
+          "Карточки домов",
+          "https://dompassport.ru/ulica/kislovodsk/andreya-gubina/"
+        ],
+        [
+          "Снимок сверху · Esri World Imagery",
+          "https://www.arcgis.com/apps/mapviewer/index.html?basemap=satellite&center=42.713953,43.915839&level=18"
+        ]
+      ]
+    },
+    "school2": {
+      "name": "Ленинградская, 22 · начальная школа № 2",
+      "category": "social",
+      "at": "2026-12-24T22:54:56.973Z",
+      "camera": [
+        -356,
+        -1843,
+        144,
+        1.2,
+        0.46
+      ],
+      "note": "Добавлена школа с кровлями по контуру. Вход и отделку нужно сверить с улицы.",
+      "sources": [
+        [
+          "Школа",
+          "https://nshds-2-kislovodsk.narod.ru/"
+        ],
+        [
+          "Снимок сверху · Esri World Imagery",
+          "https://www.arcgis.com/apps/mapviewer/index.html?basemap=satellite&center=42.715511,43.916514&level=18"
+        ]
+      ]
+    },
+    "parkovaya": {
+      "name": "Парковая, 1А · корпуса 1–8",
+      "category": "apart",
+      "at": "2026-12-24T22:54:56.973Z",
+      "camera": [
+        -1205,
+        -1328,
+        183,
+        0.17,
+        0.6
+      ],
+      "note": "Проверено расположение корпусов. Уточнены кровли и торцы со стороны двора. Требуется сверить этажи и фасадные детали.",
+      "sources": [
+        [
+          "Снимок сверху · Esri World Imagery",
+          "https://www.arcgis.com/apps/mapviewer/index.html?basemap=satellite&center=42.704988,43.911933&level=18"
+        ]
+      ]
+    },
+    "telmana": {
+      "name": "Тельмана, 3, 4, 5, 8, 12, 14, 26 и 27",
+      "category": "apart",
+      "at": "2026-12-24T22:54:56.973Z",
+      "camera": [
+        -734,
+        -760,
+        282,
+        0.11,
+        0.54
+      ],
+      "note": "Уточнены секции, этажность домов 12 и 14 и крыши. Ритм проёмов, отделка и этажность других домов требуют сверки.",
+      "sources": [
+        [
+          "Дом 12",
+          "https://openaddress.ru/houses/be015f56-76dd-481c-9bcd-48df1e8d3f59"
+        ],
+        [
+          "Дом 14",
+          "https://openaddress.ru/houses/1676768e-8052-46db-bd86-0a8e2879b1ac"
+        ],
+        [
+          "Снимок сверху · Esri World Imagery",
+          "https://www.arcgis.com/apps/mapviewer/index.html?basemap=satellite&center=42.711147,43.906830&level=18"
+        ],
+        [
+          "Снимок сверху · Esri World Imagery",
+          "https://www.arcgis.com/apps/mapviewer/index.html?basemap=satellite&center=42.708055,43.906003&level=18"
+        ]
+      ]
+    },
+    "chkalova": {
+      "name": "Чкалова, 69 · детская художественная школа",
+      "category": "social",
+      "at": "2026-12-24T22:54:56.973Z",
+      "camera": [
+        -498,
+        -513,
+        107,
+        0.38,
+        0.49
+      ],
+      "note": "Уточнён адрес школы. Контур 69Б выбран по расположению, привязка к литеру и оформление входа требуют проверки.",
+      "sources": [
+        [
+          "Культура.РФ",
+          "https://www.culture.ru/institutes/56619/detskaya-khudozhestvennaya-shkola-im-n-a-yaroshenko"
+        ],
+        [
+          "Снимок сверху · Esri World Imagery",
+          "https://www.arcgis.com/apps/mapviewer/index.html?basemap=satellite&center=42.713641,43.904590&level=18"
+        ]
+      ]
+    },
+    "solMuseum": {
+      "name": "Музей А. И. Солженицына",
+      "category": "heritage",
+      "at": "2026-12-24T22:54:56.973Z",
+      "camera": [
+        336,
+        -117,
+        73,
+        0.79,
+        0.45
+      ],
+      "note": "Обновлены башня, резные балконы, вход и лестница. Двор и размеры деталей оценочные.",
+      "sources": [
+        [
+          "Вход",
+          "https://www.goslitmuz.ru/upload/iblock/755/gffr0kyefhxh7a0xfauhtap37xlygauv/06.jpg"
+        ]
+      ]
+    },
+    "shalyapin": {
+      "name": "Пансионат «Шаляпинъ»",
+      "category": "hotel",
+      "at": "2026-12-24T22:54:56.973Z",
+      "camera": [
+        429,
+        -152,
+        76,
+        0.3,
+        0.36
+      ],
+      "note": "Уточнены остеклённые веранды, кирпичные пояса, вывеска, двор и цветник. Детали двора приблизительные.",
+      "sources": [
+        [
+          "Пансионат",
+          "https://zabota.travel/russia/kavminvody/kislovodsk/pansionat-shalyapin"
+        ],
+        [
+          "Территория",
+          "https://www.kurort26.ru/sanatorium/kislovodsk/shaljapin/gallery/"
+        ]
+      ]
+    },
+    "miraGrocery": {
+      "name": "Бывший гастроном · проспект Мира, 14",
+      "category": "social",
+      "at": "2026-12-24T22:54:56.973Z",
+      "camera": [
+        -438,
+        452,
+        75,
+        1.58,
+        0.43
+      ],
+      "note": "Обновлён объём по контуру и уличный фасад. Витрины условные. Привязка к Гагарина не подтверждена.",
+      "sources": [
+        [
+          "Адрес",
+          "https://yandex.com/maps/11062/kislovodsk/house/prospekt_mira_14/YEsYcQZkTEQDQFppfXR4dHViZQ==/"
+        ],
+        [
+          "Магазин",
+          "https://restaurantguru.ru/Magnit-Kislovodsk-7"
         ]
       ]
     }

@@ -61,6 +61,32 @@ export function gubNorth(art,height,r,p,b,lamps=[]){
  door.box(0,1.53,-2.1,5.23,.24,3,red)
  for(const x of [-2.33,2.33])door.cyl(x,-.25,-3.26,.14,3.73,iron)
  for(let j=0;j<4;j++)door.box(0,-2.22-j*.13,-1.84-j*.47,5,.71,1.13,'#a29e94')
+ door.frame(0,0,0,PI).sign(0,2.15,3.63,5.02,.63,'ШКОЛА № 16',pearl,red,true)
+ // Соседний спортивный корпус. Верхняя полоса остекления и низкая пристройка.
+ const sports=b[12588][5]
+ let hallBase=0
+ for(let i=0;i<sports.length-2;i+=2)hallBase+=height(sports[i],sports[i+1])/(sports.length/2-1)
+ for(let i=0;i<sports.length-2;i+=2){
+  const [x,z,u,v]=sports.slice(i,i+4),len=hypot(u-x,v-z)
+  const front=art.place((x+u)/2,hallBase,(z+v)/2,atan2(v-z,u-x)+PI)
+  front.box(0,10.93,.06,len+.28,.32,.49,'#71898e')
+  front.box(0,.39,.07,len,1.06,.21,'#8c8374')
+  if(len<9)continue
+  const count=Math.round(len/3.6),w=len/count
+  for(let j=0;j<count;j++){
+   const t=(j+.5)*w-len/2
+   front.box(t,6.79,.17,w-.69,4.34,.24,pearl)
+   front.box(t,6.79,.32,w-.97,4.05,.14,glass)
+   for(const a of [-.32,0,.32])front.box(t+a*w,6.78,.4,.11,4.29,.14,pearl)
+   front.box(t,6.79,.4,w-.8,.1,.15,pearl)
+   if(i===0&&j===3){
+    front.box(t,1.78,.22,2.93,3.52,.28,glass)
+    front.box(t,3.83,1.26,4.21,.21,2.43,'#788481')
+   }else front.box(t,2.33,.19,w-.9,1.84,.15,glass)
+  }
+ }
+ const hall=art.place(-508,hallBase,-1946,atan2(13,53))
+ hall.box(0,11.26,0,54.4,.19,.51,pearl)
  // Trimmed crowns inside the fence, separated from the sidewalk.
  for(const z of [-2026,-2019,-2001,-1996]){
   const q=edge(z,20.4)

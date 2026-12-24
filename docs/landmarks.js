@@ -1,3 +1,4 @@
+import {upperSport,upperCableStation,stationGrade} from './upper-sport.js?v=1'
 import {churches} from './churches.js?v=3'
 import {landau} from './landau.js?v=1'
 import {cathedralSDF} from './plaza.js?v=41'
@@ -83,6 +84,10 @@ import {parkColonnade,chessHouse} from './parkDetails.js?v=2'
 function main(studio,at,height,atlas){
  studio.level('public',3100)
  district(studio,at,atlas)
+ upperSport(studio,height,atlas)
+ studio.identify(atlas.keys.get('p21').n)
+ upperCableStation(studio,height)
+ studio.identify(null)
  let air=at(1328,331,1.6)
  gazebo(air,4.15,5.15,'#caae74',12)
  for(let s of [-1,1]){
@@ -136,6 +141,7 @@ const pitches=[
  [3487,435,.126,330,56,36,false]
 ]
 export function sportsGrade(x,z,y){
+ y=stationGrade(x,z,y)
  if(!(x>3080&&x<3650&&z> -40&&z<590||x>65&&x<570&&z< -2120&&z> -4820))return y
  for(let [cx,cz,a,l,w,d] of pitches){
   let dx=x-cx,dz=z-cz
@@ -194,9 +200,9 @@ function sports(studio,lowerHeight){
   }
   if(!track)continue
   studio.level('public',1800)
-  if(cx===210||cx===3307){
-   const lodge=o.frame(cx===210?31:-56,0,-d-13)
-   lodge.box(0,1.2,0,cx===210?143:123,12,12,'#d7d9d4')
+  if(cx===210){
+   const lodge=o.frame(31,0,-d-13)
+   lodge.box(0,1.2,0,143,12,12,'#d7d9d4')
    for(let j=-15;j<=15;j++)for(let y of [1.9,5.2])lodge.box(j*3.79,y,6.1,3,2.1,.3,'#485d6d',0,0,1)
   }
   const stand=o.frame(0,0,-d-1)
@@ -300,7 +306,6 @@ function district(studio,at,atlas){
   if(n)o.sign(0,4.28,d/2+1.46,min(w*.68,18),1.81,n,cream,ink)
   return o
  }
- block(-700,-900.5,-2.564,44,21,11,3,'МИР','#e5c4a0','#96352f')
  const mall=block(-148,-1025,1.84,50,71,10,2,'','#cad0d0','#354452')
  // Two retail levels with a glazed upper storey and a continuous fascia.
  mall.box(0,4.13,36.68,10.6,1.09,.42,'#663e36')
@@ -321,17 +326,6 @@ function district(studio,at,atlas){
  fair.part('pyr',0,7,0,14,4.8,11,red)
  fair.part('orb',0,6.81,5.42,2.28,2.28,.3,cream)
  fair.rod(0,6.81,5.61,.14,7.64,5.61,.11,metal);fair.rod(0,6.81,5.61,-.58,6.6,5.61,.11,metal)
- const hotel=block(3384,287,-.304,162,28,21,6,'ВЕРШИНА 1240','#ddd9d2','#395d70')
- for(let i=-5;i<=5;i++)hotel.box(i*14,10.5,14.48,1.8,21,1,'#9b795d')
- block(3500,207,.595,64,18,11,2,'ЮГ СПОРТ','#cbd6db','#365782')
- const arena=at(3302,381,-.305)
- arena.box(0,1.42,0,52,16,87,'#d7dcdf')
- arena.part('orb',0,9.23,0,53,14,89,'#f2f4ef')
- for(let j=-6;j<=6;j++){
-  const t=j*PI/27
-  arena.box(sin(t)*26,9.22+cos(t)*7,0,.24,.31,88*cos(t),silver)
-  for(let k of [-1,1])arena.box(k*26.1,6.42,j*6.37,.38,4,5.95,glass,0,0,1)
- }
  for(let [x,z] of [[3498,283],[3486,242]]){
   const court=at(x,z,-.283)
   court.box(0,-1.34,0,18,3.8,33,'#478479')
@@ -344,18 +338,6 @@ function district(studio,at,atlas){
   court.box(0,.73,0,.11,.08,12.8,cream)
   for(let j=-16;j<=16;j++)court.box(j*.39,1.06,0,.034,.72,.036,metal)
  }
- // The three market halls follow the long axes of their mapped footprints.
- for(let [x,z,w,d,label] of [[-809,-1069,31,89,'ОВОЩИ И ФРУКТЫ'],[-763,-1060,38,69,'МЯСО И СЫРЫ'],[-715,-1039,30,91,'ВЕЩЕВОЙ ПАВИЛЬОН']]){
-  const h=at(x,z,.312)
-  h.box(0,1.3,0,w,8,d,'#e6d3ab')
-  for(let k of [-1,1]){
-   h.box(k*w*.25,6.45,0,w*.524,.36,d+1.4,'#95a3a2',0,-k*.17)
-   for(let j=-4;j<=4;j++)h.box(k*(w/2+.03),3.7,j*d/10,.24,1.8,d*.085,glass,0,0,1)
-  }
-  for(let j=-2;j<=2;j++)arched(h,j*w*.185,.08,d/2+.2,w*.16,4.76,cream,glass)
-  h.box(0,3.8,d/2+1,w,.28,2.1,'#834234')
-  h.sign(0,4.64,d/2+2.1,14,1.53,label,cream,'#7c3e30')
- }
  const sun=block(2436,10,-.143,21,10,5.8,1,'КРАСНОЕ СОЛНЫШКО','#a16e48','#783e2d')
  sun.part('pyr',0,7,0,23,3.5,12,'#694a3e')
  sun.box(0,-.8,7.8,21,2,5.6,'#a68463')
@@ -366,7 +348,9 @@ function district(studio,at,atlas){
  }
  studio.level('hotel',1850)
  chessHouse(studio,at)
+ studio.identify(atlas.keys.get('upperTrack').n)
  sports(studio)
+ studio.identify(null)
 }
 function portraits(o,i){
  const patina='#514e41',dark='#383931',granite='#7d716b',b=o.box
@@ -1111,8 +1095,8 @@ function surbVardan(studio,height){
 }
 
 import {narzan,smallCascade,cranes} from './heritage.js?v=4'
-import {flowerCalendar,lermontovGrotto,lermontovEagle} from './lower-park-landmarks.js?v=351'
-import {middlePark} from './middle-park.js?v=3'
+import {flowerCalendar,lermontovGrotto,lermontovEagle} from './lower-park-landmarks.js?v=352'
+import {middlePark} from './middle-park.js?v=4'
 import {boulevard} from './boulevard.js?v=3'
 import {staircase} from './staircase.js?v=1'
 import {restoreModel} from './model-library.js?v=13'
@@ -1160,7 +1144,7 @@ export function landmarks(studio,atlas,height,scene,models=new Map()){
  for(const [key] of churches)covered.add(key)
  for(let rec of atlas.records){
   const {code,x,z}=rec
-  if(['s14','s81','pineSteps','pineView','teaHouse','p8','p9','s16','s22','s46','miraMuseumSquare','smallCascade'].includes(code))continue
+  if(['upper','upperTrack','s14','s81','pineSteps','pineView','teaHouse','p8','p9','s16','s22','s46','miraMuseumSquare','smallCascade'].includes(code))continue
   if(x===-1124&&z===-1541)continue // Tsandera memorial is built by zanPark
   if(code==='s113')Object.assign(rec,{top:2.6,r:22,a:-.14,p:.28})
   if(code==='s25')Object.assign(rec,{top:3,r:42,a:-1.31,p:.21,alias:'Грот любви Уголок поцелуев'})
