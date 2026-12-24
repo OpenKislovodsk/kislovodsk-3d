@@ -1,0 +1,154 @@
+const {min,max,hypot,sin,cos}=Math
+const unit=v=>max(0,min(1,v))
+const channels=[
+ ['master','Звук',45],['cars','Машины',55],['wind','Ветер',42],
+ ['eagle','Крик орла',45],['rotor','Винты вертолёта',48],['jet','Двигатель самолёта',45],
+ ['moto','Мотоцикл',48],['bike','Велосипед',50],['steps','Шаги',60],['birds','Птицы в парке',24]
+]
+
+export function nearbyCars(fleet,pos,yaw,alt){
+ let volume=0,pan=0,rate=.6
+ if(fleet&&alt<140)for(const car of fleet.values()){
+  if(!car.active||!car.pose||!car.to)continue
+  const {x,z,dx,dz}=car.pose,u=x-pos.x,v=z-pos.z
+  if(Math.abs(u)>115||Math.abs(v)>115)continue
+  const d=max(1,hypot(u,v,alt))
+  const speed=unit((car.velocity??car.speed??0)/12)
+  const level=unit(1-d/115)**2*(.33+.67*speed)
+  if(level<=volume)continue
+  volume=level
+  pan=(u*cos(yaw)-v*sin(yaw))/d
+  const approaching=-((dx||0)*u+(dz||0)*v)/d
+  rate=(car.bus||car.truck ? .42:.54)+speed*(.22+.07*approaching)
+ }
+ return {volume,pan,rate}
+}
+
+export function citySound($){
+ const storage='openkislovodsk.audio.v1',prefs={},buffers=new Map(),voices=new Map()
+ let saved={},ctx,output,last=-Infinity,shown=true,cryAt=-Infinity,diving=false
+ try{saved=JSON.parse(localStorage.getItem(storage))||{}}catch{}
+ const level=id=>prefs[id].on?prefs[id].volume/100:0
+ const ease=(param,v,t=.09)=>param.setTargetAtTime(v,ctx.currentTime,t)
+ function note(message){
+  const n=$('#soundNote');n.textContent=message;n.hidden=!message
+ }
+ function master(){
+  if(!ctx)return
+  ease(output.gain,level('master'),.025)
+  for(const [id,v] of voices)if(!level(id))ease(v.gain.gain,0,.02)
+  last=-Infinity
+ }
+ function unlock(){
+  if(!shown||document.hidden||!level('master'))return
+  try{
+   if(!ctx){
+    ctx=new AudioContext()
+    output=ctx.createGain();output.gain.value=level('master');output.connect(ctx.destination)
+   }
+   if(ctx.state!=='running')ctx.resume().catch(()=>note('Чтобы включить звук, нажмите на карту.'))
+  }catch{note('В этом браузере звук недоступен.')}
+ }
+ for(const [id,title,value] of channels){
+  const row=document.createElement('div')
+  row.className='mixRow'
+  row.innerHTML='<label class="toggle">'+title+'<input type="checkbox" role="switch"></label>'+
+   '<input type="range" min="0" max="100" step="1" aria-label="Громкость · '+title+'"><output></output>'
+  const [toggle,slider]=row.querySelectorAll('input')
+  toggle.checked=saved[id]?.on!==false
+  slider.value=saved[id]?.volume??value
+  function sync(){
+   prefs[id]={on:toggle.checked,volume:slider.valueAsNumber}
+   row.lastChild.textContent=slider.value+'%'
+   slider.setAttribute('aria-valuetext',slider.value+'%')
+  }
+  sync()
+  row.oninput=()=>{
+   sync();unlock();master()
+   try{localStorage.setItem(storage,JSON.stringify(prefs))}catch{}
+  }
+  $(id==='master'?'#masterSound':'#soundChannels').append(row)
+ }
+ for(const event of ['pointerdown','keydown','touchend','click'])window.addEventListener(event,unlock,{capture:true,passive:true})
+ function visibility(active){
+  shown=active
+  if(!ctx)return
+  if(!shown||document.hidden)ctx.suspend().catch(()=>{})
+  else unlock()
+ }
+ document.addEventListener('visibilitychange',()=>visibility(shown))
+ window.addEventListener('pagehide',()=>visibility(false))
+ window.addEventListener('pageshow',()=>visibility(true))
+
+ function sample(id){
+  const file=id==='cars'?'moto':id
+  if(!buffers.has(file)){
+   buffers.set(file,null)
+   fetch(new URL('./audio/'+file+'.mp3',import.meta.url))
+    .then(r=>{if(!r.ok)throw Error(file);return r.arrayBuffer()})
+    .then(b=>ctx.decodeAudioData(b)).then(b=>buffers.set(file,b))
+    .catch(()=>note('Не удалось загрузить звук «'+channels.find(c=>c[0]===id)[1]+'».'))
+  }
+  return buffers.get(file)
+ }
+ function play(id,amount,rate=1,pan=0){
+  const oneshot=id==='eagle'
+  let v=voices.get(id)
+  const target=amount*level(id)
+  if(!v&&target>.001){
+   const buffer=sample(id)
+   if(!buffer)return
+   const src=ctx.createBufferSource(),gain=ctx.createGain()
+   src.buffer=buffer;src.loop=!oneshot;src.playbackRate.value=rate
+   gain.gain.value=oneshot?target:0
+   src.connect(gain)
+   let stereo
+   if(id==='cars'){
+    const filter=ctx.createBiquadFilter()
+    filter.type='lowpass';filter.frequency.value=820
+    stereo=ctx.createStereoPanner()
+    gain.connect(filter).connect(stereo).connect(output)
+   }else gain.connect(output)
+   v={src,gain,stereo}
+   voices.set(id,v)
+   src.onended=()=>{if(voices.get(id)===v)voices.delete(id);src.disconnect();gain.disconnect();stereo?.disconnect()}
+   src.start()
+  }
+  if(!v)return
+  if(!target&&!oneshot&&v.gain.gain.value<.0005){
+   voices.delete(id);v.src.stop();return
+  }
+  ease(v.gain.gain,target,id==='steps' ? .03:.11)
+  ease(v.src.playbackRate,rate)
+  if(v.stereo)ease(v.stereo.pan,pan)
+ }
+ return {
+  visibility,
+  due:t=>ctx?.state==='running'&&shown&&t-last>=90,
+  update(t,mode,speed,pos,yaw,agl,night,fleet,dive){
+   last=t
+   if(!level('master')){
+    diving=!!dive
+    for(const v of voices.values())v.src.stop()
+    voices.clear();return
+   }
+   const alt=max(0,agl),near=unit(1-alt/170),air=unit(1-alt/16000)
+   const travel=mode?unit(speed/110):0
+   const car=level('cars')?nearbyCars(fleet,pos,yaw,alt):{volume:0}
+   play('cars',car.volume,car.rate,car.pan)
+   play('birds',near*(1-night)*(.75-.6*travel))
+   play('wind',air*min(1,.08+.65*travel+.18*unit(alt/300)+(dive ? .42:0)),.72+.57*travel+(dive ? .28:0))
+   play('rotor',mode==='drone' ? .84:0,.94+.15*travel)
+   play('jet',mode==='plane' ? .72+.28*unit(speed/900):0,.77+.55*unit(speed/1050))
+   play('moto',mode==='moto' ? .47+.51*travel:0,.72+.78*travel)
+   play('bike',mode==='bike'?unit(speed/6):0,.7+.7*unit(speed/30))
+   play('steps',mode==='walk'?unit(speed/2):0,.77+.9*unit(speed/15))
+   const ready=mode==='eagle'&&level('eagle')&&sample('eagle')
+   if(ready&&dive&&!diving&&t-cryAt>5500){
+    cryAt=t;play('eagle',.85)
+   }
+   if(voices.has('eagle'))ease(voices.get('eagle').gain.gain,mode==='eagle' ? .85*level('eagle'):0,.03)
+   diving=!!(ready&&dive)
+  }
+ }
+}

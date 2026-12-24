@@ -63,3 +63,6 @@
 
 ### Терренкуры и панель полёта
 Геометрия шести [маршрутов национального парка «Кисловодский»](https://kispark.ru/routes/), сопоставление с дорожками OpenStreetMap, значок возврата по мотивам эмблемы «Плаза СПА» и компоновка клавиш адаптированы из [форка mxmsmnv](https://github.com/mxmsmnv/kislovodsk-3d/tree/c9a1c3dccaddaa3300328122d673698daf2568ce), MIT. [Источники GPX и схем](https://github.com/mxmsmnv/kislovodsk-3d/blob/c9a1c3dccaddaa3300328122d673698daf2568ce/NOTICE.md). Значки клавиш и взлёта — [Remix Icon 4.9.1](docs/LICENSE-RemixIcon.txt), Remix Design.
+
+### Звуки города
+Эффекты в docs/audio созданы для карты в OpenAI Sound. Записи обрезаны, выровнены по уровню и сжаты в MP3. Для машин и мотоцикла используется один мотор с разной обработкой.

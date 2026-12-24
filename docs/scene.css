@@ -579,3 +579,13 @@ nav #cameraPad.guided>#padFold{display:flex}
 @media(max-width:900px){
  #miniMap{inset:auto auto calc(100% + 10px) calc(100% + 10px);height:min(118px,26vw,28dvh)}
 }
+
+#sound{padding:0 4px 9px;border-bottom:1px solid var(--line);margin-bottom:5px}
+#sound summary{cursor:pointer;font-size:14px;font-weight:600;padding:6px 0}
+#sound .mixRow{display:grid;grid-template-columns:1fr 44px;align-items:center;margin-bottom:4px}
+#sound label.toggle{grid-column:1/-1;display:flex;justify-content:space-between;padding:0;gap:6px}
+#sound input[type=range]{width:100%;min-width:0;margin:0;height:20px}
+#sound output{font-size:12px;font-variant-numeric:tabular-nums;text-align:right}
+#sound .mixRow:has(input:not(:checked)) :is(output,input[type=range]){opacity:.55}
+#sound #masterSound label{font-weight:600}
+#soundNote{display:block;font-size:12px}
