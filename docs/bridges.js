@@ -4,6 +4,7 @@ import {yanRails} from './yanBridge.js?v=1'
 import {overpassRails} from './northExit.js?v=1'
 import {podkumokRails} from './podkumok.js?v=2'
 import {squareSurface} from './liebknecht.js?v=3'
+import {castleCrossings} from './castleGorge.js?v=1'
 import * as T from './three.module.min.js'
 
 const {abs,min,max,hypot,ceil,floor,atan2,cos,sin,PI}=Math
@@ -75,7 +76,7 @@ export function paintPostOffice(c,x,z,b,real){
 // Crossings are inferred from local linework. Index the streams first so
 // each road segment only checks watercourses in the cells it traverses.
 export function crossings(map){
- const grid=new Map(),all=[]
+ const grid=new Map(),all=castleCrossings()
  if(map.r[2005]?.[2][0]===769&&map.r[2005][2][1]===-4827){
   const length=hypot(19,96)
   all.push({x:770.55,z:-4812,dx:19/length,dz:-96/length,width:20.2,
@@ -143,7 +144,7 @@ export function crossings(map){
      const first=road&&name==='Первомайский проспект'&&hypot(X+409,Z+402)<2
      if(!road&&(hypot(X+323,Z+332)<9||hypot(X+409,Z+402)<11))continue
      const prud=road&&name==='Прудная улица'&&hypot(X+118,Z-1203)<2
-     if(!road&&all.some(b=>b.prud&&hypot(X-b.x,Z-b.z)<8))continue
+     if(!road&&all.some(b=>(b.prud||b.castle)&&hypot(X-b.x,Z-b.z)<8))continue
      const walk=prud?4.5:first?5.9:vokzal?4.15:belaya?3.9:pobeda?3.5:0
      const width=prud||pobeda||vokzal||first?w+2*walk:road?w+2.15:max(1.8,w)
      if(!road&&all.some(b=>b.pobeda&&abs((X-b.x)*b.dx+(Z-b.z)*b.dz)<=b.half&&abs((Z-b.z)*b.dx-(X-b.x)*b.dz)<=b.width/2))continue
@@ -189,6 +190,7 @@ export function buildBridges(scene,art,map,height){
   const base=terrain(height,52,822)
   b.level=(x,z,s)=>{
    const ground=terrain(height,x,z)
+   if(b.castle)return ground+.065+1.2*(1-(s/half)**2)
    if(b.overpass)return ground+.033+5.75*(1-(s/half)**2)**2
    if(special){
     if(x<52)return ground+.17*max(0,min(8,1+floor((x-49.4)*8/2.6)))
@@ -203,7 +205,7 @@ export function buildBridges(scene,art,map,height){
    const a=start+j*step,e=a+step
    const strip=(u,v,h,c)=>quad(point(b,a,u,h),point(b,e,u,h),point(b,e,v,h),point(b,a,v,h),c)
    const sections=ceil(width/2.1)
-   for(let i=0;i<sections;i++)strip(-r+width*i/sections,-r+width*(i+1)/sections,0,prof?0xa69a86:road?0x616467:special?0x685951:j%2?0xa58059:0xb08c67)
+   for(let i=0;i<sections;i++)strip(-r+width*i/sections,-r+width*(i+1)/sections,0,prof?0xa69a86:road?0x616467:special?0x685951:b.castle?0x9b8266:j%2?0xa58059:0xb08c67)
    if(b.kirov){
     for(const k of [3.36,3.69])strip(k,k+.15,.021,0xf4f0df)
     if(j%4<2)for(const k of [-9.46,-.24,7.73])strip(k,k+.14,.021,0xf4f0df)
@@ -231,7 +233,11 @@ export function buildBridges(scene,art,map,height){
      const foot=s=>{const [x,y,z]=point(b,s,w);return [x,terrain(height,x,z)-.34,z]}
      quad(point(b,a,w),point(b,e,w),foot(e),foot(a),0xaba698)
     }
-    quad(point(b,a,w,top),point(b,e,w,top),point(b,e,w,-.44),point(b,a,w,-.44),road?0x898784:0x383d41)
+    if(b.castle){
+     const intrados=s=>-.25-1.9*(Math.abs(s)/half)**2
+     quad(point(b,a,w),point(b,e,w),point(b,e,w,intrados(e)),point(b,a,w,intrados(a)),0xa48a69)
+     if(side<0)quad(point(b,a,-r,intrados(a)),point(b,e,-r,intrados(e)),point(b,e,r,intrados(e)),point(b,a,r,intrados(a)),0x8f785c)
+    }else quad(point(b,a,w,top),point(b,e,w,top),point(b,e,w,-.44),point(b,a,w,-.44),road?0x898784:0x383d41)
    }
   }
   if(b.kirov){
@@ -240,6 +246,18 @@ export function buildBridges(scene,art,map,height){
     const p=art.place(...point(b,s,-3.88),atan2(b.dz,b.dx))
     p.box(0,.25,0,half/5,.64,.39,j%2?'#616264':'#e3dfce')
    }
+  }
+  if(b.castle){
+   const count=ceil(half*2/1.42),step=2*half/count,angle=atan2(b.dz,b.dx)
+   for(const side of [-1,1])for(let i=0;i<count;i++){
+    const s=-half+(i+.5)*step,w=side*(r-.13)
+    const p=art.place(...point(b,s,w),angle)
+    const rise=point(b,s+.5*step,w)[1]-point(b,s-.5*step,w)[1]
+    p.box(0,.29,0,step+.045,.55,.44,'#ac8f6b',0,atan2(rise,step))
+    p.box(0,.62,0,.49,.53,.56,'#be9e77')
+    p.box(0,.92,0,.62,.10,.64,'#c1aa89')
+   }
+   continue
   }
   if(special){lady(art,b,point,height);continue}
   if(road&&hypot(b.x-22,b.z-619)<3){lowerRails(art,b,point);continue}

@@ -1143,7 +1143,7 @@ function temples16(studio,height,church){
   q.box(0,14.42,7.23,.33,1.47,.3,trim)
  }
 }
-import {ringMountain,ringSite} from './ringMountain.js?v=1'
+import {ringMountain,ringSite} from './ringMountain.js?v=2'
 
 function tuffSDF(mat){
  mat.name='Surb Vardan';mat.customProgramCacheKey=()=> 'vardan-tuff-1'

@@ -124,11 +124,17 @@ export function ringClearing(x,z){
  return inside
 }
 
-export const ringPaths=new Set([73,414,1859,1862,1894,1895,2185])
+// Path indices can shift when runtime preparations remove unrelated paths.
+const approach='-2110,-4616,-2113,-4614'
+const ringPaths=new Set([approach,'-2135,-4609,-2124,-4599','-2121,-4607,-2146,-4636',
+ '-2094,-4712,-2097,-4696','-2242,-4688,-2255,-4690','-2094,-4712,-2088,-4721','-2105,-4596,-2087,-4600'])
+const key=line=>line.slice(0,4).join()
+export function isRingPath(line){return ringPaths.has(key(line))}
 export function addRingPaths(add,paths){
- for(const id of ringPaths){
-  const [width,,line]=paths[id]
-  add(line,id===73?'#988567':'#8c815d',width*(id===73?.93:.63))
+ for(const [width,,line] of paths){
+  const start=key(line)
+  if(!ringPaths.has(start))continue
+  add(line,start===approach?'#988567':'#8c815d',width*(start===approach?.93:.63))
  }
 }
 

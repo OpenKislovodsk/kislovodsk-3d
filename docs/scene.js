@@ -414,7 +414,7 @@ import {drone} from './drone.js?v=110'
 import {walk} from './walk.js?v=112'
 import {walkerRadius,walkingHorn,carTop} from './walkTraffic.js?v=2'
 import {clearance} from './clearance.js?v=113'
-import {buildBridges,postOfficeJunction,paintPostOffice} from './bridges.js?v=18'
+import {buildBridges,postOfficeJunction,paintPostOffice} from './bridges.js?v=19'
 let riverDecks
 function bridgeGround(x,z){return riverDecks?.deck(x,z,true)??height(x,z)}
 function overBridge(x,z){return !!riverDecks?.at(x,z,2)}
@@ -438,13 +438,14 @@ import {atmosphere,seasonMaterials,lightPins} from './atmosphere.js?v=51'
 import {horizon} from './horizon.js?v=52'
 let updateEarth
 let sky,weather,pins,winter=false
-import {register} from './catalog.js?v=53'
+import {register} from './catalog.js?v=54'
 import {studio} from './studio.js?v=41'
 import {dress} from './architecture.js?v=19'
 import {ranges,lakeBed,borgustan} from './ranges.js?v=51'
 import {waterfront} from './waterfront.js?v=37'
 import {landmarks,sportsGrade,sites} from './landmarks.js?v=61'
-import {ringClearing,ringPaths,addRingPaths,paintRingGround} from './ringMountain.js?v=1'
+import {ringClearing,isRingPath,addRingPaths,paintRingGround} from './ringMountain.js?v=2'
+import {castleBuildings,castleWater,castleTreeClear,castleCliff,castleComplex,addCastleGround} from './castleGorge.js?v=1'
 import {loadModels} from './model-library.js?v=5'
 let relays,atlas,art,lake,waters,ridgeData,mountains
 import * as T from './three.module.min.js'
@@ -1202,11 +1203,14 @@ function roads(){
   water.moveTo(a[0],a[1])
   for(let i=2;i<a.length-2;i+=2)water.quadraticCurveTo(a[i],a[i+1],(a[i]+a[i+2])/2,(a[i+1]+a[i+3])/2)
   water.lineTo(a.at(-2),a.at(-1))
-  for(const [color,w] of [['#8b8971',8.4],['#54aac8',6],['#517e82',3.6]]){
+  const palette=n==='Аликоновка'?[['#827e62',7.4],['#769799',5.1],['#709696',2.5]]:
+   [['#8b8971',8.4],['#54aac8',6],['#517e82',3.6]]
+  for(const [color,w] of palette){
    add(a,color,w*scale);items.at(-1).p=water
   }
  }
- addParkPaths(add,d.p.filter((_,id)=>!ringPaths.has(id)),city.woods)
+ addCastleGround(add)
+ addParkPaths(add,d.p.filter(([, ,line])=>!isRingPath(line)),city.woods)
  addRingPaths(add,d.p)
  for(let a of d.t)add(a,'#686358',3.6)
  // Station promenade and the paved access loop.
@@ -1671,7 +1675,7 @@ function buildings(){
   if(id===1691||id===147||id===195||id===12664||id===1788||id===238||id===286||id===1625||id===2289||id===3462||id===1781||id===1540||id===2288||id===1636||id===1724||id===1711)continue
   if(title==="Плаза"&&k==="spa"||[1592,1535,1585,2273,3139,15076,2565,2678,4300,5501,15070,15069,1802,290,288,207,1593,3592,5360,5357,1794,2793,12670,2276,137].includes(id))continue
   if([2367,7930,2859,4028,17,3660,1679,2801,190,1677,1608,3514,3515,1674,3516,3518,3998,1670,1584,1578,1581,17508,3225,3226,3227,15484,1542,1543,1544,1620,2269,2270,15447,1541,16929,1586,2364,2365,1686,1678,1675,15276,106,11266,3455,3456,13849,8,3452,3671,11546,11547,11548,11549,17507,5369,11394].includes(id))continue
-  if(id===pyatCornerBuilding||vysotaFootprints.has(id)||isZmkBuilding(id))continue
+  if(id===pyatCornerBuilding||vysotaFootprints.has(id)||isZmkBuilding(id)||castleBuildings.has(id))continue
   if(id===3461)continue // Detailed gatehouse in safPost
   if(id===8629)continue // Rebuilt in olStreet
   if(id===189||id===201){k=city.b[id][0]='apart';f=city.b[id][2]=5;h=city.b[id][1]=15.9}
@@ -1859,7 +1863,7 @@ function grow(){
   if(x===1389&&z===895||x===1390&&z===989||x===1402&&z===945||x===1403&&z===913)continue
   if(x===1396&&(z===685||z===728)||x===1407&&(z===646||z===626)||x===1406&&z===771)continue
   if(x===890&&z===100||x===889&&z===115)continue
-  if(insideFleetYard(x,z)||meadow(x,z)||walkClear(x,z)||hypot(x+192,z+22)<8)continue
+  if(insideFleetYard(x,z)||meadow(x,z)||walkClear(x,z)||hypot(x+192,z+22)<8||castleTreeClear(x,z))continue
   if(x===-261&&z===-492||x===-259&&(z===-511||z===-486))continue
   if(x===846&&z===-4985||x===821&&z===-4969||x===834&&z===-4995||z===-5014&&(x===839||x===843)||x===850&&z===-5029)continue
   if(x===207&&z===-2558||x===752&&z===-4568)continue
@@ -2392,6 +2396,10 @@ async function setup(){
  art=studio(scene);terrain();mountains=ranges(scene,ridgeData,height)
  await paintStep(72)
  buildings();busDistrict(scene,art,height);waters=waterfront(scene,art,lake);ringCliff=landmarks(art,atlas,height,scene,await models);trackwork()
+ const alikonovkaCliff=castleCliff(scene,height)
+ art.identify(atlas.keys.get('castle').n)
+ castleComplex(art,height)
+ art.identify(null)
  railwayScenery(art,d.t,height,railY)
  stationStreet(art,height)
  pobedyStreet(art,height,d.r[10])
@@ -2528,7 +2536,7 @@ async function setup(){
  await paintStep(83)
  forest();traffic();trains=railway();complex=plaza(scene)
  sky=atmosphere(scene);pins=lightPins(scene,lampSites,height);weather=seasonMaterials(scene,ground,near,mountains,complex,carGroup)
- obstacles=clearance(scene,blocks,complex,ringCliff,height,riverDecks,spans)
+ obstacles=clearance(scene,blocks.concat(alikonovkaCliff),complex,ringCliff,height,riverDecks,spans)
  walkers=pedestrians(scene,terminalWalks(engelsWalks(climbWalks(valleyWalks(sanTrailWalks(sanWalks(perWalks(zhWalks(lunaWalks(aviationWalks(riseWalks(fitnessWalks(recreationalWalks(kirovPaths(volPaths(cascadePaths(hillPaths(walkingMap(lerWalks(marketWalks(oktWalks(kurgWalks(katWalks(ermWalks(zetWalks(velWalks(mosWalks(shirWalks(kubWalks(rubWalks(krupWalks(telWalks(kutWalks(ozWalks(kuiWalks(gubWalks(linWalks(lakeWalks(ostWalks(kirWalks(zanWalks(medWalks(octWalks(erWalks(lomWalks(podWalks(voyWalks(pruWalks(olWalks(pikWalks(profWalks(zhukWalks(dobWalks(dekWalks(d))))))))))))))))))))))))))))))))))))))))))))))))))))),obstacles.ground),obstacles,touchDevice,complex.entrance,trafficControl,zebraSites)
  updateBoulevardPair=boulevardPair(scene,height)
  const imagery=landscape(ground,near,mountains,refresh)
@@ -3781,6 +3789,7 @@ async function start(){
  postOfficeJunction(d,city)
  birchChannel(d)
  yanChannel(d)
+ castleWater(d)
  marketAccess(d.r)
  const triumph=d.p.find(([, , a])=>a.join()==='-320,-725,-319,-709,-318,-678,-318,-667,-310,-617,-308,-610')
  if(triumph)triumph[2].splice(8,0,-318,-660,-317,-645)
