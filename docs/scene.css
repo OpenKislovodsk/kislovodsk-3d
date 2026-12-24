@@ -522,6 +522,9 @@ nav #tools #gyro[hidden]{display:none}
 #travel p{margin:8px;font-size:13px;line-height:1.4}
 #photoStatus{top:18px;left:50%;transform:translateX(-50%)}
 #preferences #layers .toggle i{display:block}
+#cameraPad.plane #flightGuide :is([data-key=KeyA],[data-key=KeyD]){display:none}
+#cameraPad.plane #flightGuide [data-key=KeyS]{grid-column:2}
+#cameraPad.plane #flightGuide [data-key=KeyF]{grid-column:4}
 #cameraPad.onGround #flightGuide{grid-template-columns:repeat(3,var(--key))}
 #cameraPad.onGround #flightGuide :is([data-key=KeyR],[data-key=KeyF],[data-key=KeyC]){display:none}
 #cameraPad.onGround #flightGuide button{left:0}
