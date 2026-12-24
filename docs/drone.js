@@ -4,7 +4,7 @@ const clamp=(v,a,b)=>max(a,min(v,b))
 export const MACH=1235 // Fixed reference for horizontal ground speed, km/h.
 export const margin=(x,z)=>min(x+11360,6820-x,z+7300,6250-z)
 export const cloudBand=(plane,kph)=>plane?max(48,kph/3.6*1.45):max(27,kph/3.6*4.2)
-export function drone({camera,pilot,attitude}){
+export function drone({camera,pilot,attitude,quad=()=>false}){
  return {move({right,forward,lift,turn,tilt,zoom,velocity,target,dt,cruising=false}){
   if(!dt)return
   let {X,Z,dist,yaw,pitch,cruise}=camera.read()
@@ -28,8 +28,10 @@ export function drone({camera,pilot,attitude}){
    const response=v*.42+(v*push>=0?push:0)
    return response*pilot.lean*degrees*PI/180
   }
-  attitude.nose+=(lean(1,8)-attitude.nose)*blend
-  const bank=cruising?-turn/dt*pilot.lean*10*PI/180:lean(0,10)
+  // A camera quad pitches into motion and lifts its nose while braking.
+  const fpv=i=>clamp(velocity[i]*.68+(target[i]-velocity[i])*1.75,-1,1)*pilot.lean*15*PI/180
+  attitude.nose+=((quad()?fpv(1):lean(1,8))-attitude.nose)*blend
+  const bank=cruising?-turn/dt*pilot.lean*10*PI/180:quad()?fpv(0):lean(0,10)
   attitude.bank+=(bank-attitude.bank)*blend
   // Keep the existing vertical/zoom gain. Horizontal distances are in metres.
   const speed=.4*(1+(pilot.kph-110)/300)

@@ -443,16 +443,16 @@ import {glassStream,mirrorWaterAt,mirrorPondOutline} from './glass-stream.js?v=5
 import {parkRoutes} from './terrenkur.js?v=127'
 import {railwayScenery,terminusPlatformOffset,stationPlatformWalks} from './railway.js?v=5'
 import {updateBoulevard,boulevardClear} from './boulevard.js?v=123'
-import {garage} from './garage.js?v=204'
-import {excursion} from './excursion.js?v=203'
+import {garage} from './garage.js?v=205'
+import {excursion} from './excursion.js?v=205'
 let tripView,carPicker
 import {goldenEagle} from './eagle.js?v=135'
 import {walk,roadStart} from './walk.js?v=204'
 import {groundWalls,buildingParts} from './ground-walls.js?v=200'
 import {handlebars} from './handlebars.js?v=202'
 import {movement,keyboardNavigation} from './movement.js?v=204'
-import {drone,MACH,groundSpeed,margin,cloudBand} from './drone.js?v=200'
-import {panels,sightList} from './panels.js?v=201'
+import {drone,MACH,groundSpeed,margin,cloudBand} from './drone.js?v=205'
+import {panels,sightList} from './panels.js?v=205'
 import {clearance} from './clearance.js?v=122'
 import {riverBarrier,riverPalette} from './riverbanks.js?v=2'
 import {alignParkCrossings,alignKislovodskayaBridgePaths,buildBridges,postOfficeJunction,paintPostOffice} from './bridges.js?v=24'
@@ -557,8 +557,8 @@ import {honeyElevation,westTerrain,honeyDetail,honeyGroundPaint,westLimit} from 
 import {honeyComplex,honeyDecks,registerHoney} from './honeyWaterfalls.js?v=1'
 let honeyData,westHeight,westernGround,honeyDetailGround,honeyWaters
 import {loadModels} from './model-library.js?v=13'
-import {citySound} from './sound.js?v=204'
-import {miniMap} from './minimap.js?v=134'
+import {citySound} from './sound.js?v=205'
+import {miniMap} from './minimap.js?v=205'
 let sound,groundMode,radar,updateClocks,relays,atlas,art,lake,waters,glassJet,parkJets,resortJets,ridgeData,mountains
 import * as T from './three.module.min.js'
 import {plaza} from './plaza.js?v=114'
@@ -1963,6 +1963,7 @@ function districtDetails(entry,b,id,base,top){
  }
  art.level('public')
 }
+import {addBlocks,blockStyle,blockDetails} from './city-corrections.js?v=205'
 import {roofPalette,roofscape} from './roofscape.js?v=2'
 function buildings(){
  const roofTone=roofPalette(city.b,roofs)
@@ -2083,8 +2084,9 @@ function buildings(){
    }
    else if(id!==1569&&id!==1567)dress(art,entry,city.b[id],id,base,top,height,d.r,city.b)
   }
+  const block=blockStyle(title)
   const pobedyStyle=pobedy157Style[id]
-  const localRoof=pobedyStyle?.roof??upperKutFinishes[id]?.roof??({2:'#7d8587',9:'#bcbdb8',1782:'#284e87',2569:'#687777',[terminalBuilding]:'#7e8683'})[id]??engelsStyle?.roof??osipStyle?.roof??({12062:'#724335',7894:'#6f5651',7895:'#94374e',7896:'#756460',16435:'#777573',16436:'#85847c',7902:'#a4503c',1569:"#7d3036",1567:"#686568"})[id]??villaRoofs[id]??(id===1752?'#74665e':id===3578?'#684537':id===3524?'#777974':lakeRoof[id]??ostRoof[id]??kirRoof[id]??zanRoof[id]??medRoof[id]??octRoof[id]??erRoof[id]??lomRoof[id]??podRoof[id]??(id===16589?'#ad4134':voyRoof(id))),localWall=pobedyStyle?.wall??upperKutFinishes[id]?.wall??engelsStyle?.wall??osipStyle?.wall??({2:'#b0b4b1',9:'#e7e6df',[terminalBuilding]:'#969c9a',12062:'#f5f2e4',7894:'#afa394',7895:'#eee7d8',7896:'#b8b5a7',16435:'#eee9e0',1569:"#b54d58",1567:"#bcb0a1"})[id]??villaWalls[id]??(id===1752?'#f3ede4':kolColors[id]??clinicColors[id]??mirColors[id]??(id===7918?'#dd9a67':id===15662?'#d6b061':id===1642?'#e4d9bf':lakeWall[id]??ostWall[id]??kirWall[id]??zanWall[id]??medWall[id]??octWall[id]??erWall[id]??lomWall[id]??podWall[id]??voyWall(id)))
+  const localRoof=block?.roof??pobedyStyle?.roof??upperKutFinishes[id]?.roof??({2:'#7d8587',9:'#bcbdb8',1782:'#284e87',2569:'#687777',[terminalBuilding]:'#7e8683'})[id]??engelsStyle?.roof??osipStyle?.roof??({12062:'#724335',7894:'#6f5651',7895:'#94374e',7896:'#756460',16435:'#777573',16436:'#85847c',7902:'#a4503c',1569:"#7d3036",1567:"#686568"})[id]??villaRoofs[id]??(id===1752?'#74665e':id===3578?'#684537':id===3524?'#777974':lakeRoof[id]??ostRoof[id]??kirRoof[id]??zanRoof[id]??medRoof[id]??octRoof[id]??erRoof[id]??lomRoof[id]??podRoof[id]??(id===16589?'#ad4134':voyRoof(id))),localWall=block?.wall??pobedyStyle?.wall??upperKutFinishes[id]?.wall??engelsStyle?.wall??osipStyle?.wall??({2:'#b0b4b1',9:'#e7e6df',[terminalBuilding]:'#969c9a',12062:'#f5f2e4',7894:'#afa394',7895:'#eee7d8',7896:'#b8b5a7',16435:'#eee9e0',1569:"#b54d58",1567:"#bcb0a1"})[id]??villaWalls[id]??(id===1752?'#f3ede4':kolColors[id]??clinicColors[id]??mirColors[id]??(id===7918?'#dd9a67':id===15662?'#d6b061':id===1642?'#e4d9bf':lakeWall[id]??ostWall[id]??kirWall[id]??zanWall[id]??medWall[id]??octWall[id]??erWall[id]??lomWall[id]??podWall[id]??voyWall(id)))
   if(localRoof)roof.set(localRoof)
   if(localWall)color.set(localWall)
   const wallTone=['#e3dbca','#c4b8aa','#e4dfd4','#cac1ae','#d2b7a0','#d3cabe','#ded6c9']
@@ -2092,7 +2094,7 @@ function buildings(){
   function vertex(p,y,u,v,col){g.p.push(p.x,y,p.y);g.uv.push(u,v);g.rgb.push(col.r,col.g,col.b)}
   let begin=g.rgb.length
   const tris=T.ShapeUtils.triangulateShape(pts,[])
-  if(tower||id===2||id===9||pobedyStyle?.flat||id===terminalBuilding||engelsStyle?.flat||entry||rounded||lakeWall[id]||clinicColors[id]||mirColors[id]||id===7918||id===15662||id===1642||id===4564||id===6186||id===3469){
+  if(block||tower||id===2||id===9||pobedyStyle?.flat||id===terminalBuilding||engelsStyle?.flat||entry||rounded||lakeWall[id]||clinicColors[id]||mirColors[id]||id===7918||id===15662||id===1642||id===4564||id===6186||id===3469){
    for(const tri of tris)for(const j of tri)vertex(pts[j],top,0,0,roof)
   }else{
    roofscape(pts,tris,id,k,f,(p,h)=>vertex(p,top+h,0,0,roof))
@@ -2100,7 +2102,7 @@ function buildings(){
   for(let i=begin;i<g.rgb.length;i+=9)g.ids.push(id)
   g.roofs.push([begin,g.rgb.length,roof,new C(localRoof??(id===8659||id===8660||id===8684?'#a4a5a2':id===8617?'#764d3a':id===8561?'#797c7b':id===8556?'#938a7b':id===8831?'#ad4932':id===8832||id===8833?'#979da2':entry?roofs[id]||'#'+entry.roof:roofTone(id,a)))])
   if(id===2)pobedy124(art,city.b[id],base,top,height)
-  const customEdges=id===9?pobedy134(art,a,base,top,height)
+  const customEdges=block?blockDetails(art,city.b[id],base,top,block):id===9?pobedy134(art,a,base,top,height)
    :pobedyStyle?pobedy157Front(art,id,a,base,top,height)
    :engelsStyle?engelsFront(art,id,a,base,top):osipStyle?osipFront(art,id,a,base,top,height):null
   const wallStart=g.rgb.length
@@ -2988,7 +2990,7 @@ function frame(t){
   showSpeed(sampleSpeed(t,eagleActive?cruise:tripView.position??cam.position))
   radar??=miniMap($('#miniMap'),city,d)
   const pos=cruise??tripView.position??cam.position
-  radar(t,pos.x,pos.z,yaw,pilot.kph,pos.y-height(pos.x,pos.z))
+  radar(t,pos.x,pos.z,yaw,measuredKph,pos.y-obstacles.ground(pos.x,pos.z))
  }
  if(sound?.due(t)){
   const pos=eagleActive?cruise:tripView.position??cam.position
@@ -3316,6 +3318,7 @@ function pilotSettings(){
   pilot.kph=speed.valueAsNumber
   if(!modes?.ground&&!eagleActive){
    if(flying&&airMode==='drone')heliKph=pilot.kph
+   else if(flying&&airMode==='quad')quadKph=pilot.kph
    else flightKph=pilot.kph
   }
   $('#speedLimit').textContent=speedText(pilot.kph)
@@ -3324,7 +3327,7 @@ function pilotSettings(){
   pilot.x=x.checked?-1:1;pilot.y=y.checked?-1:1
   $('#leanValue').textContent=power.value+'%'
   const degrees=n=>(pilot.lean*n).toLocaleString('ru-RU',{maximumFractionDigits:1})+'°'
-  $('#leanAngles').textContent='При разгоне до '+degrees(8)+' вперёд и '+degrees(10)+' вбок'
+  $('#leanAngles').textContent='При разгоне до '+degrees(flying&&airMode==='quad'?15:8)+' вперёд и '+degrees(flying&&airMode==='quad'?15:10)+' вбок'
   $('#speedValue').textContent=speedText(pilot.kph)
   if(event)try{localStorage.setItem(storageKey,JSON.stringify({leanRange:200,lean:power.valueAsNumber,kph:flightKph,x:x.checked,y:y.checked,swap:pilot.swap}))}catch{}
  }
@@ -3791,7 +3794,7 @@ function highlightTrip(id){
  carPicker.mark(id==='niva')
  for(const b of document.querySelectorAll('[data-trip]'))b.setAttribute('aria-pressed',String(b.dataset.trip===id))
 }
-let airMode='plane',heliKph=100
+let airMode='plane',heliKph=100,quadKph=100
 function guide(active){
  if(!active)tripView.stop(cam)
  if(eagleActive&&!active){
@@ -3830,7 +3833,7 @@ function guide(active){
  resetSpeed()
  $('#cameraPad').classList.toggle('guided',active);refresh()
  droneButton.setAttribute('aria-pressed',String(active))
- droneButton.setAttribute('aria-label',active?(airMode==='plane'?'Самолёт':'Вертолёт'):'Передвижение')
+ droneButton.setAttribute('aria-label',active?(airMode==='plane'?'Самолёт':airMode==='quad'?'Квадрокоптер':'Вертолёт'):'Передвижение')
  if(!active){keyboard?.stop();beam(false)}
  window.dispatchEvent(new Event("resize"))
 }
@@ -3872,13 +3875,13 @@ async function travel(id){
  wake();stopMotion();stopGyro()
  if(flying)guide(false)
  leaveGround()
- if(['drone','eagle','plane'].includes(id)){
+ if(['drone','quad','eagle','plane'].includes(id)){
   airMode=id
   guide(true)
-  if(id==='drone'){
-   const speed=$('#flightSpeed')
-   speed.max=300;speed.value=heliKph
-   cruise.returning=margin(cruise.x,cruise.z)<cloudBand(false,heliKph)
+  if(id==='drone'||id==='quad'){
+   const speed=$('#flightSpeed'),quad=id==='quad'
+   speed.max=quad?200:300;speed.value=quad?quadKph:heliKph
+   cruise.returning=margin(cruise.x,cruise.z)<cloudBand(false,speed.valueAsNumber)
    speed.dispatchEvent(new Event('input',{bubbles:true}))
   }
   if(flying&&id==='eagle'){
@@ -4178,7 +4181,7 @@ function interact(){
  document.addEventListener('visibilitychange',cancelGesture)
  const world={
   terrain:obstacles.ground,blocked:streetBlocked,ride:()=>rider,buildings:city.b,roads:d.r,paths:d.p,
-  pilot,attitude,
+  pilot,attitude,quad:()=>airMode==='quad',
   startCar(view){
    if(!carTrip)return
    const traffic=[]
@@ -4192,7 +4195,7 @@ function interact(){
   }
  }
  modes=movement(world,{drone,eagle:()=>({move:input=>eagle.move(input)}),ground:w=>walk(w,null)})
- keyboard=keyboardNavigation({$,cv,modes,attitude,refresh,flying:()=>flying,plane:()=>flying&&airMode==='plane',returning:()=>flying&&airMode==='drone'&&cruise?.returning,riding:()=>!!rider,
+ keyboard=keyboardNavigation({$,cv,modes,attitude,refresh,flying:()=>flying,plane:()=>flying&&airMode==='plane',returning:()=>flying&&(airMode==='drone'||airMode==='quad')&&cruise?.returning,riding:()=>!!rider,
   busy:()=>flight||demo||(glide&&!glide.rotation),wake,signal,canSignal:()=>!!rider,
   begin(code){
    if(eagleActive){
@@ -4308,6 +4311,7 @@ async function start(){
  registerDistricts()
  registerHoney(atlas,places)
  registerIkarus(atlas,places)
+ addBlocks(city)
  if(embedded){
   // Fetch in the background, but keep the heavy geometry build off the first screen.
   await new Promise(resolve=>{

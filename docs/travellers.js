@@ -222,7 +222,35 @@ function street(k,id){
   })
  }
 }
+function quadcopter({root:o,joint,box,oval,rod}){
+ const props=[]
+ box(o,chrome,0,0,0,.32,.14,.46)
+ box(o,rubber,0,.076,.036,.26,.055,.32)
+ box(o,0xff8826,0,.106,.08,.23,.012,.08)
+ for(const x of [-1,1])for(const z of [-1,1]){
+  const a=x*.36,b=z*.31
+  rod(o,chrome,[x*.1,0,z*.13],[a,.02,b],.054,.031)
+  rod(o,rubber,[a,-.04,b],[a,.09,b],.049)
+  oval(o,z>0?red:0x43fdb4,a,-.048,b,.038,.015,.038)
+  const p=joint(o,a,.1,b)
+  box(p,rubber,0,0,0,.48,.012,.039)
+  for(const s of [-1,1])box(p,ivory,.214*s,.001,0,.025,.014,.04)
+  oval(p,chrome,0,.012,0,.029,.022,.029)
+  props.push([p,x*z])
+  rod(o,rubber,[x*.11,-.03,z*.14],[x*.16,-.19,z*.16],.013)
+ }
+ for(const s of [-1,1])rod(o,rubber,[s*.16,-.19,-.22],[s*.16,-.19,.22],.017)
+ const camera=joint(o,0,-.091,-.19)
+ box(camera,rubber,0,-.019,0,.126,.092,.114)
+ rod(camera,chrome,[0,-.018,-.054],[0,-.018,-.078],.045)
+ oval(camera,glass,0,-.018,-.08,.035,.035,.008)
+ return dt=>{
+  for(const [p,sign] of props)p.rotation.y+=sign*dt*71
+  camera.rotation.x=-o.rotation.x*.8
+ }
+}
+
 export function traveller(id){
- const k=kit(),animate=['plane','drone'].includes(id)?aircraft(k,id==='plane'):street(k,id)
+ const k=kit(),animate=id==='quad'?quadcopter(k):['plane','drone'].includes(id)?aircraft(k,id==='plane'):street(k,id)
  return {body:k.finish(),animate,paint:k.paint}
 }

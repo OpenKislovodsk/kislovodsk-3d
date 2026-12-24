@@ -99,7 +99,12 @@ export function panels($,hide,travel,section,garage){
   align()
  }
  for(const [b,menu] of menus){
-  b.onclick=()=>open(current===b?null:b)
+  b.onclick=()=>{
+   if(menu===$('#travel')&&b.getAttribute('aria-pressed')==='true'){
+    open(null);travel('map');return
+   }
+   open(current===b?null:b)
+  }
  }
  const observer=new ResizeObserver(align)
  observer.observe(prefs);observer.observe($('#travel'))
