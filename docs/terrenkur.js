@@ -15,18 +15,6 @@ const mapLimit=16,cellSize=38,maxGPSGap=70
 const clamp=(n,a,b)=>min(b,max(a,n))
 const routeName=id=>numbers[id]?'Терренкур № '+numbers[id]:'Туристическая тропа'
 
-export const terrenkurRoutes=officialTracks.map(([id,slug,km,gpx,tracks])=>{
- const bounds=[Infinity,Infinity,-Infinity,-Infinity]
- for(const line of tracks)for(let i=0;i<line.length;i+=2){
-  bounds[0]=min(bounds[0],line[i]);bounds[1]=min(bounds[1],line[i+1])
-  bounds[2]=max(bounds[2],line[i]);bounds[3]=max(bounds[3],line[i+1])
- }
- if(id==='trail'){bounds[2]=max(bounds[2],3823);bounds[3]=max(bounds[3],1722)}
- return {id,name:routeName(id),color:colors[id],km,tracks,bounds,source:base+'/routes/'+slug+'/',gpx:base+'/upload/iblock/'+gpx+'.gpx'}
-})
-const routeById=new Map(terrenkurRoutes.map(r=>[r.id,r]))
-const envelope=terrenkurRoutes.reduce(([l,t,r,b],{bounds:[x,z,X,Z]})=>[min(l,x),min(t,z),max(r,X),max(b,Z)],[Infinity,Infinity,-Infinity,-Infinity])
-
 // These riverside approaches are stored in the road table despite being
 // part of the pedestrian park. Include only verified connections and the
 // already designated car-free park lane.
@@ -188,7 +176,11 @@ const lower=[[-248,67],[-255,91],[-235,140],[-218,176],[-197,262],[-164,369],[-6
   [-50,541],[-63,555],[-35,584],[18,623],[7,683],[-1,757],[13,786],[28,766],[34,730],[18,623],[25,616],
   [76,516],[64,501],[58,494],[-42,368],[-145,285],[-151,270],[-174,209],[-209,129],[-226,66],[-248,67]]
 const entrance=[[-248,67],[-226,66],[-209,129],[-174,209],[-177,265],[-90,493],[-60,515],[-26,521],[76,516]]
-const sharedAscent=[[1471,142],[1586,143],[1588,167],[1924,184],[2032,103],[2059,67],[2087,87],[2149,98],
+// № 2 идёт по северной аллее, № 3 по параллельной южной.
+const secondAlley=[[1471,142],[1586,143],[1590,143],[1703,151],[1795,113],[1861,128],
+  [1888,153],[1916,164],[1895,143],[1951,150],[1990,128],[1965,126],[2023,101],[2032,103]]
+const thirdAlley=[[1471,142],[1586,143],[1588,167],[1924,184],[2032,103]]
+const sharedAscent=[[2059,67],[2087,87],[2149,98],
   [2210,125],[2136,51],[2261,111],[2208,76],[2195,39],[2202,25],[2234,70],[2232,16],[2248,59],[2253,23],
   [2300,-9],[2274,38],[2305,61],[2338,57],[2364,28],[2441,23],[2661,-22]]
 // Routes 2 and 2B both use the park staircase and the path by the tea house.
@@ -207,7 +199,7 @@ const upperAscent=[[1131,268],[1220,176],
 // route passport supplies the destination, the map supplies its paths.
 // https://kispark.ru/upload/iblock/0a2/tdywuzr4g9cnxm21xe6mhcdcw0iop9i8.pdf
 const checkpoints={
- 'trail':[[2261,111],[2346,123],[2472,104],[2577,87],[2658,63],[2766,133],[2838,139],[2813,171],
+ 'trail':[[2261,111],[2346,123],[2472,104],[2577,87],[2658,63],[2766,133],[2836,131],[2831,153],[2813,171],
   [2844,210],[2833,213],[2797,200],[2784,222],[2758,259],[2691,351],[2653,417],[2694,468],[2768,541],
   [2881,585],[3031,616],[3140,633],[3281,653],[3383,676],[3379,692],[3350,746],[3419,816],[3481,861],
   [3439,871],[3370,883],[3222,925],[3193,952],[3234,1011],[3267,1027],[3200,1055],[3160,1091],
@@ -225,16 +217,31 @@ const checkpoints={
   [2902,760],[2817,733],[2656,700],[2552,664],[2501,637],[2486,613],[2377,553],[2234,508],[2192,460],
   [2168,492],[2025,532],[1823,533],[1570,572],[1368,574]],
  '1':lower,
- '2':[...entrance,...stairs,...upperAscent,[1349,281],...sharedAscent],
+ '2':[...entrance,...stairs,...upperAscent,[1349,281],...secondAlley,...sharedAscent],
  '2a':[[959,-31],[960,-26],[985,1],[1044,25],[1011,42],[1052,59],[989,85],[1066,102],[1024,116],
   [1068,122],[1038,136],[1138,158],[1145,154],[1253,139],[1318,145],[1327,147],[1349,281],[1340,334],
   [1334,417]],
  '3':[...entrance,[95,490],[275,554],[513,362],[603,330],[724,331],[683,286],[699,259],[734,216],
   [804,238],[878,255],[952,268],[975,261],[1077,179],[1138,158],[1145,154],[1253,139],
-  [1318,145],...sharedAscent,[2817,45],[2849,58],[2839,42],[2812,15],[2805,-4],[2862,32],[2833,8],
+  [1318,145],...thirdAlley,...sharedAscent,[2817,45],[2849,58],[2839,42],[2812,15],[2805,-4],[2862,32],[2833,8],
   [2836,-13],[2860,-12],[2876,-26],[2890,-29],[2874,7],[2904,-16],[2913,-6],[2926,-16],[2942,-24],
-  [2939,-17],[2921,6],[2938,35],[2958,49],[2994,73]]
+  [2939,-17],[2921,6],[2938,35],[2958,49],[2994,73],[3063,122],[3119,183]]
 }
+export const terrenkurRoutes=officialTracks.map(([id,slug,km,gpx,tracks])=>{
+ const bounds=[Infinity,Infinity,-Infinity,-Infinity]
+ const guide=checkpoints[id].flat()
+ for(const line of [...tracks,guide])for(let i=0;i<line.length;i+=2){
+  bounds[0]=min(bounds[0],line[i]);bounds[1]=min(bounds[1],line[i+1])
+  bounds[2]=max(bounds[2],line[i]);bounds[3]=max(bounds[3],line[i+1])
+ }
+ // Между опорными точками дорожка может выходить за их прямоугольник.
+ bounds[0]-=mapLimit;bounds[1]-=mapLimit
+ bounds[2]+=mapLimit;bounds[3]+=mapLimit
+ return {id,name:routeName(id),color:colors[id],km,tracks,bounds,source:base+'/routes/'+slug+'/',gpx:base+'/upload/iblock/'+gpx+'.gpx'}
+})
+const routeById=new Map(terrenkurRoutes.map(r=>[r.id,r]))
+const envelope=terrenkurRoutes.reduce(([l,t,r,b],{bounds:[x,z,X,Z]})=>[min(l,x),min(t,z),max(r,X),max(b,Z)],[Infinity,Infinity,-Infinity,-Infinity])
+
 function guidedRoute(index,stops){
  const solid=[],ways=new Map()
  for(let i=1;i<stops.length;i++){

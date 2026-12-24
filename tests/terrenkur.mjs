@@ -47,6 +47,18 @@ for(const id of ['2','2b']){
 assert.ok(distanceToRoute('2b',1174,423)<1)
 assert.ok(distanceToRoute('2',1174,423)>100)
 assert.ok(distanceToRoute('2',1131,268)<1)
+assert.ok(distanceToRoute('2',1795,113)<1)
+assert.ok(distanceToRoute('3',1802,160)<1)
+assert.ok(distanceToRoute('3',3002,85)<10)
+assert.ok(distanceToRoute('3',3119,183)<1)
+assert.ok(distanceToRoute('trail',3796,1722)<1)
+for(const route of terrenkurRoutes){
+ const [left,top,right,bottom]=route.bounds
+ for(const {x,z,X,Z} of aligned.byRoute.get(route.id).solid){
+  assert.ok(Math.min(x,X)>=left&&Math.max(x,X)<=right,route.name)
+  assert.ok(Math.min(z,Z)>=top&&Math.max(z,Z)<=bottom,route.name)
+ }
+}
 for(const id of ['all','1','2','2a','2b','3','trail']){
  const [x,z,d,yaw]=routeView(id,375,812)
  assert.ok([x,z,d,yaw].every(Number.isFinite))

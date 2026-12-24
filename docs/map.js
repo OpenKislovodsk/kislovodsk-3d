@@ -1,4 +1,4 @@
-import {addAtlasBuildings,addGastello} from './atlasBuildings.js?v=1'
+import {addAtlasBuildings,addGastello} from './atlasBuildings.js?v=4'
 import {busTerminal,terminalView} from './bus-terminal.js?v=1'
 import {flatResortPins} from './resortViews.js?v=1'
 const $=q=>document.querySelector(q),canvas=$('canvas'),ctx=canvas.getContext('2d'),mobile=matchMedia('(max-width:980px)')
@@ -76,7 +76,7 @@ function select(i){
  if(mobile.matches){fold(true);$('input').blur()}
  list();request()
 }
-const norm=v=>v.toLowerCase().replaceAll('ё','е').trim()
+const norm=v=>v.toLowerCase().replaceAll('ё','е').replace(/["«»,.]/g,'').replace(/\s+/g,' ').trim()
 function list(){
  const q=norm($('input').value),box=$('#results')
  box.replaceChildren()

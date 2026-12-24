@@ -29,22 +29,44 @@ const addressPoints=[
  ["n5538884422","Водопойная улица 14",191,-3593],
  ["n4843585946","улица Куйбышева 10",-359,-1037],
 ]
+// При совпадении контура добавляем адрес существующему зданию.
+const existing=[
+ ['w605411323',7090,'улица Гастелло 2',-1407,-981],
+ ['w1012471205',15714,'улица Гастелло 34З/3',-1820,-984]
+]
+// Координаты объектов каталога для плоской карты без реестра 3D-сцены.
 const aliases=[
- ['p14','улица Карла Маркса 3А'],['cityhall','проспект Победы 25'],
- ['p17','проспект Победы 12'],['p15','проспект Мира 19'],
- ['chessCafe','проспект Мира 21А'],['district4273','проспект Мира 19/1'],
- ['r11','улица Володарского 8'],['r37','улица Ярошенко 11'],
- ['r40','улица Алексея Реброва 11']
+ ['p14','улица Карла Маркса 3А',-46,-162],['cityhall','проспект Победы 25',-211,-1376],
+ ['p17','проспект Победы 12',-28,-1553],['p15','проспект Мира 19',-239,712],
+ ['chessCafe','проспект Мира 21А',64,567],['district4273','проспект Мира 19/1',-186,672],
+ ['r11','улица Володарского 8',179,127],['r37','улица Ярошенко 11',-103,1054],
+ ['r40','улица Алексея Реброва 11',34,241]
 ]
 
 export function addAtlasBuildings(buildings,places,atlas){
+ // У верхней станции находится одноимённое кафе, а вершина у конца тропы.
+ const cafe=places.find(([name,x,z])=>name==='Малое седло'&&x===3104&&z===198)
+ if(cafe)cafe[0]='Кафе «Малое седло»'
+ const food=places.findIndex(([name,x,z,type])=>name==='Малое седло'&&x===3104&&z===200&&type==='food')
+ if(atlas&&cafe&&food>=0){
+  places[food][0]=cafe[0]
+  const old=places.indexOf(cafe)
+  atlas.hidden.add(old)
+  atlas.aliasTo.set(old,food)
+ }
  const indexed=new Set(places.map(([name])=>name))
  const add=(name,x,z,floors)=>{
   if(indexed.has(name))return
   places.push([name,x,z,'pin',floors])
   indexed.add(name)
  }
+ // https://kispark.ru/places/gora-maloe-sedlo/
+ add('Гора Малое Седло',3809,1683)
  for(const [,name,x,z] of addressPoints)add(name,x,z)
+ for(const [,id,name,x,z] of existing){
+  if(atlas&&buildings[id]&&!buildings[id][4])buildings[id][4]=name
+  add(name,x,z)
+ }
  // Жилой корпус имеет приоритет над пристроенным магазином с тем же адресом.
  const homes=new Map()
  for(const [,kind,floors,name,ring,point] of atlasBuildings){
@@ -54,8 +76,9 @@ export function addAtlasBuildings(buildings,places,atlas){
   if(name&&(!homes.has(name)||kind==='apart'))homes.set(name,{floors,point})
  }
  for(const [name,{floors,point}] of homes)add(name,...point,floors)
- if(atlas)for(const [code,address] of aliases){
-  const rec=atlas.keys.get(code)
+ for(const [code,address,x,z] of aliases){
+  const rec=atlas?.keys.get(code)
+  if(!atlas)add(address,x,z)
   if(rec)rec.alias=[rec.alias,address].filter(Boolean).join(' ')
  }
 }
