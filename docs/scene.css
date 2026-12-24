@@ -574,12 +574,29 @@ nav #cameraPad.guided>#padFold{display:flex}
  #parkRoutes .toggle{font-size:12px}
 }
 
-#miniMap{display:none;position:absolute;inset:auto auto 0 calc(300% + 36px);width:auto;height:100%;aspect-ratio:1;border:3px solid #fff9;border-radius:50%;box-sizing:border-box;box-shadow:0 2px 12px #11232d55;pointer-events:none}
+#miniMap{display:none;position:absolute;inset:auto calc(100% + 12px) -1px auto;width:var(--radar);height:var(--radar);border:3px solid #fff9;border-radius:50%;box-sizing:border-box;box-shadow:0 2px 12px #11232d55;pointer-events:none}
+nav #cameraPad.guided:not(.tripFolded){
+ --radar:clamp(148px,calc(16.8dvh + 46px),184px);
+ left:calc(max(10px,env(safe-area-inset-left)) + var(--radar) + 12px)
+}
 #cameraPad.guided:not(.tripFolded) #miniMap{display:block}
 @media(max-width:900px){
- #miniMap{inset:auto auto calc(100% + 10px) calc(100% + 10px);height:min(118px,26vw,28dvh)}
+ nav #cameraPad.guided:not(.tripFolded){--radar:min(18vw,148px)}
+ .guided #flightGuide{--key:min(clamp(34px,5.6dvh,46px),calc((82vw - 130px)/12))}
 }
-
+@media(max-width:640px){
+ nav #cameraPad.guided:not(.tripFolded){--radar:min(25vw,130px)}
+ .guided #flightGuide{--key:clamp(22px,6.6vw,36px)}
+ nav #cameraPad.guided>.instrument,nav #cameraPad.guided>#altitude{
+  left:calc(100% + 8px);width:min(170px,calc(100vw - 100% - var(--radar) - 42px));
+  height:calc(50% - 2px);padding:4px 3px;font-size:clamp(7px,2vw,10px);
+  display:grid;grid-template-columns:auto auto;justify-content:center;justify-items:center;gap:1px 4px;letter-spacing:0
+ }
+ nav #cameraPad.guided>#airspeed{top:-1px;bottom:auto}
+ #cameraPad .instrument :is(span,i){grid-column:1/-1}
+ #cameraPad .instrument strong{font-size:min(19cqw,23px)}
+ #cameraPad .instrument span:last-child{width:100%;padding:0;border:0}
+}
 #sound{padding:0 4px 9px;border-bottom:1px solid var(--line);margin-bottom:5px}
 #sound summary{cursor:pointer;font-size:14px;font-weight:600;padding:6px 0}
 #sound .mixRow{display:grid;grid-template-columns:1fr 44px;align-items:center;margin-bottom:4px}

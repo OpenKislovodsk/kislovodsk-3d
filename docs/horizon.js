@@ -194,7 +194,7 @@ export function horizon(scene,camera,refresh,height,imagery){
  layer.frustumCulled=false;layer.renderOrder=10000;layer.visible=false;scene.add(layer)
  const dial=document.getElementById('altitude'),readout=dial.querySelector('strong')
  const label=dial.querySelector('.reference'),unit=dial.querySelector('small')
- let agl=false
+ let agl=dial.getAttribute('aria-pressed')==='true'
  dial.onclick=()=>{
   agl=!agl
   dial.setAttribute('aria-pressed',String(agl))
