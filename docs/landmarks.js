@@ -1070,7 +1070,7 @@ function surbVardan(studio,height){
 }
 
 import {narzan,smallCascade,cranes} from './heritage.js?v=4'
-import {flowerCalendar,lermontovGrotto,lermontovEagle} from './lower-park-landmarks.js?v=125'
+import {flowerCalendar,lermontovGrotto,lermontovEagle} from './lower-park-landmarks.js?v=128'
 import {middlePark} from './middle-park.js?v=3'
 import {boulevard} from './boulevard.js?v=3'
 import {staircase} from './staircase.js?v=1'
@@ -1109,7 +1109,7 @@ export function landmarks(studio,atlas,height,scene,models=new Map()){
  main(studio,at,height)
  medicMemorial(studio,height)
  pumpRooms(studio,height)
- flowerCalendar(studio,height,scene,atlas.keys.get('p7').n)
+ studio.updateCalendar=flowerCalendar(studio,height,scene,atlas.keys.get('p7').n)
  lermontovGrotto(studio,height,{platform:atlas.keys.get('p13').n,grotto:atlas.keys.get('s60').n})
  lermontovEagle(studio,height,atlas.keys.get('s22').n)
  middlePark(studio,height,atlas)
