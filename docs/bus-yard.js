@@ -54,8 +54,7 @@ export function terminalWalks(map,ground){
   [[-30,7.6],[-39,11],[-44,14],[-64,14]],
   [[-38,10],[-51,12],[-66,12]], [[-38,15],[-55,16],[-67,15]]
  ]
- return {...map,p:[...map.p,...routes.map(points=>[3.4,'',points.flatMap(([u,v])=>terminal(u,v)),{terminal:true,spacing:5.7,ground}])],
-  terminalSeats:[-27,-24,18,21,25].map(u=>[...terminal(u,3.3),.66])}
+ return {...map,p:[...map.p,...routes.map(points=>[3.4,'',points.flatMap(([u,v])=>terminal(u,v)),{terminal:true,spacing:5.7,ground}])]}
 }
 
 export function busDistrict(scene,art,height){
@@ -140,14 +139,15 @@ export function busDistrict(scene,art,height){
   shelter.box(u,.71,-1.38,2.9,.43,.09,'#82634e')
  }
  for(const [i,u] of [-11,-4.5,2,8.5].entries())shelter.sign(u,2.67,2.44,1.5,.32,String(i+1),'#faf7e7','#395563')
+ art.identify(null)
+ art.level('land',700)
  for(const u of [-27,-24,18,21,25]){
-  const [bx,bz]=terminal(u,3.05),seat=art.place(bx,altitude(bx,bz),bz,-.658)
+  const [bx,bz]=terminal(u,3.05),seat=art.place(bx,ground(bx,bz)+.115,bz,-.658)
   seat.box(0,.46,0,2.35,.11,.46,'#85674f')
+  seat.seat(0,.515,.025)
   seat.box(0,.73,-.21,2.35,.38,.09,'#85674f')
   for(const x of [-.87,.87])seat.box(x,.21,0,.12,.43,.33,'#555b57')
  }
- art.identify(null)
- art.level('land',700)
  const [ox,oz]=yard(-40,50)
  const office=art.place(ox,altitude(ox,oz),oz,Math.PI/2-angle)
  office.box(0,1.9,0,5.2,.25,1.65,'#365575')

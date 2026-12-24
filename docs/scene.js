@@ -196,7 +196,7 @@ import {telStreet,telBays,telWalks,paintTel} from './telStreet.js?v=1'
 import {telEdge} from './telEdge.js?v=1'
 import {telBlock} from './telBlock.js?v=1'
 import {kutEdge} from './kutEdge.js?v=1'
-import {gradeVardan,paintUpperKut,upperKut,upperKutBays,upperKutFinishes,upperKutWalks} from './kutuzovaUpper.js?v=1'
+import {gradeVardan,paintUpperKut,upperKut,upperKutBays,upperKutFinishes,upperKutWalks} from './kutuzovaUpper.js?v=2'
 import {krupStreet,krupBays,krupWalks,paintKrup} from './krupStreet.js?v=1'
 import {krupWest} from './krupWest.js?v=1'
 import {krupMid} from './krupMid.js?v=1'
@@ -367,7 +367,7 @@ import {marksWalk,paintMarks} from './marksWalk.js?v=1'
 import {marksArcade} from './marksArcade.js?v=1'
 import {narzanHotel} from './narzanHotel.js?v=1'
 import {rebrova,paintRebrova,rebrovaBays} from './rebrova.js?v=2'
-import {kurortBeds,paintKurortBeds} from './kurortBeds.js?v=3'
+import {kurortBeds,paintKurortBeds} from './kurortBeds.js?v=4'
 import {lowerWalk,paintLowerWalk,walkClear} from './lowerWalk.js?v=3'
 import {mainBaths} from './mainBaths.js?v=2'
 import {vysota,vysotaFootprints} from './vysota.js?v=2'
@@ -375,7 +375,7 @@ import {resortFronts} from './resortFronts.js?v=1'
 import {beshtau} from './beshtau.js?v=1'
 import {northExit,paintExit} from './northExit.js?v=1'
 import {fuel1b,paintFuel1b} from './fuel1b.js?v=1'
-import {kurortNorth,paintKurortNorth} from './kurortNorth.js?v=2'
+import {kurortNorth,paintKurortNorth} from './kurortNorth.js?v=3'
 import {venice} from './venice.js?v=1'
 import {entry,paintEntry} from './podkumok.js?v=2'
 import {gate161,paintGate161} from './gate161.js?v=1'
@@ -416,15 +416,15 @@ import {movement,keyboardNavigation} from './movement.js?v=113'
 import {drone} from './drone.js?v=111'
 import {walk} from './walk.js?v=113'
 import {walkerRadius,walkingHorn,carTop} from './walkTraffic.js?v=2'
-import {clearance} from './clearance.js?v=114'
+import {clearance} from './clearance.js?v=115'
 import {buildBridges,postOfficeJunction,paintPostOffice} from './bridges.js?v=19'
 let riverDecks
 function bridgeGround(x,z){return riverDecks?.deck(x,z,true)??height(x,z)}
 function overBridge(x,z){return !!riverDecks?.at(x,z,2)}
 import {landscape} from './landscape.js?v=46'
 import {setupSettings} from './settings.js?v=112'
-import {pedestrians} from './pedestrians.js?v=20'
-import {busDistrict,busTerminal,fleetYard,insideFleetYard,inspectionBays,prepareBusDistrict,terminalBays,terminalView,terminalWalks,yardView} from './bus-yard.js?v=6'
+import {pedestrians} from './pedestrians.js?v=21'
+import {busDistrict,busTerminal,fleetYard,insideFleetYard,inspectionBays,prepareBusDistrict,terminalBays,terminalView,terminalWalks,yardView} from './bus-yard.js?v=7'
 import {fountainSound} from './fountainSound.js?v=2'
 import {isZmkBuilding,paintZmk,zmk} from './zmk.js?v=2'
 import {boulevardPair} from './boulevardPair.js?v=6'
@@ -443,7 +443,7 @@ import {horizon} from './horizon.js?v=52'
 let updateEarth
 let sky,weather,pins,winter=false
 import {register} from './catalog.js?v=55'
-import {studio} from './studio.js?v=41'
+import {studio} from './studio.js?v=42'
 import {dress} from './architecture.js?v=19'
 import {ranges,lakeBed,borgustan} from './ranges.js?v=52'
 import {waterfront} from './waterfront.js?v=37'
@@ -2560,7 +2560,7 @@ async function setup(){
  forest();traffic();trains=railway();complex=plaza(scene)
  sky=atmosphere(scene);pins=lightPins(scene,lampSites,height);weather=seasonMaterials(scene,ground,near,mountains,complex,carGroup,westernGround,honeyDetailGround)
  obstacles=clearance(scene,blocks.concat(alikonovkaCliff,honeyWaters.rocks),complex,ringCliff,height,riverDecks,spans,honeyBridges)
- walkers=pedestrians(scene,upperKutWalks(terminalWalks(engelsWalks(climbWalks(valleyWalks(sanTrailWalks(sanWalks(perWalks(zhWalks(lunaWalks(aviationWalks(riseWalks(fitnessWalks(recreationalWalks(kirovPaths(volPaths(cascadePaths(hillPaths(walkingMap(lerWalks(marketWalks(oktWalks(kurgWalks(katWalks(ermWalks(zetWalks(velWalks(mosWalks(shirWalks(kubWalks(rubWalks(krupWalks(telWalks(kutWalks(ozWalks(kuiWalks(gubWalks(linWalks(lakeWalks(ostWalks(kirWalks(zanWalks(medWalks(octWalks(erWalks(lomWalks(podWalks(voyWalks(pruWalks(olWalks(pikWalks(profWalks(zhukWalks(dobWalks(dekWalks(d))))))))))))))))))))))))))))))))))))))))))))))))))))),obstacles.ground)),obstacles,touchDevice,complex.entrance,trafficControl,zebraSites)
+ walkers=pedestrians(scene,upperKutWalks(terminalWalks(engelsWalks(climbWalks(valleyWalks(sanTrailWalks(sanWalks(perWalks(zhWalks(lunaWalks(aviationWalks(riseWalks(fitnessWalks(recreationalWalks(kirovPaths(volPaths(cascadePaths(hillPaths(walkingMap(lerWalks(marketWalks(oktWalks(kurgWalks(katWalks(ermWalks(zetWalks(velWalks(mosWalks(shirWalks(kubWalks(rubWalks(krupWalks(telWalks(kutWalks(ozWalks(kuiWalks(gubWalks(linWalks(lakeWalks(ostWalks(kirWalks(zanWalks(medWalks(octWalks(erWalks(lomWalks(podWalks(voyWalks(pruWalks(olWalks(pikWalks(profWalks(zhukWalks(dobWalks(dekWalks(d))))))))))))))))))))))))))))))))))))))))))))))))))))),obstacles.ground)),obstacles,touchDevice,complex.entrance,trafficControl,zebraSites,art.seats)
  updateBoulevardPair=boulevardPair(scene,height)
  const imagery=landscape(ground,near,mountains,refresh)
  updateEarth=horizon(scene,cam,refresh,height,imagery)

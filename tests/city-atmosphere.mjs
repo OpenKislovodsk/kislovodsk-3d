@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs'
 import {fountainMix,fountainSound} from '../docs/fountainSound.js'
 import {studio} from '../docs/studio.js'
 import {isZmkBuilding,paintZmk,zmk} from '../docs/zmk.js'
-import {boulevardSeats} from '../docs/kurortBeds.js'
+import {kurortBeds} from '../docs/kurortBeds.js'
 
 assert.deepEqual(fountainMix(0,0,0),[])
 const center=fountainMix(-190,-278,0)
@@ -16,7 +16,9 @@ assert.equal(fountainMix(1029,-64,0,true).length,0)
 assert.ok(fountainMix(1029,-64,0,false).length)
 assert.ok(fountainMix(562,115,0).length)
 assert.ok(fountainMix(-264,150,0).length)
-assert.ok(boulevardSeats().length>=10)
+const benches=studio(null,{part(){},sign(){}})
+kurortBeds(benches,()=>0)
+assert.ok(benches.seats.length>=10)
 
 const calls=[]
 const listeners=new Map()

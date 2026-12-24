@@ -1,3 +1,5 @@
+import {terrainSurface} from './clearance.js?v=115'
+
 const {sin,cos,hypot,atan2,PI}=Math
 const west=18,east=1401
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n))
@@ -45,7 +47,7 @@ export function upperKutWalks(map){
  for(const id of [west,east,357,452,596])r[id]=[r[id][0],'',r[id][2]]
  for(const [width,points] of paths)p.push([width,'',points])
  p.push([1.8,'',trace(map.r,east,112,191,4.55)],[1.8,'',trace(map.r,east,218,285,4.65)])
- return {...map,r,p,terminalSeats:[...(map.terminalSeats||[]),...waiting]}
+ return {...map,r,p}
 }
 
 export function paintUpperKut(c,r,real,fine){
@@ -108,18 +110,19 @@ export function paintUpperKut(c,r,real,fine){
 }
 
 export function upperKut(art,height,r){
- const at=(x,z,yaw=0)=>art.place(x,height(x,z),z,yaw)
+ const ground=(x,z)=>terrainSurface(height,x,z)+.05
+ const at=(x,z,yaw=0)=>art.place(x,ground(x,z),z,yaw)
  const world=art.place(0,0,0),iron='#473c37',stone='#bda38e',trim='#d6b495'
  art.level('land',820)
  function rail(a,b,lattice=true){
   const [x,z]=a,[u,v]=b,len=hypot(u-x,v-z),steps=Math.ceil(len/2.65)
   const yaw=atan2(v-z,u-x)
   for(let i=0;i<=steps;i++){
-   const j=i/steps,p=x+(u-x)*j,q=z+(v-z)*j,y=height(p,q),f=at(p,q,yaw)
+   const j=i/steps,p=x+(u-x)*j,q=z+(v-z)*j,y=ground(p,q),f=at(p,q,yaw)
    f.box(0,.57,0,.21,1.23,.22,stone)
    f.part('pyr',0,1.25,0,.27,.24,.27,trim)
    if(i===steps)continue
-   const nx=p+(u-x)/steps,nz=q+(v-z)/steps,ny=height(nx,nz)
+   const nx=p+(u-x)/steps,nz=q+(v-z)/steps,ny=ground(nx,nz)
    for(const h of [.21,.98])world.rod(p,y+h,q,nx,ny+h,nz,.048,iron)
    for(let n=1;n<7;n++){
     const a=n/7,b=(n+.58)/7,dx=nx-p,dz=nz-q,dy=ny-y
@@ -147,7 +150,8 @@ export function upperKut(art,height,r){
  gate(-1648.8,7.8);gate(-1646.8,13.3)
  for(const [x,z,yaw] of waiting){
   const f=at(x,z,yaw)
-  for(let i=0;i<4;i++)f.box(0,.43,-.21+i*.113,1.83,.058,.084,'#91775c')
+  for(let i=0;i<4;i++)f.box(0,.43,-.21+i*.113,1.83,.058,.106,'#91775c')
+  f.seat(0,.459,.025)
   for(let i=0;i<3;i++)f.box(0,.6+i*.105,-.24,1.83,.056,.068,'#91775c')
   for(const u of [-.76,.76]){
    f.box(u,.24,0,.066,.48,.42,iron)
@@ -185,7 +189,7 @@ export function upperKut(art,height,r){
   const n=Math.ceil(hypot(u-x,v-z)/2)
   for(let i=0;i<n;i++){
    const sx=x+(u-x)*i/n,sz=z+(v-z)*i/n,tx=x+(u-x)*(i+1)/n,tz=z+(v-z)*(i+1)/n
-   world.rod(sx,height(sx,sz)+.05,sz,tx,height(tx,tz)+.05,tz,.29,stone)
+   world.rod(sx,ground(sx,sz)+.05,sz,tx,ground(tx,tz)+.05,tz,.29,stone)
   }
  }
  const play=at(-1616,58)
@@ -237,6 +241,7 @@ export function upperKut(art,height,r){
   for(let i=0;i<26;i++){
    const a=i*2.4,h=.16+(.2+i%7*.045),r=Math.sqrt((i+.5)/26)*.43
    const u=w*r*cos(a),v=d*r*sin(a)
+   f.rod(u,.11,v,u,h-.03,v,.016,'#647449')
    f.part('orb',u,h,v,.13,.14,.13,['#cf5c4e','#b79a54','#ebe0b2'][i%3])
   }
  }

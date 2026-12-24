@@ -3,7 +3,7 @@ const {cos,sin,PI,floor,hypot,max,min}=Math
 // Small architectural parts are batched by neighbourhood, material and level of detail.
 export function studio(scene,record){
  const geometries={ringRoof:new T.CylinderGeometry(.18,.5,1,16),mansard:new T.CylinderGeometry(.33,.5,1,4).rotateY(PI/4).scale(1.414,1,1.414),box:new T.BoxGeometry(),cyl:new T.CylinderGeometry(.5,.5,1,16),spire:new T.ConeGeometry(.5,1,12),pyr:new T.ConeGeometry(.5,1,4).rotateY(PI/4).scale(1.414,1,1.414),orb:new T.SphereGeometry(.5,12,8),stone:new T.DodecahedronGeometry(.5,0),hedge:new T.IcosahedronGeometry(.5,0),cup:new T.CylinderGeometry(.5,.32,1,16)}
- const batches=new Map(),tmp=new T.Object3D(),materials=new Map(),signs=[]
+ const batches=new Map(),tmp=new T.Object3D(),materials=new Map(),signs=[],seats=[]
  let litIndex=0,label=null
  let layer='land',far=1550
  function level(key,distance=1550){layer=key;far=distance}
@@ -46,7 +46,11 @@ export function studio(scene,record){
    let m=new T.Mesh(new T.PlaneGeometry(l,h),new T.MeshBasicMaterial({map:tx}))
    m.position.set(...world(u,v,w));m.rotation.y=-a;scene.add(m);signs.push({m,layer})
   }
-  return {part,box,cyl,rod,frame,world,sign}
+  function seat(u,v,w){
+   const [x,top,z]=world(u,v,w)
+   seats.push({x,z,top,yaw:-a})
+  }
+  return {part,box,cyl,rod,frame,world,sign,seat}
  }
  const groups=[]
  function finish(){
@@ -78,5 +82,5 @@ export function studio(scene,record){
   }
   for(let {m,layer} of signs)m.visible=show[layer]&&d<585&&hypot(x-m.position.x,z-m.position.z)<390
  }
- return {place,level,finish,update,insert,identify(name){label=name}}
+ return {place,level,finish,update,insert,seats,identify(name){label=name}}
 }

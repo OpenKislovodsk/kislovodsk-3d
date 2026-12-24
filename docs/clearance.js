@@ -1,6 +1,15 @@
 import {inHoneyDetail,honeyDetailStep} from './honeyTerrain.js?v=1'
 import * as T from './three.module.min.js'
 
+// The drawn meshes use triangular faces. On a saddle their surface can
+// rise above the bilinear DEM sample, especially on the coarse outer grid.
+export function terrainSurface(height,x,z,step=20){
+ const u=Math.floor(x/step)*step,v=Math.floor(z/step)*step
+ const a=(x-u)/step,b=(z-v)/step
+ const p=height(u+step,v),q=height(u,v+step)
+ return a+b<=1?height(u,v)*(1-a-b)+p*a+q*b:height(u+step,v+step)*(a+b-1)+p*(1-b)+q*(1-a)
+}
+
 // Sparse 2 m grid of conservative roof and canopy elevations. Tiles are
 // allocated only where geometry exists, not for the entire landscape.
 export function clearance(scene,blocks,plaza,ring,height,decks,viaducts=[],honey){
@@ -63,14 +72,7 @@ export function clearance(scene,blocks,plaza,ring,height,decks,viaducts=[],honey
    stamp(roofs,box.min.x,box.min.z,box.max.x,box.max.z,box.max.y)
   }
  })
- // The drawn meshes use triangular faces. On a saddle their surface can
- // rise above the bilinear DEM sample, especially on the coarse outer grid.
- function surface(x,z,step){
-  const u=Math.floor(x/step)*step,v=Math.floor(z/step)*step
-  const a=(x-u)/step,b=(z-v)/step
-  const p=height(u+step,v),q=height(u,v+step)
-  return a+b<=1?height(u,v)*(1-a-b)+p*a+q*b:height(u+step,v+step)*(a+b-1)+p*(1-b)+q*(1-a)
- }
+ const surface=(x,z,step)=>terrainSurface(height,x,z,step)
  function floorAt(x,z,trees){
   const i=Math.floor(x/2),j=Math.floor(z/2),k=key(i,j),o=offset(i,j)
   return Math.max(height(x,z)+8,surface(x,z,20)+2.6,surface(x,z,40)+2.6,(roofs.get(k)?.[o]??-Infinity)+2.5,trees?(crowns.get(k)?.[o]??-Infinity)+2.5:-Infinity)
