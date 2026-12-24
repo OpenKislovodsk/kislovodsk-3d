@@ -445,8 +445,8 @@ import {railwayScenery,terminusPlatformOffset,stationPlatformWalks} from './rail
 import {updateBoulevard,boulevardClear} from './boulevard.js?v=123'
 import {goldenEagle} from './eagle.js?v=131'
 import {walk} from './walk.js?v=122'
-import {movement,keyboardNavigation} from './movement.js?v=121'
-import {drone,MACH,groundSpeed} from './drone.js?v=122'
+import {movement,keyboardNavigation} from './movement.js?v=132'
+import {drone,MACH,groundSpeed} from './drone.js?v=132'
 import {panels,sightList} from './panels.js?v=127'
 import {clearance} from './clearance.js?v=122'
 import {riverBarrier,riverPalette} from './riverbanks.js?v=2'
@@ -3719,6 +3719,10 @@ function guide(active){
   speed.min=speed.step=5;speed.max=MACH;speed.value=flightKph
   speed.dispatchEvent(new Event('input',{bubbles:true}))
  }
+ const plane=active&&airMode==='plane'
+ $('#cameraPad').classList.toggle('plane',plane)
+ $('#flightGuide [data-key=KeyW]').setAttribute('aria-label',plane?'W · Увеличить скорость':'W · Вперёд')
+ $('#flightGuide [data-key=KeyS]').setAttribute('aria-label',plane?'S · Снизить скорость':'S · Назад')
  highlightTrip(active?airMode:'map')
  if(active!==flying){
   cancelInput();resetGaze()
@@ -4076,7 +4080,7 @@ function interact(){
   }
  }
  modes=movement(world,{drone,eagle:()=>({move:input=>eagle.move(input)}),ground:w=>walk(w,null)})
- keyboard=keyboardNavigation({$,cv,modes,attitude,refresh,flying:()=>flying,
+ keyboard=keyboardNavigation({$,cv,modes,attitude,refresh,flying:()=>flying,plane:()=>flying&&airMode==='plane',
   busy:()=>flight||demo||(glide&&!glide.rotation),wake,beam,lit:()=>searchLight.visible,
   begin(code){
    if(eagleActive){

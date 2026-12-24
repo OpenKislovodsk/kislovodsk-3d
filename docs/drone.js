@@ -3,9 +3,21 @@ const clamp=(v,a,b)=>max(a,min(v,b))
 
 export const MACH=1235 // Fixed reference for horizontal ground speed, km/h.
 export function drone({camera,pilot,attitude}){
- return {move({right,forward,lift,turn,tilt,zoom,velocity,target,dt}){
+ return {move({right,forward,lift,turn,tilt,zoom,velocity,target,dt,cruising=false}){
   if(!dt)return
   let {X,Z,dist,yaw,pitch,cruise}=camera.read()
+  if(cruising){
+   right=0;forward=dt
+   // Leave enough room for a banked turn even at the highest speed.
+   const margin=min(cruise.x+11360,6820-cruise.x,cruise.z+7300,6250-cruise.z)
+   const range=max(35,pilot.kph/3.6*1.6)
+   if(margin<range*1.4){
+    const delta=Math.atan2(cruise.x,cruise.z)-yaw
+    const inward=clamp(Math.atan2(sin(delta),cos(delta))*1.6,-1,1)
+    const weight=clamp((1.4*range-margin)/(.4*range),0,1)
+    turn+=weight*(inward*dt-turn)
+   }
+  }
   // Blend a brief acceleration response with a milder cruising attitude.
   const blend=-Math.expm1(-dt/.13)
   const lean=(i,degrees)=>{
@@ -14,7 +26,8 @@ export function drone({camera,pilot,attitude}){
    return response*pilot.lean*degrees*PI/180
   }
   attitude.nose+=(lean(1,8)-attitude.nose)*blend
-  attitude.bank+=(lean(0,10)-attitude.bank)*blend
+  const bank=cruising?-turn/dt*pilot.lean*10*PI/180:lean(0,10)
+  attitude.bank+=(bank-attitude.bank)*blend
   // Keep the existing vertical/zoom gain. Horizontal distances are in metres.
   const speed=.4*(1+(pilot.kph-110)/300)
   const scale=min(MACH,pilot.kph)/3.6/max(1,Math.hypot(right,forward)/dt)

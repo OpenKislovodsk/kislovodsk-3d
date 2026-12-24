@@ -17,7 +17,7 @@ export function movement(world,factories){
  }
 }
 
-export function keyboardNavigation({$,cv,modes,attitude,refresh,flying,busy,wake,beam,lit,begin,holdAltitude}){
+export function keyboardNavigation({$,cv,modes,attitude,refresh,flying,plane=()=>false,busy,wake,beam,lit,begin,holdAltitude}){
  const keys=new Map(),velocity=[0,0,0,0,0,0]
  const actions={
   KeyW:[0,1],ArrowUp:[0,1],KeyS:[0,-1],ArrowDown:[0,-1],
@@ -37,7 +37,11 @@ export function keyboardNavigation({$,cv,modes,attitude,refresh,flying,busy,wake
   keys.clear();velocity.fill(0);last=null
  }
  function step(now){
-  if(last===null)return
+  const cruising=plane()
+  if(last===null){
+   if(cruising&&!document.hidden&&!busy()){holdAltitude();last=now}
+   return
+  }
   if((!modes.ground&&!flying())||document.hidden||busy()){stop();return}
   const dt=clamp((now-last)/1000,0,.2)
   if(!dt)return
@@ -54,24 +58,29 @@ export function keyboardNavigation({$,cv,modes,attitude,refresh,flying,busy,wake
    velocity[i]+=delta*amount
    return v*dt-delta*tau*amount
   })
-  modes.move({right,forward,lift,turn,tilt,zoom,velocity,target,dt})
+  modes.move({right,forward,lift,turn,tilt,zoom,velocity,target,dt,cruising})
   refresh()
-  if(!keys.size&&velocity.every(v=>abs(v)<.001)&&hypot(attitude.nose,attitude.bank)<.0001)stop()
+  if(!cruising&&!keys.size&&velocity.every(v=>abs(v)<.001)&&hypot(attitude.nose,attitude.bank)<.0001)stop()
  }
  function down(e){
   const code=e.code||e.key
   if((!modes.ground&&!flying())||e.altKey||e.ctrlKey||e.metaKey||e.isComposing||e.defaultPrevented||
    e.target.isContentEditable||e.target.closest?.('input,textarea,select,dialog,[role="slider"]')||$('dialog').open)return
   if(modes.ground&&!/^(Key[WASDQEZX]|Arrow(Up|Down|Left|Right))$/.test(code))return
+  const fixedWing=plane()
+  if(fixedWing&&(['KeyA','KeyD'].includes(code)||(!e.shiftKey&&['ArrowLeft','ArrowRight'].includes(code)))){
+   e.preventDefault();return
+  }
+  const throttle=fixedWing&&(['KeyW','KeyS'].includes(code)||(!e.shiftKey&&['ArrowUp','ArrowDown'].includes(code)))
   buttons.get(code)?.classList.add('pressed')
-  if(['KeyZ','KeyX','KeyC'].includes(code)){
+  if(throttle||['KeyZ','KeyX','KeyC'].includes(code)){
    e.preventDefault()
    if(e.repeat)return
    wake()
    if(code==='KeyC')beam(!lit())
    else{
     const speed=$('#flightSpeed')
-    const k=speed.valueAsNumber,up=code==='KeyX'
+    const k=speed.valueAsNumber,up=['KeyX','KeyW','ArrowUp'].includes(code)
     const step=modes.ground||speed.dataset.fixedStep?Number(speed.step):up?(k<50?10:k<300?50:100):(k<=50?10:k<=300?50:100)
     speed.value=(up?Math.floor(k/step)+1:Math.ceil(k/step)-1)*step
     speed.dispatchEvent(new Event('input',{bubbles:true}))
@@ -119,7 +128,7 @@ export function keyboardNavigation({$,cv,modes,attitude,refresh,flying,busy,wake
  document.addEventListener('visibilitychange',stop)
  return {
   step,stop,
-  get moving(){return last!==null},
+  get moving(){return last!==null&&(!plane()||keys.size>0||velocity.some(v=>abs(v)>.001))},
   get diveHeld(){return keys.has('KeyF')&&!keys.has('KeyR')&&!keys.has('PageUp')}
  }
 }
