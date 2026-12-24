@@ -385,11 +385,9 @@ nav #drone[aria-pressed=true]{background:var(--gold);color:#241f16}
 #flightGuide,nav #cameraPad.guided>button{display:none}
 nav #cameraPad.guided{display:block;color:var(--ink)}
 
-.guided #flightGuide{--key:clamp(34px,5.6dvh,46px);display:grid;grid-template-columns:repeat(4,var(--key));gap:4px;padding:7px calc(7px + var(--key)*.4) 7px 7px;align-items:center}
+.guided #flightGuide{--key:clamp(34px,5.6dvh,46px);display:grid;grid-template-columns:repeat(4,var(--key));gap:4px;padding:6px;align-items:center}
 #cameraPad #flightGuide button{display:flex;align-items:center;justify-content:center;gap:3px;height:var(--key);width:var(--key);border-radius:8px;background:#fff3;box-shadow:inset 0 0 0 1px #fff5,0 1px 2px #15131020;font:600 16px/1 'Segoe UI Symbol',sans-serif;touch-action:none;user-select:none}
 #flightGuide kbd{font:600 12px/1 'Segoe UI',sans-serif;text-align:center}
-#flightGuide>:nth-child(n+5){left:calc(var(--key)*.18)}
-#flightGuide>:nth-child(n+9){left:calc(var(--key)*.4);position:relative}
 #cameraPad #flightGuide button:is(:hover,:focus-visible){background:#ffffff65}
 #cameraPad #flightGuide button:is(.pressed,[aria-pressed=true]){background:var(--gold);color:#241f16;box-shadow:inset 0 2px 4px #47351945}
 #cameraPad #flightGuide button:after{left:calc(100% + 15px);z-index:5}
@@ -545,11 +543,30 @@ nav #tools #gyro[hidden]{display:none}
 body:not(.night) #preferences{--glass:linear-gradient(145deg,#fffef9c9,#f8f6f1a8)}
 #prefTitle{display:block;font-size:17px;margin:3px 4px 8px}
 #leanAngles{font-size:12px;line-height:1.35;opacity:.82;margin:0 0 10px}
-nav #cameraPad:not(.guided){padding-top:26px}
-#cameraPad:not(.guided) .grip{height:26px;right:28px}
+nav #cameraPad{padding-top:26px}
+#cameraPad .grip{height:26px;right:28px}
 nav #cameraPad #padFold{position:absolute;top:0;right:0;width:30px;height:26px}
 #padFold[aria-expanded=true] svg{transform:rotate(180deg)}
-nav #cameraPad.folded:not(.guided){display:block;width:74px;height:28px;box-sizing:border-box;padding:0}
-#cameraPad.folded:not(.guided)>button:not(#padFold),nav #cameraPad.guided>#padFold{display:none}
+nav #cameraPad.guided.tripFolded,nav #cameraPad.folded:not(.guided){display:block;width:74px;height:28px;box-sizing:border-box;padding:0}
+#cameraPad.folded:not(.guided)>button:not(#padFold),nav #cameraPad.guided.tripFolded>:is(#flightGuide,.instrument){display:none}
+nav #cameraPad.guided>#padFold{display:flex}
 #cameraPad.folded:not(.guided) .grip:before{width:20px}
 .ipad nav #tools{--size:clamp(24px,calc((100dvh - 224px)/14),46px)}
+#parkRoutes{margin-top:8px;border-top:1px solid var(--line)}
+#parkRoutes strong{display:block;font-size:15px;margin:2px 0 6px}
+#parkRoutes small{font-size:12px;opacity:.85;white-space:nowrap;margin-left:auto}
+#parkRoutes .toggle input{margin-left:3px}
+#parkRoutes .toggle i{width:15px;height:5px;border-radius:4px;box-shadow:0 0 0 1px #27241d59}
+#cameraPad #flightGuide button{border-radius:6px}
+#cameraPad #flightGuide button svg{width:17px;height:17px;flex-shrink:0}
+#flightGuide #throttle{display:grid;justify-items:center;gap:1px;font:600 12px/1 'Segoe UI',sans-serif;font-variant-numeric:tabular-nums}
+#throttle svg{width:15px;height:15px;max-height:none}
+#throttle span{font-size:10px;font-weight:500}
+.onGround #flightGuide #throttle{grid-area:3/2}
+@media(max-width:600px){
+ #cameraPad #flightGuide button{flex-direction:column;gap:0}
+ #cameraPad #flightGuide button svg{width:13px;height:13px}
+ #flightGuide #throttle svg{display:none}
+ #flightGuide #throttle,#flightGuide #throttle span{font-size:9px}
+ #parkRoutes .toggle{font-size:12px}
+}

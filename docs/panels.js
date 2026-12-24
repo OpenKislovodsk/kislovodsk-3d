@@ -113,16 +113,22 @@ export function panels($,hide,travel,section){
   }
  },true)
  const fold=$('#padFold')
- fold.onclick=()=>{
-  const folded=pad.classList.toggle('folded')
+ function syncFold(){
+  const guided=pad.classList.contains('guided')
+  const folded=pad.classList.contains(guided?'tripFolded':'folded')
   fold.setAttribute('aria-expanded',String(!folded))
-  fold.setAttribute('aria-label',folded?'Развернуть управление картой':'Свернуть управление картой')
+  fold.setAttribute('aria-label',(folded?'Развернуть ':'Свернуть ')+(guided?'панель передвижения':'управление картой'))
  }
+ fold.onclick=()=>{
+  pad.classList.toggle(pad.classList.contains('guided')?'tripFolded':'folded')
+  syncFold()
+ }
+ new MutationObserver(syncFold).observe(pad,{attributes:true,attributeFilter:['class']})
  for(const panel of [tools,pad]){
   const grip=panel.querySelector('.grip')
   let drag
   function move(x,y){
-   const extra=panel===pad&&pad.classList.contains('guided')?$('#altitude').getBoundingClientRect().right-pad.getBoundingClientRect().right:0
+   const extra=panel===pad&&pad.classList.contains('guided')&&!pad.classList.contains('tripFolded')?$('#altitude').getBoundingClientRect().right-pad.getBoundingClientRect().right:0
    panel.style.left=px(clamp(x,6,innerWidth-panel.offsetWidth-extra-6))
    panel.style.top=px(clamp(y,6,innerHeight-panel.offsetHeight-6))
    panel.style.right=panel.style.bottom='auto'
