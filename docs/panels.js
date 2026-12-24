@@ -128,10 +128,12 @@ export function panels($,hide,travel,section){
   const grip=panel.querySelector('.grip')
   let drag
   function move(x,y){
-   const extra=panel===pad&&pad.classList.contains('guided')&&!pad.classList.contains('tripFolded')?Math.max($('#altitude').getBoundingClientRect().right,$('#miniMap').getBoundingClientRect().right)-pad.getBoundingClientRect().right:0
-   panel.style.left=px(clamp(x,6,innerWidth-panel.offsetWidth-extra-6))
-   const top=panel===pad?Math.max(0,pad.getBoundingClientRect().top-($('#miniMap').getBoundingClientRect().top||pad.getBoundingClientRect().top)):0
-   panel.style.top=px(clamp(y,6+top,innerHeight-panel.offsetHeight-6))
+   const guided=panel===pad&&pad.classList.contains('guided')&&!pad.classList.contains('tripFolded')
+   const box=panel.getBoundingClientRect()
+   const left=guided?box.left-$('#miniMap').getBoundingClientRect().left:0
+   const right=guided?$('#altitude').getBoundingClientRect().right-box.right:0
+   panel.style.left=px(clamp(x,6+left,innerWidth-panel.offsetWidth-right-6))
+   panel.style.top=px(clamp(y,6,innerHeight-panel.offsetHeight-6))
    panel.style.right=panel.style.bottom='auto'
    panel.classList.toggle('nearLeft',panel.getBoundingClientRect().left<innerWidth/2)
    if(panel===pad)window.dispatchEvent(new Event('panelmove'))
