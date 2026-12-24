@@ -437,6 +437,25 @@ def priora_alignment(parts):
     return lambda points: points @ basis
 
 
+def bugatti_side_glass():
+    # The donor has two open side windows. Follow the window gasket in scene
+    # units, with a small crown toward the door so the pane covers the cabin.
+    edge = np.array([
+        (.186, .197, .173), (.170, .224, .127), (.156, .246, .066),
+        (.153, .249, .016), (.152, .250, -.036), (.158, .246, -.085),
+        (.175, .232, -.118), (.189, .214, -.146), (.193, .197, -.150),
+        (.192, .189, -.080), (.191, .190, -.006), (.190, .192, .077),
+    ])
+    for side in (1, -1):
+        pane = np.vstack((edge, [.180, .215, .017])) * [side, 1, 1]
+        ring = np.arange(len(edge))
+        faces = np.column_stack((np.full(len(edge), len(edge)), ring, np.roll(ring, -1)))
+        if side > 0:
+            faces = faces[:, ::-1]
+        paint = np.tile(rgb('3a505e'), (len(pane), 1))
+        yield pane, paint, faces
+
+
 def rebuild(model, source, output, inspect=False):
     filename = Path(model + '.glb')
     old_doc, old_data = read_glb(CARS / filename)
@@ -517,7 +536,8 @@ def rebuild(model, source, output, inspect=False):
                     or family == 'Buick' and node in {'Object_8', 'Object_9', 'Object_10',
                                                        'Object_11', 'Object_12', 'Object_14'}
                     or family == 'Subaru'
-                    or family == 'Chevrolet' and name in {'malibupaint', 'malibuglass', 'malibu_blackmetal'}
+                    or family == 'Chevrolet' and name in {'malibupaint', 'malibuglass', 'malibu_blackmetal',
+                                                               'malibuchrome'}
                     or family == 'Chevrolet' and 'wheel' in node
                     or family == 'Tesla' and name in {'tembus_red.0', 'primary.closed_panel', 'just_black.0'}
                     or family == 'Tesla' and name in {'wheels.0', 'wheels.2', 'wheels.3'}
@@ -529,6 +549,15 @@ def rebuild(model, source, output, inspect=False):
                     or model.startswith('Lamborghini') and name in {'csr2_carpaint', 'csr2_carbon1', 'window'})
         if family == 'Tesla' and name == 'primary':
             target = max(target, min(len(faces), 10000))
+        if family == 'Bugatti':
+            if name == 'vehicle_generic':
+                # The same front body panels exist under 0093_AliceBlue.
+                # Their duplicate coated surface intersects the base shell.
+                faces = faces[points[faces][:, :, 2].mean(axis=1) < .22]
+                if not len(faces):
+                    continue
+            detail = {'vehiclelights': 2000, 'paintablechironw': 5000, 'aluminum': 1200}
+            target = max(target, detail.get(name, 0))
         if family == 'Porsche' and name == 'wire_057008136':
             target = max(target, 8500)
         if family == 'Lexus' and name.endswith(('lowrimbright', 'lowtire')):
@@ -543,6 +572,10 @@ def rebuild(model, source, output, inspect=False):
         sizes.append(len(positions))
     if inspect:
         return
+    if family == 'Bugatti':
+        for positions, paint, faces in bugatti_side_glass():
+            baked.append((positions, paint, faces + sum(sizes)))
+            sizes.append(len(positions))
     if family == 'Buick':
         for positions, paint, faces in buick_wheels():
             baked.append((positions, paint, faces + sum(sizes)))

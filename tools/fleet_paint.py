@@ -26,6 +26,8 @@ MODEL_PAINT = {
         'vehiclelights': 'bdcbd0',
         'paintablechironw': '66727e',
         '2476235_06513949': '50565f',
+        'rotor0': '34393e',
+        'brakes_s_lod0': '414850',
         'aluminum': 'a6aab1',
         'material_1': '26282a',
         'grille_2': '25282c',

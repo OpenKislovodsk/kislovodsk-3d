@@ -36,7 +36,7 @@ const rebuiltCars=new Set([
 const detailBudget={
  Hyundai_KONA_2022_7d1d7fda8e:360000,
  Tesla_MODEL_3_2018_5ef9b845aa:445000,
- Bugatti_CHIRON_2018_705cf3261f:400000,
+ Bugatti_CHIRON_2018_705cf3261f:405000,
  Lincoln_CONTINENTAL_2018_52d39390a0:270000,
  Subaru_BRZ_2018_2d34d10d64:250000,
  Porsche_TAYCAN_2020_875072396e:250000,
