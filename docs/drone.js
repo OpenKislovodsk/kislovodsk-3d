@@ -1,4 +1,4 @@
-import {clampMap,south,west,plateauWest,gumWest,gumNorth,gumSouth} from './jily.js?v=16'
+import {clampMap,south,west,plateauWest,gumWest,gumNorth,gumSouth} from './jily.js?v=17'
 const {max,min,sin,cos,PI}=Math
 const clamp=(v,a,b)=>max(a,min(v,b))
 

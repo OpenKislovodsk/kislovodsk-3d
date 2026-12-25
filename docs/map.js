@@ -1,3 +1,4 @@
+import {observatoryRoads,observatoryBuildings} from './observatory-data.js?v=1'
 import {viewpointTrack} from './shadzhatmaz.js?v=1'
 import {gumStreams} from './gum-water.js?v=1'
 import {gorgeMap,registerGorges} from './gorges.js?v=6'
@@ -5,8 +6,8 @@ import {castleWater} from './castleGorge.js?v=2'
 import {birchChannel} from './birchWalk.js?v=2'
 import {yanChannel} from './yanovsky.js?v=2'
 import {streams as khasautStreams,houses as khasautHouses} from './khasaut-data.js?v=2'
-import {khasautRoad,khasautStreets,gumRoad,clampMap,road,plateauRoad,plateauPaths,registerJily,honeyRoad} from './jily.js?v=16'
-import {translatePlace} from './place-languages.js?v=11'
+import {khasautRoad,khasautStreets,gumRoad,clampMap,road,plateauRoad,plateauPaths,registerJily,honeyRoad} from './jily.js?v=17'
+import {translatePlace} from './place-languages.js?v=12'
 import {houseLabel,localityAt,streetGroups,withLocality} from './locality.js?v=1'
 import {houseNames} from './locality-houses.js?v=1'
 import {t,language,distance} from './language.js?v=2'
@@ -363,6 +364,8 @@ Promise.all([...base,loadBuildingCoverage()]).then(([raw,p,honey,coverage])=>{
   const outline=[[-w,-d],[w,-d],[w,d],[-w,d]].flatMap(([u,v])=>[x+(u*c-v*s)/2,z+(u*s+v*c)/2])
   raw.b.push(['private',3,1,'osm','',outline])
  }
+ for(const road of observatoryRoads)(road[0]<2?raw.p:raw.r).push(road)
+ for(const [id,,,,,,outline] of observatoryBuildings)raw.b.push([id===411560856?15:5,outline])
  raw.p.push([3.8,'',viewpointTrack.flat()])
  raw.p.push(...plateauPaths.map(path=>[1.8,'',path.flat()]))
  applyBuildingCoverage(raw.b,coverage)

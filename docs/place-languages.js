@@ -67,6 +67,14 @@ addLabels(`
 Малый Бермамыт|Little Bermamyt|小别尔马梅特|Küçük Bermamıt
 Дорога на Джилы-Су|Road to Dzhily-Su|吉利苏公路|Cıly-Su yolu
 Кичи-Балык|Kichi-Balyk|基奇巴雷克|Kiçi-Balık
+Гостиница «Обсерватория»|Observatory Hotel|天文台酒店|Gözlemevi Oteli
+Горная астрономическая станция ГАО РАН|Pulkovo Mountain Astronomical Station|普尔科沃高山天文站|Pulkovo Dağ Astronomi İstasyonu
+Кавказская горная обсерватория ГАИШ МГУ|Caucasus Mountain Observatory · MSU|莫斯科国立大学高加索山地天文台|Moskova Devlet Üniversitesi Kafkas Dağ Gözlemevi
+Телескоп SAI25 · Шаджатмаз|SAI25 telescope · Shadzhatmaz|SAI25望远镜 · 沙贾特马兹|SAI25 teleskobu · Şacatmaz
+Купол телескопа · ГАИШ МГУ|Telescope dome · MSU|望远镜圆顶 · 莫斯科国立大学|Teleskop kubbesi · Moskova Devlet Üniversitesi
+Внезатменный коронограф Цейсс|Zeiss coronagraph|蔡司日冕仪|Zeiss koronografı
+Фотогелиограф|Photoheliograph|太阳照相仪|Fotohelyograf
+Телескоп МАСТЕР|MASTER telescope|MASTER望远镜|MASTER teleskobu
 Смотровая площадка · Шаджатмаз|Shadzhatmaz lookout|沙贾特马兹观景点|Şacatmaz seyir noktası
 Вид на Эльбрус · Шаджатмаз|Elbrus viewpoint · Shadzhatmaz|厄尔布鲁士峰观景点 · 沙贾特马兹|Elbruz manzarası · Şacatmaz
 Долина нарзанов|Narzan Valley|纳尔赞矿泉谷|Narzan Vadisi

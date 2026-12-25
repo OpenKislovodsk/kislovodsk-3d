@@ -1,3 +1,4 @@
+import {hotelName,stationName,universityName,telescopeName} from './observatory.js?v=1'
 import {viewpoint,viewpointName,viewpointYaw,viewpointTrack} from './shadzhatmaz.js?v=1'
 import {khasautLine,streets} from './khasaut-data.js?v=2'
 import {gumLine,parkingLoop} from './gum-road.js?v=2'
@@ -35,6 +36,10 @@ export function clampMap(x,z){
 export const stops=[
  [0,routeName,1150,1.18,'Кисловодск Джилы Су трасса Шоссейная'],
  [246,'Кичи-Балык',690,.72,'Кичмалка мост'],
+ [779,hotelName,168,.52,'PMR3+GC 8HM4PMR3+GC Кичи-Балык отель Шаджатмаз',[-5337.59,17633.36],2.81],
+ [780,stationName,285,.64,'Пулковская обсерватория Кисловодская Шаджатмаз РАН',[-4583,17609],2.51],
+ [781,universityName,214,.62,'PMQC+4Q 8HM4PMQC+4Q Мушт Кичи-Балык КГО ГАИШ МГУ Шаджатмаз',[-3861.34,18022.28],-1.17],
+ [782,telescopeName,117,.39,'Обсерватория КГО ГАИШ МГУ 2,5 метра купол телескопа',[-4202,18203],3.06],
  [807,viewpointName,42,.15,'Счастье не за горами оно в горах скамейка лавочка вид на Эльбрус Джилы Су 43.74048 42.68036',viewpoint,viewpointYaw],
  [978,'Вид на Эльбрус · Шаджатмаз',1100,.62,'Плато Шаджатмаз'],
  [1274,'Долина нарзанов',890,.68,'Хасаут мост'],
@@ -109,10 +114,13 @@ export function registerJily(places,atlas,hasGum=true,hasHighlands=true){
    const [x,z]=position??points[index],i=places.length
    const [ax,az]=points[Math.max(0,Math.min(points.length-1,index-12))], [bx,bz]=points[Math.min(points.length-1,index+12)]
    const a=yaw??(index===4774?2.74:Math.atan2(ax-bx,az-bz))
-   places.push([name,x,z,atlas?'sight':'pin',null,alias])
+   const kind=name===hotelName?'hotel':'sight'
+   places.push([name,x,z,atlas?kind:'pin',null,alias])
    if(!atlas)continue
    const code=prefix+index
-   const rec={code,i,n:name,x,z,r,a,p,k:'sight',alias,top:3}
+   const rec={code,i,n:name,x,z,r,a,p,k:kind,alias,top:3}
+   if(name===telescopeName)rec.top=15
+   if([hotelName,stationName,universityName,telescopeName].includes(name))rec.panorama=true
    if(name===viewpointName)rec.eye=4.85
    atlas.keys.set(code,rec)
    atlas.index.set(i,rec)
@@ -124,7 +132,9 @@ export function registerJily(places,atlas,hasGum=true,hasHighlands=true){
 const cell=(x,z)=>Math.floor(x/100)*1024+Math.floor(z/100)
 const segments=new Map()
 const approach=[]
-function indexRoad(points,foot=false,access=false){
+const driveTracks=[]
+export function indexRoad(points,foot=false,access=false){
+ if(!foot)driveTracks.push(points)
  for(let i=1;i<points.length;i++){
   const [x,z]=points[i-1],[u,v]=points[i]
   const margin=access?66:8
@@ -200,7 +210,7 @@ export function startMountainDrive(view,car,blocked){
  let hit=roadAt(view.X,view.Z,8)
  if(!hit){
   let best=250**2
-  for(const [x,z] of [...approach,...line,...bermamytLine,...accessLine,...gumLine,...khasautLine,...streets.flat()]){
+  for(const points of driveTracks)for(const [x,z] of points){
    const d=(x-view.X)**2+(z-view.Z)**2
    if(d<best){best=d;hit=roadAt(x,z)}
   }

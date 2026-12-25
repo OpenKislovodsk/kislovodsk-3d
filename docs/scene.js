@@ -1,6 +1,6 @@
 import {setProgress as progress} from './loader/loader.js?v=1'
 import {t,language,distance} from './language.js?v=2'
-import {translatePlace} from './place-languages.js?v=11'
+import {translatePlace} from './place-languages.js?v=12'
 import {houseLabel,houseLocality,localityAt,streetAt,streetGroups,withLocality} from './locality.js?v=1'
 import {mobileStartup,recoverGraphics} from './graphics-recovery.js?v=3'
 import {mapGestures} from './map-gestures.js?v=1'
@@ -612,9 +612,10 @@ import {buildKhasaut} from './khasaut.js?v=2'
 import {streams as khasautStreams} from './khasaut-data.js?v=2'
 import {gumTerrain,buildGum} from './gum.js?v=4'
 import {bankTrees as gumTrees,gumStreams} from './gum-water.js?v=1'
-import {khasautRoad,khasautStreets,gumRoad,inGum,road as jilyRoad,plateauRoad,honeyRoad,honeyGrade,mountainRoutes,registerJily,inHighlands,inMap,clampMap,roadAt,startMountainDrive} from './jily.js?v=16'
+import {khasautRoad,khasautStreets,gumRoad,inGum,road as jilyRoad,plateauRoad,honeyRoad,honeyGrade,mountainRoutes,registerJily,inHighlands,inMap,clampMap,roadAt,startMountainDrive} from './jily.js?v=17'
+import {observatoryRoads} from './observatory-data.js?v=1'
 import {viewpointGround} from './shadzhatmaz.js?v=1'
-import {buildHighlands,mountainTerrain} from './jilyTerrain.js?v=14'
+import {buildHighlands,mountainTerrain} from './jilyTerrain.js?v=15'
 let highlands,alpine,gum,pass
 import {buildHoneyRoad} from './honeyRoad.js?v=3'
 import {honeyElevation,westTerrain,accessTerrain,honeyDetail,honeyGroundPaint,honeyBays} from './honeyTerrain.js?v=6'
@@ -3125,7 +3126,7 @@ function frame(t){
  else if(tripView.animating)camera()
  if(flying||modes?.ground){
   showSpeed(sampleSpeed(t,eagleActive?cruise:tripView.position??cam.position,rider?bridgeGround:height))
-  radar??=miniMap($('#miniMap'),city,d,[honeyRoad,...(highlands?[jilyRoad,plateauRoad,khasautRoad,...khasautStreets]:[]),...(gum?[gumRoad]:[])],honeyData.rivers,[...(gum?gumStreams:[]),...(highlands?khasautStreams:[])])
+  radar??=miniMap($('#miniMap'),city,d,[honeyRoad,...(highlands?[jilyRoad,plateauRoad,khasautRoad,...khasautStreets,...observatoryRoads]:[]),...(gum?[gumRoad]:[])],honeyData.rivers,[...(gum?gumStreams:[]),...(highlands?khasautStreams:[])])
   const pos=cruise??tripView.position??cam.position
   radar(t,pos.x,pos.z,yaw,measuredKph,pos.y-(rider?bridgeGround:obstacles.ground)(pos.x,pos.z))
  }
@@ -3624,10 +3625,11 @@ function menu(){
    if(i===numbered||spas&&places[i][3]!=='spa'||!spas&&indexedStreetNames.has(norm(places[i][0])))continue
    const rank=score(name,text)
    const code=atlas.index.get(i)?.code
+   const observatory=code==='jily-781'&&/^(?:обсерватория|обсерватории|кго|гаиш|мгу)$/.test(q)
    const plateau=code==='bermamyt-2132'
    const village=code==='khasaut-2242'&&/^(аул )?хас?аут$/.test(q)
    const summit=code==='gum-6524'&&/^гум[ -]?баши$/.test(q)
-   if(rank<Infinity)matches.push({rank:village||summit||plateau&&q==='бермамыт'?-1:rank,i})
+   if(rank<Infinity)matches.push({rank:observatory||village||summit||plateau&&q==='бермамыт'?-1:rank,i})
   }
   matches.sort((a,b)=>a.rank-b.rank)
   for(const {i,street} of matches.slice(0,50-results.childElementCount)){
@@ -3879,7 +3881,7 @@ function drawTags(t){
  for(const [k,list] of tagIndex)if(on['tag'+k])for(const i of list)if(i!==chosen)ids.push(i)
  for(let i of ids){
   const [n,x,z,k]=places[i],rec=atlas.index.get(i)
-  if(k==='view'||n==='Достопримечательность'||rec?.eye&&i===chosen&&dist===rec.r)continue
+  if(k==='view'||n==='Достопримечательность'||i===chosen&&(rec?.panorama||rec?.eye&&dist===rec.r))continue
   if(rec?.code==='ikarus'&&(!on.cars||!fleet.get(ikarusKey)?.active))continue
   // A single world anchor, independent of neighbouring labels and camera angle.
   if(i===6&&on.houses&&on.spa)vector.set(1031,41,-24).project(cam)
