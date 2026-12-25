@@ -1,3 +1,4 @@
+import {t} from './language.js?v=1'
 // Keep a tab-local marker only while the first frames are being built. A
 // normal navigation clears it. A WebKit process restart can skip pagehide.
 export function mobileStartup(enabled){
@@ -24,7 +25,7 @@ export function recoverGraphics(canvas,refresh,fallback){
  const message=document.createElement('div')
  message.id='graphicsRecovery'
  message.setAttribute('role','status')
- message.textContent='Восстанавливаем карту…'
+ message.textContent=t('Восстанавливаем карту…')
  let timeout
  canvas.addEventListener('webglcontextlost',event=>{
   event.preventDefault()

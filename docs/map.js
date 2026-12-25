@@ -1,3 +1,5 @@
+import {translatePlace} from './place-languages.js?v=2'
+import {t,language,distance} from './language.js?v=1'
 import {northPins} from './industrial.js?v=5'
 import {prepareAddresses} from './address-buildings.js?v=10'
 import {registerChurches} from './churches.js?v=3'
@@ -6,6 +8,7 @@ import {addFlatBlocks} from './city-corrections.js?v=207'
 import {addAtlasBuildings,addGastello} from './atlasBuildings.js?v=4'
 import {busTerminal,terminalView} from './bus-terminal.js?v=2'
 import {flatResortPins} from './resortViews.js?v=1'
+const displayName=name=>translatePlace(t(name),language)
 const $=q=>document.querySelector(q),canvas=$('canvas'),ctx=canvas.getContext('2d'),mobile=matchMedia('(max-width:980px)')
 const paths={
 search:'M17 17l5 5 M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 1 1 17 0',
@@ -46,13 +49,18 @@ function toast(msg){
  clearTimeout(timer);$('#status').hidden=false;$('#status').textContent=msg
  timer=setTimeout(()=>$('#status').hidden=true,2600)
 }
-$('#share').onclick=async()=>{
+function viewUrl(){
  const url=new URL(location.href)
  url.hash=[Math.round(X),Math.round(Y),S.toFixed(3),+tilt,chosen].join(',')
+ return url
+}
+$('#language').addEventListener('beforeLanguageChange',()=>history.replaceState(null,'',viewUrl()))
+$('#share').onclick=async()=>{
+ const url=viewUrl()
  try{
  if(navigator.share&&mobile.matches)await navigator.share({title:document.title,url:url.href})
- else{await navigator.clipboard.writeText(url.href);toast('Ссылка скопирована')}
- }catch(e){if(e.name!=='AbortError')prompt('Скопируйте ссылку',url.href)}
+ else{await navigator.clipboard.writeText(url.href);toast(t('Ссылка скопирована'))}
+ }catch(e){if(e.name!=='AbortError')prompt(t('Скопируйте ссылку'),url.href)}
 }
 $('#info').onclick=()=>$('dialog').showModal()
 $('#close').onclick=()=>$('dialog').close()
@@ -81,26 +89,27 @@ function select(i){
  if(mobile.matches){fold(true);$('input').blur()}
  list();request()
 }
-const norm=v=>v.toLowerCase().replaceAll('ё','е').replace(/["«»,.]/g,'').replace(/\s+/g,' ').trim()
+const norm=v=>v.toLowerCase().replaceAll('i̇','i').replaceAll('ё','е').replace(/["«»,.]/g,'').replace(/\s+/g,' ').trim()
 function list(){
  const q=norm($('input').value),box=$('#results')
  box.replaceChildren()
  const title=document.createElement('h3')
- title.textContent=q?'Результаты':'Интересные места'
+ title.textContent=t(q?'Результаты':'Интересные места')
  box.append(title)
  if(!places.length)return
  let count=0
  const ids=q?places.map((_,i)=>i):[6,0,1,2,3,4,5,7,8,9,10,11,12,13,14,15,16,17,18,20,21]
  ids.some(i=>{
  let [name,x,y,k]=places[i]
- if(q&&!norm(name).includes(q))return false
+ const translated=displayName(name)
+ if(q&&!norm(name).includes(q)&&!norm(translated).includes(q))return false
  let btn=document.createElement('button')
  btn.className='row'+(i===chosen?' on':'')
  btn.innerHTML='<i style="--c:'+colors[k]+'">'+svg(k)+'</i>'
- btn.append(name);btn.onclick=()=>select(i);box.append(btn)
+ btn.append(translated);btn.onclick=()=>select(i);box.append(btn)
  return ++count>=40
  })
- if(!count)box.append('Ничего не найдено')
+ if(!count)box.append(t('Ничего не найдено'))
 }
 $('input').oninput=list
 $('input').onkeydown=e=>{if(e.key==='Enter')$('.row')?.click()}
@@ -157,7 +166,7 @@ function draw(){
  X=clamp(X,-4800,6300);Y=clamp(Y,-7500,4850)
  $('#mode').textContent=tilt?'2D':'3D'
  let length=[10,20,50,100,200,500,1000,2000].find(x=>x*S>58)||2000
- $('#bar').textContent=length>=1000?length/1000+' км':length+' м';$('#bar').style.width=length*S+'px'
+ $('#bar').textContent=length>=1000?distance(length/1000,'км'):distance(length,'м');$('#bar').style.width=length*S+'px'
  const A=cx()-X*S,B=cy()-Y*sy(),left=-A/S-100,top=-B/sy()-100,right=(W-A)/S+100,bottom=(H-B)/sy()+150
  const visible=o=>o.l<right&&o.r>left&&o.t<bottom&&o.b>top
  const local=k=>(data[k]||[]).filter(visible)
@@ -210,7 +219,7 @@ function draw(){
  c.textAlign='center';c.textBaseline='middle'
  for(let i of [chosen,6,...places.flatMap(([n],i)=>/^санаторий /i.test(n)?[i]:[])]){
  if(i<0||!places[i]||markers.some(m=>m[4]===i))continue
- let [name,x,y,k]=places[i];x=x*S+A;y=y*sy()+B
+ let [name,x,y,k]=places[i];name=displayName(name);x=x*S+A;y=y*sy()+B
  if(x<0||x>W||y<0||y>H)continue
  let active=i===chosen,color=colors[k]
  c.font='bold 14px Arial'
@@ -235,7 +244,9 @@ function draw(){
  if(chosen===6)return
  let used=new Set()
  for(let {a,name} of roads.concat(paths)){
- if(!name||used.has(name)||S<.22)continue
+ if(!name||S<.22)continue
+ name=displayName(name)
+ if(used.has(name))continue
  let width=c.measureText(name).width
  for(let j=0;j<a.length-2;j+=2){
  let x=a[j]*S+A,y=a[j+1]*sy()+B
@@ -275,6 +286,6 @@ Promise.all([...base,loadBuildingCoverage()]).then(([raw,p,coverage])=>{
  X=hash[0];Y=hash[1];S=clamp(hash[2],.065,5);tilt=!!hash[3];chosen=places[hash[4]]?hash[4]:-1
  }
  list();$('#status').hidden=true;document.body.classList.add('ready');request()
-}).catch(e=>{$('#status').textContent='Не удалось загрузить карту. Обновите страницу.';console.error(e)})
+}).catch(e=>{$('#status').textContent=t('Не удалось загрузить карту. Обновите страницу.');console.error(e)})
 
 

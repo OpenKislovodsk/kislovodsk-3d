@@ -1,3 +1,4 @@
+import {distance,language} from './language.js?v=1'
 // Ground speed in km/h, altitude and visible radius in metres.
 export const mapRadius=(speed,agl)=>Math.min(8500,75+3.45*Math.max(0,speed)+1.15*Math.max(0,agl-3))
 
@@ -77,7 +78,7 @@ export function miniMap(canvas,city,data){
   const u=133*sin(yaw),v=-133*cos(yaw)
   dot(u,v,19,'#162731')
   ctx.textAlign='center';ctx.fillStyle='white';ctx.font='bold 24px sans-serif'
-  ctx.fillText('С',u,v+8)
+  ctx.fillText(({ru:'С',en:'N',zh:'北',tr:'K'})[language],u,v+8)
   // A fixed physical length changes smoothly on screen until the next 1/2/5 step.
   const unit=10**Math.floor(Math.log10(radius*.6))
   const metres=unit*(radius*.6/unit>=5?5:radius*.6/unit>=2?2:1)
@@ -85,7 +86,7 @@ export function miniMap(canvas,city,data){
   ctx.fillStyle='#13242fe6'
   ctx.fillRect(-53,y-20,106,42)
   ctx.font='600 21px sans-serif';ctx.fillStyle='white'
-  ctx.fillText(metres>=1000?metres/1000+' км':metres+' м',0,y+1)
+  ctx.fillText(metres>=1000?distance(metres/1000,'км'):distance(metres,'м'),0,y+1)
   ctx.fillRect(-width/2,y+11,width,3)
   for(const x of [-width/2,width/2-3])ctx.fillRect(x,y+5,3,7)
   ctx.beginPath();ctx.moveTo(0,-26);ctx.lineTo(17,18);ctx.lineTo(0,11);ctx.lineTo(-17,18);ctx.closePath()

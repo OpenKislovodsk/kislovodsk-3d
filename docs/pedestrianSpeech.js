@@ -1,3 +1,4 @@
+import {t as translate} from './language.js?v=1'
 const voices=[
  ['Извините, можно пройти?','Пропустите, пожалуйста.','Можно я пройду?','Дайте пройти, пожалуйста.'],
  ['Ой, извините, можно пройти?','Можно я здесь пройду?','Пропустите меня, пожалуйста.','Извините, уступите дорожку?']
@@ -38,7 +39,7 @@ export function pedestrianSpeech(status){
   const voice=+person.female,lines=voices[voice]
   const index=(last[voice]+1+Math.floor(Math.random()*(lines.length-1)))%lines.length
   last[voice]=index
-  status.textContent=lines[index];status.hidden=false
+  status.textContent=translate(lines[index]);status.hidden=false
   visibleUntil=t+3.5
   const recording=recordings[voice]
   if(!recording||context.state!=='running')return

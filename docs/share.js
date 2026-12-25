@@ -1,3 +1,4 @@
+import {t} from './language.js?v=1'
 let timer
 export async function copyView(button,url){
  const note=document.getElementById('copyNote')||document.createElement('div')
@@ -10,7 +11,7 @@ export async function copyView(button,url){
    try{await navigator.share({title:document.title,url:url.href});return}
    catch(e){if(e.name==='AbortError')return}
   }
-  prompt('Скопируйте ссылку',url.href)
+  prompt(t('Скопируйте ссылку'),url.href)
   return
  }
  note.id='copyNote'
@@ -18,7 +19,7 @@ export async function copyView(button,url){
  if(!note.isConnected)document.body.append(note)
  const r=button.getBoundingClientRect()
  note.hidden=false
- note.textContent='Скопировано в буфер обмена'
+ note.textContent=t('Скопировано в буфер обмена')
  const beside=r.left>note.offsetWidth+20
  note.style.top=(beside?r.top+(r.height-note.offsetHeight)/2:r.bottom+10)+'px'
  note.style.right=Math.max(8,Math.min(innerWidth-note.offsetWidth-8,innerWidth-(beside?r.left-10:r.right)))+'px'

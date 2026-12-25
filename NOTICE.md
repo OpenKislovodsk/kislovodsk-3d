@@ -21,6 +21,8 @@
 | pedestrian-voice/ | Восемь оригинальных реплик на русском, сгенерированных в Sound для двух вымышленных голосов. В карту включены только готовые записи и границы реплик. |
 | boulevard-voice/ | Синтезированные реплики для двух вымышленных персонажей у Курортного бульвара. Исходные голосовые образцы в поставку не входят. |
 | three.core.min.js, three.module.min.js | Three.js, [MIT](docs/three-license.txt). |
+| pattaya-*.woff2 | [Pattaya](https://github.com/google/fonts/tree/main/ofl/pattaya), подмножества [Fontsource](https://fontsource.org/fonts/pattaya), [SIL OFL 1.1](docs/pattaya-OFL.txt). |
+| plaza-wordmark.svg | Знак и словесный логотип с [сайта санатория «Плаза СПА»](https://kislovodsk.plaza.spa/), без подписи города. Права на логотип принадлежат правообладателю. |
 | Значки в приложении | [Remix Icon 4.9.1](docs/survey-ui/LICENSE-RemixIcon.txt), [Lucide](docs/lucide-license.txt), [Lucide Lab](docs/lab-license.txt). Значок возврата к санаторию стилизован по [эмблеме «Плаза СПА»](https://plaza.spa/kislovodsk/). |
 
 Для подготовки высот зданий и ширины улиц применялся [Tyaicoon](https://github.com/shalenchanka/Tyaicoon/tree/721dc5d8df65b2491c7d28ebcdaca1ee110d7509) © 2026 Viktoryia Shalenchanka, GPLv3+. Инструмент в поставку не входит. Визуализация разработана отдельно.

@@ -1,3 +1,4 @@
+import {t} from './language.js?v=1'
 const {min,max,hypot,sin,cos}=Math
 const unit=v=>max(0,min(1,v))
 const channels=[
@@ -31,7 +32,7 @@ export function citySound($){
  const level=id=>prefs[id].on?prefs[id].volume/100:0
  const ease=(param,v,t=.09)=>param.setTargetAtTime(v,ctx.currentTime,t)
  function note(message){
-  const n=$('#soundNote');n.textContent=message;n.hidden=!message
+  const n=$('#soundNote');n.textContent=t(message);n.hidden=!message
  }
  function master(){
   if(!ctx)return
@@ -52,8 +53,8 @@ export function citySound($){
  for(const [id,title,value] of channels){
   const row=document.createElement('div')
   row.className='mixRow'
-  row.innerHTML='<label class="toggle">'+title+'<input type="checkbox" role="switch"></label>'+
-   '<input type="range" min="0" max="100" step="1" aria-label="Громкость · '+title+'"><output></output>'
+  row.innerHTML='<label class="toggle">' +t(title)+'<input type="checkbox" role="switch"></label>'+
+   '<input type="range" min="0" max="100" step="1" aria-label="'+t('Громкость')+' · ' +t(title)+'"><output></output>'
   const [toggle,slider]=row.querySelectorAll('input')
   toggle.checked=saved[id]?.on!==false
   slider.value=saved[id]?.volume??value
@@ -88,7 +89,7 @@ export function citySound($){
    fetch(new URL('./audio/'+file+'.mp3',import.meta.url))
     .then(r=>{if(!r.ok)throw Error(file);return r.arrayBuffer()})
     .then(b=>ctx.decodeAudioData(b)).then(b=>buffers.set(file,b))
-    .catch(()=>note('Не удалось загрузить звук «'+channels.find(c=>c[0]===id)[1]+'».'))
+    .catch(()=>note(t('Не удалось загрузить звук «{0}».',t(channels.find(c=>c[0]===id)[1]))))
   }
   return buffers.get(file)
  }

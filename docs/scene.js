@@ -1,4 +1,7 @@
-import {mobileStartup,recoverGraphics} from './graphics-recovery.js?v=1'
+import {t,language,distance} from './language.js?v=1'
+import {translatePlace} from './place-languages.js?v=2'
+import {mobileStartup,recoverGraphics} from './graphics-recovery.js?v=2'
+import {mapGestures} from './map-gestures.js?v=1'
 import {PackedValues} from './packed-values.js?v=1'
 import {solShalyapin} from './sol-shalyapin.js?v=1'
 import {marketFacades} from './market-facades.js?v=2'
@@ -8,12 +11,12 @@ import {yarEstateBuildings,renderYarEstate} from './yar-estate.js?v=1'
 import {addressStyles,prepareAddresses,addressFront,sevenStars,stoneFront} from './address-buildings.js?v=10'
 import {churchBuildings,registerChurches,renderChurches} from './churches.js?v=3'
 import {addBlocks,blockStyle,blockDetails} from './city-corrections.js?v=207'
-import {pedestrianSpeech} from './pedestrianSpeech.js?v=1'
+import {pedestrianSpeech} from './pedestrianSpeech.js?v=2'
 import {fountainSound} from './fountainSound.js?v=6'
-import {walkerRadius,walkingHorn,carTop,vehicleFootprint,vehicleSurface,twoWheelers} from './walkTraffic.js?v=369'
+import {walkerRadius,walkingHorn,carTop,vehicleFootprint,vehicleSurface,twoWheelers} from './walkTraffic.js?v=370'
 import {addAtlasBuildings,addGastello} from './atlasBuildings.js?v=4'
 import {indexStreetLabels,layoutStreetLabels} from './street-labels.js?v=1'
-import {copyView} from './share.js?v=118'
+import {copyView} from './share.js?v=119'
 import {prepareForest,forestRoad,forestLamp,paintForestRoad} from './forestRoad.js?v=1'
 import {forestSlope} from './forestSlope.js?v=1'
 import {pyatRoad,paintPyatBump} from './pyatRoad.js?v=2'
@@ -456,10 +459,10 @@ import {stationStreet,forecourtHeight} from './vokzalnaya.js?v=3'
 import {addParkPaths,parkPaint,plantPark,parkShrubs} from './park.js?v=350'
 import {prepareLowerPark,lowerParkCanopy,lowerParkClearing,paintLowerPark,lowerParkDetails,mirrorPondGrade} from './lower-park.js?v=5'
 import {glassStream,mirrorWaterAt,mirrorPondOutline} from './glass-stream.js?v=5'
-import {parkRoutes} from './terrenkur.js?v=352'
+import {parkRoutes} from './terrenkur.js?v=353'
 import {railwayScenery,railwayTraffic,terminusPlatformOffset,stationPlatformWalks} from './railway.js?v=5'
 import {updateBoulevard,boulevardClear} from './boulevard.js?v=350'
-import {garage} from './garage.js?v=376'
+import {garage} from './garage.js?v=377'
 import {excursion} from './excursion.js?v=376'
 let tripView,carPicker
 import {goldenEagle} from './eagle.js?v=350'
@@ -468,7 +471,7 @@ import {groundWalls,buildingParts} from './ground-walls.js?v=200'
 import {handlebars} from './handlebars.js?v=202'
 import {movement,keyboardNavigation} from './movement.js?v=352'
 import {drone,MACH,groundSpeed,margin,cloudBand} from './drone.js?v=354'
-import {panels,sightList} from './panels.js?v=365'
+import {panels,sightList} from './panels.js?v=366'
 import {clearance,terrainSurface} from './clearance.js?v=366'
 import {riverBarrier,riverPalette} from './riverbanks.js?v=2'
 import {alignParkCrossings,alignKislovodskayaBridgePaths,buildBridges,postOfficeJunction,paintPostOffice} from './bridges.js?v=24'
@@ -550,7 +553,7 @@ import {isZmkBuilding,paintZmk,zmk} from './zmk.js?v=2'
 import {airTour,eagleTour,groundTour} from './tour.js?v=131'
 import {orbitPath} from './orbit.js?v=12'
 import {atmosphere,seasonMaterials,lightPins} from './atmosphere.js?v=364'
-import {horizon} from './horizon.js?v=367'
+import {horizon} from './horizon.js?v=368'
 let updateEarth
 const seasons=['summer','winter','spring','fall']
 const seasonMonths={spring:3,summer:6,fall:9,winter:0}
@@ -599,12 +602,13 @@ import {honeyElevation,westTerrain,honeyDetail,honeyGroundPaint,westLimit} from 
 import {honeyFalls,honeyComplex,honeyDecks,registerHoney} from './honeyWaterfalls.js?v=1'
 let honeyData,westHeight,westernGround,honeyDetailGround,honeyWaters
 import {loadModels} from './model-library.js?v=14'
-import {citySound} from './sound.js?v=354'
-import {miniMap} from './minimap.js?v=354'
+import {citySound} from './sound.js?v=355'
+import {miniMap} from './minimap.js?v=355'
 let sound,groundMode,radar,updateClocks,relays,atlas,art,lake,waters,glassJet,parkJets,resortJets,ridgeData,mountains
 import * as T from './three.module.min.js'
 import {plaza} from './plaza.js?v=114'
 let complex,roadRoutes=[]
+const displayName=name=>translatePlace(t(name),language)
 const $=q=>document.querySelector(q),cv=$('canvas'),status=$('#status'),mobile=matchMedia('(max-width:850px)')
 const {sin,cos,hypot,PI,round,floor,abs,max,min}=Math,clamp=(n,a,b)=>max(a,min(b,n)),V=T.Vector3,C=T.Color
 const ink={spa:'#b2945f',hotel:'#9970cd',private:'#da8250',public:'#538fce',apart:'#eac685',other:'#c4b8a5',sight:'#df6248',shop:'#c75586',market:'#d78b2b',food:'#e26a3d',street:'#526258',pin:'#b2945f'}
@@ -2761,12 +2765,12 @@ function camera(){
  const north=$('#north'),aligned=pitch>1.55&&abs(sin(yaw/2))<.001
  if(north.getAttribute('aria-pressed')!==String(aligned)){
   north.setAttribute('aria-pressed',String(aligned))
-  north.setAttribute('aria-label',aligned?'Вернуть наклон карты':'Север вверх · вид сверху')
+  north.setAttribute('aria-label',t(aligned?'Вернуть наклон карты':'Север вверх · вид сверху'))
  }
  const mode=pitch>1.55?'3D':'2D'
  if($('#mode').textContent!==mode)$('#mode').textContent=mode
  let scale=max(dist,cam.position.y-880)*.828/innerHeight,num=[5,10,20,50,100,200,500,1000,2000,5000,10000,20000,50000,100000,200000,500000,1000000,2000000,5000000,10000000].find(n=>n/scale>50)||10000000
- const rulerText=num>2000?num/1000+' км':num+' м'
+ const rulerText=num>2000?distance(num/1000,'км'):distance(num,'м')
  if($('#bar').textContent!==rulerText)$('#bar').textContent=rulerText;$('#bar').style.width=num/scale+'px'
 }
 function resize(){
@@ -3068,7 +3072,7 @@ function frame(t){
  if(rideNotice.hidden===!!roofRide)rideNotice.hidden=!roofRide
  if(roofRide){
   const street=roofRide.street||'Поездка на крыше'
-  const text=roofRide.atEnd?'Конец маршрута · Пробел — спрыгнуть':street+' · Пробел — спрыгнуть'
+  const text=(roofRide.atEnd?t('Конец маршрута'):displayName(street))+' · '+t('Пробел — спрыгнуть')
   if(rideNotice.textContent!==text)rideNotice.textContent=text
  }
  const bus=fleet.get(ikarusKey)
@@ -3105,7 +3109,7 @@ function frame(t){
  }
 }
 
-const norm=s=>s.toLowerCase().replaceAll('ё','е').replace(/["«»,.]/g,'').replace(/\s+/g,' ').trim()
+const norm=s=>s.toLowerCase().replaceAll('i̇','i').replaceAll('ё','е').replace(/["«»,.]/g,'').replace(/\s+/g,' ').trim()
 function hide(v){
  aside.classList.toggle('hide',v)
  $('#sights').setAttribute('aria-expanded',String(!v))
@@ -3311,7 +3315,7 @@ function clearSight(){
 }
 function movableMenu(){
  const handle=aside.querySelector('header')
- handle.title='Перетащите панель за заголовок'
+ handle.title=t('Перетащите панель за заголовок')
  let drag
  const panel=$('#content'),pad=$('#cameraPad'),bar=$('#bar')
  function available(x){
@@ -3357,7 +3361,7 @@ function movableMenu(){
  $('#resetSight').onclick=clearSight
 }
 const meter=$('#airspeed'),digits=meter.querySelector('strong')
-const speedText=k=>k>=MACH?'1 Мах':k+' км/ч'
+const speedText=k=>k>=MACH?'1 '+t('Мах'):distance(k,'км/ч')
 const sampleSpeed=groundSpeed()
 let flying=false,eyeHeight=1.65,flightKph=100
 function resetSpeed(){
@@ -3373,12 +3377,12 @@ function showSpeed(value){
  meter.dataset.speed=k
  meter.dataset.limit=pilot.kph
  digits.textContent=k>=MACH?'1':String(k)
- meter.querySelector('small').textContent=k>=MACH?'Мах':'км/ч'
+ meter.querySelector('small').textContent=t(k>=MACH?'Мах':'км/ч')
  meter.style.setProperty('--fill',100*min(1,k/pilot.kph)+'%')
 }
 const pilot={lean:1,kph:100,x:1,y:1,swap:false}
 function rotatesMap(e){
- return e.pointerType==='touch'||e.shiftKey||e.button===1||e.button===(pilot.swap?2:0)
+ return e.shiftKey||e.button===1||e.button===(pilot.swap?2:0)
 }
 function pilotSettings(){
  const storageKey='plaza.city.controls.v1'
@@ -3393,9 +3397,8 @@ function pilotSettings(){
  x.checked=saved.x===true;y.checked=saved.y===true
  function update(event){
   pilot.swap=swap.checked
-  const turn=pilot.swap?'Правой':'Левой',pan=pilot.swap?'Левой':'Правой'
-  $('#mouseHelp').textContent=turn+' кнопкой поворачивайте и наклоняйте карту. '+pan+' перемещайте её.'
-  if(!touchDevice&&!eagleActive)$('#tip').textContent=(pilot.swap?'Правая кнопка — вращение и наклон · Левая':'Левая кнопка — вращение и наклон · Правая')+' — сдвиг · Колесо — масштаб'
+  $('#mouseHelp').textContent=t(pilot.swap?'Правой кнопкой поворачивайте и наклоняйте карту. Левой перемещайте её.':'Левой кнопкой поворачивайте и наклоняйте карту. Правой перемещайте её.')
+  if(!touchDevice&&!eagleActive)$('#tip').textContent=t(pilot.swap?'Правая кнопка — вращение и наклон · Левая — сдвиг · Колесо — масштаб':'Левая кнопка — вращение и наклон · Правая — сдвиг · Колесо — масштаб')
   pilot.lean=power.valueAsNumber/100
   pilot.kph=speed.valueAsNumber
   if(!modes?.ground&&!eagleActive){
@@ -3408,8 +3411,8 @@ function pilotSettings(){
   showSpeed(measuredKph)
   pilot.x=x.checked?-1:1;pilot.y=y.checked?-1:1
   $('#leanValue').textContent=power.value+'%'
-  const degrees=n=>(pilot.lean*n).toLocaleString('ru-RU',{maximumFractionDigits:1})+'°'
-  $('#leanAngles').textContent='При разгоне до '+degrees(flying&&airMode==='quad'?15:8)+' вперёд и '+degrees(flying&&airMode==='quad'?15:10)+' вбок'
+  const degrees=n=>(pilot.lean*n).toLocaleString(language,{maximumFractionDigits:1})+'°'
+  $('#leanAngles').textContent=t('При разгоне до {0} вперёд и {1} вбок',degrees(flying&&airMode==='quad'?15:8),degrees(flying&&airMode==='quad'?15:10))
   $('#speedValue').textContent=speedText(pilot.kph)
   if(event)try{localStorage.setItem(storageKey,JSON.stringify({leanRange:200,lean:power.valueAsNumber,kph:flightKph,x:x.checked,y:y.checked,swap:pilot.swap}))}catch{}
  }
@@ -3432,7 +3435,7 @@ function menu(){
    defaults[id]=on[id]=!isTag
    let label=document.createElement('label')
    label.className='toggle'
-   label.innerHTML='<i style="--ink:'+(ink[key]||'#b9cec5')+'"></i>'+names[key]+(isTag?' ('+(counts.get(key)||0)+')':'')+'<input type="checkbox" role="switch" id="'+id+'" '+(on[id]?'checked':'')+'>'
+   label.innerHTML='<i style="--ink:'+(ink[key]||'#b9cec5')+'"></i>'+t(names[key])+(isTag?' ('+(counts.get(key)||0)+')':'')+'<input type="checkbox" role="switch" id="'+id+'" '+(on[id]?'checked':'')+'>'
    label.lastChild.onchange=e=>switchLayer(id,e.target.checked)
    root.append(label)
   }
@@ -3469,11 +3472,11 @@ function menu(){
  function button(i,parent,number){
   let el=document.createElement('button');el.className=i===6?'row plaza':'row'
   number=number||picks.indexOf(i)+1
-  el.title=places[i][0]
-  el.textContent=(number&&parent===rows?number+'. ':'')+places[i][0];el.dataset.place=i
+  el.title=displayName(places[i][0])
+  el.textContent=(number&&parent===rows?number+'. ':'')+el.title;el.dataset.place=i
   if(parent===results){
    const note=document.createElement('small')
-   note.textContent=({sight:'Достопримечательность',spa:'Санаторий',hotel:'Гостиница',market:'Рынок',shop:'Магазин',food:'Кафе и рестораны'})[places[i][3]]||'Место'
+   note.textContent=t(({sight:'Достопримечательность',spa:'Санаторий',hotel:'Гостиница',market:'Рынок',shop:'Магазин',food:'Кафе и рестораны'})[places[i][3]]||'Место')
    el.append(note)
   }
   el.onclick=()=>parent===rows&&chosen===i&&places[i][3]==='sight'?clearSight():choose(i,parent===results);parent.append(el)
@@ -3491,7 +3494,7 @@ function menu(){
  for(const [,name,line] of d.r){
   if(!name||line.length<4)continue
   const key=norm(name)
-  if(!streets.has(key)||streets.get(key).line.length<line.length)streets.set(key,{name,line})
+  if(!streets.has(key)||streets.get(key).line.length<line.length)streets.set(key,{name,line,translated:displayName(name)})
  }
  const placeIds=[...new Set([...picks,...atlas.records.map(t=>t.i)]),
   ...places.map((p,i)=>i).filter(i=>!atlas.index.has(i)&&!atlas.hidden.has(i))]
@@ -3501,7 +3504,8 @@ function menu(){
   if(/собор|церковь|часовня/i.test(name)&&!/мечеть/i.test(name))aliases.push('храм')
   if(rec?.code==='lake')aliases.push('городское озеро старое озеро пляж')
   if(rec?.code==='post')aliases.push('узел связи почтамт почта')
-  return {i,name: norm(name),text:norm([name,...aliases].join(' '))}
+  const translated=displayName(name)
+  return {i,name:norm(translated),text:norm([translated,name,...aliases].join(' '))}
  })
  function showStreet({name,line}){
   const mid=2*floor(line.length/4)
@@ -3512,7 +3516,7 @@ function menu(){
   if(mobile.matches)$('#fold').click()
   input.blur()
   fly(x,z,165,angle,.52)
-  $('#card').textContent=name
+  $('#card').textContent=displayName(name)
   $('#card').hidden=false
  }
  function resetSearch(){
@@ -3522,7 +3526,8 @@ function menu(){
  }
  clear.onclick=resetSearch
  input.oninput=()=>{
-  const raw=norm(input.value),spas=/^[сc]анаторий(?:\s|$)/.test(raw),q=raw.replace(/^[сc]анаторий(?:\s|$)/,'')
+  const raw=norm(input.value),filter=/^(?:(?:[сc]анаторий|sanatorium|health resort|sanatoryum|kaplıca tesisi)(?:\s|$)|疗养院)/
+  const spas=filter.test(raw),q=raw.replace(filter,'').trim()
   clear.hidden=!input.value
   results.hidden=!raw;results.replaceChildren()
   fav.hidden=!!raw
@@ -3539,11 +3544,12 @@ function menu(){
   }
   const matches=[]
   if(!spas)for(const [name,street] of streets){
-   const rank=score(name,name)
+   const translated=norm(street.translated)
+   const rank=Math.min(score(name,name),score(translated,translated))
    if(rank<Infinity)matches.push({rank,street})
   }
   for(const {i,name,text} of index){
-   if(i===numbered||spas&&places[i][3]!=='spa'||!spas&&streets.has(name))continue
+   if(i===numbered||spas&&places[i][3]!=='spa'||!spas&&streets.has(norm(places[i][0])))continue
    const rank=score(name,text)
    if(rank<Infinity)matches.push({rank,i})
   }
@@ -3551,14 +3557,14 @@ function menu(){
   for(const {i,street} of matches.slice(0,50-results.childElementCount)){
    if(street){
     const el=document.createElement('button')
-    el.className='row';el.textContent=street.name
+    el.className='row';el.textContent=street.translated
     el.onclick=()=>showStreet(street)
     const note=document.createElement('small')
-    note.textContent='Улица'
+    note.textContent=t('Улица')
     el.append(note);results.append(el)
    }else button(i,results)
   }
-  if(!results.childElementCount)results.textContent='Ничего не найдено. Попробуйте другое название.'
+  if(!results.childElementCount)results.textContent=t('Ничего не найдено. Попробуйте другое название.')
   results.scrollTop=0
  }
  input.onkeydown=e=>{
@@ -3581,8 +3587,8 @@ function menu(){
   try{
    const {samples,totals,progressRecords,format}=await import('./survey.js?v=2')
    const stats=totals(samples(d.r),await progressRecords())
-   link.textContent='Сверка улиц · осталось '+format(stats.remaining)+' из '+format(stats.total)
-  }catch{link.textContent='Открыть журнал сверки улиц'}
+   link.textContent=t('Сверка улиц · осталось {0} из {1}',format(stats.remaining),format(stats.total))
+  }catch{link.textContent=t('Открыть журнал сверки улиц')}
  }
  $('#close').onclick=()=>$('dialog').close()
  document.querySelectorAll('[data-season]').forEach(b=>b.onclick=()=>{
@@ -3621,7 +3627,7 @@ function menu(){
  $('#photo').onclick=()=>{
   const note=$('#photoStatus')
   function notify(message){
-   clearTimeout(photoTimer);note.textContent=message;note.hidden=false
+   clearTimeout(photoTimer);note.textContent=t(message);note.hidden=false
    photoTimer=setTimeout(()=>note.hidden=true,8500)
   }
   try{
@@ -3633,20 +3639,24 @@ function menu(){
     link.href=URL.createObjectURL(blob)
     link.download='Kislovodsk-'+Date.now()+'.jpg'
     setTimeout(()=>URL.revokeObjectURL(link.href),60000)
-    notify('Снимок готов · ')
-    link.textContent='Скачать JPG'
+    notify(t('Снимок готов ·')+' ')
+    link.textContent=t('Скачать JPG')
     note.append(link)
     link.click()
    },'image/jpeg',0.75)
   }catch{notify('Не удалось создать снимок')}
  }
  let photoTimer
- $('#share').onclick=async()=>{
+ function viewUrl(){
   let url=new URL(location.href);url.searchParams.delete('embed')
   const [x,z,r,a,p]=flight?.intro?flight.to:[X,Z,dist,yaw,pitch]
   url.hash=['v3',round(x),round(z),round(r),a.toFixed(3),p.toFixed(4),round(time*60),chosen,Object.keys(on).map(key=>(key==='tagsight'?'1':'')+Number(on[key])).join(''),round(flow*100),seasons.indexOf(season)].join(',')
   if(routes.selection())url.hash+=','+routes.selection()
-  await copyView($('#share'),url)
+  return url
+ }
+ $('#language').addEventListener('beforeLanguageChange',()=>history.replaceState(null,'',viewUrl()))
+ $('#share').onclick=async()=>{
+  await copyView($('#share'),viewUrl())
  }
 }
 function restore(initial=false){
@@ -3711,7 +3721,7 @@ function drawStreetNames(layer,W,H,markers){
    return {x:(1+vector.x)*W/2,y:(1-vector.y)*H/2}
   }
   function measure(name){
-   if(!streetWidths.has(name))streetWidths.set(name,Math.ceil(streetMeasure.measureText(name).width))
+   if(!streetWidths.has(name))streetWidths.set(name,Math.ceil(streetMeasure.measureText(displayName(name)).width))
    return streetWidths.get(name)
   }
   const avoid=[...document.querySelectorAll('aside,nav,#bar,#settingsButton,#info')].map(el=>el.getBoundingClientRect())
@@ -3728,7 +3738,7 @@ function drawStreetNames(layer,W,H,markers){
   if(!label){
    label=document.createElement('span')
    label.className='street-name'
-   label.textContent=name
+   label.textContent=displayName(name)
    label.setAttribute('aria-hidden','true')
    streetNames.set(key,label)
    layer.prepend(label)
@@ -3812,7 +3822,7 @@ function drawTags(t){
   if(!b){
    b=document.createElement('button');b.tagId=i;b.innerHTML='<span></span>'
    b.line=document.createElement('div');stems.append(b.line)
-   b.firstElementChild.textContent=n;b.title=n;b.onclick=()=>i===chosen&&k==='sight'?clearSight():choose(i)
+   b.firstElementChild.textContent=displayName(n);b.title=b.firstElementChild.textContent;b.onclick=()=>i===chosen&&k==='sight'?clearSight():choose(i)
    activeTags.set(i,b);layer.append(b)
   }
   b.rad=d;b.u=u;b.v=v
@@ -3879,8 +3889,8 @@ function clearVehicleHint(){
 }
 function showVehicle(hit,x,y){
  lastVehicleClick={id:hit.id,x,y}
- vehicleHint.firstElementChild.textContent=hit.name
- vehicleHint.lastElementChild.textContent='Двойной щелчок · скопировать ID модели'
+ vehicleHint.firstElementChild.textContent=t(hit.name)
+ vehicleHint.lastElementChild.textContent=t('Двойной щелчок · скопировать ID модели')
  vehicleHint.hidden=false
 }
 function doubleClick(event){
@@ -3916,7 +3926,7 @@ function copySelectedVehicle(event){
  // The browser dispatches dblclick after the pointer and click events.
  // Call the clipboard API directly within that trusted gesture.
  const update=message=>{
-  if(lastVehicleClick===selected)vehicleHint.lastElementChild.textContent=message+' · '+selected.id
+  if(lastVehicleClick===selected)vehicleHint.lastElementChild.textContent=t(message)+' · '+selected.id
  }
  try{
   if(!navigator.clipboard)throw Error('Clipboard API unavailable')
@@ -3949,7 +3959,7 @@ function pick(x,y){
  chosen=-1;refresh()
  el.hidden=!label
  if(label){
-  el.textContent=label
+  el.textContent=displayName(label)
   $('#tip').hidden=true
  }
 }
@@ -3966,7 +3976,7 @@ function hoverObject(event){
   const label=objectLabel(x,y)
   if(!label)return
   const el=$('#objectHint')
-  el.textContent=typeof label==='object'?label.name:label
+  el.textContent=displayName(typeof label==='object'?label.name:label)
   if(!el.textContent.trim())return
   el.hidden=false
   el.style.left=round(clamp(x+14,8,innerWidth-el.offsetWidth-8))+'px'
@@ -4073,7 +4083,7 @@ function setupGyro(){
   btn.setAttribute('aria-pressed','false')
  }
  function unavailable(){
-  stopGyro();notice.textContent='Гироскоп недоступен. Проверьте разрешение на доступ к движению и ориентации.'
+  stopGyro();notice.textContent=t('Гироскоп недоступен. Проверьте разрешение на доступ к движению и ориентации.')
   notice.hidden=false;message=setTimeout(()=>notice.hidden=true,5000)
  }
  btn.onclick=async()=>{
@@ -4127,11 +4137,11 @@ function beam(enabled){
  const spec=signals[lamp.dataset.signal]
  if(spec){
   lamp.removeAttribute('aria-pressed')
-  lamp.setAttribute('aria-label','C · '+spec[0])
+  lamp.setAttribute('aria-label','C · '+t(spec[0]))
   refresh();return
  }
  lamp.setAttribute('aria-pressed',String(searchLight.visible))
- lamp.setAttribute('aria-label','C · '+(!dark?'Прожектор доступен на закате и ночью':searchLight.visible?'Выключить прожектор':'Включить прожектор'))
+ lamp.setAttribute('aria-label','C · '+t(!dark?'Прожектор доступен на закате и ночью':searchLight.visible?'Выключить прожектор':'Включить прожектор'))
  refresh()
 }
 const gaze={yaw:0,pitch:0}
@@ -4148,7 +4158,7 @@ let airMode='plane',heliKph=100,quadKph=100
 function guide(active){
  if(!active)tripView.stop(cam)
  if(eagleActive&&!active){
-  $('#flightGuide [data-key=KeyF]').setAttribute('aria-label','F · Снизиться')
+  $('#flightGuide [data-key=KeyF]').setAttribute('aria-label','F · '+t('Снизиться'))
   eagle.exit();eagleActive=false;modes.select('drone')
   $('#tip').hidden=true
   $('#tip').textContent=previousTip
@@ -4162,10 +4172,10 @@ function guide(active){
  }
  const plane=active&&airMode==='plane'
  $('#cameraPad').classList.toggle('plane',plane)
- $('#flightGuide [data-key=KeyA]').setAttribute('aria-label',plane?'A · Поворот влево':'A · Влево')
- $('#flightGuide [data-key=KeyD]').setAttribute('aria-label',plane?'D · Поворот вправо':'D · Вправо')
- $('#flightGuide [data-key=KeyW]').setAttribute('aria-label',plane?'W · Увеличить скорость':'W · Вперёд')
- $('#flightGuide [data-key=KeyS]').setAttribute('aria-label',plane?'S · Снизить скорость':'S · Назад')
+ $('#flightGuide [data-key=KeyA]').setAttribute('aria-label',plane?'A · '+t('Поворот влево'):'A · '+t('Влево'))
+ $('#flightGuide [data-key=KeyD]').setAttribute('aria-label',plane?'D · '+t('Поворот вправо'):'D · '+t('Вправо'))
+ $('#flightGuide [data-key=KeyW]').setAttribute('aria-label',plane?'W · '+t('Увеличить скорость'):'W · '+t('Вперёд'))
+ $('#flightGuide [data-key=KeyS]').setAttribute('aria-label',plane?'S · '+t('Снизить скорость'):'S · '+t('Назад'))
  highlightTrip(active?airMode:'map')
  if(active!==flying){
   cancelInput();resetGaze()
@@ -4184,7 +4194,7 @@ function guide(active){
  resetSpeed()
  $('#cameraPad').classList.toggle('guided',active);refresh()
  droneButton.setAttribute('aria-pressed',String(active))
- droneButton.setAttribute('aria-label',active?(airMode==='plane'?'Самолёт':airMode==='quad'?'Квадрокоптер':'Вертолёт Ка-62'):'Передвижение')
+ droneButton.setAttribute('aria-label',t(active?(airMode==='plane'?'Самолёт':airMode==='quad'?'Квадрокоптер':'Вертолёт Ка-62'):'Передвижение'))
  if(!active){keyboard?.stop();beam(false)}
  window.dispatchEvent(new Event("resize"))
 }
@@ -4194,7 +4204,7 @@ function changeDriverView(){
  tripView.toggleDriver()
  const button=$('#driverView')
  button.setAttribute('aria-pressed',String(tripView.driver))
- button.querySelector('span').textContent=tripView.driver?'Снаружи':'Кабина'
+ button.querySelector('span').textContent=t(tripView.driver?'Снаружи':'Кабина')
  resetGaze();cv.focus({preventScroll:true});refresh()
 }
 function groundPanel(id){
@@ -4213,9 +4223,9 @@ function groundPanel(id){
  if(id)$('#tip').hidden=true
  if(rider&&id!=='niva'){bars??=handlebars();bars.select(id)}
  cam.near=id ? .16 : .65;cam.updateProjectionMatrix()
- $('#flightGuide [data-key=KeyA]').setAttribute('aria-label',rider?'A · Поворот влево':'A · Влево')
- $('#flightGuide [data-key=KeyD]').setAttribute('aria-label',rider?'D · Поворот вправо':'D · Вправо')
- $('#flightGuide [data-key=KeyS]').setAttribute('aria-label',rider?'S · Тормоз и медленный задний ход':'S · Назад')
+ $('#flightGuide [data-key=KeyA]').setAttribute('aria-label',rider?'A · '+t('Поворот влево'):'A · '+t('Влево'))
+ $('#flightGuide [data-key=KeyD]').setAttribute('aria-label',rider?'D · '+t('Поворот вправо'):'D · '+t('Вправо'))
+ $('#flightGuide [data-key=KeyS]').setAttribute('aria-label',rider?'S · '+t('Тормоз и медленный задний ход'):'S · '+t('Назад'))
  const active=!!id,step=active?trips[id][0]:5
  eyeHeight=carTrip?carPicker.car.eye:active?trips[id][1]:1.65
  const speed=$('#flightSpeed')
@@ -4226,7 +4236,7 @@ function groundPanel(id){
  $('#cameraPad').classList.toggle('onGround',active)
  setDriverButton(carTrip)
  droneButton.setAttribute('aria-pressed',String(active))
- droneButton.setAttribute('aria-label',carTrip?carPicker.car.label:active?document.querySelector('[data-trip="'+id+'"]').firstChild.textContent.trim():'Передвижение')
+ droneButton.setAttribute('aria-label',carTrip?t(carPicker.car.label):active?document.querySelector('[data-trip="'+id+'"]').firstChild.textContent.trim():t('Передвижение'))
  resetSpeed();refresh()
  window.dispatchEvent(new Event('resize'))
 }
@@ -4234,7 +4244,7 @@ function setDriverButton(show){
  const button=$('#driverView')
  button.hidden=!show
  button.setAttribute('aria-pressed','false')
- button.querySelector('span').textContent='Кабина'
+ button.querySelector('span').textContent=t('Кабина')
 }
 function leaveGround(){
  if(!modes?.ground)return
@@ -4267,14 +4277,14 @@ async function travel(id){
    eagleActive=true;modes.select('eagle');highlightTrip(id)
    cruise=eagle.enter()
    dist=85;pitch=.21;chosen=-1;$('#card').hidden=true
-   droneButton.setAttribute('aria-label','Орёл')
-   $('#flightGuide [data-key=KeyF]').setAttribute('aria-label','F · Удерживайте для пикирования')
+   droneButton.setAttribute('aria-label',t('Орёл'))
+   $('#flightGuide [data-key=KeyF]').setAttribute('aria-label','F · '+t('Удерживайте для пикирования'))
    const speed=$('#flightSpeed')
    speed.dataset.fixedStep='true'
    speed.min=30;speed.max=100;speed.step=10;speed.value=100
    speed.dispatchEvent(new Event('input',{bubbles:true}))
    previousTip=$('#tip').textContent
-   $('#tip').textContent='Взлететь — W, ↑ или R · Поворот — Q / E · Пике — удерживайте F'
+   $('#tip').textContent=t('Взлететь — W, ↑ или R · Поворот — Q / E · Пике — удерживайте F')
    $('#tip').hidden=false
   }
   if(!expandedMap())await toggleScreen()
@@ -4285,7 +4295,7 @@ async function travel(id){
   const vehicle=carTrip?carPicker.car:twoWheelers[id]
   rider=vehicle?{...vehicle,steer:0}:null
   if(modes.select('ground'))groundPanel(id)
-  else {carTrip=false;rider=null;alert('Нет свободного места. Выберите другую точку карты.');return}
+  else {carTrip=false;rider=null;alert(t('Нет свободного места. Выберите другую точку карты.'));return}
  }else if(document.body.classList.contains('theater'))await toggleScreen()
  cv.focus({preventScroll:true})
  // Leaving the garage button fires blur, which clears keyboard motion.
@@ -4300,7 +4310,7 @@ function syncMeter(){
 function syncScreen(){
  const expanded=expandedMap()
  fullButton.setAttribute('aria-pressed',String(expanded))
- fullButton.setAttribute('aria-label',expanded?'Закрыть полноэкранный режим':'На весь экран')
+ fullButton.setAttribute('aria-label',t(expanded?'Закрыть полноэкранный режим':'На весь экран'))
  resize()
 }
 let restoreViewport=null
@@ -4469,9 +4479,19 @@ function interact(){
  $('#leftTurn').onclick=()=>turn(PI/6)
  $('#rightTurn').onclick=()=>turn(-PI/6)
  $('#tilt').onclick=()=>adjust(yaw,pitch<.42?.72:pitch<.9?1.12:.32)
- if(touchDevice)$('#tip').textContent='Один палец — вращение и наклон · Два пальца — сдвиг и масштаб'
+ if(touchDevice)$('#tip').textContent=t('Один палец — сдвиг · Два пальца — поворот и масштаб')
  let walkPress
- const points=new Map(),history=gestureHistory();let start,rot,moved,remaining,pair
+ const gestures=mapGestures({
+  history:gestureHistory(),pan,zoom,rotatesMap,
+  read:()=>[X,Z,dist,yaw],
+  write:view=>{[X,Z,dist,yaw]=view},
+  orbit:(a,b)=>orbit(a*pilot.x,b*pilot.y),
+  rotationGlide(){
+   // Translation sampled during the drag belongs to WASD, not the mouse.
+   if(glide){glide.rotation=true;glide.x=glide.z=glide.log=0}
+  }
+ })
+ const points=gestures.points
  for(const type of ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture','wheel','dblclick']){
   cv.addEventListener(type,e=>{
    if((!modes.ground&&!flying)||(type==='dblclick'&&groundMode==='walk'))return
@@ -4512,7 +4532,7 @@ function interact(){
   },{capture:true,passive:false})
  }
  cv.oncontextmenu=e=>e.preventDefault()
- cv.addEventListener('dblclick',e=>{if(!moved)doubleClick(e)})
+ cv.addEventListener('dblclick',e=>{if(!gestures.moved)doubleClick(e)})
  cv.addEventListener('pointerleave',hideObjectHint)
  cv.onwheel=e=>{hideObjectHint();if(points.size)e.preventDefault();else wheelMotion(e)}
  let globeDrag=null
@@ -4522,14 +4542,8 @@ function interact(){
    stopMotion();globeDrag={id:e.pointerId,move};cv.setPointerCapture(e.pointerId);return
   }
   hideObjectHint();clearVehicleHint()
-  history.begin(e.timeStamp);remaining=null
-  finishLayerTransition();flight=null;cv.setPointerCapture(e.pointerId);start=[e.clientX,e.clientY];points.set(e.pointerId,start)
-  pair=points.size===2?pairState():null
-  moved=points.size>1;rot=rotatesMap(e);$('#tip').hidden=true
- }
- function pairState(){
-  const [[x,y],[u,v]]=points.values()
-  return {x:(x+u)/2,y:(y+v)/2,r:hypot(x-u,y-v),X,Z,dist}
+  finishLayerTransition();flight=null;cv.setPointerCapture(e.pointerId)
+  gestures.down(e);$('#tip').hidden=true
  }
  cv.onpointermove=e=>{
   if(globeDrag?.id===e.pointerId){
@@ -4538,44 +4552,13 @@ function interact(){
   }
   hideObjectHint()
   if(!points.has(e.pointerId)){hoverObject(e);return}
-  if(points.size>2)return
-  if(remaining){
-   if(hypot(e.clientX-remaining[0],e.clientY-remaining[1])<4)return
-   history.begin(e.timeStamp);remaining=null
-  }
-  let [x,y]=points.get(e.pointerId),dx=e.clientX-x,dy=e.clientY-y
-  if(hypot(start[0]-e.clientX,start[1]-e.clientY)>4)moved=true
-  points.set(e.pointerId,[e.clientX,e.clientY])
-  if(points.size===2){
-   const next=pairState()
-   if(!pair||pair.r<5||next.r<5){pair=next;return}
-   // Use a common starting pose for both pointer events. A symmetric pinch
-   // leaves the target fixed, regardless of which finger reports first.
-   X=pair.X;Z=pair.Z;dist=pair.dist
-   pan(next.x-pair.x,next.y-pair.y)
-   zoom(pair.r/next.r)
-  }else if(rot||e.pointerType==='touch')orbit(-dx*.006*pilot.x,dy*.005*pilot.y)
-  else pan(dx,dy)
-  if(dx||dy)history.record(e.timeStamp)
+  gestures.move(e)
  }
  cv.onpointerup=e=>{
   if(globeDrag?.id===e.pointerId){if(!flight)globeDrag.move.release(e);globeDrag=null;return}
-  if(!points.delete(e.pointerId))return
-  if(points.size){
-   if(points.size===2){pair=pairState();history.begin(e.timeStamp)}
-   else remaining=points.values().next().value
-   return
-  }
-  if(moved){
-   history.release(e.timeStamp)
-   if(glide&&(rot||e.pointerType==='touch')&&!pair){
-    // Translation sampled during the drag belongs to WASD, not the mouse.
-    glide.rotation=true;glide.x=glide.z=glide.log=0
-   }
-  }
-  else if(e.button===0&&!e.shiftKey)pick(e.clientX,e.clientY)
+  if(gestures.up(e))pick(e.clientX,e.clientY)
  }
- function cancelGesture(){resetGaze();refresh();globeDrag=null;points.clear();remaining=null;stopMotion()}
+ function cancelGesture(){resetGaze();refresh();globeDrag=null;gestures.cancel();stopMotion()}
  cancelInput=cancelGesture
  cv.onpointercancel=cancelGesture
  cv.onlostpointercapture=e=>{if(globeDrag?.id===e.pointerId||points.has(e.pointerId))cancelGesture()}
@@ -4828,6 +4811,6 @@ async function start(){
 start().catch(e=>{
  startup.finish()
  status.hidden=false
- status.textContent='Ошибка 3D. '+e.message
+ status.textContent=t('Ошибка 3D.')+' '+e.message
  console.error(e)
 })

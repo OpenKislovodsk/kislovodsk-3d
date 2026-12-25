@@ -1,3 +1,4 @@
+import {t,distance,language} from './language.js?v=1'
 // Official GPX tracks are a guide layer. Paths on the ground keep their
 // existing alignment and access rules from the map database.
 import {officialTracks} from './terrenkur-data.js?v=1'
@@ -450,12 +451,12 @@ export function parkRoutes(T,map,terrain,refresh,mobile,focus){
    const group=document.createElement('section')
    group.id='parkRoutes';group.hidden=true
    const title=document.createElement('strong')
-   title.textContent='Терренкуры и тропы';group.append(title)
+   title.textContent=t('Терренкуры и тропы');group.append(title)
    const actions=document.createElement('div')
    actions.className='routeActions'
    for(const [caption,checked] of [['Все маршруты',true],['Скрыть',false],['Показать целиком',null]]){
     const button=document.createElement('button')
-    button.textContent=caption
+    button.textContent=t(caption)
     button.onclick=()=>{
      if(checked!==null){
       for(const input of inputs)input.checked=checked
@@ -466,10 +467,12 @@ export function parkRoutes(T,map,terrain,refresh,mobile,focus){
     actions.append(button)
    }
    group.append(actions)
-   for(const {color,name,id,km} of terrenkurRoutes){
+   for(const {color,id,km} of terrenkurRoutes){
+    const number=language==='ru'?numbers[id]:numbers[id]?.replace('А','A').replace('Б','B')
+    const name=number?t('Терренкур №')+' '+number:t('Туристическая тропа')
     const row=document.createElement('label')
     row.className='toggle'
-    row.innerHTML='<i style="--ink:'+color+'"></i>'+name+'<small>'+String(km).replace('.',',')+' км</small><input type="checkbox" role="switch" value="'+id+'">'
+    row.innerHTML='<i style="--ink:'+color+'"></i>'+name+'<small>'+distance(km,'км')+'</small><input type="checkbox" role="switch" value="'+id+'">'
     const input=row.lastChild
     input.setAttribute('aria-label',name)
     input.onchange=render;inputs.push(input);group.append(row)

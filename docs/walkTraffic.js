@@ -1,3 +1,4 @@
+import {t as translate} from './language.js?v=1'
 export const walkerRadius=.33
 
 export function meetsVehicle(x,z,{x:u,z:v,dx,dz,half,w},radius=walkerRadius){
@@ -116,7 +117,7 @@ export function walkingHorn(status,enabled=()=>true){
   }
   waiting??=t
   if(t-waiting<.65)return
-  const message=queue.length>1?'Машины ждут. Освободи проезд.':'Машина ждёт. Освободи проезд.'
+  const message=translate(queue.length>1?'Машины ждут. Освободи проезд.':'Машина ждёт. Освободи проезд.')
   if(status.textContent!==message)status.textContent=message
   status.hidden=false
   if(!audible||t-last<.72||playing)return

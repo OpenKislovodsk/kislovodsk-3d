@@ -1,3 +1,4 @@
+import {t,speedLimit} from './language.js?v=1'
 import {driverPlates} from './vehicle-details.js?v=376'
 import * as T from './three.module.min.js'
 import {readAsset} from './asset-store.js?v=1'
@@ -101,22 +102,22 @@ export function garage(gl,$){
   const b=document.createElement('button'),canvas=document.createElement('canvas')
   canvas.width=360;canvas.height=180;canvas.setAttribute('aria-hidden','true')
   const name=document.createElement('span'),info=document.createElement('small')
-  name.textContent=car.label;info.textContent='Загрузка…'
+  name.textContent=t(car.label);info.textContent=t('Загрузка…')
   b.append(canvas,name,info);b.type='button';b.disabled=true
   b.dataset.car=car.key;b.setAttribute('aria-pressed','false')
   grid.append(b)
   async function load(){
    if(models.has(car)||b.dataset.loading)return
    b.dataset.loading='true';b.disabled=true
-   info.textContent='Загрузка…'
+   info.textContent=t('Загрузка…')
    try{
     const bytes=await readAsset(new URL('./cars/'+car.file+'.glb?v=12',import.meta.url))
     const model=drivingModel(car,bytes)
     model.body.updateMatrixWorld(true)
     preview(gl,model,canvas)
-    models.set(car,model);info.textContent='до '+car.limit+' км/ч'
+    models.set(car,model);info.textContent=speedLimit(car.limit)
    }catch(error){
-    info.textContent='Загрузить ещё раз';console.warn(car.label,error)
+    info.textContent=t('Загрузить ещё раз');console.warn(car.label,error)
    }finally{delete b.dataset.loading;b.disabled=false}
   }
   b.onclick=e=>{
@@ -131,7 +132,7 @@ export function garage(gl,$){
   show(){for(const {load} of buttons)load()},
   mark(active){
    $('#chooseCar').setAttribute('aria-pressed',String(active))
-   $('#carLabel').textContent=active?selected.label:'Автомобиль'
+   $('#carLabel').textContent=t(active?selected.label:'Автомобиль')
    buttons.forEach(({b},i)=>b.setAttribute('aria-pressed',String(active&&cars[i]===selected)))
   }
  }

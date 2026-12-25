@@ -1,10 +1,11 @@
+import {t} from './language.js?v=1'
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(v,hi))
 
 export function sightList(rows,pages){
  const prev=document.createElement('button'),next=document.createElement('button'),count=document.createElement('output')
  prev.textContent='‹';next.textContent='›'
- prev.setAttribute('aria-label','Предыдущая страница')
- next.setAttribute('aria-label','Следующая страница')
+ prev.setAttribute('aria-label',t('Предыдущая страница'))
+ next.setAttribute('aria-label',t('Следующая страница'))
  pages.append(prev,count,next)
  rows.className='sightList'
  let target=0,frame=0,last=0
@@ -132,7 +133,7 @@ export function panels($,hide,travel,section,garage){
  wide.setAttribute('aria-expanded','false')
  wide.onclick=()=>{
   const expanded=tools.classList.toggle('wide')
-  wide.setAttribute('aria-label',expanded?'Свернуть меню':'Развернуть меню')
+  wide.setAttribute('aria-label',t(expanded?'Свернуть меню':'Развернуть меню'))
   wide.setAttribute('aria-expanded',String(expanded))
  }
  document.addEventListener('pointerdown',e=>{
@@ -151,7 +152,7 @@ export function panels($,hide,travel,section,garage){
   const guided=pad.classList.contains('guided')
   const folded=pad.classList.contains(guided?'tripFolded':'folded')
   fold.setAttribute('aria-expanded',String(!folded))
-  fold.setAttribute('aria-label',(folded?'Развернуть ':'Свернуть ')+(guided?'панель передвижения':'управление картой'))
+  fold.setAttribute('aria-label',t((folded?'Развернуть ':'Свернуть ')+(guided?'панель передвижения':'управление картой')))
  }
  fold.onclick=()=>{
   pad.classList.toggle(pad.classList.contains('guided')?'tripFolded':'folded')

@@ -1,3 +1,4 @@
+import {t} from './language.js?v=1'
 import * as T from './three.module.min.js'
 
 // NASA Earth Observatory, Blue Marble shaded relief and bathymetry, GIBS EPSG:4326.
@@ -198,8 +199,8 @@ export function horizon(scene,camera,refresh,height,imagery){
  dial.onclick=()=>{
   agl=!agl
   dial.setAttribute('aria-pressed',String(agl))
-  label.textContent=agl?'Над землёй':'Над уровнем моря'
-  dial.setAttribute('aria-label',agl?'Показать высоту над уровнем моря':'Показать высоту над землёй')
+  label.textContent=t(agl?'Над землёй':'Над уровнем моря')
+  dial.setAttribute('aria-label',t(agl?'Показать высоту над уровнем моря':'Показать высоту над землёй'))
   refresh()
  }
  function update(night,active,returning,position=camera.position,ground=height){
@@ -212,7 +213,7 @@ export function horizon(scene,camera,refresh,height,imagery){
   layer.visible=ready===2&&active&&y>3100
   if(dial.parentElement.classList.contains('guided')){
    const value=(m<100000?m:Math.round(m/1000)).toLocaleString('ru-RU')
-   const suffix=m<100000?'м':'км'
+   const suffix=t(m<100000?'м':'км')
    if(readout.textContent!==value)readout.textContent=value
    if(unit.textContent!==suffix)unit.textContent=suffix
   }
