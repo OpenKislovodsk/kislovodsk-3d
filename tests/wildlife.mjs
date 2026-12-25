@@ -39,7 +39,7 @@ test('Park paving supports small animals, including after leaving the local grid
  assert.ok(floor(0,0)>.4)
 })
 
-test('Approach preserves the starting camera, waits for folding, then circles and releases',ctx=>{
+test('Both metal eagles wait for a fresh command, wake on the perch and circle only in flight',ctx=>{
  const brush=new Proxy({createLinearGradient:()=>({addColorStop(){}})},{get:(o,k)=>o[k]??(()=>{})})
  globalThis.document={createElement:()=>({getContext:()=>brush})}
  ctx.after(()=>delete globalThis.document)
@@ -55,10 +55,27 @@ test('Approach preserves the starting camera, waits for folding, then circles an
   assert.ok(bird.statue)
   if(id==='redEagle')bird.launch('KeyW')
   for(let i=0;i<59;i++)tick()
-  assert.ok(bird.arriving&&!bird.statue&&!bird.airborne)
+  assert.ok(bird.arriving&&bird.statue&&!bird.airborne)
   tick()
   assert.equal(bird.arriving,false)
-  assert.equal(bird.airborne,id==='redEagle')
+  const still={...c}
+  const metal=scene.children[0].children[0]
+  let feather
+  metal.traverse(o=>{if(o.material?.isMeshStandardMaterial)feather=o.material})
+  assert.equal(feather.metalness,.54)
+  for(let i=0;i<320;i++)tick(true)
+  assert.deepEqual(c,still)
+  assert.ok(bird.statue&&!bird.airborne)
+  assert.equal(bird.launch('KeyT'),false)
+  assert.ok(bird.launch(id==='eagle'?'KeyA':'KeyF'))
+  for(let i=0;i<12;i++)tick()
+  assert.deepEqual(c,still)
+  assert.ok(!bird.airborne&&feather.metalness<.54&&feather.metalness>0)
+  for(let i=0;i<12;i++)tick()
+  assert.deepEqual(c,still)
+  assert.ok(!bird.airborne)
+  for(let i=0;i<40;i++)tick()
+  assert.ok(bird.airborne&&c.y>still.y)
   for(let i=0;i<130;i++)tick(true)
   const start={...c}
   for(let i=0;i<525;i++)tick(true)

@@ -20,7 +20,8 @@ test('Eagle climbs, levels and descends while maintaining cruise speed',ctx=>{
    bird.update(t+=50,p,{kph:72},terrain,true,false)
   }
  }
- fly(1,110)
+ bird.launch('KeyW')
+ fly(1,140)
  assert.ok(p.y>78)
  const high=p.y
  fly(0,20)

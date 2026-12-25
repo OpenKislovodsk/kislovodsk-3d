@@ -10,10 +10,11 @@ export function roadStream(source){
  function stop(){
   ready=false;failed=true
   worker?.terminate()
+  for(const entry of pending.values())entry.result?.bitmap?.close()
   pending.clear();queue.length=0
  }
  try{
-  worker=new Worker(new URL('./road-worker.js?v=212',import.meta.url),{type:'module'})
+  worker=new Worker(new URL('./road-worker.js?v=232',import.meta.url),{type:'module'})
   worker.onerror=e=>{console.warn('Фоновая отрисовка дорог недоступна',e.message);stop()}
   worker.onmessage=({data})=>{
    if(data.ready){ready=true;for(const req of queue)worker.postMessage(req);queue.length=0;return}
@@ -59,6 +60,29 @@ export function roadStream(source){
    worker.postMessage({size,x,z,span,real})
   }
   return true
+ }
+ // Keep rendering the old grid while the next 3.2 km canvas is painted.
+ // A turn or a change of layers can invalidate the pending replacement.
+ update.surface=(target,x,z,size,real)=>{
+  if(!ready)return false
+  const span=3200,item=pending.get(span)
+  if(item?.result){
+   const patch=item.result
+   pending.delete(span)
+   try{
+    if(patch.x===x&&patch.z===z&&patch.size===size&&patch.real===real){
+     const c=target.image.getContext('2d')
+     c.save();c.resetTransform();c.drawImage(patch.bitmap,0,0);c.restore()
+     target.needsUpdate=true
+     return true
+    }
+   }finally{patch.bitmap.close()}
+  }
+  if(!pending.has(span)){
+   pending.set(span,{})
+   worker.postMessage({x,z,size,span,real})
+  }
+  return null
  }
  update.prepare=(size,x,z,span,real)=>{
   if(failed)return

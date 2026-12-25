@@ -17,6 +17,12 @@ self.onmessage=({data})=>{
  on.real=real
  const tx=paint(size,x,z,span,buffers.get(size))
  buffers.set(size,tx)
+ if(span===3200){
+  // Let the GPU build mipmaps for the large patch, as for a local canvas.
+  const bitmap=tx.image.transferToImageBitmap()
+  self.postMessage({...data,bitmap},[bitmap])
+  return
+ }
  const pixels=tx.image.getContext('2d').getImageData(0,0,size,size).data
  const levels=mipChain(new Uint8Array(pixels.buffer),size)
  self.postMessage({...data,levels},levels.map(l=>l.data.buffer))
