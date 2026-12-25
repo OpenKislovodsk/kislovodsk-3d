@@ -1,3 +1,5 @@
+import {reliefNoise} from './relief-noise.js?v=206'
+import {foliage,crownMesh} from './foliage.js?v=206'
 // Species mix follows the national park's published flora. These are
 // illustrative communities, not individual tree identifications.
 // https://kispark.ru/upload/iblock/28a/28abb40935b91074a3b8be5347f8b304.pdf
@@ -30,7 +32,7 @@ export function speciesAt(x,z,seed){
 // Local y is height, x/z use crown radius. All branches, trunk and
 // foliage of a species share one geometry and one instanced draw per LOD.
 export function canopyGeometry(kind,detailed){
- const pos=[],rgb=[],bark=kind==='pine'?0x89553a:kind==='birch'?0xe2ddc7:kind==='beech'?0x766961:0x6c4b32
+ const smooth=[],pos=[],rgb=[],bark=kind==='pine'?0x89553a:kind==='birch'?0xe2ddc7:kind==='beech'?0x766961:0x6c4b32
  const base=new T.Color(leaf[kind]),wood=new T.Color(bark)
  let seed=713+37*species.indexOf(kind)
  function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
@@ -58,6 +60,7 @@ export function canopyGeometry(kind,detailed){
   }
  }
  function cluster(x,y,z,r,h,color,count,rows){
+  const from=pos.length
   let prev
   for(let j=0;j<=rows;j++){
    const u=PI*j/rows,ring=[]
@@ -72,6 +75,7 @@ export function canopyGeometry(kind,detailed){
    }
    prev=ring
   }
+  smooth.push([from,pos.length,x,y,z,r,h])
  }
  const origin=[0,-.06,0]
  if(kind==='spruce'||kind==='fir'){
@@ -134,38 +138,46 @@ export function canopyGeometry(kind,detailed){
  geometry.setAttribute('position',new T.Float32BufferAttribute(pos,3))
  geometry.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
  geometry.computeVertexNormals()
+ const normals=geometry.attributes.normal
+ for(const [a,b,x,y,z,r,h] of smooth)for(let i=a;i<b;i+=3){
+  normals.setXYZ(i/3,(pos[i]-x)/r,(pos[i+1]-y)/h*.42,(pos[i+2]-z)/r)
+ }
  return geometry
 }
 
 export function canopyBatches(batch,mobile){
  const meshes=[],speciesMeshes=new Map()
- const material=new T.MeshLambertMaterial({vertexColors:true,flatShading:true})
+ const material=new T.MeshLambertMaterial({vertexColors:true})
+ material.onBeforeCompile=s=>{
+  s.uniforms.sprigs={value:reliefNoise()}
+  s.fragmentShader='uniform sampler2D sprigs;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+   vec2 twig=groundPos.xz+groundPos.y*vec2(.65,-.79);
+   float spots=texture2D(sprigs,twig/4.7).r;
+   float mass=texture2D(sprigs,twig/18.).r;
+   outgoingLight*=clamp(.97+1.35*(spots-.5)+.95*(mass-.5),.54,1.52);
+   #include <opaque_fragment>`)
+ }
  for(const kind of species){
   const near=batch(canopyGeometry(kind,true),material,mobile?144:336)
   const medium=batch(canopyGeometry(kind,false),material,2400)
   near.name=kind;medium.name=kind+' · средний план'
-  meshes.push(near,medium);speciesMeshes.set(kind,[near,medium])
+  const distant=batch(crownMesh(kind),foliage(kind,938+species.indexOf(kind)),10000)
+  distant.name=kind+' · дальний план'
+  meshes.push(near,medium,distant);speciesMeshes.set(kind,[near,medium,distant])
  }
- const simple=new T.MeshLambertMaterial({flatShading:true})
- const round=batch(new T.IcosahedronGeometry(1,0),simple,16000)
- const pointed=batch(new T.ConeGeometry(1,2,7),simple,16000)
- const trunk=batch(new T.CylinderGeometry(.54,1,1,5),new T.MeshLambertMaterial({color:0x74543c}),7200)
- meshes.push(round,pointed,trunk)
  for(const mesh of meshes)mesh.castShadow=mesh.receiveShadow=true
  function draw(put,obstacles,x,y,z,kind,seed,h,range,real){
   h*=tall[kind]
   const w=radius[kind]*h,angle=seed*2.4
   obstacles.crown(x,z,w*1.34,y+h*1.13)
-  const [near,medium]=speciesMeshes.get(kind)
-  const mesh=range<(mobile?72:112)**2&&near.count<near.instanceMatrix.count?near:medium
-  if(range<(mobile?302:408)**2&&mesh.count<mesh.instanceMatrix.count){
+  const [near,medium,distant]=speciesMeshes.get(kind)
+  const mesh=range<(mobile?46:68)**2&&near.count<near.instanceMatrix.count?near:medium
+  if(range<(mobile?96:138)**2&&mesh.count<mesh.instanceMatrix.count){
    const tint=new T.Color(real?0xfffcea:0xd9ffff).multiplyScalar(.84+(seed%8)*.054)
    put(mesh,x,y,z,w,h,w,tint,angle)
   }else{
-   const conifer=kind==='spruce'||kind==='fir'||kind==='thuja'
-   const pine=kind==='pine'
-   put(conifer?pointed:round,x,y+h*(conifer?.55:pine?.76:.649),z,w,h*(conifer?.45:pine?.24:.36),w,leaf[kind],angle)
-   if(range<810**2)put(trunk,x,y+h*.29,z,.23,h*.71,.23)
+   const tint=new T.Color(leaf[kind]).multiplyScalar(1.75+(seed%13)*.065)
+   put(distant,x,y,z,w,h,w,tint,angle)
   }
  }
  return {meshes,draw}

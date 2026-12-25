@@ -349,12 +349,12 @@ export function goldenEagle(scene,[startX,perchY,startZ]){
    heading+=bank*dt*1.1
    const speed=pilot.kph/3.6
    const sink=dive.step(dt,held&&age>=2.1,c,heading,pace,obstacles,trees)
-   const target=speed*(1+.7*clamp(input.forward/max(.001,dt),-1,0))*fly+dive.boost
+   const target=speed*fly+dive.boost
    pace+=(min(100/3.6,target)-pace)*(1-exp(-3*dt))
    const x=clamp(c.x-sin(heading)*pace*dt,-11360,6820)
    const z=clamp(c.z-cos(heading)*pace*dt,-7300,6250)
    const floor=obstacles.swept(c.x,c.z,x,z,trees)
-   const lift=tour?tour.rate/23:clamp(input.lift/max(.001,dt),held||dive.active?0:-1,1)
+   const lift=tour?tour.rate/23:clamp((input.lift+input.forward)/max(.001,dt),held||dive.active?0:-1,1)
    const angle=sink>0?-Math.atan2(sink,max(1,pace)):lift*.31+.23*(1-fly)
    climb+=(angle*jump-climb)*(1-exp(-5*dt))
    c.x=x;c.z=z
@@ -386,8 +386,8 @@ export function goldenEagle(scene,[startX,perchY,startZ]){
   },
   view(cam,gaze,obstacles,trees){
    const follow=smooth(age,.25,2.48),azimuth=heading-.48*(1-follow)+gaze.yaw+look
-   const depression=clamp(.31+.005*follow+gaze.pitch+tilt-.84*(1-wide)*min(0,climb),.03,1.38+.15*wide)
-   const radius=max(1.27,(mix(3.35,3.24,follow)+.68*sin(PI*follow))*cameraDistance*(1+1.25*wide)*max(1,1.28/cam.aspect))
+   const depression=clamp(.31+.005*follow+gaze.pitch+tilt-(1-wide)*(.072*follow+.4*max(0,climb)+.84*min(0,climb)),.03,1.38+.15*wide)
+   const radius=max(1.27,(mix(3.35,3.24+1.55*(1-wide),follow)+.68*sin(PI*follow))*cameraDistance*(1+1.25*wide)*max(1,1.28/cam.aspect))
    cam.clearViewOffset()
    const axis=v(sin(azimuth)*cos(depression),sin(depression),cos(azimuth)*cos(depression))
    // Trim the camera boom before it enters a roof or hillside.
@@ -403,7 +403,7 @@ export function goldenEagle(scene,[startX,perchY,startZ]){
     }
    }
    cam.position.copy(bird.position).addScaledVector(axis,reach)
-   cam.rotation.set(-depression+.062*follow+.083*wide,azimuth,bank*.09,'YXZ')
+   cam.rotation.set(-depression+.062*follow+.083*wide+.045*follow*(1-wide),azimuth,bank*.09,'YXZ')
   }
  }
 }
