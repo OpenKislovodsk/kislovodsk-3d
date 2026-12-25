@@ -1,0 +1,134 @@
+* { box-sizing: border-box }
+body {
+ margin: 0;
+ background: #f8f6f1;
+ color: #45413b;
+ font: 500 16px/1.4 system-ui, sans-serif;
+}
+#cityLoad {
+ position: fixed;
+ inset: 0;
+ overflow: hidden;
+ background: #f8f6f1;
+ isolation: isolate;
+ text-align: center;
+}
+.landscape {
+ position: absolute;
+ inset: 0;
+ z-index: -1;
+ background: url(elbrus.webp) center bottom / 100% 100% no-repeat;
+}
+.poster {
+ position: absolute;
+ left: 50%;
+ top: 25%;
+ transform: translate(-50%, -50%);
+ width: min(92vw, 700px);
+ display: flex;
+ flex-direction: column;
+ align-items: center;
+}
+h1 { margin: 0 }
+#cityTitle {
+ display: block;
+ width: min(84vw, 56vh, 660px);
+ height: auto;
+}
+#citySponsor {
+ margin: clamp(8px, 1.7vh, 20px) 0 6px;
+ font-size: clamp(14px, 1.6vh, 19px);
+ letter-spacing: .015em;
+}
+.plaza { width: clamp(132px, 19vh, 226px); height: auto }
+#progress {
+ display: flex;
+ align-items: center;
+ gap: 12px;
+ margin-top: clamp(10px, 2.1vh, 24px);
+ font-size: 14px;
+ color: #365947;
+ font-variant-numeric: tabular-nums;
+}
+#percent { width: 4ch; text-align: right }
+.bubbles { display: flex; align-items: center; gap: 6px }
+.bubbles i {
+ width: 11px;
+ height: 11px;
+ border-radius: 50%;
+ border: 1px solid #b2945f;
+ background:
+  radial-gradient(circle at 31% 26%, #fff 0 8%, transparent 16%),
+  linear-gradient(to top, #917747, #d1b579) center bottom / 100% var(--fill,0%) no-repeat,
+  #fcfbf8;
+ box-shadow: inset 0 0 2px #91774733;
+ transition: background-size .12s linear;
+}
+.bubbles i:nth-child(3n+1) { width: 8px; height: 8px }
+.bubbles i:nth-child(3n+2) { width: 14px; height: 14px }
+.eagle {
+ position: absolute;
+ top: 47%;
+ width: clamp(34px, 4.2vw, 60px);
+ aspect-ratio: 3;
+ background: #365947;
+ clip-path: polygon(0% 5%, 13% 19%, 8% 5%, 24% 20%, 21% 10%, 42% 34%, 48% 43%, 50% 35%, 52% 43%, 58% 34%, 79% 10%, 76% 20%, 92% 5%, 87% 19%, 100% 5%, 91% 24%, 78% 37%, 82% 37%, 64% 50%, 54% 61%, 57% 82%, 50% 91%, 43% 82%, 46% 61%, 36% 50%, 18% 37%, 22% 37%, 9% 24%);
+ animation: glide 18s linear -11s infinite;
+}
+@keyframes glide {
+ 0% { left: -8%; transform: translateY(0) rotate(-9deg) scale(.7) }
+ 26% { transform: translateY(-3vh) rotate(4deg) scale(.9) }
+ 48% { transform: translateY(-1vh) rotate(-4deg) scale(.65) }
+ 72% { transform: translateY(1vh) rotate(8deg) scale(.85) }
+ 100% { left: 104%; transform: translateY(-5vh) rotate(-10deg) scale(.6) }
+}
+.preview {
+ position: fixed;
+ z-index: 1;
+ right: max(12px, env(safe-area-inset-right));
+ top: max(12px, env(safe-area-inset-top));
+ display: flex;
+ gap: 8px;
+}
+.preview select, .preview button {
+ min-height: 38px;
+ background: #fcfbf8e6;
+ color: #365947;
+ border: 1px solid #b2945f66;
+ border-radius: 8px;
+ font: 500 14px system-ui, sans-serif;
+ padding: 5px 12px;
+ cursor: pointer;
+}
+.preview :focus-visible { outline: 2px solid #365947; outline-offset: 3px }
+@media (max-aspect-ratio: 4/5) {
+ .landscape {
+  background-size: auto 83%;
+  mask-image: linear-gradient(transparent 17%, black 34%);
+ }
+ .poster { top: 33% }
+ .eagle { top: 54% }
+ #cityTitle { width: min(86vw, 46vh) }
+}
+@media (max-height: 670px) {
+ .poster { top: 29% }
+ .landscape { background-size: max(100%, 95vh) 87%; mask-image: linear-gradient(transparent 13%, black 27%) }
+ #cityTitle { width: min(80vw, 47vh) }
+ #citySponsor { font-size: 13px; margin: 7px 0 4px }
+ .plaza { width: 124px }
+ #progress { margin-top: 6px }
+ .eagle { top: 52% }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+ .poster { top: 28% }
+ .preview { top: 8px; right: 8px; flex-direction: column }
+ .preview select, .preview button { min-height: 32px; font-size: 12px; padding: 3px 7px }
+ #cityTitle { width: 45vh }
+ #citySponsor { font-size: 12px; margin-top: 3px }
+ .plaza { width: 95px }
+ #progress { font-size: 12px; margin-top: 4px }
+}
+@media (prefers-reduced-motion: reduce) {
+ .eagle { animation: none; left: 76% }
+ .bubbles i { transition: none }
+}
