@@ -1,4 +1,5 @@
 import * as T from './three.module.min.js'
+import {boulevardSound,quietRange} from './boulevardSound.js?v=3'
 
 const {smoothstep}=T.MathUtils
 const up=new T.Vector3(0,1,0)
@@ -169,23 +170,33 @@ export function boulevardPair(scene,ground){
  const second=figure(214.25,12.15,-1.08,{coat:0x87523e,trim:0x633a2d,trousers:0x35453a,skin:0xb98666,hair:0x292525,shoe:0x3e3b38},1)
  const actors=[first,second]
  const center=first.person.position.clone().lerp(second.person.position,.5)
+ const sound=boulevardSound()
+ const lastCracks=[-Infinity,-Infinity]
  let animated=false
- function update(t,camera,enabled=true){
+ function update(t,camera,enabled=true,audible=true){
   const distance=camera.position.distanceToSquared(center)
   pair.visible=enabled&&distance<135**2
+  const metres=Math.sqrt(distance)
+  const audibleLine=sound.update(t,metres,enabled&&audible)
   if(pair.visible&&distance<26**2){
    const beat=t%cycle
+   const silentGestures=metres>=quietRange||!sound.canSpeak
    for(const [i,actor] of actors.entries()){
     const {talk,seeds}=timing[i]
-    const speaking=talk.find(([start,duration])=>beat>=start&&beat<start+duration)
-    const otherSpeaking=timing[1-i].talk.find(([start,duration])=>beat>=start+.35&&beat<start+duration+.2)
-    const voice=speaking?beat-speaking[0]:0
-    const attention=speaking?envelope(beat,...speaking,.4):otherSpeaking?envelope(beat,otherSpeaking[0]+.35,otherSpeaking[1]-.15,.5):0
-    const gesture=speaking?attention*(.28+.72*Math.sin(voice*2.8)**4):0
+    const speaking=silentGestures?talk.find(([start,duration])=>beat>=start&&beat<start+duration):null
+    const otherSpeaking=silentGestures?timing[1-i].talk.find(([start,duration])=>beat>=start+.35&&beat<start+duration+.2):null
+    const audibleSpeaker=audibleLine?.speaker===i
+    const voice=audibleSpeaker?t-audibleLine.start:speaking?beat-speaking[0]:0
+    const attention=audibleLine?smoothstep(t-audibleLine.start,0,.4):speaking?envelope(beat,...speaking,.4):otherSpeaking?envelope(beat,otherSpeaking[0]+.35,otherSpeaking[1]-.15,.5):0
+    const gesture=speaking||audibleSpeaker?attention*(.28+.72*Math.sin(voice*2.8)**4):0
     const seedStart=seeds.find(start=>beat>=start&&beat<start+2.15)
     const seedAge=seedStart===undefined?Infinity:beat-seedStart
-    const eating=!speaking
+    const eating=!speaking&&!audibleSpeaker
     const lift=eating?envelope(seedAge,0,1.27,.44):0
+    if(eating&&seedAge>=.43&&seedAge<.72&&t-lastCracks[i]>1){
+     sound.click(metres,i)
+     lastCracks[i]=t
+    }
     actor.pose(lift,(i?1:-1)*(.1+.53*attention)*(1-lift),voice,gesture,eating?seedAge-1.75:Infinity)
    }
    animated=true

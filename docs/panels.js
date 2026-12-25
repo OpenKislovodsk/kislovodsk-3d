@@ -1,10 +1,11 @@
+import {t} from './language.js?v=2'
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(v,hi))
 
 export function sightList(rows,pages){
  const prev=document.createElement('button'),next=document.createElement('button'),count=document.createElement('output')
  prev.textContent='‹';next.textContent='›'
- prev.setAttribute('aria-label','Предыдущая страница')
- next.setAttribute('aria-label','Следующая страница')
+ prev.setAttribute('aria-label',t('Предыдущая страница'))
+ next.setAttribute('aria-label',t('Следующая страница'))
  pages.append(prev,count,next)
  rows.className='sightList'
  let target=0,frame=0,last=0
@@ -50,9 +51,12 @@ export function sightList(rows,pages){
 
 export function panels($,hide,travel,section,garage){
  const tools=$('#tools'),pad=$('#cameraPad'),wide=$('#wide'),aside=$('aside')
+ // Долгое нажатие на пульте должно оставаться командой движения.
+ for(const type of ['contextmenu','selectstart','dragstart'])
+  pad.addEventListener(type,event=>event.preventDefault(),{capture:true})
  const prefs=$('#preferences')
  const menus=new Map([[$('#drone'),$('#travel')],[$('#sights'),aside]])
- for(const b of tools.querySelectorAll('[data-pref]'))menus.set(b,prefs)
+ for(const b of document.querySelectorAll('nav [data-pref]'))menus.set(b,prefs)
  const px=n=>Math.round(n)+'px'
  let current
  function align(){
@@ -104,6 +108,11 @@ export function panels($,hide,travel,section,garage){
     open(null);travel('map');return
    }
    open(current===b?null:b)
+   if(current===$('#sights')){
+    const search=aside.querySelector('input[type=search]')
+    search.focus({preventScroll:true})
+    search.select()
+   }
   }
  }
  const observer=new ResizeObserver(align)
@@ -117,7 +126,7 @@ export function panels($,hide,travel,section,garage){
  wide.setAttribute('aria-expanded','false')
  wide.onclick=()=>{
   const expanded=tools.classList.toggle('wide')
-  wide.setAttribute('aria-label',expanded?'Свернуть меню':'Развернуть меню')
+  wide.setAttribute('aria-label',t(expanded?'Свернуть меню':'Развернуть меню'))
   wide.setAttribute('aria-expanded',String(expanded))
  }
  document.addEventListener('pointerdown',e=>{
@@ -136,7 +145,7 @@ export function panels($,hide,travel,section,garage){
   const guided=pad.classList.contains('guided')
   const folded=pad.classList.contains(guided?'tripFolded':'folded')
   fold.setAttribute('aria-expanded',String(!folded))
-  fold.setAttribute('aria-label',(folded?'Развернуть ':'Свернуть ')+(guided?'панель передвижения':'управление картой'))
+  fold.setAttribute('aria-label',t((folded?'Развернуть ':'Свернуть ')+(guided?'панель передвижения':'управление картой')))
  }
  fold.onclick=()=>{
   pad.classList.toggle(pad.classList.contains('guided')?'tripFolded':'folded')

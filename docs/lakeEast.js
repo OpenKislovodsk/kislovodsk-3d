@@ -52,6 +52,29 @@ export function lakeEast(art,height,r,p,b){
    }
   }
  }
+ // Парковая 1А, корпуса 6–8. Сохраняем раздельные кровли и проходы.
+ art.level('public',980)
+ for(const id of [15584,15585,15586]){
+  const a=b[id][5]
+  const [x,z,u,v]=id===15584?a.slice(0,4):a.slice(2,6)
+  const length=hypot(u-x,v-z)
+  const q=art.place((x+u)/2,height((x+u)/2,(z+v)/2),(z+v)/2,atan2(v-z,u-x))
+  art.identify(b[id][4])
+  q.box(0,6.79,0,length+.45,.29,.52,sand)
+  q.box(0,.27,0,length,.89,.33,brick)
+  const count=Math.max(1,Math.round(length/3.4))
+  for(let i=0;i<count;i++){
+   const t=i*length/count-length/2
+   q.box(t,3.33,.19,.29,6.62,.45,sand)
+   for(const y of [1.79,5.01]){
+    q.box(t+length/count/2,y,.14,2.29,2.07,.21,sand)
+    q.box(t+length/count/2,y,.3,2.06,1.9,.13,glass)
+    q.box(t+length/count/2,y,.38,.1,1.95,.1,white)
+   }
+  }
+  q.box(0,3.51,.47,length,.19,.75,white)
+ }
+ art.identify(null)
  art.level('land',540)
  function at(x,z,t=.22){return art.place(x,height(x,z),z,t)}
  for(let i=0;i<10;i++){

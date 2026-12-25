@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js'
-import {interiors,paintCabin,paintHub,paintInstruments} from './cabin-art.js?v=202'
+import {interiors,paintCabin,paintHub,paintInstruments} from './cabin-art.js?v=370'
 
 // A dedicated near pass keeps the steering column, glass and controls independent
 // of the very long clipping range used by the terrain and the globe.
@@ -77,7 +77,7 @@ function assembly(spec){
  const rubber='#181a1d',chrome='#b2babd',ink='#101216'
  const bus=s==='bus',jet=s==='jet',heli=s==='heli'
  if(jet||heli){
-  column.position.set(heli?184:0,heli?-245:-278,-525)
+  column.position.set(heli?34:0,heli?-285:-278,-525)
   column.scale.setScalar(.68)
   rod(control,[0,-210,-24],[0,-72,0],16,'#42464a')
   sphere(control,0,-108,0,25,79,22,ink)
@@ -86,13 +86,20 @@ function assembly(spec){
   sphere(control,-14,-32,23,9,10,5,'#bc4230')
   sphere(control,11,-46,25,10,11,7,'#65686c')
   for(let i=0;i<5;i++)box(control,-6,-83-i*12,18,33,3,7,'#35383a')
-  if(heli)rod(control,[0,-182,0],[-260,-243,4],15,ink)
+  if(heli){
+   rod(control,[0,-182,0],[-260,-243,4],15,ink)
+   const second=control.clone()
+   second.position.set(-625,0,0);column.add(second)
+   box(column,-303,-190,-96,148,135,167,'#313e44')
+   for(const x of [-326,-276])rod(column,[x,-147,-64],[x,-19,-132],8,chrome)
+   for(const x of [-326,-276])box(column,x,-19,-132,32,25,32,ink)
+  }
  }else{
   const veteran=['classic','uaz','niva','bus'].includes(s),sport=s==='lambo',classic=s==='classic'
   const k=535/focal
   column.position.set(0,(500-spec.hub)*k,-535);column.scale.setScalar(k)
-  column.rotation.x=bus?-.74:s==='uaz'?-.53:classic?-.27:-.28
-  const rimWidth=bus?13:veteran?11:sport?21:19
+  column.rotation.x=bus?-.83:s==='uaz'?-.53:classic?-.27:-.28
+  const rimWidth=bus?10:veteran?11:sport?21:19
   const points=[]
   for(let i=0;i<100;i++){
    const a=i/100*2*Math.PI
@@ -108,15 +115,29 @@ function assembly(spec){
    }
   }
   // Stalks stay on the column as the rim rotates.
-  for(const d of [-1,1]){
+  if(bus){
+   rod(column,[0,0,-40],[0,0,-380],36,'#252728')
+   rod(column,[0,0,-22],[0,0,-97],47,'#1c1d1d')
+   rod(column,[-8,0,-66],[-164,48,-81],6,ink)
+   rod(column,[-157,45,-80],[-204,62,-87],10,rubber)
+  }
+  for(const d of bus?[]:[-1,1]){
    rod(column,[0,0,-84],[d*(r+34),53,-74],7,ink)
    rod(column,[d*r,48,-75],[d*(r+49),55,-74],12,rubber)
    for(let j=0;j<3;j++)box(column,d*(r+18+j*6),51,-62,2,9,2,chrome)
   }
-  if(veteran){
+  if(bus){
+   // Early Ikarus 280: two spokes and a low, padded horn bar.
    for(const d of [-1,1]){
-    const height=bus?24:classic?6:s==='uaz'?60:33
-    const width=bus?15:classic?10:17
+    plate(control,[[d*40,-18],[d*(r-5),-8],[d*(r-5),8],[d*40,4]],12,-14,rubber)
+    rod(control,[d*62,-4,3],[d*(r-12),4,3],2,'#484a49')
+   }
+   plate(control,[[-100,6],[-87,20],[87,20],[100,6],[94,-16],[79,-25],[-79,-25],[-94,-16]],17,0,ink)
+   sphere(control,0,-2,14,83,21,10,'#181919')
+  }else if(veteran){
+   for(const d of [-1,1]){
+    const height=classic?6:s==='uaz'?60:33
+    const width=classic?10:17
     plate(control,[[0,-width],[d*(r-7),height-width*.42],[d*(r-7),height+width*.42],[0,width]],13,-10,rubber)
     if(classic||s==='niva')rod(control,[d*55,4,9],[d*(r-20),height+1,8],3,chrome)
    }
@@ -125,7 +146,7 @@ function assembly(spec){
     plate(control,[[-99,24],[99,24],[88,-27],[-88,-27]],18,1,ink)
     box(control,0,-22,24,166,3,3,chrome)
    }else{
-    sphere(control,0,0,6,bus?66:52,bus?66:52,23,ink)
+    sphere(control,0,0,6,52,52,23,ink)
     if(classic)mesh(control,new T.TorusGeometry(50,4,8,56),chrome,0,0,16)
    }
   }else{
@@ -144,15 +165,28 @@ function assembly(spec){
     plate(control,[[-56,-35],[56,-35],[18,-r*.84],[-18,-r*.84]],16,-8,rubber)
     for(const d of [-1,1])rod(control,[d*53,-51,12],[d*17,-r*.82,12],6,sport?accent:chrome)
    }
+   if(sport){
+    box(control,0,-122,13,49,41,12,'#892119')
+    box(control,0,-121,21,29,24,6,'#d43a2e')
+   }
    if(s==='bmw')sphere(control,0,0,0,89,85,32,rubber)
    else plate(control,[[-86,48],[-68,68],[68,68],[86,48],[76,-41],[46,-76],[-46,-76],[-78,-42]],24,-2,rubber)
   }
-  const badge=layer(0,0,200,200,1,1,control)
-  badge.m.position.set(0,0,35)
-  badge.m.scale.setScalar(s==='dodge'?.68:bus?.46:classic?.345:.37)
-  paintHub(badge.c,spec)
-  if(bus||classic||s==='uaz'||s==='niva'||s==='volga'){
-   const shift=bus?355:s==='uaz'?393:324
+  if(!bus){
+   const badge=layer(0,0,200,200,1,1,control)
+   badge.m.position.set(0,0,35)
+   badge.m.scale.setScalar(s==='dodge'?.68:classic?.345:.37)
+   paintHub(badge.c,spec)
+  }
+  if(bus){
+   // Floor-mounted selector to the driver's right, with a rubber gaiter.
+   rod(root,[392,-672,-531],[373,-462,-559],10,'#383a39')
+   rod(root,[373,-462,-559],[400,-328,-608],8,'#555856')
+   for(let i=0;i<4;i++)sphere(root,392-i*2,-594+i*15,-541-i*2,49-i*7,14,46-i*7,rubber)
+   sphere(root,400,-322,-609,25,24,25,'#222321')
+   sphere(root,400,-308,-600,16,7,12,'#363735')
+  }else if(classic||s==='uaz'||s==='niva'||s==='volga'){
+   const shift=s==='uaz'?393:324
    rod(root,[shift+19,-464,-621],[shift,-340,-637],8,chrome)
    sphere(root,shift,-338,-637,25,23,26,s==='volga'?'#902421':ink)
    sphere(root,shift,-326,-624,15,7,10,'#3f4245')
@@ -165,7 +199,7 @@ function assembly(spec){
  const width=air?890:bus?1480:1140,back=bus?3450:passenger?2660:air?815:1630
  const ceiling=bus?640:jet?836:535
  const fabric=bus?'#5c6872':s==='classic'?'#79442b':s==='uaz'?'#53583e':s==='bmw'?'#714a39':s==='volga'?'#57595e':'#26292f'
- const post=bus?'#e6ab39':air?'#3b484c':spec.trim
+ const post=bus?'#e6e1d4':air?'#3b484c':spec.trim
  const front=-896
  box(root,0,-1030,-859,3500,590,18,ink)
  box(surround,0,-810,(back+front)/2,width*2,60,back-front,ink)
@@ -194,7 +228,25 @@ function assembly(spec){
   }
  }
  function seat(x,z){
-  const cloth=bus?'#365872':fabric
+  if(bus){
+   const vinyl='#733a2c',trim='#b18b68',steel='#aea9a1'
+   const backrest=box(surround,x,-355,z,412,432,68,vinyl)
+   backrest.rotation.x=.09
+   box(surround,x,-598,z-170,423,79,409,vinyl)
+   box(surround,x,-563,z-180,402,15,395,'#875341')
+   for(const side of [-1,1]){
+    const u=x+side*184
+    rod(surround,[u,-805,z-272],[u,-640,z-272],13,steel)
+    rod(surround,[u,-805,z],[u,-636,z],13,steel)
+    rod(surround,[u,-286,z+34],[u,-119,z+34],13,steel)
+    rod(surround,[u,-126,z+34],[u,-126,z-31],13,steel)
+    rod(surround,[u,-541,z-50],[u,-151,z-16],4,trim)
+   }
+   rod(surround,[x-184,-119,z+34],[x+184,-119,z+34],13,steel)
+   for(let i=0;i<4;i++)box(surround,x,-490+78*i,z-48+7*i,352,4,8,'#512d23')
+   return
+  }
+  const cloth=fabric
   box(surround,x,-601,z-158,438,97,414,cloth)
   box(surround,x,-319,z,443,551,94,cloth).rotation.x=.1
   for(const d of [-1,1]){
@@ -205,10 +257,45 @@ function assembly(spec){
   sphere(surround,x,59,z,182,115,74,cloth)
  }
  if(bus){
-  for(const x of [820,1310])rod(surround,[x,-810,246],[x,ceiling,246],16,post)
+  // Ribbed floor, rubber entry treads and the service panels around the driver.
+  box(surround,0,-778,1240,2900,10,4160,'#514e45')
+  for(const x of [-537,537])box(surround,x,-770,1540,19,9,3290,'#aba391')
+  for(const x of [-391,-286,-175,-62,62,175,286,391])
+   box(surround,x,-770,1380,9,7,3650,'#343632')
+  for(const x of [-1034,1034]){
+   box(surround,x,605,1320,730,42,4120,'#e5dfcd')
+   for(const z of [-377,602,1581,2560]){
+    box(surround,x,571,z,284,30,545,'#3a3e3b')
+    box(surround,x,551,z,246,16,512,'#fff3cd')
+   }
+   for(const z of [260,1120,1980,2840]){
+    box(surround,Math.sign(x)*1440,294,z,48,550,56,'#dee0d5')
+    box(surround,Math.sign(x)*1432,330,z+420,28,21,797,'#a6a29a')
+   }
+  }
+  for(const x of [-264,-28,195]){
+   const pedal=box(surround,x,-695,-695,x===195?74:119,163,25,'#282a29')
+   pedal.rotation.x=-.66
+   rod(surround,[x,-770,-565],[x,-652,-710],13,'#5d605b')
+  }
+  box(surround,-450,-683,-609,312,170,145,'#4b4e48')
+  for(let i=0;i<6;i++)box(surround,-450,-622-i*21,-533,288,8,12,'#242525')
+  // The driver's partition has a pale lower panel and a glazed upper half.
+  box(surround,436,-490,-214,35,620,914,'#d1c9b7')
+  for(const z of [-670,242])box(surround,436,214,z,42,782,38,'#d7d1c2')
+  for(const y of [-174,596])box(surround,436,y,-214,46,38,948,'#c9c6bd')
+  box(surround,436,183,-214,27,26,912,'#ceccbe')
+  rod(surround,[400,-68,154],[400,59,154],10,'#676a63')
+  for(const x of [820,1310])rod(surround,[x,-775,246],[x,ceiling,246],16,post)
+  for(const z of [-578,-104,370]){
+   box(surround,1422,-417,z,56,616,452,'#b08338')
+   box(surround,1410,280,z,39,24,458,'#dcb46a')
+   box(surround,1410,176,z+224,36,757,36,'#343837')
+  }
   for(const z of [690,1600,2510]){
    for(const d of [-1,1]){
     seat(d*964,z)
+
     rod(surround,[d*655,-810,z],[d*655,ceiling,z],14,post)
     rod(surround,[d*655,164,z],[d*1180,164,z],14,post)
     box(surround,d*width,140,z,68,894,61,rubber)
@@ -216,6 +303,11 @@ function assembly(spec){
   }
   for(const d of [-1,1])rod(surround,[d*655,413,255],[d*655,413,back],18,post)
   box(surround,0,179,back,2530,172,80,rubber)
+  for(const x of [-633,633])rod(surround,[x,409,3020],[x,407,back],19,post)
+  for(const z of [910,1820,2730])for(const d of [-1,1]){
+   rod(surround,[d*655,409,z],[d*655,267,z],11,'#e2dbcb')
+   mesh(surround,new T.TorusGeometry(55,8,8,22),rubber,d*655,211,z)
+  }
  }else if(air){
   if(heli)seat(-625,145)
   box(surround,0,0,back,width*2,1600,86,rubber)
@@ -229,9 +321,9 @@ function assembly(spec){
  // A low-resolution, throttled rear view shares the existing renderer and world.
  let mirror,mirrorEye,aisle,aisleEye,insideMirror,lastMirror=-Infinity
  if(!jet&&!heli){
-  const [x,y,w,h]=bus?[114,255,87,209]:[(['classic','uaz','niva'].includes(s)?1110:1150)-112,96,224,59]
+  const [x,y,w,h]=bus?[188,242,79,169]:[(['classic','uaz','niva'].includes(s)?1110:1150)-112,96,224,59]
   mirror=new T.WebGLRenderTarget(bus?96:320,bus?224:96)
-  mirrorEye=new T.PerspectiveCamera(bus?48:26,w/h,.6,1600)
+  mirrorEye=new T.PerspectiveCamera(bus?36:26,w/h,.6,1600)
   const d=820,k=d/focal
   const face=new T.Mesh(new T.PlaneGeometry(w*k,h*k),new T.MeshBasicMaterial({map:mirror.texture,transparent:true,color:0xd9e6ef}))
   // Reverse the texture rather than the camera pose.
@@ -243,9 +335,9 @@ function assembly(spec){
   if(bus){
    aisle=new T.WebGLRenderTarget(384,102)
    aisleEye=new T.PerspectiveCamera(46,224/59,10,3950)
-   aisleEye.position.set(65,274,-348);aisleEye.rotation.set(-.19,Math.PI,0,'YXZ')
+   aisleEye.position.set(535,318,-348);aisleEye.rotation.set(-.19,Math.PI-.12,0,'YXZ')
    insideMirror=new T.Mesh(new T.PlaneGeometry(224*k,59*k),new T.MeshBasicMaterial({map:aisle.texture,transparent:true}))
-   insideMirror.position.set(430*k,346*k,-d);insideMirror.renderOrder=2
+   insideMirror.position.set(425*k,329*k,-d);insideMirror.renderOrder=2
    root.add(insideMirror);layers.push(insideMirror.material)
   }
  }
@@ -254,6 +346,12 @@ function assembly(spec){
   if(!mirror||now-lastMirror<(state.speed>1?260:900)||state.opacity<.85)return
   lastMirror=now
   mirrorEye.position.copy(cam.position)
+  if(bus){
+   // The exterior mirror sits outside the driver's window, facing the left flank.
+   mirrorEye.position.x-=1.48*Math.cos(state.yaw)
+   mirrorEye.position.z+=1.48*Math.sin(state.yaw)
+   mirrorEye.position.y+=.46
+  }
   mirrorEye.rotation.set(-.065-state.slope,state.yaw+Math.PI+(bus?.1:0),0,'YXZ')
   const target=gl.getRenderTarget()
   try{
@@ -297,7 +395,7 @@ export function driverCabin(){
   model.reflect(gl,world,cam,state,scene)
   model.surround.visible=Math.abs(relative.w)<.994||cam.aspect>2.25
   eye.quaternion.copy(relative)
-  eye.aspect=cam.aspect;eye.updateProjectionMatrix()
+  eye.aspect=cam.aspect;eye.fov=cam.fov;eye.updateProjectionMatrix()
   // Keep the dials in frame in portrait as well as on wide desktops.
   const scale=Math.min(1,cam.aspect*1.35)
   root.scale.set(scale,scale,1)

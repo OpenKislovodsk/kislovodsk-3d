@@ -91,6 +91,8 @@ function edita(o){
   arched(p.frame(0,7.76,.46),1.37,.69,stone)
  }
  o.sign(-8,3.86,.51,7,.83,'МРТ  •  КТ  •  УЗИ',red,ivory)
+ o.sign(0,4.17,.56,5.42,1.01,'Эдита',red,brick,true)
+ o.sign(0,3.42,.57,5.24,.6,'МЕХОВАЯ ФАБРИКА',ivory,red,true)
  o.sign(5,3.86,.51,4,.87,'МТС',ivory,red)
  o.sign(10,3.86,.51,5,.87,'ОРТОСАЛОН',ivory,dark)
 }
@@ -136,5 +138,26 @@ export function vokzalShops(art,height){
  at('Эдита',-362,-322.5,PI-.035,edita)
  at('Стрижамент',-429,-353,-PI/2+.12,strizh)
  shops(art,height)
+ art.identify(null)
+}
+
+// Остеклённая входная часть в разрыве между крыльями здания напротив «Эдиты».
+export function stationOffice(art,base){
+ art.level('public',1150)
+ art.identify('Общественное здание · Вокзальная улица')
+ const p=art.place(-364,base,-346)
+ p.box(0,8.23,0,18.56,.55,.76,ivory)
+ p.box(0,2.7,0,18.5,6,.3,'#d6d2c8')
+ for(let i=-6;i<=6;i++){
+  const a=i*.119,q=p.frame(-11*Math.sin(a),0,11*Math.cos(a)-7.8,a)
+  q.box(0,4.19,0,1.38,7.84,.27,'#435762')
+  q.box(-.65,4.19,.19,.1,7.92,.2,dark)
+  for(const y of [2.79,5.24])q.box(0,y,.19,1.36,.09,.21,dark)
+  q.box(0,8.18,.16,1.54,.53,.84,ivory)
+ }
+ p.box(0,9.88,-3.2,13.22,.35,5.34,ivory)
+ for(const s of [-1,1])p.box(s*5.72,8.94,-3.3,.35,1.6,.36,ivory)
+ p.cyl(-4.45,11.56,-3.3,.08,3.13,dark)
+ for(const [i,c] of ['#fafafa','#2a5492','#b93d33'].entries())p.box(-3.48,13-i*.42,-3.29,1.95,.41,.11,c)
  art.identify(null)
 }

@@ -9,15 +9,21 @@ export function movement(world,factories){
   select(id){
    const next=modes.get(id)
    if(!next||next.enter?.()===false)return false
+   if(active!==next)active.leave?.()
    active=next
    return true
   },
+  get riding(){return active.riding},
+  follow:()=>active.follow?.(),
+  get lift(){return active.lift??0},
+  jump:()=>active.jump?.(),
+  tick:dt=>active.tick?.(dt),
   move:input=>active.move(input),
   look:(dx,dy)=>active.look?.(dx,dy)
  }
 }
 
-export function keyboardNavigation({$,cv,modes,attitude,refresh,flying,plane=()=>false,returning=()=>false,riding=()=>false,busy,wake,signal,canSignal,begin,holdAltitude}){
+export function keyboardNavigation({$,cv,modes,attitude,refresh,flying,plane=()=>false,returning=()=>false,riding=()=>false,walking=()=>false,busy,wake,signal,canSignal,begin,holdAltitude}){
  const keys=new Map(),velocity=[0,0,0,0,0,0]
  const actions={
   KeyW:[0,1],ArrowUp:[0,1],KeyS:[0,-1],ArrowDown:[0,-1],
@@ -26,8 +32,17 @@ export function keyboardNavigation({$,cv,modes,attitude,refresh,flying,plane=()=
   KeyQ:[0,0,0,1],KeyE:[0,0,0,-1],
   Equal:[0,0,0,0,0,-1],Minus:[0,0,0,0,0,1],NumpadAdd:[0,0,0,0,0,-1],NumpadSubtract:[0,0,0,0,0,1]
  }
- const pad=$('#flightGuide'),buttons=new Map([...pad.querySelectorAll('button')].map(b=>[b.dataset.key,b]))
+ const pad=$('#flightGuide'),buttons=new Map([...pad.querySelectorAll('button[data-key]')].map(b=>[b.dataset.key,b]))
  const touches=new Map(),pressedAt=new Map()
+ const run=$('#walkRun'),jump=$('#walkJump')
+ let running=false
+ function toggleRun(){
+  running=!running
+  run?.setAttribute('aria-pressed',String(running))
+  cv.focus({preventScroll:true})
+ }
+ if(run)run.onclick=toggleRun
+ if(jump)jump.onclick=()=>{modes.jump();cv.focus({preventScroll:true})}
  let last=null,roll=0
  function stop(){
   for(const b of buttons.values())b.classList.remove('pressed')
@@ -63,14 +78,20 @@ export function keyboardNavigation({$,cv,modes,attitude,refresh,flying,plane=()=
    velocity[i]+=delta*amount
    return v*dt-delta*tau*amount
   })
-  modes.move({right,forward,lift,turn,tilt,zoom,velocity,target,dt,cruising})
+  modes.move({right,forward,lift,turn,tilt,zoom,velocity,target,dt,cruising,sprint:walking()&&running})
   refresh()
   if(!cruising&&!returning()&&!keys.size&&velocity.every(v=>abs(v)<.001)&&hypot(attitude.nose,attitude.bank)<.0001)stop()
  }
  function down(e){
   const code=e.code||e.key
   if((!modes.ground&&!flying())||e.altKey||e.ctrlKey||e.metaKey||e.isComposing||e.defaultPrevented||
-   e.target.isContentEditable||e.target.closest?.('input,textarea,select,dialog,[role="slider"]')||$('dialog').open)return
+   e.target.isContentEditable||e.target.closest?.('input,textarea,select,dialog,[role="slider"]')||$('dialog[open]'))return
+  if(walking()&&(code==='KeyR'||code==='Space')){
+   if(code==='Space'&&e.target.closest?.('button')&&!pad.contains(e.target))return
+   e.preventDefault()
+   if(!e.repeat)code==='KeyR'?toggleRun():modes.jump()
+   return
+  }
   if(modes.ground&&!(code==='KeyC'&&canSignal())&&!/^(Key[WASDQEZX]|Arrow(Up|Down|Left|Right))$/.test(code))return
   const fixedWing=plane()
   if(fixedWing&&['KeyQ','KeyE'].includes(code)){
@@ -153,7 +174,7 @@ export function keyboardNavigation({$,cv,modes,attitude,refresh,flying,plane=()=
  window.addEventListener('wheel',e=>{if(!flying()&&!modes.ground)stop()},{capture:true,passive:true})
  document.addEventListener('visibilitychange',stop)
  return {
-  step,stop,
+  step,stop,resetRun(){running=false;run?.setAttribute("aria-pressed","false")},
   // At 20 km/h this covers about 10 metres including coasting.
   roll(){last=performance.now();velocity[1]=1;roll=1.35},
   get moving(){return last!==null&&(!plane()||keys.size>0||velocity.some(v=>abs(v)>.001))},

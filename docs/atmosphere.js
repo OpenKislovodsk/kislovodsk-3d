@@ -108,11 +108,11 @@ export function atmosphere(scene){
 }
 
 // Change the materials in place. Preserve road markings and the existing colour switch.
-export function seasonMaterials(scene,ground,near,hills,complex,carGroup,west,detail){
- const snow={value:0},lighting={value:0},natural={value:1},visited=new Set()
+export function seasonMaterials(scene,ground,near,hills,complex,carGroup,west,detail,westPass,resorts){
+ const snow={value:0},spring={value:0},fall={value:0},lighting={value:0},natural={value:1},visited=new Set()
  scene.traverse(m=>{
   if(!m.isMesh||!m.material.isMeshLambertMaterial||m.parent===carGroup||visited.has(m.material))return
-  const mat=m.material,terrain=m===ground||m===near||m===west||m===detail,far=m===hills,plaza=m.parent===complex.house
+  const mat=m.material,terrain=m===ground||m===near||m===west||m===detail||m===westPass||m===resorts,far=m===hills,plaza=m.parent===complex.house
   visited.add(mat)
   const before=mat.onBeforeCompile,prior=mat.customProgramCacheKey()
   mat.customProgramCacheKey=()=>prior+'season'+[terrain,far,plaza].join(',')
@@ -141,13 +141,22 @@ export function seasonMaterials(scene,ground,near,hills,complex,carGroup,west,de
       }
       #include <opaque_fragment>`)
    }
-   s.uniforms.snow=snow;s.uniforms.lighting=lighting
+   s.uniforms.snow=snow;s.uniforms.spring=spring;s.uniforms.fall=fall;s.uniforms.lighting=lighting
    if(plaza){
     s.vertexShader='varying vec3 sitePos;\n'+s.vertexShader.replace('#include <project_vertex>',`
      sitePos=(instanceMatrix*vec4(transformed,1.)).xyz;
      #include <project_vertex>`)
    }
-   s.fragmentShader='uniform float snow,lighting;\n'+(plaza?'varying vec3 sitePos;\n':'')+s.fragmentShader.replace('#include <opaque_fragment>',`
+   s.fragmentShader='uniform float snow,lighting,spring,fall;\n'+(plaza?'varying vec3 sitePos;\n':'')+s.fragmentShader.replace('#include <opaque_fragment>',`
+    if(spring+fall>0.){
+     vec3 color=diffuseColor.rgb;
+     float green=smoothstep(.01,.12,color.g-max(color.r,color.b));
+     float leaf=green*smoothstep(.045,.21,color.g);
+     vec3 fresh=vec3(1.25,1.18,.82);
+     vec3 autumn=mix(vec3(1.68,.78,.49),vec3(2.36,1.32,.36),smoothstep(.12,.42,color.g));
+     outgoingLight*=mix(vec3(1.),fresh,spring*leaf);
+     outgoingLight*=mix(vec3(1.),autumn,fall*leaf);
+    }
     if(snow>0.){
      vec3 tone=diffuseColor.rgb;
      float up=inverseTransformDirection(normal,viewMatrix).y;
@@ -169,7 +178,10 @@ export function seasonMaterials(scene,ground,near,hills,complex,carGroup,west,de
     #include <opaque_fragment>`)
   }
  })
- return (winter,light,real)=>{natural.value=+real;snow.value=+winter;lighting.value=light}
+ return (winter,light,real,bloom=0,autumn=0)=>{
+  natural.value=+real;snow.value=+winter;lighting.value=light
+  spring.value=bloom;fall.value=autumn
+ }
 }
 
 // Diffraction around distant lamps is kept in screen space, even at city scale.

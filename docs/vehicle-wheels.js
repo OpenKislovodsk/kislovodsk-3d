@@ -3,7 +3,7 @@ import * as T from './three.module.min.js'
 // GLBs bake every part into one indexed mesh, but their wheels remain
 // disconnected from the body. Bind each compact wheel assembly to the axle
 // without changing the GLB or splitting the batch into additional draw calls.
-export function bindVehicleWheels(geometry,[,length,,width]){
+function components(geometry,length){
  const p=geometry.attributes.position,triangles=geometry.index.array
  const parent=Int32Array.from({length:p.count},(_,i)=>i)
  function root(i){
@@ -30,6 +30,12 @@ export function bindVehicleWheels(geometry,[,length,,width]){
   g.z0=Math.min(z,g.z0);g.z1=Math.max(z,g.z1)
   g.count++
  }
+ return {groups,parent}
+}
+
+export function bindVehicleWheels(geometry,[,length,,width]){
+ const {groups,parent}=components(geometry,length)
+ const p=geometry.attributes.position
  const pivots=[]
  for(const side of [-1,1])for(const axle of [-1,1]){
   const parts=[...groups.values()].filter(g=>
@@ -73,6 +79,53 @@ export function bindVehicleWheels(geometry,[,length,,width]){
   geometry.setAttribute('wheelPivot',attribute)
  }
  return pivots
+}
+
+// Both yard models have tyres, spokes and hubs in disconnected parts.
+// Move whole components so the spokes never tear away from the hub.
+export function twoWheelRig(geometry,motor,root,paint){
+ const {groups,parent}=components(geometry,1)
+ const axles=motor?[[.347,-.731,.328],[.34,.737,.321]]:[[.375,-.616,.359],[.375,.616,.359]]
+ const fork=new T.Group()
+ fork.position.set(0,motor?1.19:1.04,-.31)
+ root.add(fork)
+ const wheels=axles.map(([y,z,r],i)=>{
+  const joint=new T.Group(),node=i?root:fork
+  joint.position.set(0,y,z).sub(node.position)
+  node.add(joint)
+  return {joint,y,z,r}
+ })
+ const frame=[],front=[],rear=[],steer=[]
+ for(const g of groups.values()){
+  g.indices=frame
+  if(g.z1<-.46||g.z1<-.13&&g.y0>.93)g.indices=steer
+  for(const [i,{y,z,r}] of wheels.entries()){
+   if(g.y0<y-r-.015||g.y1>y+r+.016||g.z0<z-r-.015||g.z1>z+r+.015)continue
+   if(g.x0<-.126||g.x1>.126)continue
+   g.indices=i?rear:front
+  }
+ }
+ // A guard can share the bounding box of the wheel, but lies outside its rim.
+ const p=geometry.attributes.position
+ for(let i=0;i<p.count;i++){
+  const g=groups.get(parent[i])
+  if(g.indices!==front&&g.indices!==rear)continue
+  const {y,z,r}=wheels[g.indices===front?0:1]
+  if(Math.hypot(p.getY(i)-y,p.getZ(i)-z)>r+.018)g.indices=g.z0<0?steer:frame
+ }
+ const ix=geometry.index.array
+ for(let i=0;i<ix.length;i+=3)groups.get(parent[ix[i]]).indices.push(ix[i],ix[i+1],ix[i+2])
+ function attach(node,indices){
+  const part=new T.BufferGeometry()
+  for(const [name,a] of Object.entries(geometry.attributes))part.setAttribute(name,a)
+  part.setIndex(indices)
+  const mesh=new T.Mesh(part,paint)
+  mesh.position.copy(node.getWorldPosition(new T.Vector3())).negate()
+  node.add(mesh)
+ }
+ attach(root,frame);attach(fork,steer)
+ attach(wheels[0].joint,front);attach(wheels[1].joint,rear)
+ return {fork,wheels}
 }
 
 export function animateVehicleWheels(material){

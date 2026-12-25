@@ -1,3 +1,4 @@
+import {moscowTime} from './moscow-clock.js?v=134'
 import * as T from './three.module.min.js'
 import {terrainSurface} from './clearance.js?v=115'
 
@@ -241,7 +242,9 @@ export function flowerCalendar(studio,height,scene,name){
   }
  }
  studio.identify(null)
- return calendarPanel(scene,base,x,z,a)
+ const update=calendarPanel(scene,base,x,z,a)
+ update(moscowTime(Date.now()))
+ return update
 }
 
 function masonry(f,x,z,w,y0,y1,depth){

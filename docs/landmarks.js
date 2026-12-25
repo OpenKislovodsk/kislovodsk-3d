@@ -1,6 +1,7 @@
+import {upperSport,upperCableStation,stationGrade} from './upper-sport.js?v=1'
+import {churches} from './churches.js?v=3'
 import {landau} from './landau.js?v=1'
 import {cathedralSDF} from './plaza.js?v=41'
-import {cupola} from './architecture.js?v=32'
 const {abs,min,max,floor,cos,sin,PI,hypot,atan2}=Math
 const plaster='#fff9e9',stone='#dec094',slate='#637983',bronze='#645142',metal='#5c6765',water='#59c3cf',gold='#e6b959',leaf='#367345'
 function col(o,x,z,h,r=.35,c=plaster){
@@ -79,10 +80,16 @@ function roses(studio,at){
   base(31+r*cos(a),37+r*sin(a)).part('orb',0,.86,0,2,1.16,2,j%2?'#b52f45':'#e66368')
  }
 }
+import {lakeMig} from './lakeMig.js?v=2'
+import {colonnadeLenin} from './colonnadeLenin.js?v=4'
 import {parkColonnade,chessHouse} from './parkDetails.js?v=2'
-function main(studio,at,height){
+function main(studio,at,height,atlas){
  studio.level('public',3100)
- district(studio,at)
+ district(studio,at,atlas)
+ upperSport(studio,height,atlas)
+ studio.identify(atlas.keys.get('p21').n)
+ upperCableStation(studio,height)
+ studio.identify(null)
  let air=at(1328,331,1.6)
  gazebo(air,4.15,5.15,'#caae74',12)
  for(let s of [-1,1]){
@@ -90,7 +97,6 @@ function main(studio,at,height){
   air.box(s*7.9,4.68,0,8.3,.48,4.19,plaster)
  }
  fountain(at(122,584),4.3)
- cupola(at(1696,-3581),2.8)
  roses(studio,at)
 }
 const glass='#6d858e'
@@ -137,6 +143,7 @@ const pitches=[
  [3487,435,.126,330,56,36,false]
 ]
 export function sportsGrade(x,z,y){
+ y=stationGrade(x,z,y)
  if(!(x>3080&&x<3650&&z> -40&&z<590||x>65&&x<570&&z< -2120&&z> -4820))return y
  for(let [cx,cz,a,l,w,d] of pitches){
   let dx=x-cx,dz=z-cz
@@ -195,9 +202,9 @@ function sports(studio,lowerHeight){
   }
   if(!track)continue
   studio.level('public',1800)
-  if(cx===210||cx===3307){
-   const lodge=o.frame(cx===210?31:-56,0,-d-13)
-   lodge.box(0,1.2,0,cx===210?143:123,12,12,'#d7d9d4')
+  if(cx===210){
+   const lodge=o.frame(31,0,-d-13)
+   lodge.box(0,1.2,0,143,12,12,'#d7d9d4')
    for(let j=-15;j<=15;j++)for(let y of [1.9,5.2])lodge.box(j*3.79,y,6.1,3,2.1,.3,'#485d6d',0,0,1)
   }
   const stand=o.frame(0,0,-d-1)
@@ -271,8 +278,10 @@ function postOffice(studio,at){
   part('orb',x-.61,3.2,17,2.1,1.52,2.48,'#678443')
  }
 }
-function district(studio,at){
+function district(studio,at,atlas){
+ studio.identify(atlas.keys.get('post').n)
  postOffice(studio,at)
+ studio.identify(null)
  const cream='#eeeae1',silver='#b8c2c8',glass='#476579',red='#a53b2c'
  studio.level('public',1850)
  function block(x,z,a,w,d,h,floors,n,color=cream,ink=red){
@@ -299,7 +308,6 @@ function district(studio,at){
   if(n)o.sign(0,4.28,d/2+1.46,min(w*.68,18),1.81,n,cream,ink)
   return o
  }
- block(-700,-900.5,-2.564,44,21,11,3,'МИР','#e5c4a0','#96352f')
  const mall=block(-148,-1025,1.84,50,71,10,2,'','#cad0d0','#354452')
  // Two retail levels with a glazed upper storey and a continuous fascia.
  mall.box(0,4.13,36.68,10.6,1.09,.42,'#663e36')
@@ -320,17 +328,6 @@ function district(studio,at){
  fair.part('pyr',0,7,0,14,4.8,11,red)
  fair.part('orb',0,6.81,5.42,2.28,2.28,.3,cream)
  fair.rod(0,6.81,5.61,.14,7.64,5.61,.11,metal);fair.rod(0,6.81,5.61,-.58,6.6,5.61,.11,metal)
- const hotel=block(3384,287,-.304,162,28,21,6,'ВЕРШИНА 1240','#ddd9d2','#395d70')
- for(let i=-5;i<=5;i++)hotel.box(i*14,10.5,14.48,1.8,21,1,'#9b795d')
- block(3500,207,.595,64,18,11,2,'ЮГ СПОРТ','#cbd6db','#365782')
- const arena=at(3302,381,-.305)
- arena.box(0,1.42,0,52,16,87,'#d7dcdf')
- arena.part('orb',0,9.23,0,53,14,89,'#f2f4ef')
- for(let j=-6;j<=6;j++){
-  const t=j*PI/27
-  arena.box(sin(t)*26,9.22+cos(t)*7,0,.24,.31,88*cos(t),silver)
-  for(let k of [-1,1])arena.box(k*26.1,6.42,j*6.37,.38,4,5.95,glass,0,0,1)
- }
  for(let [x,z] of [[3498,283],[3486,242]]){
   const court=at(x,z,-.283)
   court.box(0,-1.34,0,18,3.8,33,'#478479')
@@ -343,18 +340,6 @@ function district(studio,at){
   court.box(0,.73,0,.11,.08,12.8,cream)
   for(let j=-16;j<=16;j++)court.box(j*.39,1.06,0,.034,.72,.036,metal)
  }
- // The three market halls follow the long axes of their mapped footprints.
- for(let [x,z,w,d,label] of [[-809,-1069,31,89,'ОВОЩИ И ФРУКТЫ'],[-763,-1060,38,69,'МЯСО И СЫРЫ'],[-715,-1039,30,91,'ВЕЩЕВОЙ ПАВИЛЬОН']]){
-  const h=at(x,z,.312)
-  h.box(0,1.3,0,w,8,d,'#e6d3ab')
-  for(let k of [-1,1]){
-   h.box(k*w*.25,6.45,0,w*.524,.36,d+1.4,'#95a3a2',0,-k*.17)
-   for(let j=-4;j<=4;j++)h.box(k*(w/2+.03),3.7,j*d/10,.24,1.8,d*.085,glass,0,0,1)
-  }
-  for(let j=-2;j<=2;j++)arched(h,j*w*.185,.08,d/2+.2,w*.16,4.76,cream,glass)
-  h.box(0,3.8,d/2+1,w,.28,2.1,'#834234')
-  h.sign(0,4.64,d/2+2.1,14,1.53,label,cream,'#7c3e30')
- }
  const sun=block(2436,10,-.143,21,10,5.8,1,'КРАСНОЕ СОЛНЫШКО','#a16e48','#783e2d')
  sun.part('pyr',0,7,0,23,3.5,12,'#694a3e')
  sun.box(0,-.8,7.8,21,2,5.6,'#a68463')
@@ -365,7 +350,9 @@ function district(studio,at){
  }
  studio.level('hotel',1850)
  chessHouse(studio,at)
+ studio.identify(atlas.keys.get('upperTrack').n)
  sports(studio)
+ studio.identify(null)
 }
 function portraits(o,i){
  const patina='#514e41',dark='#383931',granite='#7d716b',b=o.box
@@ -722,7 +709,7 @@ function kursaal(studio,height){
 }
 import {pumpRooms} from './pumpRooms.js?v=3'
 import {medicMemorial} from './medicMemorial.js?v=2'
-import {stationPlaza} from './railway.js?v=5'
+import {stationPlaza} from './railway.js?v=10'
 function station16(studio,height){
  const wall='#e9d8c8',trim='#fff1cd',roof='#647079',window='#30414c',iron='#b08556'
  studio.level('public',1850)
@@ -885,17 +872,34 @@ function temples16(studio,height,church){
   }
   arched(q,0,1.38,17.8,5.51,7.53,shadow,'#684938')
   for(let k=0;k<7;k++)q.box(0,-.9+k*.1,20.93-k*.46,9.2,2.2+.2*k,.59,shadow)
+  // Светлый архивольт, узкие проёмы над порталом и карниз вдоль боковых глав.
+  for(const x of [-4.18,-2.09,0,2.09,4.18]){
+   arched(q,x,9.59,18.05,.98,1.33,trim,x===0?'#a37535':window)
+  }
+  for(const x of [-10.31,10.31]){
+   for(const s of [-1,1])arched(q,x+s*1.22,16.27,13.7,.84,2.13,trim,window)
+   for(const v of [5.1,15.64,19.04])q.box(x,v,13.62,6.29,.42,.54,trim)
+   for(let j=0;j<18;j++){
+    const a=j*PI/18,b=a+PI/18
+    q.rod(x+3.28*cos(a),18.93+3.28*sin(a),13.77,x+3.28*cos(b),18.93+3.28*sin(b),13.77,.25,trim)
+   }
+  }
+  for(const r of [3.18,3.63,4.08])for(let j=0;j<18;j++){
+   const a=j*PI/18,b=a+PI/18
+   q.rod(r*cos(a),5.1+r*sin(a),18.14,r*cos(b),5.1+r*sin(b),18.14,.25,r===3.63?shadow:trim)
+  }
+  for(const s of [-1,1])q.box(s*3.55,3.22,18.15,.56,3.8,.68,trim)
  }
  c.box(0,24,0,12,5.6,12,ivory)
  dome(c.frame(0,26.8,0),5.24,7.41,true)
  // Three enamel icon panels in the tympana.
  for(let side of [0,1,2]){
   const f=c.frame(0,0,0,side*PI/2)
-  f.part('orb',0,22.43,18.02,4.9,4.9,.21,gilt)
-  f.part('orb',0,22.43,18.11,4.51,4.51,.2,'#315675')
-  f.part('orb',0,22.87,18.2,2.14,2.14,.16,'#dfb14f')
-  f.part('orb',0,22.7,18.28,1.47,1.72,.16,'#b78961')
-  f.part('orb',0,21.42,18.25,2.78,1.33,.2,'#925245')
+  f.part('orb',0,22.43,18.02,2.34,2.34,.21,gilt)
+  f.part('orb',0,22.43,18.11,2.12,2.12,.2,'#315675')
+  f.part('orb',0,22.87,18.2,.96,.96,.16,'#dfb14f')
+  f.part('orb',0,22.7,18.28,.71,.79,.16,'#b78961')
+  f.part('orb',0,21.92,18.25,1.35,.62,.2,'#925245')
  }
  return
  }
@@ -1011,8 +1015,25 @@ function surbVardan(studio,height){
   const side=o.frame(s*4.77,0,-1,-s*PI/2)
   for(let u of [-7,-5,5,7])arched(side,u,2.25,.04,.86,4.65,trim,glass,true)
   for(let u of [-1.4,0,1.4])arched(side,u,2.18,1.02,.86,u?4.8:5.86,trim,glass,true)
+  arched(side,0,7.46,1.02,1.53,2.81,trim,glass,true)
+  side.box(0,7.17,1.08,6.46,.32,.47,trim)
   for(let u of [-2.96,2.96])side.box(u,4.52,1,.37,7.34,.33,rust)
   const porch=o.frame(s*5.47,0,4.32,-s*PI/2)
+  const rear=o.frame(s*5.47,0,-5.79,-s*PI/2)
+  rear.box(0,.18,-.18,7.19,.62,1.46,pave)
+  rear.box(0,4.56,-.21,7.3,.26,1.83,red,0,0,0,-.17)
+  for(const u of [-3.48,-1.16,1.16,3.48]){
+   rear.box(u,1.88,0,.43,3.46,.51,pink)
+   for(const y of [.29,3.43])rear.box(u,y,0,.59,.19,.63,trim)
+  }
+  for(const u of [-2.32,0,2.32]){
+   for(let j=0;j<16;j++){
+    const a=j*PI/16,b=a+PI/16
+    rear.rod(u+1.16*cos(a),3.43+.9*sin(a),.11,u+1.16*cos(b),3.43+.9*sin(b),.11,.21,trim)
+   }
+   for(let k=-4;k<=4;k++)rear.box(u+k*.24,1.05,.08,.04,1.02,.05,'#503e37')
+   rear.box(u,1.51,.08,2.26,.06,.07,'#503e37')
+  }
   const iron='#50433e'
   for(const u of [-3.78,-1.26,1.26,3.78]){
    porch.box(u,1.81,0,.42,3.35,.56,pink)
@@ -1029,6 +1050,12 @@ function surbVardan(studio,height){
   porch.box(0,4.57,-.21,8.2,.23,1.86,red,0,0,0,-.17)
  }
  const facade=o.frame(0,0,7.81)
+ facade.box(0,4.6,.44,4.81,.32,1.35,trim)
+ for(const s of [-1,1]){
+  facade.box(s*2.02,2.46,.98,.35,4.36,.38,rust)
+  facade.box(s*2.02,4.39,.98,.56,.42,.56,trim)
+  facade.box(s*1.19,5.19,.98,2.62,.21,1.62,red,0,-s*.43)
+ }
  facade.box(0,3.52,0,8.94,6.46,.4,pink)
  gable(facade.frame(0,0,-.2),9.87,1.15,6.58)
  arched(facade,0,.83,.28,2.22,3.57,trim,'#694935')
@@ -1070,8 +1097,8 @@ function surbVardan(studio,height){
 }
 
 import {narzan,smallCascade,cranes} from './heritage.js?v=4'
-import {flowerCalendar,lermontovGrotto,lermontovEagle} from './lower-park-landmarks.js?v=129'
-import {middlePark} from './middle-park.js?v=3'
+import {flowerCalendar,lermontovGrotto,lermontovEagle} from './lower-park-landmarks.js?v=352'
+import {middlePark} from './middle-park.js?v=4'
 import {boulevard} from './boulevard.js?v=3'
 import {staircase} from './staircase.js?v=1'
 import {restoreModel} from './model-library.js?v=13'
@@ -1106,7 +1133,7 @@ export function landmarks(studio,atlas,height,scene,models=new Map()){
   studio.identify(null)
  }
  let at=(x,z,a=0)=>studio.place(x,height(x,z),z,a)
- main(studio,at,height)
+ main(studio,at,height,atlas)
  medicMemorial(studio,height)
  pumpRooms(studio,height)
  studio.updateCalendar=flowerCalendar(studio,height,scene,atlas.keys.get('p7').n)
@@ -1116,9 +1143,10 @@ export function landmarks(studio,atlas,height,scene,models=new Map()){
  boulevard(studio,scene,height)
  for(let [key,h] of Object.entries({p1:14,p2:12,p7:4.6,p10:10,p12:8,p13:10.4,s22:6.1,s60:2.75,p17:26,p18:10,s83:10}))atlas.keys.get(key).top=h
  let covered=new Set([...atlas.facades.values()].map(e=>e.rec.code))
+ for(const [key] of churches)covered.add(key)
  for(let rec of atlas.records){
   const {code,x,z}=rec
-  if(['s14','s81','pineSteps','pineView','teaHouse','p8','p9','s16','s22','s46','miraMuseumSquare','smallCascade'].includes(code))continue
+  if(['upper','upperTrack','s14','s81','pineSteps','pineView','teaHouse','p8','p9','s16','s22','s46','miraMuseumSquare','smallCascade'].includes(code))continue
   if(x===-1124&&z===-1541)continue // Tsandera memorial is built by zanPark
   if(code==='s113')Object.assign(rec,{top:2.6,r:22,a:-.14,p:.28})
   if(code==='s25')Object.assign(rec,{top:3,r:42,a:-1.31,p:.21,alias:'Грот любви Уголок поцелуев'})
@@ -1127,7 +1155,8 @@ export function landmarks(studio,atlas,height,scene,models=new Map()){
   studio.level('land',1900)
   
   
-  if(i===51||i===40||i===63){
+  if(i===44)colonnadeLenin(studio,p,rec,height)
+  else if(i===51||i===40||i===63){
    if(i===63){
     p.part('stone',0,1.6,0,5.66,4.79,4.12,'#8e8879')
     for(let n=0;n<5;n++){
@@ -1262,31 +1291,7 @@ export function landmarks(studio,atlas,height,scene,models=new Map()){
     if(i!==90&&shrubClear)a.part('hedge',-k*2,.68,0,2.23,1.47,3.6,j%2?'#b94c5b':'#de9d42')
    }
   }else if(i===132){
-   const skin='#c5d0d6',rim='#e4eaec',red='#bc282c'
-   p.box(0,.35,0,5,.7,3.7,slate)
-   p.rod(-1,.5,0,1,5.41,0,1.33,stone)
-   const f=p.frame(0,6,0,.31)
-   // Swept, tapered wings and stabilisers, circular nose intake.
-   f.part('orb',0,0,0,10.6,1.68,1.66,skin,0,.18)
-   f.part('cyl',3.65,.66,0,1.29,1.93,1.29,skin,0,.18-PI/2)
-   f.part('cyl',4.62,.84,0,1.09,.08,1.09,'#253042',0,.18-PI/2)
-   f.rod(4.62,.32,0,4.62,1.37,0,.074,rim)
-   f.part('orb',1.33,1.06,0,2.46,1.07,.91,'#354e64',0,.18)
-   f.part('orb',1.58,1.12,0,.11,1.06,.96,rim,0,.18)
-   f.part('cyl',-4.39,-.8,0,.88,1.1,.88,metal,0,.18-PI/2)
-   for(let s of [-1,1]){
-    for(let k=0;k<28;k++){
-     const v=k/27
-     f.box(.32-2.95*v,-.23-.45*v,s*(.42+4.62*v),2.68-1.6*v,.22-.13*v,.19,skin,0,.18)
-     f.box(-3.75-1.13*v,.75-.19*v,s*1.76*v,1.29-.81*v,.12,.08,skin,0,.18)
-    }
-    for(let k=0;k<5;k++){
-     const a=k*2*PI/5
-     f.rod(-3.91,.54,.11*s,-3.91+.43*sin(a),.54+.43*cos(a),.11*s,.108,red)
-     f.rod(-1.68,-.38,3.65*s,-1.68+.54*sin(a),-.38+.09*sin(a),3.65*s+.54*cos(a),.13,red)
-    }
-   }
-   for(let k=0;k<17;k++)f.box(-3.31-k*.068,-.61+k*.139,0,2.2-k*.082,.16,.19,skin)
+   lakeMig(studio,rec,height)
   }else if(i===86){
    landau(p)
    Object.assign(rec,{r:15,a:-.9,p:.31,top:2.6})

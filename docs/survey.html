@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ru" data-color-scheme="light" data-size="sm">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Журнал сверки улиц · Кисловодск 3D</title>
+<meta name="description" content="Журнал проверки 3D-карты Кисловодска. Смотрите, какие улицы, здания и достопримечательности сверены с фотографиями и панорамами.">
+<meta name="theme-color" content="#234a3e">
+<link rel="stylesheet" href="survey-ui/ds.css">
+<link rel="stylesheet" href="survey-ui/theme.css">
+<link rel="stylesheet" href="survey-ui/journal.css?v=9">
+</head>
+<body>
+<header><div class="wrap">
+ <a class="brand" href="./"><svg aria-hidden="true"><use href="survey-ui/icons.svg#road-map"/></svg>Кисловодск 3D</a>
+ <a class="ds-button" data-variant="secondary" href="./"><svg aria-hidden="true"><use href="survey-ui/icons.svg#map"/></svg>Открыть карту</a>
+</div></header>
+<main class="wrap">
+ <div class="title"><h1>Журнал сверки улиц</h1>
+ <div class="sync"><span id="sync" role="status">Загружаем журнал…</span>
+ <button class="ds-button" data-variant="tertiary" id="refresh" aria-label="Обновить журнал" title="Обновить журнал"><svg aria-hidden="true"><use href="survey-ui/icons.svg#refresh"/></svg></button></div></div>
+ <section class="overview" aria-label="Общий прогресс">
+  <div class="stats">
+   <div><span>Осталось сверить</span><strong id="left">—</strong></div>
+   <div><span>Сверено</span><strong id="done">—</strong></div>
+   <div><span>Без панорам</span><strong id="missing">—</strong></div>
+  </div>
+  <div class="meter"><progress id="bar" aria-label="Доля сверенных точек" max="1" value="0"></progress>
+  <div><span id="total">Все точки города</span><b id="percent"></b></div></div>
+  <div class="forecast" hidden>
+   <svg aria-hidden="true"><use href="survey-ui/icons.svg#time"/></svg>
+   <div><strong id="finish"></strong><p id="pace"></p><p id="goal"></p></div>
+  </div>
+ </section>
+ <section class="queues" id="air" aria-labelledby="air-title">
+  <h2 id="air-title">Аэропанорамы <span class="queue-count" id="air-count"></span></h2>
+  <p id="air-state" role="status">Загружаем ракурсы…</p>
+  <div class="air-controls">
+   <input class="ds-input" id="air-search" type="search" placeholder="Найти объект или район" aria-label="Поиск по аэропанорамам">
+   <select class="ds-input" id="air-filter" aria-label="Статус воздушной сверки">
+    <option value="">Все ракурсы</option><option value="pending">В очереди</option><option value="fix">Нужна правка</option><option value="done">Сверено</option>
+   </select>
+   <a href="https://yandex.com/maps/11062/kislovodsk/streetview/?ll=42.720035%2C43.893757&amp;z=16.48" target="_blank" rel="noopener noreferrer">Покрытие на Яндекс Картах ↗</a>
+  </div>
+  <ul id="air-list"></ul>
+  <p id="air-empty" hidden>Ракурсов по этим условиям нет.</p>
+ </section>
+ <section class="queues" aria-labelledby="fronts-title">
+  <h2 id="fronts-title">Фасады и этажность</h2>
+  <p>Этажи указаны по модели. У каждой записи есть ракурс в 3D, а при наличии источников — ссылки на снимки и карточки домов. Уличные точки учитываются отдельно.</p>
+  <div id="fronts" class="key-objects">Загружаем адреса…</div>
+ </section>
+ <section class="queues" id="reviewed-objects" aria-labelledby="reviewed-title" hidden>
+  <h2 id="reviewed-title">Проверенные объекты <span id="reviewed-count" class="queue-count"></span></h2>
+  <p>Сверка моделей по фотографиям, панорамам и снимкам сверху. Дорожные точки учитываются отдельно.</p>
+  <ul id="reviewed-list"></ul>
+ </section>
+ <section class="queues" aria-labelledby="queues-title">
+  <h2 id="queues-title">Очереди проверки</h2>
+  <p id="queue-note">Счётчики показывают точки в очереди. Одна точка может быть рядом с объектами разных категорий и учитывается в общем прогрессе один раз.</p>
+  <div id="queues" class="queue-buttons" role="group" aria-label="Категории проверки"></div>
+  <p id="queue-unavailable" role="status" hidden>Очереди по объектам пока недоступны. Журнал улиц доступен ниже.</p>
+  <details id="key-objects" class="key-objects" hidden>
+   <summary>Ключевые объекты <span id="key-objects-count" class="queue-count"></span></summary>
+   <p>Дорожные точки помогают найти ракурс. Для сверки самого объекта откройте его источники.</p>
+   <ul id="key-objects-list"></ul>
+  </details>
+ </section>
+ <div class="title sub"><h2>Точки сверки <span id="count" aria-live="polite"></span></h2>
+ <span class="order"><svg aria-hidden="true"><use href="survey-ui/icons.svg#time"/></svg><span id="order-label">Сначала новые · МСК</span></span></div>
+ <div class="filters">
+  <label class="search"><svg aria-hidden="true"><use href="survey-ui/icons.svg#search"/></svg>
+  <input class="ds-input" id="search" type="search" placeholder="Улица, объект или номер точки" aria-label="Поиск по улице, объекту или номеру точки"></label>
+  <select class="ds-input" id="street" aria-label="Улица"><option value="">Все улицы</option></select>
+  <select class="ds-input" id="status" aria-label="Статус"><option value="">Все статусы</option><option value="done">Сверено</option><option value="pending">В очереди</option><option value="missing">Без панорамы</option></select>
+  <button class="ds-button" data-variant="secondary" id="marked" aria-pressed="false"><svg aria-hidden="true"><use href="survey-ui/icons.svg#bookmark"/></svg>Мои отметки <span id="marks">0</span></button>
+ </div>
+ <p id="warning" role="alert" hidden></p>
+ <p id="selection" hidden></p>
+ <section id="results" aria-label="Список точек">
+  <div class="columns" aria-hidden="true"><span>Улица и точка</span><span>Статус</span><span>Дата и время · МСК</span><span>Карта и панорамы</span></div>
+  <div id="list"></div>
+ </section>
+ <div id="empty" hidden>Точек по этим условиям нет. <button id="reset" class="ds-button" data-variant="tertiary">Сбросить фильтры</button></div>
+ <nav aria-label="Страницы журнала">
+  <button class="ds-button" data-variant="secondary" id="prev" disabled><svg aria-hidden="true"><use href="survey-ui/icons.svg#arrow-left-s"/></svg>Назад</button>
+  <span id="page" aria-live="polite"></span>
+  <button class="ds-button" data-variant="secondary" id="next" disabled>Далее<svg aria-hidden="true"><use href="survey-ui/icons.svg#arrow-right-s"/></svg></button>
+ </nav>
+ <footer><p id="gitNote" hidden>* Для первых проверок указано время коммита в Git. Остальные записи показывают время сохранения результата.</p>
+ <p>Закладки хранятся в этом браузере и не меняют общий прогресс. Журнал обновляется каждую минуту.</p></footer>
+</main>
+<script type="module" src="survey-ui/journal.js?v=14"></script>
+</body></html>

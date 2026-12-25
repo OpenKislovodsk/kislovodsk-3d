@@ -1,6 +1,6 @@
 // Восточная сторона у моста. Ось фасадов направлена к центру города.
-const stone='#d7b790',cream='#f4e2bf',roof='#633b32',iron='#433932',glass='#483e38'
-const fronts=[[755.5,-4557.5,1.85,39,17],[753,-4594,1.86,12,14],[757.5,-4629,1.65,14,14]]
+const stone='#d7b790',cream='#f4e2bf',roof='#51483e',iron='#433932',glass='#483e38'
+const fronts=[[755.5,-4557.5,1.85,39,17],[753,-4594,1.86,12,14],[757.5,-4629,1.65,14,14],[777,-4611,1.89,18,24]]
 export function paintPalace140(c){
  for(const [x,z,t,w,d] of fronts){
   c.save();c.translate(x,z);c.rotate(t)
@@ -40,15 +40,43 @@ function hall(p,w,d,h){
  }
 }
 export function palace140(art,height){
- const [p,m,r]=fronts.map(([x,z,t])=>art.place(x,height(x,z),z,t))
+ const [p,m,r,restaurant]=fronts.map(([x,z,t])=>art.place(x,height(x,z),z,t))
  art.level('public',890)
  art.identify('Дворец торжеств · проспект Победы, 140А')
  hall(p,39,17,7.45)
- p.box(0,4.2,.33,23,9.65,.83,stone)
+ // Верхний ряд стрельчатых окон и балкон над главным входом.
+ p.box(0,4.54,.48,22.96,8.1,.65,'#69594b')
+ for(const side of [-1,1]){
+  for(const x of [5.15,7.41,9.67]){
+   const u=side*x
+   p.box(u,5.56,.86,1.68,2.41,.16,'#796348')
+   for(const y of [5.3,6.28])p.box(u,y,.965,1.64,.09,.12,iron)
+   p.box(u,5.64,.96,.085,2.58,.12,iron)
+   for(const dir of [-1,1]){
+    p.rod(u+dir*.88,6.72,1,u,7.9,1,.15,cream)
+    p.box(u+dir*.88,5.56,1,.13,2.47,.22,cream)
+   }
+   for(let j=0;j<7;j++)p.box(u,6.8+j*.146,.88,1.52-j*.22,.15,.12,'#937855')
+  }
+  for(const x of [5.1,8.7]){
+   const u=side*x
+   p.box(u,2.07,.94,2.64,3.16,.19,glass)
+   p.box(u,2.02,1.07,.1,3.15,.12,iron)
+   p.box(u,3.48,1.07,2.64,.09,.12,iron)
+  }
+  p.box(side*7.4,3.95,1.94,7.15,.21,2.36,iron)
+  for(const x of [4,10.8])p.cyl(side*x,1.97,2.94,.12,3.87,iron)
+ }
+ p.sign(-7.4,4.42,3.13,6.93,.88,'WHITE HORSE','#fff6da','#292724',true)
+ p.sign(-7.4,3.81,3.14,5.16,.32,'KARAOKE BAR','#ffffff','#a37b1d',true)
+ p.box(0,4.22,1.85,6.6,.24,2.28,cream)
+ p.box(0,5.21,2.91,6.53,.12,.14,iron)
+ for(let i=-9;i<=9;i++)p.cyl(i*.35,4.73,2.91,.1,.91,iron)
+ p.box(0,9.03,.33,23,1.15,.83,stone)
  for(let i=-7;i<=7;i++)p.box(i*1.52,9.36,.33,.87,.84,.81,stone)
  for(const s of [-1,1]){
   for(const x of [13.83,17.48])arch(p,s*x,2.27,1.76,3.12,.04)
-  for(const x of [5.15,7.41,9.67])arch(p,s*x,2.53,1.84,3.42,.77)
+
   for(const x of [3.67,11.5]){
    p.box(s*x,5,.55,.85,10.63,1.12,cream)
    p.part('pyr',s*x,11.02,.55,1.02,1.61,1.24,iron)
@@ -57,15 +85,15 @@ export function palace140(art,height){
  }
  p.part('pyr',0,10,.28,7.4,3.42,.98,stone)
  p.sign(0,9.49,1,6.46,.98,'ДВОРЕЦ ТОРЖЕСТВ','#912f25',cream,true)
- arch(p,0,.85,5.89,4.84,.84)
- for(let i=-2;i<=2;i++)p.box(i*1.04,3.23,1,.12,4.75,.15,cream)
+ arch(p,0,.85,5.89,5.66,.84)
+ for(let i=-2;i<=2;i++)p.box(i*1.04,3.72,1,.12,5.62,.15,cream)
  p.box(0,3.54,1.04,6,.24,.2,cream)
  for(let i=0;i<6;i++)p.box(0,.12*i,.96+(6-i)*.23,7,.28,(6-i)*.46,'#ba9c7e')
  hall(m,12,14,5.53)
  for(let i=-1;i<=1;i++)arch(m,i*3.65,.7,2.52,2.84,.04)
  m.box(0,3.55,1.54,12.5,.26,3.4,roof)
  for(let i=-2;i<=2;i++)m.cyl(i*2.89,1.44,3,.14,4,iron)
- art.identify('Ресторан · проспект Победы, 140')
+ art.identify('Проспект Победы, 140 · соседний корпус')
  hall(r,14,14,8.22)
  for(const s of [-1,1]){
   const x=s*6.67
@@ -84,7 +112,19 @@ export function palace140(art,height){
  r.box(0,3.42,.5,10.24,.31,1.28,cream)
  r.part('cyl',0,8.21,-.43,5.83,1,5.83,stone,0,0,0,Math.PI/2)
  arch(r,0,8.09,3.91,.42,.12)
- r.sign(0,10.63,.24,4.84,.73,'РЕСТОРАН','#a13e20',cream,true)
+ art.identify('Снежный барс · проспект Победы, 140')
+ hall(restaurant,18,24,6.8)
+ for(const x of [-7,-4.3,4.3,7]){
+  restaurant.box(x,3.6,.15,2.16,4.6,.28,cream)
+  restaurant.box(x,3.6,.33,1.92,4.32,.14,glass)
+  for(const y of [3.05,4.73])restaurant.box(x,y,.44,1.96,.1,.1,iron)
+  restaurant.box(x,3.63,.44,.08,4.32,.1,iron)
+ }
+ restaurant.box(0,2.12,.2,4.49,3.95,.36,glass)
+ for(const x of [-2.24,0,2.24])restaurant.box(x,2.1,.45,.11,4,.17,cream)
+ restaurant.box(0,4.32,1.5,6.87,.2,3.27,roof)
+ for(const x of [-3.15,3.15])restaurant.cyl(x,2.08,2.98,.21,4.21,iron)
+ restaurant.sign(0,4.81,3.11,6.56,.79,'СНЕЖНЫЙ БАРС',cream,iron,true)
  art.identify(null)
  art.level('public',470)
  for(let n=4490;n<=4634;n+=3){

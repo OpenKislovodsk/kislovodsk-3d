@@ -215,7 +215,10 @@ function kirov(art,city,height){
  center.cyl(0,11.25,0,21.12,.43,white)
  center.cyl(0,11.71,0,21.35,.57,'#e1c47c')
  center.cyl(0,12.23,0,20.84,.21,slate)
- center.part('ringRoof',0,13.21,0,20.68,1.91,20.68,slate)
+ center.cyl(0,12.42,0,20.62,.23,slate)
+ for(let i=0;i<16;i++)center.frame(0,0,0,i*PI/8).cyl(0,13.26,7.4,.34,1.61,cream)
+ center.cyl(0,14.08,0,15.98,.36,slate)
+ center.cyl(0,14.3,0,15.74,.14,white)
  for(let i=-6;i<=6;i++){
   const q=center.frame(0,0,0,i*PI/14)
   q.cyl(0,5.61,10.19,.53,11.18,'#ddae63')
@@ -230,7 +233,18 @@ function kirov(art,city,height){
    g.box(0,y+1,0,2.33,.15,.28,white)
   }
  }
+ // Круглая веранда над входом, с открытой колоннадой на втором этаже.
  doorway(center.frame(0,0,10.17),height,7.52,'САНАТОРИЙ им. С. М. КИРОВА',rust)
+ for(let i=-4;i<=4;i++){
+  const q=center.frame(0,0,0,i*PI/18)
+  for(const y of [3.65,7.25])q.box(0,y,11.64,2.42,.39,3.67,white)
+  q.cyl(0,5.44,13.14,.51,3.53,cream)
+  q.cyl(0,7.01,13.14,.67,.25,white)
+  q.box(0,4.64,13.14,2.34,.09,.13,white)
+  for(let j=-3;j<=3;j++)q.box(j*.31,4.18,13.14,.055,.88,.09,white)
+  q.box(0,7.43,13.44,2.4,.12,.17,rust)
+ }
+ center.sign(0,7.08,13.6,8.1,.71,'САНАТОРИЙ им. С. М. КИРОВА',rust,white,true)
  outline(art,city,1528,height(1311,-52),'classic',{wallColor:'#efdfc4',cap:2.4,front:false,rear:false})
  outline(art,city,1575,height(1287,-94),'classic',{cap:1.6,front:false,rear:false})
  art.level('land',900)

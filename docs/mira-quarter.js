@@ -1,3 +1,4 @@
+import {formerGrocery} from './mira-grocery.js?v=1'
 // Mira 12–18 and the two squares at Mira 11 and the Alley of Glory.
 // Surfaces are traced by eye against the satellite image; elevations come
 // from the existing scene so crossings join the road at the curb.
@@ -84,53 +85,6 @@ function plant(f,size,tall=false){
   f.cyl(0,size*.47,0,size*.09,size*.9,'#61513e')
   for(let j=0;j<4;j++)f.part('spire',0,size*(.49+j*.15),0,size*(.68-j*.127),size*.66,size*(.68-j*.127),j%2?'#314c36':'#3c583c')
  }else f.part('hedge',0,size*.27,0,size,size*.62,size*.93,'#4f6438')
-}
-
-function formerGrocery(art,height){
- const x=-440.6,z=453.4,a=-1.484
- const base=height(-420.2,451.5)+1.29
- const f=art.place(x,base,z,a)
- art.level('public',740)
- art.identify(groceryName)
- const w=34.2,d=34.2,face=d/2
- f.box(0,3.75,0,w,11.5,d,'#dec9aa')
- f.box(0,-1.62,0,w+.12,3.25,d+.21,granite)
- f.box(0,9.41,0,w+.33,.55,d+.38,'#a09b90')
- f.box(-.16,9.7,-8.8,w-.25,.16,15.7,'#b0a79e')
- f.box(.1,9.71,7.6,w+.15,.17,16.4,'#bdb4aa')
- f.box(0,10.04,-1.13,w+.19,.39,1.6,'#ada49c')
- for(const x of [-11,-4.3,4.1,11.1])f.box(x,10.32,-7.1,.63,1.05,.7,'#807b71')
- for(let i=0;i<12;i++){
-  const x=(i-5.5)*2.64
-  f.box(x,1.44,face+.06,2.42,2.76,.18,'#4f6264')
-  f.box(x,1.38,face+.18,.069,2.69,.065,cream)
-  f.box(x,2.07,face+.18,2.42,.067,.066,cream)
-  f.box(x,5.48,face+.06,2.29,2.41,.14,'#556368')
-  f.box(x,5.51,face+.17,.066,2.38,.05,cream)
- }
- for(const i of [3,9]){
-  const x=(i-5.5)*2.64
-  f.box(x,1.24,face+.22,2.01,2.46,.10,'#39484c')
-  for(const side of [-1,1]){
-   f.box(x+side*.52,1.22,face+.28,.96,2.34,.052,'#657475')
-   f.box(x+side*.14,1.11,face+.34,.084,.28,.076,cream)
-  }
-  f.box(x,2.49,face+.32,2.05,.105,.082,cream)
- }
- f.box(0,3.34,face+.27,w+.13,.73,.39,'#a91f2d')
- f.sign(-5.27,3.35,face+.49,8.29,.68,'МАГНИТ','#fff4e6','#a91f2d',true)
- f.sign(7.4,3.35,face+.49,10.4,.68,'МАГНИТ АПТЕКА','#fff4e6','#a91f2d',true)
- f.box(0,4.22,face+.86,w+.2,.23,1.78,cream)
- for(let i=-16;i<=16;i++)f.box(i,4.75,face+1.65,.042,.91,.05,'#8e918c')
- for(const y of [4.52,4.82,5.19])f.box(0,y,face+1.65,w,.054,.053,'#727a75')
- // Raised frontage and the two end approaches are open toward the avenue.
- f.box(0,-.83,face+1.72,w,1.54,3.2,granite)
- for(let i=0;i<7;i++){
-  const v=.185*i
-  for(const s of [-1,1])f.box(s*(w/2+2.67-i*.38),v-.65,face+1.72,.43,1.3+v,3.05,'#bba991')
- }
- for(let i=-8;i<=8;i++)f.box(i*1.92,-.49,face+3.32,.024,1.17,.038,'#897e6c')
- art.identify(null)
 }
 
 export function miraQuarter(art,height){

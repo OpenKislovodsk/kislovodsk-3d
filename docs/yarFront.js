@@ -30,8 +30,6 @@ export function yarFront(art,height,r,p,b){
   }
  }
  facade(12544,4,2,5,2,'#ead395')
- facade(1715,32,30,6,3,'#a1523b')
- facade(1715,34,32,6,3,'#a8573b')
  function fence(x,z,X,Z,col,type){
   const count=ceil(hypot(X-x,Z-z)/2.66),dx=(X-x)/count,dz=(Z-z)/count
   for(let i=0;i<count;i++){
