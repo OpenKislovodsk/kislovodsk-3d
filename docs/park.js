@@ -55,7 +55,7 @@ export function parkPaint(ctx,color,scale){
  let cache=fields.get(ctx)
  if(!cache)fields.set(ctx,cache=new Map())
  if(cache.has(color))return cache.get(color)
- const tile=document.createElement('canvas')
+ const tile=typeof document==='undefined'?new OffscreenCanvas(192,192):document.createElement('canvas')
  tile.width=tile.height=192
  const c=tile.getContext('2d'),sample=random(color===sand||color===routeSand?881:673)
  c.fillStyle=color;c.fillRect(0,0,192,192)
