@@ -469,7 +469,7 @@ import {updateBoulevard,boulevardClear} from './boulevard.js?v=350'
 import {garage} from './garage.js?v=371'
 import {excursion} from './excursion.js?v=385'
 let tripView,carPicker
-import {goldenEagle} from './eagle.js?v=350'
+import {goldenEagle} from './eagle.js?v=211'
 import {walk,roadStart} from './walk.js?v=383'
 import {groundWalls,buildingParts} from './ground-walls.js?v=212'
 import {handlebars} from './handlebars.js?v=202'
@@ -481,6 +481,15 @@ import {clearance,terrainSurface} from './clearance.js?v=366'
 import {riverBarrier,riverPalette} from './riverbanks.js?v=2'
 import {alignParkCrossings,alignKislovodskayaBridgePaths,buildBridges,postOfficeJunction,paintPostOffice} from './bridges.js?v=26'
 let riverDecks
+// Vehicle tyres repeatedly sample the same 20/40 m grid vertices. Keep the
+// surveyed elevations at full precision, interpolating the exact face as before.
+const roadHeights=new Float64Array(801*801).fill(NaN)
+function roadVertex(x,z){
+ if(x< -8000||x>8000||z< -9000||z>7000)return height(x,z)
+ const i=(z/20+450)*801+x/20+400
+ const y=roadHeights[i]
+ return Number.isNaN(y)?roadHeights[i]=height(x,z):y
+}
 function bridgeGround(x,z){
  if(airport&&inAirport(x,z))return height(x,z)
  if((z>6250&&highlands)||(inGum(x,z)&&gum))return roadAt(x,z)?.y??height(x,z)
@@ -491,7 +500,7 @@ function bridgeGround(x,z){
  const deck=riverDecks?.deck(x,z,true)
  if(deck!=null)return deck
  const detailed=near?.visible&&max(abs(x-baseX),abs(z-baseZ))<1600
- return terrainSurface(height,x,z,detailed?20:40)+(detailed?.05:0)
+ return terrainSurface(roadVertex,x,z,detailed?20:40)+(detailed?.05:0)
 }
 function overBridge(x,z){return !!riverDecks?.at(x,z,2)}
 import {landscape} from './landscape.js?v=356'
@@ -502,7 +511,7 @@ import {vehicles as createVehicles} from './vehicles.js?v=377'
 import {createParking} from './parking.js?v=377'
 let parking
 import {ikarusRoute,ikarusDisplay,ikarusTrip,ikarusStopSign,ikarusKey} from './ikarus.js?v=2'
-import {trafficPlan,signalLights} from './junctions.js?v=376'
+import {trafficPlan,signalLights} from './junctions.js?v=211'
 let trafficControl,signalUpdate,routeSign
 import conflicts from './conflicts.js?v=10'
 import {trafficRoutes,demand} from './traffic.js?v=15'
@@ -557,6 +566,8 @@ streetBlocked.slide=(x,z,dx,dz,heading)=>{
  }
  return streetBlocked.turnBlocked(x+dx,z+dz,heading)?[0,0]:[dx,dz]
 }
+import {terrainTiles,joinRoads} from './tiles.js?v=211'
+let cullLand
 function renderStreet(){
  if(webgl.isContextLost())return
  // Cap only the 3D buffer on large displays. Keep labels and controls native.
@@ -564,6 +575,7 @@ function renderStreet(){
  const ratio=(flying||groundMode)&&$('#adaptiveTrip').checked?
   min(native,max(.70,Math.sqrt(2150000/(innerWidth*innerHeight)))):native
  if(gl.getPixelRatio()!==ratio)gl.setPixelRatio(ratio)
+ cullLand?.(cam)
  gl.render(scene,cam)
  tripView.renderCabin(gl,cam,measuredKph,night)
  if(rider&&groundMode!=='niva'&&tripView?.first)bars.draw(gl,performance.now(),cam.aspect,night,demo||keyboard?.moving?rider.steer:0,measuredKph,gaze)
@@ -591,7 +603,7 @@ import {mayrveda,mayrvedaGrade,prepareMayrveda} from './mayrveda.js?v=2'
 import {kurortEast,paintKurortEast} from './kurortEast.js?v=2'
 import {prepareKavkazHotel,kavkazHotel,kavkazGrade} from './kavkazHotel.js?v=2'
 import {krugozorGrade,paintKrugozor,krugozorClear} from './krugozor.js?v=6'
-import {studio} from './studio.js?v=352'
+import {studio} from './studio.js?v=211'
 import {cottage} from './cottage.js?v=113'
 import {pobedy124} from './pobedy124.js?v=1'
 import {pobedy134} from './pobedy134.js?v=1'
@@ -1736,10 +1748,11 @@ function roads(){
 }
 let routes,paint,baseX=Infinity,baseZ=Infinity
 function terrain(){
+ roadHeights.fill(NaN)
  paint=roads();renderedReal=true
  const geo=new T.PlaneGeometry(16000,16000,400,400);geo.rotateX(-PI/2);geo.translate(0,0,-1000)
  const p=geo.attributes.position
- for(let i=0;i<p.count;i++)p.setY(i,height(p.getX(i),p.getZ(i)))
+ for(let i=0;i<p.count;i++)p.setY(i,roadVertex(p.getX(i),p.getZ(i)))
  geo.computeVertexNormals()
  let mat=new T.MeshLambertMaterial({map:paint(2048,0,-1000,16000)})
  ground=new T.Mesh(geo,mat);ground.receiveShadow=true;scene.add(ground)
@@ -2937,7 +2950,7 @@ async function setup(){
  const models=loadModels(sites)
  gl=new T.WebGLRenderer({canvas:cv,context:webgl})
  gl.setPixelRatio(min(devicePixelRatio,recovering?1:touchDevice?1.25:1.6));gl.shadowMap.enabled=true;gl.shadowMap.type=T.PCFSoftShadowMap;gl.shadowMap.autoUpdate=false
- scene=new T.Scene();scene.background=new C();scene.fog=new T.Fog(0xffffff,800,2300)
+ scene=new T.Scene();scene.matrixAutoUpdate=false;scene.background=new C();scene.fog=new T.Fog(0xffffff,800,2300)
  carPicker=garage(gl,$)
  tripView=excursion(scene,carPicker)
  cam=new T.PerspectiveCamera(45,1,.65,124000)
@@ -2966,6 +2979,7 @@ async function setup(){
   buildKhasaut(alpine.road,art,highlands,city)
   valleyForest(city,roadAt)
  }
+ for(const region of [airportScene,pass,alpine,maraScene,resortScene])if(region)joinRoads(region.road)
  herds=mountainHerds(scene,{jily:highlands,lab:highlands,bermamyt:highlands,khasaut:highlands,gum,mara,dombay:resorts,arkhyz:resorts})
  await paintStep(72)
  buildings()
@@ -3197,6 +3211,8 @@ async function setup(){
  const imagery=landscape(ground,near,mountains,refresh,touchDevice,maraScene?.land,resortScene?.land)
  routes=parkRoutes(T,d,[ground,near],refresh,touchDevice,view=>fly(...view))
  updateEarth=horizon(scene,cam,refresh,height,imagery)
+ const regions=[airportScene,pass,alpine,maraScene,resortScene].filter(Boolean)
+ cullLand=terrainTiles(scene,[ground,mountains,...regions.map(r=>r.land)],near,regions.map(r=>r.road))
 }
 let last=-1,walkFrame,controlsReady=false
 const embedded=window.parent!==window&&new URLSearchParams(location.search).get('embed')==='1'
@@ -3322,7 +3338,7 @@ function frame(t){
  honeyWaters.update(t*.001,night,cam.position)
  updateEarth.tick(t,exposure.solar,night);waters.update(t*.001,night,exposure.snow);glassJet.update(t*.001,night,exposure.snow);parkJets(t,winter);resortJets(t,winter||!on.houses||!on.spa);renderStreet();last=t;countFrame(t)
  // A drag, scroll or shared link can skip the introductory flight.
- if(!controlsReady&&!flight?.intro){
+ if(!controlsReady&&modes&&!flight?.intro){
   controlsReady=true
   document.body.classList.add('ready','revealing')
   setTimeout(()=>document.body.classList.remove('revealing'),transitionMs)

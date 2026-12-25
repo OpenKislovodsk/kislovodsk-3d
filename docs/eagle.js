@@ -94,6 +94,28 @@ function batch(parent,material,random){
  return {feather,finish}
 }
 
+// All wing faces are indexed triangles. Accumulate area-weighted normals
+// directly into the dynamic buffer, matching BufferGeometry.computeVertexNormals.
+export function wingNormals(geometry){
+ const {position,normal}=geometry.attributes,p=position.array,n=normal.array,index=geometry.index.array
+ n.fill(0)
+ for(let i=0;i<index.length;i+=3){
+  const a=index[i]*3,b=index[i+1]*3,c=index[i+2]*3
+  const u=p[c]-p[b],v=p[c+1]-p[b+1],w=p[c+2]-p[b+2]
+  const x=p[a]-p[b],y=p[a+1]-p[b+1],z=p[a+2]-p[b+2]
+  const nx=v*z-w*y,ny=w*x-u*z,nz=u*y-v*x
+  n[a]+=nx;n[a+1]+=ny;n[a+2]+=nz
+  n[b]+=nx;n[b+1]+=ny;n[b+2]+=nz
+  n[c]+=nx;n[c+1]+=ny;n[c+2]+=nz
+ }
+ for(let i=0;i<n.length;i+=3){
+  const x=n[i],y=n[i+1],z=n[i+2]
+  const inv=1/(Math.sqrt(x*x+y*y+z*z)||1)
+  n[i]=x*inv;n[i+1]=y*inv;n[i+2]=z*inv
+ }
+ normal.needsUpdate=true
+}
+
 // Shoulder, elbow and wrist bend in sequence. Folded vanes lie along the flanks.
 function wing(parent,sign,material,random){
  const root=group(parent,sign*.066,.042,-.13)
@@ -118,6 +140,7 @@ function wing(parent,sign,material,random){
  }
  const m=finish(),attr=m.geometry.attributes.position,rest=attr.array.slice()
  attr.setUsage(T.DynamicDrawUsage)
+ m.geometry.attributes.normal.setUsage(T.DynamicDrawUsage)
  const spanSteps=72,step=1.2/spanSteps
  const sx=new Float32Array(spanSteps+1),sy=sx.slice(),sz=sx.slice(),twist=sx.slice()
  let folded=false
@@ -145,18 +168,24 @@ function wing(parent,sign,material,random){
   }
   const p=attr.array
   for(let k=0;k<p.length;k+=3){
-   const x=rest[k],y=rest[k+1],z=rest[k+2],f=smooth(z,0,.38)
+   const x=rest[k],y=rest[k+1],z=rest[k+2]
    const u=clamp(x/step,0,spanSteps-.001),j=Math.floor(u),a=u-j
    const torsion=mix(twist[j],twist[j+1],a)
    const chord=z-.087
    const ripple=smooth(x,.72,1.01)*(.005+beat*.013)*sin(phase*2+z*28+sign*.45)
-   p[k]=mix(.009+.036*sin(PI*f)+y*.46-.049*x,mix(sx[j],sx[j+1],a)+min(x,0),spread)
-   p[k+1]=mix(.027-.151*f-.074*x+y*.48,mix(sy[j],sy[j+1],a)+y*cos(torsion)-chord*sin(torsion)+ripple,spread)
-   p[k+2]=mix(.47*x+.27*z,mix(sz[j],sz[j+1],a)+.087+chord*cos(torsion)+y*sin(torsion),spread)
+   const c=cos(torsion),s=sin(torsion)
+   const dx=mix(sx[j],sx[j+1],a)+min(x,0)
+   const dy=mix(sy[j],sy[j+1],a)+y*c-chord*s+ripple
+   const dz=mix(sz[j],sz[j+1],a)+.087+chord*c+y*s
+   if(spread===1){p[k]=dx;p[k+1]=dy;p[k+2]=dz;continue}
+   const f=smooth(z,0,.38)
+   p[k]=mix(.009+.036*sin(PI*f)+y*.46-.049*x,dx,spread)
+   p[k+1]=mix(.027-.151*f-.074*x+y*.48,dy,spread)
+   p[k+2]=mix(.47*x+.27*z,dz,spread)
   }
   attr.needsUpdate=true
   root.rotation.y=-(1-spread)*spread*.85
-  m.geometry.computeVertexNormals()
+  wingNormals(m.geometry)
  }
 }
 function anatomy(parent,random){
