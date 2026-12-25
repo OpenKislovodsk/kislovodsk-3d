@@ -676,7 +676,7 @@ nav #cameraPad.guided:not(.tripFolded){
  body.inCabin nav #cameraPad.guided.tripFolded>:is(#altitude,#airspeed){display:none}
 }
 /* The dashboard has its own gauges. Keep the driving controls clear of them. */
-body.inCabin nav #cameraPad.guided:has(#driverView[aria-pressed=true])>:is(#altitude,#airspeed){display:none}
+body.inCabin nav #cameraPad.guided>:is(#altitude,#airspeed){display:none}
 body.inCabin nav #cameraPad.guided,
 body.inCabin nav #cameraPad.guided>.instrument{
  background:color-mix(in srgb,var(--paper) 86%,transparent)
@@ -702,8 +702,17 @@ body.inCabin nav #cameraPad.guided>.instrument{
  font:650 22px/1.1 'Segoe UI',sans-serif;background:linear-gradient(#fff,#f8f8f4);
  border:1px solid #c6cecb;box-shadow:0 3px #c5ccc9,0 4px 5px #21353221;
 }
-.keyRows small{font:500 13px/1.2 'Segoe UI',sans-serif}
-.keyRows .shotKey{background:linear-gradient(#ffe49c,#f4c86b);border-color:#e4b760;box-shadow:0 3px #cda053,0 4px 5px #51390922}
+.keyRows{position:relative;width:59%}
+.keyRows kbd{display:flex;justify-content:center;align-items:center;gap:4px;padding:0;height:clamp(34px,6vh,48px)}
+.keyRows .arrows{position:absolute;left:109%;bottom:0;width:61%;grid-template-columns:repeat(3,1fr)}
+.arrows kbd:first-child{grid-column:2}.arrows kbd:nth-child(2){grid-column:1}
+.keyRows b,.keyLegend b{color:#007859}
+.keyRows i,.keyLegend i{color:#365faf;font-style:normal;font-weight:700}
+.keyLegend{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:18px}
+.keyLegend span{background:#dcece6;display:flex;align-items:center;gap:6px;font-size:13px;border-radius:8px;padding:5px 7px}
+.keyLegend span:nth-child(n+5){background:#dee7f5}
+.keyLegend span:last-child{background:#e2e6e5}
+.keyLegend :is(b,i,strong){font:700 14px/1.3 'Segoe UI',sans-serif}
 .keyNotes{margin:21px 0 15px}
 .keyNotes p{margin:4px 0}
 .keyNotes b{display:inline-block;min-width:52px}
@@ -719,17 +728,20 @@ body.inCabin nav #cameraPad.guided>.instrument{
  .keyHead{margin-bottom:10px}.keyHead strong{font-size:19px}
  .keyRows{gap:6px}.keyRows>div{gap:4px}
  .keyRows kbd{font-size:18px;padding:6px 0;border-radius:8px}
- .keyRows small{font-size:clamp(9px,2.6vw,12px);letter-spacing:-.2px}
+ .keyRows kbd{font-size:clamp(12px,3.8vw,17px);gap:1px}
+ .keyLegend{grid-template-columns:repeat(2,1fr);margin-top:11px;gap:3px}
+ .keyLegend span{padding:2px 6px;font-size:11px}.keyLegend :is(b,i,strong){font-size:12px}
  .keyNotes{margin:14px 0 10px}.keyNotes b{min-width:0;margin-right:4px}
 }
 @media(max-height:400px) and (min-width:620px){
  #cityLoad .keyGuide{width:min(96vw,900px);display:grid;grid-template-columns:1.3fr 1fr;column-gap:18px}
+ .keyLegend{grid-column:1;grid-row:3;grid-template-columns:repeat(4,1fr)}.keyLegend span{flex-direction:column;gap:0}.keyNotes{grid-column:2;grid-row:2/4}
  .keyHead,.loadTrack,#cityLoad .keyGuide #status{grid-column:1/-1}
  .keyNotes{margin:0;font-size:12px}.keyNotes p{margin:0 0 5px}.keyRows{align-content:center}
  .loadTrack{margin-top:12px}
 }
 @media(max-height:450px) and (max-width:619px),(max-height:290px){
- .keyNotes{display:none}.loadTrack{margin-top:12px}
+ .keyNotes,.keyLegend{display:none}.loadTrack{margin-top:12px}
  #cityLoad .keyGuide{display:block}.keyRows kbd{padding:3px 0}
 }
 @media(prefers-reduced-motion:reduce){.loadTrack div{transition:none}}
@@ -775,11 +787,6 @@ body.tagGlow #tags .street-name{color:#f5f0e4;-webkit-text-stroke-color:#222824}
 body.night :is(#objectHint,#vehicleHint:not([hidden]),#pedestrianLine,#rideNotice){
  background:linear-gradient(145deg,#25272af0,#181c20de);color:#f1eee6
 }
-#cameraPad #flightGuide #driverView[hidden]{display:none}
-#cameraPad #flightGuide #driverView:not([hidden]){
- display:flex;grid-column:1/-1;grid-row:5;width:auto;flex-direction:row;gap:6px;font-size:13px
-}
-#cameraPad #flightGuide #driverView[aria-pressed=true]{background:var(--gold);color:#241f16}
 #cameraPad #flightGuide .walk-action{display:none}
 body.walking #cameraPad #flightGuide .walk-action{display:flex;grid-column:1/-1;width:auto;flex-direction:row;gap:6px;font-size:13px}
 body.walking #flightGuide #walkRun{grid-row:5}

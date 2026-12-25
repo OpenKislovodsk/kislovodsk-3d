@@ -1,4 +1,4 @@
-import {t,language,distance} from './language.js?v=4'
+import {t,language,distance} from './language.js?v=5'
 import {translatePlace} from './place-languages.js?v=23'
 import {houseLabel,houseLocality,localityAt,streetAt,streetGroups,withLocality,locationLabel} from './locality.js?v=4'
 import {mobileStartup,recoverGraphics} from './graphics-recovery.js?v=3'
@@ -459,15 +459,15 @@ import {pawGround} from './paw-ground.js?v=220'
 import {animals} from './wildlife.js?v=220'
 import {traveller} from './travellers.js?v=220'
 import {garage,preview} from './garage.js?v=220'
-import {excursion} from './excursion.js?v=221'
+import {excursion} from './excursion.js?v=230'
 let tripView,carPicker
 import {goldenEagle} from './eagle.js?v=220'
 import {walk,roadStart} from './walk.js?v=383'
 import {groundWalls,buildingParts} from './ground-walls.js?v=221'
 import {handlebars} from './handlebars.js?v=202'
 import {touchDrive} from './touch-drive.js?v=2'
-import {movement,keyboardNavigation} from './movement.js?v=221'
-import {drone,MACH,groundSpeed,margin,cloudBand,flightStart} from './drone.js?v=221'
+import {movement,keyboardNavigation} from './movement.js?v=230'
+import {drone,MACH,groundSpeed,margin,cloudBand,flightStart} from './drone.js?v=230'
 import {panels,sightList} from './panels.js?v=210'
 import {clearance,terrainSurface} from './clearance.js?v=366'
 import {riverBarrier} from './riverbanks.js?v=2'
@@ -2095,7 +2095,7 @@ function camera(){
  const floorY=eagleActive?cruise.y:protect?obstacles.swept(tripView.position?.x??cam.position.x,tripView.position?.z??cam.position.z,cx,cz,on.trees):on.houses&&!modes?.ground?obstacles.orbitFloor(cx,cz):height(cx,cz)+8
  if(cruise){
   const c=cruise
-  if(c.y<=floorY&&c.pathPitch<0)c.pathPitch=0
+  if(c.y<=floorY&&sin(c.pathPitch)<0)c.pathPitch=round(c.pathPitch/PI)*PI
   c.y=max(c.y,floorY)
   h=c.y-rise
  }else if(pose){
@@ -2582,7 +2582,8 @@ function frame(t){
    carControls.display(measuredKph,tripView.driver)
   }
   const driver=carTrip?{x:X,z:Z,show:showStreet,route:directions.route}:null
-  radar(t,driver?.x??pos.x,driver?.z??pos.z,yaw,measuredKph,pos.y-(rider?bridgeGround:obstacles.ground)(pos.x,pos.z),driver)
+  const heading=airMode==='plane'&&cos(pos.pathPitch)<0?yaw+PI:yaw
+  radar(t,driver?.x??pos.x,driver?.z??pos.z,heading,measuredKph,pos.y-(rider?bridgeGround:obstacles.ground)(pos.x,pos.z),driver)
  }
  if(sound?.due(t)){
   const pos=eagleActive?cruise:tripView.position??cam.position
@@ -3883,7 +3884,6 @@ function guide(active){
   }
  }
  flying=active
- setDriverButton(active&&(airMode==='drone'||plane))
  signalButton(active?airMode:null)
  syncMeter()
  resetSpeed()
@@ -3931,9 +3931,6 @@ const trips={...Object.fromEntries(Object.entries(animals).map(([id,a])=>[id,[a.
 function changeDriverView(){
  if(!carTrip&&!(flying&&(airMode==='drone'||airMode==='plane')))return
  tripView.toggleDriver()
- const button=$('#driverView')
- button.setAttribute('aria-pressed',String(tripView.driver))
- button.querySelector('span').textContent=t(tripView.driver?'Снаружи':'Кабина')
  resetGaze();cv.focus({preventScroll:true});refresh()
 }
 function groundPanel(id){
@@ -3968,17 +3965,10 @@ function groundPanel(id){
  speed.dispatchEvent(new Event('input',{bubbles:true}))
  $('#cameraPad').classList.toggle('guided',active)
  $('#cameraPad').classList.toggle('onGround',active)
- setDriverButton(carTrip)
  droneButton.setAttribute('aria-pressed',String(active))
  droneButton.setAttribute('aria-label',carTrip?t(carPicker.car.label):active?document.querySelector('[data-trip="'+id+'"]').firstChild.textContent.trim():t('Передвижение'))
  resetSpeed();refresh()
  window.dispatchEvent(new Event('resize'))
-}
-function setDriverButton(show){
- const button=$('#driverView')
- button.hidden=!show
- button.setAttribute('aria-pressed','false')
- button.querySelector('span').textContent=t('Кабина')
 }
 function leaveGround(){
  if(!modes?.ground)return
@@ -4157,7 +4147,7 @@ function idleFrame(t){
    if(ground)pitch*=Math.exp(-dt*2)
    else if(eagleActive)demo.eagleCommand=cmd
    else{
-    if(airMode==='plane')delete cruise.pathPitch
+    if(airMode==='plane'){delete cruise.pathPitch;delete cruise.yawRate}
     pitch+=(.33-pitch)*(1-Math.exp(-dt*.7))
     const offset=height(cruise.x,cruise.z)+93-cruise.y
     cruise.y+=clamp(offset*.45+lift/dt*18,-max(18,cruise.y*.45),32)*dt
@@ -4211,13 +4201,6 @@ function playbackControls(){
  wake()
 }
 function interact(){
- $('#driverView').onclick=changeDriverView
- window.addEventListener('keydown',e=>{
-  if(!(carTrip||flying&&(airMode==='drone'||airMode==='plane'))||e.repeat||e.code!=='KeyV'||e.ctrlKey||e.altKey||e.metaKey||e.isComposing||
-     e.target.closest('input,textarea,select,dialog')||$('dialog[open]'))return
-  e.preventDefault()
-  changeDriverView()
- })
  setupGyro()
  for(const b of document.querySelectorAll('[data-pan]')){
   const [dx,dy]=b.dataset.pan.split(',').map(Number)
@@ -4367,7 +4350,9 @@ function interact(){
   }
  }
  modes=movement(world,{drone,eagle:()=>({move:input=>eagle.move(input)}),ground:w=>walk(w,null)})
- keyboard=keyboardNavigation({$,cv,modes,attitude,refresh,flying:()=>flying,plane:()=>flying&&airMode==='plane',returning:()=>flying&&(airMode==='drone'||airMode==='quad')&&cruise?.returning,riding:()=>!!rider,walking:()=>groundMode==="walk",
+ keyboard=keyboardNavigation({$,cv,modes,attitude,refresh,
+  mapPan(dx,dy){const scale=innerHeight*.63;pan(dx*scale,dy*scale)},
+  flying:()=>flying,plane:()=>flying&&airMode==='plane',returning:()=>flying&&(airMode==='drone'||airMode==='quad')&&cruise?.returning,riding:()=>!!rider,walking:()=>groundMode==="walk",
   busy:()=>flight||demo||(glide&&!glide.rotation),wake,signal,canSignal:()=>!!rider,
   begin(code){
    carControls?.stop()
