@@ -89,7 +89,7 @@ export function studio(scene,record,compact=false){
   batches.clear()
  }
  function update(x,z,d,on,night,buildingLight,late,range=1){
-  const show={bronzeEagle:on.bronzeEagle!==false,land:true,water:true,trees:on.trees,lamps:on.lights,apart:on.houses&&on.apart,private:on.houses&&on.private,spa:on.houses&&on.spa,hotel:on.houses&&on.hotel,public:on.houses&&on.public}
+  const show={redEagle:on.redEagle!==false,bronzeEagle:on.bronzeEagle!==false,land:true,water:true,trees:on.trees,lamps:on.lights,apart:on.houses&&on.apart,private:on.houses&&on.private,spa:on.houses&&on.spa,hotel:on.houses&&on.hotel,public:on.houses&&on.public}
   for(let [key,m] of materials)if(key){
    const warm=Math.abs(key)%10===2
    m.emissive.set(warm?'#ffcd70':'#ffe6b4')

@@ -219,7 +219,10 @@ function redStones(s,ground){
  }
  p.part('orb',0,6.51,1,4.94,2.17,4.55,'#8a4635')
  p.part('stone',-.34,7.43,1.13,2.11,.88,1.81,'#a1583b',.31)
+ s.redPerch=p.world(-.34,7.86,1.13)
+ s.level('redEagle',1540)
  eagle(p.frame(-.34,7.76,1.13))
+ s.level('land',1540)
  for(let j=0;j<15;j++){
   const a=2.4*j,t=6.5+.77*cos(j),x=714+t*cos(a),z=275+t*sin(a)
   if(x<708&&z<272)continue

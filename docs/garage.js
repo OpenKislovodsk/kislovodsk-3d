@@ -62,7 +62,8 @@ export function drivingModel(car,bytes){
 }
 
 // Render one still per card with the map's WebGL context, never a second animation loop.
-function preview(gl,model,canvas){
+export function preview(gl,model,canvas){
+ model.body.updateMatrixWorld(true)
  const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,.5,-.5,.1,100)
  const light=new T.DirectionalLight(0xfff6e5,2.3)
  light.position.set(-4,7,-4)

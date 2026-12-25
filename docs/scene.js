@@ -455,10 +455,13 @@ import {minutkaApproach} from './minutka.js?v=1'
 import {railElevation,platformGround,isStationQuery} from './rail-corridor.js?v=4'
 import {railwayScenery,railwayTraffic,terminusPlatformOffset,stationPlatformWalks} from './railway.js?v=10'
 import {updateBoulevard,boulevardClear} from './boulevard.js?v=350'
-import {garage} from './garage.js?v=371'
-import {excursion} from './excursion.js?v=385'
+import {pawGround} from './paw-ground.js?v=220'
+import {animals} from './wildlife.js?v=220'
+import {traveller} from './travellers.js?v=220'
+import {garage,preview} from './garage.js?v=220'
+import {excursion} from './excursion.js?v=220'
 let tripView,carPicker
-import {goldenEagle} from './eagle.js?v=211'
+import {goldenEagle} from './eagle.js?v=220'
 import {walk,roadStart} from './walk.js?v=383'
 import {groundWalls,buildingParts} from './ground-walls.js?v=212'
 import {handlebars} from './handlebars.js?v=202'
@@ -594,7 +597,7 @@ import {mayrveda,mayrvedaGrade,prepareMayrveda} from './mayrveda.js?v=2'
 import {kurortEast} from './kurortEast.js?v=2'
 import {prepareKavkazHotel,kavkazHotel,kavkazGrade} from './kavkazHotel.js?v=2'
 import {krugozorGrade,krugozorClear} from './krugozor.js?v=6'
-import {studio} from './studio.js?v=212'
+import {studio} from './studio.js?v=220'
 import {cottage} from './cottage.js?v=113'
 import {pobedy124} from './pobedy124.js?v=1'
 import {pobedy134} from './pobedy134.js?v=1'
@@ -609,10 +612,10 @@ import {parkSanatoriumGrade,prepareParkSanatoria} from './parkSanatoria.js?v=4'
 import {dress} from './architecture.js?v=36'
 import {ranges,lakeBed,borgustan} from './ranges.js?v=358'
 import {waterfront} from './waterfront.js?v=37'
-import {landmarks,sportsGrade,sites} from './landmarks.js?v=373'
+import {landmarks,sportsGrade,sites} from './landmarks.js?v=220'
 import {approachView,approachStep} from './map-approach.js?v=2'
 import {stationHands,cityClocks} from './moscow-clock.js?v=134'
-import {pineWalks,middleParkClear,prepareMiddlePark,pineGrade} from './middle-park.js?v=369'
+import {pineWalks,middleParkClear,prepareMiddlePark,pineGrade} from './middle-park.js?v=220'
 import {raduga,radugaClear} from './raduga.js?v=2'
 import {prepareMoscowJinal,moscowJinalGround,moscowJinalGrade,moscowJinalClear} from './moscowJinal.js?v=8'
 import {jinalStreet} from './jinalStreet.js?v=1'
@@ -1828,6 +1831,7 @@ function populate(){
  transitionFleet(vehicles)
  refresh()
 }
+let animalFloor
 function walkingGround(x,z){
  return obstacles.ground(x,z)+(x===X&&z===Z?modes.lift:0)
 }
@@ -2119,11 +2123,11 @@ function camera(){
  if(modes?.ground){
   cam.clearViewOffset()
   cam.fov=68;cam.updateProjectionMatrix()
-  cam.position.set(X,(rider?bridgeGround(X,Z):obstacles.ground(X,Z))+eyeHeight+modes.lift,Z)
+  cam.position.set(X,(rider?bridgeGround(X,Z):animals[groundMode]?animalFloor(X,Z):obstacles.ground(X,Z))+eyeHeight+modes.lift,Z)
   cam.rotation.set(-pitch,yaw,0,'YXZ')
  }
  const trip=modes?.riding?null:groundMode||(flying&&!eagleActive&&cruise&&!flight?airMode:null)
- if(trip)tripView.view(cam,trip,groundMode?cam.position:cruise,yaw,gaze,rider?bridgeGround:groundMode==='walk'?walkingGround:obstacles.ground,streetWalls,attitude,measuredKph,rider?(demo||keyboard?.moving||carControls?.moving?rider.steer:0):null,performance.now(),pilot.kph)
+ if(trip)tripView.view(cam,trip,groundMode?cam.position:cruise,yaw,gaze,rider?bridgeGround:animals[groundMode]?animalFloor:groundMode==='walk'?walkingGround:obstacles.ground,streetWalls,attitude,measuredKph,rider?(demo||keyboard?.moving||carControls?.moving?rider.steer:0):null,performance.now(),pilot.kph)
  else tripView.stop(cam)
  if(eagleActive)eagle.view(cam,gaze,obstacles,on.trees)
  cam.updateMatrixWorld()
@@ -2527,7 +2531,9 @@ function frame(t){
   refresh()
  }
  if(eagleActive){
-  yaw=eagle.update(t,cruise,pilot,obstacles,on.trees,keyboard.diveHeld,demo?.eagleCommand)
+  const circle=birdKey!=='woodpecker'&&!demo&&!drag&&!held&&!keyboard.moving&&!$('dialog').open&&t-activityAt>9000
+  yaw=eagle.update(t,cruise,pilot,obstacles,on.trees,keyboard.diveHeld,demo?.eagleCommand,circle)
+  if(circle)$('#tip').hidden=true
   X=cruise.x-dist*cos(pitch)*sin(yaw)
   Z=cruise.z-dist*cos(pitch)*cos(yaw)
   refresh()
@@ -2566,7 +2572,7 @@ function frame(t){
  }
  if(sound?.due(t)){
   const pos=eagleActive?cruise:tripView.position??cam.position
-  sound.update(t,groundMode||(flying?airMode:null),measuredKph,pos,yaw,pos.y-height(pos.x,pos.z),night,on.cars?fleet:null,eagleActive&&eagle.diving,tripView.inCabin)
+  sound.update(t,groundMode||(eagleActive&&birdKey==='woodpecker'?birdKey:flying?airMode:null),measuredKph,pos,yaw,pos.y-height(pos.x,pos.z),night,on.cars?fleet:null,eagleActive&&eagle.diving,tripView.inCabin)
  }
  if(!changing&&!dirty&&!tripView.animating&&(!walkers.active&&cam.position.y<10120&&!on.cars&&X> -8000&&abs(X)>dist*2+1600&&hypot(X+2184,Z+1482)>1000||t-last<(touchDevice?40:overviewCache?.active?16:21)))return
  updateClocks()
@@ -2591,7 +2597,7 @@ function frame(t){
   if(!dirty&&moved&&(chosen===pin.i||on.tagsight)&&t-tagTime>=80)drawTags(t)
  }
  if(dirty){updateNear();lights();drawTags(t)}
- if(dirty||changing)art.update(X,Z,dist,{...on,bronzeEagle:!eagleActive},night,exposure.buildingLight,exposure.late,viewRange)
+ if(dirty||changing)art.update(X,Z,dist,{...on,bronzeEagle:!eagleActive||birdKey!=='eagle'||eagle.statue,redEagle:!eagleActive||birdKey!=='redEagle'||eagle.statue},night,exposure.buildingLight,exposure.late,viewRange)
  dirty=false
  trains(t*.001)
  herds(t*.001,cam.position,on.trees)
@@ -2917,6 +2923,9 @@ function pilotSettings(){
   }
   $('#speedLimit').textContent=speedText(pilot.kph)
   $('#throttle strong').textContent=pilot.kph
+  $('#jetPower').value=pilot.kph
+  $('#jetSetting').value=pilot.kph
+  $('#jetPower').setAttribute('aria-valuetext',speedText(pilot.kph))
   showSpeed(measuredKph)
   pilot.x=x.checked?-1:1;pilot.y=y.checked?-1:1
   $('#leanValue').textContent=power.value+'%'
@@ -2985,6 +2994,7 @@ function menu(){
  }
  $('#favorites').hidden=false
  panels($,hide,travel,section,carPicker)
+ tripChoices()
  $('#flow').oninput=e=>{flow=Number(e.target.value)/100;$('#amount').textContent=e.target.value+'%';populate()}
 
  const input=$('input[type=search]'),results=$('#results')
@@ -3785,6 +3795,7 @@ const signals={
 let lampIcon
 function signalButton(mode){
  const b=$('#flightGuide [data-key=KeyC]')
+ b.style.display=animals[mode]||mode==='woodpecker'?'none':''
  lampIcon??=b.querySelector('svg').innerHTML
  const key=mode==='niva'||mode==='moto'?'horn':mode
  const spec=signals[key]
@@ -3795,7 +3806,7 @@ function signalButton(mode){
 function signal(){
  if(groundMode==='niva'||groundMode==='moto')sound.signal('horn',groundMode==='moto'?1.25:1)
  else if(groundMode==='bike')sound.signal('bell')
- else if(eagleActive)sound.signal('eagle')
+ else if(eagleActive){if(birdKey!=='woodpecker')sound.signal('eagle')}
  else if(flying&&airMode==='plane')tripView.flare()
  else if(flying)beam(!searchLight.visible)
 }
@@ -3840,6 +3851,7 @@ function guide(active){
   speed.dispatchEvent(new Event('input',{bubbles:true}))
  }
  const plane=active&&airMode==='plane'
+ $('#jetLever').hidden=!plane
  $('#cameraPad').classList.toggle('plane',plane)
  $('#flightGuide [data-key=KeyA]').setAttribute('aria-label',plane?'A · '+t('Поворот влево'):'A · '+t('Влево'))
  $('#flightGuide [data-key=KeyD]').setAttribute('aria-label',plane?'D · '+t('Поворот вправо'):'D · '+t('Вправо'))
@@ -3867,7 +3879,41 @@ function guide(active){
  if(!active){keyboard?.stop();beam(false)}
  window.dispatchEvent(new Event("resize"))
 }
-const trips={walk:[5,1.65],bike:[10,1.65],moto:[50,1.7],niva:[20,1.31]}
+const birdModels=new Map()
+let birdKey='eagle'
+function birdFor(id){
+ if(!birdModels.has(id))birdModels.set(id,goldenEagle(scene,id==='redEagle'?art.redPerch:art.eaglePerch,id))
+ return birdModels.get(id)
+}
+function tripChoices(){
+ for(const section of document.querySelectorAll('#tripList details')){
+  section.addEventListener('toggle',()=>{
+   if(!section.open)return
+   for(const button of section.querySelectorAll('[data-trip]')){
+    if(button.querySelector('canvas'))continue
+    const id=button.dataset.trip,canvas=document.createElement('canvas')
+    canvas.width=264;canvas.height=159;canvas.setAttribute('aria-hidden','true')
+    if(id==='eagle'||id==='redEagle')birdFor(id).portrait(m=>preview(gl,m,canvas))
+    else{
+     const model=traveller(id)
+     preview(gl,model,canvas)
+     model.body.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}})
+    }
+    button.append(canvas)
+   }
+  })
+ }
+ const lever=$('#jetPower')
+ lever.oninput=()=>{
+  if(!flying||airMode!=='plane')return
+  wake()
+  const speed=$('#flightSpeed')
+  speed.value=lever.value
+  speed.dispatchEvent(new Event('input',{bubbles:true}))
+ }
+ lever.onpointerup=()=>cv.focus({preventScroll:true})
+}
+const trips={...Object.fromEntries(Object.entries(animals).map(([id,a])=>[id,[a.step,a.eye]])),walk:[5,1.65],bike:[10,1.65],moto:[50,1.7],niva:[20,1.31]}
 function changeDriverView(){
  if(!carTrip&&!(flying&&(airMode==='drone'||airMode==='plane')))return
  tripView.toggleDriver()
@@ -3879,6 +3925,7 @@ function changeDriverView(){
 function groundPanel(id){
  tripView.stop(cam)
  groundMode=id
+ if(animals[id])animalFloor??=pawGround(scene,obstacles.ground)
  directions.setVisible(carTrip,carPicker.car)
  const mobileCar=carTrip&&(touchDevice||navigator.maxTouchPoints>0)
  carControls.show(mobileCar)
@@ -3938,8 +3985,12 @@ async function travel(id,landing){
  if(flying)guide(false)
  leaveGround()
  if(landing){X=landing.X;Z=landing.Z;yaw=landing.yaw}
- if(['drone','quad','eagle','plane'].includes(id)){
-  airMode=id
+ const bird=['eagle','redEagle','woodpecker'].includes(id)
+ const original=bird?cam.clone():null
+ const launchPoint=id==='woodpecker'?[clamp(X,-11000,6600),0,clamp(Z,-7100,6050)]:null
+ if(launchPoint)launchPoint[1]=obstacles.floorAt(launchPoint[0],launchPoint[2],on.trees)+5
+ if(bird||['drone','quad','plane'].includes(id)){
+  airMode=bird?'eagle':id
   guide(true)
   if(id==='drone'||id==='quad'){
    const speed=$('#flightSpeed'),quad=id==='quad'
@@ -3947,22 +3998,23 @@ async function travel(id,landing){
    cruise.returning=margin(cruise.x,cruise.z)<cloudBand(false,speed.valueAsNumber)
    speed.dispatchEvent(new Event('input',{bubbles:true}))
   }
-  if(flying&&id==='eagle'){
-   eagle??=goldenEagle(scene,art.eaglePerch)
+  if(flying&&bird){
+   birdKey=id;eagle=birdFor(id)
    eagleActive=true;modes.select('eagle');highlightTrip(id)
-   cruise=eagle.enter()
+   cruise=eagle.enter(original,launchPoint)
+   if(launchPoint)signalButton(id)
    dist=85;pitch=.21;chosen=-1;$('#card').hidden=true
-   droneButton.setAttribute('aria-label',t('Орёл'))
+   droneButton.setAttribute('aria-label',launchPoint?'Пёстрый дятел':id==='redEagle'?'Орёл · Красные камни':'Орёл · Лермонтовская площадка')
    $('#flightGuide [data-key=KeyW]').setAttribute('aria-label','W · Взлёт и набор высоты')
    $('#flightGuide [data-key=KeyS]').setAttribute('aria-label','S · Снижение')
    $('#flightGuide [data-key=KeyF]').setAttribute('aria-label','F · '+t('Удерживайте для пикирования'))
    const speed=$('#flightSpeed')
    speed.dataset.fixedStep='true'
-   speed.min=30;speed.max=100;speed.step=10;speed.value=100
+   speed.min=launchPoint?10:30;speed.max=launchPoint?60:100;speed.step=10;speed.value=speed.max
    speed.dispatchEvent(new Event('input',{bubbles:true}))
    previousTip=$('#tip').textContent
    $('#tip').textContent='Вверх — W / ↑ / R · Вниз — S / ↓ · Поворот — Q / E · Пике — F'
-   $('#tip').hidden=false
+   $('#tip').hidden=innerWidth<1560
   }
   if(!expandedMap())await toggleScreen()
  }else if(trips[id]){
@@ -4083,6 +4135,7 @@ function idleFrame(t){
  if(demo){
   const dt=clamp((t-demo.last)/1000,0,.10)
   demo.last=t
+  if(eagleActive&&eagle.arriving)return
   if(demo.auto&&dt){
    const ground=modes.ground
    const cmd=ground?demo.auto(dt,X,Z,yaw,pilot.kph):demo.auto(dt,cruise,yaw,pilot.kph,height)
@@ -4509,7 +4562,7 @@ async function start(){
  running=false
  if(!touchDevice&&!embedded&&!recovering&&art.eaglePerch){
   // Upload the perch geometry and bird while the loading cover is in place.
-  eagle=goldenEagle(scene,art.eaglePerch)
+  eagle=birdFor('eagle')
   const preview=cam.clone(),perch=eagle.enter()
   eagle.view(preview,{yaw:0,pitch:0},obstacles,on.trees)
   art.update(perch.x,perch.z,85,{...on,bronzeEagle:false},night,exposure.buildingLight,exposure.late,viewRange)

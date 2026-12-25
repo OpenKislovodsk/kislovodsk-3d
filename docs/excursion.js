@@ -5,7 +5,8 @@ import {readAsset} from './asset-store.js?v=20'
 import {carGeometry} from './vehicles.js?v=377'
 import {yardAssets} from './yard-assets.js?v=3'
 import {pilotEye} from './su27.js?v=2'
-import {traveller} from './travellers.js?v=372'
+import {traveller} from './travellers.js?v=220'
+import {animals} from './wildlife.js?v=220'
 import {margin,cloudBand} from './drone.js?v=368'
 const {sin,cos,min,max,hypot,random}=Math
 const {smoothstep:smooth,clamp}=T.MathUtils
@@ -125,6 +126,7 @@ export function excursion(scene,garage){
    goal=clamp(goal+clamp(delta*.0018,-.52,.52),minimum,id==='niva'?1.65:3.8)
   },
   view(cam,key,p,yaw,gaze,ground,blocked,attitude,speed,steer,time,kph){
+   const pet=animals[key]
    const vehicle=key==='niva'?garage?.car:null
    const modelKey=vehicle?.key??key
    if(id!==key){
@@ -136,7 +138,7 @@ export function excursion(scene,garage){
       const [c,map]=canvas(64,64),g=c.createRadialGradient(32,32,1,32,32,32)
       g.addColorStop(0,'#101420aa');g.addColorStop(1,'#10142000')
       c.fillStyle=g;c.fillRect(0,0,64,64)
-      const shadow=new T.Mesh(new T.PlaneGeometry(vehicle?vehicle.width*1.7:1.24,id==='walk'?1.1:vehicle?vehicle.length*1.42:2.86),new T.MeshBasicMaterial({map,transparent:true,depthWrite:false}))
+      const shadow=new T.Mesh(new T.PlaneGeometry(pet?pet.scale*.81:vehicle?vehicle.width*1.7:1.24,pet?pet.scale*1.49:id==='walk'?1.1:vehicle?vehicle.length*1.42:2.86),new T.MeshBasicMaterial({map,transparent:true,depthWrite:false}))
       shadow.rotation.x=-Math.PI/2;shadow.position.y=.044;m.body.add(shadow)
      }
      scene.add(m.body);cache.set(modelKey,m)
@@ -165,20 +167,20 @@ export function excursion(scene,garage){
    slope+=(clamp(tilt,-.45,.45)-slope)*(dt?blend:air?0:1)
    if(support){slope=tilt;previous.y=base+vehicle.eye}
    const orbit=air?smooth(p.y,12000,150000):0
-   const bank=quad?-attitude.bank:air?turn*(id==='plane'?.76:.23)-attitude.bank*.46:walk?0:turn*(car?-.042:.32)*min(1,speed/15)
+   const bank=pet?0:quad?-attitude.bank:air?turn*(id==='plane'?.76:.23)-attitude.bank*.46:walk?0:turn*(car?-.042:.32)*min(1,speed/15)
    body.position.set(p.x,base+(walk?.044*Math.abs(sin(phase)):0),p.z)
    body.rotation.set(walk?0:(quad?0:slope)-orbit*1.3-(air?attitude.nose:0),yaw,bank,'YXZ')
    model.animate(dt,turn,phase,slope,travel)
    if(id==='plane')flares?.step(dt,body,speed)
    cam.clearViewOffset()
-   cam.near=air?.32:.14;cam.fov=driver?cabinFov:68;cam.updateProjectionMatrix()
-   const az=yaw+gaze.yaw,external=smooth(zoom,0,.94)
-   const offset=vehicle?(driver?0:.14)-slope:air&&driver?0:.24*external
+   cam.near=air?.32:pet?.055:.14;cam.fov=driver?cabinFov:68;cam.updateProjectionMatrix()
+   const external=smooth(zoom,0,.94),az=yaw+gaze.yaw+(pet?(id==='squirrel'?.53:.29)*external:0)
+   const offset=vehicle?(driver?0:.14)-slope:air&&driver?0:(pet?.36:.24)*external
    const elevation=clamp(offset+orbit*1.3-gaze.pitch,-1.42,1.55)
-   const follow=vehicle?Math.max(7.6,vehicle.length*1.42+2.2):distance[id]
+   const follow=vehicle?Math.max(7.6,vehicle.length*1.42+2.2):pet?.follow??distance[id]
    const radius=driver?0:follow*zoom*max(1,1.13/cam.aspect)
    axis.set(sin(az)*cos(elevation),sin(elevation),cos(az)*cos(elevation))
-   anchor.set(p.x,p.y+(air?0:(base+.99-p.y)*external),p.z)
+   anchor.set(p.x,p.y+(air?0:(base+(pet?pet.eye*.77:.99)-p.y)*external),p.z)
    if(heli&&driver){
     anchor.set(.49,.12,-1.85).applyQuaternion(body.quaternion).add(body.position)
    }else if(id==='plane'&&driver){
@@ -190,7 +192,7 @@ export function excursion(scene,garage){
    let reach=radius
    for(let d=.22;d<=radius+.4;d+=air?1:.32){
     const r=min(d,radius),x=anchor.x+r*axis.x,z=anchor.z+r*axis.z
-    if(anchor.y+r*axis.y<ground(x,z)+.18||(!air&&blocked(x,z))){
+    if(anchor.y+r*axis.y<ground(x,z)+(pet?.08:.18)||(!air&&blocked(x,z))){
      reach=max(0,r-(air?1:.32));break
     }
    }
