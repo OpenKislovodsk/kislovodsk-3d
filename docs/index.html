@@ -118,7 +118,7 @@
   ]
 }
 </script>
-<link rel="stylesheet" href="style.css?v=350"><link rel="stylesheet" href="scene.css?v=379">
+<link rel="stylesheet" href="style.css?v=350"><link rel="stylesheet" href="scene.css?v=383">
 <link rel="stylesheet" href="loader/loader.css?v=1">
 </head>
 <body>
@@ -303,6 +303,24 @@
   <button id="settings" data-icon="sliders" data-pref="pilot" aria-controls="preferences" aria-expanded="false" aria-label="Настройки"></button>
  </div>
 </nav>
+<section id="driveNav" hidden>
+ <button type="button" data-open><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 21 3 13 20l-2-7z" fill="currentColor"/></svg><span data-text="route"></span></button>
+ <div data-active hidden>
+  <button type="button" data-change data-label="route">
+   <span data-arrow aria-hidden="true">↑</span>
+   <span><strong data-title></strong><small data-caption></small></span>
+  </button>
+  <button type="button" data-end data-label="clear">×</button>
+ </div>
+ <form hidden>
+  <header><strong data-text="route"></strong><button type="button" data-label="close" data-close>×</button></header>
+  <label><span data-text="start"></span><input type="text" autocomplete="off" data-from></label>
+  <label><span data-text="end"></span><input type="text" autocomplete="off" data-to></label>
+  <div data-choices></div>
+  <output data-error role="status"></output>
+  <button type="submit" data-go data-text="go"></button>
+ </form>
+</section>
 <div id="mountainStops" role="group" aria-label="Горная дорога" hidden>
  <button type="button">←</button><span aria-live="polite"></span><button type="button">→</button>
 </div>
@@ -396,7 +414,7 @@
   </details>
  </div>
  <div class="helpContact"><a target="_blank" rel="noopener noreferrer" href="https://github.com/mxmsmnv/kislovodsk-3d">Проект на GitHub</a></div>
-</dialog><script src="icons.js?v=364"></script><script type="module" src="loader/loader.js?v=2"></script><script type="module" src="scene.js?v=440"></script></body></html>
+</dialog><script src="icons.js?v=364"></script><script type="module" src="loader/loader.js?v=2"></script><script type="module" src="scene.js?v=445"></script></body></html>
 
 
 

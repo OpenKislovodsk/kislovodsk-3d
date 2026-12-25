@@ -650,11 +650,12 @@ import {honeyFalls,honeyComplex,honeyDecks,registerHoney} from './honeyWaterfall
 let honeyData,westHeight,westernGround,honeyDetailGround,honeyWaters,northGround
 import {loadModels} from './model-library.js?v=14'
 import {citySound} from './sound.js?v=356'
-import {miniMap} from './minimap.js?v=79'
+import {driveNavigator} from './drive-navigator.js?v=4'
+import {miniMap} from './minimap.js?v=80'
 let sound,groundMode,radar,updateClocks,relays,atlas,art,lake,waters,glassJet,parkJets,resortJets,ridgeData,mountains
 import * as T from './three.module.min.js'
 import {plaza} from './plaza.js?v=114'
-let complex,roadRoutes=[]
+let complex,roadRoutes=[],navigatorRoads=[],directions
 const displayName=name=>translatePlace(t(name),language)
 function showStreet(name){
  const label=name?displayName(name):''
@@ -3241,11 +3242,13 @@ function frame(t){
    if(resorts)routes.push(...resortRoads)
    if(airport)routes.push(...roadLabels)
    const streams=[...(resorts?resortRivers:[]),...(mara?maraWater:[]),...(gum?gumStreams:[]),...(highlands?[...khasautStreams,valleyWater,...fallStreams,...labStreams]:[])]
+   navigatorRoads=routes
    radar=miniMap($('#miniMap'),city,d,routes,honeyData.rivers,streams)
   }
   const pos=cruise??tripView.position??cam.position
-  radar(t,pos.x,pos.z,yaw,measuredKph,pos.y-(rider?bridgeGround:obstacles.ground)(pos.x,pos.z),
-   carTrip?{x:X,z:Z,show:showStreet}:null)
+  if(carTrip)directions.update(t)
+  const driver=carTrip?{x:X,z:Z,show:showStreet,route:directions.route}:null
+  radar(t,driver?.x??pos.x,driver?.z??pos.z,yaw,measuredKph,pos.y-(rider?bridgeGround:obstacles.ground)(pos.x,pos.z),driver)
  }
  if(sound?.due(t)){
   const pos=eagleActive?cruise:tripView.position??cam.position
@@ -3702,6 +3705,45 @@ function menu(){
   if(rec?.code==='post')aliases.push('узел связи почтамт почта')
   const label=pinLabel(i),translated=displayName(label)
   return {i,name:norm(displayName(name)),text:norm([translated,label,name,...aliases].join(' '))}
+ })
+ directions=driveNavigator({
+  panel:$('#driveNav'),displayName,
+  view:()=>({x:X,z:Z,yaw,width:rider.width}),
+  stop:()=>{
+   keyboard.stop()
+   if(airportTrip?.trip)airportTrip.trip.guide.auto=false
+  },
+  focus:()=>cv.focus({preventScroll:true}),
+  relocate(x,z,heading){
+   const original={X,Z,yaw}
+   X=x;Z=z;yaw=heading
+   if(!modes.select('ground')){
+    ;({X,Z,yaw}=original)
+    return false
+   }
+   if(airportTrip?.trip)airportTrip.cancel()
+   resetGaze();resetSpeed();refresh()
+   return true
+  },
+  roads:()=>({city:roadRoutes,extra:navigatorRoads}),
+  places(){
+   const catalog=[]
+   const shortcuts={'bermamyt-2132':'бермамыт','gum-6524':'гум баши','airport-0':'аэропорт','honey-falls':'медовые водопады'}
+   const suggested=['jily-4774','bermamyt-2132','gum-6524','honey-falls','dombay-6447','arkhyz-8809','airport-0']
+   for(const {i,text} of index){
+    const [,x,z,kind]=places[i]
+    const code=atlas.index.get(i)?.code
+    if(kind==='street'||code==='ikarus')continue
+    const priority=i===5?8:suggested.indexOf(code)+1
+    const label=displayName(pinLabel(i))
+    const alias=i===5?text+' вокзал жд вокзал кисловодск':text
+    catalog.push({x,z,label,alias,shortcut:i===5?'вокзал':shortcuts[code],suggested:priority||undefined})
+   }
+   for(const {point:[x,z],label,name} of streetGroups([...d.r,...navigatorRoads]).values()){
+    catalog.push({x,z,label:displayName(label),alias:label+' '+name})
+   }
+   return catalog
+  }
  })
  function showStreet({point:[x,z],angle,translated}){
   chosen=-1
@@ -4473,6 +4515,7 @@ function changeDriverView(){
 function groundPanel(id){
  tripView.stop(cam)
  groundMode=id
+ directions.setVisible(carTrip)
  if(!carTrip)showStreet('')
  keyboard.resetRun()
  document.body.classList.toggle('walking',id==='walk')
@@ -4716,6 +4759,7 @@ function playbackControls(){
    return
   }
   wake()
+  if(e.key==='Escape'&&directions.escape()){e.preventDefault();return}
   if(e.key==='Escape'&&modes.ground){leaveGround();return}
   if(e.key==='Escape'&&(restoreViewport||document.body.classList.contains('theater')))toggleScreen()
   else if(e.key==='Escape'&&!e.target.closest('input,dialog'))clearSight()

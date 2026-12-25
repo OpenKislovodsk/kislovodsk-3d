@@ -799,3 +799,50 @@ html:lang(zh) #cameraPad .instrument small{font-size:11px}
 #mountainStops span{font-weight:600;text-align:center;padding:0 8px;font-size:14px;line-height:1.3}
 body:has(#mountainStops:not([hidden])) #tip{display:none}
 @media(max-width:700px){#mountainStops{bottom:max(92px,calc(env(safe-area-inset-bottom) + 80px));width:max-content;max-width:calc(100vw - 40px)}}
+
+#driveNav{
+ position:fixed;z-index:7;top:max(14px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);
+ width:min(390px,calc(100vw - 144px));color:#fff;font:500 15px/1.3 'Segoe UI',sans-serif;
+}
+#driveNav [hidden],#driveNav[hidden]{display:none!important}
+#driveNav :is([data-open],[data-active],form){
+ background:#142e3bee;border:1px solid #ffffff40;border-radius:12px;box-shadow:0 4px 16px #10233438;
+ backdrop-filter:blur(12px)
+}
+#driveNav button{width:auto;height:auto;font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:40px;touch-action:manipulation}
+#driveNav button:is(:hover,:focus-visible){background-color:#ffffff16}
+#driveNav [data-open]{display:flex;align-items:center;gap:7px;margin:auto;font-weight:600;padding:0 16px}
+#driveNav [data-open] svg{width:21px;height:21px;color:#42e2f8}
+#driveNav [data-active],#driveNav [data-change],#driveNav header{display:flex;align-items:center}
+#driveNav [data-change]{flex:1;min-width:0;padding:9px 6px;gap:9px;text-align:left;border-radius:10px}
+#driveNav [data-arrow]{display:grid;place-items:center;flex-shrink:0;width:40px;font-size:36px;line-height:1;color:#54e7fc}
+#driveNav [data-change]>span:last-child{display:block;min-width:0;flex:1}
+#driveNav :is([data-title],[data-caption]){display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#driveNav [data-title]{white-space:normal;overflow-wrap:anywhere}
+#driveNav [data-caption]{width:100%;color:#cce1ea;font-size:13px;margin-top:3px}
+#driveNav :is([data-close],[data-end]){flex-shrink:0;width:39px;font-size:24px;line-height:1;border-radius:9px}
+#driveNav form{padding:9px 13px 13px;max-height:calc(100dvh - 40px);overflow:auto;overscroll-behavior:contain}
+#driveNav header{margin:0;padding:0;justify-content:space-between;font-size:17px}
+#driveNav label{background:none;border:none;color:inherit;padding:0;display:grid;grid-template-columns:5.6em 1fr;align-items:center;gap:5px;margin-top:6px;font-size:14px}
+#driveNav input{box-sizing:border-box;width:100%;min-width:0;padding:9px 10px;font:500 16px/1.3 'Segoe UI',sans-serif;color:#162634;background:#fff;border:1px solid #ccd8db;border-radius:7px}
+#driveNav input:focus{outline:2px solid #55dbef}
+#driveNav [data-choices]{margin:9px 0;max-height:min(31dvh,264px);overflow:auto;overscroll-behavior:contain}
+#driveNav [data-choices] button{display:block;width:100%;border-bottom:1px solid #ffffff24;text-align:left;padding:8px;overflow-wrap:anywhere}
+#driveNav [data-error]{display:block;color:#ffd99c;font-size:14px}
+#driveNav [data-error]:not(:empty){margin:0 0 8px}
+#driveNav [data-go]{width:100%;font-weight:700;background:#62e0f3;color:#123340;border-radius:7px}
+#driveNav [data-go]:hover{background:#9dedff}
+body:has(#airportDrive:not([hidden]),#resortLinks:not([hidden])) #driveNav{top:calc(max(16px,env(safe-area-inset-top)) + 72px)}
+@media(max-width:660px){
+ #driveNav{width:calc(100vw - 118px);font-size:13px}
+ #driveNav [data-caption]{font-size:12px}
+ #driveNav [data-arrow]{width:29px;font-size:27px}
+ #driveNav form{width:min(370px,calc(100vw - 32px));box-sizing:border-box;position:relative;left:50%;transform:translateX(-50%)}
+ #driveNav label{grid-template-columns:1fr;gap:3px}
+ body:has(#airportDrive:not([hidden]),#resortLinks:not([hidden])) #driveNav{top:calc(max(16px,env(safe-area-inset-top)) + 130px)}
+}
+@media(max-height:540px){
+ #driveNav form{max-height:calc(100dvh - 26px)}
+ #driveNav label{grid-template-columns:5.6em 1fr}
+ #driveNav [data-choices]{max-height:24dvh}
+}

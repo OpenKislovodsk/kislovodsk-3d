@@ -90,11 +90,34 @@ export function miniMap(canvas,city,data,mountainRoads,waterfalls=[],streamsInWe
    const name=currentStreet(driver.x,driver.z,yaw)
    if(name!==undefined)driver.show(name)
   }else labelX=undefined
-  if(previous&&previous[0]===x&&previous[1]===z&&previous[2]===yaw&&previous[3]===zoom)return
-  previous=[x,z,yaw,zoom]
+  const route=driver?.route
+  if(previous&&previous[0]===x&&previous[1]===z&&previous[2]===yaw&&previous[3]===zoom&&previous[4]===route)return
+  previous=[x,z,yaw,zoom,route]
   ctx.setTransform(1,0,0,1,160,160)
   ctx.save();ctx.rotate(yaw);ctx.scale(zoom/scale,zoom/scale)
   ctx.drawImage(tile,(cx-x)*scale-320,(cz-z)*scale-320)
+  if(route?.parts.length){
+   const {parts,cursor,along}=route
+   let i=cursor
+   while(i>0&&parts[i].start>along-radius*1.5)i--
+   ctx.beginPath()
+   ctx.moveTo((parts[i].a.x-x)*scale,(parts[i].a.z-z)*scale)
+   for(;i<parts.length&&parts[i].start<along+radius*1.5;i++){
+    const {b}=parts[i]
+    ctx.lineTo((b.x-x)*scale,(b.z-z)*scale)
+   }
+   ctx.lineCap=ctx.lineJoin='round'
+   for(const [width,color] of [[13,'#102d44'],[8,'#36e2ff']]){
+    ctx.lineWidth=width*scale/zoom
+    ctx.strokeStyle=color
+    ctx.stroke()
+   }
+   const {b}=parts.at(-1)
+   ctx.beginPath()
+   ctx.arc((b.x-x)*scale,(b.z-z)*scale,10*scale/zoom,0,Math.PI*2)
+   ctx.fillStyle='#ffb839';ctx.fill()
+   ctx.strokeStyle='white';ctx.lineWidth=3*scale/zoom;ctx.stroke()
+  }
   ctx.restore()
   const dot=(u,v,r,color)=>{
    ctx.beginPath();ctx.arc(u,v,r,0,2*Math.PI);ctx.fillStyle=color;ctx.fill()
