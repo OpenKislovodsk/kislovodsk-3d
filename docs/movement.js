@@ -23,7 +23,7 @@ export function movement(world,factories){
  }
 }
 
-export function keyboardNavigation({$,cv,modes,attitude,refresh,mapPan,flying,plane=()=>false,returning=()=>false,riding=()=>false,walking=()=>false,busy,wake,signal,canSignal,begin,holdAltitude}){
+export function keyboardNavigation({$,cv,modes,attitude,refresh,mapPan,eagleWaiting=()=>false,flying,plane=()=>false,returning=()=>false,riding=()=>false,walking=()=>false,busy,wake,signal,canSignal,begin,holdAltitude}){
  const keys=new Map(),velocity=[0,0,0,0,0,0]
  const actions={
   KeyW:[0,1],ArrowUp:[0,1],KeyS:[0,-1],ArrowDown:[0,-1],
@@ -99,6 +99,9 @@ export function keyboardNavigation({$,cv,modes,attitude,refresh,mapPan,flying,pl
    if(!panning){wake();begin(code);panning=true;last=performance.now()}
    keys.set(code,actions[code])
    return
+  }
+  if(code==='KeyV'&&eagleWaiting()&&!e.repeat){
+   e.preventDefault();wake();begin(code);return
   }
   if(walking()&&(code==='KeyR'||code==='Space')){
    if(code==='Space'&&e.target.closest?.('button')&&!pad.contains(e.target))return

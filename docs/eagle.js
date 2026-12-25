@@ -346,13 +346,14 @@ export function goldenEagle(scene,[startX,perchY,startZ],kind='eagle'){
   const m=o.material
   if(m&&!finish.has(m))finish.set(m,[m.color.clone(),m.metalness,m.roughness])
  })
- const bronze=new T.Color(kind==='redEagle'?0xd9ac68:0x735637)
- let approach,progress=1,queued=false,metal=-1
+ const bronze=new T.Color(kind==='redEagle'?0xe0b56d:0x997552)
+ let approach,progress=1,waking=null,metal=-1,boom
  function patina(amount){
   if(amount===metal)return
   metal=amount
   for(const [m,[color,shine,rough]] of finish){
    m.color.copy(color).lerp(bronze,amount)
+   if(m.vertexColors)m.color.multiplyScalar(1+amount*3)
    m.emissive.copy(bronze).multiplyScalar(amount*(kind==='redEagle'?.38:.16))
    m.metalness=mix(shine,.54,amount)
    m.roughness=mix(rough,.32,amount)
@@ -362,35 +363,45 @@ export function goldenEagle(scene,[startX,perchY,startZ],kind='eagle'){
  let age,last,elapsed,phase,bank,pace,base,heading,climb,cameraDistance,zoomTarget,beat
  const input={turn:0,lift:0,forward:0,zoom:0}
  const clear=()=>{input.turn=input.lift=input.forward=input.zoom=0}
- const start=()=>{if(progress<1)queued=true;else if(age<0)age=0}
+ function start(){
+  if(approach||age>=0||waking!==null)return false
+  waking=0
+  return true
+ }
+ function statuePose(){
+  animate(0,-1,0,1.22,2.1,0,0,1)
+  patina(1)
+ }
  world.visible=false
  return {
   move({right,turn,lift,forward,zoom}){
-   if(forward>0||lift>0)start()
+   if(approach)return
+   if(age<0){zoomTarget=clamp(zoomTarget*exp(zoom*.75),.45,3.8);return}
    input.turn+=turn-right;input.lift+=lift;input.forward+=forward;input.zoom+=zoom
   },
   wheel(delta){
    zoomTarget=clamp(zoomTarget*exp(clamp(delta,-240,240)*.00165),.45,3.8)
   },
   launch(code){
-   if(['KeyW','ArrowUp','KeyR','PageUp'].includes(code))start()
+   return /^(Key[WASDQERFV]|Arrow(Up|Down|Left|Right)|Page(Up|Down))$/.test(code)&&start()
   },
   portrait(draw){
-   animate(0,-1,0,1.22,2.1,0,0,1)
-   patina(1)
+   statuePose()
    bird.position.set(0,0,0);bird.rotation.set(0,0,0)
    try{draw({body:bird})}finally{world.add(bird)}
   },
   get arriving(){return progress<1},
-  get statue(){return progress<.44},
-  get airborne(){return age>=0},
+  get statue(){return age<0&&waking===null},
+  get airborne(){return age>=.5},
   enter(camera,origin){
    approach=camera&&!small?{eye:camera.position.clone(),rotation:camera.quaternion.clone(),start:null}:null
-   queued=false;progress=approach?0:1
+   waking=null;boom=null;progress=approach?0:1
    if(origin)[startX,perchY,startZ]=origin
    world.visible=true;clear();dive=diveControl()
    wide=look=tilt=last=elapsed=phase=bank=pace=climb=0;heading=kind==='redEagle'?PI-1.02:PI-1.42;age=-1;beat=0;cameraDistance=zoomTarget=1
    if(small)age=2.5
+   else statuePose()
+   bird.rotation.set(0,heading,0,'YXZ')
    base=perchY
    bird.position.set(startX,base+.321,startZ)
    return {x:startX,z:startZ,y:base+.321,lens:1,turnFov:45}
@@ -400,15 +411,25 @@ export function goldenEagle(scene,[startX,perchY,startZ],kind='eagle'){
   update(t,c,pilot,obstacles,trees,held,tour,circle=false){
    const dt=last?clamp((t-last)/1000,0,.15):0
    last=t;elapsed+=dt
+   cameraDistance+=(zoomTarget-cameraDistance)*(1-exp(-dt*9))
+   if(boom!=null)boom+=dt*max(3.5,zoomTarget*4)
    if(approach){
     approach.start??=t
     progress=clamp((t-approach.start)/3000,0,1)
-    if(progress===1){approach=null;if(queued)start()}
+    if(progress===1)approach=null
    }
-   world.visible=progress>=.44
-   patina(1-smooth(progress,.66,.9))
-   if(circle)start()
-   if(age>=0)age+=dt
+   if(!small&&age<0){
+    if(waking!==null){
+     waking=min(1,waking+dt/1.2)
+     const life=smooth(waking,0,1),raised=1-smooth(waking,.18,1)
+     patina(1-life)
+     animate(life,-1,0,1.22*raised,2.1+life*PI*2,0,0,raised)
+     if(waking===1){age=0;elapsed=1}
+    }
+    clear()
+    return heading
+   }
+   age+=dt
    const spread=smooth(age,.15,.74),jump=smooth(age,.5,1.22),fly=smooth(age,.78,2.42)
    // Bank back toward the valley before hitting the edge of the survey.
    const margin=min(c.x+11360,6820-c.x,c.z+7300,6250-c.z)
@@ -448,11 +469,9 @@ export function goldenEagle(scene,[startX,perchY,startZ],kind='eagle'){
    else phase+=dt*(6.9+smooth(age,.71,2)*(2.7+beat*2.2)+sin(age*2.5)*.4)
    bird.position.set(x,c.y+.038*beat*sin(phase)+.014*jump*sin(elapsed*2),z)
    bird.rotation.set(0,heading,bank,'YXZ')
-   const arrival=1-smooth(progress,.82,1)
-   if(arrival)animate(elapsed,age,0,1.22,2.1+smooth(progress,.62,.87)*6.28,0,0,arrival)
-   else animate(elapsed,age,bank,beat*(1+.24*spread*(1-smooth(age,1.3,2.3))),phase,climb,smooth(dive.fold,0,1))
+   animate(elapsed,age,bank,beat*(1+.24*spread*(1-smooth(age,1.3,2.3))),phase,climb,smooth(dive.fold,0,1))
    zoomTarget=clamp(zoomTarget*exp(input.zoom*.75),.45,3.8)
-   cameraDistance+=(zoomTarget-cameraDistance)*(1-exp(-dt*9))
+
    clear()
    return heading
   },
@@ -474,7 +493,9 @@ export function goldenEagle(scene,[startX,perchY,startZ],kind='eagle'){
      reach=max(1.27,r-.5);break
     }
    }
-   cam.position.copy(bird.position).addScaledVector(axis,reach)
+   // Retract at once for safety, extend continuously after clearing an obstacle.
+   boom=min(boom??reach,reach)
+   cam.position.copy(bird.position).addScaledVector(axis,boom)
    cam.rotation.set(-depression+.062*follow+.083*wide+.045*follow*(1-wide),azimuth,bank*.09,'YXZ')
    if(approach){
     // Leave the original viewpoint on a high arc, then ease onto the camera boom.

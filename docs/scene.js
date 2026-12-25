@@ -461,12 +461,12 @@ import {traveller} from './travellers.js?v=220'
 import {garage,preview} from './garage.js?v=220'
 import {excursion} from './excursion.js?v=230'
 let tripView,carPicker
-import {goldenEagle} from './eagle.js?v=220'
+import {goldenEagle} from './eagle.js?v=232'
 import {walk,roadStart} from './walk.js?v=383'
 import {groundWalls,buildingParts} from './ground-walls.js?v=221'
 import {handlebars} from './handlebars.js?v=202'
 import {touchDrive} from './touch-drive.js?v=2'
-import {movement,keyboardNavigation} from './movement.js?v=230'
+import {movement,keyboardNavigation} from './movement.js?v=232'
 import {drone,MACH,groundSpeed,margin,cloudBand,flightStart} from './drone.js?v=230'
 import {panels,sightList} from './panels.js?v=210'
 import {clearance,terrainSurface} from './clearance.js?v=366'
@@ -504,7 +504,7 @@ function bridgeGround(x,z){
  const deck=riverDecks?.deck(x,z,true)
  if(deck!=null)return deck
  const detailed=near?.visible&&max(abs(x-baseX),abs(z-baseZ))<1600
- return terrainSurface(roadVertex,x,z,detailed?20:40)+(detailed?.05:0)
+ return terrainSurface(roadVertex,x,z,detailed||parkGrid(x,z)?20:40)+(detailed?.05:0)
 }
 function overBridge(x,z){return !!riverDecks?.at(x,z,2)}
 import {landscape} from './landscape.js?v=356'
@@ -948,7 +948,7 @@ function graphicsSettings(){
 import {roadPainter} from './road-paint.js?v=212'
 let streetsByPath=new Map(),detailMaps
 // Two camera-centred texture levels share the relief, lighting and snow shader.
-import {roadStream} from './road-stream.js?v=212'
+import {roadStream} from './road-stream.js?v=232'
 let streamRoad
 function roadDetail(mat){
  const levels=(touchDevice?[3200,384,112]:[384,112]).map((span,i)=>({
@@ -981,7 +981,7 @@ function roadDetail(mat){
    diffuseColor.rgb*=1.+asphaltMask*grit*.31*(1.-smoothstep(.025,.105,length(fwidth(streetXZ))));
   `)
  }
- return ()=>{
+ return (focusX,focusZ)=>{
   for(let l of levels){
    let {center,map,span}=l,step=span/(quality==='high'?8:5)
    if(keyboard?.moving&&cruise&&span===112)continue
@@ -996,11 +996,11 @@ function roadDetail(mat){
      continue
     }
    }
-   if(map.value&&l.real===on.real&&(flight||dist>span*2.7||max(abs(X-center.value.x),abs(Z-center.value.y))<step))continue
-   const x=round(X/step)*step,z=round(Z/step)*step
+   if(map.value&&l.real===on.real&&(flight||dist>span*2.7||max(abs(focusX-center.value.x),abs(focusZ-center.value.y))<step))continue
+   const x=round(focusX/step)*step,z=round(focusZ/step)*step
    try{
-    const covered=map.value&&l.real===on.real&&max(abs(X-center.value.x),abs(Z-center.value.y))<span*.32
-    if(eagleActive&&streamRoad?.(l,size,x,z,on.real,step,covered))continue
+    const covered=map.value&&l.real===on.real&&max(abs(focusX-center.value.x),abs(focusZ-center.value.y))<span*.32
+    if(cruise&&streamRoad?.(l,size,x,z,on.real,step,covered))continue
     if(map.value?.isDataTexture){map.value.dispose();map.value=null}
     map.value=paint(size,x,z,span,map.value)
     center.value.set(x,z)
@@ -1019,15 +1019,13 @@ function roadDetail(mat){
  }
 }
 let routes,paint,baseX=Infinity,baseZ=Infinity
+import {citySurface,parkGrid} from './city-surface.js?v=232'
 function terrain(){
  roadHeights.fill(NaN)
  const source={city,d,honeyData,roadTags,zebraSites,survey}
  paint=roadPainter(source,on,texture,streetsByPath);renderedReal=true
  if(!touchDevice&&!embedded&&!recovering)streamRoad=roadStream(source)
- const geo=new T.PlaneGeometry(16000,16000,400,400);geo.rotateX(-PI/2);geo.translate(0,0,-1000)
- const p=geo.attributes.position
- for(let i=0;i<p.count;i++)p.setY(i,roadVertex(p.getX(i),p.getZ(i)))
- geo.computeVertexNormals()
+ const geo=citySurface(roadVertex)
  let mat=new T.MeshLambertMaterial({map:paint(2048,0,-1000,16000)})
  ground=new T.Mesh(geo,mat);ground.receiveShadow=true;scene.add(ground)
  near=new T.Mesh(new T.PlaneGeometry(3200,3200,160,160).rotateX(-PI/2),new T.MeshLambertMaterial())
@@ -1060,25 +1058,33 @@ function terrain(){
  }
 }
 function updateNear(preparing=false){
- if(Z>7000||X< -12100||airport&&inAirport(X,Z)){
+ // Yaw moves the map target in a wide arc. Follow the aircraft itself.
+ const x=cruise?.x??X,z=cruise?.z??Z
+ if(z>7000||x< -12100||airport&&inAirport(x,z)){
   near.visible=false
   baseX=baseZ=NaN
   return
  }
  // Don't repaint and upload several megapixel canvases during a keyboard frame.
- if(!modes?.ground&&keyboard?.moving&&Number.isFinite(baseX)&&(!cruise||cam.position.y-height(cam.position.x,cam.position.z)>420||dist>650)){
+ if(!cruise&&!modes?.ground&&keyboard?.moving&&Number.isFinite(baseX)){
   if(max(abs(X-baseX),abs(Z-baseZ))>1200)near.visible=false
   return
  }
  near.visible=true
- if(!touchDevice||(!preparing&&running))detailMaps()
- if(flight||abs(X-baseX)<650&&abs(Z-baseZ)<650)return
- baseX=round(X/400)*400;baseZ=round(Z/400)*400
+ if(!touchDevice||(!preparing&&running))detailMaps(x,z)
+ if(flight||abs(x-baseX)<650&&abs(z-baseZ)<650)return
+ const nextX=round(x/400)*400,nextZ=round(z/400)*400
+ const size=mapSize(mobile.matches?2048:4096)
+ const gap=max(abs(x-baseX),abs(z-baseZ))
+ const streamed=cruise&&gap<1200&&near.material.map?.image.width===size&&
+  streamRoad?.surface(near.material.map,nextX,nextZ,size,on.real)
+ if(streamed===null&&cruise)return
+ baseX=nextX;baseZ=nextZ
  near.position.set(baseX,0,baseZ)
  let geo=near.geometry,p=geo.attributes.position
- for(let i=0;i<p.count;i++)p.setY(i,height(p.getX(i)+baseX,p.getZ(i)+baseZ)+.05)
+ for(let i=0;i<p.count;i++)p.setY(i,roadVertex(p.getX(i)+baseX,p.getZ(i)+baseZ)+.05)
  p.needsUpdate=true;geo.computeVertexNormals();geo.computeBoundingSphere()
- if(!touchDevice)near.material.map=paint(mapSize(mobile.matches?2048:4096),baseX,baseZ,3200,near.material.map)
+ if(!touchDevice&&!streamed)near.material.map=paint(size,baseX,baseZ,3200,near.material.map)
 }
 function windows(){
  const [tx,c]=texture(512),[lit,l]=texture(512),off=[]
@@ -1587,8 +1593,8 @@ function forest(){
  plants=canopy.meshes
  treeView=visibleTrees(plants,upload)
 }
-function grow(){
- const arm=modes?.ground?0:dist*cos(pitch)
+function grow(X,Z){
+ const arm=modes?.ground||cruise?0:dist*cos(pitch)
  const ex=X+arm*sin(yaw),ez=Z+arm*cos(yaw)
  const step=dist>560?180:dist>210?85:touchDevice?34:52
  if(hypot(X-px,Z-pz)<step&&abs(dist-pd)<max(90,pd*.3)&&
@@ -1658,7 +1664,8 @@ function grow(){
   const local=x>-275&&x<146&&z>205&&z<895?lowerParkCanopy(x,z,s):null
   const kind=local?.kind??speciesAt(x,z,s),h=local?.height??6+(s%31)*.32
   const range=dist>560?r:min(r,(x-ex)**2+(z-ez)**2)
-  canopy.draw(put,obstacles,x,height(x,z),z,kind,s,h,range,on.real)
+  const root=parkGrid(x,z)?terrainSurface(roadVertex,x,z,20):height(x,z)
+  canopy.draw(put,obstacles,x,root,z,kind,s,h,range,on.real)
  }
  treeView.reset();upload(...plants);needsShadow=true
 }
@@ -2440,11 +2447,11 @@ async function setup(){
  cottage(art,height)
  art.finish()
  if(streamRoad&&art.eaglePerch){
-  const [x,,z]=art.eaglePerch,arm=85*cos(.21),yaw=PI-1.42
+  const [x,,z]=art.eaglePerch
   for(const span of quality==='low'?[384]:[384,112]){
    const step=span/(quality==='high'?8:5)
    streamRoad.prepare(mapSize(mobile.matches?1024:span===112?2048:1536),
-    round((x-arm*sin(yaw))/step)*step,round((z-arm*cos(yaw))/step)*step,span,on.real)
+    round(x/step)*step,round(z/step)*step,span,on.real)
   }
  }
  updateClocks=cityClocks(stationHands(scene,atlas.keys.get('p5').n,'Октябрьские ванны'),art.updateCalendar)
@@ -2545,7 +2552,7 @@ function frame(t){
   refresh()
  }
  if(eagleActive){
-  const circle=birdKey!=='woodpecker'&&!demo&&!drag&&!held&&!keyboard.moving&&!$('dialog').open&&t-activityAt>9000
+  const circle=eagle.airborne&&birdKey!=='woodpecker'&&!demo&&!drag&&!held&&!keyboard.moving&&!$('dialog').open&&t-activityAt>9000
   yaw=eagle.update(t,cruise,pilot,obstacles,on.trees,keyboard.diveHeld,demo?.eagleCommand,circle)
   if(circle)$('#tip').hidden=true
   X=cruise.x-dist*cos(pitch)*sin(yaw)
@@ -2558,7 +2565,7 @@ function frame(t){
  const changing=!!lightingChange
  if(changing)advanceLighting(t)
  if(!dirty&&(following||((flying||groundMode)&&nearRadius&&t-tagTime>=90)))drawTags(t)
- if(dirty){pins(on.lights?night:0);grow();camera()}
+ if(dirty){pins(on.lights?night:0);grow(cruise?.x??X,cruise?.z??Z);camera()}
  else if(tripView.animating)camera()
  if(flying||modes?.ground){
   showSpeed(sampleSpeed(t,carTrip?{x:X,z:Z}:eagleActive?cruise:tripView.position??cam.position,rider?bridgeGround:height))
@@ -2612,7 +2619,7 @@ function frame(t){
   if(!dirty&&moved&&(chosen===pin.i||on.tagsight)&&t-tagTime>=80)drawTags(t)
  }
  if(dirty){updateNear();lights();drawTags(t)}
- if(dirty||changing)art.update(X,Z,dist,{...on,bronzeEagle:!eagleActive||birdKey!=='eagle'||eagle.statue,redEagle:!eagleActive||birdKey!=='redEagle'||eagle.statue},night,exposure.buildingLight,exposure.late,viewRange)
+ if(dirty||changing)art.update(cruise?.x??X,cruise?.z??Z,dist,{...on,bronzeEagle:!eagleActive||birdKey!=='eagle',redEagle:!eagleActive||birdKey!=='redEagle'},night,exposure.buildingLight,exposure.late,viewRange)
  dirty=false
  trains(t*.001)
  herds(t*.001,cam.position,on.trees)
@@ -4017,7 +4024,7 @@ async function travel(id,landing){
    speed.min=launchPoint?10:30;speed.max=launchPoint?60:100;speed.step=10;speed.value=speed.max
    speed.dispatchEvent(new Event('input',{bubbles:true}))
    previousTip=$('#tip').textContent
-   $('#tip').textContent='Вверх — W / ↑ / R · Вниз — S / ↓ · Поворот — Q / E · Пике — F'
+   $('#tip').textContent=launchPoint?'Вверх — W / ↑ / R · Вниз — S / ↓ · Поворот — Q / E · Пике — F':'После подлёта нажмите WASD или стрелку, чтобы оживить орла'
    $('#tip').hidden=innerWidth<1560
   }
   if(!expandedMap())await toggleScreen()
@@ -4139,7 +4146,11 @@ function idleFrame(t){
  if(demo){
   const dt=clamp((t-demo.last)/1000,0,.10)
   demo.last=t
-  if(eagleActive&&eagle.arriving)return
+  if(eagleActive){
+   if(eagle.arriving)return
+   if(eagle.statue)eagle.launch('KeyW')
+   if(!eagle.airborne)return
+  }
   if(demo.auto&&dt){
    const ground=modes.ground
    const cmd=ground?demo.auto(dt,X,Z,yaw,pilot.kph):demo.auto(dt,cruise,yaw,pilot.kph,height)
@@ -4351,6 +4362,7 @@ function interact(){
  }
  modes=movement(world,{drone,eagle:()=>({move:input=>eagle.move(input)}),ground:w=>walk(w,null)})
  keyboard=keyboardNavigation({$,cv,modes,attitude,refresh,
+  eagleWaiting:()=>eagleActive&&eagle.statue&&!eagle.arriving,
   mapPan(dx,dy){const scale=innerHeight*.63;pan(dx*scale,dy*scale)},
   flying:()=>flying,plane:()=>flying&&airMode==='plane',returning:()=>flying&&(airMode==='drone'||airMode==='quad')&&cruise?.returning,riding:()=>!!rider,walking:()=>groundMode==="walk",
   busy:()=>flight||demo||(glide&&!glide.rotation),wake,signal,canSignal:()=>!!rider,
@@ -4359,8 +4371,7 @@ function interact(){
    if(airportTrip?.trip)airportTrip.stop()
    if(groundMode==="walk"){horn?.wake();passerbySpeech?.wake()}
    if(eagleActive){
-    eagle.launch(code)
-    if(['KeyW','ArrowUp','KeyR','PageUp'].includes(code))$('#tip').hidden=true
+    if(eagle.launch(code))$('#tip').hidden=true
    }
    stopMotion();finishLayerTransition();flight=null},holdAltitude})
  carControls=touchDrive({
