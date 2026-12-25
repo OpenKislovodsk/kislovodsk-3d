@@ -379,6 +379,21 @@ function ordzhonikidze(art,b,id,base,top,height){
   const step=h/b[2]
   f.box(0,h-.19,.12,l+.13,.48,.44,ivory)
   f.box(0,.38,.12,l,1.3,.26,'#ad9b82')
+  if(id===1548&&l>16){
+   // Рустованная нижняя часть и открытая галерея лечебного корпуса.
+   for(let row=0;row<5;row++){
+    for(let i=0;i<=n*2;i++){
+     const x=(i+row%2*.5-n)*pitch*.5
+     if(Math.abs(x)+pitch*.24>l*.5)continue
+     f.box(x,.24+row*.42,.18,pitch*.49,.39,.22,row%2?'#b49a74':'#c2a981')
+    }
+   }
+   f.box(0,h-.46,.97,l+.13,.34,1.96,ivory)
+   f.box(0,h-3.16,.83,l,.25,1.67,stone)
+   for(let i=0;i<=n;i++)f.box((i-n/2)*pitch,h-1.82,1.62,.31,2.65,.34,ivory)
+   f.box(0,h-2.32,1.64,l,.09,.1,wood)
+   f.box(0,h-2.72,1.64,l,.08,.1,wood)
+  }
   if(main){
    f.box(0,h+2.44,.68,l+.58,.3,1.74,ivory)
    f.box(0,h+.25,.63,l,.47,1.36,stone)

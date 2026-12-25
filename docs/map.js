@@ -1,8 +1,9 @@
-import {translatePlace} from './place-languages.js?v=2'
+import {translatePlace} from './place-languages.js?v=3'
 import {t,language,distance} from './language.js?v=2'
 import {northPins} from './industrial.js?v=5'
+import {prepareDistrict,districtPins} from './district-fronts.js?v=4'
 import {prepareAddresses} from './address-buildings.js?v=10'
-import {registerChurches} from './churches.js?v=3'
+import {registerChurches} from './churches.js?v=4'
 import {loadBuildingCoverage,applyBuildingCoverage} from './building-coverage.js?v=1'
 import {addFlatBlocks} from './city-corrections.js?v=207'
 import {addAtlasBuildings,addGastello} from './atlasBuildings.js?v=4'
@@ -102,7 +103,7 @@ function list(){
  ids.some(i=>{
  let [name,x,y,k]=places[i]
  const translated=displayName(name)
- if(q&&!norm(name).includes(q)&&!norm(translated).includes(q))return false
+ if(q&&!norm(name).includes(q)&&!norm(translated).includes(q)&&!norm(places[i][5]||'').includes(q))return false
  let btn=document.createElement('button')
  btn.className='row'+(i===chosen?' on':'')
  btn.innerHTML='<i style="--c:'+colors[k]+'">'+svg(k)+'</i>'
@@ -274,6 +275,8 @@ Promise.all([...base,loadBuildingCoverage()]).then(([raw,p,coverage])=>{
  addFlatBlocks(raw,p)
  registerChurches(raw.b,p)
  prepareAddresses(raw.b,p,true)
+ prepareDistrict(raw.b,p,true)
+ districtPins(p)
  applyBuildingCoverage(raw.b,coverage)
  places=p;places[6][0]='Плаза СПА';data=prepare(raw)
  chosen=6;X=p[6][1];Y=p[6][2];S=mobile.matches?1.8:3.2

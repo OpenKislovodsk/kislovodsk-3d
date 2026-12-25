@@ -1,6 +1,15 @@
 // Display names only. Keep the original names and IDs in the atlas and search index.
 // Each row contains the Russian name, English, Simplified Chinese and Turkish.
 const labels = new Map()
+
+addLabels(`
+Мемориал «Солдатам Родины»|Soldiers of the Motherland Memorial|祖国战士纪念碑|Vatan Askerleri Anıtı
+Пансионат «Фаворит»|Favorit Guesthouse|法沃里特旅馆|Favorit Pansiyonu
+Отель «Райгонд»|Raigond Hotel|赖贡德酒店|Raigond Oteli
+Ресторанный комплекс «Юлий Цезарь»|Julius Caesar Restaurant|尤利乌斯·凯撒餐厅|Jül Sezar Restoranı
+Дача Твалчрелидзе|Tvalchrelidze Villa|特瓦尔奇列利泽别墅|Tvalçrelidze Köşkü
+Дружба-Ростов|Druzhba-Rostov|友谊罗斯托夫|Druzhba-Rostov
+`)
 function addLabels(rows) {
  for (const row of rows.trim().split('\n')) {
   const [name, en, zh, tr] = row.split('|')

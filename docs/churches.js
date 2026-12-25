@@ -219,6 +219,15 @@ function luke(p){
  gable(p,5.69,6.2,8.59,1.18,sand,cream)
  p.part('pyr',0,6.7,6.77,6.03,1.22,4,tile)
  arch(p,0,4.14,8.47,1.93,cream,.3)
+ for(const sign of [-1,1]){
+  const pier=p.frame(sign*2.07,0,8.52)
+  pier.box(0,2.09,0,.53,4.22,.54,cream)
+  for(const y of [.19,3.89,4.16])pier.box(0,y,.03,.68,.21,.69,white)
+  p.box(sign*.64,1.55,5.48,1.21,2.95,.19,'#624333')
+  p.box(sign*.13,1.42,5.61,.067,.55,.08,gold)
+ }
+ p.box(0,3.16,5.52,2.46,.16,.22,cream)
+ for(const y of [7.14,9.72])p.box(0,y,5.31,6.63,.19,.32,cream)
  steps(p,8.28,4.76,1.46,9)
 }
 function paneBlue(p,x,z){

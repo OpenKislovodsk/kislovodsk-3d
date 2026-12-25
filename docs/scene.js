@@ -1,6 +1,6 @@
 import {setProgress as progress} from './loader/loader.js?v=1'
 import {t,language,distance} from './language.js?v=2'
-import {translatePlace} from './place-languages.js?v=2'
+import {translatePlace} from './place-languages.js?v=3'
 import {mobileStartup,recoverGraphics} from './graphics-recovery.js?v=3'
 import {mapGestures} from './map-gestures.js?v=1'
 import {PackedValues} from './packed-values.js?v=1'
@@ -9,8 +9,9 @@ import {marketFacades} from './market-facades.js?v=2'
 import {shaumyanFront,polyClinicFront,greenPark} from './shaumyan-clinic.js?v=1'
 import {industrialStyle,industrialFront,northPins} from './industrial.js?v=5'
 import {yarEstateBuildings,renderYarEstate} from './yar-estate.js?v=1'
+import {districtStyles,districtFront,districtTreeClear,prepareDistrict,districtPins} from './district-fronts.js?v=4'
 import {addressStyles,prepareAddresses,addressFront,sevenStars,stoneFront} from './address-buildings.js?v=10'
-import {churchBuildings,registerChurches,renderChurches} from './churches.js?v=3'
+import {churchBuildings,registerChurches,renderChurches} from './churches.js?v=4'
 import {addBlocks,blockStyle,blockDetails} from './city-corrections.js?v=207'
 import {pedestrianSpeech} from './pedestrianSpeech.js?v=3'
 import {fountainSound} from './fountainSound.js?v=6'
@@ -163,7 +164,7 @@ import {kirMid} from './kirMid.js?v=1'
 import {kirSouth} from './kirSouth.js?v=1'
 import {zanBays,zanWalks,paintZan,zanStreet,zanRoof,zanWall,prepareZan} from './zanStreet.js?v=1'
 import {zanWest} from './zanWest.js?v=1'
-import {zanPark} from './zanPark.js?v=1'
+import {zanPark} from './zanPark.js?v=3'
 import {zanCourt} from './zanCourt.js?v=1'
 import {medBays,medWalks,paintMed,medStreet,medRoof,medWall,prepareMed} from './medStreet.js?v=1'
 import {medNorth} from './medNorth.js?v=1'
@@ -208,7 +209,7 @@ import {profWest} from './profWest.js?v=1'
 import {prepareZhuk,zhukBays,zhukWalks,paintZhuk,zhukStreet} from './zhukStreet.js?v=1'
 import {zhukEast} from './zhukEast.js?v=1'
 import {zhukMid} from './zhukMid.js?v=1'
-import {zhukWest} from './zhukWest.js?v=1'
+import {zhukWest} from './zhukWest.js?v=2'
 import {dobBays,dobWalks,paintDob,dobStreet} from './dobStreet.js?v=1'
 import {dobEast} from './dobEast.js?v=1'
 import {dobCourt} from './dobCourt.js?v=1'
@@ -559,7 +560,7 @@ let updateEarth
 const seasons=['summer','winter','spring','fall']
 const seasonMonths={spring:3,summer:6,fall:9,winter:0}
 let sky,weather,pins,season='summer',winter=false
-import {register} from './catalog.js?v=352'
+import {register} from './catalog.js?v=353'
 import {miraBuildings,miraQuarter,paintMiraQuarter} from './mira-quarter.js?v=3'
 import {krepostMuseum,museumGatePassage} from './krepost-museum.js?v=2'
 import {krepostSanatorium,krepostBuildings} from './krepost-sanatorium.js?v=3'
@@ -575,8 +576,8 @@ import {cottage} from './cottage.js?v=113'
 import {pobedy124} from './pobedy124.js?v=1'
 import {pobedy134} from './pobedy134.js?v=1'
 import {pobedy157Style,pobedy157Front,pobedy157Grade} from './pobedy157.js?v=1'
-import {prepareLeninSanatoria,leninSanatoria,leninSanatoriaGrade,leninSanatoriumBuildings} from './leninSanatoria.js?v=1'
-import {prepareClassicSanatoria} from './classicSanatoria.js?v=2'
+import {prepareLeninSanatoria,leninSanatoria,leninSanatoriaGrade,leninSanatoriumBuildings} from './leninSanatoria.js?v=2'
+import {prepareClassicSanatoria} from './classicSanatoria.js?v=3'
 import {prepareVillaSanatoria,villaSanatoriumGrade,villaSanatoriumClear} from './villaSanatoria.js?v=1'
 import {prepareHillsideSanatoria,hillsideSanatoriaGrade,hillsideSanatoria,hillsideBuildings} from './hillsideSanatoria.js?v=1'
 import {prepareCentralResorts,centralResortGrade} from './centralResorts.js?v=4'
@@ -593,7 +594,7 @@ import {raduga,radugaClear} from './raduga.js?v=2'
 import {prepareMoscowJinal,moscowJinalGround,moscowJinalGrade,moscowJinalClear} from './moscowJinal.js?v=8'
 import {jinalStreet,paintJinalStreet} from './jinalStreet.js?v=1'
 import {prepareElectronicsNarzan,paintElectronicsNarzan,electronicsNarzanClear,electronicsNarzanGrade,electronicsNarzanBlocked,electronicsNarzanWater} from './electronicsNarzan.js?v=4'
-import {prepareResortCampus,leonidovGrade,leonidovClear} from './resort-campus.js?v=4'
+import {prepareResortCampus,leonidovGrade,leonidovClear} from './resort-campus.js?v=5'
 import {readAsset,readImage} from './asset-store.js?v=1'
 import {cableway} from './cableway.js?v=1'
 let updateCable
@@ -2002,8 +2003,6 @@ function buildings(){
   if(id===3521){k=city.b[id][0]='hotel';city.b[id][2]=f=5;city.b[id][1]=h=17.8}
   if(id===3540||id===15480||id===7948){city.b[id][2]=f=2;city.b[id][1]=h=6.8}
   // Велинградская, Лазо и Клары Цеткин, видимые с улицы этажи.
-  if(id===154||id===228){city.b[id][2]=f=5;city.b[id][1]=h=15.9}
-  if(id===1658||id===1650||id===1651){city.b[id][2]=f=2;city.b[id][1]=h=6.8}
   if(id===2572||id===2591){city.b[id][2]=f=4;city.b[id][1]=h=13.2}
   if(id===3762||id===14515||id===11767){city.b[id][2]=f=1;city.b[id][1]=h=3.85}
   if(id===15665){city.b[id][2]=f=1;city.b[id][1]=h=4.4}
@@ -2046,6 +2045,7 @@ function buildings(){
    base=height(datum.x,datum.z);top=base+h;low=min(low,base-1)
   }
   if(id===3124)top=base+6.7
+  const district=districtStyles.get(id)
   const address=addressStyles.get(id)
   const industry=industrialStyle(id,city.b[id])
   const block=blockStyle(title)
@@ -2078,7 +2078,7 @@ function buildings(){
    else if(id!==1569&&id!==1567)dress(art,entry,city.b[id],id,base,top,height,d.r,city.b)
   }
   const pobedyStyle=pobedy157Style[id]
-  const localRoof=({12588:'#687d80',4275:'#765347'})[id]??industry?.roof??address?.roof??block?.roof??pobedyStyle?.roof??upperKutFinishes[id]?.roof??({3666:'#787a77',2:'#7d8587',9:'#bcbdb8',1782:'#284e87',2569:'#687777',[terminalBuilding]:'#7e8683'})[id]??engelsStyle?.roof??osipStyle?.roof??({12062:'#724335',7894:'#6f5651',7895:'#94374e',7896:'#756460',16435:'#777573',16436:'#85847c',7902:'#a4503c',1569:"#7d3036",1567:"#686568"})[id]??villaRoofs[id]??(id===1752?'#74665e':id===3578?'#684537':id===3524?'#777974':lakeRoof[id]??ostRoof[id]??kirRoof[id]??zanRoof[id]??medRoof[id]??octRoof[id]??erRoof[id]??lomRoof[id]??podRoof[id]??(id===16589?'#ad4134':voyRoof(id))),localWall=({2581:'#914c39',2679:'#b1a092',2680:'#ae977b',12588:'#c6c0ad',3124:'#cda98e',198:'#e6dfd0'})[id]??industry?.wall??address?.wall??pobedyStyle?.wall??upperKutFinishes[id]?.wall??engelsStyle?.wall??osipStyle?.wall??({2:'#b0b4b1',9:'#e7e6df',[terminalBuilding]:'#969c9a',12062:'#f5f2e4',7894:'#afa394',7895:'#eee7d8',7896:'#b8b5a7',16435:'#eee9e0',1569:"#b54d58",1567:"#bcb0a1"})[id]??villaWalls[id]??(id===1752?'#f3ede4':kolColors[id]??clinicColors[id]??mirColors[id]??(id===7918?'#dd9a67':id===15662?'#d6b061':id===1642?'#e4d9bf':lakeWall[id]??ostWall[id]??kirWall[id]??zanWall[id]??medWall[id]??octWall[id]??erWall[id]??lomWall[id]??podWall[id]??voyWall(id)))
+  const localRoof=({12588:'#687d80',4275:'#765347'})[id]??industry?.roof??district?.roof??address?.roof??block?.roof??pobedyStyle?.roof??upperKutFinishes[id]?.roof??({3666:'#787a77',2:'#7d8587',9:'#bcbdb8',1782:'#284e87',2569:'#687777',[terminalBuilding]:'#7e8683'})[id]??engelsStyle?.roof??osipStyle?.roof??({12062:'#724335',7894:'#6f5651',7895:'#94374e',7896:'#756460',16435:'#777573',16436:'#85847c',7902:'#a4503c',1569:"#7d3036",1567:"#686568"})[id]??villaRoofs[id]??(id===1752?'#74665e':id===3578?'#684537':id===3524?'#777974':lakeRoof[id]??ostRoof[id]??kirRoof[id]??zanRoof[id]??medRoof[id]??octRoof[id]??erRoof[id]??lomRoof[id]??podRoof[id]??(id===16589?'#ad4134':voyRoof(id))),localWall=({2581:'#914c39',2679:'#b1a092',2680:'#ae977b',12588:'#c6c0ad',3124:'#cda98e',198:'#e6dfd0'})[id]??industry?.wall??district?.wall??address?.wall??pobedyStyle?.wall??upperKutFinishes[id]?.wall??engelsStyle?.wall??osipStyle?.wall??({2:'#b0b4b1',9:'#e7e6df',[terminalBuilding]:'#969c9a',12062:'#f5f2e4',7894:'#afa394',7895:'#eee7d8',7896:'#b8b5a7',16435:'#eee9e0',1569:"#b54d58",1567:"#bcb0a1"})[id]??villaWalls[id]??(id===1752?'#f3ede4':kolColors[id]??clinicColors[id]??mirColors[id]??(id===7918?'#dd9a67':id===15662?'#d6b061':id===1642?'#e4d9bf':lakeWall[id]??ostWall[id]??kirWall[id]??zanWall[id]??medWall[id]??octWall[id]??erWall[id]??lomWall[id]??podWall[id]??voyWall(id)))
   if(localRoof)roof.set(localRoof)
   if(localWall)color.set(localWall)
   const wallTone=['#e3dbca','#c4b8aa','#e4dfd4','#cac1ae','#d2b7a0','#d3cabe','#ded6c9']
@@ -2090,7 +2090,7 @@ function buildings(){
   }
   let begin=g.rgb.length
   const tris=T.ShapeUtils.triangulateShape(pts,[])
-  if(id===2581||id===2679||id===2680||id===12588||id===3271||id===15652||id===3666||id===1760||(industry&&!industry.house)||address?.flat||block||tower||id===2||id===9||pobedyStyle?.flat||id===terminalBuilding||engelsStyle?.flat||(entry&&id!==3169&&id!==3544)||rounded||lakeWall[id]||clinicColors[id]||mirColors[id]||id===7918||id===15662||id===1642||id===4564||id===6186||id===3469){
+  if(id===2581||id===2679||id===2680||id===12588||id===3271||id===15652||id===3666||id===1760||(industry&&!industry.house)||district?.flat||address?.flat||block||tower||id===2||id===9||pobedyStyle?.flat||id===terminalBuilding||engelsStyle?.flat||(entry&&id!==3169&&id!==3544)||rounded||lakeWall[id]||clinicColors[id]||mirColors[id]||id===7918||id===15662||id===1642||id===4564||id===6186||id===3469){
    for(const tri of tris)for(const j of tri)vertex(pts[j],top,0,0,roof)
   }else{
    roofscape(pts,tris,id,address&&!address.flat?'other':k,address&&!address.flat?3:f,(p,h)=>vertex(p,top+h,0,0,roof))
@@ -2098,7 +2098,7 @@ function buildings(){
   for(let i=begin;i<g.rgb.length;i+=9)g.ids.push(id)
   g.roofs.push([begin,g.rgb.length,roof,new C(localRoof??(id===8659||id===8660||id===8684?'#a4a5a2':id===8617?'#764d3a':id===8561?'#797c7b':id===8556?'#938a7b':id===8831?'#ad4932':id===8832||id===8833?'#979da2':entry?roofs[id]||'#'+entry.roof:roofTone(id,a)))])
   if(id===2)pobedy124(art,city.b[id],base,top,height)
-  const customEdges=[2581,2679,2680].includes(id)?stoneFront(art,city.b[id],id,base,top):id===3124?greenPark(art,city.b[id],base,top,height)
+  const customEdges=district&&id!==2680?districtFront(art,city.b[id],id,base,top):[2581,2679,2680].includes(id)?stoneFront(art,city.b[id],id,base,top):id===3124?greenPark(art,city.b[id],base,top,height)
    :id===3271||id===15652?shaumyanFront(art,city.b[id],base,top)
    :industry?industrialFront(art,city.b[id],id,base,top,industry):id===3666?sevenStars(art,base,a):address?addressFront(art,id,city.b[id],base,top):block?blockDetails(art,city.b[id],base,top,block):id===9?pobedy134(art,a,base,top,height)
    :pobedyStyle?pobedy157Front(art,id,a,base,top,height)
@@ -2253,7 +2253,7 @@ function grow(){
    if(abs(.251*u-.968*v+26)<10&&abs(.968*u+.251*v+40)<16)continue
   }
   if(abs(x+50)<82&&abs(z+1536)<76&&circusPaving(x,z))continue
-  if(krugozorClear(x,z)||villaSanatoriumClear(x,z))continue
+  if(krugozorClear(x,z)||villaSanatoriumClear(x,z)||districtTreeClear(x,z))continue
   if(hypot(x-710,z+201)<18||hypot(x-143,z-401)<22)continue
   if(hypot(x+170,z+367)<14||hypot(x+25,z+725)<8||hypot(x-921,z+133)<12)continue
   if(hypot(x+295,z+393)<13||abs(x+280)<8&&abs(z+393)<9||abs(x+231)<6&&abs(z+394)<20)continue
@@ -3480,7 +3480,7 @@ function menu(){
   el.onclick=()=>parent===rows&&chosen===i&&places[i][3]==='sight'?clearSight():choose(i,parent===results);parent.append(el)
  }
  const picks=[6,...['lake','view','p12','p5','p0','p1','p2','p3','p4','p7','p8','s34','p15','mosque','p10','p13','p14','p11','p21','p17','castle','honey-falls','smallCascade','s16','r43','p9','p16','s113'].map(k=>atlas.keys.get(k).i)]
- for(let t of atlas.records.filter(t=>t.k==='sight'&&t.code!=='ikarus').sort((a,b)=>a.n.localeCompare(b.n,'ru')))if(!picks.includes(t.i))picks.push(t.i)
+ for(let t of atlas.records.filter(t=>t.k==='sight'&&t.code!=='ikarus'&&!atlas.hidden.has(t.i)).sort((a,b)=>a.n.localeCompare(b.n,'ru')))if(!picks.includes(t.i))picks.push(t.i)
  // Append the moving bus without shifting the original numbered landmarks.
  picks.push(atlas.keys.get('ikarus').i)
  const fav=$('#favorites'),rows=document.createElement('div'),pages=document.createElement('div')
@@ -3494,11 +3494,13 @@ function menu(){
   const key=norm(name)
   if(!streets.has(key)||streets.get(key).line.length<line.length)streets.set(key,{name,line,translated:displayName(name)})
  }
- const placeIds=[...new Set([...picks,...atlas.records.map(t=>t.i)]),
+ const placeIds=[...new Set([...picks,...atlas.records.filter(t=>!atlas.hidden.has(t.i)).map(t=>t.i)]),
   ...places.map((p,i)=>i).filter(i=>!atlas.index.has(i)&&!atlas.hidden.has(i))]
  const index=placeIds.map(i=>{
   const rec=atlas.index.get(i),name=places[i][0]
   const aliases=[rec?.alias||'']
+  if(name.includes('Клары Цеткин'))aliases.push(name.replace('Клары Цеткин','К. Цеткин'))
+  if(name.includes('Парковая улица 1А'))aliases.push('Парковая 1А к2 Парковая 1А корпус 2 Парковая 1Ак2')
   if(/собор|церковь|часовня/i.test(name)&&!/мечеть/i.test(name))aliases.push('храм')
   if(rec?.code==='lake')aliases.push('городское озеро старое озеро пляж')
   if(rec?.code==='post')aliases.push('узел связи почтамт почта')
@@ -4726,13 +4728,14 @@ async function start(){
  setBackSchoolHouse(city.b)
  prepareLowerPark(city,d)
  plantPark(city,d,raw)
+ prepareDistrict(city.b,places)
  places=raw.map(([n,x,z,k],i)=>[n,x,z,i===6?'spa':i<22?'sight':k==='pin'?'pin':'sight'])
  for(let p of city.poi)if(!places.slice(0,22).some(q=>hypot(q[1]-p[1],q[2]-p[2])<45&&q[3]===p[3]))places.push([...p])
  let roads=new Set([...d.r,...d.p].map(r=>r[1]))
  for(let p of places)if(roads.has(p[0]))p[3]='street'
  for(let [k,h,f,s,n,a] of city.b)if(n&&/\d/.test(n)&&!n.includes('санатория')){
   let x=0,z=0;for(let i=0;i<a.length-2;i+=2){x+=a[i];z+=a[i+1]}
-  places.push([n,round(2*x/(a.length-2)),round(2*z/(a.length-2)),'pin',s==='f'||s==='r'||s==='local'?f:null])
+  places.push([n,round(2*x/(a.length-2)),round(2*z/(a.length-2)),'pin',s==='f'||s==='r'||s==='local'||s==='model'?f:null])
  }
  const terminalEntry=places.find(p=>p[0]===busTerminal)
  if(terminalEntry)terminalEntry.splice(1,2,...terminalView.slice(0,2))
@@ -4759,6 +4762,7 @@ async function start(){
  addBlocks(city,places)
  registerChurches(city.b,places,atlas)
  prepareAddresses(city.b,places)
+ districtPins(places,atlas)
  applyBuildingCoverage(city.b,await coverage,roofs,atlas.facades)
  if(embedded){
   // Fetch in the background, but keep the heavy geometry build off the first screen.

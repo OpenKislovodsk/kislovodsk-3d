@@ -67,6 +67,35 @@ function objectLinks(object,include3d=false){
  }
  return links
 }
+async function showFronts(){
+ const container=get('fronts')
+ try{
+  const response=await fetch('./district-review.json?v=2')
+  if(!response.ok)throw Error(response.status)
+  const streets=await response.json()
+  container.replaceChildren()
+  for(const [street,rows] of Object.entries(streets).sort(([a],[b])=>a.localeCompare(b,'ru'))){
+   const section=element('details')
+   section.append(element('summary','',street+' · '+format(rows.length)))
+   section.addEventListener('toggle',()=>{
+    if(!section.open||section.querySelector('ul'))return
+    const list=element('ul')
+    for(const [name,floors,status,camera,sources] of rows){
+     const item=element('li')
+     const links=element('div','object-source-links')
+     links.append(sourceLink('В 3D',objectView({camera}),name))
+     for(const [label,url] of sources)links.append(sourceLink(label,url,name))
+     item.append(element('strong','',name),element('span','',(floors?floors+' эт. · ':'')+status),links)
+     list.append(item)
+    }
+    section.append(list)
+   })
+   container.append(section)
+  }
+ }catch{
+  container.textContent='Не удалось загрузить адреса. Обновите журнал.'
+ }
+}
 function showReviewedObjects(){
  const reviews=reviewedObjects(records)
  get('reviewed-objects').hidden=!reviews.length
@@ -312,6 +341,7 @@ async function refresh(){
    get('air-count').textContent=''
    get('air-state').textContent='Не удалось обновить аэропанорамы. Повторите загрузку журнала.'
   }
+  if(!get('fronts').querySelector('details'))await showFronts()
   const latest=await progressRecords()
   if(JSON.stringify(latest)!==JSON.stringify(records)){
    const s=totals(points,latest)

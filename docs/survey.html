@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#234a3e">
 <link rel="stylesheet" href="survey-ui/ds.css">
 <link rel="stylesheet" href="survey-ui/theme.css">
-<link rel="stylesheet" href="survey-ui/journal.css?v=8">
+<link rel="stylesheet" href="survey-ui/journal.css?v=9">
 </head>
 <body>
 <header><div class="wrap">
@@ -48,6 +48,11 @@
   </div>
   <ul id="air-list"></ul>
   <p id="air-empty" hidden>Ракурсов по этим условиям нет.</p>
+ </section>
+ <section class="queues" aria-labelledby="fronts-title">
+  <h2 id="fronts-title">Фасады и этажность</h2>
+  <p>Этажи указаны по модели. У каждой записи есть ракурс в 3D, а при наличии источников — ссылки на снимки и карточки домов. Уличные точки учитываются отдельно.</p>
+  <div id="fronts" class="key-objects">Загружаем адреса…</div>
  </section>
  <section class="queues" id="reviewed-objects" aria-labelledby="reviewed-title" hidden>
   <h2 id="reviewed-title">Проверенные объекты <span id="reviewed-count" class="queue-count"></span></h2>
@@ -89,5 +94,5 @@
  <footer><p id="gitNote" hidden>* Для первых проверок указано время коммита в Git. Остальные записи показывают время сохранения результата.</p>
  <p>Закладки хранятся в этом браузере и не меняют общий прогресс. Журнал обновляется каждую минуту.</p></footer>
 </main>
-<script type="module" src="survey-ui/journal.js?v=12"></script>
+<script type="module" src="survey-ui/journal.js?v=14"></script>
 </body></html>

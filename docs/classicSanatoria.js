@@ -247,6 +247,13 @@ function smenaTower(face,h){
   tower.cyl(side*3.68,h-.2,.82,2.13,.29,ivory)
   tower.cyl(side*3.68,h+.1,.82,2.29,.32,wood)
   tower.box(side*3.68,h*.8,1.79,.18,h*.39,.17,ivory)
+  for(const y of [h*.33,h*.68]){
+   const balcony=tower.frame(side*5.31,y,.12)
+   balcony.box(0,0,.61,2.98,.29,1.48,ivory)
+   balcony.box(0,.91,1.33,2.91,.09,.09,iron)
+   for(let i=-5;i<=5;i++)balcony.box(i*.26,.52,1.33,.045,.82,.06,iron)
+   for(const s of [-1,1])balcony.box(s*1.41,.92,.63,.06,.08,1.49,iron)
+  }
   tower.box(side*3.68,h*.42,1.79,.18,h*.39,.17,ivory)
  }
  for(const y of [h*.27,h*.9])tower.box(0,y,1.93,7.66,.17,.24,ivory)

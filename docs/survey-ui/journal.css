@@ -162,3 +162,8 @@ footer p+p{margin-top:6px}
 #air-list small.fix{color:#8c4900}
 #air-list small.done{color:#12613c}
 #air-list li{align-items:baseline}
+
+#fronts details{border-top:1px solid var(--line);padding:10px 0}
+#fronts summary{font-weight:600;line-height:1.6}
+#fronts li{padding:6px 0}
+#fronts li span{color:var(--muted);font-size:.9rem}

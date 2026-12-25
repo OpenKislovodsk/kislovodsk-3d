@@ -1,4 +1,4 @@
-import {churches} from './churches.js?v=3'
+import {churches} from './churches.js?v=4'
 import {resortViews} from './resortViews.js?v=1'
 import {groceryName,museumSquareName} from './mira-quarter.js?v=2'
 import {ikarusLabel,ikarusView} from './ikarus.js?v=2'
