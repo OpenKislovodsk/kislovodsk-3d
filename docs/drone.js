@@ -1,9 +1,10 @@
-import {clampMap,south,west,plateauWest,labWest,labNorth,labSouth,gumWest,gumNorth,gumSouth} from './jily.js?v=20'
+import {airportWest,airportEast,airportNorth} from './airport.js?v=1'
+import {clampMap,south,west,plateauWest,labWest,labNorth,labSouth,gumWest,gumNorth,gumSouth} from './jily.js?v=21'
 const {max,min,sin,cos,PI}=Math
 const clamp=(v,a,b)=>max(a,min(v,b))
 
 export const MACH=1235 // Fixed reference for horizontal ground speed, km/h.
-export const margin=(x,z)=>Math.max(min(x-gumWest,-x-11360,z-gumNorth,gumSouth-z),min(x+11360,6820-x,z+7300,6250-z),min(x-west,-x,z-6250,south-z),min(x-plateauWest,-x,z-6250,25200-z),min(x-labWest,-x,z-labNorth,labSouth-z))
+export const margin=(x,z)=>Math.max(min(x-airportWest,airportEast-x,z-airportNorth,-7300-z),min(x-6820,airportEast-x,z-airportNorth,-6000-z),min(x-gumWest,-x-11360,z-gumNorth,gumSouth-z),min(x+11360,6820-x,z+7300,6250-z),min(x-west,-x,z-6250,south-z),min(x-plateauWest,-x,z-6250,25200-z),min(x-labWest,-x,z-labNorth,labSouth-z))
 export const cloudBand=(plane,kph)=>plane?max(48,kph/3.6*1.45):max(27,kph/3.6*4.2)
 export function drone({camera,pilot,attitude,quad=()=>false}){
  return {move({right,forward,lift,turn,tilt,zoom,velocity,target,dt,cruising=false}){

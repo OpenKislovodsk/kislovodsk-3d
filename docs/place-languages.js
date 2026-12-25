@@ -3,6 +3,22 @@
 const labels = new Map()
 
 addLabels(`
+Аэропорт Минеральные Воды|Mineralnye Vody Airport|矿水城机场|Mineralnıye Vodı Havalimanı
+Парковка аэропорта Минеральные Воды|Mineralnye Vody Airport parking|矿水城机场停车场|Mineralnıye Vodı Havalimanı otoparkı
+А-157|A-157|A-157|A-157
+Минеральные Воды — Кисловодск|Mineralnye Vody – Kislovodsk|矿水城至基斯洛沃茨克|Mineralnıye Vodı – Kislovodsk
+Развязка с трассой «Кавказ»|Kavkaz Highway interchange|高加索公路立交|Kavkaz otoyolu kavşağı
+АЗС|Petrol station|加油站|Akaryakıt istasyonu
+Железноводский|Zheleznovodsky|热列兹诺沃茨基|Jeleznovodski
+Поворот на Железноводск|Zheleznovodsk turnoff|热列兹诺沃茨克出口|Jeleznovodsk ayrımı
+Поворот на Лермонтов и Пятигорск|Lermontov and Pyatigorsk turnoff|莱蒙托夫和皮亚季戈尔斯克出口|Lermontov ve Pyatigorsk ayrımı
+Поворот на Суворовскую|Suvorovskaya turnoff|苏沃罗夫斯卡娅出口|Suvorovskaya ayrımı
+Поворот на Санамер|Sanamer turnoff|萨纳梅尔出口|Sanamer ayrımı
+Поворот на Ессентуки|Yessentuki turnoff|叶先图基出口|Yessentuki ayrımı
+Свято-Георгиевский женский монастырь|St George Convent|圣乔治女修道院|Aziz Georgi Kadın Manastırı
+Поворот на Ясную Поляну|Yasnaya Polyana turnoff|亚斯纳亚波利亚纳出口|Yasnaya Polyana ayrımı
+Съезд на Ессентуки|Yessentuki exit|叶先图基出口|Yessentuki çıkışı
+Гостевая парковка|Visitor parking|访客停车场|Ziyaretçi otoparkı
 Аликоновка|Alikonovka|阿利科诺夫卡|Alikonovka
 Белореченский|Belorechensky|别洛列琴斯基|Beloreçenski
 Высокогорный|Vysokogorny|维索科戈尔内|Vısokogornıy

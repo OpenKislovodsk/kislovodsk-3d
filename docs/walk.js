@@ -1,4 +1,4 @@
-import {inMap} from './jily.js?v=20'
+import {inMap} from './jily.js?v=21'
 
 // Project the map focus onto a drivable lane. Allow enough straight road
 // for the initial roll and check the whole vehicle, including the bus tail.
@@ -55,7 +55,13 @@ export function roadStart(view,routes,car,blocked,ground,occupied){
 // the tangent of its starting segment and runs into the next abutment.
 function lanePoint(guide,s){
  const {segments}=guide.route
- const segment=segments.find(p=>p.end>=s)??segments.at(-1)
+ let low=0,high=segments.length-1
+ while(low<high){
+  const mid=(low+high)>>1
+  if(segments[mid].end>=s)high=mid
+  else low=mid+1
+ }
+ const segment=segments[low]
  const along=s-segment.start
  return [segment.x+along*segment.dx,segment.z+along*segment.dz]
 }
@@ -206,7 +212,10 @@ export function walk({camera,blocked,ride=()=>null,startCar,blockedOnFoot=blocke
    const vehicle=ride()
    if(vehicle&&dt){
     const steer=Math.max(-1,Math.min(1,turn/dt))
-    if(steer||forward<0)guide=null
+    if(steer||forward<0){
+     if(guide?.airport){guide.manual=true;guide.auto=false}
+     guide=null
+    }
     const speedFactor=1/(1+Math.max(0,pilot.kph-25)*.008)
     const angle=steer*1.55*speedFactor*dt*Math.min(1,5/(vehicle.length||1))
     const steps=Math.ceil(Math.abs(angle)*(vehicle.length||1)/.32)
@@ -227,11 +236,14 @@ export function walk({camera,blocked,ride=()=>null,startCar,blockedOnFoot=blocke
    const steps=Math.ceil(Math.hypot(dx,dz)/.2)
    for(let i=0;i<steps;i++){
     if(guide&&vehicle){
-     const next=guidedBus(guide,pace*forward/steps,vehicle.length)
+     if(guide.finished)break
+     const advance=pace*forward/steps
+     const next=guidedBus(guide,guide.airport?Math.min(advance,guide.route.len-guide.along):advance,vehicle.length)
      if(next){
-      if(blocked.turnBlocked(next.X,next.Z,next.yaw))break
+      if(guide.airport?blocked.airport(next.X,next.Z,next.yaw):blocked.turnBlocked(next.X,next.Z,next.yaw))break
       vehicle.steer=Math.max(-1,Math.min(1,Math.sin(next.yaw-v.yaw)*12))
       guide.along=next.along
+      if(guide.airport&&guide.route.len-guide.along<.001){guide.finished=true;guide.auto=false}
       v.X=next.X;v.Z=next.Z;v.yaw=next.yaw
       continue
      }

@@ -2,7 +2,7 @@ import {t,speedLimit} from './language.js?v=2'
 import {driverPlates} from './vehicle-details.js?v=376'
 import * as T from './three.module.min.js'
 import {readAsset} from './asset-store.js?v=1'
-import {carGeometry} from './vehicles.js?v=376'
+import {carGeometry} from './vehicles.js?v=377'
 import {traveller} from './travellers.js?v=370'
 import {animateVehicleWheels,bindVehicleWheels} from './vehicle-wheels.js?v=369'
 import {articulateIkarus,bindIkarusWheels,ikarusModel,paintIkarus} from './ikarus.js?v=2'
@@ -127,6 +127,14 @@ export function garage(gl,$){
   return {b,load}
  })
  return {
+  async select(car){
+   const button=buttons[cars.indexOf(car)]
+   if(!button)return false
+   await button.load()
+   if(!models.has(car))return false
+   selected=car
+   return true
+  },
   get car(){return selected},
   get model(){return models.get(selected)},
   show(){for(const {load} of buttons)load()},

@@ -237,6 +237,7 @@ export function createParking(group,mobile,lights,crossings,extraBays=[],reserve
     const bays=cells.get(center+i*1024+j)
     if(!bays)continue
     for(const b of bays){
+     if(b.rental?.taken)continue
      const bayRadius=b.showcase?showcaseRadius:radius
      if((b.x-eye.x)**2+(b.z-eye.z)**2>bayRadius*bayRadius)continue
      b.valid??=surface(b,terrain,overBridge)
@@ -280,6 +281,7 @@ export function createParking(group,mobile,lights,crossings,extraBays=[],reserve
   const center=key(x,z)
   for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
    for(const b of cells.get(center+i*1024+j)||[]){
+    if(b.rental?.taken)continue
     const reach=(b.inspection?b.model[1]/2+1.5:4)+(vehicle?vehicle.half+vehicle.w:0)
     if((x-b.x)**2+(z-b.z)**2>reach*reach)continue
     b.valid??=surface(b,terrain,overBridge)

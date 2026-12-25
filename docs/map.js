@@ -1,3 +1,5 @@
+import {roadLabels,airportName} from './airport.js?v=1'
+import {airportOutlines,monasteryOutlines} from './airport-data.js?v=1'
 import {minutkaName,minutkaCenter,minutkaAlias,minutkaApproach} from './minutka.js?v=1'
 import {fallTrail,fallStreams} from './karakaya.js?v=1'
 import {labRoad,labWalk,slabs,labName} from './labyrinth.js?v=1'
@@ -12,8 +14,8 @@ import {castleWater} from './castleGorge.js?v=2'
 import {birchChannel} from './birchWalk.js?v=2'
 import {yanChannel} from './yanovsky.js?v=2'
 import {streams as khasautStreams,houses as khasautHouses} from './khasaut-data.js?v=2'
-import {khasautRoad,khasautStreets,gumRoad,clampMap,road,plateauRoad,plateauPaths,registerJily,honeyRoad} from './jily.js?v=20'
-import {translatePlace} from './place-languages.js?v=16'
+import {khasautRoad,khasautStreets,gumRoad,clampMap,road,plateauRoad,plateauPaths,registerJily,honeyRoad} from './jily.js?v=21'
+import {translatePlace} from './place-languages.js?v=17'
 import {houseLabel,localityAt,streetGroups,withLocality} from './locality.js?v=1'
 import {houseNames} from './locality-houses.js?v=1'
 import {t,language,distance} from './language.js?v=2'
@@ -129,6 +131,10 @@ function list(){
   if(++count>=40)return
  }
  const ids=q?places.map((_,i)=>i):[6,0,1,2,3,4,5,7,8,9,10,11,12,13,14,15,16,17,18,20,21]
+ if(/^(аэропорт|мрв|mrv|минводы|аэропорт минводы|аэропорт минеральные воды)$/.test(q)){
+  const i=places.findIndex(([name])=>name===airportName)
+  if(i>=0)ids.unshift(...ids.splice(i,1))
+ }
  if(/^(станция )?минутка$/.test(q)){
   const i=places.findIndex(([name])=>name===minutkaName)
   if(i>=0)ids.unshift(...ids.splice(i,1))
@@ -376,6 +382,8 @@ Promise.all([...base,loadBuildingCoverage()]).then(([raw,p,honey,coverage])=>{
  castleWater(raw)
  gorgeMap(raw,honey)
  raw.w.push(...honey.rivers.map(line=>['Аликоновка',line.flat()]),...gumStreams.map(([name,,line])=>[name,line]))
+ raw.r.push(...roadLabels)
+ for(const outline of [...airportOutlines.slice(0,2),...monasteryOutlines.slice(1)])raw.b.push([9,outline.flat()])
  raw.r.push(road,plateauRoad,honeyRoad,gumRoad,khasautRoad,...khasautStreets)
  raw.w.push(...khasautStreams.filter(([name])=>name).map(([name,,line])=>[name,line]))
  raw.p.push(...khasautStreams.filter(([name])=>!name).map(([,width,line])=>[width,'',line]))

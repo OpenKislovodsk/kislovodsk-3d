@@ -1,3 +1,4 @@
+import {inAirport,airportWest,airportEast,airportNorth,airportStops,landing} from './airport.js?v=1'
 import {fallStops} from './karakaya.js?v=1'
 import {fallPath} from './karakaya-data.js?v=1'
 import {labLine} from './labyrinth-data.js?v=1'
@@ -28,9 +29,10 @@ export function inHighlands(x,z){
  return z>6250&&z<=south&&x>=(z<=25200?plateauWest:z>=labNorth&&z<=labSouth?labWest:west)&&x<=0
 }
 export function inMap(x,z){
- return inGum(x,z)||x>=-11360&&x<=6820&&z>=-7300&&z<=6250||inHighlands(x,z)
+ return inAirport(x,z)||inGum(x,z)||x>=-11360&&x<=6820&&z>=-7300&&z<=6250||inHighlands(x,z)
 }
 export function clampMap(x,z){
+ if(z< -7300&&x>=airportWest||x>6820&&z< -6000)return [Math.max(airportWest,Math.min(airportEast,x)),Math.max(airportNorth,z)]
  if(x< -11360&&z<=gumSouth)return [Math.max(gumWest,x),Math.max(gumNorth,Math.min(gumSouth,z))]
  if(z>6250&&x<=0){
   if(z>=labNorth&&z<=labSouth)return [Math.max(labWest,x),z]
@@ -104,6 +106,7 @@ const gumStops=[
  [7137,'Смотровая площадка · Гум-Баши',380,.46,'Вид на Верхнюю Мару парковка Гумбаши',[-42973,13716],1.38]
 ]
 export const mountainRoutes=[
+ {prefix:'airport-',points:landing,stops:airportStops},
  {prefix:'jily-',points:line,stops},
  {prefix:'lab-',points:labLine,stops:labStops},
  {prefix:'bermamyt-',points:bermamytLine,stops:plateauStops},
@@ -111,9 +114,9 @@ export const mountainRoutes=[
  {prefix:'gum-',points:gumLine,stops:gumStops},
  {prefix:'khasaut-',points:khasautLine,stops:khasautStops}
 ]
-export function registerJily(places,atlas,hasGum=true,hasHighlands=true){
+export function registerJily(places,atlas,hasGum=true,hasHighlands=true,hasAirport=true){
  for(const {prefix,points,stops} of mountainRoutes){
-  if(prefix==='gum-'&&!hasGum||!hasHighlands&&prefix!=='gum-'&&prefix!=='honey-')continue
+  if(prefix==='airport-'&&!hasAirport||prefix==='gum-'&&!hasGum||!hasHighlands&&prefix!=='gum-'&&prefix!=='honey-'&&prefix!=='airport-')continue
   for(const [index,name,r,p,alias,position,yaw] of stops){
    if(prefix==='honey-'&&index===2341){
     if(!atlas)places.push([name,...position,'pin'])
@@ -128,7 +131,7 @@ export function registerJily(places,atlas,hasGum=true,hasHighlands=true){
    const code=prefix+index
    const rec={code,i,n:name,x,z,r,a,p,k:kind,alias,top:3}
    if(name===telescopeName)rec.top=15
-   if(prefix==='lab-'||fallStops.some(stop=>stop[1]===name)||valleyStops.some(stop=>stop[1]===name)||[hotelName,stationName,universityName,telescopeName].includes(name))rec.panorama=true
+   if(prefix==='airport-'||prefix==='lab-'||fallStops.some(stop=>stop[1]===name)||valleyStops.some(stop=>stop[1]===name)||[hotelName,stationName,universityName,telescopeName].includes(name))rec.panorama=true
    if(name===viewpointName)rec.eye=4.85
    atlas.keys.set(code,rec)
    atlas.index.set(i,rec)

@@ -164,7 +164,7 @@ export function vehicles(parent,mobile,prepareFade){
     distance=pickPoint.distanceTo(pickRay.origin)
    }
    if(!Number.isFinite(distance)||distance<raycaster.near||distance>raycaster.far||best&&distance>=best.distance)continue
-   best={id:name,name:carLabel(name),x,y,z,parked,distance}
+   best={id:name,name:carLabel(name),x,y,z,parked,distance,rental:slot.rental}
   }
   return best
  }
@@ -267,7 +267,7 @@ export function vehicles(parent,mobile,prepareFade){
   function registerPick(mesh,index){
    const slot=picks[hits++]??={}
    slot.x=x;slot.y=y;slot.z=z;slot.yaw=yaw;slot.slope=slope;slot.roll=roll
-   slot.model=model;slot.parked=!!car.parked;slot.mesh=mesh;slot.index=index
+   slot.model=model;slot.rental=car.rental;slot.parked=!!car.parked;slot.mesh=mesh;slot.index=index
   }
   if(alpha>.2&&!car.inspection)registerPick()
   const modelRadius=car.showcase?showcaseRadius:radius

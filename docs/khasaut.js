@@ -1,5 +1,5 @@
 import {khasautLine,khasautBridges,houses,streets,streams,grove} from './khasaut-data.js?v=2'
-import {roadMesh} from './jilyTerrain.js?v=18'
+import {roadMesh} from './jilyTerrain.js?v=19'
 
 const {sin,cos,hypot,atan2,ceil}=Math
 const stones=['#978b75','#776e60','#ab9f8a','#918977','#736f66']

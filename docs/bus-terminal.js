@@ -191,7 +191,7 @@ export function drawTerminal(scene,art,height,city){
    if(i<n)for(const y of [.34,1.29])post.box((right-left)/n/2,y,0,(right-left)/n+.027,.046,.049,iron)
   }
  }
- fence(-73,-20,18.2,'#6c5142')
+ fence(-47,-20,18.2,'#6c5142')
  fence(-15,4,18.2,'#6c5142')
  fence(-17,-8,6.04,'#496358')
  fence(0,13,6.04,'#496358')
