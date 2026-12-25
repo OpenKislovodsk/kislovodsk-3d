@@ -1,4 +1,4 @@
-import {t} from './language.js?v=1'
+import {t} from './language.js?v=2'
 // Keep a tab-local marker only while the first frames are being built. A
 // normal navigation clears it. A WebKit process restart can skip pagehide.
 export function mobileStartup(enabled){

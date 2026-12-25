@@ -4,10 +4,26 @@ export const messages=new Map([
   "Kislovodsk",
   "基斯洛沃茨克",
   "Kislovodsk"]],
- ["Кисловодск · Объёмная карта города",[
-  "Kislovodsk · 3D city map",
-  "基斯洛沃茨克 · 三维城市地图",
-  "Kislovodsk · 3B şehir haritası"]],
+ ["Кисловодск 3D — интерактивная карта города и Курортного парка",[
+  "Kislovodsk 3D — Interactive map of the city and Resort Park",
+  "基斯洛沃茨克 3D — 城市与疗养公园互动地图",
+  "Kislovodsk 3B — Şehir ve Kaplıca Parkı interaktif haritası"]],
+ ["Кисловодск 3D",[
+  "Kislovodsk 3D",
+  "基斯洛沃茨克 3D",
+  "Kislovodsk 3B"]],
+ ["Кисловодск · Плоская карта города",[
+  "Kislovodsk · 2D city map",
+  "基斯洛沃茨克 · 二维城市地图",
+  "Kislovodsk · 2B şehir haritası"]],
+ ["На карте Кисловодска можно найти санатории, гостиницы, улицы и достопримечательности. Пройдите от Нарзанной галереи до Колоннады или посмотрите на Курортный бульвар с высоты.",[
+  "Find health resorts, hotels, streets and landmarks on the Kislovodsk map. Walk from the Narzan Gallery to the Colonnade or see Kurortny Boulevard from above.",
+  "在基斯洛沃茨克地图上查找疗养院、酒店、街道和景点。您可以从纳尔赞矿泉长廊步行至柱廊，或从空中俯瞰疗养区林荫大道。",
+  "Kislovodsk haritasında kaplıca tesislerini, otelleri, sokakları ve görülecek yerleri bulun. Narzan Galerisi’nden Kolonad’a yürüyün veya Kurortnıy Bulvarı’nı yukarıdan izleyin."]],
+ ["В разделе «Слои и терренкуры» доступны пять терренкуров и туристическая тропа национального парка «Кисловодский». Выберите маршрут, чтобы увидеть его на карте и узнать длину.",[
+  "Open Layers and walking trails to explore five health trails and a hiking route in Kislovodsk National Park. Select a trail to see its route and length.",
+  "在“图层和健走路线”中查看基斯洛沃茨克国家公园的五条健走路线和一条徒步小径。选择路线即可查看走向和长度。",
+  "Katmanlar ve yürüyüş yolları bölümünde Kislovodsk Millî Parkı’ndaki beş sağlık parkurunu ve bir doğa yürüyüşü yolunu inceleyin. Güzergâhı ve uzunluğunu görmek için bir rota seçin."]],
  ["Карта Кисловодска",[
   "Map of Kislovodsk",
   "基斯洛沃茨克地图",

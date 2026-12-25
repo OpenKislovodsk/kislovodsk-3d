@@ -1,5 +1,5 @@
 import {translatePlace} from './place-languages.js?v=2'
-import {t,language,distance} from './language.js?v=1'
+import {t,language,distance} from './language.js?v=2'
 import {northPins} from './industrial.js?v=5'
 import {prepareAddresses} from './address-buildings.js?v=10'
 import {registerChurches} from './churches.js?v=3'

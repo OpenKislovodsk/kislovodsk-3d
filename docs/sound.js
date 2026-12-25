@@ -1,4 +1,4 @@
-import {t} from './language.js?v=1'
+import {t} from './language.js?v=2'
 const {min,max,hypot,sin,cos}=Math
 const unit=v=>max(0,min(1,v))
 const channels=[

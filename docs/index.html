@@ -1,9 +1,144 @@
 <!doctype html>
-<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
-<title>Кисловодск · Объёмная карта города</title>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Кисловодск 3D — интерактивная карта города и Курортного парка</title>
+<meta name="description" content="Найдите улицы, санатории и достопримечательности Кисловодска на 3D-карте. Пройдите по Курортному бульвару и посмотрите терренкуры национального парка.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://kislovodsk.net/">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon-96.png" type="image/png" sizes="96x96">
+<link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
+<meta name="theme-color" content="#234a3e">
+<link rel="manifest" href="site.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:site_name" content="Кисловодск 3D">
+<meta property="og:url" content="https://kislovodsk.net/">
+<meta property="og:title" content="Кисловодск 3D — интерактивная карта города и Курортного парка">
+<meta property="og:description" content="Найдите улицы, санатории и достопримечательности Кисловодска на 3D-карте. Пройдите по Курортному бульвару и посмотрите терренкуры национального парка.">
+<meta property="og:image" content="https://kislovodsk.net/og-kislovodsk.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Курортный бульвар, музыкальный фонтан и колесо обозрения на 3D-карте Кисловодска">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Кисловодск 3D — интерактивная карта города и Курортного парка">
+<meta name="twitter:description" content="Найдите улицы, санатории и достопримечательности Кисловодска на 3D-карте. Пройдите по Курортному бульвару и посмотрите терренкуры национального парка.">
+<meta name="twitter:image" content="https://kislovodsk.net/og-kislovodsk.jpg">
+<meta name="twitter:image:alt" content="Курортный бульвар, музыкальный фонтан и колесо обозрения на 3D-карте Кисловодска">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://kislovodsk.net/#website",
+      "url": "https://kislovodsk.net/",
+      "name": "Кисловодск 3D",
+      "inLanguage": [
+        "ru",
+        "en",
+        "zh-Hans",
+        "tr"
+      ]
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://kislovodsk.net/#page",
+      "url": "https://kislovodsk.net/",
+      "name": "Кисловодск 3D — интерактивная карта города и Курортного парка",
+      "description": "Найдите улицы, санатории и достопримечательности Кисловодска на 3D-карте. Пройдите по Курортному бульвару и посмотрите терренкуры национального парка.",
+      "inLanguage": "ru",
+      "isPartOf": {
+        "@id": "https://kislovodsk.net/#website"
+      },
+      "mainEntity": {
+        "@id": "https://kislovodsk.net/#map"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://kislovodsk.net/#preview"
+      }
+    },
+    {
+      "@type": "Map",
+      "@id": "https://kislovodsk.net/#map",
+      "name": "Кисловодск 3D",
+      "url": "https://kislovodsk.net/",
+      "description": "Найдите улицы, санатории и достопримечательности Кисловодска на 3D-карте. Пройдите по Курортному бульвару и посмотрите терренкуры национального парка.",
+      "inLanguage": [
+        "ru",
+        "en",
+        "zh-Hans",
+        "tr"
+      ],
+      "image": {
+        "@id": "https://kislovodsk.net/#preview"
+      },
+      "spatialCoverage": {
+        "@type": "City",
+        "name": "Кисловодск",
+        "containedInPlace": {
+          "@type": "AdministrativeArea",
+          "name": "Ставропольский край",
+          "containedInPlace": {
+            "@type": "Country",
+            "name": "Россия"
+          }
+        }
+      },
+      "about": [
+        {
+          "@type": "Place",
+          "name": "Курортный бульвар"
+        },
+        {
+          "@type": "Place",
+          "name": "Нарзанная галерея"
+        },
+        {
+          "@type": "Place",
+          "name": "Колоннада"
+        },
+        {
+          "@type": "Place",
+          "name": "Национальный парк «Кисловодский»"
+        }
+      ]
+    },
+    {
+      "@type": "ImageObject",
+      "@id": "https://kislovodsk.net/#preview",
+      "contentUrl": "https://kislovodsk.net/og-kislovodsk.jpg",
+      "width": 1200,
+      "height": 630,
+      "caption": "Курортный бульвар, музыкальный фонтан и колесо обозрения на 3D-карте Кисловодска"
+    }
+  ]
+}
+</script>
 <link rel="stylesheet" href="style.css?v=350"><link rel="stylesheet" href="scene.css?v=375">
 <link rel="stylesheet" href="loader/loader.css?v=1">
+</head>
 <body>
+<noscript>
+ <style>
+  body {overflow:auto; color:#234a3e; background:#f8f6f1}
+  body > :not(noscript) {display:none!important}
+  .mapOverview {max-width:780px; margin:5vh auto; padding:0 20px; line-height:1.6}
+  .mapOverview img {display:block; width:100%; height:auto; border-radius:12px}
+  .mapOverview a {color:#234a3e; text-decoration:underline}
+ </style>
+ <article class="mapOverview">
+  <h1>Кисловодск 3D — карта города и Курортного парка</h1>
+  <img src="og-kislovodsk.jpg" alt="Курортный бульвар, музыкальный фонтан и колесо обозрения на 3D-карте Кисловодска" width="1200" height="630">
+  <p>На карте Кисловодска можно найти санатории, гостиницы, улицы и достопримечательности. Пройдите от Нарзанной галереи до Колоннады или посмотрите на Курортный бульвар с высоты.</p>
+  <p>В разделе «Слои и терренкуры» доступны пять терренкуров и туристическая тропа национального парка «Кисловодский». Выберите маршрут, чтобы увидеть его на карте и узнать длину.</p>
+  <p>Чтобы открыть интерактивную карту, включите JavaScript в браузере.</p>
+  <a href="survey.html">Журнал сверки улиц и достопримечательностей</a>
+ </article>
+</noscript>
 <canvas tabindex="0" aria-label="Карта Кисловодска. Самолёт летит вперёд автоматически, A и D меняют курс. На квадрокоптере и вертолёте стрелки или WASD задают движение, R и F или Page Up и Page Down меняют высоту, Q и E меняют курс."></canvas>
 <main id="cityLoad">
   <div class="landscape" aria-hidden="true"></div>
@@ -22,7 +157,7 @@
   <div id="status" role="alert" hidden></div>
 </main>
 <div id="ripple" aria-hidden="true"></div><div id="tags"></div><aside class="hide">
-<header><h1>Кисловодск</h1><button id="resetSight" hidden title="Снять выбор достопримечательности" aria-label="Снять выбор достопримечательности">Сбросить</button><button id="fold" aria-label="Свернуть или развернуть меню" aria-expanded="false" aria-controls="foldArea" data-icon="fold"></button></header>
+<header><h1>Кисловодск 3D</h1><button id="resetSight" hidden title="Снять выбор достопримечательности" aria-label="Снять выбор достопримечательности">Сбросить</button><button id="fold" aria-label="Свернуть или развернуть меню" aria-expanded="false" aria-controls="foldArea" data-icon="fold"></button></header>
 <div id="foldArea" inert><div id="content"><div id="controls">
 <div id="layers"></div>
 <div id="favorites" hidden></div>
@@ -195,6 +330,8 @@
 <dialog id="mapHelp" aria-labelledby="helpTitle">
  <div class="helpHead"><h2 id="helpTitle">О карте</h2><button id="close" data-icon="x" aria-label="Закрыть"></button></div>
  <div class="helpBody">
+ <p>На карте Кисловодска можно найти санатории, гостиницы, улицы и достопримечательности. Пройдите от Нарзанной галереи до Колоннады или посмотрите на Курортный бульвар с высоты.</p>
+ <p>В разделе «Слои и терренкуры» доступны пять терренкуров и туристическая тропа национального парка «Кисловодский». Выберите маршрут, чтобы увидеть его на карте и узнать длину.</p>
  <p><a id="surveyLink" target="_blank" rel="noopener" href="survey.html">Журнал сверки улиц</a></p>
  <p>Пешком нажмите R для бега и пробел для прыжка. Запрыгните на крышу движущегося автомобиля для поездки по его маршруту.</p>
   <details open>
@@ -248,7 +385,7 @@
   </details>
  </div>
  <div class="helpContact"><a target="_blank" rel="noopener noreferrer" href="https://github.com/mxmsmnv/kislovodsk-3d">Проект на GitHub</a></div>
-</dialog><script src="icons.js?v=364"></script><script type="module" src="loader/loader.js?v=1"></script><script type="module" src="scene.js?v=388"></script></body></html>
+</dialog><script src="icons.js?v=364"></script><script type="module" src="loader/loader.js?v=2"></script><script type="module" src="scene.js?v=389"></script></body></html>
 
 
 

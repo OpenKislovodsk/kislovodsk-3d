@@ -1,4 +1,4 @@
-import {t} from './language.js?v=1'
+import {t} from './language.js?v=2'
 import * as T from './three.module.min.js'
 
 // NASA Earth Observatory, Blue Marble shaded relief and bathymetry, GIBS EPSG:4326.

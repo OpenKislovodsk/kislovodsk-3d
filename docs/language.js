@@ -1,4 +1,4 @@
-import {messages} from './messages.js?v=1'
+import {messages} from './messages.js?v=2'
 
 const languages={ru:'Русский',en:'English',zh:'简体中文',tr:'Türkçe'}
 const columns={en:0,zh:1,tr:2}
@@ -48,7 +48,7 @@ function staticText(text){
 function translatePage(){
  document.documentElement.lang=language
  const select=document.getElementById('language')
- if(!select)return
+ if(!select||select.options.length)return
  for(const [code,label] of Object.entries(languages)){
   const option=new Option(label,code)
   option.lang=code

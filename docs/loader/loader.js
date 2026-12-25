@@ -1,4 +1,4 @@
-import {language} from '../language.js?v=1'
+import {language} from '../language.js?v=2'
 
 const title = document.querySelector('#cityTitle')
 const progress = document.querySelector('#progress')

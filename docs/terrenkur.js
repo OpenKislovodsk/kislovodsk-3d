@@ -1,4 +1,4 @@
-import {t,distance,language} from './language.js?v=1'
+import {t,distance,language} from './language.js?v=2'
 // Official GPX tracks are a guide layer. Paths on the ground keep their
 // existing alignment and access rules from the map database.
 import {officialTracks} from './terrenkur-data.js?v=1'
