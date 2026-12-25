@@ -1,8 +1,10 @@
+import {stationRoads} from './rail-data.js?v=4'
+import {buildRail} from './rail-terrain.js?v=4'
 import {roadsideHouses,roadsideTrees} from './airport-rural.js?v=1'
 import * as T from './three.module.min.js'
-import {mountainTerrain,roadMesh} from './jilyTerrain.js?v=24'
+import {mountainTerrain,roadMesh} from './jilyTerrain.js?v=28'
 import {airportLine,airportBranches,airportOutlines,monasteryOutlines,airportMore,airportBridges} from './airport-data.js?v=1'
-import {airportAt,airportName,airportRoad,airportBase,airportParking,airportStops,airportWest,airportNorth,airportEast,roadLabels} from './airport.js?v=1'
+import {airportAt,airportName,airportRoad,airportBase,airportParking,airportStops,airportWest,airportNorth,airportEast,roadLabels} from './airport.js?v=5'
 
 const {sin,cos,atan2,PI,hypot}=Math
 export function airportTerrain(bytes){
@@ -270,6 +272,8 @@ export function buildAirport(scene,art,terrain){
  for(let i=0;i<entry.length;i+=2)access.push([entry[i],entry[i+1],airportBase+880])
  strip(access,7,airportParking,false)
  for(let i=0;i<airportLine.length-1;i+=240)strip(airportLine.slice(i,i+241),7.6,airportRoad,true)
+ buildRail(road,art,terrain)
+ for(const [name,width,points] of stationRoads)strip(points,width,name,false)
  for(const [,width,name,points] of airportBranches)strip(points,width,name||airportRoad,false)
  for(let i=0;i<airportLine.length-1;i+=6){
   const [x,z,h]=airportLine[i]

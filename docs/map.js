@@ -1,6 +1,7 @@
 import {addResortPlan} from './resort-roads.js?v=3'
 import {addMaraPlan} from './mara.js?v=6'
-import {roadLabels,airportName} from './airport.js?v=1'
+import {addRailPlan,isStationQuery} from './rail-corridor.js?v=4'
+import {roadLabels,airportName} from './airport.js?v=5'
 import {airportOutlines,monasteryOutlines} from './airport-data.js?v=1'
 import {minutkaName,minutkaCenter,minutkaAlias,minutkaApproach} from './minutka.js?v=1'
 import {fallTrail,fallStreams} from './karakaya.js?v=1'
@@ -16,7 +17,7 @@ import {castleWater} from './castleGorge.js?v=2'
 import {birchChannel} from './birchWalk.js?v=2'
 import {yanChannel} from './yanovsky.js?v=2'
 import {streams as khasautStreams,houses as khasautHouses} from './khasaut-data.js?v=2'
-import {khasautRoad,khasautStreets,gumRoad,clampMap,road,plateauRoad,plateauPaths,registerJily,honeyRoad} from './jily.js?v=26'
+import {khasautRoad,khasautStreets,gumRoad,clampMap,road,plateauRoad,plateauPaths,registerJily,honeyRoad} from './jily.js?v=30'
 import {translatePlace} from './place-languages.js?v=20'
 import {houseLabel,localityAt,streetGroups,withLocality} from './locality.js?v=1'
 import {houseNames} from './locality-houses.js?v=1'
@@ -146,6 +147,8 @@ function list(){
   const i=places.findIndex(([name])=>name===target)
   if(i>=0)ids.unshift(...ids.splice(i,1))
  }
+ const station=places.findIndex(([name])=>isStationQuery(name,q))
+ if(station>=0)ids.unshift(...ids.splice(station,1))
  if(/^(станция )?минутка$/.test(q)){
   const i=places.findIndex(([name])=>name===minutkaName)
   if(i>=0)ids.unshift(...ids.splice(i,1))
@@ -395,6 +398,7 @@ Promise.all([...base,loadBuildingCoverage()]).then(([raw,p,honey,coverage])=>{
  castleWater(raw)
  gorgeMap(raw,honey)
  raw.w.push(...honey.rivers.map(line=>['Аликоновка',line.flat()]),...gumStreams.map(([name,,line])=>[name,line]))
+ addRailPlan(raw)
  raw.r.push(...roadLabels)
  for(const outline of [...airportOutlines.slice(0,2),...monasteryOutlines.slice(1)])raw.b.push([9,outline.flat()])
  raw.r.push(road,plateauRoad,honeyRoad,gumRoad,khasautRoad,...khasautStreets)

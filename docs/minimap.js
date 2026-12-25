@@ -58,6 +58,7 @@ export function miniMap(canvas,city,data,mountainRoads,waterfalls=[],streamsInWe
   layer(city.b,5,'#758084')
   if(zoom>.32)layer(data.p,2,'#acbeaa',2.4)
   else layer(data.p.filter(([,name])=>/ущелье|Медовые водопады/i.test(name)),2,'#acbeaa',2.4)
+  layer(data.t,-1,'#b8bac3',2.1)
   layer(data.r,2,'#f8f6e8',6)
   if(mountainRoads)layer(mountainRoads,2,'#ffce7e',6.6)
   g.beginPath()

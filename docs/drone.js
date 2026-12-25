@@ -1,7 +1,7 @@
 import {resortWest,resortEast,resortNorth,resortSouth} from './resort-roads.js?v=3'
 import {maraWest,maraNorth,maraSouth} from './mara.js?v=6'
-import {airportWest,airportEast,airportNorth} from './airport.js?v=1'
-import {clampMap,south,west,plateauWest,labWest,labNorth,labSouth,gumWest,gumNorth,gumSouth} from './jily.js?v=26'
+import {airportWest,airportEast,airportNorth} from './airport.js?v=5'
+import {clampMap,south,west,plateauWest,labWest,labNorth,labSouth,gumWest,gumNorth,gumSouth} from './jily.js?v=30'
 const {max,min,sin,cos,PI}=Math
 const clamp=(v,a,b)=>max(a,min(v,b))
 

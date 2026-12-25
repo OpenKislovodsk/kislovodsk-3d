@@ -1,3 +1,4 @@
+import {stationRoads,railRoadFixes} from './rail-data.js?v=4'
 import {airportLine,airportCity,airportBranches} from './airport-data.js?v=1'
 
 export const airportName='Аэропорт Минеральные Воды'
@@ -21,9 +22,15 @@ export const returnYaw=PI-terminalAngle
 export const returnWalk=slot=>terminalLot(-69.65+2.7*slot,15.2)
 export const arrivalName='Гостевая парковка · Автовокзал'
 export const landing=[...airportLine.map(p=>p.slice(0,2)),...airportCity.slice(1)]
+const fixes=new Map(railRoadFixes)
+for(const [id,,,axis] of airportBranches){
+ const heights=fixes.get(id)
+ if(heights?.length===axis.length)axis.forEach((p,i)=>p[2]=heights[i])
+}
 export const roadLabels=[
  [7.6,airportRoad,landing.flat()],
  [7,airportParking,[...toLot(180,17.5),...toLot(2,17.5),29529,-35182,29498,-35201,...landing[0]]],
+ ...stationRoads.map(([n,w,p])=>[w,n,p.flatMap(([x,z])=>[x,z])]),
  ...airportBranches.map(([,w,n,p])=>[w,n==='А-157'?airportRoad:n,p.flatMap(([x,z])=>[x,z])])
 ]
 export const airportStops=[
@@ -60,6 +67,7 @@ function index(axis,width,name){
  }
 }
 index(airportLine,7.6,airportRoad)
+for(const [n,w,p] of stationRoads)index(p,w,n)
 for(const [,w,n,p] of airportBranches)index(p,w,n)
 export function airportAt(x,z,extra=0){
  let hit,best=Infinity

@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js'
-import {readAsset} from './asset-store.js?v=1'
+import {readAsset} from './asset-store.js?v=20'
 
 // Read our instanced GLB subset. Reuse studio's unit shapes, lighting,
 // layer switches and collision grid instead of creating one draw per node.

@@ -707,7 +707,7 @@ function kursaal(studio,height){
 }
 import {pumpRooms} from './pumpRooms.js?v=3'
 import {medicMemorial} from './medicMemorial.js?v=2'
-import {stationPlaza} from './railway.js?v=6'
+import {stationPlaza} from './railway.js?v=10'
 function station16(studio,height){
  const wall='#e9d8c8',trim='#fff1cd',roof='#647079',window='#30414c',iron='#b08556'
  studio.level('public',1850)

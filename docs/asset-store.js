@@ -3,7 +3,7 @@
 const base=new URL('.',import.meta.url)
 const maxBytes=64*1024*1024, maxEntry=8*1024*1024
 const maxAge=30*24*60*60*1000
-const binarySizes={'airport-relief.bin':3027028,'gum-relief.bin':5843768,'mara-relief.bin':5032256,'resort-relief.bin':7006012,'honey-access.bin':131242,'jily-relief.bin':6539980,'elevation.bin':1283202,'ridges.bin':553190,'honey-elevation.bin':110142}
+const binarySizes={'airport-relief.bin':5966204,'gum-relief.bin':5843768,'mara-relief.bin':5032256,'resort-relief.bin':7006012,'honey-access.bin':131242,'jily-relief.bin':6539980,'elevation.bin':1283202,'ridges.bin':553190,'honey-elevation.bin':110142}
 const supported=/^(?:(?:cars\/(?:yard\/)?|monuments\/)[\w-]+\.glb|(?:elevation|ridges|honey-elevation|honey-access|jily-relief|gum-relief|mara-relief|resort-relief|airport-relief|walk)\.bin|(?:aerial_grass_rock|rocky_terrain_02|kislovodsk-august|sentinel|world|caucasus)\.jpg)$/
 let database
 

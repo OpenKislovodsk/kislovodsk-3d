@@ -1,7 +1,7 @@
 import {t,speedLimit} from './language.js?v=2'
 import {driverPlates} from './vehicle-details.js?v=376'
 import * as T from './three.module.min.js'
-import {readAsset} from './asset-store.js?v=1'
+import {readAsset} from './asset-store.js?v=20'
 import {carGeometry} from './vehicles.js?v=377'
 import {traveller} from './travellers.js?v=370'
 import {animateVehicleWheels,bindVehicleWheels} from './vehicle-wheels.js?v=369'

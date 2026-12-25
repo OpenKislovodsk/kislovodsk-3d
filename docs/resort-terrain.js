@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js'
-import {mountainTerrain,roadMesh} from './jilyTerrain.js?v=24'
+import {mountainTerrain,roadMesh} from './jilyTerrain.js?v=28'
 import {river,bridge} from './mara-terrain.js?v=6'
 import {dombayLine,dombayBridges,arkhyzLine,arkhyzBridges,resortWater,resortLakes,resortStreets,resortHouses,resortLifts} from './resort-data.js?v=3'
 import {village} from './gum.js?v=9'

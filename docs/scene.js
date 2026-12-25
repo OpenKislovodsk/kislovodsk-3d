@@ -464,7 +464,8 @@ import {prepareLowerPark,lowerParkCanopy,lowerParkClearing,paintLowerPark,lowerP
 import {glassStream,mirrorWaterAt,mirrorPondOutline} from './glass-stream.js?v=5'
 import {parkRoutes} from './terrenkur.js?v=354'
 import {minutkaApproach} from './minutka.js?v=1'
-import {railwayScenery,railwayTraffic,terminusPlatformOffset,stationPlatformWalks} from './railway.js?v=6'
+import {railElevation,platformGround,isStationQuery} from './rail-corridor.js?v=4'
+import {railwayScenery,railwayTraffic,terminusPlatformOffset,stationPlatformWalks} from './railway.js?v=10'
 import {updateBoulevard,boulevardClear} from './boulevard.js?v=350'
 import {garage} from './garage.js?v=379'
 import {excursion} from './excursion.js?v=381'
@@ -609,7 +610,7 @@ import {prepareMoscowJinal,moscowJinalGround,moscowJinalGrade,moscowJinalClear} 
 import {jinalStreet,paintJinalStreet} from './jinalStreet.js?v=1'
 import {prepareElectronicsNarzan,paintElectronicsNarzan,electronicsNarzanClear,electronicsNarzanGrade,electronicsNarzanBlocked,electronicsNarzanWater} from './electronicsNarzan.js?v=4'
 import {prepareResortCampus,leonidovGrade,leonidovClear} from './resort-campus.js?v=5'
-import {readAsset,readImage} from './asset-store.js?v=18'
+import {readAsset,readImage} from './asset-store.js?v=20'
 import {cableway} from './cableway.js?v=1'
 let updateCable
 import {ringClearing,isRingPath,addRingPaths,paintRingGround} from './ringMountain.js?v=2'
@@ -619,8 +620,8 @@ import {castleBuildings,castleWater,castleTreeClear,castleCliff,castleComplex,ad
 import {buildKhasaut} from './khasaut.js?v=5'
 import {streams as khasautStreams} from './khasaut-data.js?v=2'
 import {airportDrive} from './airport-drive.js?v=7'
-import {airportTerrain,buildAirport} from './airport-terrain.js?v=8'
-import {airportAt,inAirport,airportLot,airportGround,roadLabels} from './airport.js?v=1'
+import {airportTerrain,buildAirport} from './airport-terrain.js?v=12'
+import {airportAt,inAirport,airportLot,airportGround,roadLabels} from './airport.js?v=5'
 import {resortTerrain,buildResorts} from './resort-terrain.js?v=3'
 import {resortRoads,resortRivers} from './resort-roads.js?v=3'
 import {resortTrees} from './resort-data.js?v=3'
@@ -629,18 +630,18 @@ import {maraRoads,maraWater} from './mara.js?v=6'
 import {maraTrees} from './mara-data.js?v=2'
 import {gumTerrain,buildGum,village} from './gum.js?v=9'
 import {bankTrees as gumTrees,gumStreams} from './gum-water.js?v=1'
-import {khasautRoad,khasautStreets,gumRoad,inGum,road as jilyRoad,plateauRoad,honeyRoad,honeyGrade,mountainRoutes,registerJily,inHighlands,inMap,clampMap,roadAt,startMountainDrive} from './jily.js?v=26'
+import {khasautRoad,khasautStreets,gumRoad,inGum,road as jilyRoad,plateauRoad,honeyRoad,honeyGrade,mountainRoutes,registerJily,inHighlands,inMap,clampMap,roadAt,startMountainDrive} from './jily.js?v=30'
 import {labRoad,labBlocked,labName,labWalk} from './labyrinth.js?v=1'
 import {labStreams} from './labyrinth-data.js?v=1'
 import {buildKarakaya} from './karakaya-terrain.js?v=1'
 import {fallTrail,fallStreams,fallPoint} from './karakaya.js?v=1'
 import {buildLabyrinth} from './labyrinth-terrain.js?v=1'
-import {roadMesh} from './jilyTerrain.js?v=24'
+import {roadMesh} from './jilyTerrain.js?v=28'
 import {parkRoads,trail} from './narzan-valley-data.js?v=1'
 import {valleyWater,valleySounds,trailName,valleyForest} from './narzan-valley.js?v=1'
 import {observatoryRoads} from './observatory-data.js?v=1'
 import {viewpointGround} from './shadzhatmaz.js?v=1'
-import {buildHighlands,mountainTerrain} from './jilyTerrain.js?v=24'
+import {buildHighlands,mountainTerrain} from './jilyTerrain.js?v=28'
 let highlands,alpine,gum,pass,mara,maraScene,resorts,resortScene,airport,airportScene,airportTrip
 import {buildHoneyRoad} from './honeyRoad.js?v=6'
 import {honeyElevation,westTerrain,accessTerrain,honeyDetail,honeyGroundPaint,honeyBays} from './honeyTerrain.js?v=6'
@@ -648,7 +649,7 @@ import {honeyFalls,honeyComplex,honeyDecks,registerHoney} from './honeyWaterfall
 let honeyData,westHeight,westernGround,honeyDetailGround,honeyWaters,northGround
 import {loadModels} from './model-library.js?v=14'
 import {citySound} from './sound.js?v=356'
-import {miniMap} from './minimap.js?v=75'
+import {miniMap} from './minimap.js?v=79'
 let sound,groundMode,radar,updateClocks,relays,atlas,art,lake,waters,glassJet,parkJets,resortJets,ridgeData,mountains
 import * as T from './three.module.min.js'
 import {plaza} from './plaza.js?v=114'
@@ -793,7 +794,7 @@ function grade(x,z){
  }
  return 0
 }
-function railY(x,z){return height(x,z)+grade(x,z)+.46}
+function railY(x,z){return (airport&&z< -7000?railElevation(x,z):undefined)??(height(x,z)+grade(x,z)+.46)}
 function trackwork(){
  const steel='#646a6e',stone='#928b81',edge='#c3c4bc'
  for(const [id,line] of d.t.entries()){
@@ -884,7 +885,7 @@ function trackwork(){
 }
 let trains
 function railway(){
- const update=railwayTraffic(T,scene,d.t,railY)
+ const update=railwayTraffic(T,scene,d.t,railY,!!airport)
  return t=>update(t,X,Z,dist,night)
 }
 // OSM tags matched by the complete polylines in map.json (see lane-data.cjs).
@@ -3135,7 +3136,7 @@ async function setup(){
  const valleyRiver=riverBarrier([[valleyWater[0],valleyWater[2],1.34]])
  const inValley=(x,z)=>x> -3900&&x< -1350&&z>22360&&z<23900
  const aulWater=riverBarrier(khasautStreams.filter(([name])=>name).map(([name,w,axis])=>[name,axis,w/6]))
- obstacles.ground=(x,z)=>z>6250&&highlands?(inValley(x,z)?roadAt(x,z,2.2,true)?.y:undefined)??bridgeGround(x,z):northDeck.at(x,z)?.y??(x< -6050?roadAt(x,z)?.y:null)??baseGround(x,z)
+ obstacles.ground=(x,z)=>(airport&&inAirport(x,z)?platformGround(x,z):undefined)??(z>6250&&highlands?(inValley(x,z)?roadAt(x,z,2.2,true)?.y:undefined)??bridgeGround(x,z):northDeck.at(x,z)?.y??(x< -6050?roadAt(x,z)?.y:null)??baseGround(x,z))
  obstacles.blocked=(x,z,driving=false)=>{
   if(highlands&&!driving){
    if(hypot(x-fallPoint[0],z-fallPoint[1])<155)return !roadAt(x,z,2.8,true)
@@ -3156,7 +3157,7 @@ async function setup(){
   if(highlands&&!driving&&x> -17300&&x< -15900&&z>21200&&z<21980){
    return !roadAt(x,z,3.9,true)&&aulWater(x,z)
   }
-  if(airport&&inAirport(x,z))return !airportLot(x,z)&&!airportAt(x,z,driving ? .25 : 2.1)
+  if(airport&&inAirport(x,z))return !airportLot(x,z)&&!airportAt(x,z,driving ? .25 : 2.1)&&(driving||platformGround(x,z)==null)
   if(inGum(x,z)&&gum||inHighlands(x,z)&&highlands)return !roadAt(x,z,driving?3.9:5.5,!driving)
   if(x< -6050&&z<1900&&roadAt(x,z,driving?3.8:5.5)?.access)return false
   const deck=northDeck.at(x,z)
@@ -3740,6 +3741,7 @@ function menu(){
    if(i===numbered||spas&&places[i][3]!=='spa'||!spas&&indexedStreetNames.has(norm(places[i][0])))continue
    const rank=score(name,text)
    const code=atlas.index.get(i)?.code
+   const railway=code?.startsWith('rail-')&&isStationQuery(places[i][0],q)
    const exit=code==='airport-5'&&/^(?:пятигорск|лермонтов)$/.test(q)
    const airfield=code==='airport-0'&&/^(?:аэропорт|минводы|аэропорт минводы|аэропорт минеральные воды|mrv)$/.test(q)
    const minutka=code==='minutka'&&/^(?:станция )?минутка$/.test(q)
@@ -3752,7 +3754,7 @@ function menu(){
    const karachay=code==='mara-4599'&&/^карачаевск$/.test(q)
    const caves=code==='mara-3444'&&/^сырные (?:пещеры|скалы)$/.test(q)
    const summit=code==='gum-6524'&&/^гум[ -]?баши$/.test(q)
-   if(rank<Infinity)matches.push({rank:resort||karachay||caves||exit||airfield||minutka||labyrinth||valley||observatory||village||summit||plateau&&q==='бермамыт'?-1:rank,i})
+   if(rank<Infinity)matches.push({rank:railway||resort||karachay||caves||exit||airfield||minutka||labyrinth||valley||observatory||village||summit||plateau&&q==='бермамыт'?-1:rank,i})
   }
   matches.sort((a,b)=>a.rank-b.rank)
   for(const {i,street} of matches.slice(0,50-results.childElementCount)){
@@ -3983,7 +3985,7 @@ function updateMountainStops(){
  strip.querySelector('span').textContent=displayName(stops[stop][1])
  for(const [i,button] of buttons.entries()){
   const next=stops[stop+(i?1:-1)]
-  const link=!i&&['dombay-8','arkhyz-9'].includes(active)?'mara-4599':active==='gum-7137'&&i?'mara-0':active==='mara-0'&&!i?'gum-7137':null
+  const link=!i&&active==='rail-0'?'minutka':!i&&['dombay-8','arkhyz-9'].includes(active)?'mara-4599':active==='gum-7137'&&i?'mara-0':active==='mara-0'&&!i?'gum-7137':null
   if(link&&atlas.keys.has(link)){
    const target=atlas.keys.get(link)
    button.disabled=false
@@ -4909,7 +4911,7 @@ async function start(){
  const weights=[9,15,9,3,7,3,2,5,2,1,1]
  function completed(value,i){loaded+=weights[i];progress(loaded);return value}
  const relief=readAsset(new URL('./jily-relief.bin?v=8',import.meta.url)).then(mountainTerrain).catch(()=>null)
- const airportRelief=readAsset(new URL('./airport-relief.bin?v=1',import.meta.url)).then(airportTerrain).catch(()=>null)
+ const airportRelief=readAsset(new URL('./airport-relief.bin?v=4',import.meta.url)).then(airportTerrain).catch(()=>null)
  const resortRelief=readAsset(new URL('./resort-relief.bin?v=4',import.meta.url)).then(resortTerrain).catch(()=>null)
  const maraRelief=readAsset(new URL('./mara-relief.bin?v=7',import.meta.url)).then(maraTerrain).catch(()=>null)
  const passRelief=readAsset(new URL('./gum-relief.bin?v=5',import.meta.url)).then(gumTerrain).catch(()=>null)

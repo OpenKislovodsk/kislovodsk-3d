@@ -1,4 +1,6 @@
-import {minutkaPavilion,minutkaName} from './minutka.js?v=1'
+import {railSouth,railStops} from './rail-data.js?v=4'
+import {podkumok} from './rail-corridor.js?v=4'
+import {minutkaCenter,minutkaPavilion,minutkaName} from './minutka.js?v=1'
 // Kislovodsk terminus, Minutka and the neighbouring carriage sidings.
 // Coordinates use the same metre grid and graded rail head as scene.js.
 const {cos,sin,atan2,hypot,min,max,PI}=Math
@@ -278,7 +280,8 @@ function catenary(art,route,limit,height,side){
  }
 }
 export function railwayScenery(art,lines,height,railY){
- catenary(art,railRoute(lines,suburban,railY),6660,height,-1)
+ const approach=railRoute(lines,suburban,railY)
+ catenary(art,approach,approach.length,height,-1)
  catenary(art,railRoute(lines,intercity,railY),276,height,1)
  minutkaPavilion(art,height)
  art.identify(minutkaName)
@@ -296,6 +299,18 @@ export function railwayScenery(art,lines,height,railY){
     q.box(side*1.28,2.21,0,.088,3.1,.088,iron)
     q.frame(side*1.28,3.53,0,-side*PI/2).sign(0,0,.11,4.2,.82,'МИНУТКА',trim,'#263e57')
    }
+  }
+ }
+ art.identify('Станция Подкумок')
+ const branch=railRoute(lines,[21],railY)
+ for(let i=0;i<32;i++){
+  const {x,y,z,yaw,pitch}=branch.pose(branch.length-412+5*i,5)
+  const q=art.place(x,y,z,-yaw).frame(3.7,0,0)
+  q.box(0,-.1,0,3.2,1.42,5.06,'#aaa598',0,0,0,-pitch)
+  q.box(-1.3,.63,0,.16,.045,5.04,'#ffdc59',0,0,0,-pitch)
+  if(i%10===2){
+   q.cyl(1.15,2,0,.11,3.2,iron)
+   q.frame(1.15,3.26,0,-PI/2).sign(0,0,.11,4.2,.82,'ПОДКУМОК',trim,'#263e57')
   }
  }
  // Gantries span the fan of tracks. The portal supports stand outside
@@ -475,8 +490,51 @@ export function trip(seconds){
  const travel=t<ramp?speed*t*t/(2*ramp):t>run-ramp?distance-speed*(run-t)**2/(2*ramp):speed*(t-ramp/2)
  return {offset:6+(outbound?travel:distance-travel),outbound,stopped:t===0}
 }
-export function railwayTraffic(T,scene,lines,railY){
- const track=railRoute(lines,suburban,railY)
+// Measure each leg on the running track, including the original station throat.
+export function commuterService(lines,railY){
+ const end=railSouth.flatMap(([x,z])=>[x,z])
+ const track=railRoute([...lines,end],[...suburban,lines.length],railY)
+ const distances=[0]
+ for(let i=1;i<railSouth.length;i++){
+  const [x,z]=railSouth[i],[u,v]=railSouth[i-1]
+  distances.push(distances[i-1]+hypot(x-u,z-v))
+ }
+ const start=track.length-distances.at(-1)
+ function stationOffset([x,z]){
+  let best=Infinity,offset=0
+  for(let s=0;s<start;s+=2){
+   const p=track.point(s)
+   const distance=hypot(x-p.x,z-p.z)
+   if(distance<best){best=distance;offset=s}
+  }
+  return offset-63.23
+ }
+ const positions=[6,stationOffset(minutkaCenter),stationOffset(podkumok),...railStops.map(([, , ,i])=>start+distances[i]-63.23)]
+ positions[positions.length-1]=track.length-130.5
+ const legs=[]
+ const speed=22,ramp=22
+ let duration=0
+ for(const outbound of [true,false]){
+  const route=outbound?positions:positions.slice().reverse()
+  for(let i=1;i<route.length;i++){
+   const from=route[i-1],to=route[i]
+   const run=Math.abs(to-from)/speed+ramp
+   const start=duration+(i===1?31:18)
+   duration=start+run
+   legs.push({from,to,run,start,outbound})
+  }
+ }
+ function journey(seconds){
+  const time=seconds%duration
+  const {from,to,run,start,outbound}=legs.find(l=>time<l.start+l.run)??legs.at(-1)
+  const t=max(0,time-start)
+  const travel=t<ramp?speed*t*t/(2*ramp):t>run-ramp?Math.abs(to-from)-speed*(run-t)**2/(2*ramp):speed*(t-ramp/2)
+  return {offset:from+(outbound?travel:-travel),outbound,stopped:t===0}
+ }
+ return {track,journey,positions,duration:duration/2}
+}
+export function railwayTraffic(T,scene,lines,railY,extended=false){
+ const {track,journey}=extended?commuterService(lines,railY):{track:railRoute(lines,suburban,railY),journey:trip}
  const shell=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
  const types=new Map()
  for(const key of ['cab','emu','trailer','ep1','coach'])types.set(key,geometry(T,key))
@@ -509,7 +567,7 @@ export function railwayTraffic(T,scene,lines,railY){
  let origin
  return (time,x,z,dist,night)=>{
   origin??=time
-  const {offset,outbound}=trip(time-origin)
+  const {offset,outbound}=journey(time-origin)
   const range=min(3200,625+dist*1.7)
   lamps.count=0
   for(const {obj} of types.values())obj.count=0

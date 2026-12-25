@@ -3,7 +3,11 @@ import {readFileSync} from 'node:fs'
 import * as T from '../docs/three.module.min.js'
 import {studio} from '../docs/studio.js'
 import {decodeModel} from '../docs/model-library.js'
-import {railwayScenery,railwayTraffic,stationPlaza,trip,railRoute} from '../docs/railway.js'
+import {railwayScenery,railwayTraffic,stationPlaza,trip,railRoute,commuterService} from '../docs/railway.js'
+import {railElevation,terminalName,isStationQuery} from '../docs/rail-corridor.js'
+import {railNorth,railSouth,railStops,railCrossings} from '../docs/rail-data.js'
+import {airportTerrain} from '../docs/airport-terrain.js'
+import {airportAt} from '../docs/airport.js'
 const read=name=>readFileSync(new URL('../docs/'+name,import.meta.url))
 const lines=JSON.parse(read('map.json')).t
 const dem=new Int16Array(Uint8Array.from(read('elevation.bin')).buffer)
@@ -72,3 +76,39 @@ for(let i=0;i<red.pos.length;i+=3){
  assert.ok(red.pos[i+2]-210> -147&&red.pos[i+2]-210< -124)
 }
 console.log('Station square, Minutka, 5-car ES1, 10 stationary coaches with EP1M, 21 parked coaches, 730s cycle passed')
+
+// The old suburban route ended before Podkumok. Check the complete
+// timetable in both directions, including the handoff to the regional DEM.
+const terrain=airportTerrain(Uint8Array.from(read('airport-relief.bin')).buffer)
+const service=commuterService(lines,(x,z)=>railElevation(x,z)??height(x,z)+.46)
+assert.ok(service.track.length>64000&&service.track.length<65000)
+assert.equal(service.positions.length,railStops.length+3)
+assert.equal(railStops.at(-1)[0],'Минеральные Воды')
+assert.ok(isStationQuery(terminalName,'вокзал минводы'))
+assert.ok(!isStationQuery('Платформа Новопятигорск','станция пятигорск'))
+for(const axis of [railNorth,railSouth]){
+ for(const [x,z,h] of axis){
+  if(z> -7300)continue
+  const ground=terrain.surface(x,z,true)
+  assert.ok(Number.isFinite(ground)&&ground<h-880+.2)
+ }
+}
+for(const [x,z] of railCrossings){
+ const road=airportAt(x,z,4)
+ assert.ok(road&&Math.abs(road.y-railElevation(x,z,8))<.9)
+}
+for(const outbound of [true,false]){
+ const stops=new Set()
+ for(let t=0;t<service.duration;t++){
+  const state=service.journey(t+(outbound?0:service.duration))
+  assert.equal(state.outbound,outbound)
+  if(state.stopped)stops.add(state.offset)
+  const p=service.track.pose(state.offset+63.23,18)
+  assert.ok(Number.isFinite(p.y))
+  if(p.z< -7300)assert.ok(Math.abs(p.pitch)<.06)
+ }
+ const expected=outbound?service.positions.slice(0,-1):service.positions.slice(1).reverse()
+ assert.deepEqual([...stops],expected)
+}
+const arrival=service.track.point(service.positions.at(-1)+63.23)
+assert.ok(Math.hypot(arrival.x-33950.4,arrival.z+34737.28)<5)

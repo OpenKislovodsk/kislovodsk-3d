@@ -2,7 +2,8 @@ import {resortRoutes,inResorts,resortWest,resortEast,resortNorth,resortSouth} fr
 import {resortStreets} from './resort-data.js?v=3'
 import {maraLine,maraStreets} from './mara-data.js?v=2'
 import {maraWest,maraNorth,maraSouth,inMara,maraStops,maraGuide} from './mara.js?v=6'
-import {inAirport,airportWest,airportEast,airportNorth,airportStops,landing} from './airport.js?v=1'
+import {railPoints,railRouteStops} from './rail-corridor.js?v=4'
+import {inAirport,airportWest,airportEast,airportNorth,airportStops,landing} from './airport.js?v=5'
 import {fallStops} from './karakaya.js?v=1'
 import {fallPath} from './karakaya-data.js?v=1'
 import {labLine} from './labyrinth-data.js?v=1'
@@ -113,6 +114,7 @@ const gumStops=[
 ]
 export const mountainRoutes=[
  {prefix:'airport-',points:landing,stops:airportStops},
+ {prefix:'rail-',points:railPoints,stops:railRouteStops},
  {prefix:'jily-',points:line,stops},
  {prefix:'lab-',points:labLine,stops:labStops},
  {prefix:'bermamyt-',points:bermamytLine,stops:plateauStops},
@@ -126,9 +128,9 @@ export function registerJily(places,atlas,hasGum=true,hasHighlands=true,hasAirpo
  for(const {prefix,points,stops} of mountainRoutes){
   const resort=resortRoutes.some(r=>r.prefix===prefix)
   if(resort&&!hasResorts)continue
-  if(prefix==='airport-'&&!hasAirport)continue
+  if((prefix==='airport-'||prefix==='rail-')&&!hasAirport)continue
   if((prefix==='gum-'||prefix==='mara-')&&!hasGum)continue
-  if(!hasHighlands&&!resort&&!['gum-','mara-','honey-','airport-'].includes(prefix))continue
+  if(!hasHighlands&&!resort&&!['gum-','mara-','honey-','airport-','rail-'].includes(prefix))continue
   for(const [index,name,r,p,alias,position,yaw] of stops){
    if(prefix==='honey-'&&index===2341){
     if(!atlas)places.push([name,...position,'pin'])
@@ -143,7 +145,7 @@ export function registerJily(places,atlas,hasGum=true,hasHighlands=true,hasAirpo
    const code=prefix+index
    const rec={code,i,n:name,x,z,r,a,p,k:kind,alias,top:3}
    if(name===telescopeName)rec.top=15
-   if(resort||prefix==='airport-'||prefix==='mara-'||prefix==='lab-'||fallStops.some(stop=>stop[1]===name)||valleyStops.some(stop=>stop[1]===name)||[hotelName,stationName,universityName,telescopeName].includes(name))rec.panorama=true
+   if(resort||prefix==='rail-'||prefix==='airport-'||prefix==='mara-'||prefix==='lab-'||fallStops.some(stop=>stop[1]===name)||valleyStops.some(stop=>stop[1]===name)||[hotelName,stationName,universityName,telescopeName].includes(name))rec.panorama=true
    if(name===viewpointName)rec.eye=4.85
    atlas.keys.set(code,rec)
    atlas.index.set(i,rec)

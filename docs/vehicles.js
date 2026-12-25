@@ -1,4 +1,4 @@
-import {readAsset} from './asset-store.js?v=1'
+import {readAsset} from './asset-store.js?v=20'
 import {paintIkarus,articulateIkarus,bindIkarusWheels} from './ikarus.js?v=2'
 import * as T from './three.module.min.js'
 import {serviceBody,services,sedan} from './serviceVehicles.js?v=5'
