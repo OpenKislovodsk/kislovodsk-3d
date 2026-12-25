@@ -268,11 +268,16 @@ nav>div:not(#cameraPad) button{border-radius:0}
 nav>div:not(#cameraPad){border-radius:14px}
 nav>div:not(#cameraPad) button:first-child,nav #tools #share{border-top-left-radius:14px;border-top-right-radius:14px}
 nav>div:not(#cameraPad) button:last-child{border-bottom-left-radius:14px;border-bottom-right-radius:14px}
-#cameraPad button:before{display:none}
+#cameraPad button:before,#cameraPad button:after{display:none}
+#cameraPad,#cameraPad *{
+ -webkit-touch-callout:none;
+ -webkit-user-select:none;
+ user-select:none;
+ touch-action:none
+}
 nav #cameraPad{display:grid;grid-template-columns:repeat(3,var(--size));grid-template-areas:"plus up minus" "west tilt east" "left down right"}
 #cameraPad button{border-radius:10px;font-size:min(25px,calc(var(--size)*.58))}
 nav #cameraPad{position:fixed;left:max(20px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom))}
-#cameraPad button:after{right:auto;left:calc(100% + 10px + var(--offset,0px))}
 #info{height:34px;width:100%;margin-top:5px;border-top:1px solid var(--line);border-radius:0 0 10px 10px;font-size:14px;gap:6px}
 #info svg{width:17px}
 #options button{font-size:clamp(12px,3vw,14px)}
@@ -406,7 +411,6 @@ nav #cameraPad.guided{display:block;color:var(--ink)}
 #flightGuide kbd{font:600 12px/1 'Segoe UI',sans-serif;text-align:center}
 #cameraPad #flightGuide button:is(:hover,:focus-visible){background:#ffffff65}
 #cameraPad #flightGuide button:is(.pressed,[aria-pressed=true]){background:var(--gold);color:#241f16;box-shadow:inset 0 2px 4px #47351945}
-#cameraPad #flightGuide button:after{left:calc(100% + 15px);z-index:5}
 #cameraPad #flightGuide button:is(:hover,:focus-visible){z-index:6}
 
 .instrument{display:none}
@@ -417,9 +421,8 @@ nav #cameraPad.guided>.instrument{
  color:var(--ink);background:var(--glass);backdrop-filter:blur(20px) saturate(135%);-webkit-backdrop-filter:blur(20px) saturate(135%);
  border:1px solid var(--edge);border-radius:inherit;box-shadow:var(--shadow);
  font:600 11px/1.1 'Segoe UI',sans-serif;letter-spacing:.1em;text-transform:uppercase;
- touch-action:manipulation;user-select:none;container-type:inline-size
+ container-type:inline-size
 }
-#cameraPad #altitude:after{display:none}
 #cameraPad #altitude:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 #cameraPad .instrument strong{
  font:600 min(5.3dvh,23cqw)/1 Consolas,monospace;font-variant-numeric:tabular-nums;
@@ -474,7 +477,6 @@ nav #tools{position:fixed;right:max(18px,env(safe-area-inset-right));top:calc(ma
 nav #tools #demo{border-radius:0 0 14px 14px}
 nav #tools #demo:before{display:block}
 #tools.nearLeft #settings:after{right:auto}
-#cameraPad[style]:not(.nearLeft) button:after{left:auto;right:calc(100% + 10px)}
 nav #tools.nearLeft button:after{right:auto;left:calc(100% + 10px)}
 nav #cameraPad{padding-top:16px}
 .grip{height:16px;cursor:grab;touch-action:none;display:grid;place-items:center;user-select:none}
@@ -482,7 +484,6 @@ nav #cameraPad{padding-top:16px}
 .grip:before{content:"";width:20px;height:4px;border-radius:4px;background:currentColor;opacity:.38}
 #cameraPad .grip{position:absolute;inset:0 0 auto}
 #cameraPad .grip:before{width:32px}
-#cameraPad button{touch-action:manipulation}
 #settings[aria-expanded=true]{background:var(--gold);color:#241f16}
 #preferences{
  position:fixed;z-index:6;box-sizing:border-box;width:min(324px,calc(100vw - 80px));max-height:calc(100dvh - 16px);

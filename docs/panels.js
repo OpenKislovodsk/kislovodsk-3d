@@ -50,6 +50,9 @@ export function sightList(rows,pages){
 
 export function panels($,hide,travel,section,garage){
  const tools=$('#tools'),pad=$('#cameraPad'),wide=$('#wide'),aside=$('aside')
+ // Долгое нажатие на пульте должно оставаться командой движения.
+ for(const type of ['contextmenu','selectstart','dragstart'])
+  pad.addEventListener(type,event=>event.preventDefault(),{capture:true})
  const prefs=$('#preferences')
  const menus=new Map([[$('#drone'),$('#travel')],[$('#sights'),aside]])
  for(const b of document.querySelectorAll('nav [data-pref]'))menus.set(b,prefs)

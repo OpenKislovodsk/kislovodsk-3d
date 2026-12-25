@@ -199,7 +199,7 @@ export function horizon(scene,camera,refresh,height,imagery){
   agl=!agl
   dial.setAttribute('aria-pressed',String(agl))
   label.textContent=agl?'Над землёй':'Над уровнем моря'
-  dial.title=agl?'Показать высоту над уровнем моря':'Показать высоту над землёй'
+  dial.setAttribute('aria-label',agl?'Показать высоту над уровнем моря':'Показать высоту над землёй')
   refresh()
  }
  function update(night,active,returning,position=camera.position,ground=height){
