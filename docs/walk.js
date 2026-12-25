@@ -1,50 +1,57 @@
 import {inMap} from './jily.js?v=30'
 
-// Project the map focus onto a drivable lane. Allow enough straight road
+// Project the map focus onto a drivable lane. Allow enough distance along the road
 // for the initial roll and check the whole vehicle, including the bus tail.
 export function roadStart(view,routes,car,blocked,ground,occupied){
- const options=[],front=car.length/2+12,rear=car.length/2
+ const roll=12,options=[],front=car.length/2+roll,rear=car.length/2
  const lookX=-Math.sin(view.yaw),lookZ=-Math.cos(view.yaw)
  for(const route of routes){
   if(route.footOnly)continue
   const width=route.road?.w??6
   if(width<car.width+.6)continue
+  const length=route.len??route.segments.at(-1)?.end
+  if(length<front+rear)continue
   for(const s of route.segments){
-   const len=s.end-s.start
-   if(len<front+rear)continue
    const projection=(view.X-s.x)*s.dx+(view.Z-s.z)*s.dz
    for(const sign of route.one?[1]:[1,-1]){
-    const along=Math.max(sign>0?rear:front,Math.min(len-(sign>0?front:rear),projection))
+    const start=Math.max(s.start,sign>0?rear:front)
+    const end=Math.min(s.end,length-(sign>0?front:rear))
+    if(start>end)continue
+    const along=Math.max(start,Math.min(end,projection+s.start))
     const dx=sign*s.dx,dz=sign*s.dz
     const lanes=route.road?.lanes??(route.one?1:2)
     const lane=Math.max(0,width*(.5-.5/lanes))
-    const X=s.x+s.dx*along-dz*lane,Z=s.z+s.dz*along+dx*lane
+    const X=s.x+s.dx*(along-s.start)-dz*lane,Z=s.z+s.dz*(along-s.start)+dx*lane
     const score=Math.hypot(X-view.X,Z-view.Z)+6*(1-dx*lookX-dz*lookZ)
-    options.push({X,Z,dx,dz,score,route,sign,lane,along:s.start+along})
+    options.push({score,route,sign,lane,along})
    }
   }
  }
  options.sort((a,b)=>a.score-b.score)
- for(const {X,Z,dx,dz,route,sign,lane,along} of options){
-  const yaw=Math.atan2(-dx,-dz)
+ for(const {route,sign,lane,along} of options){
+  const guide={route,sign,lane,along}
+  const pose=guidedBus(guide,0,car.length)
+  const {X,Z,yaw}=pose
   if(occupied?.(X,Z,car.length,yaw))continue
-  let clear=true
-  for(let m=0;m<=12;m++){
-   if(blocked(X+dx*m,Z+dz*m,yaw)){clear=false;break}
+  let clear=true,end=roll,heading=yaw
+  for(let m=0;m<=end;m++){
+   const next=guidedBus(guide,m,car.length)
+   if(!next)break
+   if(m<=roll&&blocked(next.X,next.Z,next.yaw)){clear=false;break}
+   if(car.length<=10&&Math.abs(Math.sin(next.yaw-heading))>.01)end=Math.min(60,m+roll)
+   heading=next.yaw
   }
   if(!clear)continue
+  const dx=-Math.sin(yaw),dz=-Math.cos(yaw)
   const y=ground(X,Z)
   for(let m=1;m<=Math.max(7.6,car.length*1.42+2.2);m++){
    const x=X-dx*m,z=Z-dz*m
    if(blocked.camera(x,z)||ground(x,z)>y+.5*car.height+.24*m-.2){clear=false;break}
   }
   if(clear){
-   const guide=car.length>10?{route,sign,lane,along}:null
-   if(guide){
-    const pose=guidedBus(guide,0,car.length)
-    if(!pose||blocked(pose.X,pose.Z,pose.yaw)||occupied?.(pose.X,pose.Z,car.length,pose.yaw))continue
-    return {X:pose.X,Z:pose.Z,yaw:pose.yaw,guide}
-   }
+   if(car.length>10)return {X,Z,yaw,guide}
+   // Keep the lane through consecutive bends, then hand back control on the straight.
+   if(end>roll)return {X,Z,yaw,guide:{...guide,launchEnd:along+end*sign}}
    return {X,Z,yaw}
   }
  }
@@ -68,7 +75,7 @@ function lanePoint(guide,s){
 
 export function guidedBus(guide,travel,length){
  const along=guide.along+travel*guide.sign
- if(along<0||along>guide.route.len)return null
+ if(along<0||along>(guide.route.len??guide.route.segments.at(-1).end))return null
  const span=guide.sign*length*.36
  const [ax,az]=lanePoint(guide,along-span),[bx,bz]=lanePoint(guide,along+span)
  const yaw=Math.atan2(ax-bx,az-bz)
@@ -248,6 +255,7 @@ export function walk({camera,blocked,ride=()=>null,startCar,blockedOnFoot=blocke
       guide.along=next.along
       if((guide.airport||guide.mara)&&remaining-advance<.001){guide.finished=true;guide.auto=false}
       v.X=next.X;v.Z=next.Z;v.yaw=next.yaw
+      if(guide.launchEnd!=null&&(next.along-guide.launchEnd)*guide.sign>=0)guide=null
       continue
      }
      guide=null

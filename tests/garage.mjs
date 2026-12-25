@@ -21,7 +21,8 @@ test('Garage models have working wheels, correct dimensions and usable speed lim
  }
 })
 
-import {roadStart} from '../docs/walk.js'
+import {trafficRoutes} from '../docs/traffic.js'
+import {roadStart,walk} from '../docs/walk.js'
 import {twoWheelers,vehicleFootprint,vehicleContact} from '../docs/walkTraffic.js'
 test('Each car has a separate local horn and the bike has a bell',()=>{
  const files=[...cars.map(c=>c.horn),'bell']
@@ -52,4 +53,29 @@ test('Start on the closest clear lane, accounting for heading, length and camera
  assert.ok(start(0).Z>20)
  blocked.camera=()=>true
  assert.equal(start(0),null)
+})
+
+test('Start and drive through the short bends on Mira Avenue in both directions',()=>{
+ const map=JSON.parse(readFileSync(new URL('../docs/map.json',import.meta.url)))
+ const city=JSON.parse(readFileSync(new URL('../docs/city.json',import.meta.url)))
+ const routes=trafficRoutes(map,city,new Map())
+ const blocked=Object.assign(()=>false,{camera:()=>false,turnBlocked:()=>false})
+ for(const car of cars){
+  for(const sign of [1,-1]){
+   let view={X:-402,Z:304,yaw:-3.603+(sign<0?Math.PI:0)}
+   const start=roadStart(view,routes,car,blocked,()=>0)
+   assert.ok(Math.hypot(start.X-view.X,start.Z-view.Z)<8,car.label)
+   const driver=walk({
+    camera:{read:()=>view,write:v=>{view=v}},ride:()=>car,blocked,startCar:()=>start,pilot:{kph:18}
+   })
+   assert.ok(driver.enter())
+   const move=turn=>driver.move({dt:.1,forward:.1,right:0,tilt:0,turn,roadSpeed:5})
+   for(let i=0;i<80;i++)move(0)
+   assert.ok(sign*(view.Z-start.Z)>30,car.label)
+   if(sign>0)assert.ok(Math.abs(view.X+421)<3,car.label)
+   const heading=view.yaw
+   move(.1)
+   assert.ok(view.yaw>heading)
+  }
+ }
 })
