@@ -1,9 +1,10 @@
 import * as T from './three.module.min.js'
+import {buildValley} from './narzan-valley.js?v=1'
 import {buildObservatory} from './observatory.js?v=1'
 import {buildViewpoint} from './shadzhatmaz.js?v=1'
 import {line,bridges,gravel,channels} from './jily-road.js?v=4'
 import {bermamytLine} from './bermamyt-road.js?v=1'
-import {roadAt,connectApproach,plateauPaths,indexRoad} from './jily.js?v=17'
+import {roadAt,connectApproach,plateauPaths,indexRoad} from './jily.js?v=18'
 
 // The terrain is a triangular network with extra samples on the road and its shoulders.
 export function mountainTerrain(bytes,{x0=-27000,z0=7000,step=.8,right=0,bottom=54000}={}){
@@ -165,6 +166,7 @@ export function buildHighlands(scene,art,terrain,road841,height,hills){
  buildPlateau(road,art,terrain)
  buildViewpoint(road,art,terrain,roadMesh)
  buildObservatory(road,art,terrain,roadMesh,indexRoad)
+ buildValley(road,art,terrain,roadMesh,indexRoad)
  // The city canvas ends at Z=7000. Keep a short overlap at its edge.
  const approach=connectApproach(road841,height).filter(([,z])=>z>=6990)
  road.add(roadMesh(approach,sections,colors,gravel))

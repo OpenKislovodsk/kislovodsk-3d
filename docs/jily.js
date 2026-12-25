@@ -1,3 +1,4 @@
+import {valleyStops} from './narzan-valley.js?v=1'
 import {hotelName,stationName,universityName,telescopeName} from './observatory.js?v=1'
 import {viewpoint,viewpointName,viewpointYaw,viewpointTrack} from './shadzhatmaz.js?v=1'
 import {khasautLine,streets} from './khasaut-data.js?v=2'
@@ -42,7 +43,7 @@ export const stops=[
  [782,telescopeName,117,.39,'Обсерватория КГО ГАИШ МГУ 2,5 метра купол телескопа',[-4202,18203],3.06],
  [807,viewpointName,42,.15,'Счастье не за горами оно в горах скамейка лавочка вид на Эльбрус Джилы Су 43.74048 42.68036',viewpoint,viewpointYaw],
  [978,'Вид на Эльбрус · Шаджатмаз',1100,.62,'Плато Шаджатмаз'],
- [1274,'Долина нарзанов',890,.68,'Хасаут мост'],
+ ...valleyStops,
  [2844,'Ущелье Харбас',870,.71,'Виадук Харбас'],
  [4088,'Серпантин над Малкой',1250,.8,'Малка перевал'],
  [4431,'Мост через Малку',620,.72,'Малка'],
@@ -120,7 +121,7 @@ export function registerJily(places,atlas,hasGum=true,hasHighlands=true){
    const code=prefix+index
    const rec={code,i,n:name,x,z,r,a,p,k:kind,alias,top:3}
    if(name===telescopeName)rec.top=15
-   if([hotelName,stationName,universityName,telescopeName].includes(name))rec.panorama=true
+   if(valleyStops.some(stop=>stop[1]===name)||[hotelName,stationName,universityName,telescopeName].includes(name))rec.panorama=true
    if(name===viewpointName)rec.eye=4.85
    atlas.keys.set(code,rec)
    atlas.index.set(i,rec)
@@ -193,7 +194,7 @@ export function roadAt(x,z,limit=4.1,walking=false){
   const px=a+dx*t,pz=b+dz*t,d=(x-px)**2+(z-pz)**2
   if(d>best)continue
   best=d
-  hit={x:px,z:pz,y:foot?null:h+(y-h)*t-880,dx,dz,access,distance:Math.sqrt(d)}
+  hit={x:px,z:pz,y:h==null?null:h+(y-h)*t-880,dx,dz,foot,access,distance:Math.sqrt(d)}
  }
  return hit
 }

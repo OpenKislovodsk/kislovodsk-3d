@@ -1,6 +1,6 @@
 import {setProgress as progress} from './loader/loader.js?v=1'
 import {t,language,distance} from './language.js?v=2'
-import {translatePlace} from './place-languages.js?v=12'
+import {translatePlace} from './place-languages.js?v=13'
 import {houseLabel,houseLocality,localityAt,streetAt,streetGroups,withLocality} from './locality.js?v=1'
 import {mobileStartup,recoverGraphics} from './graphics-recovery.js?v=3'
 import {mapGestures} from './map-gestures.js?v=1'
@@ -612,10 +612,12 @@ import {buildKhasaut} from './khasaut.js?v=2'
 import {streams as khasautStreams} from './khasaut-data.js?v=2'
 import {gumTerrain,buildGum} from './gum.js?v=4'
 import {bankTrees as gumTrees,gumStreams} from './gum-water.js?v=1'
-import {khasautRoad,khasautStreets,gumRoad,inGum,road as jilyRoad,plateauRoad,honeyRoad,honeyGrade,mountainRoutes,registerJily,inHighlands,inMap,clampMap,roadAt,startMountainDrive} from './jily.js?v=17'
+import {khasautRoad,khasautStreets,gumRoad,inGum,road as jilyRoad,plateauRoad,honeyRoad,honeyGrade,mountainRoutes,registerJily,inHighlands,inMap,clampMap,roadAt,startMountainDrive} from './jily.js?v=18'
+import {parkRoads,trail} from './narzan-valley-data.js?v=1'
+import {valleyWater,valleySounds,trailName,valleyForest} from './narzan-valley.js?v=1'
 import {observatoryRoads} from './observatory-data.js?v=1'
 import {viewpointGround} from './shadzhatmaz.js?v=1'
-import {buildHighlands,mountainTerrain} from './jilyTerrain.js?v=15'
+import {buildHighlands,mountainTerrain} from './jilyTerrain.js?v=16'
 let highlands,alpine,gum,pass
 import {buildHoneyRoad} from './honeyRoad.js?v=3'
 import {honeyElevation,westTerrain,accessTerrain,honeyDetail,honeyGroundPaint,honeyBays} from './honeyTerrain.js?v=6'
@@ -2861,6 +2863,7 @@ async function setup(){
  if(highlands){
   alpine=buildHighlands(scene,art,highlands,d.r[841][2],height,mountains)
   buildKhasaut(alpine.road,art,highlands,city)
+  valleyForest(city,roadAt)
  }
  await paintStep(72)
  buildings()
@@ -3051,9 +3054,18 @@ async function setup(){
  const northDeck=kurzalDecks(height,d.r)
  obstacles.underpass=northDeck.underpass
  const {ground:baseGround,blocked:closed}=obstacles
+ const valleyRiver=riverBarrier([[valleyWater[0],valleyWater[2],1.34]])
+ const inValley=(x,z)=>x> -3900&&x< -1350&&z>22360&&z<23900
  const aulWater=riverBarrier(khasautStreams.filter(([name])=>name).map(([name,w,axis])=>[name,axis,w/6]))
- obstacles.ground=(x,z)=>z>6250&&highlands?bridgeGround(x,z):northDeck.at(x,z)?.y??(x< -6050?roadAt(x,z)?.y:null)??baseGround(x,z)
+ obstacles.ground=(x,z)=>z>6250&&highlands?(inValley(x,z)?roadAt(x,z,2.2,true)?.y:undefined)??bridgeGround(x,z):northDeck.at(x,z)?.y??(x< -6050?roadAt(x,z)?.y:null)??baseGround(x,z)
  obstacles.blocked=(x,z,driving=false)=>{
+  if(highlands&&!driving&&inValley(x,z)){
+   const path=roadAt(x,z,2.25,true)
+   if(path?.foot&&path.distance>1&&valleyRiver(x,z))return true
+   if(path)return false
+   if(valleyRiver(x,z))return true
+   if(x> -3600&&x< -2900&&z>22550&&z<23050)return false
+  }
   if(highlands&&!driving){
    const walkable=viewpointGround(x,z)
    if(walkable!==undefined)return !walkable
@@ -3126,7 +3138,7 @@ function frame(t){
  else if(tripView.animating)camera()
  if(flying||modes?.ground){
   showSpeed(sampleSpeed(t,eagleActive?cruise:tripView.position??cam.position,rider?bridgeGround:height))
-  radar??=miniMap($('#miniMap'),city,d,[honeyRoad,...(highlands?[jilyRoad,plateauRoad,khasautRoad,...khasautStreets,...observatoryRoads]:[]),...(gum?[gumRoad]:[])],honeyData.rivers,[...(gum?gumStreams:[]),...(highlands?khasautStreams:[])])
+  radar??=miniMap($('#miniMap'),city,d,[honeyRoad,...(highlands?[jilyRoad,plateauRoad,khasautRoad,...khasautStreets,...observatoryRoads,...parkRoads.map(([w,n,p])=>[w,n,p.flat()]),[2.1,trailName,trail.flat()]]:[]),...(gum?[gumRoad]:[])],honeyData.rivers,[...(gum?gumStreams:[]),...(highlands?[...khasautStreams,valleyWater]:[])])
   const pos=cruise??tripView.position??cam.position
   radar(t,pos.x,pos.z,yaw,measuredKph,pos.y-(rider?bridgeGround:obstacles.ground)(pos.x,pos.z))
  }
@@ -3625,11 +3637,12 @@ function menu(){
    if(i===numbered||spas&&places[i][3]!=='spa'||!spas&&indexedStreetNames.has(norm(places[i][0])))continue
    const rank=score(name,text)
    const code=atlas.index.get(i)?.code
+   const valley=code==='jily-1274'&&/^(?:долина нарзанов|экопарк|экопарк долина нарзанов|ekopark dolina narzanov)$/.test(q)
    const observatory=code==='jily-781'&&/^(?:обсерватория|обсерватории|кго|гаиш|мгу)$/.test(q)
    const plateau=code==='bermamyt-2132'
    const village=code==='khasaut-2242'&&/^(аул )?хас?аут$/.test(q)
    const summit=code==='gum-6524'&&/^гум[ -]?баши$/.test(q)
-   if(rank<Infinity)matches.push({rank:observatory||village||summit||plateau&&q==='бермамыт'?-1:rank,i})
+   if(rank<Infinity)matches.push({rank:valley||observatory||village||summit||plateau&&q==='бермамыт'?-1:rank,i})
   }
   matches.sort((a,b)=>a.rank-b.rank)
   for(const {i,street} of matches.slice(0,50-results.childElementCount)){
@@ -4721,7 +4734,7 @@ function interact(){
     if(['KeyW','ArrowUp','KeyR','PageUp'].includes(code))$('#tip').hidden=true
    }
    stopMotion();finishLayerTransition();flight=null},holdAltitude})
- fountainAmbience=fountainSound($('#walkAudio'),honeyFalls.map(({x,z,h})=>[x,z,h>15?100:52,h>15?.46:.21,3,false,'honey-water.mp3']),()=>sound.audible)
+ fountainAmbience=fountainSound($('#walkAudio'),honeyFalls.map(({x,z,h})=>[x,z,h>15?100:52,h>15?.46:.21,3,false,'honey-water.mp3']).concat(highlands?valleySounds:[]),()=>sound.audible)
  horn=walkingHorn($('#walkWarning'),()=>sound.audible&&$('#walkAudio').getAttribute('aria-pressed')==='true')
  passerbySpeech=pedestrianSpeech($('#pedestrianLine'))
  window.onresize=resize

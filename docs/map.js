@@ -1,3 +1,5 @@
+import {parkBuildings,parkRoads,trail,castleOutline} from './narzan-valley-data.js?v=1'
+import {valleyWater,trailName} from './narzan-valley.js?v=1'
 import {observatoryRoads,observatoryBuildings} from './observatory-data.js?v=1'
 import {viewpointTrack} from './shadzhatmaz.js?v=1'
 import {gumStreams} from './gum-water.js?v=1'
@@ -6,8 +8,8 @@ import {castleWater} from './castleGorge.js?v=2'
 import {birchChannel} from './birchWalk.js?v=2'
 import {yanChannel} from './yanovsky.js?v=2'
 import {streams as khasautStreams,houses as khasautHouses} from './khasaut-data.js?v=2'
-import {khasautRoad,khasautStreets,gumRoad,clampMap,road,plateauRoad,plateauPaths,registerJily,honeyRoad} from './jily.js?v=17'
-import {translatePlace} from './place-languages.js?v=12'
+import {khasautRoad,khasautStreets,gumRoad,clampMap,road,plateauRoad,plateauPaths,registerJily,honeyRoad} from './jily.js?v=18'
+import {translatePlace} from './place-languages.js?v=13'
 import {houseLabel,localityAt,streetGroups,withLocality} from './locality.js?v=1'
 import {houseNames} from './locality-houses.js?v=1'
 import {t,language,distance} from './language.js?v=2'
@@ -123,6 +125,10 @@ function list(){
   if(++count>=40)return
  }
  const ids=q?places.map((_,i)=>i):[6,0,1,2,3,4,5,7,8,9,10,11,12,13,14,15,16,17,18,20,21]
+ if(/^(экопарк|долина нарзанов|ekopark dolina narzanov)$/.test(q)){
+  const i=places.findIndex(([name])=>name==='Экопарк «Долина нарзанов»')
+  if(i>=0)ids.unshift(...ids.splice(i,1))
+ }
  if(/^(аул )?хас?аут$/.test(q)){
   const i=places.findIndex(([name])=>name==='Аул Хасаут')
   if(i>=0)ids.unshift(...ids.splice(i,1))
@@ -364,6 +370,11 @@ Promise.all([...base,loadBuildingCoverage()]).then(([raw,p,honey,coverage])=>{
   const outline=[[-w,-d],[w,-d],[w,d],[-w,d]].flatMap(([u,v])=>[x+(u*c-v*s)/2,z+(u*s+v*c)/2])
   raw.b.push(['private',3,1,'osm','',outline])
  }
+ raw.w.push([valleyWater[0],valleyWater[2]])
+ raw.p.push([2.1,trailName,trail.flat()])
+ for(const [width,name,axis] of parkRoads)(width<3?raw.p:raw.r).push([width,name,axis.flat()])
+ for(const [id,,,,,,outline] of parkBuildings)raw.b.push([4,outline.flat()])
+ raw.b.push([12,castleOutline.flat()])
  for(const road of observatoryRoads)(road[0]<2?raw.p:raw.r).push(road)
  for(const [id,,,,,,outline] of observatoryBuildings)raw.b.push([id===411560856?15:5,outline])
  raw.p.push([3.8,'',viewpointTrack.flat()])

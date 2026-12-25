@@ -77,6 +77,17 @@ addLabels(`
 Телескоп МАСТЕР|MASTER telescope|MASTER望远镜|MASTER teleskobu
 Смотровая площадка · Шаджатмаз|Shadzhatmaz lookout|沙贾特马兹观景点|Şacatmaz seyir noktası
 Вид на Эльбрус · Шаджатмаз|Elbrus viewpoint · Shadzhatmaz|厄尔布鲁士峰观景点 · 沙贾特马兹|Elbruz manzarası · Şacatmaz
+Экопарк «Долина нарзанов»|Narzan Valley Eco Park|纳尔赞矿泉谷生态公园|Narzan Vadisi Ekoparkı
+Старый замок · Долина нарзанов|Old Castle · Narzan Valley|古堡 · 纳尔赞矿泉谷|Eski Kale · Narzan Vadisi
+Нарзанные источники · Хасаут|Mineral springs · Khasaut|矿泉 · 哈萨乌特|Maden suyu kaynakları · Hasaut
+Экотропа · Долина нарзанов|Nature trail · Narzan Valley|生态步道 · 纳尔赞矿泉谷|Doğa parkuru · Narzan Vadisi
+Мосты через Хасаут|Khasaut river bridges|哈萨乌特河桥|Hasaut Nehri köprüleri
+Конец экотропы · Хасаут|Trail end · Khasaut|步道终点 · 哈萨乌特|Parkurun sonu · Hasaut
+Страж долины|Guardian of the Valley|山谷守卫塔|Vadinin Koruyucusu
+Нарзанные ванны|Mineral baths|矿泉浴池|Maden suyu havuzları
+Главный источник|Main spring|主泉|Ana kaynak
+Нижний источник|Lower spring|下泉|Aşağı kaynak
+Железный источник|Iron spring|铁泉|Demir kaynağı
 Долина нарзанов|Narzan Valley|纳尔赞矿泉谷|Narzan Vadisi
 Ущелье Харбас|Kharbas Gorge|哈尔巴斯峡谷|Harbas Geçidi
 Серпантин над Малкой|Malka switchbacks|马尔卡盘山公路|Malka virajları
