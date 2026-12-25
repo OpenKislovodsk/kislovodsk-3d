@@ -1,4 +1,5 @@
 import * as T from './three.module.min.js'
+import {cityParts} from './tiles.js?v=211'
 import {PackedValues} from './packed-values.js?v=1'
 const {cos,sin,PI,floor,hypot,max,min}=Math
 // Small architectural parts are batched by neighbourhood, material and level of detail.
@@ -81,7 +82,9 @@ export function studio(scene,record,compact=false){
    if(geo==='box'&&indoorLayers.has(layer))m.userData.buildingParts=true
    if(labels)m.userData.labels=labels
    m.castShadow=far>900&&layer!=='water'&&!lit;m.receiveShadow=true;m.computeBoundingSphere()
-   scene.add(m);groups.push({m,layer,far})
+   const parts=cityParts(m)
+   for(const part of parts){part.matrixAutoUpdate=false;scene.add(part)}
+   groups.push({parts,layer,far,bounds:m.boundingSphere})
   }
   batches.clear()
  }
@@ -92,9 +95,10 @@ export function studio(scene,record,compact=false){
    m.emissive.set(warm?'#ffcd70':'#ffe6b4')
    m.emissiveIntensity=(key<0?buildingLight:night)*(key<-10?1-late:1)*(warm?1.5:.85)
   }
-  for(let {m,layer,far} of groups){
-   let {center:c,radius:r}=m.boundingSphere
-   m.visible=show[layer]&&d<far*2.7&&hypot(x-c.x,z-c.z)<r+min(far,330+d*1.12)*range
+  for(let {parts,layer,far,bounds} of groups){
+   let {center:c,radius:r}=bounds
+   const visible=show[layer]&&d<far*2.7&&hypot(x-c.x,z-c.z)<r+min(far,330+d*1.12)*range
+   for(const m of parts)m.visible=visible
   }
   for(const {m,layer,draw} of signs){
    m.visible=!!show[layer]&&d<585&&hypot(x-m.position.x,z-m.position.z)<390

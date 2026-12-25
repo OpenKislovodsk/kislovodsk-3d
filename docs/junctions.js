@@ -123,6 +123,13 @@ function occupancy(ground){
   else heads[cell(a.x,a.z)&131071]=a.link
   if(a.link)a.link.prev=a.prev
  }
+ function relocate(p,next){
+  // Within a cell the existing links already point at the same mutable pose.
+  const changed=cell(p.x,p.z)!==cell(next.x,next.z)
+  if(changed)remove(p)
+  p.x=next.x;p.z=next.z;p.dx=next.dx;p.dz=next.dz
+  if(changed)add(p)
+ }
  function clear(x,z,radius,onLevel){
   const k=cell(x,z),n=Math.ceil((radius+(longBodies.size?10:4))/10)
   for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++){
@@ -162,14 +169,17 @@ function occupancy(ground){
    if(b===except||vehicleOnly&&b.crossing)return false
    return vehicleOnly?vehicleContact(a,b,ground):vehicleOverlap(a,b)
   }
-  for(const b of longBodies)if(overlaps(b))return true
+  for(const b of longBodies){
+   const reach=half+b.half+a.w+b.w
+   if(abs(a.x-b.x)<=reach&&abs(a.z-b.z)<=reach&&overlaps(b))return true
+  }
   const cells=half>4.5?2:1
   for(let i=-cells;i<=cells;i++)for(let j=-cells;j<=cells;j++){
    for(let b=heads[(key+i*4099+j)&131071];b;b=b.link)if(overlaps(b))return true
   }
   return false
  }
- return {add,remove,blocked,crossing,vacant:clear,clear(){heads.fill(null);longBodies.clear()}}
+ return {add,remove,relocate,blocked,crossing,vacant:clear,clear(){heads.fill(null);longBodies.clear()}}
 }
 
 // The x,z plane points east and south. A negative cross product is a left turn.
@@ -559,8 +569,8 @@ export function trafficPlan(routes,rows=[],ground,makeTour){
   next.half=p.half;next.w=p.w
   locate(c,c.travel+step,next)
   // Check intermediate orientations as well on tight bends and slow frames.
-  const distance=hypot(next.x-p.x,next.z-p.z)
-  const sweep=distance+3.6*hypot(next.dx-p.dx,next.dz-p.dz)
+  const distance=sqrt((next.x-p.x)**2+(next.z-p.z)**2)
+  const sweep=distance+3.6*sqrt((next.dx-p.dx)**2+(next.dz-p.dz)**2)
   const close=walker&&(p.x-walker.x)**2+(p.z-walker.z)**2<(8+(walker.half??0))**2
   const interval=close?.28:.65
   if(sweep>(close?interval:1.3)){
@@ -574,9 +584,7 @@ export function trafficPlan(routes,rows=[],ground,makeTour){
   if(walkerBlocks(next)||grid.blocked(next,p))return false
   release(c,c.travel+step)
   occupy(c,c.travel+step)
-  grid.remove(p)
-  p.x=next.x;p.z=next.z;p.dx=next.dx;p.dz=next.dz
-  grid.add(p)
+  grid.relocate(p,next)
   c.travel+=step
   c.wheelTravel=(c.wheelTravel??0)+distance
   return true
