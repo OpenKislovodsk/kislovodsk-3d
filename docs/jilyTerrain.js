@@ -4,7 +4,7 @@ import {buildObservatory} from './observatory.js?v=1'
 import {buildViewpoint} from './shadzhatmaz.js?v=1'
 import {line,bridges,gravel,channels} from './jily-road.js?v=4'
 import {bermamytLine} from './bermamyt-road.js?v=1'
-import {roadAt,connectApproach,plateauPaths,indexRoad} from './jily.js?v=21'
+import {roadAt,connectApproach,plateauPaths,indexRoad} from './jily.js?v=23'
 
 // The terrain is a triangular network with extra samples on the road and its shoulders.
 export function mountainTerrain(bytes,{x0=-32120,z0=7000,step=.8,right=0,bottom=54000}={}){

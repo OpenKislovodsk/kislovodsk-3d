@@ -1,4 +1,4 @@
-import {inMap} from './jily.js?v=21'
+import {inMap} from './jily.js?v=23'
 
 // Project the map focus onto a drivable lane. Allow enough straight road
 // for the initial roll and check the whole vehicle, including the bus tail.
@@ -238,12 +238,13 @@ export function walk({camera,blocked,ride=()=>null,startCar,blockedOnFoot=blocke
     if(guide&&vehicle){
      if(guide.finished)break
      const advance=pace*forward/steps
-     const next=guidedBus(guide,guide.airport?Math.min(advance,guide.route.len-guide.along):advance,vehicle.length)
+     const remaining=guide.sign>0?guide.route.len-guide.along:guide.along
+     const next=guidedBus(guide,guide.airport||guide.mara?Math.min(advance,remaining):advance,vehicle.length)
      if(next){
       if(guide.airport?blocked.airport(next.X,next.Z,next.yaw):blocked.turnBlocked(next.X,next.Z,next.yaw))break
       vehicle.steer=Math.max(-1,Math.min(1,Math.sin(next.yaw-v.yaw)*12))
       guide.along=next.along
-      if(guide.airport&&guide.route.len-guide.along<.001){guide.finished=true;guide.auto=false}
+      if((guide.airport||guide.mara)&&remaining-advance<.001){guide.finished=true;guide.auto=false}
       v.X=next.X;v.Z=next.Z;v.yaw=next.yaw
       continue
      }

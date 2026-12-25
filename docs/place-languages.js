@@ -40,6 +40,15 @@ addLabels(`
 Аул Хасаут|Khasaut village|哈萨乌特村|Hasaut köyü
 Старая мечеть · Хасаут|Old mosque · Khasaut|古清真寺 · 哈萨乌特|Eski cami · Hasaut
 Слияние рек · Хасаут|River confluence · Khasaut|河流交汇处 · 哈萨乌特|Nehirlerin birleştiği yer · Hasaut
+Дорога на Карачаевск|Road to Karachayevsk|通往卡拉恰耶夫斯克的公路|Karaçayevsk yolu
+Серпантин над Верхней Марой|Hairpins above Verkhnyaya Mara|上马拉村上方的盘山路|Verhnyaya Mara virajları
+Верхняя Мара|Verkhnyaya Mara|上马拉村|Verhnyaya Mara
+Нижняя Мара|Nizhnyaya Mara|下马拉村|Nijnyaya Mara
+Мосты через Мару|Bridges over the Mara|马拉河桥群|Mara köprüleri
+Сырные пещеры|Cheese Caves|奶酪洞穴|Peynir Mağaraları
+Мост через Кубань|Kuban Bridge|库班河大桥|Kuban Köprüsü
+Мост через Теберду|Teberda Bridge|捷别尔达河大桥|Teberda Köprüsü
+Карачаевск|Karachayevsk|卡拉恰耶夫斯克|Karaçayevsk
 Дорога на Гум-Баши|Road to Gum-Bashi|古姆巴希山口公路|Gum-Başı yolu
 Мост через Подкумок · 91К-005|Podkumok bridge · 91K-005|波德库莫克河大桥 · 91К-005|Podkumok Köprüsü · 91K-005
 Мост через Эшкакон|Eshkakon bridge|埃什卡孔河大桥|Eşkakon Köprüsü

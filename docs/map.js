@@ -1,3 +1,4 @@
+import {addMaraPlan} from './mara.js?v=3'
 import {roadLabels,airportName} from './airport.js?v=1'
 import {airportOutlines,monasteryOutlines} from './airport-data.js?v=1'
 import {minutkaName,minutkaCenter,minutkaAlias,minutkaApproach} from './minutka.js?v=1'
@@ -14,8 +15,8 @@ import {castleWater} from './castleGorge.js?v=2'
 import {birchChannel} from './birchWalk.js?v=2'
 import {yanChannel} from './yanovsky.js?v=2'
 import {streams as khasautStreams,houses as khasautHouses} from './khasaut-data.js?v=2'
-import {khasautRoad,khasautStreets,gumRoad,clampMap,road,plateauRoad,plateauPaths,registerJily,honeyRoad} from './jily.js?v=21'
-import {translatePlace} from './place-languages.js?v=17'
+import {khasautRoad,khasautStreets,gumRoad,clampMap,road,plateauRoad,plateauPaths,registerJily,honeyRoad} from './jily.js?v=23'
+import {translatePlace} from './place-languages.js?v=18'
 import {houseLabel,localityAt,streetGroups,withLocality} from './locality.js?v=1'
 import {houseNames} from './locality-houses.js?v=1'
 import {t,language,distance} from './language.js?v=2'
@@ -133,6 +134,11 @@ function list(){
  const ids=q?places.map((_,i)=>i):[6,0,1,2,3,4,5,7,8,9,10,11,12,13,14,15,16,17,18,20,21]
  if(/^(аэропорт|мрв|mrv|минводы|аэропорт минводы|аэропорт минеральные воды)$/.test(q)){
   const i=places.findIndex(([name])=>name===airportName)
+  if(i>=0)ids.unshift(...ids.splice(i,1))
+ }
+ if(q==='карачаевск'||q==='сырные скалы'){
+  const target=q==='карачаевск'?'Карачаевск':'Сырные пещеры'
+  const i=places.findIndex(([name])=>name===target)
   if(i>=0)ids.unshift(...ids.splice(i,1))
  }
  if(/^(станция )?минутка$/.test(q)){
@@ -376,6 +382,7 @@ Promise.all([...base,loadBuildingCoverage()]).then(([raw,p,honey,coverage])=>{
  raw.p.push(minutkaApproach)
  p.push([minutkaName,...minutkaCenter,'pin',null,minutkaAlias])
  registerJily(p)
+ addMaraPlan(raw)
  registerGorges(p)
  birchChannel(raw)
  yanChannel(raw)

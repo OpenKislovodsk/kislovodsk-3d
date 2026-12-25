@@ -32,6 +32,7 @@ export function ranges(scene,data,height,highlands=false,gum=false,airport=false
    vec3 norm=inverseTransformDirection(normal,viewMatrix);
    float day=smoothstep(.018,.28,haze.g);
    ${airport?'if(groundPos.x >= -1200. && groundPos.x <= 36480. && groundPos.z >= -40000. && groundPos.z < -8000.) discard;':''}
+   ${gum?'if(groundPos.x >= -70000. && groundPos.x < -46800. && groundPos.z >= 7000. && groundPos.z <= 18000.) discard;':''}
    if(groundPos.x< -7999. && groundPos.x> -12000. && groundPos.z> -6400. && groundPos.z<3600.)discard;
    float rock=smoothstep(1300.,2600.,groundPos.y);
    float cap=smoothstep(2080.,2850.,groundPos.y+350.*norm.y-320.*abs(norm.x));

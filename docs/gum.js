@@ -1,7 +1,7 @@
 import {gumStreams} from './gum-water.js?v=1'
 import * as T from './three.module.min.js'
 import {gumLine,gumBridges,lookout,villages,parkingLoop} from './gum-road.js?v=2'
-import {roadMesh,mountainTerrain} from './jilyTerrain.js?v=19'
+import {roadMesh,mountainTerrain} from './jilyTerrain.js?v=21'
 
 export function gumTerrain(bytes){
  return mountainTerrain(bytes,{x0:-46800,z0:-9000,step:.625,right:-12000,bottom:18000})
@@ -13,11 +13,11 @@ const sections=[[-9,-2.4],[-5.4,-.6],[-3.9,.12],[-3.47,.14],[-3.37,.16],[-3.23,.
 const shades=['#79804f',edge,edge,edge,white,white,asphalt,asphalt,white,white,edge,edge,edge,'#79804f']
 const {hypot,atan2,ceil}=Math
 
-function village(art,height){
+export function village(art,height,buildings=villages){
  art.level('private',2050)
  const plaster=['#c4b99f','#ded6c5','#baa791','#a6a9a3']
  const roofs=['#775649','#72655f','#646768','#834a37','#6d785f']
- for(const [x,z,w,d,a,h] of villages){
+ for(const [x,z,w,d,a,h] of buildings){
   const id=Math.floor(Math.abs(x+z))
   const f=art.place(x,height(x,z),z,a)
   f.box(0,h/2-.9,0,w,h+1.8,d,plaster[id%plaster.length])

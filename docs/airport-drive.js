@@ -1,6 +1,6 @@
 import {cars} from './garage.js?v=379'
 import {airportYaw,rentalPlaces,returnPlaces,returnWalk,returnYaw,airportGuide} from './airport.js?v=1'
-import {guidedBus} from './walk.js?v=376'
+import {guidedBus} from './walk.js?v=378'
 import {distance,t,language} from './language.js?v=2'
 
 const labels=new Map([
