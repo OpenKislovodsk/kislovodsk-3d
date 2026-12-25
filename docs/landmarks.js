@@ -80,6 +80,7 @@ function roses(studio,at){
   base(31+r*cos(a),37+r*sin(a)).part('orb',0,.86,0,2,1.16,2,j%2?'#b52f45':'#e66368')
  }
 }
+import {colonnadeLenin} from './colonnadeLenin.js?v=4'
 import {parkColonnade,chessHouse} from './parkDetails.js?v=2'
 function main(studio,at,height,atlas){
  studio.level('public',3100)
@@ -1153,7 +1154,8 @@ export function landmarks(studio,atlas,height,scene,models=new Map()){
   studio.level('land',1900)
   
   
-  if(i===51||i===40||i===63){
+  if(i===44)colonnadeLenin(studio,p,rec,height)
+  else if(i===51||i===40||i===63){
    if(i===63){
     p.part('stone',0,1.6,0,5.66,4.79,4.12,'#8e8879')
     for(let n=0;n<5;n++){

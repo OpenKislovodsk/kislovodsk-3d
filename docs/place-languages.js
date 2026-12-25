@@ -543,6 +543,7 @@ addLabels(`
 Орджоникидзе С.|S. Ordzhonikidze|奥尔忠尼启则|S. Orconikidze
 Арустамов Г. А.|G. A. Arustamov|阿鲁斯塔莫夫|G. A. Arustamov
 Ге К. М.|K. M. Ge|盖|K. M. Ge
+Памятник В. И. Ленину у Колоннады|Lenin Monument by the Colonnade|柱廊旁的列宁纪念碑|Sütunlu Galeri yanındaki Lenin Anıtı
 Ленин В. И.|V. I. Lenin|列宁|V. İ. Lenin
 Тюленев Д. И.|D. I. Tyulenev|秋列涅夫|D. İ. Tyulenev
 Пушкин А. С.|A. S. Pushkin|普希金|A. S. Puşkin

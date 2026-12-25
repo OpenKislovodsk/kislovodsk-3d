@@ -107,5 +107,7 @@ export function studio(scene,record,compact=false){
    m.material.needsUpdate=true
   }
  }
- return {place,level,finish,update,insert,seats,identify(name){label=name}}
+ return {place,level,finish,update,insert,seats,identify(name){label=name},
+  geometry(name,shape){geometries[name]=shape}
+ }
 }

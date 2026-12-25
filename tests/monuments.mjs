@@ -51,7 +51,7 @@ const scene=new T.Scene(),art=studio(scene)
 landmarks(art,atlas,height,scene,data)
 art.finish()
 const labels=new Set(scene.children.flatMap(o=>o.userData.labels||[]).filter(Boolean))
-for(const id of ['post','r43','p0','p1','p2','p5','p9','p14','p15','s16','mosque','smallCascade','congress','r6','lower','cityhall','p17','baisad','narzanWorks'])
+for(const id of ['s44','post','r43','p0','p1','p2','p5','p9','p14','p15','s16','mosque','smallCascade','congress','r6','lower','cityhall','p17','baisad','narzanWorks'])
  assert.ok(labels.has(atlas.keys.get(id).n),id)
 console.log('All',data.size,'GLBs, fallback dimensions, catalog and selection passed')
 // The former generic villa was drawn across the bend on Volodarskogo.
