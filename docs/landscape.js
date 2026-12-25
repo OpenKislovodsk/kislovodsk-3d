@@ -62,6 +62,11 @@ export function landscape(ground,near,hills,refresh,compact=false){
      float weight=max(outer*high,high*.72);
      weight=max(weight,green*.36*smoothstep(100.,900.,rangeM));
      weight=mix(weight,.96,belt);
+     // Preserve the narrow river and trail strokes at the edge of the survey.
+     float gorge=step(420.,groundPos.z)*step(groundPos.x,-1080.);
+     float bank=step(.004,diffuseColor.b-diffuseColor.r)*step(.01,diffuseColor.g-diffuseColor.r);
+     float path=step(.33,diffuseColor.r)*step(.045,diffuseColor.r-diffuseColor.b);
+     weight*=1.-gorge*max(bank,path)*.96*(1.-smoothstep(640.,1500.,rangeM));
      vec3 lit=outgoingLight/max(diffuseColor.rgb,vec3(.025));
      // Undo the distant mesh tint near the seam so illumination also matches.
      ${obj===hills?'lit/=mix(vec3(.68,.77,.71),vec3(1.),smoothstep(0.,3800.,edge));':''}
@@ -83,6 +88,10 @@ export function landscape(ground,near,hills,refresh,compact=false){
       vec3 scrub=outgoingLight*detail;
       vec3 escarpment=mix(scrub,grit*lit*.78,cliff*.88);
       outgoingLight=mix(outgoingLight,escarpment,medium*green);
+      float exposed=gorge*smoothstep(.12,.32,slope+.06*(debris.r-.24))*(1.-max(bank,path));
+      float band=sin(groundPos.y*3.8+.14*groundPos.z+.35*debris.r);
+      vec3 limestone=lit*vec3(.38,.31,.21)*(.65+grit.r*1.25+band*.07);
+      outgoingLight=mix(outgoingLight,limestone,exposed*.72);
       float flow=sin(dot(uv,vec2(2.8,4.2))+11.*grit.r)*.07;
       outgoingLight*=1.+stream*medium*clamp(flow+grit.r-.16,-.25,.25);
      }

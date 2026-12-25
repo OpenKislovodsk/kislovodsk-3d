@@ -3,6 +3,15 @@
 const labels = new Map()
 
 addLabels(`
+Вход в Берёзовское ущелье|Beryozovka Gorge entrance|别廖佐夫卡峡谷入口|Beryozovka Vadisi girişi
+Берёзовское ущелье|Beryozovka Gorge|别廖佐夫卡峡谷|Beryozovka Vadisi
+Мосейкин мыс|Moseykin Crag|莫谢伊金岩岬|Moseykin Kayalığı
+Французский бастион|French Bastion|法国堡垒岩壁|Fransız Tabyası
+Излучина Берёзовой|Beryozovaya river bend|别廖佐瓦亚河湾|Beryozovaya nehri kıvrımı
+Аликоновское ущелье|Alikonovka Gorge|阿利科诺夫卡峡谷|Alikonovka Vadisi
+Тропа вдоль Аликоновки|Alikonovka riverside trail|阿利科诺夫卡河畔步道|Alikonovka kıyı patikası
+Излучина Аликоновки|Alikonovka river bend|阿利科诺夫卡河湾|Alikonovka nehri kıvrımı
+Вид на Аликоновское ущелье|Alikonovka Gorge viewpoint|阿利科诺夫卡峡谷观景点|Alikonovka Vadisi seyir noktası
 Дорога на Медовые водопады|Road to the Honey Waterfalls|蜂蜜瀑布公路|Bal Şelaleleri yolu
 Въезд в Карачаево-Черкесию|Karachay-Cherkessia entrance|卡拉恰伊-切尔克斯入口|Karaçay-Çerkesya girişi
 Красный Курган|Krasny Kurgan|红色库尔干|Krasnıy Kurgan

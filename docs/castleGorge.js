@@ -12,8 +12,10 @@ const upperChannel=[-4351,322,-4359,310,-4371,301,-4386,292,-4396,281,-4403,267,
 // The river runs between the hotel terrace and the street, then joins
 // the existing short link at the bend.
 export function castleWater(map){
- const reach=map.w[93]
- if(reach[1].at(-2)!==bend[0]||reach[1].at(-1)!==bend[1])return
+ const reach=map.w.find(([,line])=>line.at(-2)===bend[0]&&line.at(-1)===bend[1])
+ if(!reach)return
+ const link=map.w.find(([,line])=>line[0]===-4336&&line[1]===327)
+ if(link)link[0]='Аликоновка'
  reach[0]='Аликоновка'
  reach[1].push(...bend.slice(2))
  map.w.push(['Аликоновка',upperChannel.slice(),.82])

@@ -1,6 +1,6 @@
 import {setProgress as progress} from './loader/loader.js?v=1'
 import {t,language,distance} from './language.js?v=2'
-import {translatePlace} from './place-languages.js?v=6'
+import {translatePlace} from './place-languages.js?v=7'
 import {mobileStartup,recoverGraphics} from './graphics-recovery.js?v=3'
 import {mapGestures} from './map-gestures.js?v=1'
 import {PackedValues} from './packed-values.js?v=1'
@@ -61,7 +61,7 @@ import {zaryaRoad,paintZarya,zaryaLights} from './zaryaRoad.js?v=1'
 import {zaryaEdge} from './zaryaEdge.js?v=1'
 import {zaryaPines} from './zaryaPines.js?v=1'
 import {prudPost,paintPrudPost} from './prudPost.js?v=1'
-import {birchRavine,ravineWater,paintRavine,ravineBays} from './birchRavine.js?v=1'
+import {birchRavine,paintRavine,ravineBays} from './birchRavine.js?v=2'
 import {birchSpan} from './birchSpan.js?v=1'
 import {birchHomes} from './birchHomes.js?v=1'
 import {birchGates} from './birchGates.js?v=1'
@@ -476,7 +476,7 @@ import {drone,MACH,groundSpeed,margin,cloudBand} from './drone.js?v=359'
 import {panels,sightList} from './panels.js?v=367'
 import {clearance,terrainSurface} from './clearance.js?v=366'
 import {riverBarrier,riverPalette} from './riverbanks.js?v=2'
-import {alignParkCrossings,alignKislovodskayaBridgePaths,buildBridges,postOfficeJunction,paintPostOffice} from './bridges.js?v=24'
+import {alignParkCrossings,alignKislovodskayaBridgePaths,buildBridges,postOfficeJunction,paintPostOffice} from './bridges.js?v=26'
 let riverDecks
 function bridgeGround(x,z){
  if(z>6250&&highlands)return roadAt(x,z)?.y??height(x,z)
@@ -490,7 +490,7 @@ function bridgeGround(x,z){
  return terrainSurface(height,x,z,detailed?20:40)+(detailed?.05:0)
 }
 function overBridge(x,z){return !!riverDecks?.at(x,z,2)}
-import {landscape} from './landscape.js?v=351'
+import {landscape} from './landscape.js?v=354'
 import {pedestrians} from './pedestrians.js?v=366'
 import {busDistrict,fleetYard,yardView,insideFleetYard,inspectionBays,prepareBusDistrict} from './bus-yard.js?v=350'
 import {boulevardPair} from './boulevardPair.js?v=6'
@@ -604,7 +604,9 @@ import {readAsset,readImage} from './asset-store.js?v=7'
 import {cableway} from './cableway.js?v=1'
 let updateCable
 import {ringClearing,isRingPath,addRingPaths,paintRingGround} from './ringMountain.js?v=2'
-import {castleBuildings,castleWater,castleTreeClear,castleCliff,castleComplex,addCastleGround} from './castleGorge.js?v=1'
+import {gorgeCliffs} from './gorgeRelief.js?v=2'
+import {gorgeMap,registerGorges,gorgeRoutes} from './gorges.js?v=6'
+import {castleBuildings,castleWater,castleTreeClear,castleCliff,castleComplex,addCastleGround} from './castleGorge.js?v=2'
 import {road as jilyRoad,plateauRoad,honeyRoad,honeyGrade,mountainRoutes,registerJily,inHighlands,inMap,clampMap,roadAt,startMountainDrive} from './jily.js?v=12'
 import {buildHighlands,mountainTerrain} from './jilyTerrain.js?v=10'
 let highlands,alpine
@@ -614,7 +616,7 @@ import {honeyFalls,honeyComplex,honeyDecks,registerHoney} from './honeyWaterfall
 let honeyData,westHeight,westernGround,honeyDetailGround,honeyWaters,northGround
 import {loadModels} from './model-library.js?v=14'
 import {citySound} from './sound.js?v=356'
-import {miniMap} from './minimap.js?v=359'
+import {miniMap} from './minimap.js?v=361'
 let sound,groundMode,radar,updateClocks,relays,atlas,art,lake,waters,glassJet,parkJets,resortJets,ridgeData,mountains
 import * as T from './three.module.min.js'
 import {plaza} from './plaza.js?v=114'
@@ -1534,7 +1536,6 @@ function roads(){
   c.fillStyle=real?'#848b58':'#ced3a9';c.fillRect(0,0,size,size)
   if(real&&survey)c.drawImage(survey,(x+8000-span/2)/10,(z+9000-span/2)/10,span/10,span/10,0,0,size,size)
   c.setTransform(s,0,0,s,size/2-x*s,size/2-z*s);c.lineJoin=c.lineCap='round'
-  if(abs(x+923)<b+156&&abs(z-975)<b+154)ravineWater(c,real)
   for(let o of items){
    if(!real&&(o.fill==="#8b8971"||o.fill==="#517e82"))continue
    if(o.r<x-b||o.l>x+b||o.b<z-b||o.t>z+b)continue
@@ -2835,6 +2836,7 @@ async function setup(){
  waters=waterfront(scene,art,lake);ringCliff=landmarks(art,atlas,height,scene,await models);trackwork()
  updateCable=cableway(scene,art,height)
  const alikonovkaCliff=castleCliff(scene,height)
+ const gorgeRocks=gorgeCliffs(scene,height,alikonovkaCliff.material)
  art.identify(atlas.keys.get('castle').n)
  castleComplex(art,height)
  art.identify(null)
@@ -3009,7 +3011,7 @@ async function setup(){
  await paintStep(83)
  forest();traffic();trains=railway();complex=plaza(scene)
  sky=atmosphere(scene);pins=lightPins(scene,lampSites,height);weather=seasonMaterials(scene,ground,near,mountains,complex,carGroup,westernGround,honeyDetailGround)
- obstacles=clearance(scene,blocks.concat(alikonovkaCliff,honeyWaters.rocks),complex,ringCliff,height,riverDecks,spans,honeyBridges,riverBarrier(d.w,honeyData.rivers))
+ obstacles=clearance(scene,blocks.concat(alikonovkaCliff,gorgeRocks,honeyWaters.rocks),complex,ringCliff,height,riverDecks,spans,honeyBridges,riverBarrier(d.w,honeyData.rivers))
  const northDeck=kurzalDecks(height,d.r)
  obstacles.underpass=northDeck.underpass
  const {ground:baseGround,blocked:closed}=obstacles
@@ -3080,7 +3082,7 @@ function frame(t){
  else if(tripView.animating)camera()
  if(flying||modes?.ground){
   showSpeed(sampleSpeed(t,eagleActive?cruise:tripView.position??cam.position,rider?bridgeGround:height))
-  radar??=miniMap($('#miniMap'),city,d,highlands?[jilyRoad,plateauRoad,honeyRoad]:[honeyRoad])
+  radar??=miniMap($('#miniMap'),city,d,highlands?[jilyRoad,plateauRoad,honeyRoad]:[honeyRoad],honeyData.rivers)
   const pos=cruise??tripView.position??cam.position
   radar(t,pos.x,pos.z,yaw,measuredKph,pos.y-(rider?bridgeGround:obstacles.ground)(pos.x,pos.z))
  }
@@ -3781,13 +3783,14 @@ function drawStreetNames(layer,W,H,markers){
  }
 }
 let selectedStop
+const scenicRoutes=[...mountainRoutes,...gorgeRoutes]
 function updateMountainStops(){
  const strip=$('#mountainStops')
  const code=atlas.index.get(chosen)?.code
  const active=groundMode||flying?null:code==='honey-falls'?'honey-2341':code
  if(active===selectedStop)return
  selectedStop=active
- const route=mountainRoutes.find(({prefix})=>active?.startsWith(prefix))
+ const route=scenicRoutes.find(({prefix})=>active?.startsWith(prefix))
  strip.hidden=!route
  if(!route)return
  const {stops,prefix}=route
@@ -4756,6 +4759,7 @@ async function start(){
  birchChannel(d)
  yanChannel(d)
  castleWater(d)
+ gorgeMap(d,honeyData,city)
  marketAccess(d.r)
  const triumph=d.p.find(([, , a])=>a.join()==='-320,-725,-319,-709,-318,-678,-318,-667,-310,-617,-308,-610')
  if(triumph)triumph[2].splice(8,0,-318,-660,-317,-645)
@@ -4820,6 +4824,7 @@ async function start(){
  prepareAddresses(city.b,places)
  districtPins(places,atlas)
  if(highlands)registerJily(places,atlas)
+ registerGorges(places,atlas)
  applyBuildingCoverage(city.b,await coverage,roofs,atlas.facades)
  if(embedded){
   // Fetch in the background, but keep the heavy geometry build off the first screen.

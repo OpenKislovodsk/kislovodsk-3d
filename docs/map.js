@@ -1,5 +1,9 @@
+import {gorgeMap,registerGorges} from './gorges.js?v=6'
+import {castleWater} from './castleGorge.js?v=2'
+import {birchChannel} from './birchWalk.js?v=2'
+import {yanChannel} from './yanovsky.js?v=2'
 import {road,plateauRoad,plateauPaths,registerJily,honeyRoad} from './jily.js?v=12'
-import {translatePlace} from './place-languages.js?v=6'
+import {translatePlace} from './place-languages.js?v=7'
 import {t,language,distance} from './language.js?v=2'
 import {northPins} from './industrial.js?v=5'
 import {prepareDistrict,districtPins} from './district-fronts.js?v=4'
@@ -165,7 +169,7 @@ function prepare(raw){
 }
 const c=ctx, icons=Object.fromEntries(Object.entries(paths).map(([k,v])=>[k,new Path2D(v)]))
 function draw(){
- X=clamp(X,-4800,6300);Y=clamp(Y,-7500,4850)
+ X=clamp(X,-11360,6820);Y=clamp(Y,-7300,6250)
  $('#mode').textContent=tilt?'2D':'3D'
  let length=[10,20,50,100,200,500,1000,2000].find(x=>x*S>58)||2000
  $('#bar').textContent=length>=1000?distance(length/1000,'км'):distance(length,'м');$('#bar').style.width=length*S+'px'
@@ -192,7 +196,7 @@ function draw(){
  function stroke(o,color,width){c.strokeStyle=color;c.lineWidth=width;c.stroke(o.path)}
  c.fillStyle='#7dc6d8';for(let o of local('lake'))c.fill(o.path)
  for(let o of local('w'))stroke(o,'#77c3d6',Math.max(2/S,8))
- if(S>.16)for(let o of paths)stroke(o,'#fffae7',Math.max(1/S,o.v))
+ for(let o of paths)if(S>.16||/ущелье|Медовые водопады/i.test(o.name))stroke(o,'#fffae7',Math.max(1/S,o.v))
  for(let o of local('t')){stroke(o,'#989c94',4);c.setLineDash([6,6]);stroke(o,'#fffced',2);c.setLineDash([])}
  for(let o of roads)stroke(o,'#d4cdb9',o.v*1.35+2/S)
  for(let o of roads)stroke(o,'#fffffb',o.v*1.35+0.6/S)
@@ -265,8 +269,8 @@ function draw(){
  }
 }
 onresize=resize;resize();reset()
-const base=['map','places'].map(k=>fetch(k+'.json').then(r=>r.json()))
-Promise.all([...base,loadBuildingCoverage()]).then(([raw,p,coverage])=>{
+const base=['map','places','honey-sites'].map(k=>fetch(k+'.json').then(r=>r.json()))
+Promise.all([...base,loadBuildingCoverage()]).then(([raw,p,honey,coverage])=>{
  flatResortPins(p)
  northPins(p)
  const terminal=p.find(([name])=>name===busTerminal)
@@ -279,6 +283,12 @@ Promise.all([...base,loadBuildingCoverage()]).then(([raw,p,coverage])=>{
  prepareDistrict(raw.b,p,true)
  districtPins(p)
  registerJily(p)
+ registerGorges(p)
+ birchChannel(raw)
+ yanChannel(raw)
+ castleWater(raw)
+ gorgeMap(raw,honey)
+ raw.w.push(...honey.rivers.map(line=>['Аликоновка',line.flat()]))
  raw.r.push(road,plateauRoad,honeyRoad)
  raw.p.push(...plateauPaths.map(path=>[1.8,'',path.flat()]))
  applyBuildingCoverage(raw.b,coverage)
