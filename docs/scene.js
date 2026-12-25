@@ -446,7 +446,7 @@ import {updateBoulevard,boulevardClear} from './boulevard.js?v=123'
 import {garage} from './garage.js?v=205'
 import {excursion} from './excursion.js?v=205'
 let tripView,carPicker
-import {goldenEagle} from './eagle.js?v=135'
+import {goldenEagle} from './eagle.js?v=206'
 import {walk,roadStart} from './walk.js?v=204'
 import {groundWalls,buildingParts} from './ground-walls.js?v=200'
 import {handlebars} from './handlebars.js?v=202'
@@ -459,7 +459,7 @@ import {alignParkCrossings,alignKislovodskayaBridgePaths,buildBridges,postOffice
 let riverDecks
 function bridgeGround(x,z){return riverDecks?.deck(x,z,true)??height(x,z)}
 function overBridge(x,z){return !!riverDecks?.at(x,z,2)}
-import {landscape} from './landscape.js?v=111'
+import {landscape} from './landscape.js?v=206'
 import {pedestrians} from './pedestrians.js?v=127'
 import {busDistrict,insideFleetYard,inspectionBays,prepareBusDistrict} from './bus-yard.js?v=124'
 import {boulevardPair} from './boulevardPair.js?v=6'
@@ -501,6 +501,11 @@ streetBlocked.slide=(x,z,dx,dz,heading)=>{
  return clear(0,dz)?[0,dz]:[0,0]
 }
 function renderStreet(){
+ // Cap only the 3D buffer on large displays. Keep labels and controls native.
+ const native=min(devicePixelRatio,touchDevice?1.25:1.6)
+ const ratio=(flying||groundMode)&&$('#adaptiveTrip').checked?
+  min(native,max(.70,Math.sqrt(2150000/(innerWidth*innerHeight)))):native
+ if(gl.getPixelRatio()!==ratio)gl.setPixelRatio(ratio)
  gl.render(scene,cam)
  tripView.renderCabin(gl,cam,measuredKph,night)
  if(rider&&groundMode!=='niva'&&tripView?.first)bars.draw(gl,performance.now(),cam.aspect,night,demo||keyboard?.moving?rider.steer:0,measuredKph,gaze)
@@ -510,7 +515,7 @@ import {busTerminal,busTerminalAlias,drawTerminal,prepareTerminal,terminalBays,t
 import {isZmkBuilding,paintZmk,zmk} from './zmk.js?v=2'
 import {airTour,eagleTour,groundTour} from './tour.js?v=131'
 import {orbitPath} from './orbit.js?v=12'
-import {atmosphere,seasonMaterials,lightPins} from './atmosphere.js?v=203'
+import {atmosphere,seasonMaterials,lightPins} from './atmosphere.js?v=206'
 import {horizon} from './horizon.js?v=136'
 let updateEarth
 let sky,weather,pins,winter=false
@@ -538,7 +543,7 @@ import {prepareCentralResorts,centralResortGrade} from './centralResorts.js?v=4'
 import {prepareHillSanatoria,hillSanatoriumGrade} from './hillSanatoria.js?v=1'
 import {parkSanatoriumGrade,prepareParkSanatoria} from './parkSanatoria.js?v=1'
 import {dress} from './architecture.js?v=32'
-import {ranges,lakeBed,borgustan} from './ranges.js?v=122'
+import {ranges,lakeBed,borgustan} from './ranges.js?v=206'
 import {waterfront} from './waterfront.js?v=37'
 import {landmarks,sportsGrade,sites} from './landmarks.js?v=129'
 import {stationHands,cityClocks} from './moscow-clock.js?v=134'
@@ -844,6 +849,12 @@ try{
 }catch{}
 const mapSize=size=>round(size*qualityFactors[quality])
 function graphicsSettings(){
+ const adaptive=$('#adaptiveTrip')
+ try{adaptive.checked=localStorage.getItem('kislovodsk.adaptive')!=='off'}catch{}
+ adaptive.onchange=()=>{
+  try{localStorage.setItem('kislovodsk.adaptive',adaptive.checked?'on':'off')}catch{}
+  refresh()
+ }
  const select=$('#quality'),range=$('#viewRange'),value=$('#viewValue')
  select.value=quality;range.value=round(viewRange*100);value.textContent=range.value+'%'
  function save(){
@@ -2182,7 +2193,7 @@ function fallbackAxle(){
  return geo
 }
 function upload(...arr){for(let m of arr){m.instanceMatrix.needsUpdate=true;m.instanceMatrix.clearUpdateRanges();if(m.count)m.instanceMatrix.addUpdateRange(0,16*m.count);if(m.instanceColor){m.instanceColor.clearUpdateRanges();if(m.count)m.instanceColor.addUpdateRange(0,3*m.count);m.instanceColor.needsUpdate=true}}}
-import {canopyBatches,speciesAt} from './canopy.js?v=2'
+import {canopyBatches,speciesAt} from './canopy.js?v=206'
 import {fences} from './fences.js?v=32'
 let showFences,canopy,px=Infinity,pz=Infinity,pd=0,treeEyeX=Infinity,treeEyeZ=Infinity
 function forest(){
@@ -2210,6 +2221,7 @@ function grow(){
  }
  for(let pass=0;pass<2;pass++)for(let i=0;i<a.length;i+=2){
   let x=a[i],z=a[i+1],r=(x-X)**2+(z-Z)**2
+  if(pass===1&&dist>1050&&i%6===2)continue
   if(pass===0?r>520**2:r<=520**2||r>outer||i%max(1,floor(r/620000)))continue
   if(x===2401&&z===2282||x===2419&&z===2321||x===2454&&z===2326||x===2463&&z===2340||x===2490&&z===2338||x===2504&&z===2345)continue
   if(x===2582&&z===2328||x===2590&&z===2332)continue
@@ -2497,7 +2509,7 @@ let sunsetLight
 const streetLight=alt=>1-T.MathUtils.smoothstep(alt,-.059,.098)
 function lightPresets(){
  let rise=240,set=960
- while(rise<660&&solar(rise/60)[1]<.108)rise++
+ while(rise<660&&solar(rise/60)[1]<.078)rise++
  while(set<1320&&solar(set/60)[1]>-.022)set++
  const buttons=document.querySelectorAll('[data-hour]')
  buttons[0].dataset.hour=rise/60
@@ -2510,6 +2522,7 @@ let exposure=null,lightingChange=null
 function lightingTarget(){
  const [east,alt,south]=solar(time),smooth=T.MathUtils.smoothstep
  const day=smooth(alt,-.147,.135),dusk=1-smooth(abs(alt+.02),.018,east>0?.238:.146),morning=east>0?1:0
+ const dawn=morning*smooth(alt,-.025,.07)*(1-smooth(alt,.10,.38))
  const phase=(time<12?time+24:time)-23
  const moon=new V(-sin(phase*.29),.135+.087*cos(phase*.56+1.53),cos(phase*.29)).normalize()
  const moonlight=1-smooth(alt,-.125,-.025)
@@ -2521,12 +2534,12 @@ function lightingTarget(){
   minute:round(time*60),snow:+winter,day,dusk,morning,night:street,buildingLight,late,
   solar:new V(east,alt,south),moon,
   direction:new V(east,max(.012,alt),south).lerp(moon,moonlight).normalize(),
-  intensity:clamp(alt/.08,0,1)*(1.12+max(0,alt)*1.2)+moonlight*.49,
-  tint:new C('#fff5d9').lerp(new C('#ff984b'),clamp(1-abs(alt)*3,0,1)).lerp(new C('#adcfff'),moonlight),
-  ambient:.57+day*1.16+.2*dusk,
-  upper:new C('#829ff5').lerp(new C('#ebf4ff'),day).lerp(new C(morning?'#ffdeca':'#93b1fe'),dusk*.68),
+  intensity:clamp(alt/.08,0,1)*(1.12+max(0,alt)*1.2+1.23*dawn)+moonlight*.49,
+  tint:new C('#fff5d9').lerp(new C('#ff984b'),clamp(1-abs(alt)*3,0,1)).lerp(new C('#ffdcad'),dawn).lerp(new C('#adcfff'),moonlight),
+  ambient:.57+day*1.16+.2*dusk-.42*dawn,
+  upper:new C('#829ff5').lerp(new C('#ebf4ff'),day).lerp(new C(morning?'#acccf6':'#93b1fe'),dusk*.68),
   lower:new C('#474779').lerp(new C('#aaa4a0'),day),
-  haze:new C('#1e2c4c').lerp(new C('#bad8ec'),day).lerp(new C(morning?'#ffcfad':'#939cce'),dusk)
+  haze:new C('#1e2c4c').lerp(new C('#bad8ec'),day).lerp(new C(morning?'#dae7ef':'#939cce'),dusk)
  }
 }
 // Move the shadow direction along an arc even when the light sources are opposite.
@@ -2690,10 +2703,10 @@ function camera(){
   searchLight.position.copy(cam.position)
   cam.getWorldDirection(searchLight.target.position).add(cam.position)
  }
- scene.fog.near=dist*.96+120;scene.fog.far=dist*1.65+(on.real?13500:24300)*viewRange*viewRange
+ scene.fog.near=dist*.96+120;scene.fog.far=dist*1.65+(on.real?20200:24300)*viewRange*viewRange
  // At grazing angles keep the local survey from whitening before the foothills.
  const panorama=(1-T.MathUtils.smoothstep(pitch,.29,.55))*T.MathUtils.smoothstep(cam.position.y,40,265)
- scene.fog.far=max(scene.fog.far,panorama*32000*viewRange)
+ scene.fog.far=max(scene.fog.far,panorama*41000*viewRange)
  if(cam.position.y>600){
   const high=T.MathUtils.smoothstep(cam.position.y,600,2300)
   scene.fog.near=max(scene.fog.near,high*5200)
@@ -2706,8 +2719,8 @@ function camera(){
    (sphere.center.x-X)**2+(sphere.center.z-Z)**2<(radiusLimit+sphere.radius)**2)
  }
  relays.update(X,Z,max(dist,2850),on,night,exposure?.buildingLight||0,exposure?.late||0,viewRange)
- mountains.visible=pitch<.54||dist>2700||cam.position.y>650
- let r=clamp(dist*.95,180,1850),sc=sun.shadow.camera
+ mountains.visible=pitch<.65||flying||dist>2700||cam.position.y>650
+ let r=clamp(dist*.95,exposure?.morning&&exposure.solar.y<.24?300:180,1850),sc=sun.shadow.camera
  if(hypot(sun.target.position.x-X,sun.target.position.z-Z)>r*.22||abs(sc.right-r)>r*.2){
   sun.position.sub(sun.target.position);sun.target.position.set(X,h,Z);sun.position.add(sun.target.position)
   Object.assign(sc,{left:-r,right:r,top:r,bottom:-r,near:1,far:4200});sc.updateProjectionMatrix();needsShadow=true
@@ -2983,7 +2996,7 @@ function frame(t){
  else if(glide)coastFrame(t)
  const changing=!!lightingChange
  if(changing)advanceLighting(t)
- if(following&&!dirty)drawTags(t)
+ if(!dirty&&(following||((flying||groundMode)&&nearRadius&&t-tagTime>=90)))drawTags(t)
  if(dirty){pins(on.lights?night:0);grow();camera()}
  else if(tripView.animating)camera()
  if(flying||modes?.ground){
@@ -2996,7 +3009,7 @@ function frame(t){
   const pos=eagleActive?cruise:tripView.position??cam.position
   sound.update(t,groundMode||(flying?airMode:null),measuredKph,pos,yaw,pos.y-height(pos.x,pos.z),night,on.cars?fleet:null,eagleActive&&eagle.diving)
  }
- if(!changing&&!dirty&&!tripView.animating&&(!walkers.active&&cam.position.y<10120&&!on.cars&&X> -8000&&abs(X)>dist*2+1600&&hypot(X+2184,Z+1482)>1000||t-last<40))return
+ if(!changing&&!dirty&&!tripView.animating&&(!walkers.active&&cam.position.y<10120&&!on.cars&&X> -8000&&abs(X)>dist*2+1600&&hypot(X+2184,Z+1482)>1000||t-last<(touchDevice?40:21)))return
  updateClocks()
  if(on.cars)trafficControl.advance(fleet,t*.001,walkingPosition())
  const bus=fleet.get(ikarusKey)
@@ -3358,6 +3371,16 @@ function menu(){
  lightPresets()
  // Keep URL flag order independent of the visual order.
  groups[0].prepend($('#real').parentElement)
+ const options=document.createElement('label')
+ options.innerHTML='При приближении <select id="nearRadius" aria-label="Подписи при приближении"><option value="0">Выкл.</option><option value="100">100 м</option><option value="150">150 м</option><option value="200">200 м</option></select>'
+ groups[1].prepend(options)
+ const radius=options.lastChild
+ radius.value=nearRadius
+ radius.onchange=()=>{
+  nearRadius=Number(radius.value);proximity=null
+  try{localStorage.setItem('kislovodsk.nearby',nearRadius)}catch{}
+  refresh()
+ }
  const field=$('input[type=search]').parentElement
  $('#controls').prepend(field,$('#results'))
  routes.mount($('#layers'))
@@ -3510,6 +3533,12 @@ function eligibleTag(i){
  return !!p&&!atlas.hidden.has(i)&&p[3]!=='view'&&p[0]!=='Достопримечательность'
 }
 const staticLabels=matchMedia('(prefers-reduced-motion: reduce)')
+import {nearby} from './nearby.js?v=206'
+let proximity,nearRadius=150
+try{
+ const saved=Number(localStorage.getItem('kislovodsk.nearby')??150)
+ if([0,100,150,200].includes(saved))nearRadius=saved
+}catch{}
 let tagIndex,tagTime,following=false
 function drawTags(t){
  const elapsed=t-tagTime
@@ -3538,6 +3567,18 @@ function drawTags(t){
  }
  if(chosen>=0&&places[chosen]&&places[chosen][3]!=='view'&&(chosen!==6||on.tagspa))ids.push(chosen)
  for(const [k,list] of tagIndex)if(on['tag'+k])for(const i of list)if(i!==chosen)ids.push(i)
+ proximity??=nearby(places,i=>eligibleTag(i)&&atlas.index.get(i)?.code!=='ikarus')
+ const passing=proximity(t,flying?cruise:groundMode?tripView.position??cam.position:null,nearRadius,i=>{
+  const [,x,z,k]=places[i],rec=atlas.index.get(i)
+  if(i===chosen||on['tag'+k])return
+  const y=height(x,z)+(on.houses&&rec?max(3,(rec.top||min(14,rec.r*.066))+1):5)
+  vector.set(x,y,z).project(cam)
+  if(vector.z<0||vector.z>=1||abs(vector.x)>.88||vector.y>.84||vector.y<-.68)return
+  const u=(vector.x+1)*W/2,v=(1-vector.y)*H/2
+  if(u<min(155,W*.34)||W-u<min(100,W*.24)||H-v<min(205,H*.31))return
+  return {x:u,y:v}
+ })
+ for(const i of passing.keys())if(!ids.includes(i))ids.push(i)
  for(let i of ids){
   const [n,x,z,k]=places[i],rec=atlas.index.get(i)
   if(k==='view'||n==='Достопримечательность')continue
@@ -3598,6 +3639,13 @@ function drawTags(t){
   line.style.width=hypot(ax-u,dy)+'px'
   line.style.transform='translate('+u+'px,'+base+'px) rotate('+Math.atan2(dy,ax-u)+'rad)'
   if(start)motion(b,true)
+  const age=t-passing.get(i)
+  const temporary=passing.has(i)&&!on['tag'+k]&&i!==chosen
+  const edge=min(u-60,W-u,v,H-v-min(170,H*.24))
+  const opacity=temporary&&!staticLabels.matches?
+   String(T.MathUtils.smoothstep(age,0,410)*(1-T.MathUtils.smoothstep(age,3270,4000))*T.MathUtils.smoothstep(edge,8,90)):''
+  if(temporary||b.style.pointerEvents)b.style.pointerEvents=temporary&&opacity!==''&&Number(opacity)<.25?'none':''
+  if(b.style.opacity!==opacity)b.style.opacity=line.style.opacity=opacity
  }
  pulse=false
 }
@@ -3890,13 +3938,15 @@ async function travel(id){
    cruise=eagle.enter()
    dist=85;pitch=.21;chosen=-1;$('#card').hidden=true
    droneButton.setAttribute('aria-label','Орёл')
+   $('#flightGuide [data-key=KeyW]').setAttribute('aria-label','W · Взлёт и набор высоты')
+   $('#flightGuide [data-key=KeyS]').setAttribute('aria-label','S · Снижение')
    $('#flightGuide [data-key=KeyF]').setAttribute('aria-label','F · Удерживайте для пикирования')
    const speed=$('#flightSpeed')
    speed.dataset.fixedStep='true'
    speed.min=30;speed.max=100;speed.step=10;speed.value=100
    speed.dispatchEvent(new Event('input',{bubbles:true}))
    previousTip=$('#tip').textContent
-   $('#tip').textContent='Взлететь — W, ↑ или R · Поворот — Q / E · Пике — удерживайте F'
+   $('#tip').textContent='Вверх — W / ↑ / R · Вниз — S / ↓ · Поворот — Q / E · Пике — F'
    $('#tip').hidden=false
   }
   if(!expandedMap())await toggleScreen()

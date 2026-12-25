@@ -76,3 +76,7 @@
 - Победы, 151. Девять этажей по [карточке дома](https://nashdom.info/building/d-470272), [вид с проспекта](https://yandex.com/maps/11062/kislovodsk/?l=stv%2Csta&panorama%5Bpoint%5D=42.7269%2C43.93606&panorama%5Bdirection%5D=278%2C13&panorama%5Bfull%5D=true).
 - Ленина, 24. Пансионат по [городскому перечню проектов](https://kislovodsk-kurort.org/uploads/images/docum/ekonomika/1_2022/---2021-_2_3.pdf#page=8). Девять уровней по [виду с улицы](https://yandex.com/maps/11062/kislovodsk/?l=stv%2Csta&panorama%5Bpoint%5D=42.73116%2C43.90106&panorama%5Bdirection%5D=158%2C32&panorama%5Bfull%5D=true), оценка.
 - Дзержинского, 20. Сохранён исходный контур. [Домпаспорт](https://dompassport.ru/ulica/kislovodsk/dzerzhinskogo/) указывает 11 этажей. В модели девять видимых уровней по [панораме](https://yandex.com/maps/11062/kislovodsk/?l=stv%2Csta&panorama%5Bpoint%5D=42.72819%2C43.9035&panorama%5Bdirection%5D=65%2C13&panorama%5Bfull%5D=true) и [объявлению о квартире](https://realty.yandex.ru/offer/7567068763317880813/).
+
+## Растительность и освещение 2.0.6
+
+Силуэты семи видов деревьев и текстура шума для облаков и гор создаются программно в браузере. Рельеф использует прежние данные высот. Дополнительный рисунок на склонах художественный. Ориентиром для полёта и утреннего света служил [проект Alhambra Давида Ласаро](https://alhambra.lazaroes.com/en/). Его код, модели и изображения в карту не включены.

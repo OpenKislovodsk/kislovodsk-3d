@@ -1,3 +1,4 @@
+import {reliefNoise} from './relief-noise.js?v=206'
 import * as T from './three.module.min.js'
 
 // Copernicus Sentinel-2 L2A, S2A_38TLP_20250823_0_L2A. Grid spans 32 by 40 km.
@@ -16,7 +17,7 @@ export function landscape(ground,near,hills,refresh){
   tx.anisotropy=4
   return {value:tx}
  }
- const shared={regionReady,regionMap:load('kislovodsk-august',false)}
+ const shared={landGrain:{value:reliefNoise()},regionReady,regionMap:load('kislovodsk-august',false)}
  const fine={detailReady,turfMap:load('aerial_grass_rock',true),stoneMap:load('rocky_terrain_02',true)}
  for(const obj of [ground,near,hills]){
   const mat=obj.material,before=mat.onBeforeCompile
@@ -25,7 +26,7 @@ export function landscape(ground,near,hills,refresh){
   mat.onBeforeCompile=(s,renderer)=>{
    before.call(mat,s,renderer)
    Object.assign(s.uniforms,shared,fine)
-   s.fragmentShader='uniform sampler2D regionMap,turfMap,stoneMap; uniform float regionReady,detailReady;\n'+s.fragmentShader.replace('if(snow>0.){',`
+   s.fragmentShader='uniform sampler2D landGrain,regionMap,turfMap,stoneMap; uniform float regionReady,detailReady;\n'+s.fragmentShader.replace('if(snow>0.){',`
     if(natural>.5){
      vec2 local=groundPos.xz/vec2(32000.,-40000.);
      float inSurvey=1.-smoothstep(.365,.495,max(abs(local.x),abs(local.y)));
@@ -54,6 +55,14 @@ export function landscape(ground,near,hills,refresh){
      ${obj===hills?'lit/=mix(vec3(.68,.77,.71),vec3(1.),smoothstep(0.,3800.,edge));':''}
      vec3 mapped=sat*clamp(lit,vec3(.04),vec3(2.2))*1.36;
      outgoingLight=mix(outgoingLight,mapped,regionReady*inSurvey*weight);
+     // Fine mottling for the local foothills between the road map and outer DEM.
+     if(rangeM>900.){
+      vec2 ridgeUV=groundPos.xz+groundPos.y*vec2(.55,-.37);
+      float surfaceNoise=texture2D(landGrain,ridgeUV/740.).r-.5;
+      float sunward=clamp(grad.x*.52-grad.z*.21,-.19,.19);
+      float scale=smoothstep(900.,2450.,rangeM)*(1.-smoothstep(10000.,15500.,rangeM));
+      outgoingLight*=1.+scale*(.67*surfaceNoise+sunward);
+     }
      if(rangeM<1450.&&detailReady>.99){
       vec2 uv=groundPos.xz+groundPos.y*vec2(.31,-.23);
       vec2 oblique=mat2(.8,.6,-.6,.8)*uv;

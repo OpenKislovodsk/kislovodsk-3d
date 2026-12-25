@@ -1,8 +1,9 @@
+import {reliefNoise} from './relief-noise.js?v=206'
 import * as T from './three.module.min.js'
 
 // Observer-centred dome. All directions use the same local coordinates as the terrain.
 export function atmosphere(scene){
- const uniforms={sunDir:{value:new T.Vector3()},moonDir:{value:new T.Vector3()},light:{value:new T.Vector3()}}
+ const uniforms={cloudField:{value:reliefNoise()},sunDir:{value:new T.Vector3()},moonDir:{value:new T.Vector3()},light:{value:new T.Vector3()}}
  let dome=new T.Mesh(new T.SphereGeometry(64000,56,28),new T.ShaderMaterial({
   uniforms,depthWrite:false,side:T.BackSide,
   vertexShader:`
@@ -20,17 +21,9 @@ export function atmosphere(scene){
     u+=dot(u,u.yzx+33.33);
     return fract((u.x+u.y)*u.z);
    }
-   float noise(vec2 p){
-    vec2 i=floor(p),u=fract(p);u=u*u*(3.-2.*u);
-    return mix(mix(hash(i),hash(i+vec2(1,0)),u.x),mix(hash(i+vec2(0,1)),hash(i+1.),u.x),u.y);
-   }
+   uniform sampler2D cloudField;
    float field(vec2 p){
-    float f=0.,amp=.5;
-    for(int i=0;i<6;i++){
-     f+=amp*noise(p);
-     p=mat2(1.63,-1.23,1.23,1.63)*p+13.6; amp*=.51;
-    }
-    return f;
+    return texture2D(cloudField,p/16.).r;
    }
    void main(){
     vec3 d=normalize(ray);
@@ -43,7 +36,8 @@ export function atmosphere(scene){
     vec3 dusk=mix(vec3(.98,.669,.72),vec3(.325,.505,.814),smoothstep(.046,.167,h));
     dusk=mix(dusk,vec3(.197,.369,.693),smoothstep(.14,.55,h));
     dusk+=vec3(.15,.077,.047)*exp(-abs(h-.077)*72.)*(.6+glow);
-    vec3 dawn=mix(vec3(1.,.79,.587),vec3(.39,.658,.926),smoothstep(.025,.25,h));
+    vec3 dawn=mix(vec3(1.,.894,.743),vec3(.376,.65,.90),smoothstep(.005,.34,h));
+    dawn=mix(dawn,vec3(.85,.919,.966),.6*(1.-glow)*exp(-h*7.));
     vec3 sky=mix(night,noon,daylight);
     sky=mix(sky,mix(dusk,dawn,morning),twilight);
     sky+=vec3(.26,.163,.085)*glow*(.35+.65*twilight)*smoothstep(-.16,.0,sunDir.y);
@@ -53,7 +47,7 @@ export function atmosphere(scene){
     float wisp=field(p*vec2(2.6,4.7)+broad*.8);
     float detail=field(p*6.2+vec2(broad,wisp)*2.8);
     float density=broad*.65+wisp*.23+detail*.12;
-    float cloud=smoothstep(.43,.557,density)*smoothstep(.008,.09,h);
+    float cloud=smoothstep(.43,.557,density)*(1.-.49*morning*twilight)*smoothstep(.008,.09,h);
     // Compare the cloud bank to a sample offset towards the sun for bright rims.
     float lit=field(p*vec2(1.43,1.05)+7.1+.14*sunDir.xz-.08*d.xz);
     float billow=clamp(.53+(broad-lit)*2.85+.9*(detail-.5)+.52*(wisp-.5),0.,1.);

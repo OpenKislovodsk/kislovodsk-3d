@@ -1,3 +1,4 @@
+import {reliefNoise} from './relief-noise.js?v=206'
 import * as T from './three.module.min.js'
 // Extend the local height field with a sampled DEM in the same east/south axes.
 export function ranges(scene,data,height){
@@ -20,8 +21,9 @@ export function ranges(scene,data,height){
  geom.setIndex(idx);geom.computeVertexNormals()
  let mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,fog:true})
  mat.onBeforeCompile=s=>{
+  s.uniforms.strata={value:reliefNoise()}
   s.uniforms.haze={value:scene.fog.color}
-  s.fragmentShader='uniform vec3 haze;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+  s.fragmentShader='uniform sampler2D strata; uniform vec3 haze;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
    #include <opaque_fragment>
    // Apply aerial perspective after satellite albedo and seasonal colouring.
    vec3 localSurface=gl_FragColor.rgb;
@@ -32,7 +34,13 @@ export function ranges(scene,data,height){
    float rock=smoothstep(1300.,2600.,groundPos.y);
    float cap=smoothstep(2080.,2850.,groundPos.y+350.*norm.y-320.*abs(norm.x));
    vec3 tint=mix(haze,haze*vec3(.48,.72,1.08),.76*day);
-   float mist=.46*smoothstep(1200.,29000.,depth)+.20*smoothstep(20000.,68000.,depth);
+   float mist=.27*smoothstep(3000.,31000.,depth)+.16*smoothstep(20000.,68000.,depth);
+   // Break up broad DEM slopes without moving surveyed ridgelines.
+   vec2 slopeUV=groundPos.xz+groundPos.y*vec2(.51,-.39);
+   float crag=texture2D(strata,slopeUV/7100.).r-.5;
+   float bands=texture2D(strata,(slopeUV+vec2(0.,groundPos.y*2.7))/2450.).r-.5;
+   cap=smoothstep(.06,.94,cap+.76*crag+.32*bands);
+   float relief=clamp(1.+day*(.97*crag+.65*bands),.62,1.4);
    float face=clamp(.57+.65*norm.x+.27*norm.y-.17*norm.z,0.,1.);
    vec3 stone=vec3(.19,.235,.31)*(.43+.74*face);
    vec3 ice=mix(vec3(.31,.44,.63),vec3(1.,.992,.98),face);
@@ -41,7 +49,7 @@ export function ranges(scene,data,height){
    // Blend in linear colour, then taper the city fog in output colour space.
    vec2 rim=abs(groundPos.xz+vec2(0.,1000.));
    float farBlend=smoothstep(8000.,11000.,max(rim.x,rim.y));
-   gl_FragColor.rgb=mix(localSurface,mix(surface,tint,mist),farBlend);`).replace('#include <fog_fragment>',`
+   gl_FragColor.rgb=mix(localSurface,mix(surface*relief,tint,mist),farBlend);`).replace('#include <fog_fragment>',`
    vec3 distantSurface=gl_FragColor.rgb;
    #include <fog_fragment>
    gl_FragColor.rgb=mix(gl_FragColor.rgb,distantSurface,farBlend);`)
