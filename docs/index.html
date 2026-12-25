@@ -1,19 +1,26 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
 <title>Кисловодск · Объёмная карта города</title>
-<link rel="stylesheet" href="style.css?v=350"><link rel="stylesheet" href="scene.css?v=374">
+<link rel="stylesheet" href="style.css?v=350"><link rel="stylesheet" href="scene.css?v=375">
+<link rel="stylesheet" href="loader/loader.css?v=1">
 <body>
 <canvas tabindex="0" aria-label="Карта Кисловодска. Самолёт летит вперёд автоматически, A и D меняют курс. На квадрокоптере и вертолёте стрелки или WASD задают движение, R и F или Page Up и Page Down меняют высоту, Q и E меняют курс."></canvas>
-<div id="cityLoad">
- <img src="kislovodsk-august.jpg" fetchpriority="high" alt="">
- <div id="cityColor"><img src="kislovodsk-august.jpg" alt=""></div>
- <div class="cityPoster">
-  <h2 id="cityTitle">Карта Кисловодска</h2>
-  <p id="citySponsor">Представлена санаторием «Плаза»</p>
-  <img src="plaza-wordmark.svg" alt="Плаза СПА" width="467" height="104">
- </div>
- <div id="status" role="status">Создаём объёмную карту…</div>
-</div>
+<main id="cityLoad">
+  <div class="landscape" aria-hidden="true"></div>
+  <div class="eagle" aria-hidden="true"></div>
+  <div class="poster">
+   <h2><img id="cityTitle" alt="Карта Кисловодска" src="loader/title-ru.webp" fetchpriority="high"></h2>
+   <p id="citySponsor">Представлена санаторием «Плаза»</p>
+   <img class="plaza" src="plaza-wordmark.svg" alt="Plaza Spa" width="467" height="104">
+   <div id="progress" role="progressbar" aria-label="Создаём объёмную карту…" aria-valuenow="0">
+    <div class="bubbles" aria-hidden="true">
+     <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+    </div>
+    <span id="percent" aria-hidden="true">0%</span>
+   </div>
+  </div>
+  <div id="status" role="alert" hidden></div>
+</main>
 <div id="ripple" aria-hidden="true"></div><div id="tags"></div><aside class="hide">
 <header><h1>Кисловодск</h1><button id="resetSight" hidden title="Снять выбор достопримечательности" aria-label="Снять выбор достопримечательности">Сбросить</button><button id="fold" aria-label="Свернуть или развернуть меню" aria-expanded="false" aria-controls="foldArea" data-icon="fold"></button></header>
 <div id="foldArea" inert><div id="content"><div id="controls">
@@ -241,7 +248,7 @@
   </details>
  </div>
  <div class="helpContact"><a target="_blank" rel="noopener noreferrer" href="https://github.com/mxmsmnv/kislovodsk-3d">Проект на GitHub</a></div>
-</dialog><script src="icons.js?v=364"></script><script type="module" src="language.js?v=1"></script><script type="module" src="scene.js?v=387"></script></body></html>
+</dialog><script src="icons.js?v=364"></script><script type="module" src="loader/loader.js?v=1"></script><script type="module" src="scene.js?v=388"></script></body></html>
 
 
 

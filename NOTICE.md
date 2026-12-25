@@ -21,6 +21,7 @@
 | pedestrian-voice/ | Восемь оригинальных реплик на русском, сгенерированных в Sound для двух вымышленных голосов. В карту включены только готовые записи и границы реплик. |
 | boulevard-voice/ | Синтезированные реплики для двух вымышленных персонажей у Курортного бульвара. Исходные голосовые образцы в поставку не входят. |
 | three.core.min.js, three.module.min.js | Three.js, [MIT](docs/three-license.txt). |
+| loader/elbrus.webp, loader/title-*.webp | Иллюстрация Эльбруса создана с помощью ImageGen. Надписи подготовлены по мотивам [афиши «Кавказской пленницы» в архиве «Мосфильма»](https://www.mosfilm.ru/cinema/films/kavkazskaya-plennitsa-ili-novye-priklyucheniya-shurika/). Палитра по [сайту «Плаза СПА»](https://kislovodsk.plaza.spa/). |
 | pattaya-*.woff2 | [Pattaya](https://github.com/google/fonts/tree/main/ofl/pattaya), подмножества [Fontsource](https://fontsource.org/fonts/pattaya), [SIL OFL 1.1](docs/pattaya-OFL.txt). |
 | plaza-wordmark.svg | Знак и словесный логотип с [сайта санатория «Плаза СПА»](https://kislovodsk.plaza.spa/), без подписи города. Права на логотип принадлежат правообладателю. |
 | Значки в приложении | [Remix Icon 4.9.1](docs/survey-ui/LICENSE-RemixIcon.txt), [Lucide](docs/lucide-license.txt), [Lucide Lab](docs/lab-license.txt). Значок возврата к санаторию стилизован по [эмблеме «Плаза СПА»](https://plaza.spa/kislovodsk/). |

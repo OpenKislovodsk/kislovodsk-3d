@@ -1,25 +1,26 @@
-* { box-sizing: border-box }
-body {
- margin: 0;
- background: #f8f6f1;
- color: #45413b;
- font: 500 16px/1.4 system-ui, sans-serif;
-}
 #cityLoad {
  position: fixed;
  inset: 0;
  overflow: hidden;
  background: #f8f6f1;
  isolation: isolate;
+ z-index: 10;
+ pointer-events: none;
+ color: #45413b;
+ font: 500 16px/1.4 system-ui, sans-serif;
+ transition: opacity .45s;
  text-align: center;
 }
-.landscape {
+#cityLoad.complete { opacity: 0 }
+#cityLoad #progress[hidden] { display: none }
+#cityLoad #status { color: #45413b; background: #fcfbf8 }
+#cityLoad .landscape {
  position: absolute;
  inset: 0;
  z-index: -1;
  background: url(elbrus.webp) center bottom / 100% 100% no-repeat;
 }
-.poster {
+#cityLoad .poster {
  position: absolute;
  left: 50%;
  top: 25%;
@@ -29,7 +30,7 @@ body {
  flex-direction: column;
  align-items: center;
 }
-h1 { margin: 0 }
+#cityLoad h2 { margin: 0 }
 #cityTitle {
  display: block;
  width: min(84vw, 56vh, 660px);
@@ -40,7 +41,7 @@ h1 { margin: 0 }
  font-size: clamp(14px, 1.6vh, 19px);
  letter-spacing: .015em;
 }
-.plaza { width: clamp(132px, 19vh, 226px); height: auto }
+#cityLoad .plaza { width: clamp(132px, 19vh, 226px); height: auto }
 #progress {
  display: flex;
  align-items: center;
@@ -66,7 +67,7 @@ h1 { margin: 0 }
 }
 .bubbles i:nth-child(3n+1) { width: 8px; height: 8px }
 .bubbles i:nth-child(3n+2) { width: 14px; height: 14px }
-.eagle {
+#cityLoad .eagle {
  position: absolute;
  top: 47%;
  width: clamp(34px, 4.2vw, 60px);
@@ -82,53 +83,33 @@ h1 { margin: 0 }
  72% { transform: translateY(1vh) rotate(8deg) scale(.85) }
  100% { left: 104%; transform: translateY(-5vh) rotate(-10deg) scale(.6) }
 }
-.preview {
- position: fixed;
- z-index: 1;
- right: max(12px, env(safe-area-inset-right));
- top: max(12px, env(safe-area-inset-top));
- display: flex;
- gap: 8px;
-}
-.preview select, .preview button {
- min-height: 38px;
- background: #fcfbf8e6;
- color: #365947;
- border: 1px solid #b2945f66;
- border-radius: 8px;
- font: 500 14px system-ui, sans-serif;
- padding: 5px 12px;
- cursor: pointer;
-}
-.preview :focus-visible { outline: 2px solid #365947; outline-offset: 3px }
 @media (max-aspect-ratio: 4/5) {
- .landscape {
+ #cityLoad .landscape {
   background-size: auto 83%;
   mask-image: linear-gradient(transparent 17%, black 34%);
  }
- .poster { top: 33% }
- .eagle { top: 54% }
+ #cityLoad .poster { top: 33% }
+ #cityLoad .eagle { top: 54% }
  #cityTitle { width: min(86vw, 46vh) }
 }
 @media (max-height: 670px) {
- .poster { top: 29% }
- .landscape { background-size: max(100%, 95vh) 87%; mask-image: linear-gradient(transparent 13%, black 27%) }
+ #cityLoad .poster { top: 29% }
+ #cityLoad .landscape { background-size: max(100%, 95vh) 87%; mask-image: linear-gradient(transparent 13%, black 27%) }
  #cityTitle { width: min(80vw, 47vh) }
  #citySponsor { font-size: 13px; margin: 7px 0 4px }
- .plaza { width: 124px }
+ #cityLoad .plaza { width: 124px }
  #progress { margin-top: 6px }
- .eagle { top: 52% }
+ #cityLoad .eagle { top: 52% }
 }
 @media (max-height: 480px) and (orientation: landscape) {
- .poster { top: 28% }
- .preview { top: 8px; right: 8px; flex-direction: column }
- .preview select, .preview button { min-height: 32px; font-size: 12px; padding: 3px 7px }
+ #cityLoad .poster { top: 28% }
  #cityTitle { width: 45vh }
  #citySponsor { font-size: 12px; margin-top: 3px }
- .plaza { width: 95px }
+ #cityLoad .plaza { width: 95px }
  #progress { font-size: 12px; margin-top: 4px }
 }
 @media (prefers-reduced-motion: reduce) {
- .eagle { animation: none; left: 76% }
+ #cityLoad { transition: none }
+ #cityLoad .eagle { animation: none; left: 76% }
  .bubbles i { transition: none }
 }

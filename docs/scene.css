@@ -316,51 +316,6 @@ nav #cameraPad{position:fixed;left:max(20px,env(safe-area-inset-left));bottom:ma
  .ipad #favorites>div:first-child{grid-template-rows:repeat(10,clamp(25px,calc((100dvh - 305px)/10),35px))}
 }
 
-@font-face{
- font-family:Pattaya;src:url(pattaya-cyrillic.woff2) format("woff2");font-display:swap;
- unicode-range:U+0400-045F,U+0490-0491,U+2116
-}
-@font-face{
- font-family:Pattaya;src:url(pattaya-latin.woff2) format("woff2");font-display:swap;
- unicode-range:U+0000-00FF,U+2000-206F
-}
-@font-face{
- font-family:Pattaya;src:url(pattaya-latin-ext.woff2) format("woff2");font-display:swap;
- unicode-range:U+0100-024F
-}
-#cityLoad,#cityColor,#cityLoad>img,#cityColor>img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#cityLoad{
- z-index:10;background:#f8f1df;overflow:hidden;transition:opacity .45s;
- display:grid;place-items:center;text-align:center;isolation:isolate
-}
-#cityLoad>img,#cityColor>img{object-fit:cover;transform:rotate(180deg)}
-#cityLoad>img{filter:grayscale(1)}
-#cityColor{clip-path:inset(100% 0 0);transition:clip-path .33s ease-out}
-#cityLoad::before{
- content:"";position:absolute;inset:0;
- background:radial-gradient(ellipse at center,#fff9e9 0%,#fff8e9f5 26%,#faf2dfdf 53%,#f2dfb784 100%);
- z-index:1
-}
-#cityLoad.complete{opacity:0}
-.cityPoster{z-index:2;padding:0 5vw 7vh;color:#493b2a}
-#cityTitle{
- margin:0;font:400 clamp(30px,min(10vw,12vh),104px)/1.18 Pattaya,Georgia,serif;
- color:#9a3827;text-shadow:1px 2px #fff9e9,2px 3px #d5ac61;
- transform:rotate(-3deg);text-wrap:balance
-}
-#cityTitle:lang(zh){font-family:"PingFang SC","Microsoft YaHei",sans-serif;font-weight:700}
-#citySponsor{margin:clamp(18px,4vh,38px) 0 14px;font-size:clamp(14px,2.5vw,19px);line-height:1.4;text-wrap:balance}
-.cityPoster img{display:block;margin:auto;width:clamp(144px,27vw,226px);height:auto}
-#cityLoad #status{
- bottom:max(6vh,env(safe-area-inset-bottom));width:max-content;max-width:88vw;
- padding:0;background:none;box-shadow:none;color:#574733;font-size:14px;line-height:1.4
-}
-@media(max-height:420px){
- .cityPoster{padding-bottom:5vh}
- #citySponsor{margin:12px 0 8px}
- .cityPoster img{width:140px}
- #cityLoad #status{bottom:max(4vh,env(safe-area-inset-bottom))}
-}
 #tip,#card,#fps{
  background:var(--glass);color:var(--ink);border:1px solid var(--edge);
  box-shadow:inset 0 1px 1px #fff6,var(--shadow);border-radius:18px;
@@ -372,7 +327,7 @@ body.night :is(#tip,#card,#fps){--pane-top:#25272ac4;--pane-bottom:#181c20b8}
 @media(min-width:850px) and (max-width:1260px){#tip:not([hidden]){display:block;left:55%;max-width:calc(100% - 375px)}}
 #foldArea{overflow:hidden}
 aside #content{overscroll-behavior:contain}
-@media(prefers-reduced-motion:reduce){#cityColor,#cityLoad{transition:none}}
+
 
 #mapHelp[open]{
  display:flex;flex-direction:column;overflow:hidden;padding:0;width:min(516px,94vw);

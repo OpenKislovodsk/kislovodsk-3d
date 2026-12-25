@@ -1,3 +1,4 @@
+import {setProgress as progress} from './loader/loader.js?v=1'
 import {t,language,distance} from './language.js?v=1'
 import {translatePlace} from './place-languages.js?v=2'
 import {mobileStartup,recoverGraphics} from './graphics-recovery.js?v=2'
@@ -2780,10 +2781,7 @@ function resize(){
  if(embedded&&flight?.intro&&flight.start===null)cam.clearViewOffset()
  gl.setSize(innerWidth,innerHeight,false);refresh()
 }
-const loader=$('#cityLoad'),colorLayer=$('#cityColor')
-function progress(percent){
- colorLayer.style.clipPath='inset('+(100-percent)+'% 0 0)'
-}
+const loader=$('#cityLoad')
 const paintStep=percent=>{
  progress(percent)
  return new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)))
@@ -4779,7 +4777,6 @@ async function start(){
  running=false
  frame(0)
  await paintStep(100)
- await Promise.all(colorLayer.getAnimations().map(anim=>anim.finished.catch(()=>{})))
  loader.classList.add('complete')
  setTimeout(()=>loader.remove(),500)
  if(touchDevice)setTimeout(startup.finish,25000)
@@ -4810,6 +4807,7 @@ async function start(){
 }
 start().catch(e=>{
  startup.finish()
+ $('#progress').hidden=true
  status.hidden=false
  status.textContent=t('Ошибка 3D.')+' '+e.message
  console.error(e)
