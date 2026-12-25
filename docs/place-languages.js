@@ -3,6 +3,14 @@
 const labels = new Map()
 
 addLabels(`
+Дорога на Медовые водопады|Road to the Honey Waterfalls|蜂蜜瀑布公路|Bal Şelaleleri yolu
+Въезд в Карачаево-Черкесию|Karachay-Cherkessia entrance|卡拉恰伊-切尔克斯入口|Karaçay-Çerkesya girişi
+Красный Курган|Krasny Kurgan|红色库尔干|Krasnıy Kurgan
+Выезд из Красного Кургана|Krasny Kurgan exit|红色库尔干出口|Krasnıy Kurgan çıkışı
+Подъём к Медовым водопадам|Ascent to the Honey Waterfalls|蜂蜜瀑布上坡路|Bal Şelaleleri yokuşu
+Дорога над Аликоновским ущельем|Road above Alikonovka Gorge|阿利科诺夫卡峡谷公路|Alikonovka Vadisi yolu
+Поворот к Медовым водопадам|Honey Waterfalls turnoff|蜂蜜瀑布岔路口|Bal Şelaleleri kavşağı
+Парковка · Медовые водопады|Honey Waterfalls car park|蜂蜜瀑布停车场|Bal Şelaleleri otoparkı
 Дорога на Бермамыт|Road to Bermamyt|别尔马梅特高原公路|Bermamıt yolu
 Поворот к Кичи-Балыку|Kichi-Balyk turnoff|基奇巴雷克岔路口|Kiçi-Balık kavşağı
 Дорога по хребту · Бермамыт|Bermamyt ridge road|别尔马梅特山脊公路|Bermamıt sırt yolu

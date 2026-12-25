@@ -1,5 +1,5 @@
-import {road,plateauRoad,plateauPaths,registerJily} from './jily.js?v=8'
-import {translatePlace} from './place-languages.js?v=5'
+import {road,plateauRoad,plateauPaths,registerJily,honeyRoad} from './jily.js?v=12'
+import {translatePlace} from './place-languages.js?v=6'
 import {t,language,distance} from './language.js?v=2'
 import {northPins} from './industrial.js?v=5'
 import {prepareDistrict,districtPins} from './district-fronts.js?v=4'
@@ -279,7 +279,7 @@ Promise.all([...base,loadBuildingCoverage()]).then(([raw,p,coverage])=>{
  prepareDistrict(raw.b,p,true)
  districtPins(p)
  registerJily(p)
- raw.r.push(road,plateauRoad)
+ raw.r.push(road,plateauRoad,honeyRoad)
  raw.p.push(...plateauPaths.map(path=>[1.8,'',path.flat()]))
  applyBuildingCoverage(raw.b,coverage)
  places=p;places[6][0]='Плаза СПА';data=prepare(raw)

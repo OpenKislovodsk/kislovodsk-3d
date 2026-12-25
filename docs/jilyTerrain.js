@@ -1,7 +1,7 @@
 import * as T from './three.module.min.js'
 import {line,bridges,gravel,channels} from './jily-road.js?v=4'
 import {bermamytLine} from './bermamyt-road.js?v=1'
-import {roadAt,connectApproach,plateauPaths} from './jily.js?v=8'
+import {roadAt,connectApproach,plateauPaths} from './jily.js?v=12'
 
 // The terrain is a triangular network with extra samples on the road and its shoulders.
 export function mountainTerrain(bytes){
@@ -61,7 +61,7 @@ export function mountainTerrain(bytes){
  }
  return {surface,geometry}
 }
-function roadMesh(points,offsets,colors,shift=gravel,continuous=false){
+export function roadMesh(points,offsets,colors,shift=gravel,continuous=false){
  const position=[],shades=[],idx=[],normal=new T.Vector2(),left=new T.Vector2(),right=new T.Vector2()
  const palette=colors.map(hex=>new T.Color(hex))
  for(let i=0;i<points.length;i++){

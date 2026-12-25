@@ -206,3 +206,9 @@
 ## Дорога на Большой Бермамыт
 
 Ось грунтовой дороги и тропы в `docs/bermamyt-road.js` — © [участники OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL. Использована [выгрузка Geofabrik](https://download.geofabrik.de/russia/north-caucasus-fed-district.html). От развилки у Кичи-Балыка использованы линии 234064329, 1301296316, 832854023, 36738989, 1292175416 и 915044736. Тропы 371266925, 974153408, 1068991968 и 1430902913 дополнены коротким подходом к мостику. Для горной части использованы высоты [Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/), Terrarium z13. Профиль дороги сглажен. Край обрыва у мостика, скалы и колеи стилизованы. Внешний вид деревянного настила уточнён по [фотографии](https://edemvgory.ru/tours/tour-plato-bermamyt/).
+
+### Автомобильный подъезд к Медовым водопадам
+
+Ось дороги `docs/honey-access.js` от Шоссейной улицы через Красный Курган и въезды на парковки — © [участники OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL. Использована [выгрузка Geofabrik](https://download.geofabrik.de/russia/north-caucasus-fed-district.html). Основные линии 724643533, 984868095, 984868096, 389029224, 24899488, 200046318, 200046319, 83896352, 416571158, 668601368, 416571046, 83896316, 316252036 и подъезд 585776612. Профиль сглажен. Разметка, знаки, конструкция моста и места стоянки условны.
+
+Сетка `docs/honey-access.bin` расширяет западный рельеф к северу. Источник [Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/), Terrarium z14, SRTM/USGS/NASA. Размер 211 × 311, шаг 20 м, начало X −12000, Z −6600, значения в дециметрах над уровнем моря, Int16 little-endian, X меняется быстрее Z.

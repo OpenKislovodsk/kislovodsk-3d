@@ -1,6 +1,6 @@
 import {setProgress as progress} from './loader/loader.js?v=1'
 import {t,language,distance} from './language.js?v=2'
-import {translatePlace} from './place-languages.js?v=5'
+import {translatePlace} from './place-languages.js?v=6'
 import {mobileStartup,recoverGraphics} from './graphics-recovery.js?v=3'
 import {mapGestures} from './map-gestures.js?v=1'
 import {PackedValues} from './packed-values.js?v=1'
@@ -468,11 +468,11 @@ import {garage} from './garage.js?v=378'
 import {excursion} from './excursion.js?v=376'
 let tripView,carPicker
 import {goldenEagle} from './eagle.js?v=350'
-import {walk,roadStart} from './walk.js?v=371'
-import {groundWalls,buildingParts} from './ground-walls.js?v=202'
+import {walk,roadStart} from './walk.js?v=372'
+import {groundWalls,buildingParts} from './ground-walls.js?v=203'
 import {handlebars} from './handlebars.js?v=202'
 import {movement,keyboardNavigation} from './movement.js?v=352'
-import {drone,MACH,groundSpeed,margin,cloudBand} from './drone.js?v=358'
+import {drone,MACH,groundSpeed,margin,cloudBand} from './drone.js?v=359'
 import {panels,sightList} from './panels.js?v=367'
 import {clearance,terrainSurface} from './clearance.js?v=366'
 import {riverBarrier,riverPalette} from './riverbanks.js?v=2'
@@ -480,6 +480,10 @@ import {alignParkCrossings,alignKislovodskayaBridgePaths,buildBridges,postOffice
 let riverDecks
 function bridgeGround(x,z){
  if(z>6250&&highlands)return roadAt(x,z)?.y??height(x,z)
+ if(x< -6050&&z<1900){
+  const hit=roadAt(x,z)
+  if(hit?.access)return hit.y
+ }
  const deck=riverDecks?.deck(x,z,true)
  if(deck!=null)return deck
  const detailed=near?.visible&&max(abs(x-baseX),abs(z-baseZ))<1600
@@ -585,7 +589,7 @@ import {prepareCentralResorts,centralResortGrade} from './centralResorts.js?v=4'
 import {prepareHillSanatoria,hillSanatoriumGrade} from './hillSanatoria.js?v=1'
 import {parkSanatoriumGrade,prepareParkSanatoria} from './parkSanatoria.js?v=4'
 import {dress} from './architecture.js?v=36'
-import {ranges,lakeBed,borgustan} from './ranges.js?v=352'
+import {ranges,lakeBed,borgustan} from './ranges.js?v=353'
 import {waterfront} from './waterfront.js?v=37'
 import {landmarks,sportsGrade,sites} from './landmarks.js?v=367'
 import {approachView,approachStep} from './map-approach.js?v=2'
@@ -596,20 +600,21 @@ import {prepareMoscowJinal,moscowJinalGround,moscowJinalGrade,moscowJinalClear} 
 import {jinalStreet,paintJinalStreet} from './jinalStreet.js?v=1'
 import {prepareElectronicsNarzan,paintElectronicsNarzan,electronicsNarzanClear,electronicsNarzanGrade,electronicsNarzanBlocked,electronicsNarzanWater} from './electronicsNarzan.js?v=4'
 import {prepareResortCampus,leonidovGrade,leonidovClear} from './resort-campus.js?v=5'
-import {readAsset,readImage} from './asset-store.js?v=6'
+import {readAsset,readImage} from './asset-store.js?v=7'
 import {cableway} from './cableway.js?v=1'
 let updateCable
 import {ringClearing,isRingPath,addRingPaths,paintRingGround} from './ringMountain.js?v=2'
 import {castleBuildings,castleWater,castleTreeClear,castleCliff,castleComplex,addCastleGround} from './castleGorge.js?v=1'
-import {road as jilyRoad,plateauRoad,mountainRoutes,registerJily,inHighlands,inMap,clampMap,roadAt,startMountainDrive} from './jily.js?v=8'
-import {buildHighlands,mountainTerrain} from './jilyTerrain.js?v=8'
+import {road as jilyRoad,plateauRoad,honeyRoad,honeyGrade,mountainRoutes,registerJily,inHighlands,inMap,clampMap,roadAt,startMountainDrive} from './jily.js?v=12'
+import {buildHighlands,mountainTerrain} from './jilyTerrain.js?v=10'
 let highlands,alpine
-import {honeyElevation,westTerrain,honeyDetail,honeyGroundPaint} from './honeyTerrain.js?v=1'
+import {buildHoneyRoad} from './honeyRoad.js?v=2'
+import {honeyElevation,westTerrain,accessTerrain,honeyDetail,honeyGroundPaint,honeyBays} from './honeyTerrain.js?v=6'
 import {honeyFalls,honeyComplex,honeyDecks,registerHoney} from './honeyWaterfalls.js?v=1'
-let honeyData,westHeight,westernGround,honeyDetailGround,honeyWaters
+let honeyData,westHeight,westernGround,honeyDetailGround,honeyWaters,northGround
 import {loadModels} from './model-library.js?v=14'
 import {citySound} from './sound.js?v=356'
-import {miniMap} from './minimap.js?v=358'
+import {miniMap} from './minimap.js?v=359'
 let sound,groundMode,radar,updateClocks,relays,atlas,art,lake,waters,glassJet,parkJets,resortJets,ridgeData,mountains
 import * as T from './three.module.min.js'
 import {plaza} from './plaza.js?v=114'
@@ -644,7 +649,8 @@ function height(x,z){
  }
  let u=clamp(x/20+400,0,799.9999),v=clamp(z/20+450,0,799.9999),i=floor(u)+801*floor(v),s=u%1,t=v%1
  let original=((1-t)*(dem[i]*(1-s)+dem[i+1]*s)+t*(dem[i+801]*(1-s)+dem[i+802]*s))/10-880
- if(x< -7800)return westHeight(x,z,original)
+ if(x< -7800)return honeyGrade(x,z,westHeight(x,z,original))
+ if(x< -6050)original=honeyGrade(x,z,original)
  // The station platform is a single graded surface, not the sampled rooftop elevations.
  if(z> -382&&z< -109){
   const edge=max(abs(x-34-(z+210)*.31)-39,abs(z+241)-98)
@@ -1663,6 +1669,7 @@ function terrain(){
  near=new T.Mesh(new T.PlaneGeometry(3200,3200,160,160).rotateX(-PI/2),new T.MeshLambertMaterial())
  near.receiveShadow=true;scene.add(near)
  westernGround=westTerrain(scene,height,paint,near)
+ northGround=accessTerrain(scene,height,near)
  honeyDetailGround=honeyDetail(scene,height,paint)
  if(touchDevice)near.material.map=ground.material.map
  detailMaps=roadDetail(near.material)
@@ -2350,7 +2357,7 @@ function traffic(){
  routeSign=ikarusDisplay(carGroup)
  signalUpdate=signalLights(trafficControl.signals,carGroup,T,batch,put,upload,bridgeGround,touchDevice)
  nearCars=createVehicles(carGroup,touchDevice,prepareFade)
- parking=createParking(carGroup,touchDevice,lampSites,zebraSites,hotelBays(d.r[10][2]).concat(mallBays(),hallBays(),shopBays(),lyceumBays(),bays94(d.r),bays151(d.r),rebrovaBays(),stationBays(),slopeBays(d.r),firstBays(),birchBays(),miraBays(),herzenBays(),libraryBays(),yanBays(),chkalovBays(),roseBays(),museumBays(),hillBays(),cascadeBays(d.r),volBays(d.r),pruBays(d.r),kirovBays(d.r),gateBays(),riseBays(d.r),aviationBays(d.r),zhBays(d.r),dzBays(d.r),perBays(d.r),sanBays(d.r),geBays(d.r),kolBays(d.r),lerBays(d.r),darBays(d.r),marketBays(d.r),oktBays(d.r),interBays(d.r),kurgBays(d.r),katBays(d.r),ermBays(d.r),zetBays(d.r),velBays(d.r),mosBays(d.r),shirBays(d.r),kubBays(d.r),rubBays(d.r),krupBays(d.r),telBays(d.r),kutBays(d.r),upperKutBays(),ozBays(d.r),kuiBays(d.r),gubBays(d.r),linBays(d.r),dekBays(d.r),dobBays(d.r),zhukBays(d.r),profBays(d.r),pikBays(d.r),olBays(d.r),pruBays(d.r),voyBays(d.r),podBays(d.r),lomBays(d.r),erBays(d.r),octBays(d.r),medBays(d.r),zanBays(d.r),kirBays(d.r),ostBays(d.r),lakeBays(d.r),woodBays(d.r),safBays(d.r),luchBays(d.r),gorBays(d.r),rowBays(d.r),shaRowBays(d.r),eskRowBays(d.r),mirWallBays(d.r),plazaBays(),clinicDriveBays(d.r),clinicBays(),fortYardBays(d.r),climbBays(),ravineBays(),forestBays()),insideFleetYard)
+ parking=createParking(carGroup,touchDevice,lampSites,zebraSites,hotelBays(d.r[10][2]).concat(mallBays(),hallBays(),shopBays(),lyceumBays(),bays94(d.r),bays151(d.r),rebrovaBays(),stationBays(),slopeBays(d.r),firstBays(),birchBays(),miraBays(),herzenBays(),libraryBays(),yanBays(),chkalovBays(),roseBays(),museumBays(),hillBays(),cascadeBays(d.r),volBays(d.r),pruBays(d.r),kirovBays(d.r),gateBays(),riseBays(d.r),aviationBays(d.r),zhBays(d.r),dzBays(d.r),perBays(d.r),sanBays(d.r),geBays(d.r),kolBays(d.r),lerBays(d.r),darBays(d.r),marketBays(d.r),oktBays(d.r),interBays(d.r),kurgBays(d.r),katBays(d.r),ermBays(d.r),zetBays(d.r),velBays(d.r),mosBays(d.r),shirBays(d.r),kubBays(d.r),rubBays(d.r),krupBays(d.r),telBays(d.r),kutBays(d.r),upperKutBays(),ozBays(d.r),kuiBays(d.r),gubBays(d.r),linBays(d.r),dekBays(d.r),dobBays(d.r),zhukBays(d.r),profBays(d.r),pikBays(d.r),olBays(d.r),pruBays(d.r),voyBays(d.r),podBays(d.r),lomBays(d.r),erBays(d.r),octBays(d.r),medBays(d.r),zanBays(d.r),kirBays(d.r),ostBays(d.r),lakeBays(d.r),woodBays(d.r),safBays(d.r),luchBays(d.r),gorBays(d.r),rowBays(d.r),shaRowBays(d.r),eskRowBays(d.r),mirWallBays(d.r),plazaBays(),clinicDriveBays(d.r),clinicBays(),fortYardBays(d.r),climbBays(),ravineBays(),forestBays(),honeyBays()),insideFleetYard)
  nearCars.ready.then(()=>{
   const models=nearCars.inspectionModels(),minibus=models.find(([id])=>id==='minibus')
   parking.fillInspection([...inspectionBays(models),...(minibus?terminalBays(minibus):[])])
@@ -2988,6 +2995,7 @@ async function setup(){
  riverDecks=buildBridges(scene,art,d,height)
  const honeyBridges=honeyDecks(honeyData,height)
  honeyWaters=honeyComplex(scene,art,height,honeyData,honeyBridges)
+ buildHoneyRoad(scene,art,height,honeyData)
  ikarusStopSign(art,height)
  pioneersHouse(art,height)
  miraQuarter(art,height)
@@ -3005,9 +3013,10 @@ async function setup(){
  const northDeck=kurzalDecks(height,d.r)
  obstacles.underpass=northDeck.underpass
  const {ground:baseGround,blocked:closed}=obstacles
- obstacles.ground=(x,z)=>z>6250&&highlands?bridgeGround(x,z):northDeck.at(x,z)?.y??baseGround(x,z)
+ obstacles.ground=(x,z)=>z>6250&&highlands?bridgeGround(x,z):northDeck.at(x,z)?.y??(x< -6050?roadAt(x,z)?.y:null)??baseGround(x,z)
  obstacles.blocked=(x,z,driving=false)=>{
   if(inHighlands(x,z)&&highlands)return !roadAt(x,z,driving?3.9:5.5,!driving)
+  if(x< -6050&&z<1900&&roadAt(x,z,driving?3.8:5.5)?.access)return false
   const deck=northDeck.at(x,z)
   if(deck)return !deck.walk
   if(electronicsNarzanBlocked(x,z)||(x-261)**2+(z+718)**2<16)return true
@@ -3071,7 +3080,7 @@ function frame(t){
  else if(tripView.animating)camera()
  if(flying||modes?.ground){
   showSpeed(sampleSpeed(t,eagleActive?cruise:tripView.position??cam.position,rider?bridgeGround:height))
-  radar??=miniMap($('#miniMap'),city,d,highlands?[jilyRoad,plateauRoad]:null)
+  radar??=miniMap($('#miniMap'),city,d,highlands?[jilyRoad,plateauRoad,honeyRoad]:[honeyRoad])
   const pos=cruise??tripView.position??cam.position
   radar(t,pos.x,pos.z,yaw,measuredKph,pos.y-(rider?bridgeGround:obstacles.ground)(pos.x,pos.z))
  }
@@ -3775,7 +3784,7 @@ let selectedStop
 function updateMountainStops(){
  const strip=$('#mountainStops')
  const code=atlas.index.get(chosen)?.code
- const active=groundMode||flying?null:code
+ const active=groundMode||flying?null:code==='honey-falls'?'honey-2341':code
  if(active===selectedStop)return
  selectedStop=active
  const route=mountainRoutes.find(({prefix})=>active?.startsWith(prefix))
@@ -3790,7 +3799,7 @@ function updateMountainStops(){
   button.disabled=!next
   button.title=next?displayName(next[1]):''
   button.setAttribute('aria-label',button.title||displayName(stops[stop][1]))
-  button.onclick=next?()=>choose(atlas.keys.get(prefix+next[0]).i):null
+  button.onclick=next?()=>choose(atlas.keys.get(prefix==='honey-'&&next[0]===2341?'honey-falls':prefix+next[0]).i):null
  }
 }
 function drawTags(t){
@@ -3898,7 +3907,7 @@ function objectLabel(x,y,destination=false){
  const closest=[vehicle,house,hit,landmark].filter(Boolean).sort((a,b)=>a.distance-b.distance)[0]
  if(!closest&&!destination)return
  if(destination||closest===vehicle||closest===landmark){
-  const surface=ray.intersectObjects([near,ground,alpine?.land].filter(m=>m?.visible),false)[0]
+  const surface=ray.intersectObjects([near,ground,northGround,westernGround,honeyDetailGround,alpine?.land].filter(m=>m?.visible),false)[0]
   if(surface&&(!closest||surface.distance+1<closest.distance))return destination?{point:surface.point}:undefined
   if(!closest)return
  }
@@ -4636,7 +4645,7 @@ function interact(){
 
   pilot,attitude,quad:()=>airMode==='quad',
   startCar(view){
-   if(rider&&inHighlands(view.X,view.Z)&&highlands)return startMountainDrive(view,rider,streetBlocked)
+   if(rider&&(inHighlands(view.X,view.Z)&&highlands||view.X< -6050&&view.Z<1950&&roadAt(view.X,view.Z,250)?.access))return startMountainDrive(view,rider,streetBlocked)
    if(rider)return roadStart(view,roadRoutes,rider,streetBlocked,bridgeGround,
     (x,z,length,heading)=>vehicleObstructed(driverPose(x,z,heading,rider)))
   },
@@ -4678,6 +4687,7 @@ async function start(){
  const weights=[9,15,9,3,7,3,2,5,2,1,1]
  function completed(value,i){loaded+=weights[i];progress(loaded);return value}
  const relief=readAsset(new URL('./jily-relief.bin?v=5',import.meta.url)).then(mountainTerrain).catch(()=>null)
+ const north=readAsset(new URL('./honey-access.bin?v=1',import.meta.url)).then(b=>new Int16Array(b)).catch(()=>null)
  const coverage=loadBuildingCoverage()
  const images=landCover().catch(()=>null).then(img=>completed(img,0))
  const downloads=data.map(async(n,i)=>{
@@ -4703,7 +4713,7 @@ async function start(){
  })
   ;[survey,city,d,raw,dem,roofs,lake,ridgeData,gardens,honeyHeights,honeyData]=await Promise.all([images,...downloads])
  highlands=await relief
- westHeight=honeyElevation(honeyHeights,ridgeData,honeyData.rivers)
+ westHeight=honeyElevation(honeyHeights,ridgeData,honeyData.rivers,await north)
  await paintStep(58)
  addGastello(d)
  prepareProf(d,city)

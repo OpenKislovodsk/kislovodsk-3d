@@ -23,7 +23,7 @@ export function channelDistance(x,z,lines){
  }
  return Math.sqrt(best)
 }
-export function honeyElevation(data,ridges,rivers){
+export function honeyElevation(data,ridges,rivers,north){
  const [nx,nz]=new Int32Array(ridges,0,2)
  const xs=new Int32Array(ridges,8,nx),zs=new Int32Array(ridges,8+4*nx,nz)
  const h=new Int16Array(ridges,8+4*(nx+nz))
@@ -45,6 +45,12 @@ export function honeyElevation(data,ridges,rivers){
  return (x,z,city)=>{
   if(x>=-7800)return city
   const base=x>=-8000?city:distant(x,z)
+  if(north&&z< -400&&z>=-6600&&x>=originX){
+   const u=(x-originX)/step,v=(z+6600)/step,i=floor(u),j=floor(v),k=j*columns+i
+   const d=mix(mix(north[k],north[k+1],u-i),mix(north[k+columns],north[k+columns+1],u-i),v-j)/10-880
+   const fade=clamp(min(x-originX,z+6600)/200,0,1)
+   return mix(base,d,fade)
+  }
   const edge=min(x-originX,originX+step*(columns-1)-x,z-originZ,originZ+step*(rows-1)-z)
   if(edge<=0)return base
   const u=(x-originX)/step,v=(z-originZ)/step,i=floor(u),j=floor(v),k=j*columns+i
@@ -58,8 +64,28 @@ export function honeyElevation(data,ridges,rivers){
  }
 }
 
+export function accessTerrain(scene,height,near){
+ const g=new T.PlaneGeometry(4000,6000,100,150).rotateX(-Math.PI/2)
+ g.translate(-10000,0,-3400)
+ const p=g.attributes.position
+ for(let i=0;i<p.count;i++)p.setY(i,height(p.getX(i),p.getZ(i)))
+ g.computeVertexNormals()
+ const material=new T.MeshLambertMaterial({color:'#80935b'})
+ material.onBeforeCompile=s=>{
+  s.uniforms.westNear={value:near.position}
+  s.uniforms.westNearActive={get value(){return near.visible?1:0}}
+  s.vertexShader='varying vec2 accessXZ;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+   accessXZ=position.xz;`)
+  s.fragmentShader='varying vec2 accessXZ; uniform vec3 westNear; uniform float westNearActive;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+   if(westNearActive>.5 && all(lessThan(abs(accessXZ-westNear.xz),vec2(1594.))))discard;
+   #include <opaque_fragment>`)
+ }
+ const mesh=new T.Mesh(g,material)
+ scene.add(mesh)
+ return mesh
+}
 export function westTerrain(scene,height,paint,near){
- const g=new T.PlaneGeometry(span,span,100,100).rotateX(-Math.PI/2)
+ const g=new T.PlaneGeometry(span,span,200,200).rotateX(-Math.PI/2)
  g.translate(westX,0,westZ)
  const position=g.attributes.position
  for(let i=0;i<position.count;i++)position.setY(i,height(position.getX(i),position.getZ(i)))
@@ -79,9 +105,23 @@ export function westTerrain(scene,height,paint,near){
  return mesh
 }
 
+export function honeyBays(){
+ const positions=[]
+ for(const [x,z,yaw,n] of [[-10682,1640,.45,6],[-10670,1674,.1,4],[-10835,1831,.62,4],[-10827,1854,-.33,3]]){
+  for(let i=0;i<n;i++)positions.push([x-i*3*Math.sin(yaw),z+i*3*Math.cos(yaw),yaw+Math.PI/2,0,'hillside'])
+ }
+ return positions
+}
 export function honeyGroundPaint(add,data){
  for(const line of data.parking)add(line.flat(),'#9b988c')
  for(const line of data.road)add(line.flat(),'#8f8c81',5.1)
+ for(const [x,z,yaw] of honeyBays()){
+  const dx=2.44*Math.sin(yaw),dz=2.44*Math.cos(yaw)
+  for(const side of [-1,1]){
+   const u=x+side*1.32*Math.cos(yaw),v=z-side*1.32*Math.sin(yaw)
+   add([u-dx,v-dz,u+dx,v+dz],'#e9e5dc',.13)
+  }
+ }
  for(const line of data.trails)add(line.flat(),'#b29e7d',1.55)
  for(const line of data.steps)add(line.flat(),'#b8ac94',1.9)
  for(const [i,line] of data.rivers.entries()){
@@ -90,13 +130,22 @@ export function honeyGroundPaint(add,data){
  }
 }
 
+// Match the outer edge to the triangles of the 20 m western terrain grid.
+function edgeHeight(height,x,z){
+ const u=floor(x/20)*20,v=floor(z/20)*20
+ const a=(x-u)/20,b=(z-v)/20
+ const p=height(u+20,v),q=height(u,v+20)
+ return a+b<=1?height(u,v)*(1-a-b)+p*a+q*b:height(u+20,v+20)*(a+b-1)+p*(1-b)+q*(1-a)
+}
 export function honeyDetail(scene,height,paint){
  const [l,r,t,b]=honeyDetailBounds,x=(l+r)/2,z=(t+b)/2
  const g=new T.PlaneGeometry(r-l,b-t,(r-l)/honeyDetailStep,(b-t)/honeyDetailStep).rotateX(-Math.PI/2)
  g.translate(x,0,z)
  const p=g.attributes.position,uv=g.attributes.uv,mapSpan=480
  for(let i=0;i<p.count;i++){
-  p.setY(i,height(p.getX(i),p.getZ(i))+.056)
+  const u=p.getX(i),v=p.getZ(i),edge=min(u-l,r-u,v-t,b-v)
+  const detail=height(u,v)+.056
+  p.setY(i,edge<20?mix(edgeHeight(height,u,v),detail,T.MathUtils.smoothstep(edge,0,20)):detail)
   uv.setXY(i,.5+(p.getX(i)-x)/mapSpan,.5-(p.getZ(i)-z)/mapSpan)
  }
  g.computeVertexNormals()

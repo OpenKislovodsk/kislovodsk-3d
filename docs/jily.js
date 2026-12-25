@@ -1,10 +1,12 @@
 import {bermamytLine,path371266925,path974153408,path1068991968,path1430902913} from './bermamyt-road.js?v=1'
+import {accessLine,junction} from './honey-access.js?v=1'
 import {line,bridges,gravel} from './jily-road.js?v=4'
 
 export const routeName='Дорога на Джилы-Су'
 export const road=[6.6,routeName,line.flatMap(([x,z])=>[x,z])]
 export const plateauRoad=[5.8,'Дорога на Бермамыт',bermamytLine.flatMap(([x,z])=>[x,z])]
 export const plateauPaths=[path371266925,path974153408,path1068991968,path1430902913,[[-22267.36,21940.2],[-22280.3,21931.2],[-22283,21934]]]
+export const honeyRoad=[6.4,'Дорога на Медовые водопады',accessLine.flatMap(([x,z])=>[x,z])]
 export const south=52900, west=-18400, plateauWest=-25200
 export function inHighlands(x,z){
  return z>6250&&z<=south&&x>=(z<=25200?plateauWest:west)&&x<=0
@@ -41,9 +43,28 @@ const plateauStops=[
  [2135,'Скалы Монахи',460,.52,'Монахи Бермамыт',[-23097,20858],.72],
  [2136,'Малый Бермамыт',1100,.53,'Малый Бермамыт',[-21365,23669],2.76]
 ]
-export const mountainRoutes=[{prefix:'jily-',points:line,stops},{prefix:'bermamyt-',points:bermamytLine,stops:plateauStops}]
+const honeyStops=[
+ [0,honeyRoad[1],860,.53,'Кисловодск Шоссейная Красный Курган'],
+ [357,'Въезд в Карачаево-Черкесию',680,.61,'Карачаево-Черкесская Республика'],
+ [598,'Красный Курган',800,.68,'Боташева Красный Курган'],
+ [915,'Выезд из Красного Кургана',520,.64,'Верхняя улица 91Н-040'],
+ [1411,'Подъём к Медовым водопадам',820,.54,'Медовые водопады 91Н-040'],
+ [1980,'Дорога над Аликоновским ущельем',860,.55,'Аликоновка Медовые водопады'],
+ [junction,'Поворот к Медовым водопадам',380,.56,'Въезд в туркомплекс'],
+ [2325,'Парковка · Медовые водопады',218,.68,'Стоянка парковка Медовые водопады',[-10665,1687],-.42],
+ [2341,'Медовые водопады',188,.56,'Аликоновское ущелье',[-10694,1847],-2.21]
+]
+export const mountainRoutes=[
+ {prefix:'jily-',points:line,stops},
+ {prefix:'bermamyt-',points:bermamytLine,stops:plateauStops},
+ {prefix:'honey-',points:accessLine,stops:honeyStops}
+]
 export function registerJily(places,atlas){
  for(const {prefix,points,stops} of mountainRoutes)for(const [index,name,r,p,alias,position,yaw] of stops){
+  if(prefix==='honey-'&&index===2341){
+   if(!atlas)places.push([name,...position,'pin'])
+   continue
+  }
   const [x,z]=position??points[index],i=places.length
   const [ax,az]=points[Math.max(0,Math.min(points.length-1,index-12))], [bx,bz]=points[Math.min(points.length-1,index+12)]
   const a=yaw??(index===4774?2.74:Math.atan2(ax-bx,az-bz))
@@ -60,19 +81,24 @@ export function registerJily(places,atlas){
 const cell=(x,z)=>Math.floor(x/100)*1024+Math.floor(z/100)
 const segments=new Map()
 const approach=[]
-function indexRoad(points,foot=false){
+function indexRoad(points,foot=false,access=false){
  for(let i=1;i<points.length;i++){
   const [x,z]=points[i-1],[u,v]=points[i]
-  for(let a=Math.floor((Math.min(x,u)-8)/100);a<=Math.floor((Math.max(x,u)+8)/100);a++)
-   for(let b=Math.floor((Math.min(z,v)-8)/100);b<=Math.floor((Math.max(z,v)+8)/100);b++){
+  const margin=access?66:8
+  for(let a=Math.floor((Math.min(x,u)-margin)/100);a<=Math.floor((Math.max(x,u)+margin)/100);a++)
+   for(let b=Math.floor((Math.min(z,v)-margin)/100);b<=Math.floor((Math.max(z,v)+margin)/100);b++){
     const key=a*1024+b
     if(!segments.has(key))segments.set(key,[])
-    segments.get(key).push([points[i-1],points[i],foot])
+    segments.get(key).push([points[i-1],points[i],foot,access])
    }
  }
 }
 indexRoad(line)
 indexRoad(bermamytLine)
+indexRoad(accessLine,false,true)
+// The short spur from the entrance fork ends at the lower parking area.
+const lowerParking=[accessLine[junction],[-10817,1794,1081.1],[-10831.84,1842.56,1072.4]]
+indexRoad(lowerParking,false,true)
 for(const path of plateauPaths)indexRoad(path,true)
 export function connectApproach(path,height){
  if(approach.length)return approach
@@ -100,22 +126,31 @@ export function roadAt(x,z,limit=4.1,walking=false){
  const candidates=segments.get(cell(x,z))
  if(!candidates)return
  let best=limit*limit,hit
- for(const [[a,b,h],[u,v,y],foot] of candidates){
+ for(const [[a,b,h],[u,v,y],foot,access] of candidates){
   if(foot&&!walking)continue
   const dx=u-a,dz=v-b
   const t=Math.max(0,Math.min(1,((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz)))
   const px=a+dx*t,pz=b+dz*t,d=(x-px)**2+(z-pz)**2
   if(d>best)continue
   best=d
-  hit={x:px,z:pz,y:foot?null:h+(y-h)*t-880,dx,dz}
+  hit={x:px,z:pz,y:foot?null:h+(y-h)*t-880,dx,dz,access,distance:Math.sqrt(d)}
  }
  return hit
+}
+export function honeyGrade(x,z,elevation){
+ if(x> -6050||z< -6000||z>1900)return elevation
+ const hit=roadAt(x,z,64)
+ if(!hit?.access)return elevation
+ const weight=Math.max(0,Math.min(1,(64-hit.distance)/25))
+ // Leave enough clearance for the 40 m triangulation under bends.
+ const cut=x< -10490&&z>1640 ? .32 : 1.8
+ return elevation+(hit.y-cut-elevation)*weight*weight*(3-2*weight)
 }
 export function startMountainDrive(view,car,blocked){
  let hit=roadAt(view.X,view.Z,8)
  if(!hit){
   let best=250**2
-  for(const [x,z] of [...approach,...line,...bermamytLine]){
+  for(const [x,z] of [...approach,...line,...bermamytLine,...accessLine]){
    const d=(x-view.X)**2+(z-view.Z)**2
    if(d<best){best=d;hit=roadAt(x,z)}
   }
