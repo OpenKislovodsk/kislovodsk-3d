@@ -83,7 +83,7 @@ export function terrainTiles(scene,lands,near,roads){
    geo.boundingSphere=box.getBoundingSphere(new T.Sphere())
    const mesh=new T.Mesh(geo,land.material)
    mesh.receiveShadow=land.receiveShadow
-   mesh.matrixAutoUpdate=false
+   mesh.userData.staticCity=true;mesh.matrixAutoUpdate=false
    group.add(mesh)
    tiles.push({mesh,land,box})
   }

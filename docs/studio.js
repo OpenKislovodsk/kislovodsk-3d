@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js'
-import {cityParts} from './tiles.js?v=211'
+import {cityParts} from './tiles.js?v=212'
 import {PackedValues} from './packed-values.js?v=1'
 const {cos,sin,PI,floor,hypot,max,min}=Math
 // Small architectural parts are batched by neighbourhood, material and level of detail.
@@ -83,7 +83,7 @@ export function studio(scene,record,compact=false){
    if(labels)m.userData.labels=labels
    m.castShadow=far>900&&layer!=='water'&&!lit;m.receiveShadow=true;m.computeBoundingSphere()
    const parts=cityParts(m)
-   for(const part of parts){part.matrixAutoUpdate=false;scene.add(part)}
+   for(const part of parts){part.userData.staticCity=true;part.matrixAutoUpdate=false;scene.add(part)}
    groups.push({parts,layer,far,bounds:m.boundingSphere})
   }
   batches.clear()
