@@ -40,6 +40,32 @@ addLabels(`
 Аул Хасаут|Khasaut village|哈萨乌特村|Hasaut köyü
 Старая мечеть · Хасаут|Old mosque · Khasaut|古清真寺 · 哈萨乌特|Eski cami · Hasaut
 Слияние рек · Хасаут|River confluence · Khasaut|河流交汇处 · 哈萨乌特|Nehirlerin birleştiği yer · Hasaut
+Дорога на Домбай|Road to Dombay|通往栋拜的公路|Dombay yolu
+Джингирик|Dzhingirik|津吉里克|Cingirik
+Новая Теберда|Novaya Teberda|新捷别尔达|Novaya Teberda
+Нижняя Теберда|Nizhnyaya Teberda|下捷别尔达|Nijnyaya Teberda
+Верхняя Теберда|Verkhnyaya Teberda|上捷别尔达|Verhnyaya Teberda
+Теберда|Teberda|捷别尔达|Teberda
+Тебердинский национальный парк|Teberda National Park|捷别尔达国家公园|Teberda Millî Parkı
+Озеро Кара-Кёль|Lake Kara-Kyol|卡拉克尔湖|Kara-Köl Gölü
+Тебердинская долина|Teberda Valley|捷别尔达河谷|Teberda Vadisi
+Ущелье Теберды|Teberda Gorge|捷别尔达峡谷|Teberda Geçidi
+Домбай|Dombay|栋拜|Dombay
+Дорога на Архыз|Road to Arkhyz|通往阿尔赫兹的公路|Arhız yolu
+Поворот к Шоанинскому храму|Shoana Church turnoff|绍阿纳教堂岔路|Şoana Kilisesi ayrımı
+Кумыш|Kumysh|库梅什|Kumış
+Развязка на Зеленчукскую|Zelenchukskaya junction|泽连丘克斯卡亚路口|Zelençukskaya kavşağı
+Кардоникская|Kardonikskaya|卡尔多尼克斯卡亚|Kardonikskaya
+Зеленчукская|Zelenchukskaya|泽连丘克斯卡亚|Zelençukskaya
+Даусуз|Dausuz|达乌苏兹|Dausuz
+Нижняя Ермоловка|Nizhnyaya Yermolovka|下叶尔莫洛夫卡|Nijnyaya Yermolovka
+Нижний Архыз|Nizhny Arkhyz|下阿尔赫兹|Nijni Arhız
+Архыз|Arkhyz|阿尔赫兹|Arhız
+Долина Большого Зеленчука|Bolshoy Zelenchuk Valley|大泽连丘克河谷|Büyük Zelençuk Vadisi
+Романтик|Romantik|罗曼季克|Romantik
+Лунная Поляна|Lunnaya Polyana|月亮林间空地|Lunnaya Polyana
+Дорога на Романтик|Road to Romantik|通往罗曼季克的公路|Romantik yolu
+Дорога на Лунную Поляну|Road to Lunnaya Polyana|通往月亮林间空地的公路|Lunnaya Polyana yolu
 Дорога на Карачаевск|Road to Karachayevsk|通往卡拉恰耶夫斯克的公路|Karaçayevsk yolu
 Серпантин над Верхней Марой|Hairpins above Verkhnyaya Mara|上马拉村上方的盘山路|Verhnyaya Mara virajları
 Верхняя Мара|Verkhnyaya Mara|上马拉村|Verhnyaya Mara

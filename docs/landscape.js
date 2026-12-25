@@ -2,7 +2,7 @@ import * as T from './three.module.min.js'
 
 // Copernicus Sentinel-2 L2A, S2A_38TLP_20250823_0_L2A. Grid spans 32 by 40 km.
 // Fine-scale albedo from Poly Haven, aerial_grass_rock and rocky_terrain_02.
-export function landscape(ground,near,hills,refresh,compact=false,westPass=null){
+export function landscape(ground,near,hills,refresh,compact=false,westPass=null,resorts=null){
  const loader=new T.TextureLoader()
  const regionReady={value:0},detailReady={value:0}
  function load(name,repeat){
@@ -31,7 +31,7 @@ export function landscape(ground,near,hills,refresh,compact=false,westPass=null)
  }
  const shared={regionReady,regionMap:load('kislovodsk-august',false)}
  const fine={detailReady,turfMap:load('aerial_grass_rock',true),stoneMap:load('rocky_terrain_02',true)}
- for(const obj of [ground,near,hills,westPass]){
+ for(const obj of [ground,near,hills,westPass,resorts]){
   if(!obj)continue
   const mat=obj.material,before=mat.onBeforeCompile
   const key=mat.customProgramCacheKey()

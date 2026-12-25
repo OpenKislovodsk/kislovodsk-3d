@@ -1,6 +1,6 @@
 import {setProgress as progress} from './loader/loader.js?v=1'
 import {t,language,distance} from './language.js?v=2'
-import {translatePlace} from './place-languages.js?v=18'
+import {translatePlace} from './place-languages.js?v=20'
 import {houseLabel,houseLocality,localityAt,streetAt,streetGroups,withLocality} from './locality.js?v=2'
 import {mobileStartup,recoverGraphics} from './graphics-recovery.js?v=3'
 import {mapGestures} from './map-gestures.js?v=1'
@@ -467,14 +467,14 @@ import {minutkaApproach} from './minutka.js?v=1'
 import {railwayScenery,railwayTraffic,terminusPlatformOffset,stationPlatformWalks} from './railway.js?v=6'
 import {updateBoulevard,boulevardClear} from './boulevard.js?v=350'
 import {garage} from './garage.js?v=379'
-import {excursion} from './excursion.js?v=378'
+import {excursion} from './excursion.js?v=381'
 let tripView,carPicker
 import {goldenEagle} from './eagle.js?v=350'
-import {walk,roadStart} from './walk.js?v=378'
-import {groundWalls,buildingParts} from './ground-walls.js?v=209'
+import {walk,roadStart} from './walk.js?v=381'
+import {groundWalls,buildingParts} from './ground-walls.js?v=212'
 import {handlebars} from './handlebars.js?v=202'
 import {movement,keyboardNavigation} from './movement.js?v=352'
-import {drone,MACH,groundSpeed,margin,cloudBand} from './drone.js?v=364'
+import {drone,MACH,groundSpeed,margin,cloudBand} from './drone.js?v=367'
 import {panels,sightList} from './panels.js?v=367'
 import {clearance,terrainSurface} from './clearance.js?v=366'
 import {riverBarrier,riverPalette} from './riverbanks.js?v=2'
@@ -493,7 +493,7 @@ function bridgeGround(x,z){
  return terrainSurface(height,x,z,detailed?20:40)+(detailed?.05:0)
 }
 function overBridge(x,z){return !!riverDecks?.at(x,z,2)}
-import {landscape} from './landscape.js?v=355'
+import {landscape} from './landscape.js?v=356'
 import {pedestrians} from './pedestrians.js?v=366'
 import {busDistrict,fleetYard,yardView,insideFleetYard,inspectionBays,prepareBusDistrict} from './bus-yard.js?v=350'
 import {boulevardPair} from './boulevardPair.js?v=6'
@@ -568,7 +568,7 @@ import {busTerminal,busTerminalAlias,drawTerminal,prepareTerminal,terminalBays,t
 import {isZmkBuilding,paintZmk,zmk} from './zmk.js?v=2'
 import {airTour,eagleTour,groundTour} from './tour.js?v=131'
 import {orbitPath} from './orbit.js?v=12'
-import {atmosphere,seasonMaterials,lightPins} from './atmosphere.js?v=365'
+import {atmosphere,seasonMaterials,lightPins} from './atmosphere.js?v=366'
 import {horizon} from './horizon.js?v=369'
 let updateEarth
 const seasons=['summer','winter','spring','fall']
@@ -598,7 +598,7 @@ import {prepareCentralResorts,centralResortGrade} from './centralResorts.js?v=4'
 import {prepareHillSanatoria,hillSanatoriumGrade} from './hillSanatoria.js?v=1'
 import {parkSanatoriumGrade,prepareParkSanatoria} from './parkSanatoria.js?v=4'
 import {dress} from './architecture.js?v=36'
-import {ranges,lakeBed,borgustan} from './ranges.js?v=357'
+import {ranges,lakeBed,borgustan} from './ranges.js?v=358'
 import {waterfront} from './waterfront.js?v=37'
 import {landmarks,sportsGrade,sites} from './landmarks.js?v=368'
 import {approachView,approachStep} from './map-approach.js?v=2'
@@ -609,43 +609,46 @@ import {prepareMoscowJinal,moscowJinalGround,moscowJinalGrade,moscowJinalClear} 
 import {jinalStreet,paintJinalStreet} from './jinalStreet.js?v=1'
 import {prepareElectronicsNarzan,paintElectronicsNarzan,electronicsNarzanClear,electronicsNarzanGrade,electronicsNarzanBlocked,electronicsNarzanWater} from './electronicsNarzan.js?v=4'
 import {prepareResortCampus,leonidovGrade,leonidovClear} from './resort-campus.js?v=5'
-import {readAsset,readImage} from './asset-store.js?v=14'
+import {readAsset,readImage} from './asset-store.js?v=18'
 import {cableway} from './cableway.js?v=1'
 let updateCable
 import {ringClearing,isRingPath,addRingPaths,paintRingGround} from './ringMountain.js?v=2'
 import {gorgeCliffs} from './gorgeRelief.js?v=2'
 import {gorgeMap,registerGorges,gorgeRoutes} from './gorges.js?v=6'
 import {castleBuildings,castleWater,castleTreeClear,castleCliff,castleComplex,addCastleGround} from './castleGorge.js?v=2'
-import {buildKhasaut} from './khasaut.js?v=3'
+import {buildKhasaut} from './khasaut.js?v=5'
 import {streams as khasautStreams} from './khasaut-data.js?v=2'
-import {airportDrive} from './airport-drive.js?v=4'
-import {airportTerrain,buildAirport} from './airport-terrain.js?v=5'
+import {airportDrive} from './airport-drive.js?v=7'
+import {airportTerrain,buildAirport} from './airport-terrain.js?v=8'
 import {airportAt,inAirport,airportLot,airportGround,roadLabels} from './airport.js?v=1'
-import {maraTerrain,buildMara} from './mara-terrain.js?v=3'
-import {maraRoads,maraWater} from './mara.js?v=3'
+import {resortTerrain,buildResorts} from './resort-terrain.js?v=3'
+import {resortRoads,resortRivers} from './resort-roads.js?v=3'
+import {resortTrees} from './resort-data.js?v=3'
+import {maraTerrain,buildMara} from './mara-terrain.js?v=6'
+import {maraRoads,maraWater} from './mara.js?v=6'
 import {maraTrees} from './mara-data.js?v=2'
-import {gumTerrain,buildGum,village} from './gum.js?v=6'
+import {gumTerrain,buildGum,village} from './gum.js?v=9'
 import {bankTrees as gumTrees,gumStreams} from './gum-water.js?v=1'
-import {khasautRoad,khasautStreets,gumRoad,inGum,road as jilyRoad,plateauRoad,honeyRoad,honeyGrade,mountainRoutes,registerJily,inHighlands,inMap,clampMap,roadAt,startMountainDrive} from './jily.js?v=23'
+import {khasautRoad,khasautStreets,gumRoad,inGum,road as jilyRoad,plateauRoad,honeyRoad,honeyGrade,mountainRoutes,registerJily,inHighlands,inMap,clampMap,roadAt,startMountainDrive} from './jily.js?v=26'
 import {labRoad,labBlocked,labName,labWalk} from './labyrinth.js?v=1'
 import {labStreams} from './labyrinth-data.js?v=1'
 import {buildKarakaya} from './karakaya-terrain.js?v=1'
 import {fallTrail,fallStreams,fallPoint} from './karakaya.js?v=1'
 import {buildLabyrinth} from './labyrinth-terrain.js?v=1'
-import {roadMesh} from './jilyTerrain.js?v=21'
+import {roadMesh} from './jilyTerrain.js?v=24'
 import {parkRoads,trail} from './narzan-valley-data.js?v=1'
 import {valleyWater,valleySounds,trailName,valleyForest} from './narzan-valley.js?v=1'
 import {observatoryRoads} from './observatory-data.js?v=1'
 import {viewpointGround} from './shadzhatmaz.js?v=1'
-import {buildHighlands,mountainTerrain} from './jilyTerrain.js?v=21'
-let highlands,alpine,gum,pass,mara,maraScene,airport,airportScene,airportTrip
-import {buildHoneyRoad} from './honeyRoad.js?v=4'
+import {buildHighlands,mountainTerrain} from './jilyTerrain.js?v=24'
+let highlands,alpine,gum,pass,mara,maraScene,resorts,resortScene,airport,airportScene,airportTrip
+import {buildHoneyRoad} from './honeyRoad.js?v=6'
 import {honeyElevation,westTerrain,accessTerrain,honeyDetail,honeyGroundPaint,honeyBays} from './honeyTerrain.js?v=6'
 import {honeyFalls,honeyComplex,honeyDecks,registerHoney} from './honeyWaterfalls.js?v=1'
 let honeyData,westHeight,westernGround,honeyDetailGround,honeyWaters,northGround
 import {loadModels} from './model-library.js?v=14'
 import {citySound} from './sound.js?v=356'
-import {miniMap} from './minimap.js?v=364'
+import {miniMap} from './minimap.js?v=75'
 let sound,groundMode,radar,updateClocks,relays,atlas,art,lake,waters,glassJet,parkJets,resortJets,ridgeData,mountains
 import * as T from './three.module.min.js'
 import {plaza} from './plaza.js?v=114'
@@ -688,6 +691,10 @@ function houseGrade(x,z,original){
 function height(x,z){
  if(airport&&inAirport(x,z)){
   const y=airportGround(x,z,airport)
+  if(y!=null)return y
+ }
+ if(resorts&&x< -56000&&(x< -70000||z<7000||z>18000)){
+  const y=resorts.surface(x,z)
   if(y!=null)return y
  }
  if(mara&&x< -46800){
@@ -2863,6 +2870,10 @@ function camera(){
   if(maraScene){
    maraScene.land.visible=X< -38000||cam.position.x< -38000||dist>9000||pitch<.54
    maraScene.road.visible=maraScene.land.visible
+   if(resortScene){
+    resortScene.land.visible=X< -52000||cam.position.x< -52000||dist>15000||pitch<.54
+    resortScene.road.visible=resortScene.land.visible
+   }
   }
  }
  if(alpine){
@@ -2910,7 +2921,7 @@ async function setup(){
  ambient=new T.HemisphereLight(0xffffff,0xaaa4a0,1)
  searchLight.visible=false
  scene.add(sun,sun.target,ambient,searchLight,searchLight.target)
- art=studio(scene,null,touchDevice);terrain();mountains=ranges(scene,ridgeData,height,!!highlands,!!gum,!!airport)
+ art=studio(scene,null,touchDevice);terrain();mountains=ranges(scene,ridgeData,height,!!highlands,!!gum,!!airport,!!resorts)
  if(airport)airportScene=buildAirport(scene,art,airport)
  if(gum){
   pass=buildGum(scene,art,gum,height,mountains)
@@ -2918,6 +2929,10 @@ async function setup(){
   if(mara){
    maraScene=buildMara(scene,art,mara,height,village)
    city.trees.push(...maraTrees.flat())
+   if(resorts){
+    resortScene=buildResorts(scene,art,resorts,height)
+    city.trees.push(...resortTrees.flat())
+   }
   }
  }
  if(highlands){
@@ -3112,7 +3127,7 @@ async function setup(){
  relays=studio(scene,null,touchDevice);borgustan(relays,height)
  await paintStep(83)
  forest();traffic();trains=railway();complex=plaza(scene)
- sky=atmosphere(scene);pins=lightPins(scene,lampSites,height);weather=seasonMaterials(scene,ground,near,mountains,complex,carGroup,westernGround,honeyDetailGround,maraScene?.land)
+ sky=atmosphere(scene);pins=lightPins(scene,lampSites,height);weather=seasonMaterials(scene,ground,near,mountains,complex,carGroup,westernGround,honeyDetailGround,maraScene?.land,resortScene?.land)
  obstacles=clearance(scene,blocks.concat(alikonovkaCliff,gorgeRocks,honeyWaters.rocks),complex,ringCliff,height,riverDecks,spans,honeyBridges,riverBarrier(d.w,honeyData.rivers))
  const northDeck=kurzalDecks(height,d.r)
  obstacles.underpass=northDeck.underpass
@@ -3154,7 +3169,7 @@ async function setup(){
  walkers=pedestrians(scene,upperKutWalks(terminalWalks(engelsWalks(climbWalks(valleyWalks(sanTrailWalks(sanWalks(perWalks(zhWalks(lunaWalks(aviationWalks(riseWalks(fitnessWalks(recreationalWalks(kirovPaths(volPaths(cascadePaths(hillPaths(walkingMap(lerWalks(marketWalks(oktWalks(kurgWalks(katWalks(ermWalks(zetWalks(velWalks(mosWalks(shirWalks(kubWalks(rubWalks(krupWalks(telWalks(kutWalks(ozWalks(kuiWalks(gubWalks(linWalks(lakeWalks(ostWalks(kirWalks(zanWalks(medWalks(octWalks(erWalks(lomWalks(podWalks(voyWalks(pruWalks(olWalks(pikWalks(profWalks(zhukWalks(dobWalks(dekWalks(centreWalks(d)))))))))))))))))))))))))))))))))))))))))))))))))))))),obstacles.ground)),obstacles,touchDevice,complex.entrance,trafficControl,zebraSites,art.seats,
   (x,z,y,radius)=>on.cars&&parking.topAt(x,z,y,obstacles,overBridge,nearCars.parkedFootprint,radius)!=null,atlas.records)
  updateBoulevardPair=boulevardPair(scene,height)
- const imagery=landscape(ground,near,mountains,refresh,touchDevice,maraScene?.land)
+ const imagery=landscape(ground,near,mountains,refresh,touchDevice,maraScene?.land,resortScene?.land)
  routes=parkRoutes(T,d,[ground,near],refresh,touchDevice,view=>fly(...view))
  updateEarth=horizon(scene,cam,refresh,height,imagery)
 }
@@ -3182,6 +3197,10 @@ function frame(t){
   return
  }
  if(modes?.ground&&walkFrame!=null&&modes.tick(min(.085,max(0,(t-walkFrame)/1000))))refresh()
+ if(resortScene){
+  updateResortLinks()
+  if(resortScene.road.visible&&X< -85000&&dist<4000)resortScene.update(t*.001)
+ }
  if(airportTrip)airportTrip.update(walkFrame==null?0:Math.min(.085,Math.max(0,(t-walkFrame)/1000)))
  walkFrame=t
  if(running){frameId=requestAnimationFrame(frame);keyboard?.step(t);idleFrame(t)}
@@ -3216,8 +3235,9 @@ function frame(t){
     labRoad,fallTrail,[1.5,labName,labWalk.flat()],...parkRoads.map(([w,n,p])=>[w,n,p.flat()]),[2.1,trailName,trail.flat()])
    if(gum)routes.push(gumRoad)
    if(mara)routes.push(...maraRoads)
+   if(resorts)routes.push(...resortRoads)
    if(airport)routes.push(...roadLabels)
-   const streams=[...(mara?maraWater:[]),...(gum?gumStreams:[]),...(highlands?[...khasautStreams,valleyWater,...fallStreams,...labStreams]:[])]
+   const streams=[...(resorts?resortRivers:[]),...(mara?maraWater:[]),...(gum?gumStreams:[]),...(highlands?[...khasautStreams,valleyWater,...fallStreams,...labStreams]:[])]
    radar=miniMap($('#miniMap'),city,d,routes,honeyData.rivers,streams)
   }
   const pos=cruise??tripView.position??cam.position
@@ -3728,10 +3748,11 @@ function menu(){
    const observatory=code==='jily-781'&&/^(?:обсерватория|обсерватории|кго|гаиш|мгу)$/.test(q)
    const plateau=code==='bermamyt-2132'
    const village=code==='khasaut-2242'&&/^(аул )?хас?аут$/.test(q)
+   const resort=!!code&&/^(?:dombay|arkhyz)-/.test(code)&&name===q
    const karachay=code==='mara-4599'&&/^карачаевск$/.test(q)
    const caves=code==='mara-3444'&&/^сырные (?:пещеры|скалы)$/.test(q)
    const summit=code==='gum-6524'&&/^гум[ -]?баши$/.test(q)
-   if(rank<Infinity)matches.push({rank:karachay||caves||exit||airfield||minutka||labyrinth||valley||observatory||village||summit||plateau&&q==='бермамыт'?-1:rank,i})
+   if(rank<Infinity)matches.push({rank:resort||karachay||caves||exit||airfield||minutka||labyrinth||valley||observatory||village||summit||plateau&&q==='бермамыт'?-1:rank,i})
   }
   matches.sort((a,b)=>a.rank-b.rank)
   for(const {i,street} of matches.slice(0,50-results.childElementCount)){
@@ -3930,6 +3951,21 @@ function drawStreetNames(layer,W,H,markers){
   streetNames.delete(key)
  }
 }
+const resortLinks=$('#resortLinks')
+function updateResortLinks(){
+ const atJunction=groundMode==='niva'&&hypot(X+65047,Z-14327)<36&&measuredKph<2
+ const marked=!groundMode&&!flying&&atlas.index.get(chosen)?.code==='mara-4599'
+ resortLinks.hidden=!(atJunction||marked)
+}
+for(const button of resortLinks.querySelectorAll('button')){
+ button.textContent=displayName(button.textContent)
+ button.onclick=()=>{
+  const target=atlas.keys.get(button.dataset.stop)
+  if(!target)return
+  if(groundMode==='niva')travel('niva',{X:target.x,Z:target.z,yaw:target.a})
+  else choose(target.i)
+ }
+}
 let selectedStop
 const scenicRoutes=[...mountainRoutes,...gorgeRoutes]
 function updateMountainStops(){
@@ -3947,7 +3983,7 @@ function updateMountainStops(){
  strip.querySelector('span').textContent=displayName(stops[stop][1])
  for(const [i,button] of buttons.entries()){
   const next=stops[stop+(i?1:-1)]
-  const link=active==='gum-7137'&&i?'mara-0':active==='mara-0'&&!i?'gum-7137':null
+  const link=!i&&['dombay-8','arkhyz-9'].includes(active)?'mara-4599':active==='gum-7137'&&i?'mara-0':active==='mara-0'&&!i?'gum-7137':null
   if(link&&atlas.keys.has(link)){
    const target=atlas.keys.get(link)
    button.disabled=false
@@ -4066,7 +4102,7 @@ function objectLabel(x,y,destination=false){
   .find(h=>!h.object.userData.labels||h.object.userData.labels[h.instanceId]||destination&&h.object.userData.buildingParts)
  const closest=[vehicle,house,hit,landmark].filter(Boolean).sort((a,b)=>a.distance-b.distance)[0]
  if(destination||!closest||closest===vehicle||closest===landmark){
-  const surface=ray.intersectObjects([near,ground,northGround,westernGround,honeyDetailGround,pass?.land,maraScene?.land,alpine?.land,airportScene?.land].filter(m=>m?.visible),false)[0]
+  const surface=ray.intersectObjects([near,ground,northGround,westernGround,honeyDetailGround,pass?.land,maraScene?.land,resortScene?.land,alpine?.land,airportScene?.land].filter(m=>m?.visible),false)[0]
   if(surface&&(!closest||surface.distance+1<closest.distance)){
    if(destination)return {point:surface.point}
    const {x,z}=surface.point,locality=localityAt(x,z)
@@ -4874,7 +4910,8 @@ async function start(){
  function completed(value,i){loaded+=weights[i];progress(loaded);return value}
  const relief=readAsset(new URL('./jily-relief.bin?v=8',import.meta.url)).then(mountainTerrain).catch(()=>null)
  const airportRelief=readAsset(new URL('./airport-relief.bin?v=1',import.meta.url)).then(airportTerrain).catch(()=>null)
- const maraRelief=readAsset(new URL('./mara-relief.bin?v=3',import.meta.url)).then(maraTerrain).catch(()=>null)
+ const resortRelief=readAsset(new URL('./resort-relief.bin?v=4',import.meta.url)).then(resortTerrain).catch(()=>null)
+ const maraRelief=readAsset(new URL('./mara-relief.bin?v=7',import.meta.url)).then(maraTerrain).catch(()=>null)
  const passRelief=readAsset(new URL('./gum-relief.bin?v=5',import.meta.url)).then(gumTerrain).catch(()=>null)
  const north=readAsset(new URL('./honey-access.bin?v=1',import.meta.url)).then(b=>new Int16Array(b)).catch(()=>null)
  const coverage=loadBuildingCoverage()
@@ -4904,6 +4941,7 @@ async function start(){
  highlands=await relief
  gum=await passRelief
  mara=await maraRelief
+ resorts=await resortRelief
  airport=await airportRelief
  westHeight=honeyElevation(honeyHeights,ridgeData,honeyData.rivers,await north)
  await paintStep(58)
@@ -5013,7 +5051,7 @@ async function start(){
  registerChurches(city.b,places,atlas)
  prepareAddresses(city.b,places)
  districtPins(places,atlas)
- if(highlands||gum||airport)registerJily(places,atlas,!!gum,!!highlands,!!airport)
+ if(highlands||gum||airport)registerJily(places,atlas,!!gum,!!highlands,!!airport,!!resorts)
  registerGorges(places,atlas)
  applyBuildingCoverage(city.b,await coverage,roofs,atlas.facades)
  if(embedded){

@@ -114,11 +114,11 @@ export function atmosphere(scene){
 }
 
 // Change the materials in place. Preserve road markings and the existing colour switch.
-export function seasonMaterials(scene,ground,near,hills,complex,carGroup,west,detail,westPass){
+export function seasonMaterials(scene,ground,near,hills,complex,carGroup,west,detail,westPass,resorts){
  const snow={value:0},spring={value:0},fall={value:0},lighting={value:0},natural={value:1},visited=new Set()
  scene.traverse(m=>{
   if(!m.isMesh||!m.material.isMeshLambertMaterial||m.parent===carGroup||visited.has(m.material))return
-  const mat=m.material,terrain=m===ground||m===near||m===west||m===detail||m===westPass,far=m===hills,plaza=m.parent===complex.house
+  const mat=m.material,terrain=m===ground||m===near||m===west||m===detail||m===westPass||m===resorts,far=m===hills,plaza=m.parent===complex.house
   visited.add(mat)
   const before=mat.onBeforeCompile,prior=mat.customProgramCacheKey()
   mat.customProgramCacheKey=()=>prior+'season'+[terrain,far,plaza].join(',')

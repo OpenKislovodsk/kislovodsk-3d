@@ -1,11 +1,11 @@
 import {vehicleSurface} from './walkTraffic.js?v=369'
 import * as T from './three.module.min.js'
 import {driverCabin} from './cabins.js?v=369'
-import {readAsset} from './asset-store.js?v=1'
+import {readAsset} from './asset-store.js?v=18'
 import {carGeometry} from './vehicles.js?v=377'
 import {yardAssets} from './yard-assets.js?v=3'
 import {traveller} from './travellers.js?v=370'
-import {margin,cloudBand} from './drone.js?v=362'
+import {margin,cloudBand} from './drone.js?v=367'
 const {sin,cos,min,max,hypot,random}=Math
 const {smoothstep:smooth,clamp}=T.MathUtils
 const distance={walk:3.4,bike:4.2,moto:4.6,niva:7.6,plane:32,drone:18,quad:2.9}

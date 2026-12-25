@@ -1,6 +1,6 @@
 import * as T from './three.module.min.js'
 // Extend the local height field with a sampled DEM in the same east/south axes.
-export function ranges(scene,data,height,highlands=false,gum=false,airport=false){
+export function ranges(scene,data,height,highlands=false,gum=false,airport=false,resorts=false){
  const [nx,nz]=new Int32Array(data,0,2),x=new Int32Array(data,8,nx),z=new Int32Array(data,8+4*nx,nz),h=new Int16Array(data,8+4*(nx+nz))
  const geom=new T.BufferGeometry(),pts=[],idx=[],shade=[],ref=new T.Color()
  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){
@@ -33,6 +33,7 @@ export function ranges(scene,data,height,highlands=false,gum=false,airport=false
    float day=smoothstep(.018,.28,haze.g);
    ${airport?'if(groundPos.x >= -1200. && groundPos.x <= 36480. && groundPos.z >= -40000. && groundPos.z < -8000.) discard;':''}
    ${gum?'if(groundPos.x >= -70000. && groundPos.x < -46800. && groundPos.z >= 7000. && groundPos.z <= 18000.) discard;':''}
+   ${resorts?'if(groundPos.x >= -136000. && groundPos.x <= -56000. && groundPos.z >= -5200. && groundPos.z <= 75600. && (groundPos.x < -70000. || groundPos.z < 7000. || groundPos.z > 18000.))discard;':''}
    if(groundPos.x< -7999. && groundPos.x> -12000. && groundPos.z> -6400. && groundPos.z<3600.)discard;
    float rock=smoothstep(1300.,2600.,groundPos.y);
    float cap=smoothstep(2080.,2850.,groundPos.y+350.*norm.y-320.*abs(norm.x));

@@ -1,14 +1,14 @@
 import * as T from './three.module.min.js'
-import {mountainTerrain,roadMesh} from './jilyTerrain.js?v=21'
+import {mountainTerrain,roadMesh} from './jilyTerrain.js?v=24'
 import {maraLine,maraBridges,maraHouses,maraRivers,maraStreets} from './mara-data.js?v=2'
-import {maraName} from './mara.js?v=3'
+import {maraName} from './mara.js?v=6'
 
 const {hypot,atan2,PI}=Math
 export function maraTerrain(bytes){
  return mountainTerrain(bytes,{x0:-70000,z0:7000,step:.625,right:-46800,bottom:18000})
 }
 
-function river(group,name,width,line){
+export function river(group,name,width,line){
  const w=width/2
  const mesh=roadMesh(line,[[-w-2,-.7],[-w,.08],[0,.15],[w,.08],[w+2,-.7]],
   ['#8b8066','#547972','#668e91','#547972','#8b8066'])
@@ -16,8 +16,8 @@ function river(group,name,width,line){
  group.add(mesh)
 }
 
-function bridge(art,first,last){
- const [x,z,h]=maraLine[first],[u,v,y]=maraLine[last]
+export function bridge(art,first,last,line=maraLine){
+ const [x,z,h]=line[first],[u,v,y]=line[last]
  const length=hypot(x-u,z-v)
  const f=art.place((x+u)/2,(y+h)/2-880,(z+v)/2,atan2(v-z,u-x))
  const slope=atan2(y-h,length)

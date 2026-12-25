@@ -1,5 +1,7 @@
+import {resortRoutes,inResorts,resortWest,resortEast,resortNorth,resortSouth} from './resort-roads.js?v=3'
+import {resortStreets} from './resort-data.js?v=3'
 import {maraLine,maraStreets} from './mara-data.js?v=2'
-import {maraWest,maraNorth,maraSouth,inMara,maraStops,maraGuide} from './mara.js?v=3'
+import {maraWest,maraNorth,maraSouth,inMara,maraStops,maraGuide} from './mara.js?v=6'
 import {inAirport,airportWest,airportEast,airportNorth,airportStops,landing} from './airport.js?v=1'
 import {fallStops} from './karakaya.js?v=1'
 import {fallPath} from './karakaya-data.js?v=1'
@@ -24,7 +26,7 @@ export const khasautStreets=streets.map(l=>[3.4,'',l.flatMap(([x,z])=>[x,z])])
 export const gumRoad=[6.8,'Дорога на Гум-Баши',gumLine.flatMap(([x,z])=>[x,z])]
 export const gumWest=-45300,gumNorth=-7400,gumSouth=16600
 export function inGum(x,z){
- return inMara(x,z)||x>=gumWest&&x< -11360&&z>=gumNorth&&z<=gumSouth
+ return inResorts(x,z)||inMara(x,z)||x>=gumWest&&x< -11360&&z>=gumNorth&&z<=gumSouth
 }
 export const south=52900, west=-18400, plateauWest=-25200,labWest=-29800,labNorth=30500,labSouth=47000
 export function inHighlands(x,z){
@@ -35,6 +37,7 @@ export function inMap(x,z){
 }
 export function clampMap(x,z){
  if(z< -7300&&x>=airportWest||x>6820&&z< -6000)return [Math.max(airportWest,Math.min(airportEast,x)),Math.max(airportNorth,z)]
+ if(x<=resortEast&&z>=resortNorth)return [Math.max(resortWest,x),Math.min(resortSouth,z)]
  if(x<gumWest&&z<=maraSouth)return [Math.max(maraWest,x),Math.max(maraNorth,z)]
  if(x< -11360&&z<=gumSouth)return [Math.max(gumWest,x),Math.max(gumNorth,Math.min(gumSouth,z))]
  if(z>6250&&x<=0){
@@ -116,13 +119,16 @@ export const mountainRoutes=[
  {prefix:'honey-',points:accessLine,stops:honeyStops},
  {prefix:'gum-',points:gumLine,stops:gumStops},
  {prefix:'mara-',points:maraLine,stops:maraStops},
+ ...resortRoutes,
  {prefix:'khasaut-',points:khasautLine,stops:khasautStops}
 ]
-export function registerJily(places,atlas,hasGum=true,hasHighlands=true,hasAirport=true){
+export function registerJily(places,atlas,hasGum=true,hasHighlands=true,hasAirport=true,hasResorts=true){
  for(const {prefix,points,stops} of mountainRoutes){
+  const resort=resortRoutes.some(r=>r.prefix===prefix)
+  if(resort&&!hasResorts)continue
   if(prefix==='airport-'&&!hasAirport)continue
   if((prefix==='gum-'||prefix==='mara-')&&!hasGum)continue
-  if(!hasHighlands&&!['gum-','mara-','honey-','airport-'].includes(prefix))continue
+  if(!hasHighlands&&!resort&&!['gum-','mara-','honey-','airport-'].includes(prefix))continue
   for(const [index,name,r,p,alias,position,yaw] of stops){
    if(prefix==='honey-'&&index===2341){
     if(!atlas)places.push([name,...position,'pin'])
@@ -137,7 +143,7 @@ export function registerJily(places,atlas,hasGum=true,hasHighlands=true,hasAirpo
    const code=prefix+index
    const rec={code,i,n:name,x,z,r,a,p,k:kind,alias,top:3}
    if(name===telescopeName)rec.top=15
-   if(prefix==='airport-'||prefix==='mara-'||prefix==='lab-'||fallStops.some(stop=>stop[1]===name)||valleyStops.some(stop=>stop[1]===name)||[hotelName,stationName,universityName,telescopeName].includes(name))rec.panorama=true
+   if(resort||prefix==='airport-'||prefix==='mara-'||prefix==='lab-'||fallStops.some(stop=>stop[1]===name)||valleyStops.some(stop=>stop[1]===name)||[hotelName,stationName,universityName,telescopeName].includes(name))rec.panorama=true
    if(name===viewpointName)rec.eye=4.85
    atlas.keys.set(code,rec)
    atlas.index.set(i,rec)
@@ -146,7 +152,7 @@ export function registerJily(places,atlas,hasGum=true,hasHighlands=true,hasAirpo
  }
 }
 
-const cell=(x,z)=>Math.floor(x/100)*1024+Math.floor(z/100)
+const cell=(x,z)=>Math.floor(x/100)*2048+Math.floor(z/100)
 const segments=new Map()
 const approach=[]
 const driveTracks=[]
@@ -157,7 +163,7 @@ export function indexRoad(points,foot=false,access=false){
   const margin=access?66:8
   for(let a=Math.floor((Math.min(x,u)-margin)/100);a<=Math.floor((Math.max(x,u)+margin)/100);a++)
    for(let b=Math.floor((Math.min(z,v)-margin)/100);b<=Math.floor((Math.max(z,v)+margin)/100);b++){
-    const key=a*1024+b
+    const key=a*2048+b
     if(!segments.has(key))segments.set(key,[])
     segments.get(key).push([points[i-1],points[i],foot,access])
    }
@@ -173,6 +179,8 @@ indexRoad(bermamytLine)
 indexRoad(accessLine,false,true)
 indexRoad(gumLine,false,true)
 indexRoad(maraLine,false,true)
+for(const {points} of resortRoutes)indexRoad(points,false,true)
+for(const [,,street] of resortStreets)indexRoad(street,false,true)
 for(const [,,street] of maraStreets)indexRoad(street,false,true)
 const loop=[...parkingLoop,parkingLoop[0]].map(([x,z])=>[x,z,gumLine.at(-1)[2]])
 indexRoad(loop,false,true)

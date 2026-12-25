@@ -1,4 +1,5 @@
 import {maraLine,maraStreets,maraRivers,maraHouses} from './mara-data.js?v=2'
+import {dombayLine,arkhyzLine} from './resort-data.js?v=3'
 import {gumLine,lookout} from './gum-road.js?v=2'
 
 export const maraWest=-68000,maraNorth=8300,maraSouth=16800
@@ -41,9 +42,7 @@ export function addMaraPlan(map){
 
 // The car park is a spur. The through route follows the original highway at the fork.
 const through=[...gumLine.slice(0,lookout+1),...maraLine.slice(1)]
-let route
-function highway(){
- if(route)return route
+function highway(through){
  const segments=[]
  let len=0
  for(let i=1;i<through.length;i++){
@@ -52,18 +51,24 @@ function highway(){
   segments.push({x,z,dx:(u-x)/length,dz:(v-z)/length,start:len,end:len+length})
   len+=length
  }
- return route={segments,len}
+ return {segments,len}
 }
+const routes=new Map()
 export function maraGuide(x,z,yaw){
- const route=highway()
- let best=5**2,match,along
- for(const s of route.segments){
-  const t=Math.max(0,Math.min(s.end-s.start,(x-s.x)*s.dx+(z-s.z)*s.dz))
-  const d=(x-s.x-t*s.dx)**2+(z-s.z-t*s.dz)**2
-  if(d>=best)continue
-  best=d
-  match=s
-  along=s.start+t
+ const candidates=x< -62000?[through,dombayLine,arkhyzLine]:[through]
+ let best=5**2,match,along,route
+ for(const line of candidates){
+  if(!routes.has(line))routes.set(line,highway(line))
+  const candidate=routes.get(line)
+  for(const s of candidate.segments){
+   const t=Math.max(0,Math.min(s.end-s.start,(x-s.x)*s.dx+(z-s.z)*s.dz))
+   const d=(x-s.x-t*s.dx)**2+(z-s.z-t*s.dz)**2
+   if(d>=best)continue
+   best=d
+   match=s
+   route=candidate
+   along=s.start+t
+  }
  }
  if(!match)return
  const sign=match.dx*Math.sin(yaw)+match.dz*Math.cos(yaw)>0?-1:1
