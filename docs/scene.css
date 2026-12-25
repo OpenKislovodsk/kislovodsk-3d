@@ -1025,3 +1025,18 @@ body.touchDriving nav #cameraPad.guided{--radar:84px;bottom:calc(max(8px,env(saf
 
  body.touchDriving #driveNav form{max-height:calc(100dvh - 24px)}
 }
+#travel details{margin:4px 0;border-radius:12px;background:rgba(127,127,127,.09)}
+#travel summary{display:flex;align-items:center;justify-content:space-between;font-size:15px;font-weight:600;cursor:pointer;padding:13px 10px;list-style:none}
+#travel summary::-webkit-details-marker{display:none}
+#travel summary:after{content:"›";font-size:21px;line-height:1}
+#travel details[open] summary:after{transform:rotate(90deg)}
+#travel details[open] summary{border-bottom:1px solid var(--edge)}
+#travel details button:has(canvas){height:auto;min-height:65px;display:grid;align-items:end;grid-template-columns:88px 1fr;gap:2px 6px;text-align:left;justify-items:start;padding:5px 7px;font-weight:600}
+#travel details canvas{position:static;pointer-events:none;display:block;grid-column:1;width:88px;height:53px;grid-row:1/3;align-self:center;border-radius:8px;background:linear-gradient(155deg,#d9e7ea,#f2ede1)}
+#travel details button:has(canvas) small{grid-column:2;align-self:start;font-weight:400;text-align:left}
+#jetLever:not([hidden]){position:fixed;right:16px;top:50%;transform:translateY(-50%);z-index:5;display:grid;justify-items:center;gap:5px;padding:12px 9px;background:var(--glass);color:var(--ink);backdrop-filter:blur(18px);border:1px solid var(--edge);border-radius:17px;font:600 13px system-ui;font-variant-numeric:tabular-nums}
+#jetPower{writing-mode:vertical-lr;direction:rtl;appearance:none;width:40px;height:clamp(78px,24vh,198px);background:repeating-linear-gradient(to top,currentColor 0 1px,transparent 1px 10%) left/7px 100% no-repeat,linear-gradient(#25282b,#50565a) center/8px 100% no-repeat;touch-action:none;cursor:ns-resize}
+#jetPower::-webkit-slider-thumb{appearance:none;width:38px;height:20px;border:1px solid #222;border-radius:5px;background:linear-gradient(#6f777c,#191e22 43%,#ffd677 43% 56%,#252a30 56%,#15191c);box-shadow:0 3px 4px #0005}
+#jetLever output{font-size:16px}
+#jetLever small{font-weight:400;margin-top:-5px}
+@media(max-height:520px){#jetLever:not([hidden]){top:43%;right:5px;gap:2px;padding:6px}#jetPower{height:74px}}

@@ -1098,7 +1098,7 @@ function surbVardan(studio,height){
 
 import {narzan,smallCascade,cranes} from './heritage.js?v=4'
 import {flowerCalendar,lermontovGrotto,lermontovEagle} from './lower-park-landmarks.js?v=352'
-import {middlePark} from './middle-park.js?v=4'
+import {middlePark} from './middle-park.js?v=220'
 import {boulevard} from './boulevard.js?v=3'
 import {staircase} from './staircase.js?v=1'
 import {restoreModel} from './model-library.js?v=13'

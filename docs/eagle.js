@@ -1,3 +1,4 @@
+import {traveller} from './travellers.js?v=220'
 import * as T from './three.module.min.js'
 
 const {sin,cos,PI,max,min,exp}=Math
@@ -271,8 +272,8 @@ function anatomy(parent,random){
  }
  fan.finish()
  const wings=[-1,1].map(s=>wing(body,s,feathers,random))
- return (t,age,bank,beat,phase,climb,dive)=>{
-  const spread=smooth(age,.15,.74),jump=smooth(age,.5,1.22),tuck=smooth(age,.84,1.76)
+ return (t,age,bank,beat,phase,climb,dive,arrival=0)=>{
+  const spread=max(arrival,smooth(age,.15,.74)),jump=smooth(age,.5,1.22),tuck=smooth(age,.84,1.76)
   const crouch=sin(PI*smooth(age,0,.68)),push=sin(PI*smooth(age,.48,1.12))
   body.rotation.x=.81*(1-jump)-crouch*.31+climb*jump+.03*beat*sin(phase)
   body.scale.y=1+.016*sin(t*3.1)
@@ -333,16 +334,35 @@ export function diveControl(){
  }
 }
 
-export function goldenEagle(scene,[startX,perchY,startZ]){
+export function goldenEagle(scene,[startX,perchY,startZ],kind='eagle'){
  let seed=814
  const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
  const world=group(scene),bird=group(world)
- const animate=anatomy(bird,random)
+ const small=kind==='woodpecker',model=small?traveller(kind):null
+ if(model)bird.add(model.body)
+ const animate=model?.animate??anatomy(bird,random)
+ const finish=new Map()
+ bird.traverse(o=>{
+  const m=o.material
+  if(m&&!finish.has(m))finish.set(m,[m.color.clone(),m.metalness,m.roughness])
+ })
+ const bronze=new T.Color(kind==='redEagle'?0xd9ac68:0x735637)
+ let approach,progress=1,queued=false,metal=-1
+ function patina(amount){
+  if(amount===metal)return
+  metal=amount
+  for(const [m,[color,shine,rough]] of finish){
+   m.color.copy(color).lerp(bronze,amount)
+   m.emissive.copy(bronze).multiplyScalar(amount*(kind==='redEagle'?.38:.16))
+   m.metalness=mix(shine,.54,amount)
+   m.roughness=mix(rough,.32,amount)
+  }
+ }
  let dive,look,tilt,wide
  let age,last,elapsed,phase,bank,pace,base,heading,climb,cameraDistance,zoomTarget,beat
  const input={turn:0,lift:0,forward:0,zoom:0}
  const clear=()=>{input.turn=input.lift=input.forward=input.zoom=0}
- const start=()=>{if(age<0)age=0}
+ const start=()=>{if(progress<1)queued=true;else if(age<0)age=0}
  world.visible=false
  return {
   move({right,turn,lift,forward,zoom}){
@@ -355,35 +375,56 @@ export function goldenEagle(scene,[startX,perchY,startZ]){
   launch(code){
    if(['KeyW','ArrowUp','KeyR','PageUp'].includes(code))start()
   },
-  enter(){
+  portrait(draw){
+   animate(0,-1,0,1.22,2.1,0,0,1)
+   patina(1)
+   bird.position.set(0,0,0);bird.rotation.set(0,0,0)
+   try{draw({body:bird})}finally{world.add(bird)}
+  },
+  get arriving(){return progress<1},
+  get statue(){return progress<.44},
+  get airborne(){return age>=0},
+  enter(camera,origin){
+   approach=camera&&!small?{eye:camera.position.clone(),rotation:camera.quaternion.clone(),start:null}:null
+   queued=false;progress=approach?0:1
+   if(origin)[startX,perchY,startZ]=origin
    world.visible=true;clear();dive=diveControl()
-   wide=look=tilt=last=elapsed=phase=bank=pace=climb=0;heading=PI-1.42;age=-1;beat=0;cameraDistance=zoomTarget=1
+   wide=look=tilt=last=elapsed=phase=bank=pace=climb=0;heading=kind==='redEagle'?PI-1.02:PI-1.42;age=-1;beat=0;cameraDistance=zoomTarget=1
+   if(small)age=2.5
    base=perchY
    bird.position.set(startX,base+.321,startZ)
    return {x:startX,z:startZ,y:base+.321,lens:1,turnFov:45}
   },
   get diving(){return dive.fold>.34},
   exit(){world.visible=false},
-  update(t,c,pilot,obstacles,trees,held,tour){
+  update(t,c,pilot,obstacles,trees,held,tour,circle=false){
    const dt=last?clamp((t-last)/1000,0,.15):0
    last=t;elapsed+=dt
+   if(approach){
+    approach.start??=t
+    progress=clamp((t-approach.start)/3000,0,1)
+    if(progress===1){approach=null;if(queued)start()}
+   }
+   world.visible=progress>=.44
+   patina(1-smooth(progress,.66,.9))
+   if(circle)start()
    if(age>=0)age+=dt
    const spread=smooth(age,.15,.74),jump=smooth(age,.5,1.22),fly=smooth(age,.78,2.42)
    // Bank back toward the valley before hitting the edge of the survey.
    const margin=min(c.x+11360,6820-c.x,c.z+7300,6250-c.z)
    const inward=Math.atan2(c.x,c.z)-heading
    const avoid=clamp(Math.atan2(sin(inward),cos(inward))*2,-1,1)
-   const steering=mix(clamp(input.turn/max(.001,dt),-1,1),avoid,1-smooth(margin,85,180))*fly
+   const steering=mix(circle?.32:clamp(input.turn/max(.001,dt),-1,1),avoid,1-smooth(margin,85,180))*fly
    bank+=(steering*.68-bank)*(1-exp(-4.3*dt))
    heading+=bank*dt*1.1
    const speed=pilot.kph/3.6
    const sink=dive.step(dt,held&&age>=2.1,c,heading,pace,obstacles,trees)
    const target=speed*fly+dive.boost
-   pace+=(min(100/3.6,target)-pace)*(1-exp(-3*dt))
+   pace+=(min((small?60:100)/3.6,target)-pace)*(1-exp(-3*dt))
    const x=clamp(c.x-sin(heading)*pace*dt,-11360,6820)
    const z=clamp(c.z-cos(heading)*pace*dt,-7300,6250)
    const floor=obstacles.swept(c.x,c.z,x,z,trees)
-   const lift=tour?tour.rate/23:clamp((input.lift+input.forward)/max(.001,dt),held||dive.active?0:-1,1)
+   const lift=circle?clamp((obstacles.ground(x,z)+49-c.y)/16,0,1):tour?tour.rate/23:clamp((input.lift+input.forward)/max(.001,dt),held||dive.active?0:-1,1)
    const angle=sink>0?-Math.atan2(sink,max(1,pace)):lift*.31+.23*(1-fly)
    climb+=(angle*jump-climb)*(1-exp(-5*dt))
    c.x=x;c.z=z
@@ -407,7 +448,9 @@ export function goldenEagle(scene,[startX,perchY,startZ]){
    else phase+=dt*(6.9+smooth(age,.71,2)*(2.7+beat*2.2)+sin(age*2.5)*.4)
    bird.position.set(x,c.y+.038*beat*sin(phase)+.014*jump*sin(elapsed*2),z)
    bird.rotation.set(0,heading,bank,'YXZ')
-   animate(elapsed,age,bank,beat*(1+.24*spread*(1-smooth(age,1.3,2.3))),phase,climb,smooth(dive.fold,0,1))
+   const arrival=1-smooth(progress,.82,1)
+   if(arrival)animate(elapsed,age,0,1.22,2.1+smooth(progress,.62,.87)*6.28,0,0,arrival)
+   else animate(elapsed,age,bank,beat*(1+.24*spread*(1-smooth(age,1.3,2.3))),phase,climb,smooth(dive.fold,0,1))
    zoomTarget=clamp(zoomTarget*exp(input.zoom*.75),.45,3.8)
    cameraDistance+=(zoomTarget-cameraDistance)*(1-exp(-dt*9))
    clear()
@@ -416,7 +459,7 @@ export function goldenEagle(scene,[startX,perchY,startZ]){
   view(cam,gaze,obstacles,trees){
    const follow=smooth(age,.25,2.48),azimuth=heading-.48*(1-follow)+gaze.yaw+look
    const depression=clamp(.31+.005*follow+gaze.pitch+tilt-(1-wide)*(.072*follow+.4*max(0,climb)+.84*min(0,climb)),.03,1.38+.15*wide)
-   const radius=max(1.27,(mix(3.35,3.24+1.55*(1-wide),follow)+.68*sin(PI*follow))*cameraDistance*(1+1.25*wide)*max(1,1.28/cam.aspect))
+   const radius=small?max(.38,1.22*cameraDistance):max(1.27,(mix(3.35,3.24+1.55*(1-wide),follow)+.68*sin(PI*follow))*cameraDistance*(1+1.25*wide)*max(1,1.28/cam.aspect))
    cam.clearViewOffset()
    const axis=v(sin(azimuth)*cos(depression),sin(depression),cos(azimuth)*cos(depression))
    // Trim the camera boom before it enters a roof or hillside.
@@ -433,6 +476,21 @@ export function goldenEagle(scene,[startX,perchY,startZ]){
    }
    cam.position.copy(bird.position).addScaledVector(axis,reach)
    cam.rotation.set(-depression+.062*follow+.083*wide+.045*follow*(1-wide),azimuth,bank*.09,'YXZ')
+   if(approach){
+    // Leave the original viewpoint on a high arc, then ease onto the camera boom.
+    const {eye,rotation}=approach,p=progress,d=eye.distanceTo(bird.position)
+    const blend=smooth(p,0,.7),out=(1-blend)**3
+    const arc=1.38*(1-smooth(p,.56,.95))
+    cam.position.sub(bird.position).applyAxisAngle(v(0,1,0),arc).multiplyScalar(1+1.4*(1-smooth(p,.52,.76))).add(bird.position)
+    cam.position.lerp(eye,out)
+    cam.position.y+=(87+min(290,d*.2))*sin(PI*blend)**2
+    const {x,z}=cam.position
+    const safe=obstacles.floorAt(x,z,trees)
+    cam.position.y+=max(0,safe-cam.position.y)*smooth(p,0,.1)*(1-smooth(p,.44,.61))
+    const end=cam.quaternion.clone()
+    cam.lookAt(bird.position)
+    cam.quaternion.slerp(rotation,1-smooth(p,0,.31)).slerp(end,smooth(p,.79,.96))
+   }
   }
  }
 }
