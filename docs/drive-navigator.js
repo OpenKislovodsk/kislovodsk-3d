@@ -1,7 +1,16 @@
 import {driveNetwork,guidance} from './drive-routing.js?v=2'
-import {language,distance} from './language.js?v=2'
+import {language,distance} from './language.js?v=3'
 
 const text={
+ caucasus:['Кавказ','Caucasus','高加索','Kafkasya'],
+ trance:['Транс','Trance','迷幻舞曲','Trance'],
+ classic:['Классика','Classical','古典音乐','Klasik'],
+ chanson:['Шансон','Russian chanson','俄语香颂','Rus şansonu'],
+ pop:['Поп','Pop','流行音乐','Pop'],
+ play:['Включить','Play','播放','Çal'],
+ pause:['Пауза','Pause','暂停','Duraklat'],
+ muted:['Звук выключен','Muted','已静音','Sessiz'],
+ sites:['Сайты радиостанций','Station websites','电台网站','Radyo siteleri'],
  radio:['Радио','Radio','广播','Radyo'],
  priboy:['Прибой','Priboy','Priboy','Priboy'],
  route:['Маршрут','Route','路线','Rota'],
@@ -28,7 +37,7 @@ const word=key=>text[key][{ru:0,en:1,zh:2,tr:3}[language]]
 const metres=n=>n>=1000?distance(Math.round(n/100)/10,'км'):distance(Math.round(n/5)*5,'м')
 const normal=s=>s.toLowerCase().replaceAll('ё','е').replace(/[-«».,/]/g,' ').replace(/\s+/g,' ').trim()
 
-export function driveNavigator({panel,view,stop,focus,relocate,roads,places,displayName}){
+export function driveNavigator({panel,view,stop,focus,relocate,roads,places,displayName,sound}){
  const find=selector=>panel.querySelector(selector)
  const open=find('[data-open]'),edit=find('form'),go=find('[data-go]')
  const stations=find('[data-stations]'),bar=find('[data-bar]')
@@ -138,7 +147,28 @@ export function driveNavigator({panel,view,stop,focus,relocate,roads,places,disp
   fields[1].focus({preventScroll:true})
  }
  open.onclick=find('[data-change]').onclick=show
- find('[data-radio]').onclick=()=>{
+ const radio=find('[data-radio]'),now=find('[data-now]'),power=find('[data-power]')
+ const presets={niva:'caucasus','UAZ-452':'caucasus','VAZ-2101':'chanson','Volga-3110':'chanson',
+  'Ikarus-280':'chanson',minibus:'pop',BMW:'classic',Dodge:'pop',Lamborghini:'trance'}
+ const buttons=[...stations.querySelectorAll('[data-channel]')]
+ let channel,paused=false
+ function tune(id){
+  channel=id
+  sound.radio(channel,muted=>{
+   const title=word(channel)
+   now.textContent=paused?word('pause'):muted?word('muted'):title
+   radio.setAttribute('aria-label',word('radio')+' · '+title+' · '+now.textContent)
+   radio.classList.toggle('playing',!paused&&!muted)
+  },paused)
+  power.textContent=word(paused?'play':'pause')
+  for(const b of buttons)b.setAttribute('aria-pressed',String(b.dataset.channel===channel))
+ }
+ for(const b of buttons){
+  b.textContent=word(b.dataset.channel)
+  b.onclick=()=>{paused=false;tune(b.dataset.channel);close()}
+ }
+ power.onclick=()=>{paused=!paused;tune(channel);close()}
+ radio.onclick=()=>{
   stop()
   stations.hidden=false
   refresh()
@@ -209,8 +239,10 @@ export function driveNavigator({panel,view,stop,focus,relocate,roads,places,disp
   arrow.style.transform=arrived||near&&!wrong?'':`rotate(${-angle}rad)`
  }
  return {
-  setVisible(show){
+  setVisible(show,car){
    visible=show
+   if(show)tune(presets[car.key.split('_')[0]]??'pop')
+   else sound.radio(null)
    reset()
   },
   escape(){

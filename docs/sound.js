@@ -1,8 +1,9 @@
-import {t} from './language.js?v=2'
+import {airRadio} from './air-radio.js?v=1'
+import {t} from './language.js?v=3'
 const {min,max,hypot,sin,cos}=Math
 const unit=v=>max(0,min(1,v))
 const channels=[
- ['master','Звук',45],['cars','Машины',55],['horn','Клаксон',65],['bell','Велосипедный звонок',60],['wind','Ветер',42],
+ ['master','Звук',45],['radio','Радио',35],['dispatch','Переговоры',60],['cars','Машины',55],['horn','Клаксон',65],['bell','Велосипедный звонок',60],['wind','Ветер',42],
  ['eagle','Крик орла',45],['rotor','Винты вертолёта',48],['jet','Двигатель самолёта',45],
  ['moto','Мотоцикл',48],['bike','Велосипед',50],['steps','Шаги',60],['birds','Птицы в парке',24]
 ]
@@ -27,6 +28,8 @@ export function nearbyCars(fleet,pos,yaw,alt){
 
 export function citySound($){
  const storage='openkislovodsk.audio.v1',prefs={},buffers=new Map(),voices=new Map()
+ const dispatch=airRadio($('#airRadio'))
+ let station,radioStatus,radioPaused,pausedAt=0
  let saved={},ctx,output,last=-Infinity,shown=true,cryAt=-Infinity,diving=false
  try{saved=JSON.parse(localStorage.getItem(storage))||{}}catch{}
  const level=id=>prefs[id].on?prefs[id].volume/100:0
@@ -35,6 +38,8 @@ export function citySound($){
   const n=$('#soundNote');n.textContent=t(message);n.hidden=!message
  }
  function master(){
+  radioStatus?.(!level('master')||!level('radio'))
+  if(!level('master')||!level('dispatch'))dispatch.stop()
   if(!ctx)return
   ease(output.gain,level('master'),.025)
   for(const [id,v] of voices)if(!level(id))ease(v.gain.gain,0,.02)
@@ -73,6 +78,7 @@ export function citySound($){
  for(const event of ['pointerdown','keydown','touchend','click'])window.addEventListener(event,unlock,{capture:true,passive:true})
  function visibility(active){
   shown=active
+  if(!shown||document.hidden)dispatch.stop()
   if(!ctx)return
   if(!shown||document.hidden)ctx.suspend().catch(()=>{})
   else unlock()
@@ -83,18 +89,19 @@ export function citySound($){
 
  let horn='horn'
  function sample(id){
-  const file=id==='cars'?'moto':id==='horn'?horn:id
+  const file=id==='radio'?station:id==='dispatch'?'squelch':id==='cars'?'moto':id==='horn'?horn:id
   if(!buffers.has(file)){
    buffers.set(file,null)
    fetch(new URL('./audio/'+file+'.mp3',import.meta.url))
     .then(r=>{if(!r.ok)throw Error(file);return r.arrayBuffer()})
-    .then(b=>ctx.decodeAudioData(b)).then(b=>buffers.set(file,b))
+    .then(b=>buffers.has(file)?ctx.decodeAudioData(b):null)
+    .then(b=>{if(buffers.has(file))buffers.set(file,b)})
     .catch(()=>note(t('Не удалось загрузить звук «{0}».',t(channels.find(c=>c[0]===id)[1]))))
   }
   return buffers.get(file)
  }
  function play(id,amount,rate=1,pan=0){
-  const oneshot=id==='eagle'||id==='horn'||id==='bell'
+  const oneshot=id==='dispatch'||id==='eagle'||id==='horn'||id==='bell'
   let v=voices.get(id)
   const target=amount*level(id)
   if(!v&&target>.001){
@@ -111,10 +118,11 @@ export function citySound($){
     stereo=ctx.createStereoPanner()
     gain.connect(filter).connect(stereo).connect(output)
    }else gain.connect(output)
-   v={src,gain,stereo}
+   v={src,gain,stereo,start:ctx.currentTime}
    voices.set(id,v)
    src.onended=()=>{if(voices.get(id)===v)voices.delete(id);src.disconnect();gain.disconnect();stereo?.disconnect()}
-   src.start()
+   if(id==='radio')src.start(0,pausedAt%buffer.duration)
+   else src.start()
   }
   if(!v)return
   if(!target&&!oneshot&&v.gain.gain.value<.0005){
@@ -138,6 +146,25 @@ export function citySound($){
  return {
   visibility,
   get audible(){return level('master')>0},
+  radio(channel,status,paused=false){
+   const file=channel?'radio-'+channel:null
+   const playing=voices.get('radio')
+   if(paused&&playing)pausedAt+=ctx.currentTime-playing.start
+   if(station!==file||paused){
+    voices.get('radio')?.src.stop()
+    voices.delete('radio')
+    if(station!==file){
+     if(station)buffers.delete(station)
+     pausedAt=0
+    }
+    station=file
+   }
+   radioPaused=paused
+   radioStatus=status
+   radioStatus?.(!level('master')||!level('radio'))
+   last=-Infinity
+   if(station&&!paused)unlock()
+  },
   selectHorn(file='horn'){
    pending=null
    for(const id of ['horn','bell']){
@@ -153,8 +180,21 @@ export function citySound($){
    fire()
   },
   due:t=>ctx?.state==='running'&&shown&&t-last>=90,
-  update(t,mode,speed,pos,yaw,agl,night,fleet,dive){
+  update(t,mode,speed,pos,yaw,agl,night,fleet,dive,inCabin){
    last=t
+   const flight=inCabin&&(mode==='drone'||mode==='plane')?mode:null
+   const volume=level('master')*level('dispatch')
+   if(flight&&volume)sample('dispatch')
+   else if(voices.has('dispatch')){
+    voices.get('dispatch').src.stop()
+    voices.delete('dispatch')
+   }
+   if(dispatch.update(t,flight,agl,volume))play('dispatch',.42)
+   if(station&&!radioPaused&&mode==='niva'&&level('master'))play('radio',1)
+   else if(voices.has('radio')){
+    voices.get('radio').src.stop()
+    voices.delete('radio')
+   }
    const signal=mode==='niva'||mode==='moto'?'horn':mode==='bike'?'bell':mode==='eagle'?'eagle':null
    if(pending?.id!==signal)pending=null
    if(pending)fire()

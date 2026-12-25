@@ -19,6 +19,7 @@ test('Traffic follows active cars, listener direction and altitude',()=>{
 import {citySound} from '../docs/sound.js'
 test('Switch engines, trigger one call per dive and respect the master switch',async t=>{
  const events={},rows=[],started=[]
+ let context
  const param=()=>({value:0,setTargetAtTime(v){this.value=v}})
  const node=()=>({connect(next){this.next=next;return next},disconnect(){}})
  const mock={
@@ -28,10 +29,12 @@ test('Switch engines, trigger one call per dive and respect the master switch',a
   window:{addEventListener(k,f){events[k]=f}},
   fetch:async url=>({ok:true,arrayBuffer:()=>url.pathname.split('/').pop()}),
   AudioContext:class{
+   constructor(){context=this}
    state='running'
+   currentTime=0
    createGain(){return {...node(),gain:param()}}
-   createBufferSource(){return {...node(),playbackRate:param(),start(){started.push(this)},stop(){this.stopped=true}}}
-   decodeAudioData(id){return id}
+   createBufferSource(){return {...node(),playbackRate:param(),start(_,offset){this.offset=offset;started.push(this)},stop(){this.stopped=true}}}
+   decodeAudioData(id){return id.startsWith('radio-')?{id,duration:60}:id}
   }
  }
  for(const [k,v] of Object.entries(mock)){
@@ -39,7 +42,8 @@ test('Switch engines, trigger one call per dive and respect the master switch',a
   Object.defineProperty(globalThis,k,{configurable:true,value:v})
   t.after(()=>{if(old)Object.defineProperty(globalThis,k,old);else delete globalThis[k]})
  }
- const mix=citySound(()=>({append:row=>rows.push(row)}))
+ const panel={}
+ const mix=citySound(selector=>selector==='#airRadio'?panel:{append:row=>rows.push(row)})
  events.click()
  const run=async(time,mode,dive=false)=>{
   mix.update(time,mode,95,origin,0,350,0,null,dive)
@@ -86,12 +90,32 @@ test('Switch engines, trigger one call per dive and respect the master switch',a
  mix.signal('bell')
  await run(9580,'bike')
  assert.ok(started.some(s=>s.buffer==='bell.mp3'&&!s.loop))
+ mix.radio('caucasus')
+ await run(9700,'niva')
+ const radio=started.find(s=>s.buffer.id==='radio-caucasus.mp3')
+ assert.ok(radio.loop)
+ context.currentTime=7
+ mix.radio('caucasus',null,true)
+ assert.ok(radio.stopped)
+ mix.radio('caucasus')
+ await run(9900,'niva')
+ const resumed=started.at(-1)
+ assert.equal(resumed.offset,7)
+ mix.update(10050,'plane',95,origin,0,350,0,null,false,true)
+ assert.ok(resumed.stopped)
+ await new Promise(resolve=>setImmediate(resolve))
+ mix.update(10900,'plane',95,origin,0,350,0,null,false,true)
+ assert.match(panel.textContent,/Су-27/)
+ assert.equal(started.at(-1).buffer,'squelch.mp3')
+ mix.update(11100,'plane',95,origin,0,350,0,null,false,false)
+ assert.ok(panel.hidden)
+ assert.ok(started.at(-1).stopped)
  rows[0].inputs[0].checked=false
  rows[0].oninput()
  const before=started.length
  mix.signal('horn')
  mix.signal('eagle')
  assert.equal(started.length,before)
- await run(9600,'eagle')
+ await run(11400,'eagle')
  assert.ok(calls()[1].stopped)
 })

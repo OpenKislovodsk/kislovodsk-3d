@@ -1,5 +1,17 @@
 // Russian source text, followed by English, Simplified Chinese and Turkish.
 export const messages=new Map([
+ ["Радио",["Radio","广播","Radyo"]],
+ ["Переговоры",["Radio calls","无线电通话","Telsiz konuşmaları"]],
+ ["Пилот",["Pilot","飞行员","Pilot"]],
+ ["Диспетчер",["Tower","塔台","Kule"]],
+ ["{0}, как слышите?",["{0}, how do you read?","{0}，能听清吗？","{0}, sesim nasıl geliyor?"]],
+ ["Слышу вас хорошо.",["Loud and clear.","听得很清楚。","Sizi net duyuyorum."]],
+ ["{0}, доложите высоту.",["{0}, report altitude.","{0}，报告高度。","{0}, irtifanızı bildirin."]],
+ ["Высота над землёй {0} м.",["{0} metres above ground.","离地高度 {0} 米。","Yerden {0} metre yüksekteyim."]],
+ ["{0}, подтвердите курс.",["{0}, confirm heading.","{0}，确认航向。","{0}, rotanızı teyit edin."]],
+ ["Курс держу.",["Maintaining heading.","保持航向。","Rotamı koruyorum."]],
+ ["{0}, оставайтесь на связи.",["{0}, stay on this frequency.","{0}，保持联络。","{0}, bu frekansta kalın."]],
+ ["Принял, остаюсь на связи.",["Roger, staying on frequency.","收到，保持联络。","Anlaşıldı, bu frekansta kalıyorum."]],
  ["Кисловодск",[
   "Kislovodsk",
   "基斯洛沃茨克",
@@ -1172,10 +1184,10 @@ export const messages=new Map([
   "Kislovodsk map. Use the arrows to pan and plus or minus to zoom.",
   "基斯洛沃茨克地图。用方向键平移地图，按加号或减号缩放。",
   "Kislovodsk haritası. Ok tuşlarıyla haritayı kaydırın, artı ve eksi tuşlarıyla yakınlaştırıp uzaklaştırın."]],
- ["Орёл взлетает с памятника № 106 по W, ↑ или R. R — набор высоты, Page Down — снижение. Удерживайте F для пике, отпустите для выхода. Колесо меняет масштаб. В машине и вертолёте нажмите V или «Кабина», чтобы сменить вид. В остальных режимах прокрутите вперёд для вида от первого лица. Зажмите кнопку мыши для обзора.",[
-  "Press W, ↑ or R to take off from monument 106 as the eagle. Press R to climb, Page Down to descend. Hold F to dive and release it to pull up. Use the wheel to zoom. In a car or helicopter press V or Cockpit to switch views. In other modes scroll forward for first-person view. Drag to look around.",
-  "选择鹰后，按 W、↑ 或 R 从 106 号纪念碑起飞。按 R 爬升，按 Page Down 下降。按住 F 俯冲，松开后拉起。滚动鼠标滚轮缩放。在汽车或直升机中按 V 或选择“驾驶舱”切换视角。其他模式下向前滚动进入第一人称视角。拖动查看四周。",
-  "Kartal olarak 106 numaralı anıttan W, ↑ veya R ile havalanın. R ile yükselin, Page Down ile alçalın. Dalış için F tuşunu basılı tutun, çıkmak için bırakın. Fare tekerleğiyle yakınlaştırın. Otomobilde veya helikopterde V ya da Kabin düğmesiyle görünümü değiştirin. Diğer modlarda birinci şahıs görünümü için ileri kaydırın. Etrafınıza bakmak için sürükleyin."]],
+ ["Орёл взлетает с памятника № 106 по W, ↑ или R. R — набор высоты, Page Down — снижение. Удерживайте F для пике, отпустите для выхода. Колесо меняет масштаб. В машине, самолёте и вертолёте нажмите V или «Кабина», чтобы сменить вид. В остальных режимах прокрутите вперёд для вида от первого лица. Зажмите кнопку мыши для обзора.",[
+  "Press W, ↑ or R to take off from monument 106 as the eagle. Press R to climb, Page Down to descend. Hold F to dive and release it to pull up. Use the wheel to zoom. In a car, plane or helicopter press V or Cockpit to switch views. In other modes scroll forward for first-person view. Drag to look around.",
+  "选择鹰后，按 W、↑ 或 R 从 106 号纪念碑起飞。按 R 爬升，按 Page Down 下降。按住 F 俯冲，松开后拉起。滚动鼠标滚轮缩放。在汽车、飞机或直升机中按 V 或选择“驾驶舱”切换视角。其他模式下向前滚动进入第一人称视角。拖动查看四周。",
+  "Kartal olarak 106 numaralı anıttan W, ↑ veya R ile havalanın. R ile yükselin, Page Down ile alçalın. Dalış için F tuşunu basılı tutun, çıkmak için bırakın. Fare tekerleğiyle yakınlaştırın. Otomobilde, uçakta veya helikopterde V ya da Kabin düğmesiyle görünümü değiştirin. Diğer modlarda birinci şahıs görünümü için ileri kaydırın. Etrafınıza bakmak için sürükleyin."]],
  ["Пешком A и D — шаг в сторону, на велосипеде, мотоцикле и автомобиле — поворот руля. W — вперёд, S — назад или торможение.",[
   "On foot, A and D step sideways. On a bicycle, motorcycle or in a car they steer. W moves forward, S reverses or brakes.",
   "步行时按 A 和 D 横向移动，骑自行车、摩托车或驾车时用这两个键转向。按 W 前进，按 S 后退或制动。",

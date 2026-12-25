@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js'
-import {interiors,paintCabin,paintHub,paintInstruments} from './cabin-art.js?v=369'
+import {interiors,paintCabin,paintHub,paintInstruments} from './cabin-art.js?v=370'
 
 // A dedicated near pass keeps the steering column, glass and controls independent
 // of the very long clipping range used by the terrain and the globe.
@@ -164,6 +164,10 @@ function assembly(spec){
    if(!four){
     plate(control,[[-56,-35],[56,-35],[18,-r*.84],[-18,-r*.84]],16,-8,rubber)
     for(const d of [-1,1])rod(control,[d*53,-51,12],[d*17,-r*.82,12],6,sport?accent:chrome)
+   }
+   if(sport){
+    box(control,0,-122,13,49,41,12,'#892119')
+    box(control,0,-121,21,29,24,6,'#d43a2e')
    }
    if(s==='bmw')sphere(control,0,0,0,89,85,32,rubber)
    else plate(control,[[-86,48],[-68,68],[68,68],[86,48],[76,-41],[46,-76],[-46,-76],[-78,-42]],24,-2,rubber)

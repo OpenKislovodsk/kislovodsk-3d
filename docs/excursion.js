@@ -1,6 +1,6 @@
 import {vehicleSurface} from './walkTraffic.js?v=369'
 import * as T from './three.module.min.js'
-import {driverCabin} from './cabins.js?v=369'
+import {driverCabin} from './cabins.js?v=370'
 import {readAsset} from './asset-store.js?v=20'
 import {carGeometry} from './vehicles.js?v=377'
 import {yardAssets} from './yard-assets.js?v=3'
@@ -116,7 +116,8 @@ export function excursion(scene,garage){
   get first(){return !!id&&!model.body.visible},
   get position(){return previous},
   get driver(){return driver},
-  toggleDriver(){if(id==='niva'||id==='drone')driver=!driver},
+  get inCabin(){return !!cabin},
+  toggleDriver(){if(id==='niva'||id==='drone'||id==='plane')driver=!driver},
   wheel(delta){
    if(driver){cabinFov=clamp(cabinFov+delta*.025,54,82);return}
    const minimum=id==='niva'?.56:id==='drone'?.62:0
@@ -171,7 +172,7 @@ export function excursion(scene,garage){
    cam.clearViewOffset()
    cam.near=air?.32:.14;cam.fov=driver?cabinFov:68;cam.updateProjectionMatrix()
    const az=yaw+gaze.yaw,external=smooth(zoom,0,.94)
-   const offset=vehicle?(driver?0:.14)-slope:heli&&driver?0:.24*external
+   const offset=vehicle?(driver?0:.14)-slope:air&&driver?0:.24*external
    const elevation=clamp(offset+orbit*1.3-gaze.pitch,-1.42,1.55)
    const follow=vehicle?Math.max(7.6,vehicle.length*1.42+2.2):distance[id]
    const radius=driver?0:follow*zoom*max(1,1.13/cam.aspect)
@@ -179,7 +180,9 @@ export function excursion(scene,garage){
    anchor.set(p.x,p.y+(air?0:(base+.99-p.y)*external),p.z)
    if(heli&&driver){
     anchor.set(.49,.12,-1.85).applyQuaternion(body.quaternion).add(body.position)
-   }else if(driver){
+   }else if(id==='plane'&&driver){
+    anchor.set(0,1.24,-5.27).applyQuaternion(body.quaternion).add(body.position)
+   }else if(vehicle&&driver){
     const seat=vehicle.length*.36,left=vehicle.width*.24
     anchor.set(p.x-seat*sin(yaw)-left*cos(yaw),base+vehicle.eye+seat*sin(slope),p.z-seat*cos(yaw)+left*sin(yaw))
    }else if(vehicle)anchor.y=base+vehicle.height+.7
@@ -202,7 +205,7 @@ export function excursion(scene,garage){
    body.visible=fade>0
    model.paint.opacity=fade
    model.paint.transparent=fade<1
-   const pitch=heli&&driver?-.085:vehicle?(driver?-.085:reach?-.025:-.72):-.085*inside+(air?slope*.42:walk?0:slope)*inside
+   const pitch=air&&driver?-.085:vehicle?(driver?-.085:reach?-.025:-.72):-.085*inside+(air?slope*.42:walk?0:slope)*inside
    cam.rotation.set(-elevation+pitch,az,bank*(.09+.6*inside),'YXZ')
    if(quad){
     cam.rotation.set(-elevation-orbit*1.3-attitude.nose*inside,az,bank*(.09+.91*inside),'YXZ')

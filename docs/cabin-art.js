@@ -266,7 +266,9 @@ export function paintCabin(c,spec){
   }
   poly(cream,846,795,839,810,853,810)
   poly('#9d2a22',846,799,842,808,850,808)
-  // The left switch cluster has a separate round pull switch.
+  // The driver's switch shelf and pull switch.
+  rect(68,750,163,59,face,4)
+  for(let i=0;i<4;i++)rocker(79+38*i,762)
   c.save();c.transform(1,-.275,.04,1,249,758)
   rect(0,0,241,243,face,2)
   for(const x of [9,232])for(const y of [10,233])screw(x,y)
@@ -303,7 +305,8 @@ export function paintCabin(c,spec){
  if(s==='uaz'){
   rect(-500,702,2800,320,grad(702,1010,'#b3b999','#7a8567','#48503f'))
   for(let i=0;i<17;i++)screw(80+i*107,722)
-  bezel(590,725,429,155)
+  rect(590,725,429,155,'#535a47',12)
+  rect(595,730,419,145,trim,8)
   for(let i=0;i<5;i++)knob(1068+i*54,792,19)
   for(let i=0;i<3;i++)rocker(1082+i*48,864)
   rect(1261,744,264,180,'#3f4537',9);rect(1266,749,254,170,trim,6);knob(1390,778)
@@ -316,8 +319,13 @@ export function paintCabin(c,spec){
   for(let i=0;i<77;i++)line(-230,750+i*2,1920,750+i*2+sin(i)*8,.9,'#30140644')
   for(const v of [745,908])rect(-300,v,2500,4,steel)
   bezel(565,710,470,164,22)
+  rect(1388,769,460,116,'#794120',9)
+  line(1388,772,1830,772,3,steel)
+  rect(1449,788,62,13,steel,4)
  }else if(s==='niva'){
   bezel(536,687,528,208,15)
+  rect(1358,829,572,119,'#161718',12)
+  line(1362,940,1926,940,9,'#45484a')
   for(let i=0;i<5;i++)rocker(1094+34*i,829)
   for(const x of [1136,1228]){
    disc(x,749,44,steel);disc(x,749,41,black)
@@ -335,10 +343,22 @@ export function paintCabin(c,spec){
    line(524,lip+54,601,lip,5,accent);line(601,lip,1000,lip,5,accent);line(1000,lip,1079,lip+62,5,accent)
   }
   if(muscle)bezel(1052,667,389,348,36)
-  if(van){vent(1065,693,77,215,true);vent(1390,693,77,215,true)}
+  if(van)for(const x of [1104,1428]){
+   disc(x,756,53,grad(708,807,steel,'#303235',steel))
+   disc(x,756,48,black)
+   for(let j=-4;j<=4;j++){
+    const w=Math.sqrt(42**2-(j*9)**2)
+    line(x-w,756+j*9,x+w,756+j*9,5,'#3e444a')
+   }
+   rect(x-12,750,24,10,steel,3)
+  }
   if(s==='volga'){vent(1094,712,244,76);for(let i=0;i<6;i++)rocker(1112+39*i,808)}
  }
- vent(301,739,150,78,van);vent(1511,735,160,79)
+ if(!van){vent(301,739,150,78);vent(1511,735,160,79)}
+ if(s==='volga'){
+  knob(377,870,29)
+  for(const [i,key] of ['0','I','II'].entries())text(key,347+30*i,833,13,cream)
+ }
  if(lux||sport||muscle){
   const x=lux?1072:1115,v=lux?629:sport?798:696,w=lux?373:sport?221:272,h=lux?153:193
   bezel(x,v,w,h,13)
@@ -350,7 +370,9 @@ export function paintCabin(c,spec){
    vent(x+5,805,w-10,54)
    line(1010,865,1740,865,5,'#56bbff')
   }else if(muscle){
-   text('D O D G E',x+w/2,v+73,24);line(x+36,v+105,x+w-36,v+105,3,'#ca332e')
+   text('D O D G E',x+w/2,v+60,24)
+   line(x+36,v+100,x+w-36,v+100,3,'#ca332e')
+   for(let i=0;i<6;i++)rect(x+20+i*40,v+159,34,19,'#41464d',3)
    text('S P O R T',x+w/2,v+134,12,'#fc7561')
   }else{
    for(let i=0;i<2;i++){
@@ -359,6 +381,9 @@ export function paintCabin(c,spec){
     vent(a+20,691,96,65)
    }
    text('HURACÁN',x+w/2,v+49,20,accent)
+   rect(x+77,v+149,68,43,'#9c2119',5)
+   line(x+85,v+155,x+137,v+155,3,'#ee5346')
+   text('START',x+111,v+171,12,cream)
    for(let i=0;i<5;i++)rocker(x+27+37*i,v+111,i===2?'#cb3021':dark)
   }
   if(!sport)for(let i=0;i<3;i++)knob(x+42+i*(w-84)/2,932,26)
@@ -369,7 +394,7 @@ export function paintCabin(c,spec){
   if(old){
    for(let i=0;i<28;i++)line(x+49+i*4,v+21,x+49+i*4,v+(i%4?30:37),1,cream)
    line(x+91,v+16,x+91,v+43,2,orange)
-  }else text('FM   88.4',x+105,v+31,17,mint,'monospace')
+  }else text('RADIO',x+105,v+31,17,mint,'monospace')
   for(const n of [24,187])knob(x+n,v+34)
   for(let i=0;i<6;i++)rect(x+47+20*i,v+52,15,12,'#656564',2)
   if(van)for(let i=0;i<3;i++)knob(x+35+i*68,863,25)
@@ -485,7 +510,9 @@ export function paintInstruments(c,spec,{speed,alt,yaw,bank,slope,limit,reverse}
  }
  if(s==='uaz'){
   dial(773,794,63,speed,120,'КМ/Ч',20)
-  for(const x of [651,692,862,904,945])dial(x,793,19,55,100,'',25)
+  for(const [x,value,top,label,step] of [
+   [641,68,100,'°C',20],[688,43,100,'%',25],[865,3,6,'bar',1],[913,13.8,16,'V',4],[961,0,60,'A',15]
+  ])dial(x,793,22,value,top,label,step,cream,'#ec7049')
   for(const x of [608,992])for(const y of [741,855])screw(x,y)
   return
  }
@@ -515,12 +542,19 @@ export function paintInstruments(c,spec,{speed,alt,yaw,bank,slope,limit,reverse}
      if(i%10===0)text((d<0?65:2)*i/10,u-32*d,y,11,'#e3eaec')
     }
    }
+   for(let j=0;j<4;j++)line(718+j*26,696,760+j*25,835,1,'#354854')
+   line(720,816,869,704,2,'#42566c')
+   line(792,843,816,792,3,'#62b6e4')
    text('COMFORT',800,734,11,steel)
    text(course,800,806,13,'#8dc6eb');text(gear,905,763,25)
   }else{
    for(let i=0;i<60;i++){
     const a=-2+i*.065
     line(800+113*sin(a),808-103*cos(a),800+131*sin(a),808-116*cos(a),4,i<rpm*7.5?tone:i>49?'#b82e20':'#536069')
+   }
+   for(let j=0;j<=10;j++){
+    const a=-2+j*.39
+    text(j,800+98*sin(a),808-84*cos(a),11,cream)
    }
    text(gear,800,731,22,tone);text('STRADA',653,825,12,tone)
    text('×1000',952,825,12,cream)
@@ -534,14 +568,18 @@ export function paintInstruments(c,spec,{speed,alt,yaw,bank,slope,limit,reverse}
  const gap=muscle?117:van?105:volga?72:70
  const r=muscle?79:van?73:volga?62:65
  if(!muscle)bezel(580,y-86,440,174,22)
- if(muscle)for(const d of [-1,1])disc(800+d*gap,y,86,'#8f292b')
+ if(muscle)for(const d of [-1,1])disc(800+d*gap,y,86,grad(678,850,steel,black,steel))
+ if(s==='niva')for(const d of [-1,1])disc(800+d*gap,y,69,black)
  dial(800-gap,y,r,rpm,8,'×1000',1,ink)
  dial(800+gap,y,r,speed,muscle?280:van?200:volga?200:180,'км/ч',20,ink)
  if(muscle||van){
-  rect(758,y-39,84,78,black,4);text(k,800,y-9,28,ink);text('km/h',800,y+16,12,ink)
+  const display=van?'#b0e3fb':ink
+  rect(758,y-39,84,78,van?'#12344a':black,4)
+  text(k,800,y-9,28,display);text('km/h',800,y+16,12,display)
   text(gear,800,y+49,13,ink)
  }else{
   for(const d of [-1,1])for(let i=0;i<2;i++)dial(800+176*d,y+64*i-33,29,i?64:78,100,i?'%':'°C',20,ink)
+  if(volga)for(let i=0;i<6;i++)rect(694+i*38,857,26,9,i===2?'#52764e':'#3c292a',2)
  }
 }
 export function paintHub(c,spec){

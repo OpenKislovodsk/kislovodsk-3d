@@ -296,3 +296,7 @@
 ## Стада на горных дорогах
 
 Модели овец, коров и лошадей созданы для карты из простых геометрических фигур. Места для выпаса в `docs/herd-sites.js` подобраны по рельефу, расстоянию от дорог и открытым участкам. При отборе учтены контуры лесов, лугов, полей и водоёмов © [участники OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL, [выгрузка Geofabrik](https://download.geofabrik.de/russia/north-caucasus-fed-district.html). Вид животных, численность и расположение стад выбраны для сцены.
+
+Пять инструментальных каналов в `docs/audio/radio-*.mp3` и шум рации `squelch.mp3` созданы для карты в OpenAI Sound. Каждый канал содержит одну минутную композицию с плавным переходом к началу. Ссылки на сайты радиостанций открываются в отдельных вкладках. Вымышленные переговоры в кабинах Ка-62 и Су-27 озвучиваются локальным синтезатором речи устройства при наличии голоса на выбранном языке.
+
+Дополнительные ориентиры для рисунков приборных панелей — [ВАЗ-2121](https://www.zr.ru/content/articles/960272-vaz-2121-niva-istoriya-i-foto/), [ВАЗ-2101](https://moje.auto.cz/koprfilmtatra/zigo.html), [ГАЗ-3110](https://www.drom.ru/catalog/gaz/3110_volga/g_1997_3706/), [ГАЗель NEXT](https://gazchile.cl/gazelle-next/), [BMW X5](https://www.press.bmwgroup.com/global/article/attachment/T0281455EN/416377#page=5), [Dodge Challenger](https://www.mideast.dodge.com/content/dam/regional/emea/dodge/en_me/2019-1/challenger/brochure/challenger_no_tags_2019.pdf#page=6), [Huracán EVO](https://www.lamborghini.com/history/huracan-evo).

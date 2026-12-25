@@ -1,5 +1,5 @@
 import {setProgress as progress} from './loader/loader.js?v=1'
-import {t,language,distance} from './language.js?v=2'
+import {t,language,distance} from './language.js?v=3'
 import {translatePlace} from './place-languages.js?v=20'
 import {houseLabel,houseLocality,localityAt,streetAt,streetGroups,withLocality} from './locality.js?v=2'
 import {mobileStartup,recoverGraphics} from './graphics-recovery.js?v=3'
@@ -468,7 +468,7 @@ import {railElevation,platformGround,isStationQuery} from './rail-corridor.js?v=
 import {railwayScenery,railwayTraffic,terminusPlatformOffset,stationPlatformWalks} from './railway.js?v=10'
 import {updateBoulevard,boulevardClear} from './boulevard.js?v=350'
 import {garage} from './garage.js?v=379'
-import {excursion} from './excursion.js?v=381'
+import {excursion} from './excursion.js?v=382'
 let tripView,carPicker
 import {goldenEagle} from './eagle.js?v=350'
 import {walk,roadStart} from './walk.js?v=382'
@@ -650,8 +650,8 @@ import {honeyElevation,westTerrain,accessTerrain,honeyDetail,honeyGroundPaint,ho
 import {honeyFalls,honeyComplex,honeyDecks,registerHoney} from './honeyWaterfalls.js?v=1'
 let honeyData,westHeight,westernGround,honeyDetailGround,honeyWaters,northGround
 import {loadModels} from './model-library.js?v=14'
-import {citySound} from './sound.js?v=356'
-import {driveNavigator} from './drive-navigator.js?v=6'
+import {citySound} from './sound.js?v=357'
+import {driveNavigator} from './drive-navigator.js?v=7'
 import {miniMap} from './minimap.js?v=80'
 let sound,groundMode,radar,updateClocks,relays,atlas,art,lake,waters,glassJet,parkJets,resortJets,ridgeData,mountains
 import * as T from './three.module.min.js'
@@ -3258,7 +3258,7 @@ function frame(t){
  }
  if(sound?.due(t)){
   const pos=eagleActive?cruise:tripView.position??cam.position
-  sound.update(t,groundMode||(flying?airMode:null),measuredKph,pos,yaw,pos.y-height(pos.x,pos.z),night,on.cars?fleet:null,eagleActive&&eagle.diving)
+  sound.update(t,groundMode||(flying?airMode:null),measuredKph,pos,yaw,pos.y-height(pos.x,pos.z),night,on.cars?fleet:null,eagleActive&&eagle.diving,tripView.inCabin)
  }
  if(!changing&&!dirty&&!tripView.animating&&(!walkers.active&&cam.position.y<10120&&!on.cars&&X> -8000&&abs(X)>dist*2+1600&&hypot(X+2184,Z+1482)>1000||t-last<40))return
  updateClocks()
@@ -3713,7 +3713,7 @@ function menu(){
   return {i,name:norm(displayName(name)),text:norm([translated,label,name,...aliases].join(' '))}
  })
  directions=driveNavigator({
-  panel:$('#driveNav'),displayName,
+  panel:$('#driveNav'),displayName,sound,
   view:()=>({x:X,z:Z,yaw,width:rider.width}),
   stop:()=>{
    carControls.stop()
@@ -4500,7 +4500,7 @@ function guide(active){
   }
  }
  flying=active
- setDriverButton(active&&airMode==='drone')
+ setDriverButton(active&&(airMode==='drone'||plane))
  signalButton(active?airMode:null)
  syncMeter()
  resetSpeed()
@@ -4512,7 +4512,7 @@ function guide(active){
 }
 const trips={walk:[5,1.65],bike:[10,1.65],moto:[50,1.7],niva:[20,1.31]}
 function changeDriverView(){
- if(!carTrip&&!(flying&&airMode==='drone'))return
+ if(!carTrip&&!(flying&&(airMode==='drone'||airMode==='plane')))return
  tripView.toggleDriver()
  const button=$('#driverView')
  button.setAttribute('aria-pressed',String(tripView.driver))
@@ -4522,7 +4522,7 @@ function changeDriverView(){
 function groundPanel(id){
  tripView.stop(cam)
  groundMode=id
- directions.setVisible(carTrip)
+ directions.setVisible(carTrip,carPicker.car)
  const mobileCar=carTrip&&(touchDevice||navigator.maxTouchPoints>0)
  carControls.show(mobileCar)
  if(!carTrip)showStreet('')
@@ -4780,7 +4780,7 @@ function playbackControls(){
 function interact(){
  $('#driverView').onclick=changeDriverView
  window.addEventListener('keydown',e=>{
-  if(!(carTrip||flying&&airMode==='drone')||e.repeat||e.code!=='KeyV'||e.ctrlKey||e.altKey||e.metaKey||e.isComposing||
+  if(!(carTrip||flying&&(airMode==='drone'||airMode==='plane'))||e.repeat||e.code!=='KeyV'||e.ctrlKey||e.altKey||e.metaKey||e.isComposing||
      e.target.closest('input,textarea,select,dialog')||$('dialog[open]'))return
   e.preventDefault()
   changeDriverView()

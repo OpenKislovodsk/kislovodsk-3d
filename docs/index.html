@@ -118,7 +118,7 @@
   ]
 }
 </script>
-<link rel="stylesheet" href="style.css?v=350"><link rel="stylesheet" href="scene.css?v=387">
+<link rel="stylesheet" href="style.css?v=350"><link rel="stylesheet" href="scene.css?v=388">
 <link rel="stylesheet" href="loader/loader.css?v=1">
 </head>
 <body>
@@ -322,6 +322,7 @@
   <button type="button" data-horn aria-label="Сигнал"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h6l8-5v16l-8-5H3zM7 15l1 5h3l-1-5M20 8q4 4 0 8"/></svg></button>
  </div>
 </section>
+<div id="airRadio" hidden></div>
 <section id="driveNav" hidden>
  <div data-bar><button type="button" data-open><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 21 3 13 20l-2-7z" fill="currentColor"/></svg><span data-text="route"></span></button>
  <div data-active hidden>
@@ -331,12 +332,26 @@
   </button>
   <button type="button" data-end data-label="clear">×</button>
  </div>
- <button type="button" data-radio data-label="radio"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8 20 3M4 8h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2Z"/><circle cx="8" cy="14.5" r="3.3"/><path d="M15 12h4M15 16h4"/></svg></button></div>
+ <button type="button" data-radio data-label="radio"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8 20 3M4 8h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2Z"/><circle cx="8" cy="14.5" r="3.3"/><path d="M15 12h4M15 16h4"/></svg><span data-now></span></button></div>
  <div data-stations hidden>
   <header><strong data-text="radio"></strong><button type="button" data-label="close" data-close-radio>×</button></header>
+  <div data-channels>
+   <button type="button" data-channel="caucasus"></button>
+   <button type="button" data-channel="trance"></button>
+   <button type="button" data-channel="classic"></button>
+   <button type="button" data-channel="chanson"></button>
+   <button type="button" data-channel="pop"></button>
+   <button type="button" data-power></button>
+  </div>
+  <details><summary data-text="sites"></summary>
+  <a target="_blank" rel="noopener noreferrer" href="https://kavkazhit.com/">Кавказ Хит · 99,4 FM ↗</a>
   <a target="_blank" rel="noopener noreferrer" href="https://priboyfm.ru/"><span data-text="priboy"></span> ↗</a>
   <a target="_blank" rel="noopener noreferrer" href="https://radio.garden/">Radio Garden ↗</a>
-  <a target="_blank" rel="noopener noreferrer" href="https://dagfm.ru/">DagFM ↗</a>
+  <a target="_blank" rel="noopener noreferrer" href="https://www.di.fm/trance">DI.FM Trance ↗</a>
+  <a target="_blank" rel="noopener noreferrer" href="https://radio.orpheus.ru/player">Орфей ↗</a>
+  <a target="_blank" rel="noopener noreferrer" href="https://radioshanson.ru/info/online">Радио Шансон ↗</a>
+  <a target="_blank" rel="noopener noreferrer" href="https://europaplus.ru/live">Европа Плюс ↗</a>
+  </details>
  </div>
  <form hidden>
   <header><strong data-text="route"></strong><button type="button" data-label="close" data-close>×</button></header>
@@ -362,7 +377,7 @@
  <button data-trip="drone">Вертолёт Ка-62 <small>до 300 км/ч</small></button>
  <button data-trip="plane">Самолёт Су-27 <small>до 1 235 км/ч</small></button>
  <button data-trip="map">Вернуться к карте</button>
- <p>Орёл взлетает с памятника № 106 по W, ↑ или R. R — набор высоты, Page Down — снижение. Удерживайте F для пике, отпустите для выхода. Колесо меняет масштаб. В машине и вертолёте нажмите V или «Кабина», чтобы сменить вид. В остальных режимах прокрутите вперёд для вида от первого лица. Зажмите кнопку мыши для обзора.</p>
+ <p>Орёл взлетает с памятника № 106 по W, ↑ или R. R — набор высоты, Page Down — снижение. Удерживайте F для пике, отпустите для выхода. Колесо меняет масштаб. В машине, самолёте и вертолёте нажмите V или «Кабина», чтобы сменить вид. В остальных режимах прокрутите вперёд для вида от первого лица. Зажмите кнопку мыши для обзора.</p>
  <p>Пешком A и D — шаг в сторону, на велосипеде, мотоцикле и автомобиле — поворот руля. W — вперёд, S — назад или торможение.</p>
  <p>Z и X меняют скорость, самолёт летит вперёд автоматически. Поворот на самолёте — A и D, на квадрокоптере и вертолёте — Q и E.</p>
  </div>
@@ -440,7 +455,7 @@
   </details>
  </div>
  <div class="helpContact"><a target="_blank" rel="noopener noreferrer" href="https://github.com/mxmsmnv/kislovodsk-3d">Проект на GitHub</a></div>
-</dialog><script src="icons.js?v=364"></script><script type="module" src="loader/loader.js?v=2"></script><script type="module" src="scene.js?v=448"></script></body></html>
+</dialog><script src="icons.js?v=364"></script><script type="module" src="loader/loader.js?v=2"></script><script type="module" src="scene.js?v=449"></script></body></html>
 
 
 

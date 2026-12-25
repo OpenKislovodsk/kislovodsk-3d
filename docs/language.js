@@ -1,4 +1,4 @@
-import {messages} from './messages.js?v=2'
+import {messages} from './messages.js?v=3'
 
 const languages={ru:'Русский',en:'English',zh:'简体中文',tr:'Türkçe'}
 const columns={en:0,zh:1,tr:2}

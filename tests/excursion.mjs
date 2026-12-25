@@ -60,10 +60,10 @@ test('Camera zoom preserves the pivot, clears previous models and restores map c
   const d=cam.position.z
   view.wheel(340);frame(150)
   assert.ok(cam.position.z>d)
-  if(id==='drone'){
+  if(id==='drone'||id==='plane'){
    view.toggleDriver()
    frame(210)
-   assert.ok(view.first&&view.driver&&cam.position.z<pilot.z)
+   assert.ok(view.first&&view.driver&&view.inCabin&&cam.position.z<pilot.z)
    view.wheel(400)
    frame(260)
    assert.ok(view.driver&&cam.fov>68)
