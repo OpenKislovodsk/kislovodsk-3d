@@ -628,6 +628,7 @@ import {resortTrees} from './resort-data.js?v=3'
 import {maraTerrain,buildMara} from './mara-terrain.js?v=6'
 import {maraRoads,maraWater} from './mara.js?v=6'
 import {maraTrees} from './mara-data.js?v=2'
+import {mountainHerds} from './herds.js?v=2'
 import {gumTerrain,buildGum,village} from './gum.js?v=9'
 import {bankTrees as gumTrees,gumStreams} from './gum-water.js?v=1'
 import {khasautRoad,khasautStreets,gumRoad,inGum,road as jilyRoad,plateauRoad,honeyRoad,honeyGrade,mountainRoutes,registerJily,inHighlands,inMap,clampMap,roadAt,startMountainDrive} from './jily.js?v=30'
@@ -642,7 +643,7 @@ import {valleyWater,valleySounds,trailName,valleyForest} from './narzan-valley.j
 import {observatoryRoads} from './observatory-data.js?v=1'
 import {viewpointGround} from './shadzhatmaz.js?v=1'
 import {buildHighlands,mountainTerrain} from './jilyTerrain.js?v=28'
-let highlands,alpine,gum,pass,mara,maraScene,resorts,resortScene,airport,airportScene,airportTrip
+let highlands,alpine,gum,pass,mara,maraScene,resorts,resortScene,airport,airportScene,airportTrip,herds
 import {buildHoneyRoad} from './honeyRoad.js?v=6'
 import {honeyElevation,westTerrain,accessTerrain,honeyDetail,honeyGroundPaint,honeyBays} from './honeyTerrain.js?v=6'
 import {honeyFalls,honeyComplex,honeyDecks,registerHoney} from './honeyWaterfalls.js?v=1'
@@ -2943,6 +2944,7 @@ async function setup(){
   buildKhasaut(alpine.road,art,highlands,city)
   valleyForest(city,roadAt)
  }
+ herds=mountainHerds(scene,{jily:highlands,lab:highlands,bermamyt:highlands,khasaut:highlands,gum,mara,dombay:resorts,arkhyz:resorts})
  await paintStep(72)
  buildings()
  renderYarEstate(art,height,city.b,atlas)
@@ -3275,6 +3277,7 @@ function frame(t){
  if(dirty||changing)art.update(X,Z,dist,{...on,bronzeEagle:!eagleActive},night,exposure.buildingLight,exposure.late,viewRange)
  dirty=false
  trains(t*.001)
+ herds(t*.001,cam.position,on.trees)
  complex.detailView(cam,t*.001)
  updateBoulevard(t*.001,time,night,X,Z,dist)
  const player=walkingPosition()
