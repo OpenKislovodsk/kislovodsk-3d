@@ -15,8 +15,11 @@ export function localityAt(x,z){
  return ''
 }
 
+const localityNames=new Set(localities.map(([name])=>name.replaceAll('ё','е')))
 export function withLocality(name,locality){
  if(!locality||name===locality||name.startsWith(locality+' · '))return name
+ // A verified address can identify a different settlement on an overlapping boundary.
+ if(name.includes(' · ')&&localityNames.has(name.split(' · ')[0].replaceAll('ё','е')))return name
  return name?locality+' · '+name:locality
 }
 
@@ -85,7 +88,7 @@ export function streetAt(roads,x,z,limit=0,heading,previous=''){
  return street
 }
 
-function center(outline){
+export function center(outline){
  // Use the footprint, so hovering different sides of a house gives the same address.
  let x=0,z=0
  const end=outline.length-(outline[0]===outline.at(-2)&&outline[1]===outline.at(-1)?2:0)
@@ -99,9 +102,15 @@ export function houseLocality(id,outline){
  return addressLocalities[id]||localityAt(...center(outline))
 }
 
-export function houseLabel(id,name,outline,roads,fallback){
+export function locationLabel(x,z,roads,locality=localityAt(x,z),number=''){
+ const street=streetAt(roads,x,z,65)
+ const gps=(43.9-z/111120).toFixed(5)+', '+(42.72+x/80200).toFixed(5)
+ return [locality,number,street&&'Рядом',street,gps].filter(Boolean).join(' · ')
+}
+
+export function houseLabel(id,name,outline,roads){
  const [x,z]=center(outline)
  const locality=addressLocalities[id]||localityAt(x,z)
- if(!locality)return name||fallback
- return withLocality(name||streetAt(roads,x,z,28)||fallback,locality)
+ if(name&&!name.startsWith('№ '))return withLocality(name,locality)
+ return locationLabel(x,z,roads,locality,name)
 }

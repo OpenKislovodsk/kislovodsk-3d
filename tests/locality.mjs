@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {houseLabel,localityAt,streetAt,streetGroups,withLocality} from '../docs/locality.js'
+import {houseIndex} from '../docs/house-addresses.js'
 import {houseNames} from '../docs/locality-houses.js'
 import {translatePlace} from '../docs/place-languages.js'
 
@@ -44,3 +45,23 @@ assert.ok(crossing.has('Зеленогорский · Улица'))
 assert.ok(crossing.has('Улица'))
 assert.equal(streetAt([[5,'Улица',[0,0,0,0,20,0]]],10,1),'Улица')
 assert.equal(streetAt([[5,'Улица',[0,0,20,0]]],10,40),'')
+
+// Unlabelled contours must have a location even outside the settlement rings.
+const addresses=read('house-addresses')
+const pins=read('places')
+const cityIndex=houseIndex(buildings,pins,addresses)
+const flatIndex=houseIndex(flat,pins,addresses,true)
+assert.equal(addresses.base.length,buildings.length)
+assert.equal(addresses.extra.length,read('building-coverage').length)
+for(const [id,name] of [[316,'Нежинский · 61'],[5369,'проспект Победы 155'],[15714,'улица Гастелло 34З/3']]){
+ assert.equal(houseLabel(id,cityIndex.names[id],buildings[id][5],roads),name)
+ assert.equal(houseLabel(id,flatIndex.names[id],flat[id].at(-1),roads),name)
+ assert.ok(flatIndex.search.some(([label])=>label===name))
+}
+assert.match(houseLabel(8,'',buildings[8][5],roads),/^Рядом · проспект Победы · 43[.]\d+, 42[.]\d+$/)
+assert.match(houseLabel(0,'',buildings[0][5],roads),/^43[.]\d+, 42[.]\d+$/)
+assert.match(houseLabel(520,cityIndex.names[520],buildings[520][5],roads),/№ 56/)
+assert.ok(!cityIndex.search.some(([name])=>name.startsWith('№ ')))
+assert.equal(translatePlace('Рядом · проспект Победы · 43.93746, 42.72705','en'),'Nearby · Pobedy Avenue · 43.93746, 42.72705')
+assert.equal(withLocality('Нежинский · 1','Мирный'),'Нежинский · 1')
+assert.equal(withLocality('Левоберёзовский · 30','Левоберезовский'),'Левоберёзовский · 30')

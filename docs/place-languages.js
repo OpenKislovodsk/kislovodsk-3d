@@ -409,6 +409,7 @@ addLabels(`
 Частный дом|Private house|私人住宅|Müstakil ev
 Многоквартирный дом|Apartment building|公寓楼|Apartman
 Общественное здание|Public building|公共建筑|Kamu binası
+Рядом|Nearby|附近|Yakınında
 Здание|Building|建筑物|Bina
 Пансионат|Guesthouse|旅馆|Pansiyon
 Госпиталь|Hospital|医院|Hastane

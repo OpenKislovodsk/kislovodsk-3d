@@ -1,7 +1,7 @@
 import {setProgress as progress} from './loader/loader.js?v=1'
 import {t,language,distance} from './language.js?v=4'
-import {translatePlace} from './place-languages.js?v=22'
-import {houseLabel,houseLocality,localityAt,streetAt,streetGroups,withLocality} from './locality.js?v=2'
+import {translatePlace} from './place-languages.js?v=23'
+import {houseLabel,houseLocality,localityAt,streetAt,streetGroups,withLocality,locationLabel} from './locality.js?v=4'
 import {mobileStartup,recoverGraphics} from './graphics-recovery.js?v=3'
 import {mapGestures} from './map-gestures.js?v=1'
 import {PackedValues} from './packed-values.js?v=1'
@@ -10,7 +10,7 @@ import {marketFacades} from './market-facades.js?v=2'
 import {shaumyanFront,polyClinicFront,greenPark} from './shaumyan-clinic.js?v=1'
 import {industrialStyle,industrialFront,northPins} from './industrial.js?v=5'
 import {yarEstateBuildings,renderYarEstate} from './yar-estate.js?v=1'
-import {districtStyles,districtFront,districtTreeClear,prepareDistrict,districtPins} from './district-fronts.js?v=4'
+import {districtStyles,districtFront,districtTreeClear,prepareDistrict,districtPins} from './district-fronts.js?v=5'
 import {addressStyles,prepareAddresses,addressFront,sevenStars,stoneFront} from './address-buildings.js?v=10'
 import {churchBuildings,registerChurches,renderChurches} from './churches.js?v=4'
 import {addBlocks,blockStyle,blockDetails} from './city-corrections.js?v=207'
@@ -652,7 +652,7 @@ let honeyData,westHeight,westernGround,honeyDetailGround,honeyWaters,northGround
 import {loadModels} from './model-library.js?v=14'
 import {citySound} from './sound.js?v=357'
 import {driveNavigator} from './drive-navigator.js?v=7'
-import {miniMap} from './minimap.js?v=80'
+import {miniMap} from './minimap.js?v=82'
 let sound,groundMode,radar,updateClocks,relays,atlas,art,lake,waters,glassJet,parkJets,resortJets,ridgeData,mountains
 import * as T from './three.module.min.js'
 import {plaza} from './plaza.js?v=114'
@@ -665,6 +665,7 @@ function showStreet(name){
  miniStreet.hidden=!label
 }
 const addressPins=new Map()
+let houseNames=[]
 function pinLabel(i){
  const [name,x,z]=places[i]
  return withLocality(name,addressPins.get(i)??localityAt(x,z))
@@ -2036,6 +2037,7 @@ function districtDetails(entry,b,id,base,top){
  }
  art.level('public')
 }
+import {houseIndex,loadHouseAddresses} from './house-addresses.js?v=2'
 import {loadBuildingCoverage,applyBuildingCoverage} from './building-coverage.js?v=1'
 import {roofPalette,roofscape} from './roofscape.js?v=2'
 function buildings(){
@@ -4151,9 +4153,9 @@ function objectLabel(x,y,destination=false){
  const house=complex.house.visible&&hypot(X-1037,Z+50)<1600?ray.intersectObject(complex.house,true)[0]:null
  const hit=ray.intersectObjects(blocks.filter(m=>m.visible),false)[0]
  const nearby=[ringCliff,riverDecks.mesh,...(alpine?.labyrinth&&hypot(X+27040,Z-41946)<1800?[alpine.labyrinth]:[]),...(alpine?.karakaya&&hypot(X-fallPoint[0],Z-fallPoint[1])<1800?[alpine.karakaya.group]:[]),...scene.children.filter(m=>m.isInstancedMesh&&
-  (m.material.name==='Surb Vardan'||m.userData.labels||destination&&m.userData.buildingParts))]
+  (m.material.name==='Surb Vardan'||m.userData.labels||(!hit||destination)&&m.userData.buildingParts))]
  const landmark=ray.intersectObjects(nearby.filter(m=>m.visible),false)
-  .find(h=>!h.object.userData.labels||h.object.userData.labels[h.instanceId]||destination&&h.object.userData.buildingParts)
+  .find(h=>!h.object.userData.labels||h.object.userData.labels[h.instanceId]||(!hit||destination)&&h.object.userData.buildingParts)
  const closest=[vehicle,house,hit,landmark].filter(Boolean).sort((a,b)=>a.distance-b.distance)[0]
  if(destination||!closest||closest===vehicle||closest===landmark){
   const surface=ray.intersectObjects([near,ground,northGround,westernGround,honeyDetailGround,pass?.land,maraScene?.land,resortScene?.land,alpine?.land,airportScene?.land].filter(m=>m?.visible),false)[0]
@@ -4184,12 +4186,12 @@ function objectLabel(x,y,destination=false){
    return {point,rec}
   }
   if(name)return withLocality(name,localityAt(landmark.point.x,landmark.point.z))
+  if(landmark.object.userData.buildingParts)return locationLabel(landmark.point.x,landmark.point.z,d.r)
   return (landmark.object===ringCliff?'Гора Кольцо':atlas.keys.get('vardan').n)
  }
- const id=hit.object.userData.ids[hit.faceIndex], [k,,,,title]=city.b[id]
+ const id=hit.object.userData.ids[hit.faceIndex], [,,,,title]=city.b[id]
  if(destination)return {point:hit.point,rec:atlas.facades.get(id)?.rec,building:city.b[id]}
- const fallback=({private:'Частный дом',apart:'Многоквартирный дом',public:'Общественное здание',hotel:'Гостиница',spa:'Санаторий'})[k]||'Здание'
- return houseLabel(id,atlas.facades.get(id)?.rec.n||title,city.b[id][5],d.r,fallback)
+ return houseLabel(id,atlas.facades.get(id)?.rec.n||title||houseNames[id],city.b[id][5],d.r)
 }
 
 const vehicleHint=$('#vehicleHint')
@@ -4982,6 +4984,7 @@ async function start(){
  const passRelief=readAsset(new URL('./gum-relief.bin?v=5',import.meta.url)).then(gumTerrain).catch(()=>null)
  const north=readAsset(new URL('./honey-access.bin?v=1',import.meta.url)).then(b=>new Int16Array(b)).catch(()=>null)
  const coverage=loadBuildingCoverage()
+ const houseAddresses=loadHouseAddresses()
  const images=landCover().catch(()=>null).then(img=>completed(img,0))
  const downloads=data.map(async(n,i)=>{
   const url=n==='city.json'?n+'?v=13':n
@@ -5120,6 +5123,11 @@ async function start(){
  districtPins(places,atlas)
  if(highlands||gum||airport)registerJily(places,atlas,!!gum,!!highlands,!!airport,!!resorts)
  registerGorges(places,atlas)
+ const addresses=await houseAddresses
+ const index=houseIndex(city.b,places,addresses)
+ houseNames=index.names
+ for(const [i,name] of addresses.extra.entries())houseNames[city.b.length+i]=name
+ for(const [name,x,z] of index.search)places.push([name,round(x),round(z),'pin'])
  applyBuildingCoverage(city.b,await coverage,roofs,atlas.facades)
  if(embedded){
   // Fetch in the background, but keep the heavy geometry build off the first screen.
