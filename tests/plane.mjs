@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {drone,MACH} from '../docs/drone.js'
+import {drone,MACH,margin,flightStart} from '../docs/drone.js'
+import {inMap} from '../docs/jily.js'
 
 function aircraft(kph,yaw=0){
  const state={cruise:{x:0,z:0,lens:1},dist:150,pitch:.3,yaw}
@@ -24,7 +25,7 @@ test('Plane turns inside the survey without stopping at maximum speed',()=>{
    const {x,z}=c
    step()
    assert.ok(Math.abs(Math.hypot(c.x-x,c.z-z)-MACH/36)<.001)
-   assert.ok(c.x>=-11360&&c.x<=6820&&c.z>=-7300&&c.z<=6250)
+   assert.ok(inMap(c.x,c.z))
   }
  }
 })
@@ -34,4 +35,21 @@ test('Helicopter still hovers and can move sideways',()=>{
  assert.equal(c.z,0)
  step({cruising:false,right:.1})
  assert.equal(c.x,5)
+})
+
+test('Plane crosses internal seams and keeps moving at the mountain boundary',()=>{
+ assert.deepEqual(flightStart(-21000,27500),[-21000,25200])
+ assert.ok(margin(-11000,6250)>1000)
+ assert.ok(margin(-11360,9100)>1000)
+ assert.ok(margin(-18400,34500)>1000)
+ for(const [x,z,yaw] of [[-14010,30243,5.764],[-11000,6200,Math.PI],[-18400,27500,Math.PI/2],[-29800,30500,Math.PI/2],[-130000,72000,Math.PI/2]]){
+  const {step,state:{cruise:c}}=aircraft(MACH,yaw)
+  Object.assign(c,{x,z})
+  for(let i=0;i<900;i++){
+   const {x,z}=c
+   step()
+   assert.ok(inMap(c.x,c.z))
+   assert.ok(Math.abs(Math.hypot(c.x-x,c.z-z)-MACH/36)<.001)
+  }
+ }
 })

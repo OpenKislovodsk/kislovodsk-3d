@@ -468,7 +468,7 @@ import {railElevation,platformGround,isStationQuery} from './rail-corridor.js?v=
 import {railwayScenery,railwayTraffic,terminusPlatformOffset,stationPlatformWalks} from './railway.js?v=10'
 import {updateBoulevard,boulevardClear} from './boulevard.js?v=350'
 import {garage} from './garage.js?v=371'
-import {excursion} from './excursion.js?v=384'
+import {excursion} from './excursion.js?v=385'
 let tripView,carPicker
 import {goldenEagle} from './eagle.js?v=350'
 import {walk,roadStart} from './walk.js?v=383'
@@ -476,7 +476,7 @@ import {groundWalls,buildingParts} from './ground-walls.js?v=212'
 import {handlebars} from './handlebars.js?v=202'
 import {touchDrive} from './touch-drive.js?v=2'
 import {movement,keyboardNavigation} from './movement.js?v=352'
-import {drone,MACH,groundSpeed,margin,cloudBand} from './drone.js?v=367'
+import {drone,MACH,groundSpeed,margin,cloudBand,flightStart} from './drone.js?v=368'
 import {panels,sightList} from './panels.js?v=367'
 import {clearance,terrainSurface} from './clearance.js?v=366'
 import {riverBarrier,riverPalette} from './riverbanks.js?v=2'
@@ -2750,8 +2750,10 @@ const armLength=d=>min(d,6800)
 const zoomLift=d=>max(0,d-6800)
 let cruise=null,settling=null
 function holdAltitude(){
- const [x,z]=clampMap(cam.position.x,cam.position.z)
- if(!cruise)cruise={turnFov:cam.fov,x,z,y:cam.position.y,lens:Math.tan(PI/8)/Math.tan(cam.fov*PI/360)}
+ if(!cruise){
+  const [x,z]=flightStart(cam.position.x,cam.position.z)
+  cruise={turnFov:cam.fov,x,z,y:cam.position.y,lens:Math.tan(PI/8)/Math.tan(cam.fov*PI/360)}
+ }
  settling=null
 }
 function releaseAltitude(){
@@ -3908,7 +3910,10 @@ function menu(){
   let url=new URL(location.href);url.searchParams.delete('embed')
   const [x,z,r,a,p]=flight?.intro?flight.to:[X,Z,dist,yaw,pitch]
   url.hash=['v3',round(x),round(z),round(r),a.toFixed(3),p.toFixed(4),round(time*60),chosen,Object.keys(on).map(key=>(key==='tagsight'?'1':'')+Number(on[key])).join(''),round(flow*100),seasons.indexOf(season)].join(',')
-  if(routes.selection())url.hash+=','+routes.selection()
+  if(routes.selection()||flying&&airMode==='plane')url.hash+=','+routes.selection()
+  if(flying&&airMode==='plane'&&cruise){
+   url.hash+=['','plane',round(cruise.x),round(cruise.z),round(cruise.y),pilot.kph].join(',')
+  }
   return url
  }
  $('#language').addEventListener('beforeLanguageChange',()=>history.replaceState(null,'',viewUrl()))
@@ -3953,6 +3958,17 @@ function restore(initial=false){
  bound();filters();changeLighting(false)
  const atPlaza=chosen===6&&plazaView().every((n,i)=>n===[X,Z,dist,yaw,pitch][i])
  if(initial&&!recovering&&(!location.hash||atPlaza&&time===13&&season==='summer'))approachPlaza()
+ if(a[0]==='v3'&&a[12]==='plane'&&a.length>=17&&!embedded){
+  const [x,z,y,kph]=a.slice(13,17).map(Number)
+  if([x,z,y,kph].every(Number.isFinite)&&inMap(x,z)&&y>=0&&y<=42000000){
+   camera()
+   travel('plane')
+   Object.assign(cruise,{x,z,y})
+   const speed=$('#flightSpeed')
+   speed.value=clamp(kph,5,MACH)
+   speed.dispatchEvent(new Event('input',{bubbles:true}))
+  }
+ }
 }
 const activeTags=new Map()
 let pulse=false
