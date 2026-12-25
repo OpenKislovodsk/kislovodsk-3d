@@ -1,6 +1,6 @@
 import {setProgress as progress} from './loader/loader.js?v=1'
 import {t,language,distance} from './language.js?v=2'
-import {translatePlace} from './place-languages.js?v=10'
+import {translatePlace} from './place-languages.js?v=11'
 import {houseLabel,houseLocality,localityAt,streetAt,streetGroups,withLocality} from './locality.js?v=1'
 import {mobileStartup,recoverGraphics} from './graphics-recovery.js?v=3'
 import {mapGestures} from './map-gestures.js?v=1'
@@ -612,8 +612,9 @@ import {buildKhasaut} from './khasaut.js?v=2'
 import {streams as khasautStreams} from './khasaut-data.js?v=2'
 import {gumTerrain,buildGum} from './gum.js?v=4'
 import {bankTrees as gumTrees,gumStreams} from './gum-water.js?v=1'
-import {khasautRoad,khasautStreets,gumRoad,inGum,road as jilyRoad,plateauRoad,honeyRoad,honeyGrade,mountainRoutes,registerJily,inHighlands,inMap,clampMap,roadAt,startMountainDrive} from './jily.js?v=15'
-import {buildHighlands,mountainTerrain} from './jilyTerrain.js?v=13'
+import {khasautRoad,khasautStreets,gumRoad,inGum,road as jilyRoad,plateauRoad,honeyRoad,honeyGrade,mountainRoutes,registerJily,inHighlands,inMap,clampMap,roadAt,startMountainDrive} from './jily.js?v=16'
+import {viewpointGround} from './shadzhatmaz.js?v=1'
+import {buildHighlands,mountainTerrain} from './jilyTerrain.js?v=14'
 let highlands,alpine,gum,pass
 import {buildHoneyRoad} from './honeyRoad.js?v=3'
 import {honeyElevation,westTerrain,accessTerrain,honeyDetail,honeyGroundPaint,honeyBays} from './honeyTerrain.js?v=6'
@@ -2756,6 +2757,14 @@ function camera(){
   if(attitude.nose)cam.rotateX(-attitude.nose*level)
   if(attitude.bank)cam.rotateZ(-attitude.bank*level)
  }
+ const lookout=atlas.index.get(chosen)
+ if(lookout?.eye&&!flight&&!flying&&!modes?.ground&&dist===lookout.r&&pitch===lookout.p&&hypot(X-lookout.x,Z-lookout.z)<.5){
+  // At a scenic stop, show the view from behind the bench at eye level.
+  const x=X+lookout.eye*sin(yaw),z=Z+lookout.eye*cos(yaw)
+  cam.position.set(x,height(x,z)+1.55,z)
+  cam.rotation.set(-.098,yaw,0,'YXZ')
+  cam.clearViewOffset()
+ }
  if(modes?.ground){
   cam.clearViewOffset()
   cam.fov=68;cam.updateProjectionMatrix()
@@ -3044,6 +3053,10 @@ async function setup(){
  const aulWater=riverBarrier(khasautStreams.filter(([name])=>name).map(([name,w,axis])=>[name,axis,w/6]))
  obstacles.ground=(x,z)=>z>6250&&highlands?bridgeGround(x,z):northDeck.at(x,z)?.y??(x< -6050?roadAt(x,z)?.y:null)??baseGround(x,z)
  obstacles.blocked=(x,z,driving=false)=>{
+  if(highlands&&!driving){
+   const walkable=viewpointGround(x,z)
+   if(walkable!==undefined)return !walkable
+  }
   if(highlands&&!driving&&x> -17300&&x< -15900&&z>21200&&z<21980){
    return !roadAt(x,z,3.9,true)&&aulWater(x,z)
   }
@@ -3301,7 +3314,7 @@ function choose(i,keepSearch=false){
  else if(n===busTerminal||n===busTerminalAlias)fly(...terminalView)
  else if(dest){
   const margin=mobile.matches?0:334
-  const factor=dest.code==='view'?1:clamp(innerHeight/max(245,innerWidth-margin),1,2.2)
+  const factor=dest.code==='view'||dest.eye?1:clamp(innerHeight/max(245,innerWidth-margin),1,2.2)
   fly(x,dest.code==='p2'?137:z,min(6800,dest.r*factor),dest.a,dest.code==='p2'?.62:dest.p)
  }
  else fly(x,z,places[i][4]?175:310)
@@ -3866,7 +3879,7 @@ function drawTags(t){
  for(const [k,list] of tagIndex)if(on['tag'+k])for(const i of list)if(i!==chosen)ids.push(i)
  for(let i of ids){
   const [n,x,z,k]=places[i],rec=atlas.index.get(i)
-  if(k==='view'||n==='Достопримечательность')continue
+  if(k==='view'||n==='Достопримечательность'||rec?.eye&&i===chosen&&dist===rec.r)continue
   if(rec?.code==='ikarus'&&(!on.cars||!fleet.get(ikarusKey)?.active))continue
   // A single world anchor, independent of neighbouring labels and camera angle.
   if(i===6&&on.houses&&on.spa)vector.set(1031,41,-24).project(cam)

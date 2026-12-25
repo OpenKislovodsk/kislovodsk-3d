@@ -67,6 +67,7 @@ addLabels(`
 Малый Бермамыт|Little Bermamyt|小别尔马梅特|Küçük Bermamıt
 Дорога на Джилы-Су|Road to Dzhily-Su|吉利苏公路|Cıly-Su yolu
 Кичи-Балык|Kichi-Balyk|基奇巴雷克|Kiçi-Balık
+Смотровая площадка · Шаджатмаз|Shadzhatmaz lookout|沙贾特马兹观景点|Şacatmaz seyir noktası
 Вид на Эльбрус · Шаджатмаз|Elbrus viewpoint · Shadzhatmaz|厄尔布鲁士峰观景点 · 沙贾特马兹|Elbruz manzarası · Şacatmaz
 Долина нарзанов|Narzan Valley|纳尔赞矿泉谷|Narzan Vadisi
 Ущелье Харбас|Kharbas Gorge|哈尔巴斯峡谷|Harbas Geçidi

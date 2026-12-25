@@ -1,3 +1,4 @@
+import {viewpoint,viewpointName,viewpointYaw,viewpointTrack} from './shadzhatmaz.js?v=1'
 import {khasautLine,streets} from './khasaut-data.js?v=2'
 import {gumLine,parkingLoop} from './gum-road.js?v=2'
 import {bermamytLine,path371266925,path974153408,path1068991968,path1430902913} from './bermamyt-road.js?v=1'
@@ -34,6 +35,7 @@ export function clampMap(x,z){
 export const stops=[
  [0,routeName,1150,1.18,'Кисловодск Джилы Су трасса Шоссейная'],
  [246,'Кичи-Балык',690,.72,'Кичмалка мост'],
+ [807,viewpointName,42,.15,'Счастье не за горами оно в горах скамейка лавочка вид на Эльбрус Джилы Су 43.74048 42.68036',viewpoint,viewpointYaw],
  [978,'Вид на Эльбрус · Шаджатмаз',1100,.62,'Плато Шаджатмаз'],
  [1274,'Долина нарзанов',890,.68,'Хасаут мост'],
  [2844,'Ущелье Харбас',870,.71,'Виадук Харбас'],
@@ -111,6 +113,7 @@ export function registerJily(places,atlas,hasGum=true,hasHighlands=true){
    if(!atlas)continue
    const code=prefix+index
    const rec={code,i,n:name,x,z,r,a,p,k:'sight',alias,top:3}
+   if(name===viewpointName)rec.eye=4.85
    atlas.keys.set(code,rec)
    atlas.index.set(i,rec)
    atlas.records.push(rec)
@@ -145,6 +148,7 @@ indexRoad(loop,false,true)
 const lowerParking=[accessLine[junction],[-10817,1794,1081.1],[-10831.84,1842.56,1072.4]]
 indexRoad(lowerParking,false,true)
 for(const path of plateauPaths)indexRoad(path,true)
+indexRoad(viewpointTrack,true)
 export function connectApproach(path,height){
  if(approach.length)return approach
  for(let i=0;i<path.length-2;i+=2){
