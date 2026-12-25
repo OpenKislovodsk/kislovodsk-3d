@@ -74,3 +74,27 @@ test('Jet pitch changes flight path at constant airspeed, independent of zoom an
   assert.ok(Math.abs(heights[0]-heights[1])<.00001)
  }
 })
+
+test('Jet coasts after a turn, can reverse heading and complete a circle',()=>{
+ const {step,state}=aircraft(360)
+ step({turn:.1})
+ const initial=state.yaw
+ assert.ok(initial>0&&initial<.04)
+ step()
+ assert.ok(state.yaw>initial)
+ for(let i=0;i<60;i++)step({turn:.1})
+ assert.ok(state.yaw>2*Math.PI)
+})
+test('Jet loops through inverted flight at constant speed and recovers level',()=>{
+ const {step,state:{cruise:c}}=aircraft(360)
+ c.y=700
+ for(let i=1;i<=80;i++){
+  step({lift:.1})
+  if(i===40){
+   assert.ok(Math.abs(c.pathPitch-Math.PI)<1e-6)
+   assert.ok(c.y>950)
+  }
+ }
+ assert.ok(Math.abs(c.pathPitch-2*Math.PI)<1e-6)
+ assert.ok(Math.abs(c.y-700)<1e-6&&Math.abs(c.z)<1e-6)
+})

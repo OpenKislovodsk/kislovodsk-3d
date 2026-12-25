@@ -23,7 +23,7 @@ export function movement(world,factories){
  }
 }
 
-export function keyboardNavigation({$,cv,modes,attitude,refresh,flying,plane=()=>false,returning=()=>false,riding=()=>false,walking=()=>false,busy,wake,signal,canSignal,begin,holdAltitude}){
+export function keyboardNavigation({$,cv,modes,attitude,refresh,mapPan,flying,plane=()=>false,returning=()=>false,riding=()=>false,walking=()=>false,busy,wake,signal,canSignal,begin,holdAltitude}){
  const keys=new Map(),velocity=[0,0,0,0,0,0]
  const actions={
   KeyW:[0,1],ArrowUp:[0,1],KeyS:[0,-1],ArrowDown:[0,-1],
@@ -43,13 +43,13 @@ export function keyboardNavigation({$,cv,modes,attitude,refresh,flying,plane=()=
  }
  if(run)run.onclick=toggleRun
  if(jump)jump.onclick=()=>{modes.jump();cv.focus({preventScroll:true})}
- let last=null,roll=0
+ let last=null,roll=0,panning=false
  function stop(){
   for(const b of buttons.values())b.classList.remove('pressed')
   touches.clear();pressedAt.clear()
   if(last!==null||attitude.nose||attitude.bank)refresh()
   attitude.nose=attitude.bank=0
-  keys.clear();velocity.fill(0);last=null;roll=0
+  keys.clear();velocity.fill(0);last=null;roll=0;panning=false
  }
  function step(now){
   const cruising=plane()
@@ -57,7 +57,8 @@ export function keyboardNavigation({$,cv,modes,attitude,refresh,flying,plane=()=
    if((cruising||returning())&&!document.hidden&&!busy()){holdAltitude();last=now}
    return
   }
-  if((!modes.ground&&!flying())||document.hidden||busy()){stop();return}
+  const mapMode=!modes.ground&&!flying()
+  if(panning!==mapMode||document.hidden||busy()){stop();return}
   const dt=clamp((now-last)/1000,0,.2)
   if(!dt)return
   last=now
@@ -69,6 +70,11 @@ export function keyboardNavigation({$,cv,modes,attitude,refresh,flying,plane=()=
   }
   const length=max(1,hypot(target[0],target[1]))
   target[0]/=length;target[1]/=length
+  if(panning){
+   mapPan(-target[0]*dt,target[1]*dt)
+   refresh()
+   return
+  }
   // Integrate the exponential velocity curve over elapsed time, including brief taps.
   const [right,forward,lift,turn,tilt,zoom]=target.map((v,i)=>{
    v=clamp(v,-1,1)
@@ -84,8 +90,16 @@ export function keyboardNavigation({$,cv,modes,attitude,refresh,flying,plane=()=
  }
  function down(e){
   const code=e.code||e.key
-  if((!modes.ground&&!flying())||e.altKey||e.ctrlKey||e.metaKey||e.isComposing||e.defaultPrevented||
-   e.target.isContentEditable||e.target.closest?.('input,textarea,select,dialog,[role="slider"]')||$('dialog[open]'))return
+  if(e.altKey||e.ctrlKey||e.metaKey||e.isComposing||e.defaultPrevented||
+   e.target.isContentEditable||e.target.closest?.('input,textarea,select,dialog,[role="textbox"],[role="slider"]')||$('dialog[open]'))return
+  if(!modes.ground&&!flying()){
+   if(!mapPan||!Object.hasOwn(actions,code)||actions[code].length!==2||e.shiftKey)return
+   e.preventDefault()
+   if(e.repeat||keys.has(code))return
+   if(!panning){wake();begin(code);panning=true;last=performance.now()}
+   keys.set(code,actions[code])
+   return
+  }
   if(walking()&&(code==='KeyR'||code==='Space')){
    if(code==='Space'&&e.target.closest?.('button')&&!pad.contains(e.target))return
    e.preventDefault()
@@ -139,6 +153,7 @@ export function keyboardNavigation({$,cv,modes,attitude,refresh,flying,plane=()=
   if(!keys.has(code))return
   const now=performance.now(),action=keys.get(code)
   step(now);keys.delete(code)
+  if(panning){if(!keys.size)stop();return}
   // A short tap on the glass pad should still produce a visible step.
   // Add only the missing travel to the existing release curve.
   const since=pressedAt.get(code)

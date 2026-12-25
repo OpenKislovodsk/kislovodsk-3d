@@ -68,8 +68,17 @@ export function drone({camera,pilot,attitude,quad=()=>false}){
    const range=max(35,pilot.kph/3.6*1.6)
    if(remaining<range*1.4)cruise.returning=true
    if(remaining>cloudBand(true,pilot.kph)*3.3)cruise.returning=false
+   if(!autopilot){
+    // Integrate the turn rate, including the coast after releasing the stick.
+    const demand=clamp(turn/dt,-1,1),tau=.34
+    const diff=demand-(cruise.yawRate??0),gain=-Math.expm1(-dt/tau)
+    cruise.yawRate=demand-diff*(1-gain)
+    turn=demand*dt-diff*tau*gain
+   }
    if(cruise.returning){
-    const delta=Math.atan2(cruise.x,cruise.z)-yaw
+    cruise.yawRate=0
+    const reverse=cos(cruise.pathPitch??0)<0
+    const delta=Math.atan2(cruise.x,cruise.z)-yaw-(reverse?PI:0)
     const inward=clamp(Math.atan2(sin(delta),cos(delta))*1.6,-1,1)
     turn=inward*dt
    }
@@ -93,9 +102,13 @@ export function drone({camera,pilot,attitude,quad=()=>false}){
   if(cruising&&!autopilot){
    // Resolve speed along the nose. Unlike rotor lift, climb depends on
    // airspeed and pitch, never on camera zoom or altitude above the map.
-   const demand=clamp((lift||0)/dt,-1,1)*PI/6
+   // Pitch is continuous through both poles. On release settle to the
+   // nearest horizontal attitude, including inverted flight.
    const before=cruise.pathPitch??0
-   cruise.pathPitch=before+(demand-before)*(-Math.expm1(-dt/.18))
+   const demand=cruise.returning?0:clamp((lift||0)/dt,-1,1)
+   const level=Math.round(before/PI-Math.sign(before)*1e-10)*PI
+   const recovery=clamp((level-before)*(-Math.expm1(-dt/.13)),-dt*1.35,dt*1.35)
+   cruise.pathPitch=before+(Math.abs(demand)>.005?demand*dt*PI/4:recovery)
    const angle=(before+cruise.pathPitch)*.5
    scale=airspeed*cos(angle)
    if(angle)cruise.y=min(42000000,cruise.y+airspeed*dt*sin(angle))
@@ -121,13 +134,13 @@ export function drone({camera,pilot,attitude,quad=()=>false}){
   }else{
    // A turn begun right on the boundary needs a free inward heading.
    let inward=Math.atan2(cruise.x,cruise.z)
-   const step=scale*dt
+   const step=Math.abs(scale)*dt
    if(!inside(cruise.x-step*sin(inward),cruise.z-step*cos(inward))){
     const [l,r,t,b]=regions.find(([l,r,t,b])=>cruise.x>=l&&cruise.x<=r&&cruise.z>=t&&cruise.z<=b)
     inward=Math.atan2(cruise.x-(l+r)/2,cruise.z-(t+b)/2)
    }
    cruise.returning=true
-   if(cruising)yaw=inward
+   if(cruising)yaw=inward+(scale<0?PI:0)
    cruise.x-=step*sin(inward)
    cruise.z-=step*cos(inward)
   }

@@ -60,7 +60,7 @@ import {excursion} from '../docs/excursion.js'
 import {Scene,PerspectiveCamera,Box3,Vector3} from '../docs/three.module.min.js'
 test('Camera zoom preserves the pivot, clears previous models and restores map clipping',t=>{
  const gradient=()=>({addColorStop(){}})
- const context={createRadialGradient:gradient,createLinearGradient:gradient,fillRect(){},clearRect(){}}
+ const context={createRadialGradient:gradient,createLinearGradient:gradient,fillRect(){},clearRect(){},beginPath(){},arc(){},fill(){},stroke(){},moveTo(){},lineTo(){}}
  globalThis.document={createElement:()=>({getContext:()=>context})}
  t.after(()=>delete globalThis.document)
  const scene=new Scene(),cam=new PerspectiveCamera(45,1.6,.65,120000),view=excursion(scene)
@@ -72,20 +72,30 @@ test('Camera zoom preserves the pivot, clears previous models and restores map c
   view.wheel(340);frame(150)
   assert.ok(cam.position.z>d)
   if(id==='drone'||id==='plane'){
-   if(id==='plane'){
-    view.wheel(-2000)
-    frame(190)
-    assert.ok(!view.inCabin)
-   }
-   view.toggleDriver()
-   frame(210)
+   view.wheel(-500)
+   frame(190)
+   assert.ok(!view.inCabin)
+   view.wheel(-500);view.wheel(-500);view.wheel(-500)
+   for(let i=2;i<=10;i++)frame(i*100)
    assert.ok(view.first&&view.driver&&view.inCabin&&cam.position.z<pilot.z)
    view.wheel(400)
-   frame(260)
-   assert.ok(view.driver&&cam.fov>68)
-   view.toggleDriver()
-   frame(310)
-   assert.ok(!view.first&&cam.position.z>pilot.z)
+   for(let i=11;i<=20;i++)frame(i*100)
+   assert.ok(!view.first&&!view.inCabin&&cam.position.z>pilot.z)
+  }
+  if(id==='plane'){
+   // No discontinuity in the camera's up vector at either pole.
+   for(const cockpit of [false,true]){
+    if(cockpit){view.wheel(-500);view.wheel(-500);frame(4600);frame(4800)}
+    let prior=cam.quaternion.clone()
+    for(let i=1;i<=120;i++){
+     pilot.pathPitch=i*Math.PI/60
+     frame((cockpit?4900:2500)+i*16)
+     assert.ok(prior.angleTo(cam.quaternion)<.07)
+     prior.copy(cam.quaternion)
+     if(i===60)assert.ok(new Vector3(0,1,0).applyQuaternion(prior).y<-.95)
+    }
+   }
+   delete pilot.pathPitch
   }
   assert.equal(view.position.z,pilot.z)
   assert.ok(cam.position.toArray().every(Number.isFinite))
@@ -96,7 +106,7 @@ test('Camera zoom preserves the pivot, clears previous models and restores map c
 })
 
 test('The bus stays on the road when zooming in and out of the cabin',t=>{
- const context={createRadialGradient:()=>({addColorStop(){}}),createLinearGradient:()=>({addColorStop(){}}),fillRect(){},clearRect(){}}
+ const context={createRadialGradient:()=>({addColorStop(){}}),createLinearGradient:()=>({addColorStop(){}}),fillRect(){},clearRect(){},beginPath(){},arc(){},fill(){},stroke(){},moveTo(){},lineTo(){}}
  globalThis.document={createElement:()=>({getContext:()=>context})}
  t.after(()=>delete globalThis.document)
  const car=cars.find(c=>c.key==='Ikarus-280')
@@ -106,19 +116,18 @@ test('The bus stays on the road when zooming in and out of the cabin',t=>{
  frame(0)
  const y=cam.position.y,z=cam.position.z,pitch=cam.rotation.x
  assert.ok(Math.abs(model.body.position.y+61)<.02)
- view.wheel(-500);view.wheel(-500)
+ view.wheel(-500)
  for(let i=1;i<=8;i++)frame(i*200)
  assert.ok(!view.first&&cam.position.z<z)
  assert.equal(model.body.position.y,-61+.015)
- view.toggleDriver()
- frame(1700)
+ view.wheel(-100)
+ frame(1800)
  assert.ok(view.first&&cam.position.z<3)
  view.wheel(500)
- frame(1750)
- assert.ok(view.first)
- view.toggleDriver()
+ frame(1850)
+ assert.ok(!view.driver)
  view.wheel(500);view.wheel(500)
- for(let i=9;i<=16;i++)frame(i*200)
+ for(let i=10;i<=16;i++)frame(i*200)
  assert.ok(cam.position.z>z)
  assert.ok(!view.first&&cam.position.y>y)
  assert.equal(cam.rotation.x,pitch)

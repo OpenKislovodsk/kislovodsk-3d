@@ -7,7 +7,7 @@ import {yardAssets} from './yard-assets.js?v=3'
 import {pilotEye} from './su27.js?v=2'
 import {traveller} from './travellers.js?v=220'
 import {animals} from './wildlife.js?v=220'
-import {margin,cloudBand} from './drone.js?v=221'
+import {margin,cloudBand} from './drone.js?v=230'
 const {sin,cos,min,max,hypot,random}=Math
 const {smoothstep:smooth,clamp}=T.MathUtils
 const distance={walk:3.4,bike:4.2,moto:4.6,niva:7.6,plane:32,drone:18,quad:2.9}
@@ -48,32 +48,47 @@ function windshield(scene){
  const pane=new T.Mesh(new T.PlaneGeometry(2.4,1.2),new T.MeshBasicMaterial({map,transparent:true,fog:false,depthWrite:false}))
  pane.renderOrder=9100;scene.add(pane)
  const marks=[]
- let next=0,painted=0
+ let next=0,painted=0,flow=0
  function circle(x,y,r,color){
   c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=color;c.fill()
  }
  function line(x,y,u,v,width,color){
   c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.lineWidth=width;c.strokeStyle=color;c.stroke()
  }
- return {pane,reset(){marks.length=0;next=0},draw(t,dt,car,speed,wet,alt){
-  if(!car&&marks.length<92&&random()<dt*(wet*54+min(1,speed/90)*(alt<320?1.1:.25))){
-   marks.push({x:110+random()*804,y:70+random()*307,r:1.6+random()*4,start:t,bug:wet<.1&&random()<.29})
+ return {pane,reset(){marks.length=0;next=flow=0},draw(t,dt,car,speed,wet,alt){
+  const wind=min(1,speed/900)
+  flow+=dt*(.25+wind*1.6)
+  const count=dt*(wet*56+min(1,speed/90)*(alt<320?1.1:.25))
+  for(let n=count+random();!car&&marks.length<110&&n>=1;n--){
+   marks.push({x:110+random()*804,y:70+random()*307,r:1.6+random()*4,flow,start:t,bug:wet<.1&&random()<.29})
   }
-  // Resting drops are static for two seconds before the fade begins.
-  if(t<next||next&&marks.length===painted&&(!marks.length||t-marks[0].start<2))return
-  next=car?Infinity:t+1/18
+  if(t<next||next&&!marks.length&&!painted)return
+  next=car?Infinity:t+1/(wet?30:18)
   c.clearRect(0,0,1024,512)
   const tint=c.createLinearGradient(0,0,0,410)
   tint.addColorStop(0,'#4289ad62');tint.addColorStop(.52,'#addff414');tint.addColorStop(1,'#ffffff24')
   c.fillStyle=tint;c.fillRect(0,0,1024,410)
   for(let i=marks.length-1;i>=0;i--){
-   const {x,y,r,start,bug}=marks[i],age=t-start
-   if(age>8){marks.splice(i,1);continue}
+   let {x,y,r,start,bug}=marks[i]
+   const age=t-start,drift=(flow-marks[i].flow)*r*.23
+   if(age>8||(!bug&&drift>2.6)){marks.splice(i,1);continue}
    c.globalAlpha=1-smooth(age,2,8)
    if(bug){
     for(let n=0;n<9;n++)circle(x+sin(n*8)*r*1.6,y+cos(n)*r,.9,'#574120aa')
     line(x,y,x+2,y-2*r,r,'#624728ac')
    }else{
+    // Water is dragged up and outwards along the curved canopy.
+    const dx=(x-512)*.45,dy=(y-355)*.43-38
+    const tail=max(0,drift-min(.68,.1+wind*.58))
+    c.globalAlpha*=1-smooth(drift,1.3,2.6)
+    let u=x+dx*tail,v=y+dy*tail-21*tail*tail
+    for(let j=1;j<=4;j++){
+     const a=tail+(drift-tail)*j/4,b=x+dx*a,h=y+dy*a-21*a*a
+     line(u,v,b,h,r*j*.34,'#49647c3d')
+     line(u,v-1,b,h-1,r*j*.15,'#edfbff85')
+     u=b;v=h
+    }
+    x=u;y=v
     circle(x,y,r,'#344e6077');circle(x,y-1,r*.88,'#caeaff90');circle(x-r*.28,y-r*.47,r*.3,'white')
    }
   }
@@ -84,8 +99,8 @@ function windshield(scene){
 }
 
 export function excursion(scene,garage){
- const cache=new Map(),rides=new Map(),anchor=new T.Vector3(),axis=new T.Vector3()
- let drawCabin,cabin,flares,driver=false,cabinFov=68
+ const cache=new Map(),rides=new Map(),anchor=new T.Vector3(),axis=new T.Vector3(),eye=new T.Vector3()
+ let drawCabin,cabin,flares,driver=false
  let id,model,sky,dash,goal=1,zoom=1,last,phase,turn,slope,previous,initialNear
  function stop(cam){
   if(!id)return
@@ -94,7 +109,7 @@ export function excursion(scene,garage){
   if(sky)sky.bank.visible=false
   if(dash)dash.pane.visible=false
   cam.near=initialNear;cam.updateProjectionMatrix()
-  id=null;previous=null;cabin=null;driver=false;cabinFov=68
+  id=null;previous=null;cabin=null;driver=false
  }
  return {
   stop,
@@ -119,11 +134,19 @@ export function excursion(scene,garage){
   get position(){return previous},
   get driver(){return driver},
   get inCabin(){return !!cabin},
-  toggleDriver(){if(id==='niva'||id==='drone'||id==='plane')driver=!driver},
+  toggleDriver(){
+   if(id==='niva'||id==='drone'||id==='plane'){
+    driver=!driver;goal=driver?0:1
+   }
+  },
   wheel(delta){
-   if(driver){cabinFov=clamp(cabinFov+delta*.025,54,82);return}
-   const minimum=id==='niva'?.56:id==='drone'?.62:id==='plane'?.55:0
-   goal=clamp(goal+clamp(delta*.0018,-.52,.52),minimum,id==='niva'?1.65:3.8)
+   const cockpit=id==='niva'||id==='drone'||id==='plane'
+   const next=clamp(goal+clamp(delta*.0018,-.52,.52),0,id==='niva'?1.65:3.8)
+   // Keep intermediate positions inside the fuselage transient.
+   if(cockpit){
+    driver=driver?delta<=0:next<.45||goal===.56&&delta<0
+    goal=driver?0:max(.56,next)
+   }else goal=next
   },
   view(cam,key,p,yaw,gaze,ground,blocked,attitude,speed,steer,time,kph){
    const pet=animals[key]
@@ -171,25 +194,35 @@ export function excursion(scene,garage){
    const bank=pet?0:quad?-attitude.bank:air?turn*(id==='plane'?.76:.23)-attitude.bank*.46:walk?0:turn*(car?-.042:.32)*min(1,speed/15)
    body.position.set(p.x,base+(walk?.044*Math.abs(sin(phase)):0),p.z)
    body.rotation.set(walk?0:(quad?0:slope)-orbit*1.3-(air?attitude.nose:0),yaw,bank,'YXZ')
-   model.animate(dt,turn,phase,slope,travel)
+   const jet=id==='plane',cockpit=jet||heli||car
+   const displayPitch=jet?Math.asin(sin(slope)):slope
+   model.animate(dt,turn,phase,displayPitch,travel)
+   let inside=cockpit?1-smooth(zoom,.01,.46):0
    if(id==='plane')flares?.step(dt,body,speed)
    cam.clearViewOffset()
-   cam.near=air?.32:pet?.055:.14;cam.fov=driver?cabinFov:68;cam.updateProjectionMatrix()
+   cam.near=air?.32:pet?.055:.14;cam.fov=68;cam.updateProjectionMatrix()
    const external=smooth(zoom,0,.94),az=yaw+gaze.yaw+(pet?(id==='squirrel'?.53:.29)*external:0)
-   const offset=vehicle?(driver?0:.14)-slope:air&&driver?0:(pet?.36:.24)*external-(id==='plane'?slope*.4*external:0)
-   const elevation=clamp(offset+orbit*1.3-gaze.pitch,-1.42,1.55)
+   const offset=vehicle ? .14*(1-inside)-slope:(pet?.36:.24)*external
+   const elevation=clamp(offset+(jet?0:orbit*1.3)-gaze.pitch,-1.42,1.55)
    const follow=vehicle?Math.max(7.6,vehicle.length*1.42+2.2):pet?.follow??distance[id]
-   const radius=driver?0:follow*zoom*max(1,1.13/cam.aspect)
+   const radius=follow*zoom*max(1,1.13/cam.aspect)
    axis.set(sin(az)*cos(elevation),sin(elevation),cos(az)*cos(elevation))
    anchor.set(p.x,p.y+(air?0:(base+(pet?pet.eye*.77:.99)-p.y)*external),p.z)
-   if(heli&&driver){
-    anchor.set(.49,.12,-1.85).applyQuaternion(body.quaternion).add(body.position)
-   }else if(id==='plane'&&driver){
-    anchor.set(...pilotEye).applyQuaternion(body.quaternion).add(body.position)
-   }else if(vehicle&&driver){
-    const seat=vehicle.length*.36,left=vehicle.width*.24
-    anchor.set(p.x-seat*sin(yaw)-left*cos(yaw),base+vehicle.eye+seat*sin(slope),p.z-seat*cos(yaw)+left*sin(yaw))
-   }else if(vehicle)anchor.y=base+vehicle.height+.7
+   if(vehicle)anchor.y=base+vehicle.height+.7
+   if(jet){
+    axis.set(sin(gaze.yaw)*cos(elevation),sin(elevation),cos(gaze.yaw)*cos(elevation)).applyQuaternion(body.quaternion)
+   }
+   if(cockpit&&inside){
+    if(vehicle){
+     const seat=vehicle.length*.36,left=vehicle.width*.24
+     eye.set(p.x-seat*sin(yaw)-left*cos(yaw),base+vehicle.eye+seat*sin(slope),p.z-seat*cos(yaw)+left*sin(yaw))
+    }else{
+     if(jet)eye.set(...pilotEye)
+     else eye.set(.49,.12,-1.85)
+     eye.applyQuaternion(body.quaternion).add(body.position)
+    }
+    anchor.lerp(eye,inside)
+   }
    let reach=radius
    for(let d=.22;d<=radius+.4;d+=air?1:.32){
     const r=min(d,radius),x=anchor.x+r*axis.x,z=anchor.z+r*axis.z
@@ -197,21 +230,26 @@ export function excursion(scene,garage){
      reach=max(0,r-(air?1:.32));break
     }
    }
-   if(vehicle&&!driver&&reach<vehicle.length*.5+1){
+   if(vehicle&&!inside&&reach<vehicle.length*.5+1){
     // Keep the outside view above the roof when a wall shortens the boom.
     // A camera obstruction must never change the selected driving mode.
     reach=0
     anchor.y=base+vehicle.height+2.2
    }
    cam.position.copy(anchor).addScaledVector(axis,reach)
-   const cockpit=vehicle||heli||id==='plane'
-   const fraction=reach/follow,inside=cockpit?Number(driver):1-smooth(fraction,.02,.31)
-   const fade=cockpit?1-inside:smooth(fraction,air?.37:car?.26:.18,air?.65:.5)
+   const fraction=reach/follow
+   if(!cockpit)inside=1-smooth(fraction,.02,.31)
+   const fade=cockpit?smooth(zoom,.34,.55):smooth(fraction,air?.37:.18,air?.65:.5)
    body.visible=fade>0
    model.paint.opacity=fade
    model.paint.transparent=fade<1
-   const pitch=air&&driver?-.085+(id==='plane'?slope:0):vehicle?(driver?-.085:reach?-.025:-.72):-.085*inside+(air?slope*.42:walk?0:slope)*inside
+   const pitch=vehicle?T.MathUtils.lerp(reach||inside?-.025:-.72,-.085,inside):(-.085+(heli||walk?0:slope))*inside
    cam.rotation.set(-elevation+pitch,az,bank*(.09+.6*inside),'YXZ')
+   if(jet){
+    // Both chase and pilot views share the airframe's local up through a loop.
+    cam.rotation.set(-elevation-.085*inside,gaze.yaw,0,'YXZ')
+    cam.quaternion.premultiply(body.quaternion)
+   }
    if(quad){
     cam.rotation.set(-elevation-orbit*1.3-attitude.nose*inside,az,bank*(.09+.91*inside),'YXZ')
    }
@@ -225,11 +263,13 @@ export function excursion(scene,garage){
     const pane=dash.pane
     pane.visible=true;pane.material.opacity=inside
     pane.rotation.set(-.085-orbit*1.3+(air&&id!=='plane'?slope*.42:slope),yaw,bank*.69,'YXZ')
+    if(jet){pane.quaternion.copy(body.quaternion);pane.rotateX(-.085)}
     pane.scale.setScalar(1+reach/.87)
     pane.position.set(0,0,-.87-reach).applyQuaternion(pane.quaternion).add(cam.position)
     const alt=vehicle?vehicle.eye:p.y-ground(p.x,p.z)
     dash.draw(time/1000,dt,car,speed,wet,alt)
-    cabin={key:modelKey,orientation:pane.quaternion,opacity:inside,reverse:travel<0,speed,alt,yaw,bank,slope,turn,limit:vehicle?.limit??(id==='plane'?1235:300)}
+    const inverted=jet&&cos(slope)<0
+    cabin={key:modelKey,orientation:pane.quaternion,opacity:inside,reverse:travel<0,speed,alt,yaw:inverted?yaw+Math.PI:yaw,bank:bank+(inverted?Math.PI:0),slope:displayPitch,turn,limit:vehicle?.limit??(id==='plane'?1235:300)}
    }else{
     cabin=null
     if(dash)dash.pane.visible=false

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
 <title>Кисловодск · Объёмная карта города</title>
-<link rel="stylesheet" href="style.css?v=12"><link rel="stylesheet" href="scene.css?v=221">
+<link rel="stylesheet" href="style.css?v=12"><link rel="stylesheet" href="scene.css?v=230">
 <body>
 
 <canvas tabindex="0" aria-label="Карта Кисловодска. Самолёт летит вперёд автоматически, S или ↓ поднимает нос, W или ↑ опускает, A и D меняют курс. На квадрокоптере и вертолёте стрелки или WASD задают движение, R и F или Page Up и Page Down меняют высоту, Q и E меняют курс."></canvas>
@@ -11,30 +11,21 @@
  <section class="keyGuide" aria-labelledby="keyTitle">
   <div class="keyHead"><strong id="keyTitle">Управление</strong><span>Кисловодск 3D</span></div>
   <div class="keyRows">
-   <div>
-    <kbd>Q<small>Курс ↶</small></kbd>
-    <kbd>W<small>Вперёд</small></kbd>
-    <kbd>E<small>Курс ↷</small></kbd>
-    <kbd>R<small>Вверх</small></kbd>
-    <kbd class="shotKey">T<small>Снимок</small></kbd>
-   </div>
-   <div>
-    <kbd>A<small>Влево</small></kbd>
-    <kbd>S<small>Назад</small></kbd>
-    <kbd>D<small>Вправо</small></kbd>
-    <kbd>F<small>Вниз</small></kbd>
-   </div>
-   <div>
-    <kbd>Z<small>Медленнее</small></kbd>
-    <kbd>X<small>Быстрее</small></kbd>
-    <kbd>C<small>Действие</small></kbd>
-   </div>
+   <div><kbd>Q<i>↶</i></kbd><kbd>W<b>↑</b></kbd><kbd>E<i>↷</i></kbd><kbd>R<i>↑</i></kbd><kbd>T</kbd></div>
+   <div><kbd>A<b>←</b></kbd><kbd>S<b>↓</b></kbd><kbd>D<b>→</b></kbd><kbd>F<i>↓</i></kbd></div>
+   <div><kbd>Z<i>−</i></kbd><kbd>X<i>+</i></kbd><kbd>C</kbd></div>
+   <div class="arrows"><kbd><b>↑</b></kbd><kbd><b>←</b></kbd><kbd><b>↓</b></kbd><kbd><b>→</b></kbd></div>
+  </div>
+  <div class="keyLegend">
+   <span><b>W ↑</b>Вперёд</span><span><b>S ↓</b>Назад</span><span><b>A ←</b>Влево</span><span><b>D →</b>Вправо</span>
+   <span><i>Q E</i>Курс</span><span><i>R F</i>Высота</span><span><i>Z X</i>Скорость</span><span><strong>T</strong>Снимок</span>
   </div>
   <div class="keyNotes">
+   <p><b>Карта</b> WASD или стрелки перемещают карту.</p>
    <p><b>Орёл</b> W / ↑ — взлёт и подъём, S / ↓ — снижение, F — пике.</p>
-   <p><b>Су-27</b> S / ↓ — нос вверх, W / ↑ — вниз, A / D — поворот, Z / X — тяга.</p>
+   <p><b>Су-27</b> S / ↓ — нос вверх, W / ↑ — вниз. Удерживайте S для петли. Z / X — тяга.</p>
    <p><b>C</b> Сигнал, звонок, крик орла, прожектор или тепловые ловушки.</p>
-   <p><b>Мышь</b> Зажмите кнопку для обзора. Колесо меняет масштаб.</p>
+   <p><b>Мышь</b> Зажмите кнопку для обзора. Колесо — масштаб и вход в кабину.</p>
   </div>
   <div class="loadTrack" aria-hidden="true"><div></div></div>
   <div id="status" role="status">Создаём объёмную карту…</div>
@@ -176,7 +167,7 @@
    <div id="miniStreet" hidden></div>
   </div>
   <div id="flightGuide">
-   <button type="button" id="driverView" aria-pressed="false" aria-label="Сменить вид · V" hidden><kbd>V</kbd><span>Кабина</span></button>
+
    <button id="walkRun" class="walk-action" aria-pressed="false" aria-label="Бег · R"><kbd>R</kbd> Бег</button>
    <button id="walkJump" class="walk-action" aria-label="Прыжок · Пробел"><kbd>␣</kbd> Прыжок</button>
    <button type="button" data-key="KeyQ" aria-label="Q · Поворот влево"><kbd>Q</kbd><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M5.82843 6.99955L8.36396 9.53509L6.94975 10.9493L2 5.99955L6.94975 1.0498L8.36396 2.46402L5.82843 4.99955H13C17.4183 4.99955 21 8.58127 21 12.9996C21 17.4178 17.4183 20.9996 13 20.9996H4V18.9996H13C16.3137 18.9996 19 16.3133 19 12.9996C19 9.68584 16.3137 6.99955 13 6.99955H5.82843Z"/></svg></button>
@@ -319,15 +310,16 @@
   <details open>
    <summary>Управление мышью и жестами</summary>
    <p><strong>Снимок карты.</strong> Нажмите T (русская Е) или кнопку с фотоаппаратом, чтобы сохранить кадр в JPG.</p>
+   <p>WASD или стрелки перемещают карту.</p>
    <p><strong>Мышь.</strong> <span id="mouseHelp">Левой кнопкой поворачивайте и наклоняйте карту. Правой перемещайте её.</span> Колесо меняет масштаб. Дважды щёлкните по зданию или улице, чтобы подлететь к выбранному месту. Двойной щелчок по машине копирует ID модели.</p>
    <p><strong>Сенсорный экран.</strong> Проведите одним пальцем, чтобы переместить карту. Поверните два пальца, чтобы развернуть карту. Разведите их для приближения или сведите для отдаления.</p>
    <p><strong>На iPad</strong> можно включить гироскоп на боковой панели. Разрешите доступ к датчику и наклоняйте планшет. Повторное нажатие отключит гироскоп.</p>
   </details>
   <details>
    <summary>Управление в полёте</summary>
-   <p>Нажмите кнопку с вертолётом и выберите «Квадрокоптер», «Вертолёт Ка-62» или «Самолёт». Курс самолёта меняют A и D, квадрокоптера и вертолёта — Q и E. Чтобы осмотреться, ведите мышью с зажатой кнопкой или пальцем. Отпустите, и взгляд плавно вернётся вперёд. Колесо меняет масштаб. В Ка-62 и Су-27 нажмите V для перехода в кабину и обратно. Нажмите на высотомер, чтобы переключаться между высотой над уровнем моря и над землёй.</p>
+   <p>Нажмите кнопку с вертолётом и выберите «Квадрокоптер», «Вертолёт Ка-62» или «Самолёт». Курс самолёта меняют A и D, квадрокоптера и вертолёта — Q и E. Чтобы осмотреться, ведите мышью с зажатой кнопкой или пальцем. Отпустите, и взгляд плавно вернётся вперёд. Колесо меняет масштаб. В автомобиле, Ка-62 и Су-27 приближайте вид колесом до входа в кабину. Прокрутите назад для выхода. Нажмите на высотомер, чтобы переключаться между высотой над уровнем моря и над землёй.</p>
    <dl>
-    <dt>W / S или ↑ / ↓</dt><dd>Су-27 — W или ↑ опускает нос, S или ↓ поднимает. Если отпустить ручку, самолёт плавно выровняется. Квадрокоптер и вертолёт — вперёд и назад.</dd>
+    <dt>W / S или ↑ / ↓</dt><dd>Су-27 — W или ↑ опускает нос, S или ↓ поднимает. Удерживайте S или ↓ для мёртвой петли. При отпускании самолёт выравнивается в обычном или перевёрнутом положении. Квадрокоптер и вертолёт — вперёд и назад.</dd>
     <dt>A / D или ← / →</dt><dd>Боковое движение на квадрокоптере и вертолёте. На самолёте — поворот.</dd>
     <dt>R или Page Up</dt><dd>Подняться. У Су-27 — поднять нос.</dd>
     <dt>F или Page Down</dt><dd>Снизиться. У Су-27 — опустить нос.</dd>
@@ -368,7 +360,7 @@
   </details>
  </div>
  <div class="helpContact"><a target="_blank" rel="noopener noreferrer" href="https://github.com/OpenKislovodsk/kislovodsk-3d">Проект на GitHub</a></div>
-</dialog><script src="icons.js?v=364"></script><script type="module" src="scene.js?v=221"></script></body></html>
+</dialog><script src="icons.js?v=364"></script><script type="module" src="scene.js?v=230"></script></body></html>
 
 
 
