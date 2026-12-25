@@ -1,3 +1,4 @@
+import {fallTrail,fallStreams} from './karakaya.js?v=1'
 import {labRoad,labWalk,slabs,labName} from './labyrinth.js?v=1'
 import {labStreams} from './labyrinth-data.js?v=1'
 import {parkBuildings,parkRoads,trail,castleOutline} from './narzan-valley-data.js?v=1'
@@ -10,8 +11,8 @@ import {castleWater} from './castleGorge.js?v=2'
 import {birchChannel} from './birchWalk.js?v=2'
 import {yanChannel} from './yanovsky.js?v=2'
 import {streams as khasautStreams,houses as khasautHouses} from './khasaut-data.js?v=2'
-import {khasautRoad,khasautStreets,gumRoad,clampMap,road,plateauRoad,plateauPaths,registerJily,honeyRoad} from './jily.js?v=19'
-import {translatePlace} from './place-languages.js?v=14'
+import {khasautRoad,khasautStreets,gumRoad,clampMap,road,plateauRoad,plateauPaths,registerJily,honeyRoad} from './jily.js?v=20'
+import {translatePlace} from './place-languages.js?v=15'
 import {houseLabel,localityAt,streetGroups,withLocality} from './locality.js?v=1'
 import {houseNames} from './locality-houses.js?v=1'
 import {t,language,distance} from './language.js?v=2'
@@ -377,6 +378,8 @@ Promise.all([...base,loadBuildingCoverage()]).then(([raw,p,honey,coverage])=>{
   raw.b.push(['private',3,1,'osm','',outline])
  }
  raw.r.push(labRoad)
+ raw.p.push(fallTrail)
+ raw.w.push(...fallStreams.map(([name,,axis])=>[name,axis]))
  raw.p.push([1.5,labName,labWalk.flat()])
  raw.w.push(...labStreams.map(([name,,axis])=>[name,axis]))
  for(const rock of slabs)raw.b.push([rock.h,[...rock.outline,rock.outline[0]].flat()])

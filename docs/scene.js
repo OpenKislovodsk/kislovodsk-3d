@@ -1,6 +1,6 @@
 import {setProgress as progress} from './loader/loader.js?v=1'
 import {t,language,distance} from './language.js?v=2'
-import {translatePlace} from './place-languages.js?v=14'
+import {translatePlace} from './place-languages.js?v=15'
 import {houseLabel,houseLocality,localityAt,streetAt,streetGroups,withLocality} from './locality.js?v=1'
 import {mobileStartup,recoverGraphics} from './graphics-recovery.js?v=3'
 import {mapGestures} from './map-gestures.js?v=1'
@@ -601,7 +601,7 @@ import {prepareMoscowJinal,moscowJinalGround,moscowJinalGrade,moscowJinalClear} 
 import {jinalStreet,paintJinalStreet} from './jinalStreet.js?v=1'
 import {prepareElectronicsNarzan,paintElectronicsNarzan,electronicsNarzanClear,electronicsNarzanGrade,electronicsNarzanBlocked,electronicsNarzanWater} from './electronicsNarzan.js?v=4'
 import {prepareResortCampus,leonidovGrade,leonidovClear} from './resort-campus.js?v=5'
-import {readAsset,readImage} from './asset-store.js?v=10'
+import {readAsset,readImage} from './asset-store.js?v=11'
 import {cableway} from './cableway.js?v=1'
 let updateCable
 import {ringClearing,isRingPath,addRingPaths,paintRingGround} from './ringMountain.js?v=2'
@@ -612,16 +612,18 @@ import {buildKhasaut} from './khasaut.js?v=2'
 import {streams as khasautStreams} from './khasaut-data.js?v=2'
 import {gumTerrain,buildGum} from './gum.js?v=4'
 import {bankTrees as gumTrees,gumStreams} from './gum-water.js?v=1'
-import {khasautRoad,khasautStreets,gumRoad,inGum,road as jilyRoad,plateauRoad,honeyRoad,honeyGrade,mountainRoutes,registerJily,inHighlands,inMap,clampMap,roadAt,startMountainDrive} from './jily.js?v=19'
+import {khasautRoad,khasautStreets,gumRoad,inGum,road as jilyRoad,plateauRoad,honeyRoad,honeyGrade,mountainRoutes,registerJily,inHighlands,inMap,clampMap,roadAt,startMountainDrive} from './jily.js?v=20'
 import {labRoad,labBlocked,labName,labWalk} from './labyrinth.js?v=1'
 import {labStreams} from './labyrinth-data.js?v=1'
+import {buildKarakaya} from './karakaya-terrain.js?v=1'
+import {fallTrail,fallStreams,fallPoint} from './karakaya.js?v=1'
 import {buildLabyrinth} from './labyrinth-terrain.js?v=1'
-import {roadMesh} from './jilyTerrain.js?v=17'
+import {roadMesh} from './jilyTerrain.js?v=18'
 import {parkRoads,trail} from './narzan-valley-data.js?v=1'
 import {valleyWater,valleySounds,trailName,valleyForest} from './narzan-valley.js?v=1'
 import {observatoryRoads} from './observatory-data.js?v=1'
 import {viewpointGround} from './shadzhatmaz.js?v=1'
-import {buildHighlands,mountainTerrain} from './jilyTerrain.js?v=17'
+import {buildHighlands,mountainTerrain} from './jilyTerrain.js?v=18'
 let highlands,alpine,gum,pass
 import {buildHoneyRoad} from './honeyRoad.js?v=3'
 import {honeyElevation,westTerrain,accessTerrain,honeyDetail,honeyGroundPaint,honeyBays} from './honeyTerrain.js?v=6'
@@ -2684,6 +2686,7 @@ function focusHeight(){
  const lowView=1-T.MathUtils.smoothstep(pitch,.22,.52)
  const church=14*(1-T.MathUtils.smoothstep(hypot(X+239,Z-712),12,84))
  const mosque=6*(1-T.MathUtils.smoothstep(hypot(X+453,Z-604),8,56))
+ if(atlas.index.get(chosen)?.code==='jily-4776'&&!modes?.ground&&!flying)return height(X,Z)+13
  return height(X,Z)+4+(church+mosque+5*(1-T.MathUtils.smoothstep(hypot(X+1615,Z-37),8,42))+2*(1-T.MathUtils.smoothstep(hypot(X+2111,Z+4613),5,38)))*(1-T.MathUtils.smoothstep(dist,160,450))+nearPlaza*lowView*min(44,dist*.153)
 }
 // During free flight hold the camera's world elevation, independent of the
@@ -2866,6 +2869,7 @@ async function setup(){
  }
  if(highlands){
   alpine=buildHighlands(scene,art,highlands,d.r[841][2],height,mountains)
+  alpine.karakaya=buildKarakaya(alpine.road,highlands,roadMesh)
   alpine.labyrinth=buildLabyrinth(alpine.road,highlands,roadMesh,city)
   buildKhasaut(alpine.road,art,highlands,city)
   valleyForest(city,roadAt)
@@ -3065,6 +3069,7 @@ async function setup(){
  obstacles.ground=(x,z)=>z>6250&&highlands?(inValley(x,z)?roadAt(x,z,2.2,true)?.y:undefined)??bridgeGround(x,z):northDeck.at(x,z)?.y??(x< -6050?roadAt(x,z)?.y:null)??baseGround(x,z)
  obstacles.blocked=(x,z,driving=false)=>{
   if(highlands&&!driving){
+   if(hypot(x-fallPoint[0],z-fallPoint[1])<155)return !roadAt(x,z,2.8,true)
    const blocked=labBlocked(x,z)
    if(blocked!==undefined)return blocked
   }
@@ -3147,7 +3152,7 @@ function frame(t){
  else if(tripView.animating)camera()
  if(flying||modes?.ground){
   showSpeed(sampleSpeed(t,eagleActive?cruise:tripView.position??cam.position,rider?bridgeGround:height))
-  radar??=miniMap($('#miniMap'),city,d,[honeyRoad,...(highlands?[jilyRoad,plateauRoad,khasautRoad,...khasautStreets,...observatoryRoads,labRoad,[1.5,labName,labWalk.flat()],...parkRoads.map(([w,n,p])=>[w,n,p.flat()]),[2.1,trailName,trail.flat()]]:[]),...(gum?[gumRoad]:[])],honeyData.rivers,[...(gum?gumStreams:[]),...(highlands?[...khasautStreams,valleyWater,...labStreams]:[])])
+  radar??=miniMap($('#miniMap'),city,d,[honeyRoad,...(highlands?[jilyRoad,plateauRoad,khasautRoad,...khasautStreets,...observatoryRoads,labRoad,fallTrail,[1.5,labName,labWalk.flat()],...parkRoads.map(([w,n,p])=>[w,n,p.flat()]),[2.1,trailName,trail.flat()]]:[]),...(gum?[gumRoad]:[])],honeyData.rivers,[...(gum?gumStreams:[]),...(highlands?[...khasautStreams,valleyWater,...fallStreams,...labStreams]:[])])
   const pos=cruise??tripView.position??cam.position
   radar(t,pos.x,pos.z,yaw,measuredKph,pos.y-(rider?bridgeGround:obstacles.ground)(pos.x,pos.z))
  }
@@ -3192,6 +3197,7 @@ function frame(t){
  if(on.cars)drive(t*.001)
  if(needsShadow){gl.shadowMap.needsUpdate=true;needsShadow=false}
  updateCable(t*.001,on.public&&dist<6100)
+ if(alpine?.karakaya&&hypot(cam.position.x-fallPoint[0],cam.position.z-fallPoint[1])<1500)alpine.karakaya.update(t*.001)
  honeyWaters.update(t*.001,night,cam.position)
  updateEarth.tick(t,exposure.solar,night);waters.update(t*.001,night,exposure.snow);glassJet.update(t*.001,night,exposure.snow);parkJets(t,winter);resortJets(t,winter||!on.houses||!on.spa);renderStreet();last=t;countFrame(t)
  // A drag, scroll or shared link can skip the introductory flight.
@@ -3972,7 +3978,7 @@ function objectLabel(x,y,destination=false){
  const vehicle=on.cars&&nearCars.pick(ray)
  const house=complex.house.visible&&hypot(X-1037,Z+50)<1600?ray.intersectObject(complex.house,true)[0]:null
  const hit=ray.intersectObjects(blocks.filter(m=>m.visible),false)[0]
- const nearby=[ringCliff,riverDecks.mesh,...(alpine?.labyrinth&&hypot(X+27040,Z-41946)<1800?[alpine.labyrinth]:[]),...scene.children.filter(m=>m.isInstancedMesh&&
+ const nearby=[ringCliff,riverDecks.mesh,...(alpine?.labyrinth&&hypot(X+27040,Z-41946)<1800?[alpine.labyrinth]:[]),...(alpine?.karakaya&&hypot(X-fallPoint[0],Z-fallPoint[1])<1800?[alpine.karakaya.group]:[]),...scene.children.filter(m=>m.isInstancedMesh&&
   (m.material.name==='Surb Vardan'||m.userData.labels||destination&&m.userData.buildingParts))]
  const landmark=ray.intersectObjects(nearby.filter(m=>m.visible),false)
   .find(h=>!h.object.userData.labels||h.object.userData.labels[h.instanceId]||destination&&h.object.userData.buildingParts)
@@ -4744,7 +4750,7 @@ function interact(){
     if(['KeyW','ArrowUp','KeyR','PageUp'].includes(code))$('#tip').hidden=true
    }
    stopMotion();finishLayerTransition();flight=null},holdAltitude})
- fountainAmbience=fountainSound($('#walkAudio'),honeyFalls.map(({x,z,h})=>[x,z,h>15?100:52,h>15?.46:.21,3,false,'honey-water.mp3']).concat(highlands?valleySounds:[]),()=>sound.audible)
+ fountainAmbience=fountainSound($('#walkAudio'),honeyFalls.map(({x,z,h})=>[x,z,h>15?100:52,h>15?.46:.21,3,false,'honey-water.mp3']).concat(highlands?[...valleySounds,[...fallPoint,145,.55,4,false,'honey-water.mp3']]:[]),()=>sound.audible)
  horn=walkingHorn($('#walkWarning'),()=>sound.audible&&$('#walkAudio').getAttribute('aria-pressed')==='true')
  passerbySpeech=pedestrianSpeech($('#pedestrianLine'))
  window.onresize=resize
@@ -4766,7 +4772,7 @@ async function start(){
  let loaded=0
  const weights=[9,15,9,3,7,3,2,5,2,1,1]
  function completed(value,i){loaded+=weights[i];progress(loaded);return value}
- const relief=readAsset(new URL('./jily-relief.bin?v=7',import.meta.url)).then(mountainTerrain).catch(()=>null)
+ const relief=readAsset(new URL('./jily-relief.bin?v=8',import.meta.url)).then(mountainTerrain).catch(()=>null)
  const passRelief=readAsset(new URL('./gum-relief.bin?v=1',import.meta.url)).then(gumTerrain).catch(()=>null)
  const north=readAsset(new URL('./honey-access.bin?v=1',import.meta.url)).then(b=>new Int16Array(b)).catch(()=>null)
  const coverage=loadBuildingCoverage()

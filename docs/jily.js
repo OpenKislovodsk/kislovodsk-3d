@@ -1,3 +1,5 @@
+import {fallStops} from './karakaya.js?v=1'
+import {fallPath} from './karakaya-data.js?v=1'
 import {labLine} from './labyrinth-data.js?v=1'
 import {labStops,labWalk} from './labyrinth.js?v=1'
 import {valleyStops} from './narzan-valley.js?v=1'
@@ -50,7 +52,8 @@ export const stops=[
  [2844,'Ущелье Харбас',870,.71,'Виадук Харбас'],
  [4088,'Серпантин над Малкой',1250,.8,'Малка перевал'],
  [4431,'Мост через Малку',620,.72,'Малка'],
- [4774,'Джилы-Су',850,.6,'Джилы Су Джилы-Су урочище Эльбрус']
+ [4774,'Джилы-Су',850,.6,'Джилы Су Джилы-Су урочище Эльбрус'],
+ ...fallStops
 ]
 const khasautStops=[
  [0,khasautRoad[1],620,.58,'Долина нарзанов Хасаут'],
@@ -125,7 +128,7 @@ export function registerJily(places,atlas,hasGum=true,hasHighlands=true){
    const code=prefix+index
    const rec={code,i,n:name,x,z,r,a,p,k:kind,alias,top:3}
    if(name===telescopeName)rec.top=15
-   if(prefix==='lab-'||valleyStops.some(stop=>stop[1]===name)||[hotelName,stationName,universityName,telescopeName].includes(name))rec.panorama=true
+   if(prefix==='lab-'||fallStops.some(stop=>stop[1]===name)||valleyStops.some(stop=>stop[1]===name)||[hotelName,stationName,universityName,telescopeName].includes(name))rec.panorama=true
    if(name===viewpointName)rec.eye=4.85
    atlas.keys.set(code,rec)
    atlas.index.set(i,rec)
@@ -154,6 +157,7 @@ export function indexRoad(points,foot=false,access=false){
 indexRoad(line)
 indexRoad(labLine)
 indexRoad(labWalk,true)
+indexRoad(fallPath,true)
 indexRoad(khasautLine)
 for(const street of streets)indexRoad(street)
 indexRoad(bermamytLine)

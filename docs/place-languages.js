@@ -100,6 +100,8 @@ addLabels(`
 Ущелье Харбас|Kharbas Gorge|哈尔巴斯峡谷|Harbas Geçidi
 Серпантин над Малкой|Malka switchbacks|马尔卡盘山公路|Malka virajları
 Мост через Малку|Malka River Bridge|马尔卡河大桥|Malka Köprüsü
+Водопад Каракая-Су|Karakaya-Su Waterfall|卡拉卡亚苏瀑布|Karakaya-Su Şelalesi
+Тропа к Каракая-Су|Trail to Karakaya-Su|卡拉卡亚苏瀑布步道|Karakaya-Su patikası
 Джилы-Су|Dzhily-Su|吉利苏|Cıly-Su
 Мемориал «Солдатам Родины»|Soldiers of the Motherland Memorial|祖国战士纪念碑|Vatan Askerleri Anıtı
 Пансионат «Фаворит»|Favorit Guesthouse|法沃里特旅馆|Favorit Pansiyonu
