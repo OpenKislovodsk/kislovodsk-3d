@@ -97,16 +97,15 @@ export function keyboardNavigation({$,cv,modes,attitude,refresh,flying,plane=()=
   if(fixedWing&&['KeyQ','KeyE'].includes(code)){
    e.preventDefault();return
   }
-  const throttle=fixedWing&&(['KeyW','KeyS'].includes(code)||(!e.shiftKey&&['ArrowUp','ArrowDown'].includes(code)))
   buttons.get(code)?.classList.add('pressed')
-  if(throttle||['KeyZ','KeyX','KeyC'].includes(code)){
+  if(['KeyZ','KeyX','KeyC'].includes(code)){
    e.preventDefault()
    if(e.repeat)return
    wake()
    if(code==='KeyC')signal()
    else{
     const speed=$('#flightSpeed')
-    const k=speed.valueAsNumber,up=['KeyX','KeyW','ArrowUp'].includes(code)
+    const k=speed.valueAsNumber,up=code==='KeyX'
     const step=modes.ground||speed.dataset.fixedStep?Number(speed.step):up?(k<50?10:k<300?50:100):(k<=50?10:k<=300?50:100)
     speed.value=(up?Math.floor(k/step)+1:Math.ceil(k/step)-1)*step
     speed.dispatchEvent(new Event('input',{bubbles:true}))
@@ -122,6 +121,11 @@ export function keyboardNavigation({$,cv,modes,attitude,refresh,flying,plane=()=
   if(modes.ground)pressedAt.set(code,t)
   if(!modes.ground)holdAltitude()
   const a=actions[code]
+  // Pull the stick towards the pilot to pitch up. R/F keep their lift signs.
+  if(fixedWing&&a[1]){
+   keys.set(code,[0,0,-a[1]])
+   return
+  }
   if((fixedWing||riding())&&a[0]){
    keys.set(code,[0,0,0,-a[0]])
    return

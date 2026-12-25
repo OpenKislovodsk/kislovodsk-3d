@@ -55,7 +55,7 @@ export function margin(x,z){
 }
 export const cloudBand=(plane,kph)=>plane?max(48,kph/3.6*1.45):max(27,kph/3.6*4.2)
 export function drone({camera,pilot,attitude,quad=()=>false}){
- return {move({right,forward,lift,turn,tilt,zoom,velocity,target,dt,cruising=false}){
+ return {move({right,forward,lift,turn,tilt,zoom,velocity,target,dt,cruising=false,autopilot=false}){
   if(!dt)return
   let {X,Z,dist,yaw,pitch,cruise}=camera.read()
   if(!inside(cruise.x,cruise.z)){
@@ -83,12 +83,23 @@ export function drone({camera,pilot,attitude,quad=()=>false}){
   }
   // A camera quad pitches into motion and lifts its nose while braking.
   const fpv=i=>clamp(velocity[i]*.68+(target[i]-velocity[i])*1.75,-1,1)*pilot.lean*15*PI/180
-  attitude.nose+=((quad()?fpv(1):lean(1,8))-attitude.nose)*blend
+  attitude.nose+=((cruising?0:quad()?fpv(1):lean(1,8))-attitude.nose)*blend
   const bank=cruising?-turn/dt*pilot.lean*10*PI/180:quad()?fpv(0):lean(0,10)
   attitude.bank+=(bank-attitude.bank)*blend
   // Keep the existing vertical/zoom gain. Horizontal distances are in metres.
   const speed=.4*(1+(pilot.kph-110)/300)
-  const scale=min(MACH,pilot.kph)/3.6/max(1,Math.hypot(right,forward)/dt)
+  const airspeed=min(MACH,pilot.kph)/3.6
+  let scale=airspeed/max(1,Math.hypot(right,forward)/dt)
+  if(cruising&&!autopilot){
+   // Resolve speed along the nose. Unlike rotor lift, climb depends on
+   // airspeed and pitch, never on camera zoom or altitude above the map.
+   const demand=clamp((lift||0)/dt,-1,1)*PI/6
+   const before=cruise.pathPitch??0
+   cruise.pathPitch=before+(demand-before)*(-Math.expm1(-dt/.18))
+   const angle=(before+cruise.pathPitch)*.5
+   scale=airspeed*cos(angle)
+   if(angle)cruise.y=min(42000000,cruise.y+airspeed*dt*sin(angle))
+  }
   // The aircraft is the pivot. The bounded map target follows its heading.
   const angle=turn*1.1,mid=yaw+angle/2
   yaw+=angle
@@ -120,7 +131,7 @@ export function drone({camera,pilot,attitude,quad=()=>false}){
    cruise.x-=step*sin(inward)
    cruise.z-=step*cos(inward)
   }
-  if(lift){
+  if(lift&&!cruising){
    const climb=max(clamp(dist*.25,12,240),cruise.y*.65)*speed
    cruise.y=min(42000000,cruise.y+lift*climb)
   }

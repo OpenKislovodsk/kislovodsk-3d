@@ -459,15 +459,15 @@ import {pawGround} from './paw-ground.js?v=220'
 import {animals} from './wildlife.js?v=220'
 import {traveller} from './travellers.js?v=220'
 import {garage,preview} from './garage.js?v=220'
-import {excursion} from './excursion.js?v=220'
+import {excursion} from './excursion.js?v=221'
 let tripView,carPicker
 import {goldenEagle} from './eagle.js?v=220'
 import {walk,roadStart} from './walk.js?v=383'
-import {groundWalls,buildingParts} from './ground-walls.js?v=212'
+import {groundWalls,buildingParts} from './ground-walls.js?v=221'
 import {handlebars} from './handlebars.js?v=202'
 import {touchDrive} from './touch-drive.js?v=2'
-import {movement,keyboardNavigation} from './movement.js?v=352'
-import {drone,MACH,groundSpeed,margin,cloudBand,flightStart} from './drone.js?v=368'
+import {movement,keyboardNavigation} from './movement.js?v=221'
+import {drone,MACH,groundSpeed,margin,cloudBand,flightStart} from './drone.js?v=221'
 import {panels,sightList} from './panels.js?v=210'
 import {clearance,terrainSurface} from './clearance.js?v=366'
 import {riverBarrier} from './riverbanks.js?v=2'
@@ -481,6 +481,18 @@ function roadVertex(x,z){
  const i=(z/20+450)*801+x/20+400
  const y=roadHeights[i]
  return Number.isNaN(y)?roadHeights[i]=height(x,z):y
+}
+import {shoulders} from './shoulders.js?v=221'
+const guardrails=new Set()
+let shoulderAt
+function carShoulder(x,z){
+ if(!carTrip||!(airport&&inAirport(x,z)||gum&&x< -6050||highlands&&z>6250))return
+ shoulderAt??=shoulders(guardrails)
+ return shoulderAt(x,z)
+}
+function drivingGround(x,z){
+ const shoulder=carShoulder(x,z)
+ return shoulder==null?bridgeGround(x,z):max(shoulder,height(x,z))
 }
 function bridgeGround(x,z){
  if(airport&&inAirport(x,z))return height(x,z)
@@ -511,17 +523,17 @@ let streetWalls,rider,bars,carWalls,vehicleAt,carTrip=false
 function streetBlocked(x,z,heading=yaw){
  if(!streetWalls){
   const shells=buildingParts(scene,complex.house,obstacles.ground)
-  streetWalls=groundWalls(city.b,shells,museumGatePassage)
+  streetWalls=groundWalls(city.b,shells,museumGatePassage,.28,carShoulder)
  }
  if(!carTrip)return streetWalls(x,z)||mirrorWaterAt(x,z)||(obstacles.blocked(x,z,!!rider)&&!museumGatePassage(x,z))
- carWalls??=groundWalls(city.b,buildingParts(scene,complex.house,obstacles.ground),museumGatePassage,1.35)
+ carWalls??=groundWalls(city.b,buildingParts(scene,complex.house,obstacles.ground),museumGatePassage,1.35,carShoulder)
  return streetBlocked.turnBlocked(x,z,heading)
 }
 // Sample the full vehicle along its heading, especially the ends of the articulated bus.
 streetBlocked.camera=(x,z)=>streetWalls(x,z)
 function driverPose(x,z,heading,vehicle){
  const pose=vehicleFootprint(x,z,heading,vehicle)
- pose.y=bridgeGround(x,z)
+ pose.y=drivingGround(x,z)
  return pose
 }
 function vehicleObstructed(pose){
@@ -531,7 +543,7 @@ function vehicleObstructed(pose){
 streetBlocked.airport=(x,z,heading)=>{
  const pose=driverPose(x,z,heading,rider)
  if(parking.vehicleBlocked(pose,obstacles,overBridge,nearCars.parkedFootprint))return true
- if(inAirport(x,z))return !airportLot(x,z)&&!airportAt(x,z,2.2)
+ if(inAirport(x,z))return !airportLot(x,z)&&!airportAt(x,z,2.2)&&carShoulder(x,z)==null
  return carWalls?.(x,z)||false
 }
 streetBlocked.turnBlocked=(x,z,heading)=>{
@@ -648,12 +660,12 @@ import {labStreams} from './labyrinth-data.js?v=1'
 import {buildKarakaya} from './karakaya-terrain.js?v=1'
 import {fallTrail,fallStreams,fallPoint} from './karakaya.js?v=1'
 import {buildLabyrinth} from './labyrinth-terrain.js?v=1'
-import {roadMesh} from './jilyTerrain.js?v=28'
+import {roadMesh} from './jilyTerrain.js?v=221'
 import {parkRoads,trail} from './narzan-valley-data.js?v=1'
 import {valleyWater,valleySounds,trailName,valleyForest} from './narzan-valley.js?v=1'
 import {observatoryRoads} from './observatory-data.js?v=1'
 import {viewpointGround} from './shadzhatmaz.js?v=1'
-import {buildHighlands,mountainTerrain} from './jilyTerrain.js?v=28'
+import {buildHighlands,mountainTerrain} from './jilyTerrain.js?v=221'
 let highlands,alpine,gum,pass,mara,maraScene,resorts,resortScene,airport,airportScene,airportTrip,herds
 import {buildHoneyRoad} from './honeyRoad.js?v=6'
 import {honeyElevation,westTerrain,accessTerrain,honeyDetail,honeyBays} from './honeyTerrain.js?v=6'
@@ -2083,6 +2095,7 @@ function camera(){
  const floorY=eagleActive?cruise.y:protect?obstacles.swept(tripView.position?.x??cam.position.x,tripView.position?.z??cam.position.z,cx,cz,on.trees):on.houses&&!modes?.ground?obstacles.orbitFloor(cx,cz):height(cx,cz)+8
  if(cruise){
   const c=cruise
+  if(c.y<=floorY&&c.pathPitch<0)c.pathPitch=0
   c.y=max(c.y,floorY)
   h=c.y-rise
  }else if(pose){
@@ -2123,11 +2136,11 @@ function camera(){
  if(modes?.ground){
   cam.clearViewOffset()
   cam.fov=68;cam.updateProjectionMatrix()
-  cam.position.set(X,(rider?bridgeGround(X,Z):animals[groundMode]?animalFloor(X,Z):obstacles.ground(X,Z))+eyeHeight+modes.lift,Z)
+  cam.position.set(X,(rider?drivingGround(X,Z):animals[groundMode]?animalFloor(X,Z):obstacles.ground(X,Z))+eyeHeight+modes.lift,Z)
   cam.rotation.set(-pitch,yaw,0,'YXZ')
  }
  const trip=modes?.riding?null:groundMode||(flying&&!eagleActive&&cruise&&!flight?airMode:null)
- if(trip)tripView.view(cam,trip,groundMode?cam.position:cruise,yaw,gaze,rider?bridgeGround:animals[groundMode]?animalFloor:groundMode==='walk'?walkingGround:obstacles.ground,streetWalls,attitude,measuredKph,rider?(demo||keyboard?.moving||carControls?.moving?rider.steer:0):null,performance.now(),pilot.kph)
+ if(trip)tripView.view(cam,trip,groundMode?cam.position:cruise,yaw,gaze,rider?drivingGround:animals[groundMode]?animalFloor:groundMode==='walk'?walkingGround:obstacles.ground,streetWalls,attitude,measuredKph,rider?(demo||keyboard?.moving||carControls?.moving?rider.steer:0):null,performance.now(),pilot.kph)
  else tripView.stop(cam)
  if(eagleActive)eagle.view(cam,gaze,obstacles,on.trees)
  cam.updateMatrixWorld()
@@ -2238,7 +2251,7 @@ async function setup(){
   }
  }
  if(highlands){
-  alpine=buildHighlands(scene,art,highlands,d.r[841][2],height,mountains)
+  alpine=buildHighlands(scene,art,highlands,d.r[841][2],height,mountains,guardrails)
   alpine.karakaya=buildKarakaya(alpine.road,highlands,roadMesh)
   alpine.labyrinth=buildLabyrinth(alpine.road,highlands,roadMesh,city)
   buildKhasaut(alpine.road,art,highlands,city)
@@ -2468,6 +2481,7 @@ async function setup(){
   if(highlands&&!driving&&x> -17300&&x< -15900&&z>21200&&z<21980){
    return !roadAt(x,z,3.9,true)&&aulWater(x,z)
   }
+  if(driving&&carShoulder(x,z)!=null)return false
   if(airport&&inAirport(x,z))return !airportLot(x,z)&&!airportAt(x,z,driving ? .25 : 2.1)&&(driving||platformGround(x,z)==null)
   if(inGum(x,z)&&gum||inHighlands(x,z)&&highlands)return !roadAt(x,z,driving?3.9:5.5,!driving)
   if(x< -6050&&z<1900&&roadAt(x,z,driving?3.8:5.5)?.access)return false
@@ -3855,8 +3869,8 @@ function guide(active){
  $('#cameraPad').classList.toggle('plane',plane)
  $('#flightGuide [data-key=KeyA]').setAttribute('aria-label',plane?'A · '+t('Поворот влево'):'A · '+t('Влево'))
  $('#flightGuide [data-key=KeyD]').setAttribute('aria-label',plane?'D · '+t('Поворот вправо'):'D · '+t('Вправо'))
- $('#flightGuide [data-key=KeyW]').setAttribute('aria-label',plane?'W · '+t('Увеличить скорость'):'W · '+t('Вперёд'))
- $('#flightGuide [data-key=KeyS]').setAttribute('aria-label',plane?'S · '+t('Снизить скорость'):'S · '+t('Назад'))
+ $('#flightGuide [data-key=KeyW]').setAttribute('aria-label',plane?'W / ↑ · '+t('Нос вниз'):'W · '+t('Вперёд'))
+ $('#flightGuide [data-key=KeyS]').setAttribute('aria-label',plane?'S / ↓ · '+t('Нос вверх'):'S · '+t('Назад'))
  highlightTrip(active?airMode:'map')
  if(active!==flying){
   cancelInput();resetGaze()
@@ -4143,12 +4157,13 @@ function idleFrame(t){
    if(ground)pitch*=Math.exp(-dt*2)
    else if(eagleActive)demo.eagleCommand=cmd
    else{
+    if(airMode==='plane')delete cruise.pathPitch
     pitch+=(.33-pitch)*(1-Math.exp(-dt*.7))
     const offset=height(cruise.x,cruise.z)+93-cruise.y
     cruise.y+=clamp(offset*.45+lift/dt*18,-max(18,cruise.y*.45),32)*dt
    }
    const velocity=[0,forward/dt,0,turn/dt]
-   modes.move({dt,forward,turn,cruising:flying&&airMode==='plane',lift:eagleActive?lift:0,right:0,tilt:0,zoom:0,velocity,target:velocity})
+   modes.move({dt,forward,turn,autopilot:true,cruising:flying&&airMode==='plane',lift:eagleActive?lift:0,right:0,tilt:0,zoom:0,velocity,target:velocity})
   }else if(!demo.auto)[dist,yaw,pitch]=demo.path(dt)
   refresh()
  }

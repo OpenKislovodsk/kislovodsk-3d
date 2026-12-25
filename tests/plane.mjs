@@ -53,3 +53,24 @@ test('Plane crosses internal seams and keeps moving at the mountain boundary',()
   }
  }
 })
+test('Jet pitch changes flight path at constant airspeed, independent of zoom and elevation',()=>{
+ for(const sign of [-1,1]){
+  const heights=[]
+  for(const [y,dist] of [[400,85],[4200,1600]]){
+   const {step,state}=aircraft(360)
+   const c=state.cruise
+   c.y=y;state.dist=dist
+   for(let i=0;i<20;i++){
+    const {y,z}=c
+    step({lift:sign*.1})
+    assert.ok(Math.abs(Math.hypot(c.y-y,c.z-z)-10)<.00001)
+   }
+   assert.ok(c.pathPitch*sign>.51)
+   heights.push(c.y-y)
+   assert.ok((c.y-y)*sign>80)
+   for(let i=0;i<25;i++)step()
+   assert.ok(Math.abs(c.pathPitch)<.00001)
+  }
+  assert.ok(Math.abs(heights[0]-heights[1])<.00001)
+ }
+})
