@@ -1,3 +1,4 @@
+import {uzbekistan} from './uzbekistan-facades.js?v=3'
 // Четыре санатория. Контуры city.b, размеры секций по фотографиям.
 // Россия: https://sanatorii-mvd.ru/kavkaz/rossiya-kislovodsk.html
 // Родник: https://sanatorii-kmv.ru/rodnik-kislovodsk.php
@@ -243,45 +244,6 @@ function rodnik(art,b,base,h,height){
 }
 
 // «Узбекистан». Белые стойки, жёлтые парапеты, мозаика на торце.
-function uzbekistan(art,b,id,base,h,height){
- edges(art,b,base,(f,w,i)=>{
-  const top=id===2282,wing=id===1726
-  const panel=top&&i%2===0||wing&&[1,4,6,11].includes(i)
-  facade(art,f,w,b[2],h,{panel:panel?gold:null,depth:1.14,strip:cream,wide:!panel,entry:top&&i===2?4.6:0,blank:top&&i%2===1})
-  if(top&&i%2){
-   f.box(0,h*.5,.28,7.85,h-.51,.45,'#d4ba96')
-   f.box(0,h*.5,.57,6.8,h-.94,.19,'#548487')
-   for(let k=0;k<12;k++){
-    const y=1.62+k*2.29
-    for(const s of [-1,1]){
-     f.box(2.29*s,y,.71,.7,.72,.12,'#d6b666',0,PI/4)
-     f.box(.77*s,y,.71,1.51,1.5,.12,'#e9dbac',0,PI/4)
-     f.box(.77*s,y,.8,.94,.95,.09,'#3a787d',0,PI/4)
-    }
-   }
-  }
-  if(top&&i===2){
-   entrance(art,f,height,'УЗБЕКИСТАН','#417679',8.72,3.56)
-   const [x,y,z]=f.world(0,0,3.12)
-   const step=terrainSurface(height,x,z)-y+.46
-   f.box(-6.88,step-.21,1.12,5.4,.26,1.9,stone,0,.105)
-   f.rod(-9.62,step+.35,2.04,-4.22,step+.9,2.04,.059,iron)
-   for(let j=0;j<4;j++)f.cyl(-9.62+j*1.8,step+j*.19,2.04,.07,1.12,iron)
-  }
- })
- if(id===2282){
-  art.level('land',830)
-  pavement(art,height,-86,631,1.02,7.2,21)
-  art.level('trees',830)
-  for(const [x,z] of [[-88,623],[-94,614],[-81,638],[-76,647],[-72,654],[-87,650]]){
-   const f=art.place(x,terrainSurface(height,x,z),z)
-   f.cyl(0,.64,0,.22,1.38,iron)
-   f.part('orb',0,2.25,0,1.42,4.57,1.42,'#4d7143')
-  }
-  for(const [x,z] of [[-84,636],[-79,644],[-75,650],[-83,655],[-78,660]])planting(art,height,x,z,1.02,'#c44d3c')
- }
-}
-
 function luch(art,b,id,base,h,height){
  edges(art,b,base,(f,w,i)=>{
   if(id===2684&&i>=18)return

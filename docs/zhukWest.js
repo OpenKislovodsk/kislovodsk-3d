@@ -64,13 +64,13 @@ export function zhukWest(art,height,r,p,b,lamps=[]){
   }
  }
  // Match the existing footprints. Face the street from either side.
- for(const [id,start,end,rows,cols] of [[2626,6,0,2,9],[1655,6,14,6,16]]){
+ for(const [id,start,end,rows,cols] of [[2626,6,0,2,9],[1655,6,14,5,16]]){
   const a=b[id][5],x=a[start],z=a[start+1],dx=a[end]-x,dz=a[end+1]-z
   const w=hypot(dx,dz),u=x+dx/2,v=z+dz/2
   const f=art.place(u,height(u,v),v,atan2(dz,dx)),north=id===2626
   // The access lane through the block meets the facade near local x = -6.
   const pieces=north?[[0,w]]:[[-w/4-4.3,w/2-8.6],[w/4-1.6,w/2+3.2]]
-  if(!north)f.box(-5.9,10.75,-.08,5.42,13.78,.64,'#bab09e')
+  if(!north)f.box(-5.9,9.32,-.08,5.42,10.94,.64,'#bab09e')
   for(const [mid,width] of pieces){
    f.box(mid,rows*1.47-.7,-.08,width,rows*2.94+1.4,.64,north?'#a9694d':'#bab09e')
    f.box(mid,.04,-.09,width,2.19,.75,north?'#746960':'#948b7e')
@@ -80,6 +80,12 @@ export function zhukWest(art,height,r,p,b,lamps=[]){
    for(let i=0;i<cols;i++){
     const s=(i+.5-cols/2)*w/cols,y=2.04+j*2.94
     if(!north&&!j&&(i===12||i===6||i===5))continue
+    if(!north&&j&&i%4===0){
+     f.box(s,y,-.69,2.51,2.12,.85,'#b4ac9f')
+     f.box(s,y+.32,-1.13,2.44,1.37,.11,'#455a64')
+     for(let k=-1;k<=1;k++)f.box(s+k*.64,y+.33,-1.21,.08,1.41,.09,'#e4e1d8')
+     continue
+    }
     f.box(s,y,-.43,1.94,1.79,.1,'#e0dcd3')
     f.box(s,y,-.5,1.79,1.63,.07,'#485563')
     f.box(s,y,-.56,.072,1.69,.06,'#d6d3ce')
@@ -95,7 +101,7 @@ export function zhukWest(art,height,r,p,b,lamps=[]){
  }
  // The two wall openings are centred on the original vertices of the lane.
  const tunnel=art.place(605,height(605,-1121),-1121,atan2(4,14))
- tunnel.box(0,11.53,0,5.59,14.85,14.72,'#bab09e')
+ tunnel.box(0,9.55,0,5.59,10.89,14.72,'#bab09e')
  for(const side of [-1,1]){
   tunnel.box(2.55*side,1.03,0,.31,6.26,14.73,'#948b7e')
   tunnel.box(0,4.16,side*7.3,5.48,.28,.29,'#ded7c9')

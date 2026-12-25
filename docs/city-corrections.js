@@ -6,13 +6,22 @@ const styles=new Map([
  [lenina,{wall:'#f1e2c6',roof:'#594948',hotel:true}],
  [dz,{wall:'#eab56a',roof:'#62605e',corner:true}]
 ])
-export function addBlocks(city){
+const inn=[898,-117,927,-109,913,-55,879,-64,884,-81,890,-80,898,-117]
+export function addBlocks(city,places){
  const row=city.b[12639]
  if(row[4]===dz)row.splice(1,3,30.6,9,'model')
- city.b.push(
-  ['apart',28.3,9,'local',pobedy,[495,-4130,539,-4119,542,-4125,560,-4120,530,-4004,511,-4009,536,-4103,491,-4115,495,-4130]],
-  ['hotel',33,9,'model',lenina,[898,-117,927,-109,913,-55,879,-64,884,-81,890,-80,898,-117]]
- )
+ // У Победы, 151 уже есть точный контур из атласа. Используем его с новым фасадом.
+ city.b.push(['hotel',33,9,'model',lenina,inn.slice()])
+ addBlockPins(places)
+}
+export function addFlatBlocks(map,places){
+ map.b.push([33,inn.slice()])
+ addBlockPins(places)
+}
+function addBlockPins(places){
+ for(const [name,x,z] of [[lenina,903,-86],[dz,709,-393]]){
+  if(!places.some(p=>p[0]===name))places.push([name,x,z,'pin',9])
+ }
 }
 export const blockStyle=name=>styles.get(name)
 export function blockDetails(art,row,base,top,style){
@@ -21,9 +30,12 @@ export function blockDetails(art,row,base,top,style){
  const trim=panel?'#e7e5df':'#fff3da',dark=panel?'#676863':'#713d34'
  const glass=['#3c515e','#66808c','#354659','#738991']
  art.level(kind,1250);art.identify(name)
+ // У контуров из разных источников обход может идти в противоположных направлениях.
+ let area=0
+ for(let i=0;i<p.length-2;i+=2)area+=p[i]*p[i+3]-p[i+1]*p[i+2]
  for(let i=0;i<p.length-2;i+=2){
   const [x,z,u,v]=p.slice(i,i+4),w=Math.hypot(u-x,v-z)
-  const f=art.place((x+u)/2,base,(z+v)/2,Math.atan2(z-v,x-u))
+  const f=art.place((x+u)/2,base,(z+v)/2,Math.atan2(v-z,u-x)+(area>0?Math.PI:0))
   edges.add(i/2)
   f.box(0,h+.16,0,w+.18,.36,.33,style.roof)
   f.box(0,h-.23,.16,w+.18,.24,.42,trim)
@@ -55,10 +67,25 @@ export function blockDetails(art,row,base,top,style){
     }
    }
   }
-  if(panel&&i===6){
+  if(panel&&w>80){
+   for(let i=0;i<4;i++){
+    const u=(i-1.5)*w*.21
+    f.box(u,h+.72,-1.6,3.1,1.47,3.1,'#aaa79f')
+    f.box(u,h+1.5,-1.6,3.44,.18,3.44,'#64696a')
+    for(let k=1;k<floors;k++){
+     const y=step*k
+     f.box(u,y+step*.54,.2,2.6,step,.19,'#d5d1c8')
+     for(let j=-1;j<=1;j++){
+      f.box(u+j*.65,y+step*.56,.32,.43,step*.77,.11,glass[2])
+      f.box(u+j*.65,y+step*.56,.39,.14,step*.82,.11,trim)
+     }
+    }
+   }
    f.box(0,1.81,1.72,w*.91,3.8,3.46,'#deddd6')
    f.box(0,3.45,3.46,w*.91,.72,.16,'#c53134')
-   for(let j=-12;j<=12;j++)f.box(j*4,1.61,3.5,3.75,2.52,.1,glass[2])
+   const panes=Math.round(w*.91/4)
+   const spacing=w*.91/panes
+   for(let j=0;j<panes;j++)f.box((j+.5-panes/2)*spacing,1.61,3.5,spacing-.25,2.52,.1,glass[2])
    f.sign(0,3.5,3.6,6,.86,'МАГНИТ','#fff','#ba2026')
   }
  }

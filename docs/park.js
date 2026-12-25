@@ -2,7 +2,7 @@
 // around the city, controls path surfacing and additional planting.
 // https://kispark.ru/routes/terrenkur-1/
 // https://dslov.ru/geo/229/g229_1.htm
-import {terrenkurPathMatches} from './terrenkur.js?v=127'
+import {terrenkurPathMatches} from './terrenkur.js?v=11'
 
 const {abs,min,max,floor,ceil,hypot}=Math
 function contains(poly,x,z){

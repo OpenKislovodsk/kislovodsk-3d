@@ -11,7 +11,7 @@ export const interiors={
  minibus:{style:'gazelle',rim:227,hub:910,spokes:4,accent:'#b5c3cb',badge:'ГАЗ',pillar:590,trim:'#55595c'},
  'Ikarus-280':{style:'bus',rim:292,hub:902,spokes:2,accent:'#ffd056',badge:'IKARUS',pillar:676,trim:'#414347'},
  plane:{style:'jet',trim:'#609499',accent:'#a6e9db'},
- drone:{style:'heli',trim:'#454b4d',accent:'#e5e0c3'}
+ drone:{style:'heli',trim:'#445761',accent:'#b2c8cd',pillar:548}
 }
 const dark='#11151a',black='#070a0d',steel='#9ca5ab',cream='#eee7d3',orange='#ff743d',mint='#99e7c7'
 const {sin,cos,PI,max,min}=Math
@@ -63,7 +63,7 @@ function tools(c){
   rect(x-2,y-2,24,39,black,4);rect(x,y,20,34,grad(y,y+34,'#707276',col,'#111215'),3)
   rect(x+5,y+5,10,3,'#cdd4ce',1);rect(x+5,y+25,10,3,black)
  }
- function dial(x,y,r,value,top,label,step,color=cream,needle=orange){
+ function dial(x,y,r,value,top,label,step,color=cream,needle=orange,showNumbers=r>=45){
   const count=Math.round(top/step)
   disc(x,y+2,r+3,'#0009');disc(x,y,r,grad(y-r,y+r,'#e1e3e1','#434b51','#161b1f','#9a9d9c'))
   disc(x,y,r-3,black);disc(x,y,r-6,grad(y-r,y+r,'#30363a','#14171b','#090c0e'))
@@ -71,7 +71,7 @@ function tools(c){
    const a=-2.36+4.72*i/(count*4),u=sin(a),v=-cos(a),major=i%4===0
    const len=major?.7:.805
    line(x+u*r*len,y+v*r*len,x+u*r*.87,y+v*r*.87,major?1.95:1,top===8&&i>=count*3?'#ee5647':color)
-   if(major&&r>=45)text(Math.round(step*i/4),x+u*r*.565,y+v*r*.565,min(11,r*.175),color)
+   if(major&&showNumbers)text(Math.round(step*i/4),x+u*r*.565,y+v*r*.565,min(11,r*.175),color)
   }
   text(label,x,y+r*.4,max(7,min(r*.17,12)),color)
   const a=-2.36+4.72*min(1,max(0,value/top)),u=sin(a),v=-cos(a)
@@ -106,45 +106,60 @@ export function paintCabin(c,spec){
   line(-620,roofY,2220,roofY,7,black)
   const pillar=spec.pillar||602
   for(const d of [-1,1]){
-   const x=800+d*pillar,b=x+d*(bus?32:heli?127:old?195:268)
-   const w=bus?48:old?35:70
+   const x=800+d*pillar,b=x+d*(bus?16:heli?127:old?195:268)
+   const w=bus?33:old?35:70
    line(x,roofY-12,b,755,w+12,black);line(x,roofY-15,b,755,w,old?trim:'#44494d')
    line(x+d*w*.32,roofY,b+d*w*.32,740,5,'#94989a')
    line(b,730,800+d*1440,562,86,dark)
    line(b,709,800+d*1440,541,5,steel)
   }
   if(bus||heli||s==='uaz'){
-   const x=bus?1117:heli?572:1056
+   const x=bus?1076:heli?440:1056
    line(x,roofY,x,700,heli?38:24,black);line(x-4,roofY,x-4,700,6,'#535c60')
   }
   if(bus){
-   // Passenger side door, partition and handrails of the articulated city bus.
-   for(const x of [1350,1490,1620,1850])line(x,90,x,1100,35,dark)
-   for(const x of [1328,1521]){
-    line(x+4,95,x+4,1060,25,'#4e3417');line(x,95,x,1060,22,'#d68c16')
-    line(x-4,95,x-4,1060,7,'#ffdb68')
-    for(const y of [145,559])rect(x-15,y,32,28,grad(y,y+28,steel,black),5)
+   // Split windscreen with rubber seals and a manually lowered sun blind.
+   for(const x of [160,1058,1094,1438])line(x,102,x,698,6,black)
+   for(const x of [187,1430])line(x,108,x,684,2,'#939b9c')
+   rect(228,91,688,44,grad(91,135,'#2a2824','#464340','#201f1c'),5)
+   line(230,134,914,134,4,'#141618')
+   for(const x of [256,889]){
+    rect(x-14,89,28,26,'#26292a',4)
+    screw(x,103)
    }
-   for(const y of [375,610])line(1340,y,1510,y,14,'#f8b738')
-   rect(285,54,626,67,grad(54,121,'#302f2e','#131619'),7)
-   for(let i=0;i<46;i++)rect(300+i*13,63,5,49,'#090b0e')
-   bezel(967,26,174,75)
-   text('ВЫХОД',1054,64,23,'#ffd9a0')
+   // The first folding door is beyond the windscreen pillar, on the right side.
+   for(let i=0;i<4;i++){
+    const x=1518+i*147
+    rect(x,111,144,587,'#c28a32',3)
+    rect(x+7,125,130,550,black,8)
+    c.clearRect(x+14,132,116,536)
+    rect(x+7,474,130,25,'#ae7626')
+    for(const y of [148,465,655])rect(x+135,y,13,20,'#414345',3)
+    if(i%2===0){
+     line(x+37,224,x+37,436,12,'#e2d7bd')
+     for(const y of [224,436])rect(x+27,y-7,20,14,'#525655',4)
+    }
+   }
+   line(1512,112,2106,112,20,dark)
+   line(1512,665,2106,665,16,dark)
   }
   if(heli){
    for(const x of [650,1030])line(x,0,x,108,32,dark)
    bezel(665,-20,348,110)
    for(let i=0;i<11;i++)rocker(681+i*29,28,i===1?'#933525':dark)
   }else{
-   const x=bus?1230:old?1110:1150,y=bus?154:125
+   const x=bus?1225:old?1110:1150,y=bus?171:125
    line(x,50,x,y,17,black)
    bezel(x-120,y-36,240,73,16)
    rect(x-112,y-29,224,59,grad(y-29,y+30,'#88a4b8','#d0dee2','#687c7e','#34444c'),11)
    poly('#20303db0',x-112,y+28,x-75,y-28,x-45,y-28,x-77,y+28)
    if(bus){
-    bezel(105,245,105,229,19)
-    rect(114,255,87,209,grad(255,464,'#9cc0d8','#c0d0ce','#525959','#343b40'),11)
-    rect(179,257,17,205,'#d2a42c',3)
+    // The exterior mirror hangs from the left pillar on a black tubular arm.
+    line(143,173,219,242,11,black)
+    line(219,242,219,303,11,black)
+    line(143,380,219,368,9,black)
+    bezel(181,235,93,183,14)
+    rect(188,242,79,169,grad(242,411,'#9cc0d8','#c0d0ce','#525959','#343b40'),9)
    }
   }
   if(!heli){
@@ -158,8 +173,21 @@ export function paintCabin(c,spec){
     }
     if(s==='dodge')poly('#222622',609,v-5,662,v-23,900,v-23,967,v-5)
    }
-   const y=bus?693:s==='lambo'?640:674
-   for(const x of [365,1050]){
+   if(bus){
+    // Two parked blades, each with a pivot, arm, hinge and rubber edge.
+    for(const [x,tip] of [[340,628],[1170,1285]]){
+     const y=680
+     line(x,y+20,tip,y-32,9,black)
+     line(x,y+17,tip,y-35,2,'#606465')
+     line(tip-165,y-14,tip-80,y-42,4,dark)
+     line(tip-80,y-42,tip+84,y-50,5,dark)
+     line(tip+84,y-50,tip+164,y-33,4,dark)
+     line(tip-173,y-14,tip+173,y-34,6,black)
+     disc(tip,y-35,8,black);disc(tip,y-35,3,steel)
+     disc(x,y+14,13,black);disc(x,y+14,6,'#515652')
+    }
+   }else for(const x of [365,1050]){
+    const y=s==='lambo'?640:674
     line(x+230,y+22,x-32,y-17,7,'#15181a')
     line(x-152,y-17,x+188,y-24,6,black)
     line(x-149,y-19,x+185,y-26,1.6,'#879197')
@@ -167,15 +195,34 @@ export function paintCabin(c,spec){
   }
  }
  if(heli){
-  // Raised instrument pedestal, stacked engine instruments and the radio column.
-  poly('#171b1f',175,1100,307,909,458,878,505,704,554,647,1044,647,1081,704,1160,987,1420,1100)
-  poly(grad(652,997,'#878980','#454b49','#272b2c'),407,1080,524,704,561,658,1034,658,1065,706,1140,1080)
-  bezel(564,670,468,309,20)
-  for(let i=0;i<13;i++)rect(606+30*i,684,26,13,i===3?'#388765':'#401c17',2)
-  for(let i=0;i<6;i++)rocker(511,781+i*38,i===4?'#973127':dark)
-  for(let i=0;i<5;i++)knob(1063,782+i*47,14)
-  for(const x of [561,1032])for(const v of [679,929])screw(x,v)
-  line(553,660,553,584,6,dark);disc(553,584,11,dark)
+  // Ка-62, two main flight displays, centre avionics stack and glareshield.
+  poly('#121921',-80,1080,110,790,294,716,408,658,538,624,1067,624,1168,678,1366,738,1590,831,1710,1080)
+  poly(grad(644,1010,'#6c808a','#3f515d','#16242d'),271,1060,388,710,530,647,1062,647,1200,708,1320,1060)
+  line(505,629,1083,629,23,'#15191e')
+  for(const x of [509,814]){
+   bezel(x,675,276,230,12)
+   for(let i=0;i<8;i++){
+    rect(x+16+i*32,681,22,14,'#343d43',3)
+    rect(x+16+i*32,885,22,13,'#343d43',3)
+    line(x+22+i*32,687,x+31+i*32,687,1.5,steel)
+   }
+   for(const v of [682,895])for(const u of [x+7,x+268])screw(u,v)
+  }
+  for(const x of [430,1122]){
+   bezel(x,708,45,198)
+   for(let i=0;i<5;i++)rocker(x+8,725+i*36,i===2?'#983b32':dark)
+   for(let i=0;i<3;i++)knob(x+24,933+i*36,12)
+  }
+  bezel(666,913,269,179)
+  for(let i=0;i<2;i++){
+   rect(683,927+i*55,238,50,'#151e22',5)
+   rect(728,933+i*55,147,22,'#153337',3)
+   text(i?'118.70   121.50':'КБО   62',801,944+i*55,15,mint,'monospace')
+   for(const x of [704,899])knob(x,950+i*55,13)
+   for(let j=0;j<8;j++)rect(730+j*18,959+i*55,14,11,'#5a6367',2)
+  }
+  for(let i=0;i<12;i++)rect(593+i*34,651,27,11,i===2?'#45a471':'#263039',2)
+  for(const x of [591,1000]){line(x,624,x,585,5,dark);disc(x,583,9,dark)}
   return
  }
  if(jet){
@@ -202,33 +249,64 @@ export function paintCabin(c,spec){
  rect(-650,y+4,2950,44,grad(y,y+48,'#54585a','#1a1e22'),10)
  rect(-650,y+49,2950,6,'#0c0e11')
  if(bus){
-  rect(242,699,1054,353,grad(699,1040,'#565b5b','#212427'),21)
-  bezel(472,670,631,276,24)
-  for(const x of [551,1049])for(const v of [694,914])screw(x,v)
-  for(let i=0;i<9;i++){
-   rect(488,692+i*26,45,21,black,3);rect(493,695+i*26,35,15,i===3?'#5ea95d':'#4a2421',3)
+  // The two switch banks turn in towards the driver on each side of
+  // the centre panel. Keep the controls within their own angled frames.
+  const face=grad(677,965,'#44474a','#2e3133','#1c2021')
+  const rim=grad(667,975,'#696d6d','#333636','#17191a')
+  poly(rim,222,746,493,661,1064,661,1355,756,1307,1042,1038,970,497,970,243,1024)
+  poly(black,238,755,501,672,1057,672,1338,766,1296,1024,1038,957,498,957,251,1008)
+  rect(505,677,546,275,face,3)
+  for(const x of [515,1041])for(const v of [687,941])screw(x,v)
+  // The twin air gauges sit between the larger instruments.
+  for(const x of [770,845])dial(x,729,32,x===770?7:6.5,10,'bar',2,cream,orange,true)
+  dial(687,772,51,80,100,'°C',20)
+  for(const x of [783,846]){
+   rect(x-13,787,26,35,black,2)
+   rect(x-10,791,20,27,x===783?'#363c3e':'#9d2a22',2)
   }
-  bezel(1081,709,194,284)
-  text('ДВЕРИ',1177,733,15)
+  poly(cream,846,795,839,810,853,810)
+  poly('#9d2a22',846,799,842,808,850,808)
+  // The driver's switch shelf and pull switch.
+  rect(68,750,163,59,face,4)
+  for(let i=0;i<4;i++)rocker(79+38*i,762)
+  c.save();c.transform(1,-.275,.04,1,249,758)
+  rect(0,0,241,243,face,2)
+  for(const x of [9,232])for(const y of [10,233])screw(x,y)
+  for(let i=0;i<4;i++)for(let j=0;j<3;j++)rocker(21+i*31,20+j*45)
+  rocker(21,155)
+  disc(128,187,16,black);disc(128,185,12,grad(173,197,'#e95232','#611914'))
+  rect(163,155,25,25,black,2);rect(167,159,17,17,'#73231b',1)
+  c.restore()
+  // The door pairs are vertical, with green buttons to the left of red.
+  c.save();c.transform(1,.33,-.13,1,1063,683)
+  rect(0,0,274,265,face,3)
+  for(const x of [9,265])for(const y of [10,255])screw(x,y)
+  function pushButton(x,y,light,shade){
+   rect(x-15,y-17,30,35,black,3)
+   rect(x-13,y-15,26,30,grad(y-15,y+15,'#828786','#242524'),2)
+   rect(x-11,y-13,22,25,grad(y-13,y+12,light,shade,light),2)
+   line(x-8,y-10,x+8,y-10,1.6,'#ffffffaa')
+  }
+  pushButton(27,41,'#e7a031','#8a460d')
+  pushButton(60,41,'#e64837','#81151a')
+  for(const x of [99,138]){
+   rect(x-14,25,28,32,black,2)
+   disc(x,40,10,grad(30,50,'#fff5d8','#bbb297'))
+  }
+  pushButton(177,41,'#d33929','#73171c')
   for(let i=0;i<4;i++){
-   const x=1112+i*43
-   text(i+1,x,759,14)
-   for(let j=0;j<2;j++){
-    const v=792+j*42
-    disc(x,v,20,black);disc(x,v,16,j?'#8f1615':'#187947')
-    disc(x,v-3,13,j?'#e24532':'#4fc680')
-    line(x-6,v-10,x+6,v-10,2,'#ffffff99')
-   }
-   rocker(x-11,879);rocker(x-11,930)
+   const y=41+i*46
+   pushButton(213,y,'#54b889','#14543e')
+   pushButton(248,y,'#ed5144','#891620')
   }
-  for(let i=0;i<3;i++)for(let j=0;j<5;j++)rocker(337+i*38,749+j*49,j===1?'#9a4f20':dark)
-  for(const x of [265,456,1066,1282])for(const v of [724,968])screw(x,v)
+  c.restore()
   return
  }
  if(s==='uaz'){
   rect(-500,702,2800,320,grad(702,1010,'#b3b999','#7a8567','#48503f'))
   for(let i=0;i<17;i++)screw(80+i*107,722)
-  bezel(590,725,429,155)
+  rect(590,725,429,155,'#535a47',12)
+  rect(595,730,419,145,trim,8)
   for(let i=0;i<5;i++)knob(1068+i*54,792,19)
   for(let i=0;i<3;i++)rocker(1082+i*48,864)
   rect(1261,744,264,180,'#3f4537',9);rect(1266,749,254,170,trim,6);knob(1390,778)
@@ -241,8 +319,13 @@ export function paintCabin(c,spec){
   for(let i=0;i<77;i++)line(-230,750+i*2,1920,750+i*2+sin(i)*8,.9,'#30140644')
   for(const v of [745,908])rect(-300,v,2500,4,steel)
   bezel(565,710,470,164,22)
+  rect(1388,769,460,116,'#794120',9)
+  line(1388,772,1830,772,3,steel)
+  rect(1449,788,62,13,steel,4)
  }else if(s==='niva'){
   bezel(536,687,528,208,15)
+  rect(1358,829,572,119,'#161718',12)
+  line(1362,940,1926,940,9,'#45484a')
   for(let i=0;i<5;i++)rocker(1094+34*i,829)
   for(const x of [1136,1228]){
    disc(x,749,44,steel);disc(x,749,41,black)
@@ -260,10 +343,22 @@ export function paintCabin(c,spec){
    line(524,lip+54,601,lip,5,accent);line(601,lip,1000,lip,5,accent);line(1000,lip,1079,lip+62,5,accent)
   }
   if(muscle)bezel(1052,667,389,348,36)
-  if(van){vent(1065,693,77,215,true);vent(1390,693,77,215,true)}
+  if(van)for(const x of [1104,1428]){
+   disc(x,756,53,grad(708,807,steel,'#303235',steel))
+   disc(x,756,48,black)
+   for(let j=-4;j<=4;j++){
+    const w=Math.sqrt(42**2-(j*9)**2)
+    line(x-w,756+j*9,x+w,756+j*9,5,'#3e444a')
+   }
+   rect(x-12,750,24,10,steel,3)
+  }
   if(s==='volga'){vent(1094,712,244,76);for(let i=0;i<6;i++)rocker(1112+39*i,808)}
  }
- vent(301,739,150,78,van);vent(1511,735,160,79)
+ if(!van){vent(301,739,150,78);vent(1511,735,160,79)}
+ if(s==='volga'){
+  knob(377,870,29)
+  for(const [i,key] of ['0','I','II'].entries())text(key,347+30*i,833,13,cream)
+ }
  if(lux||sport||muscle){
   const x=lux?1072:1115,v=lux?629:sport?798:696,w=lux?373:sport?221:272,h=lux?153:193
   bezel(x,v,w,h,13)
@@ -275,7 +370,9 @@ export function paintCabin(c,spec){
    vent(x+5,805,w-10,54)
    line(1010,865,1740,865,5,'#56bbff')
   }else if(muscle){
-   text('D O D G E',x+w/2,v+73,24);line(x+36,v+105,x+w-36,v+105,3,'#ca332e')
+   text('D O D G E',x+w/2,v+60,24)
+   line(x+36,v+100,x+w-36,v+100,3,'#ca332e')
+   for(let i=0;i<6;i++)rect(x+20+i*40,v+159,34,19,'#41464d',3)
    text('S P O R T',x+w/2,v+134,12,'#fc7561')
   }else{
    for(let i=0;i<2;i++){
@@ -284,6 +381,9 @@ export function paintCabin(c,spec){
     vent(a+20,691,96,65)
    }
    text('HURACÁN',x+w/2,v+49,20,accent)
+   rect(x+77,v+149,68,43,'#9c2119',5)
+   line(x+85,v+155,x+137,v+155,3,'#ee5346')
+   text('START',x+111,v+171,12,cream)
    for(let i=0;i<5;i++)rocker(x+27+37*i,v+111,i===2?'#cb3021':dark)
   }
   if(!sport)for(let i=0;i<3;i++)knob(x+42+i*(w-84)/2,932,26)
@@ -294,7 +394,7 @@ export function paintCabin(c,spec){
   if(old){
    for(let i=0;i<28;i++)line(x+49+i*4,v+21,x+49+i*4,v+(i%4?30:37),1,cream)
    line(x+91,v+16,x+91,v+43,2,orange)
-  }else text('FM   88.4',x+105,v+31,17,mint,'monospace')
+  }else text('RADIO',x+105,v+31,17,mint,'monospace')
   for(const n of [24,187])knob(x+n,v+34)
   for(let i=0;i<6;i++)rect(x+47+20*i,v+52,15,12,'#656564',2)
   if(van)for(let i=0;i<3;i++)knob(x+35+i*68,863,25)
@@ -312,20 +412,50 @@ export function paintInstruments(c,spec,{speed,alt,yaw,bank,slope,limit,reverse}
  const course=String(heading).padStart(3,'0')+'°'
  const height=Math.round(max(0,alt))
  if(heli){
-  // Rotor and engine needles share the left-hand tachometer.
-  dial(654,767,58,100,120,'ROTOR',20,mint)
-  line(654,767,697,752,2,orange)
-  dial(784,767,57,k,350,'km/h',50,cream)
-  dial(914,767,57,height%1000,1000,'m',100,cream)
-  for(const x of [633,724,815,906]){
-   const i=(x-633)/91
-   dial(x,870,41,[48+speed*.11,72,61,45+slope*50][i],100,['TQ','TEMP','FUEL','V/S'][i],20)
+  const sky='#277fb1',land='#996234',white='#e0f7ff',yellow='#ffc550'
+  for(const x of [525,830])rect(x,699,244,182,'#071317',4)
+  // Primary flight display with moving horizon, speed, altitude and heading.
+  c.save();c.beginPath();c.rect(557,711,180,134);c.clip()
+  c.translate(647,779);c.rotate(-bank);c.translate(0,slope*130)
+  rect(-175,-195,350,195,sky);rect(-175,0,350,195,land)
+  for(let i=-5;i<=5;i++){
+   const w=i===0?108:i%2?12:26
+   line(-w,i*13,w,i*13,1.5,white)
+   if(i&&i%2===0)text(Math.abs(i)*5,-38,i*13,11,white)
   }
-  for(const y of [749,815,881])dial(998,y,28,65,100,'%',25)
-  bezel(584,926,391,83)
-  for(const x of [608,951])disc(x,961,14,steel)
-  text(course,705,957,19,mint,'monospace')
-  text('ALT '+height,847,957,18,mint,'monospace')
+  c.restore()
+  for(const d of [-1,1]){
+   line(647+d*10,779,647+d*47,779,3,yellow)
+   line(647+d*10,779,647+d*10,785,3,yellow)
+   const x=647+d*91
+   rect(x-20,719,40,120,'#111a20e9')
+   for(let i=-4;i<=4;i++)line(x-d*18,779+i*13,x-d*10,779+i*13,1.5,white)
+   rect(x-23,767,46,24,black,3);text(d<0?k:height,x,779,15,white,'monospace')
+   text(d<0?'км/ч':'м',x,710,11,mint)
+  }
+  text(course,647,862,17,white,'monospace')
+  for(let i=-5;i<=5;i++)line(647+i*17,844,647+i*17,844+(i%2?4:8),1,white)
+  // Navigation and engine indications. The heading rose turns with the aircraft.
+  const x=904,y=785
+  c.save();c.translate(x,y);c.rotate(yaw)
+  for(const r of [31,59]){
+   c.beginPath();c.arc(0,0,r,0,2*PI);c.strokeStyle='#56848d';c.lineWidth=1;c.stroke()
+  }
+  for(let i=0;i<36;i++){
+   const a=i*PI/18,r=i%3?55:51
+   line(sin(a)*r,-cos(a)*r,sin(a)*60,-cos(a)*60,1.3,white)
+  }
+  for(const [i,n] of ['С','В','Ю','З'].entries())text(n,43*sin(i*PI/2),-43*cos(i*PI/2),13,white)
+  c.restore()
+  poly(yellow,x,y-13,x+7,y+10,x,y+6,x-7,y+10)
+  text(course,x,713,14,mint,'monospace')
+  text('КУРС',x,862,12,white)
+  for(const [i,caption] of ['НВ','ДВ 1','ДВ 2','ТОПЛ'].entries()){
+   const y=715+i*42
+   text(caption,993,y,12,white)
+   rect(974,y+12,90,8,'#2c444d');rect(974,y+12,[82,51+speed*.1,50+speed*.1,61][i],8,mint)
+   line(1056,y+10,1056,y+23,2,yellow)
+  }
   return
  }
  if(jet){
@@ -380,20 +510,22 @@ export function paintInstruments(c,spec,{speed,alt,yaw,bank,slope,limit,reverse}
  }
  if(s==='uaz'){
   dial(773,794,63,speed,120,'КМ/Ч',20)
-  for(const x of [651,692,862,904,945])dial(x,793,19,55,100,'',25)
+  for(const [x,value,top,label,step] of [
+   [641,68,100,'°C',20],[688,43,100,'%',25],[865,3,6,'bar',1],[913,13.8,16,'V',4],[961,0,60,'A',15]
+  ])dial(x,793,22,value,top,label,step,cream,'#ec7049')
   for(const x of [608,992])for(const y of [741,855])screw(x,y)
   return
  }
  if(s==='bus'){
-  dial(800,769,74,k,120,'КМ/Ч',10,cream,'#faf2de')
-  for(const d of [-1,1]){
-   dial(800+d*134,745,45,d<0?65:78,100,d<0?'°C':'%',20)
-   dial(800+d*137,848,45,d<0?7:6.5,10,'bar',2)
-   dial(800+d*223,775,40,d<0?24:7,30,d<0?'V':'bar',5)
-   for(let i=0;i<4;i++){
-    const x=800+d*(51+i*25)
-    disc(x,881,10,black);disc(x,881,7,i===2?'#5ea95d':'#632a22')
-   }
+  // Mechanical gearbox approximation. The simulation supplies road speed,
+  // so use the selected gear range to keep the needle near idle at rest.
+  const ratio=reverse?1:k<12?1:k<22?2:k<34?3:k<48?4:k<65?5:6
+  const revs=k===0?6:min(22,6+k*1.23/ratio)
+  dial(567,755,57,revs,30,'×100',5,cream,'#faf2de')
+  dial(960,775,76,k,90,'km/h',10,cream,'#faf2de')
+  if(reverse){
+   rect(773,791,20,27,'#d77832',2)
+   text('R',783,804,11,cream)
   }
   return
  }
@@ -410,12 +542,19 @@ export function paintInstruments(c,spec,{speed,alt,yaw,bank,slope,limit,reverse}
      if(i%10===0)text((d<0?65:2)*i/10,u-32*d,y,11,'#e3eaec')
     }
    }
+   for(let j=0;j<4;j++)line(718+j*26,696,760+j*25,835,1,'#354854')
+   line(720,816,869,704,2,'#42566c')
+   line(792,843,816,792,3,'#62b6e4')
    text('COMFORT',800,734,11,steel)
    text(course,800,806,13,'#8dc6eb');text(gear,905,763,25)
   }else{
    for(let i=0;i<60;i++){
     const a=-2+i*.065
     line(800+113*sin(a),808-103*cos(a),800+131*sin(a),808-116*cos(a),4,i<rpm*7.5?tone:i>49?'#b82e20':'#536069')
+   }
+   for(let j=0;j<=10;j++){
+    const a=-2+j*.39
+    text(j,800+98*sin(a),808-84*cos(a),11,cream)
    }
    text(gear,800,731,22,tone);text('STRADA',653,825,12,tone)
    text('×1000',952,825,12,cream)
@@ -429,14 +568,18 @@ export function paintInstruments(c,spec,{speed,alt,yaw,bank,slope,limit,reverse}
  const gap=muscle?117:van?105:volga?72:70
  const r=muscle?79:van?73:volga?62:65
  if(!muscle)bezel(580,y-86,440,174,22)
- if(muscle)for(const d of [-1,1])disc(800+d*gap,y,86,'#8f292b')
+ if(muscle)for(const d of [-1,1])disc(800+d*gap,y,86,grad(678,850,steel,black,steel))
+ if(s==='niva')for(const d of [-1,1])disc(800+d*gap,y,69,black)
  dial(800-gap,y,r,rpm,8,'×1000',1,ink)
  dial(800+gap,y,r,speed,muscle?280:van?200:volga?200:180,'км/ч',20,ink)
  if(muscle||van){
-  rect(758,y-39,84,78,black,4);text(k,800,y-9,28,ink);text('km/h',800,y+16,12,ink)
+  const display=van?'#b0e3fb':ink
+  rect(758,y-39,84,78,van?'#12344a':black,4)
+  text(k,800,y-9,28,display);text('km/h',800,y+16,12,display)
   text(gear,800,y+49,13,ink)
  }else{
   for(const d of [-1,1])for(let i=0;i<2;i++)dial(800+176*d,y+64*i-33,29,i?64:78,100,i?'%':'°C',20,ink)
+  if(volga)for(let i=0;i<6;i++)rect(694+i*38,857,26,9,i===2?'#52764e':'#3c292a',2)
  }
 }
 export function paintHub(c,spec){
@@ -459,9 +602,6 @@ export function paintHub(c,spec){
  }else if(s==='uaz'){
   disc(0,0,72,steel);disc(0,0,62,'#142d29')
   poly(steel,-94,-30,-24,-17,0,6,24,-17,94,-30,37,-1,0,27,-37,-1)
- }else if(s==='bus'){
-  disc(0,0,86,steel);disc(0,0,79,black)
-  text('Ikarus',0,0,47,cream,'Georgia')
  }else if(s==='dodge'){
   text('D O D G E',-11,0,27,'#f3f5f7')
   for(let i=0;i<2;i++)line(58+i*12,12,70+i*12,-12,8,'#e13531')

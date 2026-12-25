@@ -1,0 +1,366 @@
+/* Map layout and sizes for the shared Designsystemet components. */
+html.city-map {
+ --ds-border-radius-base: .5rem;
+ --ds-border-radius-default: var(--ds-border-radius-md);
+}
+body {
+ --map-gutter: 1rem;
+ --map-top: max(var(--map-gutter), env(safe-area-inset-top));
+ --map-right: max(var(--map-gutter), env(safe-area-inset-right));
+ --map-bottom: max(var(--map-gutter), env(safe-area-inset-bottom));
+ --map-left: max(var(--map-gutter), env(safe-area-inset-left));
+ --map-radius: var(--ds-border-radius-md);
+ --map-surface: linear-gradient(145deg, #fffef9c9, #f8f6f19e);
+ --map-tooltip: #fcfbf3ec;
+ --map-ink: #27231e;
+ --map-border: #fffef2b5;
+ --map-hover: #fffdf2aa;
+ --map-selected: #d1b579df;
+ --map-selected-ink: #241f16;
+ --map-shadow: 0 3px 14px #25201727;
+ color: var(--map-ink);
+}
+
+body.night {
+ --map-surface: linear-gradient(145deg, #252e28cb, #171c1ba8);
+ --map-tooltip: #212824ee;
+ --map-ink: #f4f0e5;
+ --map-border: #eed9ac55;
+ --map-hover: #f3dc9c28;
+ --map-selected: #eed9ac;
+ --map-shadow: 0 4px 16px #10100e55;
+}
+
+:is(aside, nav > div, #settingsButton, #info, #walkBar, dialog) {
+ color: var(--map-ink);
+ background: var(--map-surface);
+ border: 1px solid var(--map-border);
+ border-radius: var(--map-radius);
+ box-shadow: var(--map-shadow);
+ -webkit-backdrop-filter: blur(18px) saturate(125%);
+ backdrop-filter: blur(18px) saturate(125%);
+}
+
+aside, aside.hide, .ipad aside {
+ top: var(--map-top);
+ left: var(--map-left);
+ width: min(20rem, calc(100vw - var(--map-left) - var(--map-right) - 3.75rem));
+ padding: 4px;
+}
+aside header { min-height: 42px; padding-inline-start: 12px; }
+aside header h1 { font-size: clamp(1rem, 4.6vw, 1.375rem); letter-spacing: -.02em; }
+#fold { width: 42px; height: 42px; flex: none; }
+#content { margin: 4px 4px 0; }
+aside #content, aside.hide #content { scrollbar-width: thin; }
+#content::-webkit-scrollbar { display: initial; }
+
+nav {
+ --size: clamp(34px, calc((100dvh - 115px) / 9), 44px);
+ top: var(--map-top);
+ right: var(--map-right);
+ gap: 6px;
+ max-height: calc(100dvh - var(--map-top) - var(--map-bottom) - 54px);
+}
+nav > div:not(#cameraPad) {
+ padding: 2px;
+ border-radius: var(--map-radius);
+}
+nav > div:not(#cameraPad) .ds-button:is(:first-child, :last-child) {
+ border-radius: var(--map-radius);
+}
+nav #cameraPad, nav #cameraPad.guided {
+ left: var(--map-left);
+ bottom: var(--map-bottom);
+ padding: 2px;
+}
+#bar { left: calc(var(--map-left) + 146px); bottom: var(--map-bottom); }
+#settingsButton, #settingsPanel { right: var(--map-right); bottom: var(--map-bottom); }
+#settingsButton { width: 46px; height: 46px; }
+#settingsPanel {
+ border-radius: var(--map-radius);
+ max-width: calc(100vw - var(--map-left) - var(--map-right));
+ max-height: calc(100dvh - var(--map-top) - var(--map-bottom));
+}
+#settingsPanel::backdrop { background: #14203245; }
+
+:where(aside, nav, dialog, #walkBar) .ds-button {
+ --dsc-button-size: 0px;
+}
+:is(aside, nav, dialog, #walkBar) .ds-button,
+nav > div:not(#cameraPad) .ds-button,
+#cameraPad #flightGuide .ds-button,
+#settingsButton {
+ color: var(--map-ink);
+ border-radius: var(--map-radius);
+}
+:is(aside, nav, dialog, #walkBar) .ds-button,
+#cameraPad #flightGuide .ds-button {
+ background: transparent;
+ box-shadow: none;
+}
+:is(aside, nav, dialog, #walkBar) .ds-button:hover,
+#cameraPad #flightGuide .ds-button:hover,
+#settingsButton:hover, #info:hover {
+ background: var(--map-hover);
+ color: var(--map-ink);
+}
+:is(aside, nav, dialog, #walkBar) .ds-button:is([aria-pressed=true], .pressed),
+#cameraPad #flightGuide .ds-button:is([aria-pressed=true], .pressed),
+#settingsButton[aria-expanded=true], #info[aria-expanded=true] {
+ background: var(--map-selected);
+ color: var(--map-selected-ink);
+}
+:is(aside, nav, dialog, #walkBar) :is(.ds-button, .ds-input:not([type=search]), input[type=range]):focus-visible,
+#cameraPad #altitude:focus-visible, #settingsButton:focus-visible, #info:focus-visible {
+ outline: 2px solid var(--ds-color-focus-outer);
+ outline-offset: -3px;
+ box-shadow: inset 0 0 0 1px var(--ds-color-focus-inner);
+}
+:is(aside, dialog) input[type=range] { accent-color: var(--gold); }
+.toggle .ds-input { flex: none; margin: 0 0 0 auto; cursor: pointer; }
+:is(#tabs, #options, #clock, #controls > label, #favorites .row, #results .row) {
+ border-radius: var(--map-radius);
+}
+#controls > label {
+ background: var(--surface);
+ border: 1px solid var(--line);
+ margin: 8px 0 0;
+ padding: 0 12px;
+ gap: 8px;
+ color: var(--map-ink);
+ cursor: text;
+}
+#controls > label:focus-within {
+ outline: 2px solid var(--ds-color-focus-outer);
+ outline-offset: -2px;
+ box-shadow: none;
+}
+#controls > label .ds-input {
+ flex: 1;
+ min-width: 0;
+ height: 42px;
+ padding: 0;
+ border: 0;
+ background: transparent;
+ color: inherit;
+ font: inherit;
+ font-size: 14px;
+ line-height: 1.4;
+ outline: none;
+ box-shadow: none;
+}
+#controls > label .ds-input::placeholder { color: var(--map-ink); opacity: .75; }
+#graphics #quality {
+ border-color: var(--ds-color-border-default);
+ border-radius: var(--map-radius);
+ background-color: var(--paper);
+ padding-inline-end: 2.4em;
+}
+#trafficViews .ds-button {
+ width: 100%;
+ border: 1px solid var(--ds-color-border-default);
+}
+nav button::after, #settingsButton::after, #info::after, #tip, #card, #objectHint {
+ color: var(--map-ink);
+ background: var(--map-tooltip);
+ border: 1px solid var(--map-border);
+ border-radius: var(--map-radius);
+ box-shadow: var(--map-shadow);
+ -webkit-backdrop-filter: blur(16px);
+ backdrop-filter: blur(16px);
+}
+nav button::after, #settingsButton::after, #info::after, #objectHint {
+ line-height: 1.35;
+ font-size: 13px;
+ padding: 7px 10px;
+}
+#objectHint {
+ position: fixed;
+ z-index: 2;
+ max-width: min(18rem, calc(100vw - 24px));
+ overflow-wrap: anywhere;
+ pointer-events: none;
+}
+#settingsPanel { background: var(--map-tooltip); color: var(--map-ink); }
+#tags .tag:not(.street) { border-radius: var(--map-radius); }
+#tabs .ds-button[aria-pressed=true],
+#presets .ds-button[aria-pressed=true],
+#season .ds-button[aria-pressed=true],
+#options .ds-button[aria-pressed=true] {
+ background: var(--map-selected);
+ color: var(--map-selected-ink);
+}
+#settingsPanel .ds-input { --ds-color-base-default: var(--map-selected); --ds-color-base-contrast-default: var(--map-selected-ink); }
+:is(#full, #demo, #walkAudio)[aria-pressed=true] .iconOff,
+:is(#full, #demo, #walkAudio)[aria-pressed=false] .iconOn { display: none; }
+.controlIcon { display: block; flex: none; }
+nav .controlIcon { max-width: 68%; max-height: 68%; }
+#walkBar .controlIcon { width: 19px; height: 19px; }
+#cameraPad #flightGuide .controlIcon { width: 1em; height: 1em; }
+#tabs .controlIcon, #controls > label .controlIcon { width: 20px; height: 20px; }
+#walkBar:not([hidden]) { background: var(--map-surface); }
+#walkBar .ds-button { width: auto; min-width: 60px; }
+#walkBar #walkAudio { width: 42px; min-width: 42px; padding: 0; }
+#walkAudio[aria-pressed=true] { background: var(--map-hover); color: var(--map-ink); }
+
+@media (prefers-reduced-transparency: reduce) {
+ body, body.night { --map-surface: var(--paper); --map-tooltip: var(--paper); }
+}
+
+
+@media (max-width: 720px), (max-height: 540px) {
+ body { --map-gutter: .625rem; }
+ nav { --size: clamp(28px, calc((100dvh - 98px) / 9), 42px); }
+}
+@media (max-height: 460px) {
+ nav { overflow-x: hidden; }
+ nav > div { flex: none; }
+}
+@media (max-width: 540px), (max-height: 755px) {
+ #bar {
+  left: var(--map-left);
+  bottom: calc(var(--map-bottom) + 3 * clamp(28px, calc((100dvh - 98px) / 9), 44px) + 14px);
+ }
+}
+@media (max-width: 630px) {
+ body:not(.theater,.walking):has(#cameraPad.guided) #settingsButton {
+  bottom: calc(var(--map-bottom) + 3 * clamp(34px, 5.6dvh, 46px) + 36px);
+ }
+}
+@media (prefers-reduced-motion: reduce) {
+ #fold, #foldArea, nav button::after, #settingsButton::after, #info::after { transition: none; }
+}
+
+
+#info {
+ position: fixed;
+ z-index: 4;
+ right: calc(var(--map-right) + 54px);
+ bottom: var(--map-bottom);
+ width: 46px;
+ height: 46px;
+ padding: 0;
+}
+#info::after { top: auto; bottom: calc(100% + 8px); right: 0; transform: none; }
+#info:is(:hover,:focus-visible)::after { transform: none; }
+#tabs .ds-button {
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ gap: 7px;
+ padding: 0;
+ font-size: 14px;
+ line-height: 1.4;
+ letter-spacing: 0;
+}
+#tabs, #options { padding: 3px; border-radius: 8px; }
+#tabs .ds-button, #settingsPanel #options button, #settingsPanel .ds-button,
+#settingsPanel #quality, #settingsPanel #clock, #settingsPanel .toggle,
+#mapHelp .ds-button, .terrenkur-control .ds-button { border-radius: 6px; }
+#settingsPanel :is(h3, .ds-button), #mapHelp .projectLinks a {
+ display: flex; align-items: center; gap: 6px;
+}
+#settingsPanel h3, #layers h3, #routeControls h3 {
+ margin: 12px 0 6px;
+ line-height: 1.4;
+ font-size: 14px; font-weight: 600; letter-spacing: 0;
+}
+#settingsPanel #options button { height: 42px; font-size: 13px; padding-inline: 4px; }
+#settingsPanel #options svg, #settingsPanel #presets svg { width: 17px; height: 17px; }
+#settingsPanel #clock { border: 1px solid var(--line); padding: 12px; }
+#settingsPanel #presets button { flex-direction: column; gap: 4px; height: 52px; padding: 3px; font-size: 13px; }
+#settingsPanel input[type=range] { width: 100%; height: 28px; }
+#settingsPanel .toggle { padding-inline: 4px; gap: 8px; }
+#settingsPanel #traffic { padding: 0 4px; }
+#trafficViews { margin: 8px 0 14px; }
+#settingsPanel #options { margin: 6px 0; }
+#settingsPanel[open] { height: auto; min-height: min(420px, 80dvh); width: min(382px, 100vw - 2 * var(--map-gutter)); }
+#settingsBody { max-height: calc(100dvh - 156px); }
+#settingsPanel #pilot, #settingsPanel #graphics { padding: 0 4px; }
+#settingsPanel #cityLayers { margin-top: 10px; }
+#mapHelp[open] { width: min(536px, 94vw); border-radius: 12px; background: var(--map-tooltip); }
+#mapHelp .projectIntro { padding: 18px 22px; }
+#mapHelp .projectIntro h3 { margin: 0; font-size: 18px; }
+#mapHelp .projectIntro p { margin: 6px 0 14px; }
+#mapHelp .projectLinks { display: grid; gap: 8px; }
+#mapHelp .projectLinks a { font-size: 14px; min-height: 30px; }
+#mapHelp .projectLinks .controlIcon { width: 18px; height: 18px; }
+#mapHelp details { border-top: 1px solid var(--line); }
+#mapHelp summary { font-size: 15px; }
+.terrenkur-control { padding: 0 2px 8px; border-bottom: 1px solid var(--line); }
+.routeActions, .terrenkur-details { display: flex; gap: 6px; align-items: center; }
+.routeActions button { flex: 1; height: 34px; border: 1px solid var(--line); font-size: 13px; padding: 3px; }
+.routeActions button[disabled] { opacity: .55; cursor: default; }
+.routeList { display: grid; grid-template-columns: minmax(0,1fr); gap: 2px; padding-top: 6px; }
+.routeList .ds-button {
+ width: 100%; height: auto; min-width: 0; justify-items: start;
+ display: grid; align-items: center; grid-template-columns: 18px minmax(0,1fr) auto;
+ gap: 8px; padding: 4px 8px; min-height: 34px; text-align: left;
+ font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums;
+}
+.routeList .ds-button i { height: 7px; width: 18px; border: 1px solid #3c3832aa; border-radius: 2px; }
+.routeList .ds-button span:last-child { font-size: 13px; font-weight: 500; white-space: nowrap; }
+.terrenkur-details { flex-wrap: wrap; padding-top: 5px; font-size: 13px; }
+.terrenkur-details .ds-button { width: auto; white-space: nowrap; padding: 4px 8px; height: 32px; border: 1px solid var(--line); }
+.terrenkur-details a { color: inherit; padding: 5px; text-underline-offset: 3px; }
+#cameraPad.guided #flightGuide { gap: 4px; padding: 6px; }
+#cameraPad.guided #flightGuide > * { left: 0; }
+#cameraPad.guided #flightGuide .ds-button { border-radius: 6px; }
+#cameraPad #flightGuide .ds-button .controlIcon { width: 17px; height: 17px; }
+#cameraPad #flightGuide kbd { font-size: 12px; font-weight: 650; }
+#cameraPad #throttle {
+ display: grid; justify-items: center; gap: 1px; padding: 0; line-height: 1;
+ font-variant-numeric: tabular-nums; font-size: 12px;
+}
+#throttle .controlIcon { width: 15px; height: 15px; }
+#throttle span { font-size: 10px; font-weight: 500; }
+nav #cameraPad.guided>#altitude {
+ left: calc(100% + 8px); width: calc(100% + 2px); gap: 5px;
+ text-transform: none; letter-spacing: 0; font-size: 12px;
+}
+#altitude .controlIcon { width: 20px; height: 20px; }
+#altitude i { height: 42%; margin: 0; }
+#cameraPad #altitude strong { font: 600 20px/1.1 'Segoe UI', sans-serif; font-variant-numeric: tabular-nums; }
+body:has(#cameraPad.guided) #bar { left: var(--map-left); bottom: calc(var(--map-bottom) + 3 * clamp(34px, 5.6dvh, 46px) + 34px); }
+@media(max-width: 420px) {
+ #settingsPanel #options button { flex-direction: column; gap: 3px; height: 50px; font-size: 12px; }
+ #settingsPanel #presets button { font-size: 12px; }
+ #settingsPanel #presets { gap: 1px; }
+ #mapHelp .projectIntro { padding: 14px 16px; }
+ .routeList .ds-button { gap: 5px; padding-inline: 4px; font-size: 13px; }
+ .routeList .ds-button span:last-child { font-size: 12px; }
+ #tabs .ds-button, #controls > label .ds-input { font-size: 13px; }
+ #controls > label { padding-inline: 8px; gap: 6px; }
+ .routeList .ds-button span { line-height: 1.2; }
+ .routeList .ds-button { grid-template-columns: 14px minmax(0,1fr) auto; }
+ .routeList .ds-button i { width: 14px; }
+ .terrenkur-details { gap: 2px; }
+ #routeControls .terrenkur-details a { padding: 5px 0; }
+ #routeControls .terrenkur-details .ds-button { padding: 3px 6px; }
+ #routeControls .routeActions .ds-button { font-size: 12px; }
+}
+@media(max-height: 365px) {
+ #info { right: calc(var(--map-right) + 88px); width: 42px; height: 42px; }
+}
+@media(max-width: 630px) {
+ body:not(.theater,.walking):has(#cameraPad.guided) #info {
+  bottom: calc(var(--map-bottom) + 3 * clamp(34px, 5.6dvh, 46px) + 36px);
+ }
+ #cameraPad #flightGuide .ds-button .controlIcon { width: 13px; height: 13px; }
+ #cameraPad #flightGuide kbd { font-size: 10px; }
+ #cameraPad #altitude strong { font-size: 16px; }
+ #altitude .controlIcon, #throttle .controlIcon { display: none; }
+ nav #cameraPad.guided>#altitude { font-size: 10px; }
+}
+
+#routeOverlay { pointer-events: none; }
+#routeOverlay[hidden] { display: none; }
+.routeActions button, .terrenkur-details .ds-button { min-width: 0; }
+#routeControls .routeList button { min-height: 36px; }
+#routeControls .routeList button[aria-pressed=true] { background: var(--map-selected); }
+#routeControls .routeActions button:disabled { background: transparent; opacity: .58; }
+#routeControls .routeList button span:first-of-type { min-width: 0; }
+#routeControls .terrenkur-details { justify-content: space-between; }
+#routeControls .terrenkur-details a { font-size: 12px; }
+#routeControls .terrenkur-details button { font-size: 12px; }
+#settingsPanel #options .ds-button { flex: 1; }

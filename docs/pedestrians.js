@@ -1,12 +1,12 @@
-import {pedestrianSpacing} from './pedestrianSpacing.js?v=2'
-import {pedestrianContacts} from './pedestrianContacts.js?v=1'
+import {pedestrianSpacing} from './pedestrianSpacing.js?v=356'
+import {pedestrianContacts} from './pedestrianContacts.js?v=356'
 import {crossingLights} from './walk-signals.js?v=2'
 import {carriageway,crosswalks,stepCrossing} from './crosswalks.js?v=8'
 import * as T from './three.module.min.js'
 
 import {party,companion} from './companions.js?v=5'
 import {crowd,decodeWalks} from './walkers.js?v=2'
-import {readAsset} from './asset-store.js?v=1'
+import {readAsset} from './asset-store.js?v=20'
 
 const {abs,cos,sin,hypot,min,max,floor,ceil,PI}=Math
 const clamp=(x,a,b)=>max(a,min(b,x))
@@ -154,7 +154,7 @@ export function crowdDensity(records=[]){
  }
 }
 export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,control,zebras=[],benches=[],vehicle,records){
- const density=crowdDensity(records)
+ const density=records?crowdDensity(records):()=>1
  let closePeople
  // The map remains usable on slow connections or a failed model request.
  const ready=typeof window==='undefined'?null:readAsset(new URL('./walk.bin?v=1',import.meta.url))
@@ -461,7 +461,7 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,contr
   }
   this.active=closePeople?.finish()||bodies.visible
  }
- return {update,ready,enabled:true,active:false,
+ return {update,ready,roads,enabled:true,active:false,
   blocked(x,z,feet,from){return this.enabled&&contacts.blocked(x,z,feet,from)},
   speaker:contacts.speak}
 }

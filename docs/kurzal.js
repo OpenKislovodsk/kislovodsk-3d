@@ -233,7 +233,13 @@ function northSpan(height,roads){
 
 export function kurzalDecks(height,roads){
  const north=northSpan(height,roads)
- return {at(x,z,margin=0){
+ return {
+  // Only the abutments and approaches obstruct vehicles below the span.
+  underpass(x,z){
+   const deck=north.at(x,z,.7)
+   return !!deck&&deck.y-ground(height,x,z)>4.35
+  },
+  at(x,z,margin=0){
   // The other footbridge crosses the promenade at roof height. Leave
   // the pedestrian corridor beneath it open in the ground clearance grid.
   if(x>-43&&x< -31&&z> -100&&z< -91){

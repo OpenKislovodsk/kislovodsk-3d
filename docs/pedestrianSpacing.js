@@ -77,7 +77,13 @@ export function pedestrianSpacing(){
  function update(t,people,player,surface,vehicle=()=>false){
   dt=previous==null?0:max(0,min(.13,t-previous))
   previous=t;frame++;grid.clear()
-  if(player)add({x:player.x,y:player.y,z:player.z,radius:.36,player:true})
+  if(player?.half){
+   const steps=Math.ceil(player.half*2)
+   for(let i=0;i<=steps;i++){
+    const offset=player.half*(2*i/steps-1)
+    add({x:player.x+player.dx*offset,z:player.z+player.dz*offset,y:player.y,radius:player.w,player:true})
+   }
+  }else if(player)add({x:player.x,y:player.y,z:player.z,radius:.36,player:true})
   for(const w of people){
    if(w.seated){
     w.available=!vehicle(w.x,w.z,w.y,.46)

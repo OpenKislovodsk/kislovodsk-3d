@@ -1,14 +1,16 @@
+import {t,speedLimit} from './language.js?v=4'
+import {driverPlates} from './vehicle-details.js?v=376'
 import * as T from './three.module.min.js'
-import {readAsset} from './asset-store.js?v=1'
-import {carGeometry} from './vehicles.js?v=21'
-import {traveller} from './travellers.js?v=205'
-import {animateVehicleWheels,bindVehicleWheels} from './vehicle-wheels.js?v=1'
+import {readAsset} from './asset-store.js?v=20'
+import {carGeometry} from './vehicles.js?v=377'
+import {traveller} from './travellers.js?v=372'
+import {animateVehicleWheels,bindVehicleWheels} from './vehicle-wheels.js?v=369'
 import {articulateIkarus,bindIkarusWheels,ikarusModel,paintIkarus} from './ikarus.js?v=2'
 import {services} from './serviceVehicles.js?v=5'
 
 // Dimensions are taken from the traffic fleet. Limits are game settings in km/h.
 export const cars=[
- ['Нива ВАЗ-2121',120,1.31,['niva',3.8,1.65,1.7],'horn-niva'],
+ ['Нива ВАЗ-2121',120,1.31,['niva',3.74,1.58,1.57],'horn-niva'],
  ['ВАЗ-2101',120,1.12,['VAZ-2101',4.07,1.36,1.65],'horn-lada'],
  ['Волга ГАЗ-3110',140,1.16,['Volga-3110',4.87,1.42,1.8],'horn-volga'],
  ['BMW X5',180,1.32,['BMW_X5_2020_e0cb9b7d5f',4.32,1.55,2.02],'horn-bmw'],
@@ -19,11 +21,16 @@ export const cars=[
  ['Икарус-280',80,2.12,ikarusModel,'horn-ikarus']
 ].map(([label,limit,eye,spec,horn])=>{
  const [key,length,height,width]=spec
- return {label,limit,eye,spec,horn,key,length,height,width}
+ const file=key==='Ikarus-280'?'yard/Ikarus-280':key==='minibus'?'GAZelle-Next':key==='niva'?'Lada-Niva':key
+ return {label,limit,eye,spec,horn,key,length,height,width,file}
 })
 
 export function drivingModel(car,bytes){
- if(car.key==='niva')return traveller('niva')
+ if(car.key==='niva'&&!bytes){
+  const model=traveller('niva')
+  driverPlates(model.body,car)
+  return model
+ }
  const bus=car.key==='Ikarus-280',geometry=carGeometry(bytes)
  if(bus)paintIkarus(geometry)
  const paint=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
@@ -32,6 +39,7 @@ export function drivingModel(car,bytes){
  mesh.rotation.y=Math.PI
  mesh.scale.setScalar(car.length)
  body.add(mesh)
+ const rearPlate=driverPlates(body,car,geometry)
  const wheels=bus?bindIkarusWheels(geometry):bindVehicleWheels(geometry,car.spec)
  function attribute(name){
   const a=new T.InstancedBufferAttribute(new Float32Array(1),1)
@@ -48,6 +56,7 @@ export function drivingModel(car,bytes){
   if(bend){
    angle+=(-turn*Math.min(.68,Math.abs(travel)/Math.max(.001,dt)*.09)-angle)*(1-Math.exp(-dt*3))
    bend(angle)
+   rearPlate?.(angle)
   }
  }}
 }
@@ -93,23 +102,22 @@ export function garage(gl,$){
   const b=document.createElement('button'),canvas=document.createElement('canvas')
   canvas.width=360;canvas.height=180;canvas.setAttribute('aria-hidden','true')
   const name=document.createElement('span'),info=document.createElement('small')
-  name.textContent=car.label;info.textContent='Загрузка…'
+  name.textContent=t(car.label);info.textContent=t('Загрузка…')
   b.append(canvas,name,info);b.type='button';b.disabled=true
   b.dataset.car=car.key;b.setAttribute('aria-pressed','false')
   grid.append(b)
   async function load(){
    if(models.has(car)||b.dataset.loading)return
    b.dataset.loading='true';b.disabled=true
-   info.textContent='Загрузка…'
+   info.textContent=t('Загрузка…')
    try{
-    const file=car.key==='Ikarus-280'?'yard/Ikarus-280':car.key==='minibus'?'GAZelle-Next':car.key
-    const bytes=car.key==='niva'?null:await readAsset(new URL('./cars/'+file+'.glb?v=12',import.meta.url))
+    const bytes=await readAsset(new URL('./cars/'+car.file+'.glb?v=12',import.meta.url))
     const model=drivingModel(car,bytes)
     model.body.updateMatrixWorld(true)
     preview(gl,model,canvas)
-    models.set(car,model);info.textContent='до '+car.limit+' км/ч'
+    models.set(car,model);info.textContent=speedLimit(car.limit)
    }catch(error){
-    info.textContent='Загрузить ещё раз';console.warn(car.label,error)
+    info.textContent=t('Загрузить ещё раз');console.warn(car.label,error)
    }finally{delete b.dataset.loading;b.disabled=false}
   }
   b.onclick=e=>{
@@ -119,12 +127,20 @@ export function garage(gl,$){
   return {b,load}
  })
  return {
+  async select(car){
+   const button=buttons[cars.indexOf(car)]
+   if(!button)return false
+   await button.load()
+   if(!models.has(car))return false
+   selected=car
+   return true
+  },
   get car(){return selected},
   get model(){return models.get(selected)},
   show(){for(const {load} of buttons)load()},
   mark(active){
    $('#chooseCar').setAttribute('aria-pressed',String(active))
-   $('#carLabel').textContent=active?selected.label:'Автомобиль'
+   $('#carLabel').textContent=t(active?selected.label:'Автомобиль')
    buttons.forEach(({b},i)=>b.setAttribute('aria-pressed',String(active&&cars[i]===selected)))
   }
  }

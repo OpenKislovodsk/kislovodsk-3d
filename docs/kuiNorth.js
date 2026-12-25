@@ -58,26 +58,6 @@ export function kuiNorth(art,height,r,p,b,lamps=[]){
  post.cyl(0,1.18,0,.073,3.35,iron)
  for(const [x,w,col] of [[0,.73,iron],[-.04,.69,'#faf8ed'],[-.07,.53,'#ffc334']])
   post.box(x,2.74,0,w,w,.05,col,PI/2,PI/4)
- // Window bays on the long north face of no. 81.
- const line=b[2405][5],angle=atan2(line[31]-line[1],line[30]-line[0])
- let base=0
- for(let i=0;i<line.length-2;i+=2)base+=height(line[i],line[i+1])
- base/=line.length/2-1
- for(const u of [6,17,31,42]){
-  const x=line[0]+u*cos(angle),z=line[1]+u*sin(angle)
-  const q=art.place(x,base,z,angle)
-  for(let j=0;j<5;j++){
-   const y=1.68+3*j
-   if(base+y-1.1<height(x,z))continue
-   q.box(0,y-.98,-.63,3.47,.19,1.41,'#b5aa90')
-   q.box(0,y-.46,-1.24,3.35,.92,.13,cream)
-   for(const side of [-1,1])q.box(1.59*side,y-.46,-.62,.12,.92,1.23,cream)
-   if(j!==0){
-    q.box(0,y+.73,-1.21,3.24,1.41,.12,'#526670')
-    for(const side of [-1,0,1])q.box(1.54*side,y+.73,-1.29,.09,1.55,.08,'#eee6da')
-   }
-  }
- }
  art.level('land',500)
  for(const [start,end,d,step] of [[19,66,15,8],[69,101,10.6,7],[104,187,11.85,7],[204,281,11.9,8.3],[147,186,6.7,9],[206,220,6.64,8],[238,262,6.69,8],[186,228,-6.57,7]]){
   for(let s=start;s<end;s+=step){

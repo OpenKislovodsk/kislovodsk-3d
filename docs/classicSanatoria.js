@@ -2,7 +2,8 @@
 // Кавказ: https://kislovodsk-kavkaz.ru/infrastructure/raspolozhenie/
 // Родина: https://travelata.ru/russia/kislovodsk/hotels/rodina-rodina-pansionat-7b6affe.html
 // Смена: https://www.kurort26.ru/sanatorium/kislovodsk/smena/gallery/
-// Кисловодск: https://etoretro.ru/pic60040.htm
+// https://sanatorex.ru/hotels/smena-kislovodsk/gallery
+// Кисловодск: https://etoretro.ru/pic99033.htm
 // Самара: https://kislovodsk.info/trip/sanatorij-samara-kislovodsk/
 import {terrainSurface} from './clearance.js?v=116'
 
@@ -13,14 +14,14 @@ const specs={
  1735:[3,11.7,'e8d6b1','8b8271'],1742:[2,7.45,'e7cfa6','a9875e'],
  2830:[1,4.6,'dfc8a6','786f68'],2836:[1,4.6,'dfc8a6','786f68'],
  12646:[4,15.3,'e9bf8b','8b7863'],3343:[3,11.7,'eee0b7','847e72'],2761:[3,11.3,'f0d19c','9c7758'],
- 1637:[3,11.9,'e8d2af','8f7262'],1632:[3,11.25,'f1d196','9e7661'],3827:[2,7.9,'ebcca4','a4785e'],
- 1623:[4,15.6,'ece8dd','a3a39b'],3562:[5,17.3,'ece6d8','7b817c'],
+ 1637:[3,11.9,'efdac2','86664c'],1632:[3,11.25,'ecd5ba','9e7661'],3827:[2,7.9,'f4e4cc','a4785e'],
+ 1623:[4,15.6,'e7e5dc','a3a39b'],3562:[5,17.3,'ece6d8','7b817c'],
  3558:[2,7.75,'efdcb6','905a43'],3559:[2,7.75,'e9d1af','865d47'],
  3560:[2,7.6,'e5d7bd','917867'],3561:[2,7.6,'e9d4b3','867b6e']
 }
 const views=[
  ['r37',-103,1054,144,1.14,.39,18],['r55',575,-349,148,.52,.39,16],
- ['r58',860,-288,142,.14,.41,13],['r59',1029,-265,145,.11,.41,17],
+ ['r58',860,-288,142,-.25,.41,13],['r59',1029,-265,145,.11,.41,17],
  ['r51',-738,-112,107,1.06,.39,19]
 ]
 export function prepareClassicSanatoria(city,atlas,places){
@@ -180,6 +181,132 @@ function garden(art,height,x,z,a){
  }
 }
 
+// The two-storey pavilion has a glazed vestibule with arched transoms
+// and a shallow canopy bearing on slender, forked supports.
+function smenaHall(face,h,height){
+ const [x,y,z]=face.world(0,0,2)
+ const ground=terrainSurface(height,x,z)-y
+ const porch=face.frame(-5.04,ground+.3,0)
+ porch.box(0,-.2,1.8,9.96,.4,3.7,cream)
+ porch.box(0,1.71,.76,7.42,3.44,1.52,ivory)
+ arched(porch.frame(0,0,1.52),0,1.74,6.86,3.44)
+ for(let i=-3;i<=3;i++)porch.box(i*.87,1.62,1.89,.072,3.26,.09,ivory)
+ porch.box(0,1.98,1.89,6.77,.1,.12,ivory)
+ porch.box(0,3.71,1.75,10.32,.28,4.28,ivory)
+ porch.box(0,3.9,1.75,10.51,.14,4.36,'#a78e75')
+ for(const side of [-1,1]){
+  const u=side*4.12
+  porch.cyl(u,1.51,3.35,.25,3.02,ivory)
+  for(const k of [-1,1])porch.rod(u,2.55,3.35,u+k*.83,3.59,3.35,.17,ivory)
+  porch.rod(u,2.59,3.35,u,3.59,2.48,.15,ivory)
+ }
+ for(let i=0;i<11;i++)porch.part('cup',1.37+i*.34,.44,3.42,.23,.81,.23,ivory)
+ porch.box(3.07,.88,3.42,3.71,.11,.24,ivory)
+ for(let j=0;j<3;j++)porch.box(-1.15,-.08-j*.1,3.84+j*.32,4.37,.21,.35,cream)
+ const bay=face.frame(4.49,0,0)
+ bay.box(0,h*.51,.95,6.94,.31,2.09,ivory)
+ for(const side of [-1,1])bay.rod(side*3.14,h*.39,.08,side*3.14,h*.49,1.91,.21,ivory)
+ bay.box(0,h*.64,1.94,6.92,.062,.09,ivory)
+ for(let i=0;i<=20;i++)bay.box((i-10)*.34,h*.58,1.94,.045,.92,.062,ivory)
+ for(let i=-2;i<=2;i++)bay.rod(i*1.6,h-.72,0,i*1.6,h-.89,2.33,.067,iron)
+ bay.box(0,h-.79,1.1,6.86,.11,2.34,ivory)
+}
+
+function smenaGallery(face,length,h){
+ const count=round(length/4.65),pitch=length/count
+ for(let j=0;j<count;j++){
+  const x=(j+.5-count*.5)*pitch
+  window(face,x,1.97,pitch*.76,2.57,j%4===0?1:0)
+  for(const y of [h/3,h*2/3]){
+   face.box(x,y+.18,1.1,pitch+.04,.36,2.25,ivory)
+   face.box(x,y+1.79,.1,pitch*.67,2.58,.17,blue)
+   face.box(x,y+1.79,.22,.09,2.58,.1,ivory)
+   face.box(x-pitch/2,y+h/6,2.19,.26,h/3,.26,ivory)
+   for(let k=0;k<=10;k++){
+    const u=k/10-.5
+    const v=.72+.55*cos(PI*u)
+    face.box(x+u*pitch,y+(v+.3)/2,2.21,.052,v-.3,.055,iron)
+    if(k<10){
+     const next=.72+.55*cos(PI*(u+.1))
+     face.rod(x+u*pitch,y+v,2.21,x+(u+.1)*pitch,y+next,2.21,.065,iron)
+    }
+   }
+  }
+ }
+ face.box(0,h-.14,1.11,length+.4,.34,2.32,ivory)
+ roofRail(face,length,h)
+}
+
+// The rounded corner is part of the central projection. Its long windows
+// and relief panel sit between the two stacks of side balconies.
+function smenaTower(face,h){
+ const tower=face
+ tower.box(0,h/2,.94,7.46,h,1.93,'#ead3bd')
+ for(const side of [-1,1]){
+  tower.cyl(side*3.68,h/2,.82,1.85,h,'#ebd5c2')
+  tower.cyl(side*3.68,h-.2,.82,2.13,.29,ivory)
+  tower.cyl(side*3.68,h+.1,.82,2.29,.32,wood)
+  tower.box(side*3.68,h*.8,1.79,.18,h*.39,.17,ivory)
+  for(const y of [h*.33,h*.68]){
+   const balcony=tower.frame(side*5.31,y,.12)
+   balcony.box(0,0,.61,2.98,.29,1.48,ivory)
+   balcony.box(0,.91,1.33,2.91,.09,.09,iron)
+   for(let i=-5;i<=5;i++)balcony.box(i*.26,.52,1.33,.045,.82,.06,iron)
+   for(const s of [-1,1])balcony.box(s*1.41,.92,.63,.06,.08,1.49,iron)
+  }
+  tower.box(side*3.68,h*.42,1.79,.18,h*.39,.17,ivory)
+ }
+ for(const y of [h*.27,h*.9])tower.box(0,y,1.93,7.66,.17,.24,ivory)
+ tower.box(0,h-.2,1.03,7.72,.4,2.29,ivory)
+ tower.box(0,h+.12,1.04,7.85,.3,2.38,wood)
+ for(let i=0;i<3;i++)window(tower.frame(0,0,1.88),0,(i+.53)*h/3,i===0?1.89:2.62,i===0?1.64:2.24,0)
+ tower.box(0,h*.65,1.98,2.53,1.2,.17,'#afa08a')
+ for(let i=0;i<6;i++){
+  const a=i*PI/3
+  tower.part('orb',.48*cos(a),h*.65+.32*sin(a),2.13,.62,.25,.15,'#817365',0,a)
+ }
+}
+
+function roofRail(face,length,h){
+ const count=max(1,round(length/2.8))
+ for(let i=0;i<=count;i++)face.box(length*(i/count-.5),h+.53,.13,.05,.89,.055,iron)
+ for(const y of [.52,.94])face.box(0,h+y,.13,length,.06,.06,iron)
+}
+
+function kislovodskFront(face,length,h,n,i){
+ const count=max(1,round(length/3.7)),pitch=length/count
+ const front=i>=15&&i<=28
+ // The wings form a continuous arcade on the garden side.
+ face.box(0,.45,.06,length,.91,.18,'#999080')
+ for(let floor=0;floor<n;floor++){
+  const y=floor*h/n
+  face.box(0,y+.2,.19,length+.1,.33,.46,ivory)
+  for(let j=0;j<count;j++){
+   const x=(j+.5-count/2)*pitch
+   if(i===20)continue
+   if(front&&floor>0){
+    face.box(x,y+1.76,.09,pitch-.19,2.76,.14,blue)
+    face.box(x,y+1.75,.19,.07,2.71,.1,ivory)
+    face.box(x,y+.14,1.11,pitch+.11,.28,2.19,ivory)
+    face.box(x,y+.74,2.16,pitch+.11,.99,.19,'#e3ded1')
+    face.box(x,y+1.25,2.19,pitch+.1,.066,.18,ivory)
+    face.box(x-pitch/2,y+1.98,1.07,.24,3.75,2.16,ivory)
+   }else window(face,x,y+1.96,pitch*.64,2.27,(j+floor)%5===0?1:0)
+  }
+ }
+ face.box(0,h-.12,.11,length+.14,.35,.65,ivory)
+ face.box(0,h+.19,.34,length+.13,.28,.89,'#ddd9ce')
+ roofRail(face,length,h+.27)
+ if(front&&i!==20){
+  face.box(0,h+1.94,.28,length+.16,.42,.74,ivory)
+  for(let j=0;j<=count;j++)face.box((j/count-.5)*length,h+1.01,.29,.34,1.65,.59,ivory)
+ }
+ if(i===19||i===21){
+  const u=i===19?length/2-1.16:1.16-length/2
+  for(let j=-1;j<=1;j++)face.box(u+j*.72,h*.54,1.36,.36,h+1.6,2.87,ivory)
+ }
+}
+
 function draw(art,entry,b,id,base,top,height){
  const n=b[2],h=top-base,code=entry.rec.code
  const poly=b[5]
@@ -190,11 +317,28 @@ function draw(art,entry,b,id,base,top,height){
   const face=art.place((x+u)/2,base,(z+v)/2,atan2(z-v,x-u))
   const fixed=id===1623
   const main=id===1722&&i===3||id===12646&&i===8||id===1637&&i===8||id===3562&&i===1
-  const balconies=fixed||id===1729||id===3562||id===1632||id===1637||id===12646
-  const archedRows=id===1632?[1,2]:id===12646&&[8,18,23,29,34].includes(i)?[0]:[]
-  arcade(art,face,len,h,n,{archedRows,curve:id===12646||id===3562,
-   balcony:balconies&&len>12,entry:main?4.5:0,band:fixed?ivory:code==='r37'||code==='r55'||code==='r58'?sand:cream,
-   glassWall:fixed,light:fixed||id===1632})
+  const balconies=id===1729||id===3562||id===1637||id===12646
+  const archedRows=id===12646&&[8,18,23,29,34].includes(i)?[0]:[]
+  if(id===1632&&i===1)smenaGallery(face,len,h)
+  else if(id===1637&&i===6){
+   smenaTower(face,h)
+   for(const side of [-1,1]){
+    const x=side*(len/2-1.78)
+    for(let k=0;k<3;k++){
+     window(face,x,(k+.53)*h/3,1.32,2.49,0)
+     if(k)rail(face,x,k*h/3+.14,3.26,false)
+    }
+   }
+   roofRail(face,len,h)
+  }
+  else if(fixed)kislovodskFront(face,len,h,n,i)
+  else{
+   arcade(art,face,len,h,n,{archedRows,curve:id===12646||id===3562,
+    balcony:balconies&&len>12,entry:main?4.5:0,band:code==='r37'||code==='r55'||code==='r58'?sand:cream,
+    light:id===1632})
+   if(id===3827||id===1637)roofRail(face,len,h)
+   if(id===3827&&i===2)smenaHall(face,h,height)
+  }
   if(main){
    const name=code==='r37'?'САНАТОРИЙ КАВКАЗ':code==='r55'?'РОДИНА · 1 КОРПУС':code==='r58'?'СМЕНА':'САМАРА'
    if(id===3562){
@@ -222,13 +366,6 @@ function draw(art,entry,b,id,base,top,height){
    face.box(0,h+.38,.54,10.91,.88,1.36,ivory)
    for(let j=0;j<8;j++)face.box((j-3.5)*1.35,h+.24,1.2,.45,.49,.15,sand)
   }
-  if(id===1637&&i===5){
-   const corner=face.frame(4.87,0,.7)
-   corner.cyl(0,h/2,0,3.58,h+.1,cream)
-   corner.cyl(0,h+.1,0,3.95,.35,ivory)
-   corner.part('spire',0,h+1.1,0,4.28,1.97,4.28,'#a06d4d')
-   for(let i=0;i<3;i++)window(corner.frame(0,0,1.8),0,(i+.52)*h/3,1.03,2.13,i%2)
-  }
   if(fixed&&i===20){
    for(let k=0;k<n;k++){
     face.box(0,(k+.5)*h/n,.38,11.38,3.19,.58,blue)
@@ -237,12 +374,17 @@ function draw(art,entry,b,id,base,top,height){
    }
    const [x,,z]=face.world(0,0,2.67)
    const y=terrainSurface(height,x,z)-base
-   face.sign(0,y+3.08,1.08,9.68,1.23,'КИСЛОВОДСК',iron,ivory,true)
+   face.sign(0,y+3.63,3.26,9.68,1.23,'КИСЛОВОДСК','#963f32',ivory,true)
    face.box(0,y+3.74,1.6,14.04,.31,3.23,ivory)
    for(const side of [-1,1])face.cyl(side*5.88,y+1.78,2.83,.54,3.64,ivory)
    face.box(0,y+1.34,.08,10.03,3.02,.48,blue)
    for(let j=-3;j<=3;j++)face.box(j*1.47,y+1.42,.33,.087,3.03,.16,ivory)
    for(let j=0;j<7;j++)face.box(0,y+.64-j*.11,1.15+j*.37,11.45,.4,.42,cream)
+   for(const side of [-1,1]){
+    face.box(side*6.6,h*.5,.44,.7,h+.25,1.29,ivory)
+    face.box(side*6.6,h+1.2,.44,.7,2.26,1.29,ivory)
+   }
+   face.box(0,h+2.06,.38,14,.36,.91,ivory)
   }
  }
 }
@@ -264,7 +406,8 @@ export function classicSanatoriumFacade(art,entry,b,id,base,top,height){
   for(const [x,z] of [[571,-316],[579,-307],[573,-302],[565,-306],[587,-305]])landscape(art,height,x,z,1.23)
  }
  if(id===1637){
-  court(art,height,868,-287,.25,6.7,9.3)
+  court(art,height,881.4,-287.9,-.245,6.7,9.3)
+  court(art,height,838,-296,.245,3.6,28.8)
   art.level('land',820)
   for(const [x,z] of [[850,-282],[865,-279],[897,-275]]){
    const f=art.place(x,terrainSurface(height,x,z),z,.25)
@@ -277,6 +420,10 @@ export function classicSanatoriumFacade(art,entry,b,id,base,top,height){
    f.box(0,2.32,0,2.82,.18,1.65,x===865?'#b84b43':'#426693')
   }
   for(const [x,z] of [[854,-293],[843,-297],[835,-303],[847,-289],[852,-278]])landscape(art,height,x,z,1.09)
+  for(const [x,z] of [[831,-308],[823,-303],[826,-289],[846,-302],[845,-288]]){
+   const tree=art.place(x,terrainSurface(height,x,z),z)
+   tree.part('orb',0,2.16,0,1.72,4.14,1.75,'#35543c')
+  }
  }
  if(id===1623){
   court(art,height,1035,-221,.12,13.2,22.6)

@@ -145,7 +145,7 @@ export function canopyGeometry(kind,detailed){
  return geometry
 }
 
-export function canopyBatches(batch,mobile){
+export function canopyBatches(batch,mobile,leafMaterial=foliage){
  const meshes=[],speciesMeshes=new Map()
  const material=new T.MeshLambertMaterial({vertexColors:true})
  material.onBeforeCompile=s=>{
@@ -161,7 +161,7 @@ export function canopyBatches(batch,mobile){
   const near=batch(canopyGeometry(kind,true),material,mobile?144:336)
   const medium=batch(canopyGeometry(kind,false),material,2400)
   near.name=kind;medium.name=kind+' · средний план'
-  const distant=batch(crownMesh(kind),foliage(kind,938+species.indexOf(kind)),10000)
+  const distant=batch(crownMesh(kind),leafMaterial(kind,938+species.indexOf(kind)),10000)
   distant.name=kind+' · дальний план'
   meshes.push(near,medium,distant);speciesMeshes.set(kind,[near,medium,distant])
  }

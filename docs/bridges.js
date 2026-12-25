@@ -4,7 +4,7 @@ import {yanRails} from './yanBridge.js?v=1'
 import {overpassRails} from './northExit.js?v=1'
 import {podkumokRails} from './podkumok.js?v=2'
 import {squareSurface} from './liebknecht.js?v=3'
-import {castleCrossings} from './castleGorge.js?v=1'
+import {castleCrossings} from './castleGorge.js?v=2'
 import * as T from './three.module.min.js'
 
 const {abs,min,max,hypot,ceil,floor,atan2,cos,sin,PI}=Math
@@ -146,6 +146,11 @@ export function crossings(map){
      const cross=abs(det)/(L*hypot(r.dx,r.dz))
      const X=x+f*u,Z=z+f*v
      if(cross<.58||Z< -7300||Z>6250||abs(X)>6800)continue
+     // These decks and railings are built in birchSpan and birchRavine.
+     if(r.name==='Берёзовая'&&X< -740&&Z>820&&Z<1120)continue
+     // The gorge tracks have fords. Only the mapped footbridges have decks.
+     if(!road&&r.name==='Берёзовая'&&Z>1400&&hypot(X+2121,Z-2085)>6)continue
+     if(!road&&r.name==='Аликоновка'&&X< -4500&&hypot(X+5979,Z-695)>6)continue
      // Kirova spans the Berezovaya on one continuous paved deck.
      // Separate inferred bridges put railings between the traffic lanes.
      if(r.name==='Берёзовая'&&abs(X+301)<6&&abs(Z+590)<22){

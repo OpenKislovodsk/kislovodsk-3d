@@ -18,7 +18,7 @@ export function prepareLake(city){
  for(const i of [15587,15589]){const a=city.b[i][5];a[5]-=3.8;a[7]-=3.8}
  for(let i=15587;i<=15591;i++){city.b[i][1]=19.2;city.b[i][2]=6}
 }
-export const lakeRoof=Object.fromEntries(Object.keys(lakeWall).map(i=>[i,'#58453e']))
+export const lakeRoof=Object.fromEntries([...Object.keys(lakeWall),15584,15585,15586].map(i=>[i,'#58453e']))
 const redBays=[-1900,-1893,-1829,-1822,-1797,-1760,-1749,-1696,-1689,-1640,-1633,-1626,-1603]
 const shopBays=[-1273,-1269.6,-1266.2,-1262.8,-1259.4,-1256,-1252.6,-1249.2,
  -1240,-1236.6,-1233.2,-1229.8,-1226.4,-1223,-1219.6,-1216.2,-1212.8,-1209.4,

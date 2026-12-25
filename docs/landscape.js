@@ -3,13 +3,26 @@ import * as T from './three.module.min.js'
 
 // Copernicus Sentinel-2 L2A, S2A_38TLP_20250823_0_L2A. Grid spans 32 by 40 km.
 // Fine-scale albedo from Poly Haven, aerial_grass_rock and rocky_terrain_02.
-export function landscape(ground,near,hills,refresh){
+export function landscape(ground,near,hills,refresh,compact=false,westPass=null,resorts=null){
  const loader=new T.TextureLoader()
  const regionReady={value:0},detailReady={value:0}
  function load(name,repeat){
   const tx=loader.load(name+'.jpg',()=>{
    if(repeat)detailReady.value+=.5
-   else regionReady.value=1
+   else{
+    if(compact){
+     // One texel per 20 m for the regional layer. The nearby terrain uses
+     // its own fine textures and the street canvases at full resolution.
+     const canvas=document.createElement('canvas')
+     canvas.width=1600;canvas.height=2000
+     const ctx=canvas.getContext('2d')
+     if(ctx){
+      ctx.drawImage(tx.image,0,0,canvas.width,canvas.height)
+      tx.image=canvas
+     }
+    }
+    regionReady.value=1
+   }
    refresh()
   })
   tx.colorSpace=T.SRGBColorSpace
@@ -19,7 +32,8 @@ export function landscape(ground,near,hills,refresh){
  }
  const shared={landGrain:{value:reliefNoise()},regionReady,regionMap:load('kislovodsk-august',false)}
  const fine={detailReady,turfMap:load('aerial_grass_rock',true),stoneMap:load('rocky_terrain_02',true)}
- for(const obj of [ground,near,hills]){
+ for(const obj of [ground,near,hills,westPass,resorts]){
+  if(!obj)continue
   const mat=obj.material,before=mat.onBeforeCompile
   const key=mat.customProgramCacheKey()
   mat.customProgramCacheKey=()=>key+'landscape111'
@@ -50,6 +64,11 @@ export function landscape(ground,near,hills,refresh){
      float weight=max(outer*high,high*.72);
      weight=max(weight,green*.36*smoothstep(100.,900.,rangeM));
      weight=mix(weight,.96,belt);
+     // Preserve the narrow river and trail strokes at the edge of the survey.
+     float gorge=step(420.,groundPos.z)*step(groundPos.x,-1080.);
+     float bank=step(.004,diffuseColor.b-diffuseColor.r)*step(.01,diffuseColor.g-diffuseColor.r);
+     float path=step(.33,diffuseColor.r)*step(.045,diffuseColor.r-diffuseColor.b);
+     weight*=1.-gorge*max(bank,path)*.96*(1.-smoothstep(640.,1500.,rangeM));
      vec3 lit=outgoingLight/max(diffuseColor.rgb,vec3(.025));
      // Undo the distant mesh tint near the seam so illumination also matches.
      ${obj===hills?'lit/=mix(vec3(.68,.77,.71),vec3(1.),smoothstep(0.,3800.,edge));':''}
@@ -79,6 +98,10 @@ export function landscape(ground,near,hills,refresh){
       vec3 scrub=outgoingLight*detail;
       vec3 escarpment=mix(scrub,grit*lit*.78,cliff*.88);
       outgoingLight=mix(outgoingLight,escarpment,medium*green);
+      float exposed=gorge*smoothstep(.12,.32,slope+.06*(debris.r-.24))*(1.-max(bank,path));
+      float band=sin(groundPos.y*3.8+.14*groundPos.z+.35*debris.r);
+      vec3 limestone=lit*vec3(.38,.31,.21)*(.65+grit.r*1.25+band*.07);
+      outgoingLight=mix(outgoingLight,limestone,exposed*.72);
       float flow=sin(dot(uv,vec2(2.8,4.2))+11.*grit.r)*.07;
       outgoingLight*=1.+stream*medium*clamp(flow+grit.r-.16,-.25,.25);
      }

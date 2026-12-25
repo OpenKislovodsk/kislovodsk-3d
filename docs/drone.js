@@ -1,13 +1,66 @@
+import {resortWest,resortEast,resortNorth,resortSouth} from './resort-roads.js?v=3'
+import {maraWest,maraNorth,maraSouth} from './mara.js?v=6'
+import {airportWest,airportEast,airportNorth} from './airport.js?v=5'
+import {south,west,plateauWest,labWest,labNorth,labSouth,gumWest,gumNorth,gumSouth} from './jily.js?v=30'
 const {max,min,sin,cos,PI}=Math
 const clamp=(v,a,b)=>max(a,min(v,b))
 
 export const MACH=1235 // Fixed reference for horizontal ground speed, km/h.
-export const margin=(x,z)=>min(x+11360,6820-x,z+7300,6250-z)
+// The flight area is a union. Shared edges between adjacent surveys are not
+// cloud walls, even when the aircraft flies exactly along a tile boundary.
+const regions=[
+ [resortWest,resortEast,resortNorth,resortSouth],
+ [airportWest,airportEast,airportNorth,-7300],[6820,airportEast,airportNorth,-6000],
+ [maraWest,gumWest,maraNorth,maraSouth],[gumWest,-11360,gumNorth,gumSouth],
+ [-11360,6820,-7300,6250],[west,0,6250,south],
+ [plateauWest,0,6250,25200],[labWest,0,labNorth,labSouth]
+]
+const inside=(x,z)=>regions.some(([l,r,t,b])=>x>=l&&x<=r&&z>=t&&z<=b)
+// A wide map view can put the camera beyond the surveyed area.
+export function flightStart(x,z){
+ if(inside(x,z))return [x,z]
+ let distance=Infinity,point
+ for(const [l,r,t,b] of regions){
+  const u=clamp(x,l,r),v=clamp(z,t,b)
+  const d=Math.hypot(u-x,v-z)
+  if(d<distance){distance=d;point=[u,v]}
+ }
+ return point
+}
+const edges=[]
+for(const [l,r,t,b] of regions){
+ for(const [x,z,u,v,dx,dz] of [[l,t,r,t,0,-1],[l,b,r,b,0,1],[l,t,l,b,-1,0],[r,t,r,b,1,0]]){
+  const horizontal=z===v
+  const cuts=[horizontal?x:z,horizontal?u:v]
+  for(const region of regions){
+   for(const value of horizontal?region.slice(0,2):region.slice(2)){
+    if(value>cuts[0]&&value<cuts[1])cuts.push(value)
+   }
+  }
+  cuts.sort((a,b)=>a-b)
+  for(let i=1;i<cuts.length;i++){
+   const start=cuts[i-1],end=cuts[i],mid=(start+end)/2
+   if(start===end||inside((horizontal?mid:x)+dx,(horizontal?z:mid)+dz))continue
+   edges.push(horizontal?[start,end,z,z]:[x,x,start,end])
+  }
+ }
+}
+export function margin(x,z){
+ let nearest=Infinity
+ for(const [l,r,t,b] of edges){
+  const dx=x-clamp(x,l,r),dz=z-clamp(z,t,b)
+  nearest=min(nearest,dx*dx+dz*dz)
+ }
+ return Math.sqrt(nearest)*(inside(x,z)?1:-1)
+}
 export const cloudBand=(plane,kph)=>plane?max(48,kph/3.6*1.45):max(27,kph/3.6*4.2)
 export function drone({camera,pilot,attitude,quad=()=>false}){
  return {move({right,forward,lift,turn,tilt,zoom,velocity,target,dt,cruising=false}){
   if(!dt)return
   let {X,Z,dist,yaw,pitch,cruise}=camera.read()
+  if(!inside(cruise.x,cruise.z)){
+   ;[cruise.x,cruise.z]=flightStart(cruise.x,cruise.z)
+  }
   if(cruising){
    right=0;forward=dt
    // Leave enough room for a banked turn even at the highest speed.
@@ -51,8 +104,22 @@ export function drone({camera,pilot,attitude,quad=()=>false}){
     dx=-cruise.x*gain;dz=-cruise.z*gain
    }
   }
-  cruise.x=clamp(cruise.x+dx,-11360,6820)
-  cruise.z=clamp(cruise.z+dz,-7300,6250)
+  const x=cruise.x+dx,z=cruise.z+dz
+  if(inside(x,z)){
+   cruise.x=x;cruise.z=z
+  }else{
+   // A turn begun right on the boundary needs a free inward heading.
+   let inward=Math.atan2(cruise.x,cruise.z)
+   const step=scale*dt
+   if(!inside(cruise.x-step*sin(inward),cruise.z-step*cos(inward))){
+    const [l,r,t,b]=regions.find(([l,r,t,b])=>cruise.x>=l&&cruise.x<=r&&cruise.z>=t&&cruise.z<=b)
+    inward=Math.atan2(cruise.x-(l+r)/2,cruise.z-(t+b)/2)
+   }
+   cruise.returning=true
+   if(cruising)yaw=inward
+   cruise.x-=step*sin(inward)
+   cruise.z-=step*cos(inward)
+  }
   if(lift){
    const climb=max(clamp(dist*.25,12,240),cruise.y*.65)*speed
    cruise.y=min(42000000,cruise.y+lift*climb)

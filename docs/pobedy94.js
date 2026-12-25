@@ -88,22 +88,6 @@ export function pobedy94(art,height,roads){
    p.box(-1.27,1,0,.1,2.37,.29,'#766454')
   }
  }
- // Long glazed shop plinth and stacked balconies on the west side.
- const yaw=Math.atan2(-67,18)
- const face=art.place(471,height(471,-3769),-3769,yaw)
- for(let i=0;i<16;i++){
-  const x=2.17+i*4.32
-  face.box(x,1.28,.3,4.32,5.52,.87,'#d6d1bb')
-  face.box(x,1.73,.76,4,2.88,.11,'#405868')
-  face.box(x,1.73,.84,.07,2.88,.07,'#ebebdf')
-  face.box(x,3.71,1,4.33,.85,1.39,'#b63022')
-  if(i%4===1||i%4===2)for(let j=0;j<7;j++){
-   const y=4.16+j*3.12
-   face.box(x,y+.63,.5,4.28,1.21,1.54,'#d4d5c9')
-   face.box(x,y+2,.49,4.15,1.56,1.43,'#687980')
-   for(let q=-2;q<=2;q++)face.box(x+q*.995,y+2,1.24,.063,1.58,.085,'#eeede4')
-  }
- }
  art.level('trees',720)
  for(const s of [-1,1])for(let i=0;i<75;i++){
   const n=3338+i*8.52+Math.cos(i*3.7)*.83+s*1.42

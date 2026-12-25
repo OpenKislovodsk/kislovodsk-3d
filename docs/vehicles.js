@@ -1,12 +1,12 @@
-import {readAsset} from './asset-store.js?v=1'
+import {readAsset} from './asset-store.js?v=20'
 import {paintIkarus,articulateIkarus,bindIkarusWheels} from './ikarus.js?v=2'
 import * as T from './three.module.min.js'
 import {serviceBody,services,sedan} from './serviceVehicles.js?v=5'
 import {detailKamazCab} from './kamaz-cab.js?v=1'
 import {chineseCars,exoticFamily,isChineseCar,yardAssets,yardModels} from './yard-assets.js?v=3'
-import {showcaseNearby,showcaseRadius} from './bus-yard.js?v=124'
-import {tintGlazing,vehicleDetails,vehicleTrim} from './vehicle-details.js?v=6'
-import {animateVehicleWheels,bindVehicleWheels} from './vehicle-wheels.js?v=1'
+import {showcaseNearby,showcaseRadius} from './bus-yard.js?v=8'
+import {tintGlazing,vehicleDetails,vehicleTrim,plateMounts} from './vehicle-details.js?v=376'
+import {animateVehicleWheels,bindVehicleWheels} from './vehicle-wheels.js?v=369'
 
 // The traffic GLBs use a single indexed primitive with baked vertex colours.
 // The separate library includes other formats which never enter this loader.
@@ -121,7 +121,7 @@ export function carLabel(id){
  return clean.replace(/\b[A-Z]{4,}\b/g,m=>m[0]+m.slice(1).toLowerCase())
 }
 
-export function vehicles(parent,mobile,prepareFade,picking=true){
+export function vehicles(parent,mobile,prepareFade){
  const retiring=[],cache=new Map(),pending=new Map(),failed=new Map(),requested=new Map()
  const failureDelay=[1400,5200,15000]
  const budget=mobile?10:24,radius=mobile?76:125
@@ -164,7 +164,7 @@ export function vehicles(parent,mobile,prepareFade,picking=true){
     distance=pickPoint.distanceTo(pickRay.origin)
    }
    if(!Number.isFinite(distance)||distance<raycaster.near||distance>raycaster.far||best&&distance>=best.distance)continue
-   best={id:name,name:carLabel(name),x,y,z,parked,distance}
+   best={id:name,name:carLabel(name),x,y,z,parked,distance,rental:slot.rental}
   }
   return best
  }
@@ -213,6 +213,7 @@ export function vehicles(parent,mobile,prepareFade,picking=true){
     }
     model.lights=lampPositions(geometry,model)
    }
+   if(details&&!mesh.userData.trim)mesh.userData.trim={wheels:[],end:plateMounts(geometry,model)}
    if(name==='Ikarus-280'){
     mesh.geometry.setAttribute('rearAngle',new T.InstancedBufferAttribute(new Float32Array(mesh.instanceMatrix.count),1).setUsage(T.DynamicDrawUsage))
     articulateIkarus(material)
@@ -266,9 +267,9 @@ export function vehicles(parent,mobile,prepareFade,picking=true){
   function registerPick(mesh,index){
    const slot=picks[hits++]??={}
    slot.x=x;slot.y=y;slot.z=z;slot.yaw=yaw;slot.slope=slope;slot.roll=roll
-   slot.model=model;slot.parked=!!car.parked;slot.mesh=mesh;slot.index=index
+   slot.model=model;slot.rental=car.rental;slot.parked=!!car.parked;slot.mesh=mesh;slot.index=index
   }
-  if(picking&&alpha>.2&&!car.inspection)registerPick()
+  if(alpha>.2&&!car.inspection)registerPick()
   const modelRadius=car.showcase?showcaseRadius:radius
   if(dist>modelRadius*modelRadius||(failed.get(name)?.retryAt??0)>Date.now())return
   // Give priority to the three service silhouettes and moving traffic.
@@ -281,8 +282,8 @@ export function vehicles(parent,mobile,prepareFade,picking=true){
   }else requested.set(name,{priority,model,showcase:car.showcase})
   const mesh=cache.get(name)
   if(!mesh||mesh.count>=mesh.instanceMatrix.count){
-   if(details&&!car.inspection&&dist<52*52){
-    const length=car.parked?4.38:car.length
+   if(details&&dist<65*65&&(!car.inspection||!yardAssets[name])){
+    const length=car.inspection?model[1]:car.parked?4.38:car.length
     details.draw(car,x,y,z,yaw,slope,{wheels:[],end:[[-1,.56,-length/2-.018],[1,.56,length/2+.018]]},eye,alpha,name)
    }
    return
@@ -290,7 +291,7 @@ export function vehicles(parent,mobile,prepareFade,picking=true){
   if(mesh.userData.trim)details.draw(car,x,y,z,yaw,slope,mesh.userData.trim,eye,alpha,name)
   matrix.makeRotationFromEuler(rotation.set(-slope,yaw,roll,'YXZ')).scale(scale.setScalar(length))
   matrix.setPosition(x,y,z)
-  if(picking&&car.inspection&&alpha>.2)registerPick(mesh,mesh.count)
+  if(car.inspection&&alpha>.2)registerPick(mesh,mesh.count)
   mesh.userData.showcase||=car.showcase
   mesh.geometry.attributes.carOpacity.setX(mesh.count,alpha)
   mesh.geometry.attributes.wheelTravel?.setX(mesh.count,car.parked?0:car.wheelTravel||0)
@@ -338,7 +339,7 @@ export function vehicles(parent,mobile,prepareFade,picking=true){
    load(request.model,request.showcase)
   }
  }
- return {begin,visible,draw,finish,ready,pick,parkedFootprint,inspectionModels:()=>list?[...list.local,...list.city,...fleetPools(list).infrequent,...fleetPools(list).exotic,services.bus,...yardModels.filter(([id])=>id!=='KamAZ-5320'&&id!=='Ikarus-280')]:[],bodyHeight:car=>modelOf(car)?.[2]??(car.bus?2.72:car.truck?3.04:1.66)}
+ return {begin,draw,visible,finish,ready,pick,parkedFootprint,inspectionModels:()=>list?[...list.local,...list.city,...fleetPools(list).infrequent,...fleetPools(list).exotic,services.bus,...yardModels.filter(([id])=>id!=='KamAZ-5320'&&id!=='Ikarus-280')]:[],bodyHeight:car=>modelOf(car)?.[2]??(car.bus?2.72:car.truck?3.04:1.66)}
 }
 
 // Fit the heading to a wheelbase either side of the centre. Averaging

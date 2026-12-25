@@ -1,3 +1,4 @@
+import {t,distance,language} from './language.js?v=2'
 // Official GPX tracks are a guide layer. Paths on the ground keep their
 // existing alignment and access rules from the map database.
 import {officialTracks} from './terrenkur-data.js?v=1'
@@ -14,18 +15,6 @@ const {hypot,min,max,floor,ceil,round,abs}=Math
 const mapLimit=16,cellSize=38,maxGPSGap=70
 const clamp=(n,a,b)=>min(b,max(a,n))
 const routeName=id=>numbers[id]?'Терренкур № '+numbers[id]:'Туристическая тропа'
-
-export const terrenkurRoutes=officialTracks.map(([id,slug,km,gpx,tracks])=>{
- const bounds=[Infinity,Infinity,-Infinity,-Infinity]
- for(const line of tracks)for(let i=0;i<line.length;i+=2){
-  bounds[0]=min(bounds[0],line[i]);bounds[1]=min(bounds[1],line[i+1])
-  bounds[2]=max(bounds[2],line[i]);bounds[3]=max(bounds[3],line[i+1])
- }
- if(id==='trail'){bounds[2]=max(bounds[2],3823);bounds[3]=max(bounds[3],1722)}
- return {id,name:routeName(id),color:colors[id],km,tracks,bounds,source:base+'/routes/'+slug+'/',gpx:base+'/upload/iblock/'+gpx+'.gpx'}
-})
-const routeById=new Map(terrenkurRoutes.map(r=>[r.id,r]))
-const envelope=terrenkurRoutes.reduce(([l,t,r,b],{bounds:[x,z,X,Z]})=>[min(l,x),min(t,z),max(r,X),max(b,Z)],[Infinity,Infinity,-Infinity,-Infinity])
 
 // These riverside approaches are stored in the road table despite being
 // part of the pedestrian park. Include only verified connections and the
@@ -188,28 +177,37 @@ const lower=[[-248,67],[-255,91],[-235,140],[-218,176],[-197,262],[-164,369],[-6
   [-50,541],[-63,555],[-35,584],[18,623],[7,683],[-1,757],[13,786],[28,766],[34,730],[18,623],[25,616],
   [76,516],[64,501],[58,494],[-42,368],[-145,285],[-151,270],[-174,209],[-209,129],[-226,66],[-248,67]]
 const entrance=[[-248,67],[-226,66],[-209,129],[-174,209],[-177,265],[-90,493],[-60,515],[-26,521],[76,516]]
-const sharedAscent=[[1471,142],[1586,143],[1588,167],[1924,184],[2032,103],[2059,67],[2087,87],[2149,98],
+// № 2 идёт по северной аллее, № 3 по параллельной южной.
+const secondAlley=[[1471,142],[1586,143],[1590,143],[1703,151],[1795,113],[1861,128],
+  [1888,153],[1916,164],[1895,143],[1951,150],[1990,128],[1965,126],[2023,101],[2032,103]]
+const thirdAlley=[[1471,142],[1586,143],[1588,167],[1924,184],[2032,103]]
+const sharedAscent=[[2059,67],[2087,87],[2149,98],
   [2210,125],[2136,51],[2261,111],[2208,76],[2195,39],[2202,25],[2234,70],[2232,16],[2248,59],[2253,23],
   [2300,-9],[2274,38],[2305,61],[2338,57],[2364,28],[2441,23],[2661,-22]]
 // Routes 2 and 2B both use the park staircase and the path by the tea house.
 // https://kispark.ru/upload/iblock/7bb/b1f9bjdvz3y1f2seao9cxl2qnjlgofj3.pdf
 // https://kispark.ru/upload/iblock/360/67rnngve0qcmsquaqd3dw72lvb4cepti.pdf
-const stairs=[[25,616],[18,623],[7,683],[-1,757],[13,786],[31,823],[52,822],[62,822],[67,841],[80,842],
-  [80,816],[98,819],[157,796],[255,770],[272,744],[313,705],[378,691],[417,675],[418,632],[588,529],
-  [627,488],[746,451],[746,416],[838,268],[878,255],[952,268],[996,274],[1032,300],[1131,268],[1220,176],
+// Узлы 7–9 у Царской площадки и подъём по 400 ступеням.
+// https://www.openstreetmap.org/relation/7185230
+// https://www.openstreetmap.org/relation/7185231
+const stairs=[[77,593],[83,615],[93,624],[106,623],[120,618],[132,614],[168,625],[197,603],
+  [218,590],[242,570],[249,572],[281,566],[290,592],[273,597],[280,625],[290,627],[284,634],
+  [230,685],[168,760],[164,788],[157,796],[255,770],[272,744],[313,705],[378,691],[417,675],[418,632],[588,529],
+  [627,488],[746,451],[746,416],[838,268],[878,255],[952,268],[996,274],[1032,300]]
+const upperAscent=[[1131,268],[1220,176],
   [1282,181],[1323,294],[1328,369],[1340,334]]
 // The GPS samples miss the trail's final climb to Maloye Sedlo. The
 // route passport supplies the destination, the map supplies its paths.
 // https://kispark.ru/upload/iblock/0a2/tdywuzr4g9cnxm21xe6mhcdcw0iop9i8.pdf
 const checkpoints={
- 'trail':[[2261,111],[2346,123],[2472,104],[2577,87],[2658,63],[2766,133],[2838,139],[2813,171],
+ 'trail':[[2261,111],[2346,123],[2472,104],[2577,87],[2658,63],[2766,133],[2836,131],[2831,153],[2813,171],
   [2844,210],[2833,213],[2797,200],[2784,222],[2758,259],[2691,351],[2653,417],[2694,468],[2768,541],
   [2881,585],[3031,616],[3140,633],[3281,653],[3383,676],[3379,692],[3350,746],[3419,816],[3481,861],
   [3439,871],[3370,883],[3222,925],[3193,952],[3234,1011],[3267,1027],[3200,1055],[3160,1091],
   [3103,1103],[3050,1130],[2972,1149],[2906,1153],[2810,1174],[2757,1185],[2692,1198],[2731,1208],
   [2821,1221],[2919,1205],[2933,1204],[3050,1213],[3176,1230],[3285,1269],[3335,1272],[3387,1246],
   [3512,1300],[3690,1350],[3735,1426],[3759,1513],[3775,1564],[3823,1606],[3816,1642],[3796,1722]],
- '2b':[...entrance,...stairs.slice(0,-1),[1332,356],[1344,419],[1360,520],[1322,540],[1368,574],[1403,746],
+ '2b':[...entrance,...stairs,[1109,361],[1174,423],[1243,482],[1322,540],[1368,574],[1403,746],
   [1401,818],[1401,823],[1397,902],[1369,961],[1404,1141],[1380,1200],[1288,1216],[1291,1250],
   [1309,1274],[1401,1321],[1409,1340],[1400,1361],[1390,1402],[1366,1472],[1240,1631],[1356,1659],
   [1494,1656],[1606,1635],[1769,1668],[1908,1629],[2019,1601],[2186,1542],[2222,1563],[2216,1608],
@@ -220,16 +218,31 @@ const checkpoints={
   [2902,760],[2817,733],[2656,700],[2552,664],[2501,637],[2486,613],[2377,553],[2234,508],[2192,460],
   [2168,492],[2025,532],[1823,533],[1570,572],[1368,574]],
  '1':lower,
- '2':[...entrance,...stairs,[1349,281],...sharedAscent],
+ '2':[...entrance,...stairs,...upperAscent,[1349,281],...secondAlley,...sharedAscent],
  '2a':[[959,-31],[960,-26],[985,1],[1044,25],[1011,42],[1052,59],[989,85],[1066,102],[1024,116],
   [1068,122],[1038,136],[1138,158],[1145,154],[1253,139],[1318,145],[1327,147],[1349,281],[1340,334],
   [1334,417]],
  '3':[...entrance,[95,490],[275,554],[513,362],[603,330],[724,331],[683,286],[699,259],[734,216],
   [804,238],[878,255],[952,268],[975,261],[1077,179],[1138,158],[1145,154],[1253,139],
-  [1318,145],...sharedAscent,[2817,45],[2849,58],[2839,42],[2812,15],[2805,-4],[2862,32],[2833,8],
+  [1318,145],...thirdAlley,...sharedAscent,[2817,45],[2849,58],[2839,42],[2812,15],[2805,-4],[2862,32],[2833,8],
   [2836,-13],[2860,-12],[2876,-26],[2890,-29],[2874,7],[2904,-16],[2913,-6],[2926,-16],[2942,-24],
-  [2939,-17],[2921,6],[2938,35],[2958,49],[2994,73]]
+  [2939,-17],[2921,6],[2938,35],[2958,49],[2994,73],[3063,122],[3119,183]]
 }
+export const terrenkurRoutes=officialTracks.map(([id,slug,km,gpx,tracks])=>{
+ const bounds=[Infinity,Infinity,-Infinity,-Infinity]
+ const guide=checkpoints[id].flat()
+ for(const line of [...tracks,guide])for(let i=0;i<line.length;i+=2){
+  bounds[0]=min(bounds[0],line[i]);bounds[1]=min(bounds[1],line[i+1])
+  bounds[2]=max(bounds[2],line[i]);bounds[3]=max(bounds[3],line[i+1])
+ }
+ // Между опорными точками дорожка может выходить за их прямоугольник.
+ bounds[0]-=mapLimit;bounds[1]-=mapLimit
+ bounds[2]+=mapLimit;bounds[3]+=mapLimit
+ return {id,name:routeName(id),color:colors[id],km,tracks,bounds,source:base+'/routes/'+slug+'/',gpx:base+'/upload/iblock/'+gpx+'.gpx'}
+})
+const routeById=new Map(terrenkurRoutes.map(r=>[r.id,r]))
+const envelope=terrenkurRoutes.reduce(([l,t,r,b],{bounds:[x,z,X,Z]})=>[min(l,x),min(t,z),max(r,X),max(b,Z)],[Infinity,Infinity,-Infinity,-Infinity])
+
 function guidedRoute(index,stops){
  const solid=[],ways=new Map()
  for(let i=1;i<stops.length;i++){
@@ -290,12 +303,12 @@ export function terrenkurPathMatches(paths){
  return result
 }
 
-function routeLines(ids,paths,tile){
+function routeLines(id,paths,tile){
+ const ids=id==='all'?terrenkurRoutes.map(route=>route.id):id.split('+')
  const selected=ids.map(id=>routeById.get(id)).filter(route=>route&&boundsCross(route.bounds,tile))
  if(!selected.length)return []
  const {byRoute,byPath}=terrenkurPathMatches(paths)
- const lines=[]
- const painted=new Set()
+ const lines=[],painted=new Set()
  for(const route of selected){
   const pieces=byRoute.get(route.id).solid
   const plain=[],shared=[]
@@ -342,9 +355,47 @@ function drawLines(c,lines,width){
  c.restore()
 }
 
-// Draw into the terrain materials only. The normal depth buffer hides paths
-// behind buildings and ridges. No projection to a screen-space canvas.
-export function parkRoutes(T,map,terrain,refresh,mobile){
+export function paintTerrenkur(c,id,paths,x,z,b,span){
+ const lines=routeLines(id,paths,[x-b-24,z-b-24,x+b+24,z+b+24])
+ if(lines.length)drawLines(c,lines,clamp(span/570,1.15,20))
+}
+
+// Keep route selection independent of road textures. Project the snapped
+// path onto the camera so its screen width stays legible above the canopy.
+// Station coordinates are independent observations. Only show a number on
+// its own route and only where the recorded position is near that route.
+export function routeStations(paths,places){
+ const signs=new Map(),{byRoute}=terrenkurPathMatches(paths)
+ for(const [name,x,z] of places){
+  const match=name.match(/^Ст\. (\d+), терренкур (2Б|2|3)$/)
+  if(!match)continue
+  const id=match[2]==='2Б'?'2b':match[2]
+  let best=mapLimit,point
+  for(const a of byRoute.get(id).solid){
+   const dx=a.X-a.x,dz=a.Z-a.z
+   const t=clamp(((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz),0,1)
+   const u=a.x+t*dx,v=a.z+t*dz,dist=hypot(x-u,z-v)
+   if(dist>=best)continue
+   best=dist;point={x:u,z:v,number:match[1]}
+  }
+  if(!point)continue
+  if(!signs.has(id))signs.set(id,[])
+  signs.get(id).push(point)
+ }
+ return signs
+}
+
+export function routeView(id,width,height){
+ const [x,z,X,Z]=routeById.get(id)?.bounds||envelope
+ const turn=width<height&&X-x>Z-z
+ const spanX=turn?Z-z:X-x,spanZ=turn?X-x:Z-z
+ // Учитываем смещение центра камеры на широких экранах и запас на рельеф.
+ const inset=width>900?360:82
+ const scale=max(spanX*height/max(180,width-inset),spanZ)
+ return [(x+X)/2,(z+Z)/2,clamp(scale*1.47,700,6800),turn?Math.PI/2:0,1.54]
+}
+
+export function parkRoutes(T,map,terrain,refresh,mobile,focus){
  const paths=terrenkurWalkPaths(map)
  const mask={value:null},enabled={value:false},inputs=[]
  for(const {material} of terrain){
@@ -367,12 +418,11 @@ export function parkRoutes(T,map,terrain,refresh,mobile){
  }
  const selection=()=>inputs.filter(b=>b.checked).map(b=>b.value).join('+')
  function render(){
-  const ids=selection().split('+').filter(Boolean)
-  enabled.value=ids.length>0
+  enabled.value=!!selection()
   if(!enabled.value){
    mask.value?.dispose();mask.value=null;refresh();return
   }
-  const lines=routeLines(ids,paths,[-384,-192,3968,1984])
+  const lines=routeLines(selection(),paths,[-384,-192,3968,1984])
   if(!mask.value){
    const tx=new T.CanvasTexture(document.createElement('canvas'))
    tx.flipY=false;tx.colorSpace=T.SRGBColorSpace
@@ -401,11 +451,28 @@ export function parkRoutes(T,map,terrain,refresh,mobile){
    const group=document.createElement('section')
    group.id='parkRoutes';group.hidden=true
    const title=document.createElement('strong')
-   title.textContent='Терренкуры';group.append(title)
-   for(const {color,name,id,km} of terrenkurRoutes){
+   title.textContent=t('Терренкуры и тропы');group.append(title)
+   const actions=document.createElement('div')
+   actions.className='routeActions'
+   for(const [caption,checked] of [['Все маршруты',true],['Скрыть',false],['Показать целиком',null]]){
+    const button=document.createElement('button')
+    button.textContent=t(caption)
+    button.onclick=()=>{
+     if(checked!==null){
+      for(const input of inputs)input.checked=checked
+      render()
+     }
+     if(checked!==false&&selection())focus(routeView(selection(),innerWidth,innerHeight))
+    }
+    actions.append(button)
+   }
+   group.append(actions)
+   for(const {color,id,km} of terrenkurRoutes){
+    const number=language==='ru'?numbers[id]:numbers[id]?.replace('А','A').replace('Б','B')
+    const name=number?t('Терренкур №')+' '+number:t('Туристическая тропа')
     const row=document.createElement('label')
     row.className='toggle'
-    row.innerHTML='<i style="--ink:'+color+'"></i>'+name+'<small>'+String(km).replace('.',',')+' км</small><input type="checkbox" role="switch" value="'+id+'">'
+    row.innerHTML='<i style="--ink:'+color+'"></i>'+name+'<small>'+distance(km,'км')+'</small><input type="checkbox" role="switch" value="'+id+'">'
     const input=row.lastChild
     input.setAttribute('aria-label',name)
     input.onchange=render;inputs.push(input);group.append(row)
@@ -413,7 +480,7 @@ export function parkRoutes(T,map,terrain,refresh,mobile){
    container.append(group)
   },
   restore(value=''){
-   const ids=new Set(value.split('+'))
+   const ids=new Set(value==='all'?terrenkurRoutes.map(r=>r.id):value.split('+'))
    for(const b of inputs)b.checked=ids.has(b.value)
    if(enabled.value||selection())render()
   }

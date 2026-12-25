@@ -1,4 +1,4 @@
-// Проезд Цандера. Памятник привязан к точке сквера, рисунок рельефа условный.
+// Проезд Цандера. Солдатам Родины. Пропорции рельефа по фотографиям, детали условны.
 export function zanPark(art,height,r,p,b){
  const {sin,cos,PI,hypot,atan2}=Math,a=r[2001][2]
  function at(x,z,t=0){return art.place(x,height(x,z),z,t)}
@@ -11,21 +11,57 @@ export function zanPark(art,height,r,p,b){
  }
  art.level('land',490)
  const iron='#484c46',wood='#956444',cream='#e0d5c1'
- // The generic footprint 2887 is the memorial site.
- const q=b[2887][5],theta=atan2(q[3]-q[1],q[2]-q[0])
+ // Площадка на проезде Цандера. Ось входа направлена к лестницам сквера.
+ const q=b[2887][5],theta=atan2(q[3]-q[1],q[2]-q[0])+PI
  const o=at(-1124,-1541,theta)
- o.box(0,-.34,0,8.2,1.12,5.27,'#a18a7f')
- o.box(0,.31,0,7.21,.22,4.27,'#bd9789')
- o.box(0,.53,0,5.96,.23,3.12,'#a0766b')
- for(let k=-2;k<=2;k++){
-  const h=3.92-.1*Math.abs(k)
-  o.box(k*.98,.61+h/2,0,.977,h,1.44,k%2?'#b47a6c':'#bb8373')
-  o.box(k*.98,.61+h,0,.981,.15,1.5,'#d09481')
+ art.identify('Мемориал «Солдатам Родины»')
+ const granite='#534e47',bronze='#c9a477',rose='#bf957f',shadow='#785545'
+ o.box(0,-.32,0,13.2,.73,9.5,'#a49a92')
+ for(let i=0;i<3;i++)o.box(0,-.04-.12*i,4.8+i*.33,13.2,.18,.38,'#9b918a')
+ o.box(-1.68,.78,-2.91,9.7,1.5,.44,granite)
+ o.box(-1.68,1.56,-2.9,9.8,.11,.58,'#71675e')
+ o.sign(-1.22,.87,-2.66,6.35,.61,'СОЛДАТАМ РОДИНЫ',bronze,granite,true)
+ for(let j=0;j<20;j++){
+  const a=PI*(.22+j*.081)
+  o.part('hedge',-5.17+.51*cos(a),.83+.54*sin(a),-2.57,.18,.33,.11,bronze,0,-a)
  }
- o.part('orb',.08,3.06,-.78,1.84,1.91,.24,'#9d5e52')
- o.part('stone',0,3.21,-.96,.89,1.07,.42,'#c6937c')
- o.part('stone',0,2.58,-.98,1.55,.67,.41,'#bd8c76')
- o.frame(0,0,0,PI).sign(0,1.37,.749,3.83,.45,'НИКТО НЕ ЗАБЫТ','#53362e','#c6937c')
+ // Скульптурный рельеф, выступающие детали и плита с траурной надписью.
+ const pillar=o.frame(4.65,0,-2.29)
+ pillar.box(0,3.18,0,3.45,6.29,2.4,rose)
+ pillar.box(0,6.37,0,3.53,.13,2.5,'#6e564e')
+ pillar.box(0,.17,0,3.55,.18,2.52,granite)
+ for(const s of [-1,1]){
+  pillar.box(s*1.28,4.38,1.25,.6,3.45,.43,shadow,0,s*.16)
+  pillar.part('stone',s*.88,5.21,1.61,1.24,1.37,1.05,'#9e7365')
+ }
+ pillar.part('stone',0,4.57,1.26,3.14,3.04,1.26,'#92695b')
+ pillar.part('orb',0,4.08,1.74,2.25,2.96,1.28,'#b78876')
+ pillar.part('stone',0,3.19,1.99,1.59,1.05,.93,'#ad7f6a')
+ for(const s of [-1,1]){
+  pillar.part('stone',s*.53,4.31,2.25,.91,.4,.52,shadow,0,s*.11)
+  pillar.box(s*.49,4.24,2.47,.53,.092,.11,'#513c35',0,-s*.17)
+  pillar.part('stone',s*.65,3.91,2.19,.74,.73,.69,'#bf927b')
+ }
+ pillar.part('stone',0,4.05,2.4,.46,1.04,.61,'#c2937c')
+ pillar.box(0,3.56,2.43,.62,.073,.1,shadow,0,.06)
+ pillar.part('stone',0,5.41,2.03,2.82,1.51,1.26,'#996d5e')
+ pillar.box(.65,2.13,1.49,.42,2.72,.45,shadow,0,-.24)
+ pillar.part('stone',.23,2.16,1.65,1.48,1.17,.9,'#ad7a68')
+ for(let i=0;i<4;i++)pillar.part('orb',.47,1.86+i*.17,2.02,1.12,.21,.42,'#c6937c',0,.16)
+ pillar.sign(0,.95,-1.23,2.8,.34,'НИКТО НЕ ЗАБЫТ',shadow,rose,true)
+ const fire=o.frame(-1.25,.06,.83)
+ fire.box(0,.075,0,5.83,.14,3.15,granite)
+ fire.box(0,.15,0,5.49,.07,2.84,'#898278')
+ fire.box(0,.21,0,2.37,.11,1.85,'#3b3734')
+ for(let i=0;i<5;i++){
+  const a=i*PI*2/5
+  fire.box(.53*sin(a),.3,.53*cos(a),.43,.16,1.42,'#746353',a)
+ }
+ fire.cyl(0,.38,0,.51,.19,iron)
+ for(const [x,y,s,c] of [[0,.82,.51,'#e8791a'],[-.09,.93,.28,'#ffbc38'],[.09,.69,.31,'#fff0a6']]){
+  fire.part('spire',x,y,0,s,.72,s,c,0,x*3,1)
+ }
+ art.identify(null)
  // The surveyed stair axes have only a small rise in the elevation grid.
  for(const i of [1692,1693,1694]){
   const [x,z,u,v]=p[i][2],d=hypot(u-x,v-z),t=atan2(v-z,u-x)

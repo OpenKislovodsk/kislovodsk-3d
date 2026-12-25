@@ -81,7 +81,7 @@ export function clearance(scene,blocks,plaza,ring,height,decks,viaducts=[],honey
   reset:()=>crowns.clear(),
   crown(x,z,r,y){stamp(crowns,x-r,z-r,x+r,z+r,y)},
   ground:(x,z)=>honey?.at(x,z)?.y??decks?.deck(x,z)??surface(x,z,inHoneyDetail(x,z)?honeyDetailStep:20)+.05,
-  blocked(x,z){
+  blocked(x,z,onRoad=false){
    if(!(x>=-6050&&x<=6820&&z>=-7300&&z<=6250||x>=-11360&&x< -6050&&z>=-400&&z<=3600))return true
    const honeyBridge=honey?.at(x,z,.7)
    if(honeyBridge)return !honeyBridge.walk
@@ -94,8 +94,26 @@ export function clearance(scene,blocks,plaza,ring,height,decks,viaducts=[],honey
     const u=x-b.x,v=z-b.z
     if(Math.abs(u*b.dx+v*b.dz)<b.half-2.5&&Math.abs(u*b.dz-v*b.dx)<(b.z===-4720?16:6))return false
    }
+   // The vehicle already checks solid walls. A roof or awning above the
+   // carriageway must not close the lane below it.
+   if(onRoad)return false
    const i=Math.floor(x/2),j=Math.floor(z/2)
    return (roofs.get(key(i,j))?.[offset(i,j)]??-Infinity)>surface(x,z,20)+.45
+  },
+  // Map orbit, zoom and restored views can approach a facade from any
+  // direction. Blend roof clearance in before the near plane reaches it.
+  // No forward sweep here: orbit positions are independent of input speed.
+  orbitFloor(x,z){
+   const base=height(x,z)+8,u=Math.floor(x/2),v=Math.floor(z/2)
+   let y=base
+   for(let i=u-5;i<=u+5;i++)for(let j=v-5;j<=v+5;j++){
+    const roof=roofs.get(key(i,j))?.[offset(i,j)]
+    if(!(roof+2.5>y))continue
+    const dx=Math.max(0,Math.abs(x-2*i-1)-1),dz=Math.max(0,Math.abs(z-2*j-1)-1)
+    const blend=1-T.MathUtils.smoothstep(Math.hypot(dx,dz),1,9)
+    y=Math.max(y,base+(roof+2.5-base)*blend)
+   }
+   return y
   },
   floorAt,
   swept(x,z,u,w,trees){

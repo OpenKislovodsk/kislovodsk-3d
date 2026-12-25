@@ -54,7 +54,7 @@ export function marketFront(art,height,r,p,b){
  }
  hall.sign(0,5.69,3.42,9.23,.97,'ЦЕНТРАЛЬНЫЙ РЫНОК',trim,'#865149')
  // Divide the existing heights into three horizontal bands of green glass.
- for(const [id,i,j] of [[4269,2,0],[4293,2,0],[4294,2,0]]){
+ for(const [id,i,j] of [[4294,2,0]]){
   const [g,L]=edge(id,i,j),n=Math.round(L/1.85),s=L/n,H=b[id][1]/3
   g.box(0,H*1.46,.27,L,H*3,.45,'#e1d9bd')
   for(let m=0;m<3;m++){
