@@ -1,3 +1,4 @@
+import {khasautLine,streets} from './khasaut-data.js?v=2'
 import {gumLine,parkingLoop} from './gum-road.js?v=2'
 import {bermamytLine,path371266925,path974153408,path1068991968,path1430902913} from './bermamyt-road.js?v=1'
 import {accessLine,junction} from './honey-access.js?v=1'
@@ -8,6 +9,8 @@ export const road=[6.6,routeName,line.flatMap(([x,z])=>[x,z])]
 export const plateauRoad=[5.8,'Дорога на Бермамыт',bermamytLine.flatMap(([x,z])=>[x,z])]
 export const plateauPaths=[path371266925,path974153408,path1068991968,path1430902913,[[-22267.36,21940.2],[-22280.3,21931.2],[-22283,21934]]]
 export const honeyRoad=[6.4,'Дорога на Медовые водопады',accessLine.flatMap(([x,z])=>[x,z])]
+export const khasautRoad=[5,'Дорога в аул Хасаут',khasautLine.flatMap(([x,z])=>[x,z])]
+export const khasautStreets=streets.map(l=>[3.4,'',l.flatMap(([x,z])=>[x,z])])
 export const gumRoad=[6.8,'Дорога на Гум-Баши',gumLine.flatMap(([x,z])=>[x,z])]
 export const gumWest=-45300,gumNorth=-7400,gumSouth=16600
 export function inGum(x,z){
@@ -37,6 +40,15 @@ export const stops=[
  [4088,'Серпантин над Малкой',1250,.8,'Малка перевал'],
  [4431,'Мост через Малку',620,.72,'Малка'],
  [4774,'Джилы-Су',850,.6,'Джилы Су Джилы-Су урочище Эльбрус']
+]
+const khasautStops=[
+ [0,khasautRoad[1],620,.58,'Долина нарзанов Хасаут'],
+ [590,'Дорога вдоль Хасаута',800,.55,'Хасаут ущелье'],
+ [1607,'Поворот к перевалу Восьмёрка',720,.61,'Восьмерка Хасаут'],
+ [2169,'Въезд в Хасаут',410,.54,'Мост Хасаут'],
+ [2242,'Аул Хасаут',610,.64,'Хасаут старый аул Хассаут',[-16447,21584],.28],
+ [2243,'Старая мечеть · Хасаут',115,.43,'Мечеть аул Хасаут',[-16408,21686],-.26],
+ [2314,'Слияние рек · Хасаут',355,.61,'Бермамыт Каинтюбе Хасаут',[-16723,21932],.77]
 ]
 const plateauStops=[
  [0,plateauRoad[1],850,.69,'Кичи-Балык развилка на плато Бермамыт'],
@@ -81,7 +93,8 @@ export const mountainRoutes=[
  {prefix:'jily-',points:line,stops},
  {prefix:'bermamyt-',points:bermamytLine,stops:plateauStops},
  {prefix:'honey-',points:accessLine,stops:honeyStops},
- {prefix:'gum-',points:gumLine,stops:gumStops}
+ {prefix:'gum-',points:gumLine,stops:gumStops},
+ {prefix:'khasaut-',points:khasautLine,stops:khasautStops}
 ]
 export function registerJily(places,atlas,hasGum=true,hasHighlands=true){
  for(const {prefix,points,stops} of mountainRoutes){
@@ -121,6 +134,8 @@ function indexRoad(points,foot=false,access=false){
  }
 }
 indexRoad(line)
+indexRoad(khasautLine)
+for(const street of streets)indexRoad(street)
 indexRoad(bermamytLine)
 indexRoad(accessLine,false,true)
 indexRoad(gumLine,false,true)
@@ -159,6 +174,7 @@ export function roadAt(x,z,limit=4.1,walking=false){
  for(const [[a,b,h],[u,v,y],foot,access] of candidates){
   if(foot&&!walking)continue
   const dx=u-a,dz=v-b
+  if(!dx&&!dz)continue
   const t=Math.max(0,Math.min(1,((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz)))
   const px=a+dx*t,pz=b+dz*t,d=(x-px)**2+(z-pz)**2
   if(d>best)continue
@@ -180,7 +196,7 @@ export function startMountainDrive(view,car,blocked){
  let hit=roadAt(view.X,view.Z,8)
  if(!hit){
   let best=250**2
-  for(const [x,z] of [...approach,...line,...bermamytLine,...accessLine,...gumLine]){
+  for(const [x,z] of [...approach,...line,...bermamytLine,...accessLine,...gumLine,...khasautLine,...streets.flat()]){
    const d=(x-view.X)**2+(z-view.Z)**2
    if(d<best){best=d;hit=roadAt(x,z)}
   }

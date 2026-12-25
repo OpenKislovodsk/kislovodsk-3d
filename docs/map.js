@@ -3,8 +3,9 @@ import {gorgeMap,registerGorges} from './gorges.js?v=6'
 import {castleWater} from './castleGorge.js?v=2'
 import {birchChannel} from './birchWalk.js?v=2'
 import {yanChannel} from './yanovsky.js?v=2'
-import {gumRoad,clampMap,road,plateauRoad,plateauPaths,registerJily,honeyRoad} from './jily.js?v=14'
-import {translatePlace} from './place-languages.js?v=8'
+import {streams as khasautStreams,houses as khasautHouses} from './khasaut-data.js?v=2'
+import {khasautRoad,khasautStreets,gumRoad,clampMap,road,plateauRoad,plateauPaths,registerJily,honeyRoad} from './jily.js?v=15'
+import {translatePlace} from './place-languages.js?v=9'
 import {t,language,distance} from './language.js?v=2'
 import {northPins} from './industrial.js?v=5'
 import {prepareDistrict,districtPins} from './district-fronts.js?v=4'
@@ -106,6 +107,10 @@ function list(){
  if(!places.length)return
  let count=0
  const ids=q?places.map((_,i)=>i):[6,0,1,2,3,4,5,7,8,9,10,11,12,13,14,15,16,17,18,20,21]
+ if(/^(аул )?хас?аут$/.test(q)){
+  const i=places.findIndex(([name])=>name==='Аул Хасаут')
+  if(i>=0)ids.unshift(...ids.splice(i,1))
+ }
  ids.some(i=>{
  let [name,x,y,k]=places[i]
  const translated=displayName(name)
@@ -290,7 +295,14 @@ Promise.all([...base,loadBuildingCoverage()]).then(([raw,p,honey,coverage])=>{
  castleWater(raw)
  gorgeMap(raw,honey)
  raw.w.push(...honey.rivers.map(line=>['Аликоновка',line.flat()]),...gumStreams.map(([name,,line])=>[name,line]))
- raw.r.push(road,plateauRoad,honeyRoad,gumRoad)
+ raw.r.push(road,plateauRoad,honeyRoad,gumRoad,khasautRoad,...khasautStreets)
+ raw.w.push(...khasautStreams.filter(([name])=>name).map(([name,,line])=>[name,line]))
+ raw.p.push(...khasautStreams.filter(([name])=>!name).map(([,width,line])=>[width,'',line]))
+ for(const [,x,z,w,d,a] of khasautHouses){
+  const c=Math.cos(a),s=Math.sin(a)
+  const outline=[[-w,-d],[w,-d],[w,d],[-w,d]].flatMap(([u,v])=>[x+(u*c-v*s)/2,z+(u*s+v*c)/2])
+  raw.b.push(['private',3,1,'osm','',outline])
+ }
  raw.p.push(...plateauPaths.map(path=>[1.8,'',path.flat()]))
  applyBuildingCoverage(raw.b,coverage)
  places=p;places[6][0]='Плаза СПА';data=prepare(raw)

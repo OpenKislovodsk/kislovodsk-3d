@@ -3,6 +3,13 @@
 const labels = new Map()
 
 addLabels(`
+Дорога в аул Хасаут|Road to Khasaut village|哈萨乌特村公路|Hasaut köyü yolu
+Дорога вдоль Хасаута|Khasaut riverside road|哈萨乌特河畔公路|Hasaut kıyı yolu
+Поворот к перевалу Восьмёрка|Vosmyorka Pass turnoff|八字山口岔路口|Vosmyorka Geçidi kavşağı
+Въезд в Хасаут|Khasaut village entrance|哈萨乌特村入口|Hasaut köyü girişi
+Аул Хасаут|Khasaut village|哈萨乌特村|Hasaut köyü
+Старая мечеть · Хасаут|Old mosque · Khasaut|古清真寺 · 哈萨乌特|Eski cami · Hasaut
+Слияние рек · Хасаут|River confluence · Khasaut|河流交汇处 · 哈萨乌特|Nehirlerin birleştiği yer · Hasaut
 Дорога на Гум-Баши|Road to Gum-Bashi|古姆巴希山口公路|Gum-Başı yolu
 Мост через Подкумок · 91К-005|Podkumok bridge · 91K-005|波德库莫克河大桥 · 91К-005|Podkumok Köprüsü · 91K-005
 Мост через Эшкакон|Eshkakon bridge|埃什卡孔河大桥|Eşkakon Köprüsü

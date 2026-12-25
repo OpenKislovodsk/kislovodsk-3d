@@ -1,6 +1,6 @@
 import * as T from './three.module.min.js'
 import {accessLine,bridge,junction} from './honey-access.js?v=1'
-import {roadMesh} from './jilyTerrain.js?v=12'
+import {roadMesh} from './jilyTerrain.js?v=13'
 
 const asphalt='#535457',edge='#9b907d',white='#e0ddcf'
 const sections=[[-5.1,-.46],[-3.56,.08],[-3.31,.12],[-3.21,.14],[-3.07,.15],[-3.05,.15],[3.05,.15],[3.07,.15],[3.21,.14],[3.31,.12],[3.56,.08],[5.1,-.46]]

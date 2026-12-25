@@ -3,7 +3,7 @@
 const base=new URL('.',import.meta.url)
 const maxBytes=64*1024*1024, maxEntry=8*1024*1024
 const maxAge=30*24*60*60*1000
-const binarySizes={'gum-relief.bin':4908140,'honey-access.bin':131242,'jily-relief.bin':3407416,'elevation.bin':1283202,'ridges.bin':553190,'honey-elevation.bin':110142}
+const binarySizes={'gum-relief.bin':4908140,'honey-access.bin':131242,'jily-relief.bin':4756964,'elevation.bin':1283202,'ridges.bin':553190,'honey-elevation.bin':110142}
 const supported=/^(?:(?:cars\/(?:yard\/)?|monuments\/)[\w-]+\.glb|(?:elevation|ridges|honey-elevation|honey-access|jily-relief|gum-relief|walk)\.bin|(?:aerial_grass_rock|rocky_terrain_02|kislovodsk-august|sentinel|world|caucasus)\.jpg)$/
 let database
 
