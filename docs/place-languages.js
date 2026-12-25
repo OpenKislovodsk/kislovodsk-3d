@@ -77,6 +77,14 @@ addLabels(`
 Телескоп МАСТЕР|MASTER telescope|MASTER望远镜|MASTER teleskobu
 Смотровая площадка · Шаджатмаз|Shadzhatmaz lookout|沙贾特马兹观景点|Şacatmaz seyir noktası
 Вид на Эльбрус · Шаджатмаз|Elbrus viewpoint · Shadzhatmaz|厄尔布鲁士峰观景点 · 沙贾特马兹|Elbruz manzarası · Şacatmaz
+Худесский лабиринт|Khudes Labyrinth|胡德斯石阵|Hudes Labirenti
+Дорога к Худесскому лабиринту|Road to Khudes Labyrinth|胡德斯石阵公路|Hudes Labirenti yolu
+Поворот к Худесскому лабиринту|Khudes Labyrinth turnoff|胡德斯石阵岔路口|Hudes Labirenti kavşağı
+Развилка · Бечасын|Bechasyn junction|别恰辛岔路口|Beçasın kavşağı
+Урочище Тохана|Tokhana Valley|托哈纳山谷|Tohana Vadisi
+Брод через Худес|Khudes ford|胡德斯河浅滩|Hudes geçidi
+Поляна у лабиринта|Labyrinth meadow|石阵草甸|Labirent çayırı
+Каменные проходы · Худес|Rock passages · Khudes|胡德斯石峡|Hudes kaya geçitleri
 Экопарк «Долина нарзанов»|Narzan Valley Eco Park|纳尔赞矿泉谷生态公园|Narzan Vadisi Ekoparkı
 Старый замок · Долина нарзанов|Old Castle · Narzan Valley|古堡 · 纳尔赞矿泉谷|Eski Kale · Narzan Vadisi
 Нарзанные источники · Хасаут|Mineral springs · Khasaut|矿泉 · 哈萨乌特|Maden suyu kaynakları · Hasaut

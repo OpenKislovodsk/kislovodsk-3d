@@ -4,25 +4,29 @@ import {buildObservatory} from './observatory.js?v=1'
 import {buildViewpoint} from './shadzhatmaz.js?v=1'
 import {line,bridges,gravel,channels} from './jily-road.js?v=4'
 import {bermamytLine} from './bermamyt-road.js?v=1'
-import {roadAt,connectApproach,plateauPaths,indexRoad} from './jily.js?v=18'
+import {roadAt,connectApproach,plateauPaths,indexRoad} from './jily.js?v=19'
 
 // The terrain is a triangular network with extra samples on the road and its shoulders.
-export function mountainTerrain(bytes,{x0=-27000,z0=7000,step=.8,right=0,bottom=54000}={}){
+export function mountainTerrain(bytes,{x0=-32120,z0=7000,step=.8,right=0,bottom=54000}={}){
  const [count,faces]=new Uint32Array(bytes,0,2)
  const offset=8+6*count+2*(count%2)
  if(!count||!faces||offset+12*faces!==bytes.byteLength)throw Error('Invalid mountain terrain')
  const points=new Uint16Array(bytes,8,count*3)
  const index=new Uint32Array(bytes,offset,faces*3)
  const pos=new Float32Array(points.length),colors=new Float32Array(points.length)
- const tone=new T.Color(),meadow=new T.Color('#87965c'),rock=new T.Color('#726b61')
+ const tone=new T.Color(),meadow=new T.Color('#87965c'),rock=new T.Color('#726b61'),steppe=new T.Color('#9d9d67')
  for(let i=0;i<points.length;i+=3){
   const x=points[i]*step+x0,z=points[i+1]*step+z0,h=points[i+2]*.1-880
   pos[i]=x;pos[i+1]=h;pos[i+2]=z
   const noise=Math.sin(x*.004+Math.cos(z*.006))*.5+.5
   tone.copy(meadow).lerp(rock,T.MathUtils.smoothstep(h+noise*180,1230,2080))
-  if(x0===-27000&&x< -20000&&z<26440){
+  if(x0===-32120&&x< -20000&&z<26440){
    const rim=T.MathUtils.smoothstep(h,1590,1710)
    tone.copy(meadow).lerp(rock,rim*.36)
+  }
+  if(x0===-32120&&z>31000&&x< -12000){
+   tone.copy(meadow).lerp(rock,T.MathUtils.smoothstep(h+noise*135,1440,1740))
+   tone.lerp(steppe,.32)
   }
   tone.multiplyScalar(.78+.28*noise).toArray(colors,i)
  }
@@ -32,7 +36,7 @@ export function mountainTerrain(bytes,{x0=-27000,z0=7000,step=.8,right=0,bottom=
  geometry.setIndex(new T.BufferAttribute(index,1))
  geometry.computeVertexNormals()
  const normals=geometry.getAttribute('normal')
- for(let i=0;i<count;i++)if(x0!==-27000||pos[i*3]<-20000&&pos[i*3+2]<26440){
+ for(let i=0;i<count;i++)if(x0!==-32120||pos[i*3]<-20000&&pos[i*3+2]<26440){
   tone.fromArray(colors,3*i).lerp(rock,T.MathUtils.smoothstep(1-normals.getY(i),.05,.45))
   tone.toArray(colors,3*i)
  }

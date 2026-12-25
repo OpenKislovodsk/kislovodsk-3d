@@ -1,6 +1,6 @@
 import {setProgress as progress} from './loader/loader.js?v=1'
 import {t,language,distance} from './language.js?v=2'
-import {translatePlace} from './place-languages.js?v=13'
+import {translatePlace} from './place-languages.js?v=14'
 import {houseLabel,houseLocality,localityAt,streetAt,streetGroups,withLocality} from './locality.js?v=1'
 import {mobileStartup,recoverGraphics} from './graphics-recovery.js?v=3'
 import {mapGestures} from './map-gestures.js?v=1'
@@ -590,7 +590,7 @@ import {prepareCentralResorts,centralResortGrade} from './centralResorts.js?v=4'
 import {prepareHillSanatoria,hillSanatoriumGrade} from './hillSanatoria.js?v=1'
 import {parkSanatoriumGrade,prepareParkSanatoria} from './parkSanatoria.js?v=4'
 import {dress} from './architecture.js?v=36'
-import {ranges,lakeBed,borgustan} from './ranges.js?v=354'
+import {ranges,lakeBed,borgustan} from './ranges.js?v=355'
 import {waterfront} from './waterfront.js?v=37'
 import {landmarks,sportsGrade,sites} from './landmarks.js?v=367'
 import {approachView,approachStep} from './map-approach.js?v=2'
@@ -601,7 +601,7 @@ import {prepareMoscowJinal,moscowJinalGround,moscowJinalGrade,moscowJinalClear} 
 import {jinalStreet,paintJinalStreet} from './jinalStreet.js?v=1'
 import {prepareElectronicsNarzan,paintElectronicsNarzan,electronicsNarzanClear,electronicsNarzanGrade,electronicsNarzanBlocked,electronicsNarzanWater} from './electronicsNarzan.js?v=4'
 import {prepareResortCampus,leonidovGrade,leonidovClear} from './resort-campus.js?v=5'
-import {readAsset,readImage} from './asset-store.js?v=9'
+import {readAsset,readImage} from './asset-store.js?v=10'
 import {cableway} from './cableway.js?v=1'
 let updateCable
 import {ringClearing,isRingPath,addRingPaths,paintRingGround} from './ringMountain.js?v=2'
@@ -612,12 +612,16 @@ import {buildKhasaut} from './khasaut.js?v=2'
 import {streams as khasautStreams} from './khasaut-data.js?v=2'
 import {gumTerrain,buildGum} from './gum.js?v=4'
 import {bankTrees as gumTrees,gumStreams} from './gum-water.js?v=1'
-import {khasautRoad,khasautStreets,gumRoad,inGum,road as jilyRoad,plateauRoad,honeyRoad,honeyGrade,mountainRoutes,registerJily,inHighlands,inMap,clampMap,roadAt,startMountainDrive} from './jily.js?v=18'
+import {khasautRoad,khasautStreets,gumRoad,inGum,road as jilyRoad,plateauRoad,honeyRoad,honeyGrade,mountainRoutes,registerJily,inHighlands,inMap,clampMap,roadAt,startMountainDrive} from './jily.js?v=19'
+import {labRoad,labBlocked,labName,labWalk} from './labyrinth.js?v=1'
+import {labStreams} from './labyrinth-data.js?v=1'
+import {buildLabyrinth} from './labyrinth-terrain.js?v=1'
+import {roadMesh} from './jilyTerrain.js?v=17'
 import {parkRoads,trail} from './narzan-valley-data.js?v=1'
 import {valleyWater,valleySounds,trailName,valleyForest} from './narzan-valley.js?v=1'
 import {observatoryRoads} from './observatory-data.js?v=1'
 import {viewpointGround} from './shadzhatmaz.js?v=1'
-import {buildHighlands,mountainTerrain} from './jilyTerrain.js?v=16'
+import {buildHighlands,mountainTerrain} from './jilyTerrain.js?v=17'
 let highlands,alpine,gum,pass
 import {buildHoneyRoad} from './honeyRoad.js?v=3'
 import {honeyElevation,westTerrain,accessTerrain,honeyDetail,honeyGroundPaint,honeyBays} from './honeyTerrain.js?v=6'
@@ -2862,6 +2866,7 @@ async function setup(){
  }
  if(highlands){
   alpine=buildHighlands(scene,art,highlands,d.r[841][2],height,mountains)
+  alpine.labyrinth=buildLabyrinth(alpine.road,highlands,roadMesh,city)
   buildKhasaut(alpine.road,art,highlands,city)
   valleyForest(city,roadAt)
  }
@@ -3059,6 +3064,10 @@ async function setup(){
  const aulWater=riverBarrier(khasautStreams.filter(([name])=>name).map(([name,w,axis])=>[name,axis,w/6]))
  obstacles.ground=(x,z)=>z>6250&&highlands?(inValley(x,z)?roadAt(x,z,2.2,true)?.y:undefined)??bridgeGround(x,z):northDeck.at(x,z)?.y??(x< -6050?roadAt(x,z)?.y:null)??baseGround(x,z)
  obstacles.blocked=(x,z,driving=false)=>{
+  if(highlands&&!driving){
+   const blocked=labBlocked(x,z)
+   if(blocked!==undefined)return blocked
+  }
   if(highlands&&!driving&&inValley(x,z)){
    const path=roadAt(x,z,2.25,true)
    if(path?.foot&&path.distance>1&&valleyRiver(x,z))return true
@@ -3138,7 +3147,7 @@ function frame(t){
  else if(tripView.animating)camera()
  if(flying||modes?.ground){
   showSpeed(sampleSpeed(t,eagleActive?cruise:tripView.position??cam.position,rider?bridgeGround:height))
-  radar??=miniMap($('#miniMap'),city,d,[honeyRoad,...(highlands?[jilyRoad,plateauRoad,khasautRoad,...khasautStreets,...observatoryRoads,...parkRoads.map(([w,n,p])=>[w,n,p.flat()]),[2.1,trailName,trail.flat()]]:[]),...(gum?[gumRoad]:[])],honeyData.rivers,[...(gum?gumStreams:[]),...(highlands?[...khasautStreams,valleyWater]:[])])
+  radar??=miniMap($('#miniMap'),city,d,[honeyRoad,...(highlands?[jilyRoad,plateauRoad,khasautRoad,...khasautStreets,...observatoryRoads,labRoad,[1.5,labName,labWalk.flat()],...parkRoads.map(([w,n,p])=>[w,n,p.flat()]),[2.1,trailName,trail.flat()]]:[]),...(gum?[gumRoad]:[])],honeyData.rivers,[...(gum?gumStreams:[]),...(highlands?[...khasautStreams,valleyWater,...labStreams]:[])])
   const pos=cruise??tripView.position??cam.position
   radar(t,pos.x,pos.z,yaw,measuredKph,pos.y-(rider?bridgeGround:obstacles.ground)(pos.x,pos.z))
  }
@@ -3637,12 +3646,13 @@ function menu(){
    if(i===numbered||spas&&places[i][3]!=='spa'||!spas&&indexedStreetNames.has(norm(places[i][0])))continue
    const rank=score(name,text)
    const code=atlas.index.get(i)?.code
+   const labyrinth=code==='lab-2735'&&/^(?:худесский лабиринт|лабиринт|худес|khudesskiy labirint|khudessky labyrinth)$/.test(q)
    const valley=code==='jily-1274'&&/^(?:долина нарзанов|экопарк|экопарк долина нарзанов|ekopark dolina narzanov)$/.test(q)
    const observatory=code==='jily-781'&&/^(?:обсерватория|обсерватории|кго|гаиш|мгу)$/.test(q)
    const plateau=code==='bermamyt-2132'
    const village=code==='khasaut-2242'&&/^(аул )?хас?аут$/.test(q)
    const summit=code==='gum-6524'&&/^гум[ -]?баши$/.test(q)
-   if(rank<Infinity)matches.push({rank:valley||observatory||village||summit||plateau&&q==='бермамыт'?-1:rank,i})
+   if(rank<Infinity)matches.push({rank:labyrinth||valley||observatory||village||summit||plateau&&q==='бермамыт'?-1:rank,i})
   }
   matches.sort((a,b)=>a.rank-b.rank)
   for(const {i,street} of matches.slice(0,50-results.childElementCount)){
@@ -3962,7 +3972,7 @@ function objectLabel(x,y,destination=false){
  const vehicle=on.cars&&nearCars.pick(ray)
  const house=complex.house.visible&&hypot(X-1037,Z+50)<1600?ray.intersectObject(complex.house,true)[0]:null
  const hit=ray.intersectObjects(blocks.filter(m=>m.visible),false)[0]
- const nearby=[ringCliff,riverDecks.mesh,...scene.children.filter(m=>m.isInstancedMesh&&
+ const nearby=[ringCliff,riverDecks.mesh,...(alpine?.labyrinth&&hypot(X+27040,Z-41946)<1800?[alpine.labyrinth]:[]),...scene.children.filter(m=>m.isInstancedMesh&&
   (m.material.name==='Surb Vardan'||m.userData.labels||destination&&m.userData.buildingParts))]
  const landmark=ray.intersectObjects(nearby.filter(m=>m.visible),false)
   .find(h=>!h.object.userData.labels||h.object.userData.labels[h.instanceId]||destination&&h.object.userData.buildingParts)
@@ -3989,7 +3999,7 @@ function objectLabel(x,y,destination=false){
    if(!riverDecks.at(x,z,.1)?.special)return
    return atlas.keys.get('s113').n
   }
-  const name=landmark.object.userData.labels?.[landmark.instanceId]
+  const name=landmark.object.userData.landmark||landmark.object.userData.labels?.[landmark.instanceId]
   if(destination){
    const point=landmark.point
    const rec=name&&atlas.records.find(r=>r.n===name&&hypot(r.x-point.x,r.z-point.z)<max(60,r.r))
@@ -4756,7 +4766,7 @@ async function start(){
  let loaded=0
  const weights=[9,15,9,3,7,3,2,5,2,1,1]
  function completed(value,i){loaded+=weights[i];progress(loaded);return value}
- const relief=readAsset(new URL('./jily-relief.bin?v=6',import.meta.url)).then(mountainTerrain).catch(()=>null)
+ const relief=readAsset(new URL('./jily-relief.bin?v=7',import.meta.url)).then(mountainTerrain).catch(()=>null)
  const passRelief=readAsset(new URL('./gum-relief.bin?v=1',import.meta.url)).then(gumTerrain).catch(()=>null)
  const north=readAsset(new URL('./honey-access.bin?v=1',import.meta.url)).then(b=>new Int16Array(b)).catch(()=>null)
  const coverage=loadBuildingCoverage()

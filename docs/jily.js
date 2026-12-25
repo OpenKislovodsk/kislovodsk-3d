@@ -1,3 +1,5 @@
+import {labLine} from './labyrinth-data.js?v=1'
+import {labStops,labWalk} from './labyrinth.js?v=1'
 import {valleyStops} from './narzan-valley.js?v=1'
 import {hotelName,stationName,universityName,telescopeName} from './observatory.js?v=1'
 import {viewpoint,viewpointName,viewpointYaw,viewpointTrack} from './shadzhatmaz.js?v=1'
@@ -19,17 +21,18 @@ export const gumWest=-45300,gumNorth=-7400,gumSouth=16600
 export function inGum(x,z){
  return x>=gumWest&&x< -11360&&z>=gumNorth&&z<=gumSouth
 }
-export const south=52900, west=-18400, plateauWest=-25200
+export const south=52900, west=-18400, plateauWest=-25200,labWest=-29800,labNorth=30500,labSouth=47000
 export function inHighlands(x,z){
- return z>6250&&z<=south&&x>=(z<=25200?plateauWest:west)&&x<=0
+ return z>6250&&z<=south&&x>=(z<=25200?plateauWest:z>=labNorth&&z<=labSouth?labWest:west)&&x<=0
 }
 export function inMap(x,z){
  return inGum(x,z)||x>=-11360&&x<=6820&&z>=-7300&&z<=6250||inHighlands(x,z)
 }
 export function clampMap(x,z){
- if(x< -11360&&(z<=gumSouth||x<plateauWest))return [Math.max(gumWest,x),Math.max(gumNorth,Math.min(gumSouth,z))]
+ if(x< -11360&&z<=gumSouth)return [Math.max(gumWest,x),Math.max(gumNorth,Math.min(gumSouth,z))]
  if(z>6250&&x<=0){
-  if(x<west)return [Math.max(plateauWest,x),Math.min(25200,z)]
+  if(z>=labNorth&&z<=labSouth)return [Math.max(labWest,x),z]
+  if(x<west&&z<=25200)return [Math.max(plateauWest,x),z]
   return [x,Math.min(south,z)]
  }
  return [Math.max(-11360,Math.min(6820,x)),Math.max(-7300,Math.min(6250,z))]
@@ -99,6 +102,7 @@ const gumStops=[
 ]
 export const mountainRoutes=[
  {prefix:'jily-',points:line,stops},
+ {prefix:'lab-',points:labLine,stops:labStops},
  {prefix:'bermamyt-',points:bermamytLine,stops:plateauStops},
  {prefix:'honey-',points:accessLine,stops:honeyStops},
  {prefix:'gum-',points:gumLine,stops:gumStops},
@@ -121,7 +125,7 @@ export function registerJily(places,atlas,hasGum=true,hasHighlands=true){
    const code=prefix+index
    const rec={code,i,n:name,x,z,r,a,p,k:kind,alias,top:3}
    if(name===telescopeName)rec.top=15
-   if(valleyStops.some(stop=>stop[1]===name)||[hotelName,stationName,universityName,telescopeName].includes(name))rec.panorama=true
+   if(prefix==='lab-'||valleyStops.some(stop=>stop[1]===name)||[hotelName,stationName,universityName,telescopeName].includes(name))rec.panorama=true
    if(name===viewpointName)rec.eye=4.85
    atlas.keys.set(code,rec)
    atlas.index.set(i,rec)
@@ -148,6 +152,8 @@ export function indexRoad(points,foot=false,access=false){
  }
 }
 indexRoad(line)
+indexRoad(labLine)
+indexRoad(labWalk,true)
 indexRoad(khasautLine)
 for(const street of streets)indexRoad(street)
 indexRoad(bermamytLine)

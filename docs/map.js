@@ -1,3 +1,5 @@
+import {labRoad,labWalk,slabs,labName} from './labyrinth.js?v=1'
+import {labStreams} from './labyrinth-data.js?v=1'
 import {parkBuildings,parkRoads,trail,castleOutline} from './narzan-valley-data.js?v=1'
 import {valleyWater,trailName} from './narzan-valley.js?v=1'
 import {observatoryRoads,observatoryBuildings} from './observatory-data.js?v=1'
@@ -8,8 +10,8 @@ import {castleWater} from './castleGorge.js?v=2'
 import {birchChannel} from './birchWalk.js?v=2'
 import {yanChannel} from './yanovsky.js?v=2'
 import {streams as khasautStreams,houses as khasautHouses} from './khasaut-data.js?v=2'
-import {khasautRoad,khasautStreets,gumRoad,clampMap,road,plateauRoad,plateauPaths,registerJily,honeyRoad} from './jily.js?v=18'
-import {translatePlace} from './place-languages.js?v=13'
+import {khasautRoad,khasautStreets,gumRoad,clampMap,road,plateauRoad,plateauPaths,registerJily,honeyRoad} from './jily.js?v=19'
+import {translatePlace} from './place-languages.js?v=14'
 import {houseLabel,localityAt,streetGroups,withLocality} from './locality.js?v=1'
 import {houseNames} from './locality-houses.js?v=1'
 import {t,language,distance} from './language.js?v=2'
@@ -125,6 +127,10 @@ function list(){
   if(++count>=40)return
  }
  const ids=q?places.map((_,i)=>i):[6,0,1,2,3,4,5,7,8,9,10,11,12,13,14,15,16,17,18,20,21]
+ if(/^(худесский лабиринт|лабиринт|худес|khudesskiy labirint|khudessky labyrinth)$/.test(q)){
+  const i=places.findIndex(([name])=>name===labName)
+  if(i>=0)ids.unshift(...ids.splice(i,1))
+ }
  if(/^(экопарк|долина нарзанов|ekopark dolina narzanov)$/.test(q)){
   const i=places.findIndex(([name])=>name==='Экопарк «Долина нарзанов»')
   if(i>=0)ids.unshift(...ids.splice(i,1))
@@ -370,6 +376,10 @@ Promise.all([...base,loadBuildingCoverage()]).then(([raw,p,honey,coverage])=>{
   const outline=[[-w,-d],[w,-d],[w,d],[-w,d]].flatMap(([u,v])=>[x+(u*c-v*s)/2,z+(u*s+v*c)/2])
   raw.b.push(['private',3,1,'osm','',outline])
  }
+ raw.r.push(labRoad)
+ raw.p.push([1.5,labName,labWalk.flat()])
+ raw.w.push(...labStreams.map(([name,,axis])=>[name,axis]))
+ for(const rock of slabs)raw.b.push([rock.h,[...rock.outline,rock.outline[0]].flat()])
  raw.w.push([valleyWater[0],valleyWater[2]])
  raw.p.push([2.1,trailName,trail.flat()])
  for(const [width,name,axis] of parkRoads)(width<3?raw.p:raw.r).push([width,name,axis.flat()])
