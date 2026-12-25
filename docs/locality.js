@@ -62,7 +62,8 @@ export function streetGroups(roads){
  return groups
 }
 
-export function streetAt(roads,x,z,limit=0){
+export function streetAt(roads,x,z,limit=0,heading,previous=''){
+ const forwardX=Math.sin(heading??0),forwardZ=Math.cos(heading??0)
  let closest=Infinity,street=''
  for(const [width,name,line] of roads){
   if(!name)continue
@@ -74,7 +75,11 @@ export function streetAt(roads,x,z,limit=0){
    if(!square)continue
    const t=Math.max(0,Math.min(1,((x-a)*dx+(z-b)*dz)/square))
    const distance=Math.hypot(x-a-t*dx,z-b-t*dz)
-   if(distance<=radius&&distance<closest){closest=distance;street=name}
+   if(distance>radius)continue
+   // A crossing street can be closer to the car than the centre of its lane.
+   const alignment=heading===undefined?1:Math.abs(dx*forwardX+dz*forwardZ)/Math.sqrt(square)
+   const score=distance+radius*(1-alignment)-(name===previous ? .6 : 0)
+   if(score<closest){closest=score;street=name}
   }
  }
  return street

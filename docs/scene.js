@@ -1,7 +1,7 @@
 import {setProgress as progress} from './loader/loader.js?v=1'
 import {t,language,distance} from './language.js?v=2'
 import {translatePlace} from './place-languages.js?v=15'
-import {houseLabel,houseLocality,localityAt,streetAt,streetGroups,withLocality} from './locality.js?v=1'
+import {houseLabel,houseLocality,localityAt,streetAt,streetGroups,withLocality} from './locality.js?v=2'
 import {mobileStartup,recoverGraphics} from './graphics-recovery.js?v=3'
 import {mapGestures} from './map-gestures.js?v=1'
 import {PackedValues} from './packed-values.js?v=1'
@@ -631,12 +631,18 @@ import {honeyFalls,honeyComplex,honeyDecks,registerHoney} from './honeyWaterfall
 let honeyData,westHeight,westernGround,honeyDetailGround,honeyWaters,northGround
 import {loadModels} from './model-library.js?v=14'
 import {citySound} from './sound.js?v=356'
-import {miniMap} from './minimap.js?v=363'
+import {miniMap} from './minimap.js?v=364'
 let sound,groundMode,radar,updateClocks,relays,atlas,art,lake,waters,glassJet,parkJets,resortJets,ridgeData,mountains
 import * as T from './three.module.min.js'
 import {plaza} from './plaza.js?v=114'
 let complex,roadRoutes=[]
 const displayName=name=>translatePlace(t(name),language)
+function showStreet(name){
+ const label=name?displayName(name):''
+ if(label===miniStreet.textContent)return
+ miniStreet.textContent=label
+ miniStreet.hidden=!label
+}
 const addressPins=new Map()
 function pinLabel(i){
  const [name,x,z]=places[i]
@@ -653,6 +659,7 @@ let city,d,roofs,dem,places,scene,cam,gl,sun,ambient,ground,cover,near,facade,bl
 const touchDevice=navigator.maxTouchPoints>0&&(/iPad|iPhone|MacIntel|Macintosh|Android/.test(navigator.userAgent+' '+navigator.platform)||matchMedia('(pointer:coarse)').matches)
 const startup=mobileStartup(touchDevice)
 const recovering=startup.attempt>0
+const miniStreet=$('#miniStreet')
 const vector=new V(),tmp=new T.Object3D(),ray=new T.Raycaster(),clock=$('#hour'),aside=$('aside')
 const path=a=>{let p=new Path2D();for(let i=0;i<a.length;i+=2)p.lineTo(a[i],a[i+1]);return p}
 // Площадки под башнями. Уклон за пределами двора сохраняется.
@@ -3152,9 +3159,19 @@ function frame(t){
  else if(tripView.animating)camera()
  if(flying||modes?.ground){
   showSpeed(sampleSpeed(t,eagleActive?cruise:tripView.position??cam.position,rider?bridgeGround:height))
-  radar??=miniMap($('#miniMap'),city,d,[honeyRoad,...(highlands?[jilyRoad,plateauRoad,khasautRoad,...khasautStreets,...observatoryRoads,labRoad,fallTrail,[1.5,labName,labWalk.flat()],...parkRoads.map(([w,n,p])=>[w,n,p.flat()]),[2.1,trailName,trail.flat()]]:[]),...(gum?[gumRoad]:[])],honeyData.rivers,[...(gum?gumStreams:[]),...(highlands?[...khasautStreams,valleyWater,...fallStreams,...labStreams]:[])])
+  if(!radar){
+   // Road 841 is the unnamed approach to the mountain route in the city data.
+   const jilyRoute=[jilyRoad[0],jilyRoad[1],[...d.r[841][2],...jilyRoad[2].slice(2)]]
+   const routes=[honeyRoad]
+   if(highlands)routes.push(jilyRoute,plateauRoad,khasautRoad,...khasautStreets,...observatoryRoads,
+    labRoad,fallTrail,[1.5,labName,labWalk.flat()],...parkRoads.map(([w,n,p])=>[w,n,p.flat()]),[2.1,trailName,trail.flat()])
+   if(gum)routes.push(gumRoad)
+   const streams=[...(gum?gumStreams:[]),...(highlands?[...khasautStreams,valleyWater,...fallStreams,...labStreams]:[])]
+   radar=miniMap($('#miniMap'),city,d,routes,honeyData.rivers,streams)
+  }
   const pos=cruise??tripView.position??cam.position
-  radar(t,pos.x,pos.z,yaw,measuredKph,pos.y-(rider?bridgeGround:obstacles.ground)(pos.x,pos.z))
+  radar(t,pos.x,pos.z,yaw,measuredKph,pos.y-(rider?bridgeGround:obstacles.ground)(pos.x,pos.z),
+   carTrip?{x:X,z:Z,show:showStreet}:null)
  }
  if(sound?.due(t)){
   const pos=eagleActive?cruise:tripView.position??cam.position
@@ -4349,6 +4366,7 @@ function changeDriverView(){
 function groundPanel(id){
  tripView.stop(cam)
  groundMode=id
+ if(!carTrip)showStreet('')
  keyboard.resetRun()
  document.body.classList.toggle('walking',id==='walk')
  fountainAmbience?.mode(id==='walk')

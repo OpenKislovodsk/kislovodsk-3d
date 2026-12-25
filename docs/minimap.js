@@ -1,9 +1,13 @@
+import {localityAt,streetAt,withLocality} from './locality.js?v=2'
 import {distance,language} from './language.js?v=2'
 // Ground speed in km/h, altitude and visible radius in metres.
 export const mapRadius=(speed,agl)=>Math.min(8500,75+3.45*Math.max(0,speed)+1.15*Math.max(0,agl-3))
 
 // North-up cache. Only rotate and crop it between neighbourhood changes.
 export function miniMap(canvas,city,data,mountainRoads,waterfalls=[],streamsInWest=[]){
+ const streets=[...data.r,...(mountainRoads||[])].filter(([width,name])=>name&&width>=3)
+ const pad=canvas.closest('#cameraPad')
+ let nearby=[],street='',labelX,labelZ,labelYaw,nearX,nearZ
  const streams=waterfalls.map(line=>line.flat())
  const ctx=canvas.getContext('2d'),tile=document.createElement('canvas')
  tile.width=tile.height=640
@@ -63,14 +67,28 @@ export function miniMap(canvas,city,data,mountainRoads,waterfalls=[],streamsInWe
   }
   g.lineWidth=max(9,4/zoom);g.strokeStyle='#ffce7e';g.stroke()
  }
- return (t,x,z,yaw,speed,agl)=>{
-  if(t-last<60||canvas.parentElement.classList.contains('tripFolded'))return
+ function currentStreet(x,z,yaw){
+  if(labelX!==undefined&&hypot(x-labelX,z-labelZ)<1&&abs(yaw-labelYaw)<.08)return
+  labelX=x;labelZ=z;labelYaw=yaw
+  if(nearX===undefined||hypot(x-nearX,z-nearZ)>40){
+   nearX=x;nearZ=z
+   nearby=streets.filter(([,,line])=>overlaps(line,x,z,65))
+  }
+  street=streetAt(nearby,x,z,0,yaw,street)
+  return withLocality(street,localityAt(x,z))
+ }
+ return (t,x,z,yaw,speed,agl,driver)=>{
+  if(t-last<60||pad.classList.contains('tripFolded'))return
   const goal=mapRadius(speed,agl)
   const blend=-Math.expm1(-(t-last)/(goal>radius?390:850))
   radius=!radius||abs(goal-radius)<.5?goal:radius+(goal-radius)*blend
   last=t
   const zoom=160/radius
   if(!scale||abs(zoom/scale-1)>.25||hypot(cx-x,cz-z)*scale>98)paint(x,z,zoom)
+  if(driver){
+   const name=currentStreet(driver.x,driver.z,yaw)
+   if(name!==undefined)driver.show(name)
+  }else labelX=undefined
   if(previous&&previous[0]===x&&previous[1]===z&&previous[2]===yaw&&previous[3]===zoom)return
   previous=[x,z,yaw,zoom]
   ctx.setTransform(1,0,0,1,160,160)

@@ -118,7 +118,7 @@
   ]
 }
 </script>
-<link rel="stylesheet" href="style.css?v=350"><link rel="stylesheet" href="scene.css?v=376">
+<link rel="stylesheet" href="style.css?v=350"><link rel="stylesheet" href="scene.css?v=377">
 <link rel="stylesheet" href="loader/loader.css?v=1">
 </head>
 <body>
@@ -270,7 +270,10 @@
   <button id="padFold" data-icon="fold" aria-expanded="true" aria-label="Свернуть управление картой"></button>
   <div id="airspeed" class="instrument"><span>Скорость</span><strong>0</strong><small>км/ч</small><i aria-hidden="true"></i><span>До <b id="speedLimit"></b></span></div>
   <button class="instrument" type="button" id="altitude" aria-pressed="true" aria-label="Показать высоту над уровнем моря"><span>Высота</span><strong>—</strong><small>м</small><span class="reference">Над землёй</span></button>
-  <canvas id="miniMap" width="320" height="320" role="img" aria-label="Мини-карта по курсу движения, С — север"></canvas>
+  <div id="miniNavigation">
+   <canvas id="miniMap" width="320" height="320" role="img" aria-label="Мини-карта по курсу движения, С — север"></canvas>
+   <div id="miniStreet" hidden></div>
+  </div>
   <div id="flightGuide">
    <button type="button" id="driverView" aria-pressed="false" aria-label="Сменить вид · V" hidden><kbd>V</kbd><span>Кабина</span></button>
    <button id="walkRun" class="walk-action" aria-pressed="false" aria-label="Бег · R"><kbd>R</kbd> Бег</button>
@@ -388,7 +391,7 @@
   </details>
  </div>
  <div class="helpContact"><a target="_blank" rel="noopener noreferrer" href="https://github.com/mxmsmnv/kislovodsk-3d">Проект на GitHub</a></div>
-</dialog><script src="icons.js?v=364"></script><script type="module" src="loader/loader.js?v=2"></script><script type="module" src="scene.js?v=424"></script></body></html>
+</dialog><script src="icons.js?v=364"></script><script type="module" src="loader/loader.js?v=2"></script><script type="module" src="scene.js?v=425"></script></body></html>
 
 
 
