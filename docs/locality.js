@@ -1,0 +1,102 @@
+import {localities} from './locality-data.js?v=1'
+import {addressLocalities} from './locality-houses.js?v=1'
+
+// A street may cross a boundary or have a namesake elsewhere in the district.
+export function localityAt(x,z){
+ for(const [name,left,top,right,bottom,ring] of localities){
+  if(x<left||x>right||z<top||z>bottom)continue
+  let inside=false
+  for(let i=0,j=ring.length-2;i<ring.length;j=i,i+=2){
+   const a=ring[i+1],b=ring[j+1]
+   if((a>z)!==(b>z)&&x<ring[i]+(ring[j]-ring[i])*(z-a)/(b-a))inside=!inside
+  }
+  if(inside)return name
+ }
+ return ''
+}
+
+export function withLocality(name,locality){
+ if(!locality||name===locality||name.startsWith(locality+' · '))return name
+ return name?locality+' · '+name:locality
+}
+
+// Keep the source street name intact for routing, matching and translations.
+export function streetGroups(roads){
+ const groups=new Map()
+ for(const [,name,line] of roads){
+  if(!name||line.length<4)continue
+  const sections=new Map()
+  for(let i=2;i<line.length;i+=2){
+   const x=line[i-2],z=line[i-1],dx=line[i]-x,dz=line[i+1]-z
+   const length=Math.hypot(dx,dz)
+   if(!length)continue
+   const count=Math.ceil(length/25)
+   for(let j=0;j<count;j++){
+    const t=(j+.5)/count,point=[x+dx*t,z+dz*t]
+    const label=withLocality(name,localityAt(...point))
+    const part=sections.get(label)||{name,label,length:0,longest:0}
+    part.length+=length/count
+    if(length>part.longest){
+     part.point=point
+     part.angle=Math.atan2(-dx,-dz)
+     part.longest=length
+    }
+    sections.set(label,part)
+   }
+  }
+  if(sections.size===1){
+   // Preserve the original camera target for a street in a single locality.
+   const part=sections.values().next().value
+   const mid=2*Math.floor(line.length/4)
+   const from=Math.max(0,mid-2),to=Math.min(line.length-2,mid+2)
+   const point=line.slice(mid,mid+2)
+   if(withLocality(name,localityAt(...point))===part.label){
+    part.point=point
+    part.angle=Math.atan2(line[from]-line[to],line[from+1]-line[to+1])
+   }
+  }
+  for(const [label,part] of sections){
+   if(!groups.has(label)||groups.get(label).length<part.length)groups.set(label,part)
+  }
+ }
+ return groups
+}
+
+export function streetAt(roads,x,z,limit=0){
+ let closest=Infinity,street=''
+ for(const [width,name,line] of roads){
+  if(!name)continue
+  const radius=limit||width*.68+1
+  for(let i=2;i<line.length;i+=2){
+   const a=line[i-2],b=line[i-1],dx=line[i]-a,dz=line[i+1]-b
+   if(Math.abs(x-a)>Math.abs(dx)+radius||Math.abs(z-b)>Math.abs(dz)+radius)continue
+   const square=dx*dx+dz*dz
+   if(!square)continue
+   const t=Math.max(0,Math.min(1,((x-a)*dx+(z-b)*dz)/square))
+   const distance=Math.hypot(x-a-t*dx,z-b-t*dz)
+   if(distance<=radius&&distance<closest){closest=distance;street=name}
+  }
+ }
+ return street
+}
+
+function center(outline){
+ // Use the footprint, so hovering different sides of a house gives the same address.
+ let x=0,z=0
+ const end=outline.length-(outline[0]===outline.at(-2)&&outline[1]===outline.at(-1)?2:0)
+ for(let i=0;i<end;i+=2){x+=outline[i];z+=outline[i+1]}
+ x/=end/2
+ z/=end/2
+ return [x,z]
+}
+
+export function houseLocality(id,outline){
+ return addressLocalities[id]||localityAt(...center(outline))
+}
+
+export function houseLabel(id,name,outline,roads,fallback){
+ const [x,z]=center(outline)
+ const locality=addressLocalities[id]||localityAt(x,z)
+ if(!locality)return name||fallback
+ return withLocality(name||streetAt(roads,x,z,28)||fallback,locality)
+}

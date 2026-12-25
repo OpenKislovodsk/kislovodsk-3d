@@ -5,7 +5,9 @@ import {birchChannel} from './birchWalk.js?v=2'
 import {yanChannel} from './yanovsky.js?v=2'
 import {streams as khasautStreams,houses as khasautHouses} from './khasaut-data.js?v=2'
 import {khasautRoad,khasautStreets,gumRoad,clampMap,road,plateauRoad,plateauPaths,registerJily,honeyRoad} from './jily.js?v=15'
-import {translatePlace} from './place-languages.js?v=9'
+import {translatePlace} from './place-languages.js?v=10'
+import {houseLabel,localityAt,streetGroups,withLocality} from './locality.js?v=1'
+import {houseNames} from './locality-houses.js?v=1'
 import {t,language,distance} from './language.js?v=2'
 import {northPins} from './industrial.js?v=5'
 import {prepareDistrict,districtPins} from './district-fronts.js?v=4'
@@ -37,6 +39,8 @@ const glyphs={search:'search',fold:'arrow-up-s',plus:'add',minus:'subtract',x:'c
  mount:'landscape',water:'drop',pin:'map-pin-2',flower:'flower'}
 const svg=k=>'<svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><use href="map-icons.svg?v=2#ri-'+glyphs[k]+'-line"></use></svg>'
 document.querySelectorAll('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',svg(el.dataset.icon)))
+let streets,streetsRaw,visibleHomes=[],visibleRoads=[]
+const hint=$('#objectHint')
 let W,H,dpr,X,Y,S,tilt=true,chosen=-1,places=[],data,queued=false,markers=[],timer
 const clamp=(v,l,h)=>Math.max(l,Math.min(v,h)),cx=()=>W/2+(mobile.matches||$('aside').classList.contains('hide')?0:160),cy=()=>H*.54,sy=()=>S*(tilt?.68:1)
 function resize(){
@@ -45,6 +49,7 @@ function resize(){
 }
 function reset(){cancelAnimationFrame(travel);chosen=-1;X=mobile.matches?-65:50;Y=35;S=mobile.matches?(W<500?.49:.78):.84;tilt=true;request();list()}
 function request(){
+ hint.hidden=true
  if(!data||queued)return
  queued=true;requestAnimationFrame(()=>{queued=false;draw()})
 }
@@ -82,10 +87,10 @@ function zoom(f,x=cx(),y=cy()){
 $('#plus').onclick=()=>zoom(1.45)
 $('#minus').onclick=()=>zoom(1/1.45)
 let travel=0
-function select(i){
+function select(i,point){
  cancelAnimationFrame(travel)
  chosen=i
- const [name,x,y]=places[i],x0=X,y0=Y,s=S,start=performance.now(),distance=Math.hypot(x-X,y-Y)
+ const [x,y]=point||places[i].slice(1,3),x0=X,y0=Y,s=S,start=performance.now(),distance=Math.hypot(x-X,y-Y)
  function move(t){
   const u=clamp((t-start)/clamp(1000+distance*.8,1150,4000),0,1),p=u*u*(3-2*u)
   X=x0+(x-x0)*p;Y=y0+(y-y0)*p
@@ -106,6 +111,15 @@ function list(){
  box.append(title)
  if(!places.length)return
  let count=0
+ if(q)for(const {name,label,point} of streets.values()){
+  if(label===name)continue
+  const translated=displayName(label)
+  if(![name,label,translated,displayName(name)].some(v=>norm(v).includes(q)))continue
+  const btn=document.createElement('button')
+  btn.className='row';btn.textContent=translated;btn.onclick=()=>select(-1,point)
+  box.append(btn)
+  if(++count>=40)return
+ }
  const ids=q?places.map((_,i)=>i):[6,0,1,2,3,4,5,7,8,9,10,11,12,13,14,15,16,17,18,20,21]
  if(/^(аул )?хас?аут$/.test(q)){
   const i=places.findIndex(([name])=>name==='Аул Хасаут')
@@ -113,7 +127,9 @@ function list(){
  }
  ids.some(i=>{
  let [name,x,y,k]=places[i]
- const translated=displayName(name)
+ const locality=localityAt(x,y),label=withLocality(name,locality)
+ if(q&&locality&&streets.has(label))return false
+ const translated=displayName(label)
  if(q&&!norm(name).includes(q)&&!norm(translated).includes(q)&&!norm(places[i][5]||'').includes(q))return false
  let btn=document.createElement('button')
  btn.className='row'+(i===chosen?' on':'')
@@ -140,12 +156,54 @@ canvas.onpointerdown=e=>{
 }
 canvas.onpointermove=e=>{
  const x=e.clientX,y=e.clientY
- if(!pointers.has(e.pointerId)){canvas.style.cursor=hit(x,y)?'pointer':'grab';return}
+ if(!pointers.has(e.pointerId)){
+  const marker=hit(x,y)
+  canvas.style.cursor=marker?'pointer':'grab'
+  if(e.pointerType==='mouse')hover(x,y,marker)
+  return
+ }
  const old=touch();pointers.set(e.pointerId,[x,y]);const a=touch()
  if(Math.hypot(a[0]-start[0],a[1]-start[1])>4)dragged=true
  X-=(a[0]-old[0])/S;Y-=(a[1]-old[1])/sy()
  if(a[2]&&old[2])zoom(a[2]/old[2],...a)
  request()
+}
+canvas.onpointerleave=()=>{hint.hidden=true}
+function hover(x,y,marker){
+ hint.hidden=true
+ if(!data)return
+ const u=(x-cx())/S+X,v=(y-cy())/sy()+Y
+ ctx.save();ctx.resetTransform()
+ let label
+ if(marker){
+  const [name,px,py]=places[marker[4]]
+  const locality=localityAt(px,py)
+  if(locality)label=withLocality(name,locality)
+ }else{
+  for(let i=visibleHomes.length-1;i>=0;i--){
+   const home=visibleHomes[i],h=tilt&&S>.23?home.v*1.12:0
+   if(u<home.l||u>home.r||v<home.t-h||v>home.b)continue
+   if(!ctx.isPointInPath(home.path,u,v+h)&&!ctx.isPointInPath(home.path,u,v))continue
+   const name=houseNames[home.id]
+   if(name||localityAt(u,v))label=houseLabel(home.id,name,home.a,streetsRaw,'')
+   break
+  }
+  const locality=localityAt(u,v)
+  if(!label&&locality){
+   const road=visibleRoads.find(o=>{
+    if(!o.name||u<o.l-o.v||u>o.r+o.v||v<o.t-o.v||v>o.b+o.v)return false
+    ctx.lineWidth=o.v*1.35+1/S
+    return ctx.isPointInStroke(o.path,u,v)
+   })
+   if(road)label=withLocality(road.name,locality)
+  }
+ }
+ ctx.restore()
+ if(!label)return
+ hint.textContent=displayName(label)
+ hint.hidden=false
+ hint.style.left=clamp(x+14,8,W-hint.offsetWidth-8)+'px'
+ hint.style.top=(y+20+hint.offsetHeight<H?y+14:Math.max(8,y-hint.offsetHeight-10))+'px'
 }
 function hit(x,y){return markers.find(m=>x>=m[0]&&x<=m[2]&&y>=m[1]&&y<=m[3])}
 canvas.onpointercancel=e=>pointers.delete(e.pointerId)
@@ -169,7 +227,7 @@ function shape(a){
 }
 function prepare(raw){
  let d={}
- for(let k in raw)d[k]=raw[k].map(v=>Array.isArray(v.at(-1))?{...shape(v.at(-1)),v:v[0],name:v[1]}:shape(v))
+ for(let k in raw)d[k]=raw[k].map((v,id)=>Array.isArray(v.at(-1))?{...shape(v.at(-1)),id,v:v[0],name:v[1]}:shape(v))
  d.b.sort((a,b)=>a.b-b.b)
  return d
 }
@@ -185,6 +243,7 @@ function draw(){
  c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle='#efeada';c.fillRect(0,0,W,H)
  c.translate(A,B);c.scale(S,sy());c.lineCap='round';c.lineJoin='round'
  const greens=local('g'),roads=local('r').filter(o=>S>.2||o.v>=4.5||o.name),homes=S>.12?local('b'):[],paths=local('p')
+ visibleHomes=homes;visibleRoads=roads
  for(let o of greens){
  c.fillStyle='#b8d7a1';c.fill(o.path,'evenodd')
  if(S<.3)continue
@@ -231,7 +290,7 @@ function draw(){
  c.textAlign='center';c.textBaseline='middle'
  for(let i of [chosen,6,...places.flatMap(([n],i)=>/^санаторий /i.test(n)?[i]:[])]){
  if(i<0||!places[i]||markers.some(m=>m[4]===i))continue
- let [name,x,y,k]=places[i];name=displayName(name);x=x*S+A;y=y*sy()+B
+ let [name,x,y,k]=places[i];name=displayName(withLocality(name,localityAt(x,y)));x=x*S+A;y=y*sy()+B
  if(x<0||x>W||y<0||y>H)continue
  let active=i===chosen,color=colors[k]
  c.font='bold 14px Arial'
@@ -305,7 +364,7 @@ Promise.all([...base,loadBuildingCoverage()]).then(([raw,p,honey,coverage])=>{
  }
  raw.p.push(...plateauPaths.map(path=>[1.8,'',path.flat()]))
  applyBuildingCoverage(raw.b,coverage)
- places=p;places[6][0]='Плаза СПА';data=prepare(raw)
+ places=p;places[6][0]='Плаза СПА';streetsRaw=raw.r;streets=streetGroups(raw.r);data=prepare(raw)
  chosen=6;X=p[6][1];Y=p[6][2];S=mobile.matches?1.8:3.2
  const parts=location.hash.slice(1).split(',')
  const hash=parts.map(Number)

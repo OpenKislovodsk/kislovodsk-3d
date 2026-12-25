@@ -3,6 +3,20 @@
 const labels = new Map()
 
 addLabels(`
+Аликоновка|Alikonovka|阿利科诺夫卡|Alikonovka
+Белореченский|Belorechensky|别洛列琴斯基|Beloreçenski
+Высокогорный|Vysokogorny|维索科戈尔内|Vısokogornıy
+Зеленогорский|Zelenogorsky|泽列诺戈尔斯基|Zelenogorski
+Индустрия|Industriya|因杜斯特里亚|İndustriya
+Левоберезовский|Levoberezovsky|列沃别廖佐夫斯基|Levoberezovski
+Луначарский|Lunacharsky|卢纳察尔斯基|Lunaçarski
+Нарзанный|Narzanny|纳尔赞内|Narzannıy
+Новокисловодский|Novokislovodsky|新基斯洛沃茨克|Novokislovodski
+Правоберезовский|Pravoberezovsky|普拉沃别廖佐夫斯基|Pravoberezovski
+Мирный|Mirny|米尔内|Mirnıy
+Нежинский|Nezhinsky|涅任斯基|Nejinski
+Подкумок|Podkumok|波德库莫克|Podkumok
+Элькуш|Elkush|埃尔库什|Elkuş
 Дорога в аул Хасаут|Road to Khasaut village|哈萨乌特村公路|Hasaut köyü yolu
 Дорога вдоль Хасаута|Khasaut riverside road|哈萨乌特河畔公路|Hasaut kıyı yolu
 Поворот к перевалу Восьмёрка|Vosmyorka Pass turnoff|八字山口岔路口|Vosmyorka Geçidi kavşağı

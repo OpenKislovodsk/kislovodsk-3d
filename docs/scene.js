@@ -1,6 +1,7 @@
 import {setProgress as progress} from './loader/loader.js?v=1'
 import {t,language,distance} from './language.js?v=2'
-import {translatePlace} from './place-languages.js?v=9'
+import {translatePlace} from './place-languages.js?v=10'
+import {houseLabel,houseLocality,localityAt,streetAt,streetGroups,withLocality} from './locality.js?v=1'
 import {mobileStartup,recoverGraphics} from './graphics-recovery.js?v=3'
 import {mapGestures} from './map-gestures.js?v=1'
 import {PackedValues} from './packed-values.js?v=1'
@@ -626,6 +627,11 @@ import * as T from './three.module.min.js'
 import {plaza} from './plaza.js?v=114'
 let complex,roadRoutes=[]
 const displayName=name=>translatePlace(t(name),language)
+const addressPins=new Map()
+function pinLabel(i){
+ const [name,x,z]=places[i]
+ return withLocality(name,addressPins.get(i)??localityAt(x,z))
+}
 const $=q=>document.querySelector(q),cv=$('canvas'),status=$('#status'),mobile=matchMedia('(max-width:850px)')
 const {sin,cos,hypot,PI,round,floor,abs,max,min}=Math,clamp=(n,a,b)=>max(a,min(b,n)),V=T.Vector3,C=T.Color
 const ink={spa:'#b2945f',hotel:'#9970cd',private:'#da8250',public:'#538fce',apart:'#eac685',other:'#c4b8a5',sight:'#df6248',shop:'#c75586',market:'#d78b2b',food:'#e26a3d',street:'#526258',pin:'#b2945f'}
@@ -3525,7 +3531,7 @@ function menu(){
  function button(i,parent,number){
   let el=document.createElement('button');el.className=i===6?'row plaza':'row'
   number=number||picks.indexOf(i)+1
-  el.title=displayName(places[i][0])
+  el.title=displayName(pinLabel(i))
   el.textContent=(number&&parent===rows?number+'. ':'')+el.title;el.dataset.place=i
   if(parent===results){
    const note=document.createElement('small')
@@ -3543,11 +3549,13 @@ function menu(){
  picks.forEach((i,j)=>button(i,rows,j+1))
  sightList(rows,pages)
  const clear=$('#clearSearch')
- const streets=new Map()
- for(const [,name,line] of d.r){
-  if(!name||line.length<4)continue
-  const key=norm(name)
-  if(!streets.has(key)||streets.get(key).line.length<line.length)streets.set(key,{name,line,translated:displayName(name)})
+ const streets=streetGroups(d.r)
+ const indexedStreetNames=new Set()
+ for(const street of streets.values()){
+  street.translated=displayName(street.label)
+  street.shortName=norm(displayName(street.name))
+  street.text=norm(street.label+' '+street.translated)
+  indexedStreetNames.add(norm(street.name))
  }
  const placeIds=[...new Set([...picks,...atlas.records.filter(t=>!atlas.hidden.has(t.i)).map(t=>t.i)]),
   ...places.map((p,i)=>i).filter(i=>!atlas.index.has(i)&&!atlas.hidden.has(i))]
@@ -3559,19 +3567,15 @@ function menu(){
   if(/собор|церковь|часовня/i.test(name)&&!/мечеть/i.test(name))aliases.push('храм')
   if(rec?.code==='lake')aliases.push('городское озеро старое озеро пляж')
   if(rec?.code==='post')aliases.push('узел связи почтамт почта')
-  const translated=displayName(name)
-  return {i,name:norm(translated),text:norm([translated,name,...aliases].join(' '))}
+  const label=pinLabel(i),translated=displayName(label)
+  return {i,name:norm(displayName(name)),text:norm([translated,label,name,...aliases].join(' '))}
  })
- function showStreet({name,line}){
-  const mid=2*floor(line.length/4)
-  const x=line[mid],z=line[mid+1]
-  const from=max(0,mid-2),to=min(line.length-2,mid+2)
-  const angle=Math.atan2(line[from]-line[to],line[from+1]-line[to+1])
+ function showStreet({point:[x,z],angle,translated}){
   chosen=-1
   if(mobile.matches)$('#fold').click()
   input.blur()
   fly(x,z,165,angle,.52)
-  $('#card').textContent=displayName(name)
+  $('#card').textContent=translated
   $('#card').hidden=false
  }
  function resetSearch(){
@@ -3598,13 +3602,13 @@ function menu(){
    return Infinity
   }
   const matches=[]
-  if(!spas)for(const [name,street] of streets){
-   const translated=norm(street.translated)
-   const rank=Math.min(score(name,name),score(translated,translated))
+  if(!spas)for(const street of streets.values()){
+   const name=norm(street.name),translated=street.shortName,text=street.text
+   const rank=Math.min(score(name,text),score(translated,text),score(norm(street.label),text),score(norm(street.translated),text))
    if(rank<Infinity)matches.push({rank,street})
   }
   for(const {i,name,text} of index){
-   if(i===numbered||spas&&places[i][3]!=='spa'||!spas&&streets.has(norm(places[i][0])))continue
+   if(i===numbered||spas&&places[i][3]!=='spa'||!spas&&indexedStreetNames.has(norm(places[i][0])))continue
    const rank=score(name,text)
    const code=atlas.index.get(i)?.code
    const plateau=code==='bermamyt-2132'
@@ -3905,7 +3909,7 @@ function drawTags(t){
   if(!b){
    b=document.createElement('button');b.tagId=i;b.innerHTML='<span></span>'
    b.line=document.createElement('div');stems.append(b.line)
-   b.firstElementChild.textContent=displayName(n);b.title=b.firstElementChild.textContent;b.onclick=()=>i===chosen&&k==='sight'?clearSight():choose(i)
+   b.firstElementChild.textContent=displayName(n);b.title=displayName(pinLabel(i));b.onclick=()=>i===chosen&&k==='sight'?clearSight():choose(i)
    activeTags.set(i,b);layer.append(b)
   }
   b.rad=d;b.u=u;b.v=v
@@ -3935,10 +3939,17 @@ function objectLabel(x,y,destination=false){
  const landmark=ray.intersectObjects(nearby.filter(m=>m.visible),false)
   .find(h=>!h.object.userData.labels||h.object.userData.labels[h.instanceId]||destination&&h.object.userData.buildingParts)
  const closest=[vehicle,house,hit,landmark].filter(Boolean).sort((a,b)=>a.distance-b.distance)[0]
- if(!closest&&!destination)return
- if(destination||closest===vehicle||closest===landmark){
+ if(destination||!closest||closest===vehicle||closest===landmark){
   const surface=ray.intersectObjects([near,ground,northGround,westernGround,honeyDetailGround,pass?.land,alpine?.land].filter(m=>m?.visible),false)[0]
-  if(surface&&(!closest||surface.distance+1<closest.distance))return destination?{point:surface.point}:undefined
+  if(surface&&(!closest||surface.distance+1<closest.distance)){
+   if(destination)return {point:surface.point}
+   const {x,z}=surface.point,locality=localityAt(x,z)
+   if(locality){
+    const street=streetAt(d.r,x,z)
+    if(street)return withLocality(street,locality)
+   }
+   return
+  }
   if(!closest)return
  }
  if(closest===vehicle)return vehicle
@@ -3956,12 +3967,13 @@ function objectLabel(x,y,destination=false){
    const rec=name&&atlas.records.find(r=>r.n===name&&hypot(r.x-point.x,r.z-point.z)<max(60,r.r))
    return {point,rec}
   }
-  return name||
-   (landmark.object===ringCliff?'Гора Кольцо':atlas.keys.get('vardan').n)
+  if(name)return withLocality(name,localityAt(landmark.point.x,landmark.point.z))
+  return (landmark.object===ringCliff?'Гора Кольцо':atlas.keys.get('vardan').n)
  }
  const id=hit.object.userData.ids[hit.faceIndex], [k,,,,title]=city.b[id]
  if(destination)return {point:hit.point,rec:atlas.facades.get(id)?.rec,building:city.b[id]}
- return atlas.facades.get(id)?.rec.n||title||({private:'Частный дом',apart:'Многоквартирный дом',public:'Общественное здание',hotel:'Гостиница',spa:'Санаторий'})[k]||'Здание'
+ const fallback=({private:'Частный дом',apart:'Многоквартирный дом',public:'Общественное здание',hotel:'Гостиница',spa:'Санаторий'})[k]||'Здание'
+ return houseLabel(id,atlas.facades.get(id)?.rec.n||title,city.b[id][5],d.r,fallback)
 }
 
 const vehicleHint=$('#vehicleHint')
@@ -4822,8 +4834,9 @@ async function start(){
  for(let p of city.poi)if(!places.slice(0,22).some(q=>hypot(q[1]-p[1],q[2]-p[2])<45&&q[3]===p[3]))places.push([...p])
  let roads=new Set([...d.r,...d.p].map(r=>r[1]))
  for(let p of places)if(roads.has(p[0]))p[3]='street'
- for(let [k,h,f,s,n,a] of city.b)if(n&&/\d/.test(n)&&!n.includes('санатория')){
+ for(const [id,[k,h,f,s,n,a]] of city.b.entries())if(n&&/\d/.test(n)&&!n.includes('санатория')){
   let x=0,z=0;for(let i=0;i<a.length-2;i+=2){x+=a[i];z+=a[i+1]}
+  addressPins.set(places.length,houseLocality(id,a))
   places.push([n,round(2*x/(a.length-2)),round(2*z/(a.length-2)),'pin',s==='f'||s==='r'||s==='local'||s==='model'?f:null])
  }
  const terminalEntry=places.find(p=>p[0]===busTerminal)
