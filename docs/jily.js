@@ -1,3 +1,4 @@
+import {gumLine,parkingLoop} from './gum-road.js?v=2'
 import {bermamytLine,path371266925,path974153408,path1068991968,path1430902913} from './bermamyt-road.js?v=1'
 import {accessLine,junction} from './honey-access.js?v=1'
 import {line,bridges,gravel} from './jily-road.js?v=4'
@@ -7,14 +8,20 @@ export const road=[6.6,routeName,line.flatMap(([x,z])=>[x,z])]
 export const plateauRoad=[5.8,'Дорога на Бермамыт',bermamytLine.flatMap(([x,z])=>[x,z])]
 export const plateauPaths=[path371266925,path974153408,path1068991968,path1430902913,[[-22267.36,21940.2],[-22280.3,21931.2],[-22283,21934]]]
 export const honeyRoad=[6.4,'Дорога на Медовые водопады',accessLine.flatMap(([x,z])=>[x,z])]
+export const gumRoad=[6.8,'Дорога на Гум-Баши',gumLine.flatMap(([x,z])=>[x,z])]
+export const gumWest=-45300,gumNorth=-7400,gumSouth=16600
+export function inGum(x,z){
+ return x>=gumWest&&x< -11360&&z>=gumNorth&&z<=gumSouth
+}
 export const south=52900, west=-18400, plateauWest=-25200
 export function inHighlands(x,z){
  return z>6250&&z<=south&&x>=(z<=25200?plateauWest:west)&&x<=0
 }
 export function inMap(x,z){
- return x>=-11360&&x<=6820&&z>=-7300&&z<=6250||inHighlands(x,z)
+ return inGum(x,z)||x>=-11360&&x<=6820&&z>=-7300&&z<=6250||inHighlands(x,z)
 }
 export function clampMap(x,z){
+ if(x< -11360&&(z<=gumSouth||x<plateauWest))return [Math.max(gumWest,x),Math.max(gumNorth,Math.min(gumSouth,z))]
  if(z>6250&&x<=0){
   if(x<west)return [Math.max(plateauWest,x),Math.min(25200,z)]
   return [x,Math.min(south,z)]
@@ -54,27 +61,47 @@ const honeyStops=[
  [2325,'Парковка · Медовые водопады',218,.68,'Стоянка парковка Медовые водопады',[-10665,1687],-.42],
  [2341,'Медовые водопады',188,.56,'Аликоновское ущелье',[-10694,1847],-2.21]
 ]
+const gumStops=[
+ [0,gumRoad[1],950,.58,'Гумбаши Гум Баши трасса 91К-005 Красный Курган'],
+ [193,'Мост через Подкумок · 91К-005',580,.58,'Красный Курган'],
+ [745,'Мост через Эшкакон',560,.62,'Джага Эшкакон'],
+ [1208,'Учкекен',780,.61,'Улица Ленина Учкекен'],
+ [1492,'Первомайское',710,.62,'Шоссейная улица'],
+ [2301,'Терезе',780,.63,'Улица Джарык Карачаево-Черкесия'],
+ [3101,'Долина Подкумка',980,.54,'Подкумок дорога Карачаевск'],
+ [3900,'Подъём к Гум-Баши',930,.55,'Гумбаши плато Бийчесын'],
+ [5057,'Серпантин Гум-Баши',1100,.61,'Гумбаши Бийчесын'],
+ [6222,'Горные луга · Гум-Баши',1100,.53,'Плато Бийчесын'],
+ [6524,'Перевал Гум-Баши',920,.49,'Гумбаши Гум Баши 2044 Карачаевск',[-39603,14638],1.72],
+ [6802,'Вид на Эльбрус · Гум-Баши',390,.44,'Кафе Гумбаши',[-41059,13708],-.37],
+ [7007,'Спуск к Верхней Маре',780,.51,'Гумбаши Верхняя Мара'],
+ [7137,'Смотровая площадка · Гум-Баши',380,.46,'Вид на Верхнюю Мару парковка Гумбаши',[-42973,13716],1.38]
+]
 export const mountainRoutes=[
  {prefix:'jily-',points:line,stops},
  {prefix:'bermamyt-',points:bermamytLine,stops:plateauStops},
- {prefix:'honey-',points:accessLine,stops:honeyStops}
+ {prefix:'honey-',points:accessLine,stops:honeyStops},
+ {prefix:'gum-',points:gumLine,stops:gumStops}
 ]
-export function registerJily(places,atlas){
- for(const {prefix,points,stops} of mountainRoutes)for(const [index,name,r,p,alias,position,yaw] of stops){
-  if(prefix==='honey-'&&index===2341){
-   if(!atlas)places.push([name,...position,'pin'])
-   continue
+export function registerJily(places,atlas,hasGum=true,hasHighlands=true){
+ for(const {prefix,points,stops} of mountainRoutes){
+  if(prefix==='gum-'&&!hasGum||!hasHighlands&&prefix!=='gum-'&&prefix!=='honey-')continue
+  for(const [index,name,r,p,alias,position,yaw] of stops){
+   if(prefix==='honey-'&&index===2341){
+    if(!atlas)places.push([name,...position,'pin'])
+    continue
+   }
+   const [x,z]=position??points[index],i=places.length
+   const [ax,az]=points[Math.max(0,Math.min(points.length-1,index-12))], [bx,bz]=points[Math.min(points.length-1,index+12)]
+   const a=yaw??(index===4774?2.74:Math.atan2(ax-bx,az-bz))
+   places.push([name,x,z,atlas?'sight':'pin',null,alias])
+   if(!atlas)continue
+   const code=prefix+index
+   const rec={code,i,n:name,x,z,r,a,p,k:'sight',alias,top:3}
+   atlas.keys.set(code,rec)
+   atlas.index.set(i,rec)
+   atlas.records.push(rec)
   }
-  const [x,z]=position??points[index],i=places.length
-  const [ax,az]=points[Math.max(0,Math.min(points.length-1,index-12))], [bx,bz]=points[Math.min(points.length-1,index+12)]
-  const a=yaw??(index===4774?2.74:Math.atan2(ax-bx,az-bz))
-  places.push([name,x,z,atlas?'sight':'pin',null,alias])
-  if(!atlas)continue
-  const code=prefix+index
-  const rec={code,i,n:name,x,z,r,a,p,k:'sight',alias,top:3}
-  atlas.keys.set(code,rec)
-  atlas.index.set(i,rec)
-  atlas.records.push(rec)
  }
 }
 
@@ -96,6 +123,9 @@ function indexRoad(points,foot=false,access=false){
 indexRoad(line)
 indexRoad(bermamytLine)
 indexRoad(accessLine,false,true)
+indexRoad(gumLine,false,true)
+const loop=[...parkingLoop,parkingLoop[0]].map(([x,z])=>[x,z,gumLine.at(-1)[2]])
+indexRoad(loop,false,true)
 // The short spur from the entrance fork ends at the lower parking area.
 const lowerParking=[accessLine[junction],[-10817,1794,1081.1],[-10831.84,1842.56,1072.4]]
 indexRoad(lowerParking,false,true)
@@ -138,7 +168,7 @@ export function roadAt(x,z,limit=4.1,walking=false){
  return hit
 }
 export function honeyGrade(x,z,elevation){
- if(x> -6050||z< -6000||z>1900)return elevation
+ if(x> -6050||z< -6600||z>1900)return elevation
  const hit=roadAt(x,z,64)
  if(!hit?.access)return elevation
  const weight=Math.max(0,Math.min(1,(64-hit.distance)/25))
@@ -150,7 +180,7 @@ export function startMountainDrive(view,car,blocked){
  let hit=roadAt(view.X,view.Z,8)
  if(!hit){
   let best=250**2
-  for(const [x,z] of [...approach,...line,...bermamytLine,...accessLine]){
+  for(const [x,z] of [...approach,...line,...bermamytLine,...accessLine,...gumLine]){
    const d=(x-view.X)**2+(z-view.Z)**2
    if(d<best){best=d;hit=roadAt(x,z)}
   }

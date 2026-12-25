@@ -3,6 +3,20 @@
 const labels = new Map()
 
 addLabels(`
+Дорога на Гум-Баши|Road to Gum-Bashi|古姆巴希山口公路|Gum-Başı yolu
+Мост через Подкумок · 91К-005|Podkumok bridge · 91K-005|波德库莫克河大桥 · 91К-005|Podkumok Köprüsü · 91K-005
+Мост через Эшкакон|Eshkakon bridge|埃什卡孔河大桥|Eşkakon Köprüsü
+Учкекен|Uchkeken|乌奇克肯|Uçkeken
+Первомайское|Pervomayskoye|佩尔沃迈斯科耶|Pervomayskoye
+Терезе|Tereze|捷列泽|Tereze
+Долина Подкумка|Podkumok Valley|波德库莫克河谷|Podkumok Vadisi
+Подъём к Гум-Баши|Ascent to Gum-Bashi|古姆巴希上坡路|Gum-Başı tırmanışı
+Серпантин Гум-Баши|Gum-Bashi switchbacks|古姆巴希盘山公路|Gum-Başı virajları
+Горные луга · Гум-Баши|Alpine meadows · Gum-Bashi|古姆巴希高山草甸|Gum-Başı dağ çayırları
+Перевал Гум-Баши|Gum-Bashi Pass|古姆巴希山口|Gum-Başı Geçidi
+Вид на Эльбрус · Гум-Баши|Elbrus viewpoint · Gum-Bashi|古姆巴希厄尔布鲁士峰观景点|Gum-Başı Elbruz manzarası
+Спуск к Верхней Маре|Descent to Verkhnyaya Mara|通往上马拉的下坡路|Verhnyaya Mara inişi
+Смотровая площадка · Гум-Баши|Gum-Bashi viewpoint|古姆巴希观景台|Gum-Başı seyir noktası
 Вход в Берёзовское ущелье|Beryozovka Gorge entrance|别廖佐夫卡峡谷入口|Beryozovka Vadisi girişi
 Берёзовское ущелье|Beryozovka Gorge|别廖佐夫卡峡谷|Beryozovka Vadisi
 Мосейкин мыс|Moseykin Crag|莫谢伊金岩岬|Moseykin Kayalığı

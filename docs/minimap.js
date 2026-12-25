@@ -3,7 +3,7 @@ import {distance,language} from './language.js?v=2'
 export const mapRadius=(speed,agl)=>Math.min(8500,75+3.45*Math.max(0,speed)+1.15*Math.max(0,agl-3))
 
 // North-up cache. Only rotate and crop it between neighbourhood changes.
-export function miniMap(canvas,city,data,mountainRoads,waterfalls=[]){
+export function miniMap(canvas,city,data,mountainRoads,waterfalls=[],streamsInWest=[]){
  const streams=waterfalls.map(line=>line.flat())
  const ctx=canvas.getContext('2d'),tile=document.createElement('canvas')
  tile.width=tile.height=640
@@ -50,6 +50,7 @@ export function miniMap(canvas,city,data,mountainRoads,waterfalls=[]){
   layer(data.lake,-1,'#49add1')
   layer(data.w,1,'#49add1',9)
   layer(streams,-1,'#49add1',9)
+  layer(streamsInWest,2,'#49add1',7)
   layer(city.b,5,'#758084')
   if(zoom>.32)layer(data.p,2,'#acbeaa',2.4)
   else layer(data.p.filter(([,name])=>/ущелье|Медовые водопады/i.test(name)),2,'#acbeaa',2.4)

@@ -1,10 +1,10 @@
 import * as T from './three.module.min.js'
 import {line,bridges,gravel,channels} from './jily-road.js?v=4'
 import {bermamytLine} from './bermamyt-road.js?v=1'
-import {roadAt,connectApproach,plateauPaths} from './jily.js?v=12'
+import {roadAt,connectApproach,plateauPaths} from './jily.js?v=14'
 
 // The terrain is a triangular network with extra samples on the road and its shoulders.
-export function mountainTerrain(bytes){
+export function mountainTerrain(bytes,{x0=-27000,z0=7000,step=.8,right=0,bottom=54000}={}){
  const [count,faces]=new Uint32Array(bytes,0,2)
  const offset=8+6*count+2*(count%2)
  if(!count||!faces||offset+12*faces!==bytes.byteLength)throw Error('Invalid mountain terrain')
@@ -13,11 +13,11 @@ export function mountainTerrain(bytes){
  const pos=new Float32Array(points.length),colors=new Float32Array(points.length)
  const tone=new T.Color(),meadow=new T.Color('#87965c'),rock=new T.Color('#726b61')
  for(let i=0;i<points.length;i+=3){
-  const x=points[i]*.8-27000,z=points[i+1]*.8+7000,h=points[i+2]*.1-880
+  const x=points[i]*step+x0,z=points[i+1]*step+z0,h=points[i+2]*.1-880
   pos[i]=x;pos[i+1]=h;pos[i+2]=z
   const noise=Math.sin(x*.004+Math.cos(z*.006))*.5+.5
   tone.copy(meadow).lerp(rock,T.MathUtils.smoothstep(h+noise*180,1230,2080))
-  if(x< -20000&&z<26440){
+  if(x0===-27000&&x< -20000&&z<26440){
    const rim=T.MathUtils.smoothstep(h,1590,1710)
    tone.copy(meadow).lerp(rock,rim*.36)
   }
@@ -29,14 +29,14 @@ export function mountainTerrain(bytes){
  geometry.setIndex(new T.BufferAttribute(index,1))
  geometry.computeVertexNormals()
  const normals=geometry.getAttribute('normal')
- for(let i=0;i<count;i++)if(pos[i*3]<-20000&&pos[i*3+2]<26440){
+ for(let i=0;i<count;i++)if(x0!==-27000||pos[i*3]<-20000&&pos[i*3+2]<26440){
   tone.fromArray(colors,3*i).lerp(rock,T.MathUtils.smoothstep(1-normals.getY(i),.05,.45))
   tone.toArray(colors,3*i)
  }
  const tiles=new Map()
  const key=(x,z)=>Math.floor(x/250)*512+Math.floor(z/250)
  function surface(x,z,bed=false){
-  if(x< -27000||x>0||z<7000||z>54000)return
+  if(x<x0||x>right||z<z0||z>bottom)return
   const road=bed?null:roadAt(x,z)
   if(road)return road.y
   if(!tiles.size){

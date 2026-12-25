@@ -1,9 +1,10 @@
+import {gumStreams} from './gum-water.js?v=1'
 import {gorgeMap,registerGorges} from './gorges.js?v=6'
 import {castleWater} from './castleGorge.js?v=2'
 import {birchChannel} from './birchWalk.js?v=2'
 import {yanChannel} from './yanovsky.js?v=2'
-import {road,plateauRoad,plateauPaths,registerJily,honeyRoad} from './jily.js?v=12'
-import {translatePlace} from './place-languages.js?v=7'
+import {gumRoad,clampMap,road,plateauRoad,plateauPaths,registerJily,honeyRoad} from './jily.js?v=14'
+import {translatePlace} from './place-languages.js?v=8'
 import {t,language,distance} from './language.js?v=2'
 import {northPins} from './industrial.js?v=5'
 import {prepareDistrict,districtPins} from './district-fronts.js?v=4'
@@ -169,7 +170,7 @@ function prepare(raw){
 }
 const c=ctx, icons=Object.fromEntries(Object.entries(paths).map(([k,v])=>[k,new Path2D(v)]))
 function draw(){
- X=clamp(X,-11360,6820);Y=clamp(Y,-7300,6250)
+ ;[X,Y]=clampMap(X,Y)
  $('#mode').textContent=tilt?'2D':'3D'
  let length=[10,20,50,100,200,500,1000,2000].find(x=>x*S>58)||2000
  $('#bar').textContent=length>=1000?distance(length/1000,'км'):distance(length,'м');$('#bar').style.width=length*S+'px'
@@ -288,8 +289,8 @@ Promise.all([...base,loadBuildingCoverage()]).then(([raw,p,honey,coverage])=>{
  yanChannel(raw)
  castleWater(raw)
  gorgeMap(raw,honey)
- raw.w.push(...honey.rivers.map(line=>['Аликоновка',line.flat()]))
- raw.r.push(road,plateauRoad,honeyRoad)
+ raw.w.push(...honey.rivers.map(line=>['Аликоновка',line.flat()]),...gumStreams.map(([name,,line])=>[name,line]))
+ raw.r.push(road,plateauRoad,honeyRoad,gumRoad)
  raw.p.push(...plateauPaths.map(path=>[1.8,'',path.flat()]))
  applyBuildingCoverage(raw.b,coverage)
  places=p;places[6][0]='Плаза СПА';data=prepare(raw)

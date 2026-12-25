@@ -1,4 +1,4 @@
-import {inMap} from './jily.js?v=12'
+import {inGum,inMap,roadAt} from './jily.js?v=14'
 import {Matrix4} from './three.module.min.js'
 
 // Additional ground-floor volumes from custom buildings, including Plaza.
@@ -52,7 +52,7 @@ export function groundWalls(buildings,extras=[],gate=()=>false,pad=.28){
  buildings.forEach((row,id)=>{if(!openFrames.has(id))add(row[5],id)})
  for(const a of extras)add(a,-1)
  function hit(x,z){
-  if(!inMap(x,z))return true
+  if(!inMap(x,z)||inGum(x,z)&&!roadAt(x,z,5.5,true))return true
   const candidates=cells.get(key(x,z))
   if(!candidates||gate(x,z))return false
   for(const w of candidates){
