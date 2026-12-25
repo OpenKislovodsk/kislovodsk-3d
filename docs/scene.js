@@ -1,6 +1,6 @@
 import {setProgress as progress} from './loader/loader.js?v=1'
 import {t,language,distance} from './language.js?v=4'
-import {translatePlace} from './place-languages.js?v=21'
+import {translatePlace} from './place-languages.js?v=22'
 import {houseLabel,houseLocality,localityAt,streetAt,streetGroups,withLocality} from './locality.js?v=2'
 import {mobileStartup,recoverGraphics} from './graphics-recovery.js?v=3'
 import {mapGestures} from './map-gestures.js?v=1'
@@ -576,7 +576,7 @@ let updateEarth
 const seasons=['summer','winter','spring','fall']
 const seasonMonths={spring:3,summer:6,fall:9,winter:0}
 let sky,weather,pins,season='summer',winter=false
-import {register} from './catalog.js?v=355'
+import {register} from './catalog.js?v=357'
 import {miraBuildings,miraQuarter,paintMiraQuarter} from './mira-quarter.js?v=3'
 import {krepostMuseum,museumGatePassage} from './krepost-museum.js?v=2'
 import {krepostSanatorium,krepostBuildings} from './krepost-sanatorium.js?v=3'
@@ -602,7 +602,7 @@ import {parkSanatoriumGrade,prepareParkSanatoria} from './parkSanatoria.js?v=4'
 import {dress} from './architecture.js?v=36'
 import {ranges,lakeBed,borgustan} from './ranges.js?v=358'
 import {waterfront} from './waterfront.js?v=37'
-import {landmarks,sportsGrade,sites} from './landmarks.js?v=371'
+import {landmarks,sportsGrade,sites} from './landmarks.js?v=373'
 import {approachView,approachStep} from './map-approach.js?v=2'
 import {stationHands,cityClocks} from './moscow-clock.js?v=134'
 import {pineWalks,middleParkClear,prepareMiddlePark,pineGrade} from './middle-park.js?v=369'

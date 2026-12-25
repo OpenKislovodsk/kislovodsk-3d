@@ -371,6 +371,7 @@ addLabels(`
 Лечебный сквер|Healing Gardens|疗养花园|Şifa Bahçesi
 Сквер им. Ленина|Lenin Gardens|列宁花园|Lenin Bahçesi
 Семь ветров|Seven Winds|七风|Yedi Rüzgâr
+Самолёт МиГ-15 у Старого озера|MiG-15 by the Old Lake|老湖旁的米格-15战斗机|Eski Göl kıyısındaki MiG-15
 Самолёт МиГ-15|MiG-15 Aircraft|米格-15战斗机|MiG-15 Uçağı
 Самолёт МиГ|MiG Aircraft|米格飞机|MiG Uçağı
 Мокрая Балка|Mokraya Balka Ravine|莫克拉亚巴尔卡峡谷|Mokraya Balka Vadisi

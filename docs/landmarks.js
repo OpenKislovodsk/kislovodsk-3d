@@ -80,6 +80,7 @@ function roses(studio,at){
   base(31+r*cos(a),37+r*sin(a)).part('orb',0,.86,0,2,1.16,2,j%2?'#b52f45':'#e66368')
  }
 }
+import {lakeMig} from './lakeMig.js?v=2'
 import {colonnadeLenin} from './colonnadeLenin.js?v=4'
 import {parkColonnade,chessHouse} from './parkDetails.js?v=2'
 function main(studio,at,height,atlas){
@@ -1290,31 +1291,7 @@ export function landmarks(studio,atlas,height,scene,models=new Map()){
     if(i!==90&&shrubClear)a.part('hedge',-k*2,.68,0,2.23,1.47,3.6,j%2?'#b94c5b':'#de9d42')
    }
   }else if(i===132){
-   const skin='#c5d0d6',rim='#e4eaec',red='#bc282c'
-   p.box(0,.35,0,5,.7,3.7,slate)
-   p.rod(-1,.5,0,1,5.41,0,1.33,stone)
-   const f=p.frame(0,6,0,.31)
-   // Swept, tapered wings and stabilisers, circular nose intake.
-   f.part('orb',0,0,0,10.6,1.68,1.66,skin,0,.18)
-   f.part('cyl',3.65,.66,0,1.29,1.93,1.29,skin,0,.18-PI/2)
-   f.part('cyl',4.62,.84,0,1.09,.08,1.09,'#253042',0,.18-PI/2)
-   f.rod(4.62,.32,0,4.62,1.37,0,.074,rim)
-   f.part('orb',1.33,1.06,0,2.46,1.07,.91,'#354e64',0,.18)
-   f.part('orb',1.58,1.12,0,.11,1.06,.96,rim,0,.18)
-   f.part('cyl',-4.39,-.8,0,.88,1.1,.88,metal,0,.18-PI/2)
-   for(let s of [-1,1]){
-    for(let k=0;k<28;k++){
-     const v=k/27
-     f.box(.32-2.95*v,-.23-.45*v,s*(.42+4.62*v),2.68-1.6*v,.22-.13*v,.19,skin,0,.18)
-     f.box(-3.75-1.13*v,.75-.19*v,s*1.76*v,1.29-.81*v,.12,.08,skin,0,.18)
-    }
-    for(let k=0;k<5;k++){
-     const a=k*2*PI/5
-     f.rod(-3.91,.54,.11*s,-3.91+.43*sin(a),.54+.43*cos(a),.11*s,.108,red)
-     f.rod(-1.68,-.38,3.65*s,-1.68+.54*sin(a),-.38+.09*sin(a),3.65*s+.54*cos(a),.13,red)
-    }
-   }
-   for(let k=0;k<17;k++)f.box(-3.31-k*.068,-.61+k*.139,0,2.2-k*.082,.16,.19,skin)
+   lakeMig(studio,rec,height)
   }else if(i===86){
    landau(p)
    Object.assign(rec,{r:15,a:-.9,p:.31,top:2.6})
