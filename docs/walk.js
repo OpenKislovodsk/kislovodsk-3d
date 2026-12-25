@@ -207,7 +207,7 @@ export function walk({camera,blocked,ride=()=>null,startCar,blockedOnFoot=blocke
    const {X,Z}=camera.read()
    return Math.max(0,feet-terrain(X,Z))
   },
-  move({forward,right,turn,tilt,sprint,dt}){
+  move({forward,right,turn,tilt,sprint,dt,roadSpeed}){
    const v=camera.read()
    const vehicle=ride()
    if(vehicle&&dt){
@@ -217,21 +217,23 @@ export function walk({camera,blocked,ride=()=>null,startCar,blockedOnFoot=blocke
      guide=null
     }
     const speedFactor=1/(1+Math.max(0,pilot.kph-25)*.008)
-    const angle=steer*1.55*speedFactor*dt*Math.min(1,5/(vehicle.length||1))
+    // Touch steering follows distance travelled. It cannot spin a parked car.
+    const rate=roadSpeed==null?1.55*speedFactor:Math.min(1.15,roadSpeed*.21)/(1+(roadSpeed/12)**2)
+    const angle=steer*rate*dt*Math.min(1,5/(vehicle.length||1))
     const steps=Math.ceil(Math.abs(angle)*(vehicle.length||1)/.32)
     for(let i=0;i<steps;i++){
      const heading=v.yaw+angle/steps
      if(blocked.turnBlocked?.(v.X,v.Z,heading))break
      v.yaw=heading
     }
-    vehicle.steer=steer
+    vehicle.steer=roadSpeed!=null&&forward<0?-steer:steer
     right=0
-    if(forward<0)forward*=Math.min(1,5/pilot.kph)
+    if(forward<0&&roadSpeed==null)forward*=Math.min(1,5/pilot.kph)
    }else v.yaw+=turn*1.6
 
    v.pitch=limit(v.pitch+tilt)
    const c=Math.cos(v.yaw),s=Math.sin(v.yaw)
-   const pace=exit?0:(speed??pilot.kph/3.6)*(sprint&&!vehicle?2.15:1)
+   const pace=exit?0:(roadSpeed??speed??pilot.kph/3.6)*(sprint&&!vehicle?2.15:1)
    const dx=pace*(right*c-forward*s),dz=-pace*(right*s+forward*c)
    const steps=Math.ceil(Math.hypot(dx,dz)/.2)
    for(let i=0;i<steps;i++){

@@ -471,9 +471,10 @@ import {garage} from './garage.js?v=379'
 import {excursion} from './excursion.js?v=381'
 let tripView,carPicker
 import {goldenEagle} from './eagle.js?v=350'
-import {walk,roadStart} from './walk.js?v=381'
+import {walk,roadStart} from './walk.js?v=382'
 import {groundWalls,buildingParts} from './ground-walls.js?v=212'
 import {handlebars} from './handlebars.js?v=202'
+import {touchDrive} from './touch-drive.js?v=2'
 import {movement,keyboardNavigation} from './movement.js?v=352'
 import {drone,MACH,groundSpeed,margin,cloudBand} from './drone.js?v=367'
 import {panels,sightList} from './panels.js?v=367'
@@ -619,7 +620,7 @@ import {gorgeMap,registerGorges,gorgeRoutes} from './gorges.js?v=6'
 import {castleBuildings,castleWater,castleTreeClear,castleCliff,castleComplex,addCastleGround} from './castleGorge.js?v=2'
 import {buildKhasaut} from './khasaut.js?v=5'
 import {streams as khasautStreams} from './khasaut-data.js?v=2'
-import {airportDrive} from './airport-drive.js?v=7'
+import {airportDrive} from './airport-drive.js?v=8'
 import {airportTerrain,buildAirport} from './airport-terrain.js?v=12'
 import {airportAt,inAirport,airportLot,airportGround,roadLabels} from './airport.js?v=5'
 import {resortTerrain,buildResorts} from './resort-terrain.js?v=3'
@@ -650,7 +651,7 @@ import {honeyFalls,honeyComplex,honeyDecks,registerHoney} from './honeyWaterfall
 let honeyData,westHeight,westernGround,honeyDetailGround,honeyWaters,northGround
 import {loadModels} from './model-library.js?v=14'
 import {citySound} from './sound.js?v=356'
-import {driveNavigator} from './drive-navigator.js?v=4'
+import {driveNavigator} from './drive-navigator.js?v=6'
 import {miniMap} from './minimap.js?v=80'
 let sound,groundMode,radar,updateClocks,relays,atlas,art,lake,waters,glassJet,parkJets,resortJets,ridgeData,mountains
 import * as T from './three.module.min.js'
@@ -2832,7 +2833,7 @@ function camera(){
   cam.rotation.set(-pitch,yaw,0,'YXZ')
  }
  const trip=modes?.riding?null:groundMode||(flying&&!eagleActive&&cruise&&!flight?airMode:null)
- if(trip)tripView.view(cam,trip,groundMode?cam.position:cruise,yaw,gaze,rider?bridgeGround:groundMode==='walk'?walkingGround:obstacles.ground,streetWalls,attitude,measuredKph,rider?(demo||keyboard?.moving?rider.steer:0):null,performance.now(),pilot.kph)
+ if(trip)tripView.view(cam,trip,groundMode?cam.position:cruise,yaw,gaze,rider?bridgeGround:groundMode==='walk'?walkingGround:obstacles.ground,streetWalls,attitude,measuredKph,rider?(demo||keyboard?.moving||carControls?.moving?rider.steer:0):null,performance.now(),pilot.kph)
  else tripView.stop(cam)
  if(eagleActive)eagle.view(cam,gaze,obstacles,on.trees)
  cam.updateMatrixWorld()
@@ -3205,7 +3206,9 @@ function frame(t){
   updateResortLinks()
   if(resortScene.road.visible&&X< -85000&&dist<4000)resortScene.update(t*.001)
  }
- if(airportTrip)airportTrip.update(walkFrame==null?0:Math.min(.085,Math.max(0,(t-walkFrame)/1000)))
+ const delta=walkFrame==null?0:Math.min(.085,Math.max(0,(t-walkFrame)/1000))
+ if(airportTrip)airportTrip.update(delta)
+ if(carTrip&&!demo)carControls.step(delta)
  walkFrame=t
  if(running){frameId=requestAnimationFrame(frame);keyboard?.step(t);idleFrame(t)}
  if((flying||groundMode)&&!drag&&(gaze.yaw||gaze.pitch)){
@@ -3230,7 +3233,7 @@ function frame(t){
  if(dirty){pins(on.lights?night:0);grow();camera()}
  else if(tripView.animating)camera()
  if(flying||modes?.ground){
-  showSpeed(sampleSpeed(t,eagleActive?cruise:tripView.position??cam.position,rider?bridgeGround:height))
+  showSpeed(sampleSpeed(t,carTrip?{x:X,z:Z}:eagleActive?cruise:tripView.position??cam.position,rider?bridgeGround:height))
   if(!radar){
    // Road 841 is the unnamed approach to the mountain route in the city data.
    const jilyRoute=[jilyRoad[0],jilyRoad[1],[...d.r[841][2],...jilyRoad[2].slice(2)]]
@@ -3246,7 +3249,10 @@ function frame(t){
    radar=miniMap($('#miniMap'),city,d,routes,honeyData.rivers,streams)
   }
   const pos=cruise??tripView.position??cam.position
-  if(carTrip)directions.update(t)
+  if(carTrip){
+   directions.update(t)
+   carControls.display(measuredKph,tripView.driver)
+  }
   const driver=carTrip?{x:X,z:Z,show:showStreet,route:directions.route}:null
   radar(t,driver?.x??pos.x,driver?.z??pos.z,yaw,measuredKph,pos.y-(rider?bridgeGround:obstacles.ground)(pos.x,pos.z),driver)
  }
@@ -3710,6 +3716,7 @@ function menu(){
   panel:$('#driveNav'),displayName,
   view:()=>({x:X,z:Z,yaw,width:rider.width}),
   stop:()=>{
+   carControls.stop()
    keyboard.stop()
    if(airportTrip?.trip)airportTrip.trip.guide.auto=false
   },
@@ -4516,6 +4523,8 @@ function groundPanel(id){
  tripView.stop(cam)
  groundMode=id
  directions.setVisible(carTrip)
+ const mobileCar=carTrip&&(touchDevice||navigator.maxTouchPoints>0)
+ carControls.show(mobileCar)
  if(!carTrip)showStreet('')
  keyboard.resetRun()
  document.body.classList.toggle('walking',id==='walk')
@@ -4537,7 +4546,7 @@ function groundPanel(id){
  eyeHeight=carTrip?carPicker.car.eye:active?trips[id][1]:1.65
  const speed=$('#flightSpeed')
  speed.min=speed.step=step;speed.max=active?(id==='niva'?carPicker.car.limit:id==='moto'?100:step*3):MACH
- speed.value=active?step:flightKph
+ speed.value=mobileCar?Math.min(60,carPicker.car.limit):active?step:flightKph
  speed.dispatchEvent(new Event('input',{bubbles:true}))
  $('#cameraPad').classList.toggle('guided',active)
  $('#cameraPad').classList.toggle('onGround',active)
@@ -4613,10 +4622,10 @@ async function travel(id,landing){
    const speed=$('#flightSpeed')
    speed.value=80
    speed.dispatchEvent(new Event('input',{bubbles:true}))
-  }else keyboard.roll()
+  }else if(!document.body.classList.contains('touchDriving'))keyboard.roll()
  }
 }
-let keyboard,modes,drag,eagle,eagleActive=false
+let keyboard,modes,drag,eagle,eagleActive=false,carControls
 function syncMeter(){
  fpsBadge.hidden=!flying
  $('#bar').hidden=flying
@@ -4928,6 +4937,7 @@ function interact(){
  keyboard=keyboardNavigation({$,cv,modes,attitude,refresh,flying:()=>flying,plane:()=>flying&&airMode==='plane',returning:()=>flying&&(airMode==='drone'||airMode==='quad')&&cruise?.returning,riding:()=>!!rider,walking:()=>groundMode==="walk",
   busy:()=>flight||demo||(glide&&!glide.rotation),wake,signal,canSignal:()=>!!rider,
   begin(code){
+   carControls?.stop()
    if(airportTrip?.trip)airportTrip.stop()
    if(groundMode==="walk"){horn?.wake();passerbySpeech?.wake()}
    if(eagleActive){
@@ -4935,6 +4945,14 @@ function interact(){
     if(['KeyW','ArrowUp','KeyR','PageUp'].includes(code))$('#tip').hidden=true
    }
    stopMotion();finishLayerTransition();flight=null},holdAltitude})
+ carControls=touchDrive({
+  panel:$('#touchDrive'),view:()=>({limit:pilot.kph,x:X,z:Z}),
+  move:input=>modes.move(input),refresh,horn:signal,cabin:changeDriverView,
+  start(){
+   wake();keyboard.stop()
+   airportTrip?.stop()
+  }
+ })
  fountainAmbience=fountainSound($('#walkAudio'),honeyFalls.map(({x,z,h})=>[x,z,h>15?100:52,h>15?.46:.21,3,false,'honey-water.mp3']).concat(highlands?[...valleySounds,[...fallPoint,145,.55,4,false,'honey-water.mp3']]:[]),()=>sound.audible)
  horn=walkingHorn($('#walkWarning'),()=>sound.audible&&$('#walkAudio').getAttribute('aria-pressed')==='true')
  passerbySpeech=pedestrianSpeech($('#pedestrianLine'))

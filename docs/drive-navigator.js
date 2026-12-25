@@ -2,6 +2,8 @@ import {driveNetwork,guidance} from './drive-routing.js?v=2'
 import {language,distance} from './language.js?v=2'
 
 const text={
+ radio:['Радио','Radio','广播','Radyo'],
+ priboy:['Прибой','Priboy','Priboy','Priboy'],
  route:['Маршрут','Route','路线','Rota'],
  start:['Откуда','From','起点','Başlangıç'],
  end:['Куда','To','目的地','Varış'],
@@ -29,6 +31,7 @@ const normal=s=>s.toLowerCase().replaceAll('ё','е').replace(/[-«».,/]/g,' ')
 export function driveNavigator({panel,view,stop,focus,relocate,roads,places,displayName}){
  const find=selector=>panel.querySelector(selector)
  const open=find('[data-open]'),edit=find('form'),go=find('[data-go]')
+ const stations=find('[data-stations]'),bar=find('[data-bar]')
  const fields=[find('[data-from]'),find('[data-to]')]
  const choices=find('[data-choices]'),error=find('[data-error]')
  const active=find('[data-active]'),arrow=find('[data-arrow]')
@@ -40,10 +43,12 @@ export function driveNavigator({panel,view,stop,focus,relocate,roads,places,disp
 
  function refresh(){
   panel.hidden=!visible
-  open.hidden=!edit.hidden||!!route
-  active.hidden=!edit.hidden||!route
+  bar.hidden=!edit.hidden||!stations.hidden
+  open.hidden=!!route
+  active.hidden=!route
  }
  function close(){
+  stations.hidden=true
   edit.hidden=true
   origin=undefined
   destination=target
@@ -56,6 +61,7 @@ export function driveNavigator({panel,view,stop,focus,relocate,roads,places,disp
   destination=target=origin=route=offSince=undefined
   fields[0].value=word('current')
   fields[1].value=''
+  stations.hidden=true
   edit.hidden=true
   refresh()
  }
@@ -132,6 +138,12 @@ export function driveNavigator({panel,view,stop,focus,relocate,roads,places,disp
   fields[1].focus({preventScroll:true})
  }
  open.onclick=find('[data-change]').onclick=show
+ find('[data-radio]').onclick=()=>{
+  stop()
+  stations.hidden=false
+  refresh()
+ }
+ find('[data-close-radio]').onclick=close
  find('[data-close]').onclick=close
  find('[data-end]').onclick=()=>{reset();focus()}
  edit.onsubmit=e=>{
@@ -202,7 +214,7 @@ export function driveNavigator({panel,view,stop,focus,relocate,roads,places,disp
    reset()
   },
   escape(){
-   if(edit.hidden)return false
+   if(edit.hidden&&stations.hidden)return false
    close()
    return true
   },
