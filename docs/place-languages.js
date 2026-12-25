@@ -3,6 +3,16 @@
 const labels = new Map()
 
 addLabels(`
+Дорога на Бермамыт|Road to Bermamyt|别尔马梅特高原公路|Bermamıt yolu
+Поворот к Кичи-Балыку|Kichi-Balyk turnoff|基奇巴雷克岔路口|Kiçi-Balık kavşağı
+Дорога по хребту · Бермамыт|Bermamyt ridge road|别尔马梅特山脊公路|Bermamıt sırt yolu
+Подъём на Бермамыт|Ascent to Bermamyt|别尔马梅特上坡路|Bermamıt tırmanışı
+Подъезд к плато Бермамыт|Bermamyt Plateau approach|别尔马梅特高原入口|Bermamıt Platosu girişi
+Плато Бермамыт|Bermamyt Plateau|别尔马梅特高原|Bermamıt Platosu
+Обзорный мостик · Бермамыт|Bermamyt viewing deck|别尔马梅特观景台|Bermamıt seyir terası
+Амфитеатр · Бермамыт|Bermamyt Amphitheatre|别尔马梅特天然剧场|Bermamıt Amfitiyatrosu
+Скалы Монахи|Monks Rocks|僧侣岩|Keşiş Kayalıkları
+Малый Бермамыт|Little Bermamyt|小别尔马梅特|Küçük Bermamıt
 Дорога на Джилы-Су|Road to Dzhily-Su|吉利苏公路|Cıly-Su yolu
 Кичи-Балык|Kichi-Balyk|基奇巴雷克|Kiçi-Balık
 Вид на Эльбрус · Шаджатмаз|Elbrus viewpoint · Shadzhatmaz|厄尔布鲁士峰观景点 · 沙贾特马兹|Elbruz manzarası · Şacatmaz

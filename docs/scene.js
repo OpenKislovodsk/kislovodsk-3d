@@ -1,6 +1,6 @@
 import {setProgress as progress} from './loader/loader.js?v=1'
 import {t,language,distance} from './language.js?v=2'
-import {translatePlace} from './place-languages.js?v=4'
+import {translatePlace} from './place-languages.js?v=5'
 import {mobileStartup,recoverGraphics} from './graphics-recovery.js?v=3'
 import {mapGestures} from './map-gestures.js?v=1'
 import {PackedValues} from './packed-values.js?v=1'
@@ -468,11 +468,11 @@ import {garage} from './garage.js?v=378'
 import {excursion} from './excursion.js?v=376'
 let tripView,carPicker
 import {goldenEagle} from './eagle.js?v=350'
-import {walk,roadStart} from './walk.js?v=370'
-import {groundWalls,buildingParts} from './ground-walls.js?v=201'
+import {walk,roadStart} from './walk.js?v=371'
+import {groundWalls,buildingParts} from './ground-walls.js?v=202'
 import {handlebars} from './handlebars.js?v=202'
 import {movement,keyboardNavigation} from './movement.js?v=352'
-import {drone,MACH,groundSpeed,margin,cloudBand} from './drone.js?v=357'
+import {drone,MACH,groundSpeed,margin,cloudBand} from './drone.js?v=358'
 import {panels,sightList} from './panels.js?v=367'
 import {clearance,terrainSurface} from './clearance.js?v=366'
 import {riverBarrier,riverPalette} from './riverbanks.js?v=2'
@@ -585,7 +585,7 @@ import {prepareCentralResorts,centralResortGrade} from './centralResorts.js?v=4'
 import {prepareHillSanatoria,hillSanatoriumGrade} from './hillSanatoria.js?v=1'
 import {parkSanatoriumGrade,prepareParkSanatoria} from './parkSanatoria.js?v=4'
 import {dress} from './architecture.js?v=36'
-import {ranges,lakeBed,borgustan} from './ranges.js?v=351'
+import {ranges,lakeBed,borgustan} from './ranges.js?v=352'
 import {waterfront} from './waterfront.js?v=37'
 import {landmarks,sportsGrade,sites} from './landmarks.js?v=367'
 import {approachView,approachStep} from './map-approach.js?v=2'
@@ -596,20 +596,20 @@ import {prepareMoscowJinal,moscowJinalGround,moscowJinalGrade,moscowJinalClear} 
 import {jinalStreet,paintJinalStreet} from './jinalStreet.js?v=1'
 import {prepareElectronicsNarzan,paintElectronicsNarzan,electronicsNarzanClear,electronicsNarzanGrade,electronicsNarzanBlocked,electronicsNarzanWater} from './electronicsNarzan.js?v=4'
 import {prepareResortCampus,leonidovGrade,leonidovClear} from './resort-campus.js?v=5'
-import {readAsset,readImage} from './asset-store.js?v=4'
+import {readAsset,readImage} from './asset-store.js?v=6'
 import {cableway} from './cableway.js?v=1'
 let updateCable
 import {ringClearing,isRingPath,addRingPaths,paintRingGround} from './ringMountain.js?v=2'
 import {castleBuildings,castleWater,castleTreeClear,castleCliff,castleComplex,addCastleGround} from './castleGorge.js?v=1'
-import {road as jilyRoad,stops as jilyStops,registerJily,inHighlands,inMap,clampMap,roadAt,startMountainDrive} from './jily.js?v=5'
-import {buildHighlands,mountainTerrain} from './jilyTerrain.js?v=5'
+import {road as jilyRoad,plateauRoad,mountainRoutes,registerJily,inHighlands,inMap,clampMap,roadAt,startMountainDrive} from './jily.js?v=8'
+import {buildHighlands,mountainTerrain} from './jilyTerrain.js?v=8'
 let highlands,alpine
 import {honeyElevation,westTerrain,honeyDetail,honeyGroundPaint} from './honeyTerrain.js?v=1'
 import {honeyFalls,honeyComplex,honeyDecks,registerHoney} from './honeyWaterfalls.js?v=1'
 let honeyData,westHeight,westernGround,honeyDetailGround,honeyWaters
 import {loadModels} from './model-library.js?v=14'
 import {citySound} from './sound.js?v=356'
-import {miniMap} from './minimap.js?v=357'
+import {miniMap} from './minimap.js?v=358'
 let sound,groundMode,radar,updateClocks,relays,atlas,art,lake,waters,glassJet,parkJets,resortJets,ridgeData,mountains
 import * as T from './three.module.min.js'
 import {plaza} from './plaza.js?v=114'
@@ -3007,7 +3007,7 @@ async function setup(){
  const {ground:baseGround,blocked:closed}=obstacles
  obstacles.ground=(x,z)=>z>6250&&highlands?bridgeGround(x,z):northDeck.at(x,z)?.y??baseGround(x,z)
  obstacles.blocked=(x,z,driving=false)=>{
-  if(inHighlands(x,z)&&highlands)return !roadAt(x,z,driving?3.9:5.5)
+  if(inHighlands(x,z)&&highlands)return !roadAt(x,z,driving?3.9:5.5,!driving)
   const deck=northDeck.at(x,z)
   if(deck)return !deck.walk
   if(electronicsNarzanBlocked(x,z)||(x-261)**2+(z+718)**2<16)return true
@@ -3071,7 +3071,7 @@ function frame(t){
  else if(tripView.animating)camera()
  if(flying||modes?.ground){
   showSpeed(sampleSpeed(t,eagleActive?cruise:tripView.position??cam.position,rider?bridgeGround:height))
-  radar??=miniMap($('#miniMap'),city,d,highlands?jilyRoad:null)
+  radar??=miniMap($('#miniMap'),city,d,highlands?[jilyRoad,plateauRoad]:null)
   const pos=cruise??tripView.position??cam.position
   radar(t,pos.x,pos.z,yaw,measuredKph,pos.y-(rider?bridgeGround:obstacles.ground)(pos.x,pos.z))
  }
@@ -3571,7 +3571,8 @@ function menu(){
   for(const {i,name,text} of index){
    if(i===numbered||spas&&places[i][3]!=='spa'||!spas&&streets.has(norm(places[i][0])))continue
    const rank=score(name,text)
-   if(rank<Infinity)matches.push({rank,i})
+   const plateau=atlas.index.get(i)?.code==='bermamyt-2132'
+   if(rank<Infinity)matches.push({rank:plateau&&q==='бермамыт'?-1:rank,i})
   }
   matches.sort((a,b)=>a.rank-b.rank)
   for(const {i,street} of matches.slice(0,50-results.childElementCount)){
@@ -3770,23 +3771,26 @@ function drawStreetNames(layer,W,H,markers){
   streetNames.delete(key)
  }
 }
-let selectedStop=-1
+let selectedStop
 function updateMountainStops(){
  const strip=$('#mountainStops')
  const code=atlas.index.get(chosen)?.code
- const stop=code?.startsWith('jily-')&&!groundMode&&!flying?jilyStops.findIndex(([id])=>code==='jily-'+id):-1
- if(stop===selectedStop)return
- selectedStop=stop
- strip.hidden=stop===-1
- if(strip.hidden)return
+ const active=groundMode||flying?null:code
+ if(active===selectedStop)return
+ selectedStop=active
+ const route=mountainRoutes.find(({prefix})=>active?.startsWith(prefix))
+ strip.hidden=!route
+ if(!route)return
+ const {stops,prefix}=route
+ const stop=stops.findIndex(([id])=>active===prefix+id)
  const buttons=strip.querySelectorAll('button')
- strip.querySelector('span').textContent=displayName(jilyStops[stop][1])
+ strip.querySelector('span').textContent=displayName(stops[stop][1])
  for(const [i,button] of buttons.entries()){
-  const next=jilyStops[stop+(i?1:-1)]
+  const next=stops[stop+(i?1:-1)]
   button.disabled=!next
   button.title=next?displayName(next[1]):''
-  button.setAttribute('aria-label',button.title||displayName(jilyStops[stop][1]))
-  button.onclick=next?()=>choose(atlas.keys.get('jily-'+next[0]).i):null
+  button.setAttribute('aria-label',button.title||displayName(stops[stop][1]))
+  button.onclick=next?()=>choose(atlas.keys.get(prefix+next[0]).i):null
  }
 }
 function drawTags(t){
@@ -4673,7 +4677,7 @@ async function start(){
  let loaded=0
  const weights=[9,15,9,3,7,3,2,5,2,1,1]
  function completed(value,i){loaded+=weights[i];progress(loaded);return value}
- const relief=readAsset(new URL('./jily-relief.bin?v=3',import.meta.url)).then(mountainTerrain).catch(()=>null)
+ const relief=readAsset(new URL('./jily-relief.bin?v=5',import.meta.url)).then(mountainTerrain).catch(()=>null)
  const coverage=loadBuildingCoverage()
  const images=landCover().catch(()=>null).then(img=>completed(img,0))
  const downloads=data.map(async(n,i)=>{

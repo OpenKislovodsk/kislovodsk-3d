@@ -1,20 +1,26 @@
 import * as T from './three.module.min.js'
 import {line,bridges,gravel,channels} from './jily-road.js?v=4'
-import {roadAt,connectApproach} from './jily.js?v=5'
+import {bermamytLine} from './bermamyt-road.js?v=1'
+import {roadAt,connectApproach,plateauPaths} from './jily.js?v=8'
 
 // The terrain is a triangular network with extra samples on the road and its shoulders.
 export function mountainTerrain(bytes){
  const [count,faces]=new Uint32Array(bytes,0,2)
- if(!count||!faces||8+6*(count+faces)!==bytes.byteLength)throw Error('Invalid mountain terrain')
+ const offset=8+6*count+2*(count%2)
+ if(!count||!faces||offset+12*faces!==bytes.byteLength)throw Error('Invalid mountain terrain')
  const points=new Uint16Array(bytes,8,count*3)
- const index=new Uint16Array(bytes,8+points.byteLength,faces*3)
+ const index=new Uint32Array(bytes,offset,faces*3)
  const pos=new Float32Array(points.length),colors=new Float32Array(points.length)
  const tone=new T.Color(),meadow=new T.Color('#87965c'),rock=new T.Color('#726b61')
  for(let i=0;i<points.length;i+=3){
-  const x=points[i]*.8-20000,z=points[i+1]*.8+7000,h=points[i+2]*.1-880
+  const x=points[i]*.8-27000,z=points[i+1]*.8+7000,h=points[i+2]*.1-880
   pos[i]=x;pos[i+1]=h;pos[i+2]=z
   const noise=Math.sin(x*.004+Math.cos(z*.006))*.5+.5
   tone.copy(meadow).lerp(rock,T.MathUtils.smoothstep(h+noise*180,1230,2080))
+  if(x< -20000&&z<26440){
+   const rim=T.MathUtils.smoothstep(h,1590,1710)
+   tone.copy(meadow).lerp(rock,rim*.36)
+  }
   tone.multiplyScalar(.78+.28*noise).toArray(colors,i)
  }
  const geometry=new T.BufferGeometry()
@@ -22,10 +28,15 @@ export function mountainTerrain(bytes){
  geometry.setAttribute('color',new T.BufferAttribute(colors,3))
  geometry.setIndex(new T.BufferAttribute(index,1))
  geometry.computeVertexNormals()
+ const normals=geometry.getAttribute('normal')
+ for(let i=0;i<count;i++)if(pos[i*3]<-20000&&pos[i*3+2]<26440){
+  tone.fromArray(colors,3*i).lerp(rock,T.MathUtils.smoothstep(1-normals.getY(i),.05,.45))
+  tone.toArray(colors,3*i)
+ }
  const tiles=new Map()
  const key=(x,z)=>Math.floor(x/250)*512+Math.floor(z/250)
  function surface(x,z,bed=false){
-  if(x< -20000||x>0||z<7000||z>54000)return
+  if(x< -27000||x>0||z<7000||z>54000)return
   const road=bed?null:roadAt(x,z)
   if(road)return road.y
   if(!tiles.size){
@@ -86,6 +97,60 @@ function roadMesh(points,offsets,colors,shift=gravel,continuous=false){
  mesh.name='Дорога на Джилы-Су'
  return mesh
 }
+function buildPlateau(road,art,terrain){
+ // The unpaved track widens at the ridge, with a grassy strip between the two ruts.
+ const sections=[[-4,-.48],[-3,.08],[-2.2,.13],[-1.65,.08],[-1.15,.1],[-.5,.2],[.5,.2],[1.15,.1],[1.65,.08],[2.2,.13],[3,.08],[4,-.48]]
+ const soil='#a5987b',rut='#82745e',grass='#8e965d',edge='#b6a482'
+ const color=[edge,soil,soil,rut,soil,grass,grass,soil,rut,soil,soil,edge]
+ for(let i=0;i<bermamytLine.length-1;i+=230){
+  const part=bermamytLine.slice(i,i+231)
+  const mesh=roadMesh(part,sections,color)
+  mesh.name='Дорога на Бермамыт'
+  road.add(mesh)
+ }
+ for(const path of plateauPaths){
+  const trail=[]
+  for(let i=1;i<path.length;i++){
+   const [x,z]=path[i-1],[u,v]=path[i]
+   const n=Math.ceil(Math.hypot(u-x,v-z)/2)
+   for(let j=0;j<n;j++){
+    const a=x+(u-x)*j/n,b=z+(v-z)*j/n
+    trail.push([a,b,terrain.surface(a,b)+880])
+   }
+  }
+  const [x,z]=path.at(-1)
+  trail.push([x,z,terrain.surface(x,z)+880])
+  const mesh=roadMesh(trail,[[-.95,.12],[0,.17],[.95,.12]],['#a9956c','#baa883','#a9956c'])
+  mesh.name='Тропа на Бермамыте'
+  road.add(mesh)
+ }
+ art.level('land',1500)
+ const wood='#806344',rail='#66533f',light='#ba9870'
+ // Wooden viewing deck on the lip of the escarpment.
+ const deck=art.place(-22283,terrain.surface(-22283,21934)+.24,21934,.77)
+ deck.box(0,-.18,0,3.3,.28,7.8,wood)
+ for(let i=0;i<35;i++)deck.box(0,.02,(i-17)*.22,3.22,.14,.211,i%3?light:'#a98960')
+ for(const side of [-1,1]){
+  deck.box(side*1.52,1.08,0,.14,.13,7.82,wood)
+  for(let i=-2;i<=2;i++){
+   deck.box(side*1.51,.57,i*1.87,.13,1.05,.13,rail)
+   if(i<2)deck.rod(side*1.51,.1,i*1.87,side*1.51,1.05,(i+1)*1.87,.09,wood)
+  }
+  deck.box(side*1.27,-.32,-1.25,.23,.32,10.2,rail)
+  deck.rod(side*1.27,-.44,3.48,side*1.27,-2.55,-1.45,.21,rail)
+  deck.rod(side*1.27,-.38,2.1,side*1.27,-1.23,-.72,.17,wood)
+ }
+ deck.box(0,1.08,3.74,3.2,.13,.15,wood)
+ deck.box(0,.6,3.74,3.1,.07,.1,wood)
+ // Wind-eroded rock shoulders at the two viewpoints.
+ for(const [x,z,w,h] of [[-23097,20858,8,18],[-23087,20853,6,15],[-22606,21447,13,9]]){
+  const f=art.place(x,terrain.surface(x,z),z)
+  for(let j=0;j<5;j++){
+   const width=w*(1-j*.1)
+   f.part('stone',j*.29,h*(j*.17-.06),0,width,h*.38,width*.85,j%2?'#8f8071':'#9c8c7d',j*.36)
+  }
+ }
+}
 export function buildHighlands(scene,art,terrain,road841,height,hills){
  const land=new T.Mesh(terrain.geometry,hills.material)
  scene.add(land)
@@ -95,6 +160,7 @@ export function buildHighlands(scene,art,terrain,road841,height,hills){
  const marks=[[-.065,.18],[.065,.18]]
  const road=new T.Group()
  scene.add(road)
+ buildPlateau(road,art,terrain)
  // The city canvas ends at Z=7000. Keep a short overlap at its edge.
  const approach=connectApproach(road841,height).filter(([,z])=>z>=6990)
  road.add(roadMesh(approach,sections,colors,gravel))
