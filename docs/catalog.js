@@ -1,3 +1,4 @@
+import {minutkaName,minutkaCenter,minutkaAlias} from './minutka.js?v=1'
 import {churches} from './churches.js?v=4'
 import {resortViews} from './resortViews.js?v=1'
 import {groceryName,museumSquareName} from './mira-quarter.js?v=2'
@@ -188,6 +189,7 @@ export function register(city,places){
   let rec=add(code,title,x,z,k,r,a,p,i<0?undefined:i)
   Object.assign(rec,{alias,top})
  }
+ locate('minutka',minutkaName,...minutkaCenter,'sight',36,1.36,minutkaAlias,10,.21)
  const circus=keys.get('p17')
  circus.n=places[17][0]='Кисловодский цирк'
  Object.assign(circus,{r:107,a:-1.81,p:.34,alias:'Кисловодский государственный цирк имени Г. М. Трахтенберга'})

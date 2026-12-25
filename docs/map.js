@@ -1,3 +1,4 @@
+import {minutkaName,minutkaCenter,minutkaAlias,minutkaApproach} from './minutka.js?v=1'
 import {fallTrail,fallStreams} from './karakaya.js?v=1'
 import {labRoad,labWalk,slabs,labName} from './labyrinth.js?v=1'
 import {labStreams} from './labyrinth-data.js?v=1'
@@ -12,7 +13,7 @@ import {birchChannel} from './birchWalk.js?v=2'
 import {yanChannel} from './yanovsky.js?v=2'
 import {streams as khasautStreams,houses as khasautHouses} from './khasaut-data.js?v=2'
 import {khasautRoad,khasautStreets,gumRoad,clampMap,road,plateauRoad,plateauPaths,registerJily,honeyRoad} from './jily.js?v=20'
-import {translatePlace} from './place-languages.js?v=15'
+import {translatePlace} from './place-languages.js?v=16'
 import {houseLabel,localityAt,streetGroups,withLocality} from './locality.js?v=1'
 import {houseNames} from './locality-houses.js?v=1'
 import {t,language,distance} from './language.js?v=2'
@@ -128,6 +129,10 @@ function list(){
   if(++count>=40)return
  }
  const ids=q?places.map((_,i)=>i):[6,0,1,2,3,4,5,7,8,9,10,11,12,13,14,15,16,17,18,20,21]
+ if(/^(станция )?минутка$/.test(q)){
+  const i=places.findIndex(([name])=>name===minutkaName)
+  if(i>=0)ids.unshift(...ids.splice(i,1))
+ }
  if(/^(худесский лабиринт|лабиринт|худес|khudesskiy labirint|khudessky labyrinth)$/.test(q)){
   const i=places.findIndex(([name])=>name===labName)
   if(i>=0)ids.unshift(...ids.splice(i,1))
@@ -362,6 +367,8 @@ Promise.all([...base,loadBuildingCoverage()]).then(([raw,p,honey,coverage])=>{
  prepareAddresses(raw.b,p,true)
  prepareDistrict(raw.b,p,true)
  districtPins(p)
+ raw.p.push(minutkaApproach)
+ p.push([minutkaName,...minutkaCenter,'pin',null,minutkaAlias])
  registerJily(p)
  registerGorges(p)
  birchChannel(raw)

@@ -127,6 +127,7 @@ addLabels(`
 Малая Каскадная лестница|Small Cascade Staircase|小瀑布阶梯|Küçük Kaskat Merdiveni
 Долина роз|Valley of Roses|玫瑰谷|Güller Vadisi
 Дача Шаляпина|Chaliapin’s Villa|夏里亚宾别墅|Şalyapin’in Köşkü
+Станция «Минутка»|Minutka Station|米努特卡车站|Minutka İstasyonu
 Железнодорожный вокзал|Railway Station|火车站|Tren Garı
 Цветочный календарь|Flower Calendar|花卉日历|Çiçek Takvimi
 Музей «Крепость»|Fortress Museum|堡垒博物馆|Kale Müzesi

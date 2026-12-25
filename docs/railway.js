@@ -1,3 +1,4 @@
+import {minutkaPavilion,minutkaName} from './minutka.js?v=1'
 // Kislovodsk terminus, Minutka and the neighbouring carriage sidings.
 // Coordinates use the same metre grid and graded rail head as scene.js.
 const {cos,sin,atan2,hypot,min,max,PI}=Math
@@ -279,32 +280,9 @@ function catenary(art,route,limit,height,side){
 export function railwayScenery(art,lines,height,railY){
  catenary(art,railRoute(lines,suburban,railY),6660,height,-1)
  catenary(art,railRoute(lines,intercity,railY),276,height,1)
- const at=(x,z,a=0)=>art.place(x,height(x,z),z,a)
- art.identify('Минутка')
- art.level('public',1600)
- const pavilion=at(352,-2555,-1.342)
- pavilion.box(0,2.95,0,20.66,7.5,8.14,'#e7c1a8')
- for(const [y,w,c] of [[.8,.9,dado],[5.94,.28,trim],[6.5,.5,trim]])pavilion.box(0,y,0,21.14,w,8.68,c)
- pavilion.part('mansard',0,7.5,0,21.96,1.66,9.08,'#60736a')
- for(let side of [-1,1]){
-  const q=pavilion.frame(0,0,4.06*side,side===1?0:PI)
-  for(let i=-3;i<=3;i++){
-   const f=q.frame(2.84*i,0,0)
-   f.box(0,2.6,0,1.96,3.86,.42,trim)
-   f.part('cyl',0,4.4,0,1.96,.42,1.96,trim,0,0,0,PI/2)
-   f.box(0,2.69,.21,1.64,3.57,.13,glass)
-   f.part('cyl',0,4.39,.21,1.64,.18,1.64,glass,0,0,0,PI/2)
-   f.box(0,3.05,.34,.081,4.1,.067,trim)
-   f.box(0,4.25,.34,1.64,.089,.067,trim)
-  }
-  for(const x of [-4,4]){
-   q.cyl(x,3.24,1.45,.57,6.44,trim)
-   q.cyl(x,.8,1.45,.87,1.09,dado)
-   q.cyl(x,5.99,1.45,.87,.64,trim)
-  }
-  q.box(0,6.37,.91,9.68,.48,3.17,trim)
-  q.sign(0,5.73,2.54,7.68,.94,'МИНУТКА',trim,'#264460')
- }
+ minutkaPavilion(art,height)
+ art.identify(minutkaName)
+ art.level('land',1450)
  // Outside platforms on the two main tracks, before the level crossing.
  for(const [id,start,side] of [[4,507,1],[28,511,-1]]){
   const track=railRoute(lines,[id],railY)
@@ -316,7 +294,7 @@ export function railwayScenery(art,lines,height,railY){
    if(i%5===2)lantern(q.frame(side*.97,.7,0))
    if(i%9===0){
     q.box(side*1.28,2.21,0,.088,3.1,.088,iron)
-    q.frame(side*1.28,3.53,0,-side*PI/2).sign(0,0,.11,4.2,.82,'М И Н У Т К А',trim,'#263e57')
+    q.frame(side*1.28,3.53,0,-side*PI/2).sign(0,0,.11,4.2,.82,'МИНУТКА',trim,'#263e57')
    }
   }
  }
