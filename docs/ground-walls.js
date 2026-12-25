@@ -33,7 +33,7 @@ function passage(id,x,z){
  if(id===1655)return abs(14*(x-607)+4*(z+1128))<2.35*hypot(14,4)&&abs(z+1119)<11
  return false
 }
-export function groundWalls(buildings,extras=[],gate=()=>false,pad=.28){
+export function groundWalls(buildings,extras=[],gate=()=>false,pad=.28,shoulder=()=>undefined){
  const cells=new Map()
  function add(a,id){
   let l=Infinity,r=-Infinity,t=Infinity,b=-Infinity
@@ -52,7 +52,7 @@ export function groundWalls(buildings,extras=[],gate=()=>false,pad=.28){
  buildings.forEach((row,id)=>{if(!openFrames.has(id))add(row[5],id)})
  for(const a of extras)add(a,-1)
  function hit(x,z){
-  if(!inMap(x,z)||inGum(x,z)&&!roadAt(x,z,5.5,true))return true
+  if(!inMap(x,z)||inGum(x,z)&&!roadAt(x,z,5.5,true)&&shoulder(x,z)==null)return true
   const candidates=cells.get(key(x,z))
   if(!candidates||gate(x,z))return false
   for(const w of candidates){
