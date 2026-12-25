@@ -649,3 +649,55 @@ body.inCabin nav #cameraPad.guided,
 body.inCabin nav #cameraPad.guided>.instrument{
  background:color-mix(in srgb,var(--paper) 86%,transparent)
 }
+
+/* Static HTML, visible before the scene module and its assets arrive. */
+#cityLoad{display:grid;place-items:center}
+#cityLoad .keyGuide{
+ position:relative;box-sizing:border-box;width:min(594px,94vw);padding:24px 28px 16px;
+ color:#212f35;background:linear-gradient(145deg,#fffef9fa,#e9eeeef2);
+ border:1px solid #ffffffeb;border-radius:26px;box-shadow:0 12px 64px #16232354;
+ font:14px/1.45 'Segoe UI',sans-serif;
+}
+.keyHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.keyHead strong{font-size:24px;line-height:1.15;letter-spacing:-.7px}
+.keyHead span{font-weight:600;letter-spacing:.03em;color:#54665f}
+.keyRows{display:grid;gap:8px}
+.keyRows>div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.keyRows>div:nth-child(2){transform:translateX(5%)}
+.keyRows>div:nth-child(3){transform:translateX(14%)}
+.keyRows kbd{
+ display:grid;place-items:center;gap:3px;padding:8px 0;border-radius:12px;
+ font:650 22px/1.1 'Segoe UI',sans-serif;background:linear-gradient(#fff,#f8f8f4);
+ border:1px solid #c6cecb;box-shadow:0 3px #c5ccc9,0 4px 5px #21353221;
+}
+.keyRows small{font:500 13px/1.2 'Segoe UI',sans-serif}
+.keyRows .shotKey{background:linear-gradient(#ffe49c,#f4c86b);border-color:#e4b760;box-shadow:0 3px #cda053,0 4px 5px #51390922}
+.keyNotes{margin:21px 0 15px}
+.keyNotes p{margin:4px 0}
+.keyNotes b{display:inline-block;min-width:52px}
+.loadTrack{height:4px;border-radius:8px;background:#d3dcd9;overflow:hidden}
+.loadTrack div{height:100%;width:var(--loaded,0%);background:#38776d;transition:width .33s ease-out}
+#cityLoad .keyGuide #status{
+ position:static;transform:none;max-width:none;padding:9px 0 0;
+ background:none;box-shadow:none;border:0;color:#40554e;font-size:13px;
+ backdrop-filter:none;-webkit-backdrop-filter:none;
+}
+@media(max-width:590px),(max-height:510px){
+ #cityLoad .keyGuide{padding:14px 12px 10px;border-radius:18px;font-size:clamp(11px,3.3vw,13px)}
+ .keyHead{margin-bottom:10px}.keyHead strong{font-size:19px}
+ .keyRows{gap:6px}.keyRows>div{gap:4px}
+ .keyRows kbd{font-size:18px;padding:6px 0;border-radius:8px}
+ .keyRows small{font-size:clamp(9px,2.6vw,12px);letter-spacing:-.2px}
+ .keyNotes{margin:14px 0 10px}.keyNotes b{min-width:0;margin-right:4px}
+}
+@media(max-height:400px) and (min-width:620px){
+ #cityLoad .keyGuide{width:min(96vw,900px);display:grid;grid-template-columns:1.3fr 1fr;column-gap:18px}
+ .keyHead,.loadTrack,#cityLoad .keyGuide #status{grid-column:1/-1}
+ .keyNotes{margin:0;font-size:12px}.keyNotes p{margin:0 0 5px}.keyRows{align-content:center}
+ .loadTrack{margin-top:12px}
+}
+@media(max-height:450px) and (max-width:619px),(max-height:290px){
+ .keyNotes{display:none}.loadTrack{margin-top:12px}
+ #cityLoad .keyGuide{display:block}.keyRows kbd{padding:3px 0}
+}
+@media(prefers-reduced-motion:reduce){.loadTrack div{transition:none}}

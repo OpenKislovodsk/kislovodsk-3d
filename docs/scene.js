@@ -2741,6 +2741,7 @@ function resize(){
 }
 const loader=$('#cityLoad'),colorLayer=$('#cityColor')
 function progress(percent){
+ loader.style.setProperty('--loaded',percent+'%')
  colorLayer.style.clipPath='inset('+(100-percent)+'% 0 0)'
 }
 const paintStep=percent=>{
@@ -4099,6 +4100,12 @@ function playbackControls(){
  for(const event of ['pointerup','pointercancel'])window.addEventListener(event,()=>{held=false;revealControls()},true)
  window.addEventListener('blur',()=>{held=false;wake()})
  window.addEventListener('keydown',e=>{
+  if(e.code==='KeyT'&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&
+     !e.isComposing&&!e.defaultPrevented&&!e.target.isContentEditable&&
+     !e.target.closest?.('input,textarea,select,dialog,[role="textbox"],[role="slider"]')&&!$('dialog').open){
+   if(!e.repeat&&controlsReady)$('#photo').click()
+   return
+  }
   if(e.target===demoButton&&(e.key==='Enter'||e.key===' ')){
    if(e.repeat)e.preventDefault()
    return
