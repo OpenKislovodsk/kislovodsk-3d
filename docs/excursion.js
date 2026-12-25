@@ -4,7 +4,8 @@ import {driverCabin} from './cabins.js?v=370'
 import {readAsset} from './asset-store.js?v=20'
 import {carGeometry} from './vehicles.js?v=377'
 import {yardAssets} from './yard-assets.js?v=3'
-import {traveller} from './travellers.js?v=370'
+import {pilotEye} from './su27.js?v=2'
+import {traveller} from './travellers.js?v=372'
 import {margin,cloudBand} from './drone.js?v=367'
 const {sin,cos,min,max,hypot,random}=Math
 const {smoothstep:smooth,clamp}=T.MathUtils
@@ -120,7 +121,7 @@ export function excursion(scene,garage){
   toggleDriver(){if(id==='niva'||id==='drone'||id==='plane')driver=!driver},
   wheel(delta){
    if(driver){cabinFov=clamp(cabinFov+delta*.025,54,82);return}
-   const minimum=id==='niva'?.56:id==='drone'?.62:0
+   const minimum=id==='niva'?.56:id==='drone'?.62:id==='plane'?.55:0
    goal=clamp(goal+clamp(delta*.0018,-.52,.52),minimum,id==='niva'?1.65:3.8)
   },
   view(cam,key,p,yaw,gaze,ground,blocked,attitude,speed,steer,time,kph){
@@ -181,7 +182,7 @@ export function excursion(scene,garage){
    if(heli&&driver){
     anchor.set(.49,.12,-1.85).applyQuaternion(body.quaternion).add(body.position)
    }else if(id==='plane'&&driver){
-    anchor.set(0,1.24,-5.27).applyQuaternion(body.quaternion).add(body.position)
+    anchor.set(...pilotEye).applyQuaternion(body.quaternion).add(body.position)
    }else if(vehicle&&driver){
     const seat=vehicle.length*.36,left=vehicle.width*.24
     anchor.set(p.x-seat*sin(yaw)-left*cos(yaw),base+vehicle.eye+seat*sin(slope),p.z-seat*cos(yaw)+left*sin(yaw))
@@ -200,8 +201,9 @@ export function excursion(scene,garage){
     anchor.y=base+vehicle.height+2.2
    }
    cam.position.copy(anchor).addScaledVector(axis,reach)
-   const fraction=reach/follow,inside=vehicle||heli?Number(driver):1-smooth(fraction,.02,.31)
-   const fade=vehicle||heli?1-inside:smooth(fraction,air?.37:car?.26:.18,air?.65:.5)
+   const cockpit=vehicle||heli||id==='plane'
+   const fraction=reach/follow,inside=cockpit?Number(driver):1-smooth(fraction,.02,.31)
+   const fade=cockpit?1-inside:smooth(fraction,air?.37:car?.26:.18,air?.65:.5)
    body.visible=fade>0
    model.paint.opacity=fade
    model.paint.transparent=fade<1

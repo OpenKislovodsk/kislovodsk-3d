@@ -23,6 +23,17 @@ test('All seven animated bodies stay finite, with a bounded number of draw calls
   assert.ok(calls>1&&calls<=10,id)
  }
 })
+test('The Su-27 keeps its proportions and moves the paired control surfaces',()=>{
+ const {body,animate}=traveller('plane')
+ const dimensions=new Box3().setFromObject(body).getSize(new Vector3())
+ for(const [actual,expected] of [[dimensions.x,14.7],[dimensions.y,5.92],[dimensions.z,21.9]]){
+  assert.ok(Math.abs(actual-expected)<.1)
+ }
+ animate(.02,.5,0,0)
+ const moving=body.children.filter(m=>m.isGroup&&m.rotation.x!==0)
+ assert.equal(moving.length,4)
+ assert.equal(moving.filter(m=>m.rotation.x>0).length,2)
+})
 test('Clear centre, wet cloud core and opaque outer boundary',()=>{
  assert.equal(mist(0,320,0),0)
  assert.ok(mist(-3680,312,-2650)>.8)
@@ -46,7 +57,7 @@ test('Full speed and sustained opposing input cannot pin an aircraft to a corner
 })
 
 import {excursion} from '../docs/excursion.js'
-import {Scene,PerspectiveCamera} from '../docs/three.module.min.js'
+import {Scene,PerspectiveCamera,Box3,Vector3} from '../docs/three.module.min.js'
 test('Camera zoom preserves the pivot, clears previous models and restores map clipping',t=>{
  const gradient=()=>({addColorStop(){}})
  const context={createRadialGradient:gradient,createLinearGradient:gradient,fillRect(){},clearRect(){}}
@@ -61,6 +72,11 @@ test('Camera zoom preserves the pivot, clears previous models and restores map c
   view.wheel(340);frame(150)
   assert.ok(cam.position.z>d)
   if(id==='drone'||id==='plane'){
+   if(id==='plane'){
+    view.wheel(-2000)
+    frame(190)
+    assert.ok(!view.inCabin)
+   }
    view.toggleDriver()
    frame(210)
    assert.ok(view.first&&view.driver&&view.inCabin&&cam.position.z<pilot.z)

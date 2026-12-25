@@ -1,4 +1,5 @@
 import {twoWheelRig} from './vehicle-wheels.js?v=369'
+import {su27} from './su27.js?v=2'
 import {ka62} from './ka62.js?v=370'
 import * as T from './three.module.min.js'
 
@@ -18,12 +19,13 @@ function kit(){
   const {p,n,rgb}=parts.get(parent),color=new T.Color(c)
   if(rotation)g.applyQuaternion(rotation)
   g.translate(x,y,z)
-  const {position,normal}=g.attributes
+  const {position,normal,color:colors}=g.attributes
   for(let i=0;i<(g.index||position).count;i++){
    const j=g.index?g.index.getX(i):i
    p.push(position.getX(j),position.getY(j),position.getZ(j))
    n.push(normal.getX(j),normal.getY(j),normal.getZ(j))
-   rgb.push(color.r,color.g,color.b)
+   if(colors)rgb.push(colors.getX(j),colors.getY(j),colors.getZ(j))
+   else rgb.push(color.r,color.g,color.b)
   }
   g.dispose()
  }
@@ -37,47 +39,14 @@ function kit(){
   for(const [o,{p,n,rgb}] of parts){
    const g=new T.BufferGeometry()
    for(const [key,data] of [['position',p],['normal',n],['color',rgb]])g.setAttribute(key,new T.Float32BufferAttribute(data,3))
-   o.add(new T.Mesh(g,paint))
+   const material=o.userData.glass?new T.MeshPhongMaterial({
+    vertexColors:true,transparent:true,opacity:.64,shininess:55,specular:0x8daabf,depthWrite:false
+   }):paint
+   o.add(new T.Mesh(g,material))
   }
   return root
  }
  return {root,paint,joint,box,oval,rod,add,finish}
-}
-
-function aircraft(k){
- const {root:o,joint,box,oval,rod,add}=k
- // Swept planform, twin nacelles, spaced fins and centre tail boom.
- const ice=0x9ebdd6,slate=0x51749b
- function foil(points,depth,color,x,y,z,vertical=false){
-  const shape=new T.Shape(points.map(([a,b])=>new T.Vector2(a,b)))
-  const g=new T.ExtrudeGeometry(shape,{depth,bevelEnabled:false})
-  if(vertical)g.rotateY(Math.PI/2)
-  else g.rotateX(Math.PI/2)
-  add(o,g,color,x,y,z)
- }
- oval(o,ice,0,0,-1.1,1.13,1,7.88)
- rod(o,ivory,[0,0,-7.56],[0,-.22,-10.65],.66,.038)
- rod(o,chrome,[0,-.22,-10.64],[0,-.23,-11.31],.026)
- oval(o,slate,0,.67,-2.43,.82,.59,4.43)
- oval(o,glass,0,1.01,-5.27,.61,.68,1.95)
- rod(o,ice,[0,.06,3],[0,.24,10.55],1,.18)
- const elevators=[]
- for(const s of [-1,1]){
-  foil([[0,-5.55],[s*2.08,-2.9],[s*7.35,3.55],[s*7.35,5.08],[s*1.74,4.6],[0,6]],.23,ice,0,.14,0)
-  foil([[s*1.8,-2.6],[s*4,.0],[s*3.1,2.6],[s*1,1]],.03,slate,0,.17,0)
-  rod(o,slate,[s*1.39,-.11,-2.2],[s*1.39,0,6.6],.81,.7)
-  box(o,glass,s*1.39,-.5,-1.8,1.46,.86,1,-.28)
-  rod(o,rubber,[s*1.39,0,6.55],[s*1.39,0,8.48],.72,.56)
-  for(let i=0;i<4;i++)rod(o,0x596275,[s*1.39,0,6.7+i*.37],[s*1.39,0,6.78+i*.37],.73-i*.03)
-  rod(o,0x10151e,[s*1.39,0,8.49],[s*1.39,0,8.51],.45)
-  foil([[-2,.3],[-5.65,4.19],[-7.12,4.19],[-7.38,.22]],.16,slate,s*1.78-.08,0,0,true)
-  box(o,ivory,s*1.78,4.12,6.39,.18,.18,1.49)
-  const e=joint(o,s*1.9,0,6)
-  box(e,ice,s*1.32,0,1.2,3.54,.15,1.95,0,-s*.44)
-  elevators.push(e)
-  oval(o,s>0?0x28eb95:red,s*7.32,.05,4.3,.12,.13,.69)
- }
- return (dt,turn,phase,climb)=>elevators.forEach((e,i)=>e.rotation.x=climb*.4+(i?1:-1)*turn*.18)
 }
 
 function street(k,id,geometry){
@@ -272,6 +241,6 @@ function quadcopter({root:o,joint,box,oval,rod}){
 }
 
 export function traveller(id,geometry){
- const k=kit(),animate=id==='quad'?quadcopter(k):id==='drone'?ka62(k):id==='plane'?aircraft(k):street(k,id,geometry)
+ const k=kit(),animate=id==='quad'?quadcopter(k):id==='drone'?ka62(k):id==='plane'?su27(k):street(k,id,geometry)
  return {body:k.finish(),animate,paint:k.paint}
 }
