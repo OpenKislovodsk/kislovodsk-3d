@@ -755,3 +755,8 @@ body.ready #bar{right:120px}
 #preferences #sound #walkAudio::after{display:none}
 #preferences #sound #walkAudio[aria-pressed=false]{background:transparent;color:inherit}
 #preferences #sound #walkAudio[aria-pressed=true]{background:var(--gold);color:#241f16}
+
+#graphicsRecovery{
+ position:fixed;inset:0;z-index:12;display:grid;place-items:center;
+ color:#263730;background:#e8e8d8;font:600 16px/1.4 system-ui,sans-serif
+}

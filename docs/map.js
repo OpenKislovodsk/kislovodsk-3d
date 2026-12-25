@@ -266,7 +266,11 @@ Promise.all([...base,loadBuildingCoverage()]).then(([raw,p,coverage])=>{
  applyBuildingCoverage(raw.b,coverage)
  places=p;places[6][0]='Плаза СПА';data=prepare(raw)
  chosen=6;X=p[6][1];Y=p[6][2];S=mobile.matches?1.8:3.2
- const hash=location.hash.slice(1).split(',').map(Number)
+ const parts=location.hash.slice(1).split(',')
+ const hash=parts.map(Number)
+ if(parts[0]==='v3'&&hash.slice(1,4).every(Number.isFinite)&&hash[3]>0){
+  X=hash[1];Y=hash[2];S=clamp(530/hash[3],.065,5);chosen=-1
+ }
  if(hash.length===5&&hash.every(Number.isFinite)){
  X=hash[0];Y=hash[1];S=clamp(hash[2],.065,5);tilt=!!hash[3];chosen=places[hash[4]]?hash[4]:-1
  }

@@ -1,3 +1,5 @@
+import {mobileStartup,recoverGraphics} from './graphics-recovery.js?v=1'
+import {PackedValues} from './packed-values.js?v=1'
 import {solShalyapin} from './sol-shalyapin.js?v=1'
 import {marketFacades} from './market-facades.js?v=2'
 import {shaumyanFront,polyClinicFront,greenPark} from './shaumyan-clinic.js?v=1'
@@ -478,7 +480,7 @@ function bridgeGround(x,z){
  return terrainSurface(height,x,z,detailed?20:40)+(detailed?.05:0)
 }
 function overBridge(x,z){return !!riverDecks?.at(x,z,2)}
-import {landscape} from './landscape.js?v=350'
+import {landscape} from './landscape.js?v=351'
 import {pedestrians} from './pedestrians.js?v=366'
 import {busDistrict,fleetYard,yardView,insideFleetYard,inspectionBays,prepareBusDistrict} from './bus-yard.js?v=350'
 import {boulevardPair} from './boulevardPair.js?v=6'
@@ -536,6 +538,7 @@ streetBlocked.slide=(x,z,dx,dz,heading)=>{
  return streetBlocked.turnBlocked(x+dx,z+dz,heading)?[0,0]:[dx,dz]
 }
 function renderStreet(){
+ if(webgl.isContextLost())return
  gl.render(scene,cam)
  tripView.renderCabin(gl,cam,measuredKph,night)
  if(rider&&groundMode!=='niva'&&tripView?.first)bars.draw(gl,performance.now(),cam.aspect,night,demo||keyboard?.moving?rider.steer:0,measuredKph,gaze)
@@ -563,7 +566,7 @@ import {mayrveda,mayrvedaGrade,prepareMayrveda} from './mayrveda.js?v=2'
 import {kurortEast,paintKurortEast} from './kurortEast.js?v=2'
 import {prepareKavkazHotel,kavkazHotel,kavkazGrade} from './kavkazHotel.js?v=2'
 import {krugozorGrade,paintKrugozor,krugozorClear} from './krugozor.js?v=6'
-import {studio} from './studio.js?v=350'
+import {studio} from './studio.js?v=351'
 import {cottage} from './cottage.js?v=113'
 import {pobedy124} from './pobedy124.js?v=1'
 import {pobedy134} from './pobedy134.js?v=1'
@@ -607,9 +610,12 @@ const {sin,cos,hypot,PI,round,floor,abs,max,min}=Math,clamp=(n,a,b)=>max(a,min(b
 const ink={spa:'#b2945f',hotel:'#9970cd',private:'#da8250',public:'#538fce',apart:'#eac685',other:'#c4b8a5',sight:'#df6248',shop:'#c75586',market:'#d78b2b',food:'#e26a3d',street:'#526258',pin:'#b2945f'}
 const names={spa:'Санатории',hotel:'Гостиницы',private:'Частные дома',public:'Общественные здания',apart:'Многоквартирные дома',other:'Прочие здания',sight:'Достопримечательности',shop:'Магазины',market:'Рынки',food:'Кафе и рестораны',street:'Улицы',pin:'Место',trees:'Деревья',cars:'Автомобили',houses:'Здания',lights:'Фонари',real:'Реальные цвета'}
 let on={},X=-184,Z=58,dist=525,yaw=-2.57,pitch=.54,time=13,chosen=6,dirty=true,night=0
+let webgl
 let city,d,roofs,dem,places,scene,cam,gl,sun,ambient,ground,cover,near,facade,blocks=[],plants=[],carGroup,posts,glows,beams,headlights,vehicles=[],lampSites=[],targets=[],needsShadow=true
 // iPadOS also reports a desktop user agent and a wide landscape viewport.
-const touchDevice=navigator.maxTouchPoints>1&&(/iPad|iPhone|MacIntel|Macintosh|Android/.test(navigator.userAgent+' '+navigator.platform)||matchMedia('(pointer:coarse)').matches)
+const touchDevice=navigator.maxTouchPoints>0&&(/iPad|iPhone|MacIntel|Macintosh|Android/.test(navigator.userAgent+' '+navigator.platform)||matchMedia('(pointer:coarse)').matches)
+const startup=mobileStartup(touchDevice)
+const recovering=startup.attempt>0
 const vector=new V(),tmp=new T.Object3D(),ray=new T.Raycaster(),clock=$('#hour'),aside=$('aside')
 const path=a=>{let p=new Path2D();for(let i=0;i<a.length;i+=2)p.lineTo(a[i],a[i+1]);return p}
 // Площадки под башнями. Уклон за пределами двора сохраняется.
@@ -810,6 +816,7 @@ try{
  if(Object.hasOwn(qualityFactors,prefs.quality))quality=prefs.quality
  if(Number.isFinite(prefs.range))viewRange=clamp(prefs.range,.25,1)
 }catch{}
+if(recovering)quality='medium'
 const mapSize=size=>round(size*qualityFactors[quality])
 function graphicsSettings(){
  const select=$('#quality'),range=$('#viewRange'),value=$('#viewValue')
@@ -2024,7 +2031,10 @@ function buildings(){
   if(pts.length<3)continue
   let x=a[0],z=a[1],key=[k,floor(x/700),floor(z/700)].join(',')
   let g=groups.get(key)
-  if(!g)groups.set(key,g={k,p:[],uv:[],rgb:[],roofs:[],ids:[]})
+  if(!g)groups.set(key,g=touchDevice?{
+   k,p:new PackedValues(Float32Array),uv:new PackedValues(Float32Array),rgb:new PackedValues(Uint8Array),
+   roofs:[],ids:new PackedValues(Uint32Array,1024)
+  }:{k,p:[],uv:[],rgb:[],roofs:[],ids:[]})
   let heights=pts.map(p=>height(p.x,p.y)),base=heights.reduce((s,v)=>s+v,0)/pts.length,top=max(base+h,max(...heights)+1),low=min(...heights)-2
   if(entry?.campus){
    const datum=entry.campus.datum??entry.campus
@@ -2068,7 +2078,11 @@ function buildings(){
   if(localWall)color.set(localWall)
   const wallTone=['#e3dbca','#c4b8aa','#e4dfd4','#cac1ae','#d2b7a0','#d3cabe','#ded6c9']
   let seed=id%8/8
-  function vertex(p,y,u,v,col){g.p.push(p.x,y,p.y);g.uv.push(u,v);g.rgb.push(col.r,col.g,col.b)}
+  function vertex(p,y,u,v,col){
+   g.p.push(p.x,y,p.y);g.uv.push(u,v)
+   if(touchDevice)g.rgb.push(round(col.r*255),round(col.g*255),round(col.b*255))
+   else g.rgb.push(col.r,col.g,col.b)
+  }
   let begin=g.rgb.length
   const tris=T.ShapeUtils.triangulateShape(pts,[])
   if(id===2581||id===2679||id===2680||id===12588||id===3271||id===15652||id===3666||id===1760||(industry&&!industry.house)||address?.flat||block||tower||id===2||id===9||pobedyStyle?.flat||id===terminalBuilding||engelsStyle?.flat||(entry&&id!==3169&&id!==3544)||rounded||lakeWall[id]||clinicColors[id]||mirColors[id]||id===7918||id===15662||id===1642||id===4564||id===6186||id===3469){
@@ -2111,8 +2125,20 @@ function buildings(){
  }
  for(let g of groups.values()){
   let geo=new T.BufferGeometry()
-  for(let [attr,v,size] of [['position',g.p,3],['uv',g.uv,2],['color',g.rgb,3]])geo.setAttribute(attr,new T.Float32BufferAttribute(v,size))
-  geo.computeVertexNormals();geo.computeBoundingSphere()
+  if(touchDevice){
+   geo.setAttribute('position',new T.BufferAttribute(g.p.take(),3))
+   geo.setAttribute('uv',new T.BufferAttribute(g.uv.take(),2))
+   geo.setAttribute('color',new T.BufferAttribute(g.rgb.take(),3,true))
+   g.ids=g.ids.take()
+  }else for(let [attr,v,size] of [['position',g.p,3],['uv',g.uv,2],['color',g.rgb,3]])geo.setAttribute(attr,new T.Float32BufferAttribute(v,size))
+  geo.computeVertexNormals()
+  if(touchDevice){
+   const normal=geo.attributes.normal.array
+   const packed=new Int8Array(normal.length)
+   for(let i=0;i<normal.length;i++)packed[i]=round(normal[i]*127)
+   geo.setAttribute('normal',new T.BufferAttribute(packed,3,true))
+  }
+  geo.computeBoundingSphere()
   let mesh=new T.Mesh(geo,facade);mesh.userData={k:g.k,roofs:g.roofs,ids:g.ids}
   mesh.castShadow=mesh.receiveShadow=true;blocks.push(mesh);scene.add(mesh)
  }
@@ -2716,10 +2742,12 @@ function camera(){
   scene.fog.near=max(scene.fog.near,high*5200)
   scene.fog.far=max(scene.fog.far,high*30000)
  }
- const radiusLimit=viewRange===1?Infinity:dist*1.4+13500*viewRange*viewRange
+ // At phone resolution the overview uses the satellite layer. Start drawing
+ // individual roofs when the camera approaches the city.
+ const radiusLimit=touchDevice?max(2100,dist*1.6+1600):viewRange===1?Infinity:dist*1.4+13500*viewRange*viewRange
  for(const m of blocks){
   const sphere=m.geometry.boundingSphere
-  m.visible=on.houses&&on[m.userData.k]&&(radiusLimit===Infinity||
+  m.visible=on.houses&&on[m.userData.k]&&(!touchDevice||dist<4800)&&(radiusLimit===Infinity||
    (sphere.center.x-X)**2+(sphere.center.z-Z)**2<(radiusLimit+sphere.radius)**2)
  }
  relays.update(X,Z,max(dist,2850),on,night,exposure?.buildingLight||0,exposure?.late||0,viewRange)
@@ -2758,8 +2786,8 @@ const paintStep=percent=>{
 }
 async function setup(){
  const models=loadModels(sites)
- gl=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'})
- gl.setPixelRatio(min(devicePixelRatio,touchDevice?1.25:1.6));gl.shadowMap.enabled=true;gl.shadowMap.type=T.PCFSoftShadowMap;gl.shadowMap.autoUpdate=false
+ gl=new T.WebGLRenderer({canvas:cv,context:webgl})
+ gl.setPixelRatio(min(devicePixelRatio,recovering?1:touchDevice?1.25:1.6));gl.shadowMap.enabled=true;gl.shadowMap.type=T.PCFSoftShadowMap;gl.shadowMap.autoUpdate=false
  scene=new T.Scene();scene.background=new C();scene.fog=new T.Fog(0xffffff,800,2300)
  carPicker=garage(gl,$)
  tripView=excursion(scene,carPicker)
@@ -2768,7 +2796,7 @@ async function setup(){
  ambient=new T.HemisphereLight(0xffffff,0xaaa4a0,1)
  searchLight.visible=false
  scene.add(sun,sun.target,ambient,searchLight,searchLight.target)
- art=studio(scene);terrain();mountains=ranges(scene,ridgeData,height)
+ art=studio(scene,null,touchDevice);terrain();mountains=ranges(scene,ridgeData,height)
  await paintStep(72)
  buildings()
  renderYarEstate(art,height,city.b,atlas)
@@ -2948,7 +2976,7 @@ async function setup(){
  art.finish()
  updateClocks=cityClocks(stationHands(scene,atlas.keys.get('p5').n,'Октябрьские ванны'),art.updateCalendar)
  updateClocks()
- relays=studio(scene);borgustan(relays,height)
+ relays=studio(scene,null,touchDevice);borgustan(relays,height)
  await paintStep(83)
  forest();traffic();trains=railway();complex=plaza(scene)
  sky=atmosphere(scene);pins=lightPins(scene,lampSites,height);weather=seasonMaterials(scene,ground,near,mountains,complex,carGroup,westernGround,honeyDetailGround)
@@ -2968,7 +2996,7 @@ async function setup(){
  walkers=pedestrians(scene,upperKutWalks(terminalWalks(engelsWalks(climbWalks(valleyWalks(sanTrailWalks(sanWalks(perWalks(zhWalks(lunaWalks(aviationWalks(riseWalks(fitnessWalks(recreationalWalks(kirovPaths(volPaths(cascadePaths(hillPaths(walkingMap(lerWalks(marketWalks(oktWalks(kurgWalks(katWalks(ermWalks(zetWalks(velWalks(mosWalks(shirWalks(kubWalks(rubWalks(krupWalks(telWalks(kutWalks(ozWalks(kuiWalks(gubWalks(linWalks(lakeWalks(ostWalks(kirWalks(zanWalks(medWalks(octWalks(erWalks(lomWalks(podWalks(voyWalks(pruWalks(olWalks(pikWalks(profWalks(zhukWalks(dobWalks(dekWalks(centreWalks(d)))))))))))))))))))))))))))))))))))))))))))))))))))))),obstacles.ground)),obstacles,touchDevice,complex.entrance,trafficControl,zebraSites,art.seats,
   (x,z,y,radius)=>on.cars&&parking.topAt(x,z,y,obstacles,overBridge,nearCars.parkedFootprint,radius)!=null,atlas.records)
  updateBoulevardPair=boulevardPair(scene,height)
- const imagery=landscape(ground,near,mountains,refresh)
+ const imagery=landscape(ground,near,mountains,refresh,touchDevice)
  routes=parkRoutes(T,d,[ground,near],refresh,touchDevice,view=>fly(...view))
  updateEarth=horizon(scene,cam,refresh,height,imagery)
 }
@@ -2991,6 +3019,10 @@ function countFrame(t){
 document.addEventListener('visibilitychange',()=>{sampleStart=frameCount=averageFPS=0})
 function frame(t){
  if(!visible)return
+ if(webgl.isContextLost()){
+  if(running)frameId=requestAnimationFrame(frame)
+  return
+ }
  if(modes?.ground&&walkFrame!=null&&modes.tick(min(.085,max(0,(t-walkFrame)/1000))))refresh()
  walkFrame=t
  if(running){frameId=requestAnimationFrame(frame);keyboard?.step(t);idleFrame(t)}
@@ -3261,7 +3293,7 @@ function filters(){
    let attr=m.geometry.attributes.color
    for(let [a,b,scheme,natural] of m.userData.roofs){
     const c=on.real?natural:scheme
-    for(let i=a;i<b;i+=3)c.toArray(attr.array,i)
+    for(let i=a;i<b;i+=3)attr.setXYZ(i/3,c.r,c.g,c.b)
    }
    m.userData.real=on.real;attr.needsUpdate=true
   }
@@ -3653,7 +3685,7 @@ function restore(initial=false){
  }
  bound();filters();changeLighting(false)
  const atPlaza=chosen===6&&plazaView().every((n,i)=>n===[X,Z,dist,yaw,pitch][i])
- if(initial&&(!location.hash||atPlaza&&time===13&&season==='summer'))approachPlaza()
+ if(initial&&!recovering&&(!location.hash||atPlaza&&time===13&&season==='summer'))approachPlaza()
 }
 const activeTags=new Map()
 let pulse=false
@@ -4602,8 +4634,17 @@ function interact(){
  window.onresize=resize
  window.onhashchange=()=>{hideObjectHint();clearVehicleHint();restore()}
 }
+function openFlat(){
+ startup.finish()
+ const view=flight?.to??[X,Z,dist]
+ const hash=scene?'#'+[round(view[0]),round(view[1]),clamp(530/view[2],.065,5),1,-1].join(','):location.hash
+ location.replace('flat.html'+hash)
+}
 async function start(){
- if(!cv.getContext('webgl2',{antialias:true})){location.replace('flat.html'+location.hash);return}
+ if(startup.attempt>=2){openFlat();return}
+ webgl=cv.getContext('webgl2',{antialias:!touchDevice,alpha:false,powerPreference:touchDevice?'default':'high-performance'})
+ if(!webgl){openFlat();return}
+ recoverGraphics(cv,()=>refresh(true),openFlat)
  let raw,gardens,honeyHeights
  const data=['city.json','map.json','places.json','elevation.bin','roofs.json','lake.json','ridges.bin','gardens.json','honey-elevation.bin','honey-sites.json']
  let loaded=0
@@ -4758,6 +4799,7 @@ async function start(){
  await Promise.all(colorLayer.getAnimations().map(anim=>anim.finished.catch(()=>{})))
  loader.classList.add('complete')
  setTimeout(()=>loader.remove(),500)
+ if(touchDevice)setTimeout(startup.finish,25000)
  if(!embedded){running=true;frameId=requestAnimationFrame(frame)}
  if(!embedded){interact();playbackControls();return}
  const host=window.frameElement
@@ -4783,4 +4825,9 @@ async function start(){
  }).observe(host)
  launch()
 }
-start().catch(e=>{status.hidden=false;status.textContent='Ошибка 3D. '+e.message;console.error(e)})
+start().catch(e=>{
+ startup.finish()
+ status.hidden=false
+ status.textContent='Ошибка 3D. '+e.message
+ console.error(e)
+})

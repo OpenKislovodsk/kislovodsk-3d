@@ -2,13 +2,26 @@ import * as T from './three.module.min.js'
 
 // Copernicus Sentinel-2 L2A, S2A_38TLP_20250823_0_L2A. Grid spans 32 by 40 km.
 // Fine-scale albedo from Poly Haven, aerial_grass_rock and rocky_terrain_02.
-export function landscape(ground,near,hills,refresh){
+export function landscape(ground,near,hills,refresh,compact=false){
  const loader=new T.TextureLoader()
  const regionReady={value:0},detailReady={value:0}
  function load(name,repeat){
   const tx=loader.load(name+'.jpg',()=>{
    if(repeat)detailReady.value+=.5
-   else regionReady.value=1
+   else{
+    if(compact){
+     // One texel per 20 m for the regional layer. The nearby terrain uses
+     // its own fine textures and the street canvases at full resolution.
+     const canvas=document.createElement('canvas')
+     canvas.width=1600;canvas.height=2000
+     const ctx=canvas.getContext('2d')
+     if(ctx){
+      ctx.drawImage(tx.image,0,0,canvas.width,canvas.height)
+      tx.image=canvas
+     }
+    }
+    regionReady.value=1
+   }
    refresh()
   })
   tx.colorSpace=T.SRGBColorSpace
