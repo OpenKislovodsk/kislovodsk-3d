@@ -770,3 +770,11 @@ html:not(:lang(ru)) #tools.wide button:after{line-height:1.2;white-space:normal;
 html:not(:lang(ru)) #cameraPad .instrument span{letter-spacing:0}
 html:not(:lang(ru)) #cameraPad .instrument span:last-child{flex-wrap:wrap;gap:2px 5px}
 html:lang(zh) #cameraPad .instrument small{font-size:11px}
+
+#mountainStops{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:4px;border:1px solid #ffffff83;border-radius:14px;background:var(--glass);color:var(--ink);backdrop-filter:blur(14px);box-shadow:0 3px 17px #251d1830;z-index:4;max-width:calc(100vw - 36px)}
+#mountainStops[hidden],body:not(.ready) #mountainStops{display:none}
+#mountainStops button{flex:none;width:44px;height:44px;border-radius:10px;background:var(--surface);font-size:21px}
+#mountainStops button:disabled{opacity:.4}
+#mountainStops span{font-weight:600;text-align:center;padding:0 8px;font-size:14px;line-height:1.3}
+body:has(#mountainStops:not([hidden])) #tip{display:none}
+@media(max-width:700px){#mountainStops{bottom:max(92px,calc(env(safe-area-inset-bottom) + 80px));width:max-content;max-width:calc(100vw - 40px)}}

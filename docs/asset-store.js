@@ -3,8 +3,8 @@
 const base=new URL('.',import.meta.url)
 const maxBytes=64*1024*1024, maxEntry=8*1024*1024
 const maxAge=30*24*60*60*1000
-const binarySizes={'elevation.bin':1283202,'ridges.bin':553190,'honey-elevation.bin':110142}
-const supported=/^(?:(?:cars\/(?:yard\/)?|monuments\/)[\w-]+\.glb|(?:elevation|ridges|honey-elevation|walk)\.bin|(?:aerial_grass_rock|rocky_terrain_02|kislovodsk-august|sentinel|world|caucasus)\.jpg)$/
+const binarySizes={'jily-relief.bin':1167788,'elevation.bin':1283202,'ridges.bin':553190,'honey-elevation.bin':110142}
+const supported=/^(?:(?:cars\/(?:yard\/)?|monuments\/)[\w-]+\.glb|(?:elevation|ridges|honey-elevation|jily-relief|walk)\.bin|(?:aerial_grass_rock|rocky_terrain_02|kislovodsk-august|sentinel|world|caucasus)\.jpg)$/
 let database
 
 function openStore(){

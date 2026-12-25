@@ -1,8 +1,9 @@
+import {clampMap,south,west} from './jily.js?v=5'
 const {max,min,sin,cos,PI}=Math
 const clamp=(v,a,b)=>max(a,min(v,b))
 
 export const MACH=1235 // Fixed reference for horizontal ground speed, km/h.
-export const margin=(x,z)=>min(x+11360,6820-x,z+7300,6250-z)
+export const margin=(x,z)=>Math.max(min(x+11360,6820-x,z+7300,6250-z),min(x-west,-x,z-6250,south-z))
 export const cloudBand=(plane,kph)=>plane?max(48,kph/3.6*1.45):max(27,kph/3.6*4.2)
 export function drone({camera,pilot,attitude,quad=()=>false}){
  return {move({right,forward,lift,turn,tilt,zoom,velocity,target,dt,cruising=false}){
@@ -51,8 +52,7 @@ export function drone({camera,pilot,attitude,quad=()=>false}){
     dx=-cruise.x*gain;dz=-cruise.z*gain
    }
   }
-  cruise.x=clamp(cruise.x+dx,-11360,6820)
-  cruise.z=clamp(cruise.z+dz,-7300,6250)
+  ;[cruise.x,cruise.z]=clampMap(cruise.x+dx,cruise.z+dz)
   if(lift){
    const climb=max(clamp(dist*.25,12,240),cruise.y*.65)*speed
    cruise.y=min(42000000,cruise.y+lift*climb)

@@ -1,4 +1,5 @@
-import {translatePlace} from './place-languages.js?v=3'
+import {road,registerJily} from './jily.js?v=5'
+import {translatePlace} from './place-languages.js?v=4'
 import {t,language,distance} from './language.js?v=2'
 import {northPins} from './industrial.js?v=5'
 import {prepareDistrict,districtPins} from './district-fronts.js?v=4'
@@ -277,6 +278,8 @@ Promise.all([...base,loadBuildingCoverage()]).then(([raw,p,coverage])=>{
  prepareAddresses(raw.b,p,true)
  prepareDistrict(raw.b,p,true)
  districtPins(p)
+ registerJily(p)
+ raw.r.push(road)
  applyBuildingCoverage(raw.b,coverage)
  places=p;places[6][0]='Плаза СПА';data=prepare(raw)
  chosen=6;X=p[6][1];Y=p[6][2];S=mobile.matches?1.8:3.2

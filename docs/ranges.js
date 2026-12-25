@@ -1,6 +1,6 @@
 import * as T from './three.module.min.js'
 // Extend the local height field with a sampled DEM in the same east/south axes.
-export function ranges(scene,data,height){
+export function ranges(scene,data,height,highlands=false){
  const [nx,nz]=new Int32Array(data,0,2),x=new Int32Array(data,8,nx),z=new Int32Array(data,8+4*nx,nz),h=new Int16Array(data,8+4*(nx+nz))
  const geom=new T.BufferGeometry(),pts=[],idx=[],shade=[],ref=new T.Color()
  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){
@@ -13,6 +13,7 @@ export function ranges(scene,data,height){
   ref.set('#aaba88').lerp(new T.Color('#7f935f'),T.MathUtils.smoothstep(edge,170,4900)).lerp(new T.Color('#716d64'),T.MathUtils.clamp((y-840)/1080,0,1))
   ref.lerp(new T.Color('#fbfdff'),T.MathUtils.clamp((snow-2320)/680,0,1)).multiplyScalar(.92+.12*rough)
   shade.push(ref.r,ref.g,ref.b)
+  if(highlands&&i&&j&&x[i-1]>=-20000&&u<=0&&z[j-1]>=7000&&v<=54000)continue
   if(i&&j&&(u<=-7800||x[i-1]>=7800||v<=-8820||z[j-1]>=6820))idx.push(k-nx-1,k-1,k,k-nx-1,k,k-nx)
  }
  geom.setAttribute('position',new T.Float32BufferAttribute(pts,3))

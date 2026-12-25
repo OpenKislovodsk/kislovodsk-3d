@@ -1,3 +1,5 @@
+import {inMap} from './jily.js?v=5'
+
 // Project the map focus onto a drivable lane. Allow enough straight road
 // for the initial roll and check the whole vehicle, including the bus tail.
 export function roadStart(view,routes,car,blocked,ground,occupied){
@@ -142,7 +144,7 @@ export function walk({camera,blocked,ride=()=>null,startCar,blockedOnFoot=blocke
     for(let i=0;i<count;i++){
      const angle=i*2*Math.PI/count
      const X=view.X+r*Math.sin(angle),Z=view.Z+r*Math.cos(angle)
-     if(X>=-11360&&X<=6820&&Z>=-7300&&Z<=6250&&!blockedOnFoot(X,Z,terrain(X,Z))){
+     if(inMap(X,Z)&&!blockedOnFoot(X,Z,terrain(X,Z))){
       feet=terrain(X,Z)
       camera.write({...view,X,Z,pitch:0,dist:60})
       return true

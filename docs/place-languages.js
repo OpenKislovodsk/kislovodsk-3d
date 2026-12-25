@@ -3,6 +3,14 @@
 const labels = new Map()
 
 addLabels(`
+Дорога на Джилы-Су|Road to Dzhily-Su|吉利苏公路|Cıly-Su yolu
+Кичи-Балык|Kichi-Balyk|基奇巴雷克|Kiçi-Balık
+Вид на Эльбрус · Шаджатмаз|Elbrus viewpoint · Shadzhatmaz|厄尔布鲁士峰观景点 · 沙贾特马兹|Elbruz manzarası · Şacatmaz
+Долина нарзанов|Narzan Valley|纳尔赞矿泉谷|Narzan Vadisi
+Ущелье Харбас|Kharbas Gorge|哈尔巴斯峡谷|Harbas Geçidi
+Серпантин над Малкой|Malka switchbacks|马尔卡盘山公路|Malka virajları
+Мост через Малку|Malka River Bridge|马尔卡河大桥|Malka Köprüsü
+Джилы-Су|Dzhily-Su|吉利苏|Cıly-Su
 Мемориал «Солдатам Родины»|Soldiers of the Motherland Memorial|祖国战士纪念碑|Vatan Askerleri Anıtı
 Пансионат «Фаворит»|Favorit Guesthouse|法沃里特旅馆|Favorit Pansiyonu
 Отель «Райгонд»|Raigond Hotel|赖贡德酒店|Raigond Oteli

@@ -1,6 +1,6 @@
 import {setProgress as progress} from './loader/loader.js?v=1'
 import {t,language,distance} from './language.js?v=2'
-import {translatePlace} from './place-languages.js?v=3'
+import {translatePlace} from './place-languages.js?v=4'
 import {mobileStartup,recoverGraphics} from './graphics-recovery.js?v=3'
 import {mapGestures} from './map-gestures.js?v=1'
 import {PackedValues} from './packed-values.js?v=1'
@@ -468,17 +468,18 @@ import {garage} from './garage.js?v=378'
 import {excursion} from './excursion.js?v=376'
 let tripView,carPicker
 import {goldenEagle} from './eagle.js?v=350'
-import {walk,roadStart} from './walk.js?v=369'
-import {groundWalls,buildingParts} from './ground-walls.js?v=200'
+import {walk,roadStart} from './walk.js?v=370'
+import {groundWalls,buildingParts} from './ground-walls.js?v=201'
 import {handlebars} from './handlebars.js?v=202'
 import {movement,keyboardNavigation} from './movement.js?v=352'
-import {drone,MACH,groundSpeed,margin,cloudBand} from './drone.js?v=354'
+import {drone,MACH,groundSpeed,margin,cloudBand} from './drone.js?v=357'
 import {panels,sightList} from './panels.js?v=367'
 import {clearance,terrainSurface} from './clearance.js?v=366'
 import {riverBarrier,riverPalette} from './riverbanks.js?v=2'
 import {alignParkCrossings,alignKislovodskayaBridgePaths,buildBridges,postOfficeJunction,paintPostOffice} from './bridges.js?v=24'
 let riverDecks
 function bridgeGround(x,z){
+ if(z>6250&&highlands)return roadAt(x,z)?.y??height(x,z)
  const deck=riverDecks?.deck(x,z,true)
  if(deck!=null)return deck
  const detailed=near?.visible&&max(abs(x-baseX),abs(z-baseZ))<1600
@@ -584,7 +585,7 @@ import {prepareCentralResorts,centralResortGrade} from './centralResorts.js?v=4'
 import {prepareHillSanatoria,hillSanatoriumGrade} from './hillSanatoria.js?v=1'
 import {parkSanatoriumGrade,prepareParkSanatoria} from './parkSanatoria.js?v=4'
 import {dress} from './architecture.js?v=36'
-import {ranges,lakeBed,borgustan} from './ranges.js?v=350'
+import {ranges,lakeBed,borgustan} from './ranges.js?v=351'
 import {waterfront} from './waterfront.js?v=37'
 import {landmarks,sportsGrade,sites} from './landmarks.js?v=367'
 import {approachView,approachStep} from './map-approach.js?v=2'
@@ -595,17 +596,20 @@ import {prepareMoscowJinal,moscowJinalGround,moscowJinalGrade,moscowJinalClear} 
 import {jinalStreet,paintJinalStreet} from './jinalStreet.js?v=1'
 import {prepareElectronicsNarzan,paintElectronicsNarzan,electronicsNarzanClear,electronicsNarzanGrade,electronicsNarzanBlocked,electronicsNarzanWater} from './electronicsNarzan.js?v=4'
 import {prepareResortCampus,leonidovGrade,leonidovClear} from './resort-campus.js?v=5'
-import {readAsset,readImage} from './asset-store.js?v=1'
+import {readAsset,readImage} from './asset-store.js?v=4'
 import {cableway} from './cableway.js?v=1'
 let updateCable
 import {ringClearing,isRingPath,addRingPaths,paintRingGround} from './ringMountain.js?v=2'
 import {castleBuildings,castleWater,castleTreeClear,castleCliff,castleComplex,addCastleGround} from './castleGorge.js?v=1'
-import {honeyElevation,westTerrain,honeyDetail,honeyGroundPaint,westLimit} from './honeyTerrain.js?v=1'
+import {road as jilyRoad,stops as jilyStops,registerJily,inHighlands,inMap,clampMap,roadAt,startMountainDrive} from './jily.js?v=5'
+import {buildHighlands,mountainTerrain} from './jilyTerrain.js?v=5'
+let highlands,alpine
+import {honeyElevation,westTerrain,honeyDetail,honeyGroundPaint} from './honeyTerrain.js?v=1'
 import {honeyFalls,honeyComplex,honeyDecks,registerHoney} from './honeyWaterfalls.js?v=1'
 let honeyData,westHeight,westernGround,honeyDetailGround,honeyWaters
 import {loadModels} from './model-library.js?v=14'
 import {citySound} from './sound.js?v=356'
-import {miniMap} from './minimap.js?v=356'
+import {miniMap} from './minimap.js?v=357'
 let sound,groundMode,radar,updateClocks,relays,atlas,art,lake,waters,glassJet,parkJets,resortJets,ridgeData,mountains
 import * as T from './three.module.min.js'
 import {plaza} from './plaza.js?v=114'
@@ -634,6 +638,10 @@ function houseGrade(x,z,original){
  return original+(target-original)*(1-T.MathUtils.smoothstep(edge,0,30))
 }
 function height(x,z){
+ if(z>=7000&&highlands){
+  const y=highlands.surface(x,z)
+  if(y!=null)return y
+ }
  let u=clamp(x/20+400,0,799.9999),v=clamp(z/20+450,0,799.9999),i=floor(u)+801*floor(v),s=u%1,t=v%1
  let original=((1-t)*(dem[i]*(1-s)+dem[i+1]*s)+t*(dem[i+801]*(1-s)+dem[i+802]*s))/10-880
  if(x< -7800)return westHeight(x,z,original)
@@ -1681,6 +1689,11 @@ function terrain(){
  }
 }
 function updateNear(preparing=false){
+ if(Z>7000||X< -12100){
+  near.visible=false
+  baseX=baseZ=NaN
+  return
+ }
  // Don't repaint and upload several megapixel canvases during a keyboard frame.
  if(!modes?.ground&&keyboard?.moving&&Number.isFinite(baseX)&&(!cruise||cam.position.y-height(cam.position.x,cam.position.z)>420||dist>650)){
   if(max(abs(X-baseX),abs(Z-baseZ))>1200)near.visible=false
@@ -2650,7 +2663,8 @@ const armLength=d=>min(d,6800)
 const zoomLift=d=>max(0,d-6800)
 let cruise=null,settling=null
 function holdAltitude(){
- if(!cruise)cruise={turnFov:cam.fov,x:clamp(cam.position.x,-11360,6820),z:clamp(cam.position.z,-7300,6250),y:cam.position.y,lens:Math.tan(PI/8)/Math.tan(cam.fov*PI/360)}
+ const [x,z]=clampMap(cam.position.x,cam.position.z)
+ if(!cruise)cruise={turnFov:cam.fov,x,z,y:cam.position.y,lens:Math.tan(PI/8)/Math.tan(cam.fov*PI/360)}
  settling=null
 }
 function releaseAltitude(){
@@ -2756,7 +2770,11 @@ function camera(){
    (sphere.center.x-X)**2+(sphere.center.z-Z)**2<(radiusLimit+sphere.radius)**2)
  }
  relays.update(X,Z,max(dist,2850),on,night,exposure?.buildingLight||0,exposure?.late||0,viewRange)
- mountains.visible=pitch<.54||dist>2700||cam.position.y>650
+ mountains.visible=pitch<.54||dist>2700||cam.position.y>650||Z>6250
+ if(alpine){
+  alpine.land.visible=Z>4900||dist>2200||cam.position.z>4900||pitch<.54
+  alpine.road.visible=alpine.land.visible
+ }
  let r=clamp(dist*.95,180,1850),sc=sun.shadow.camera
  if(hypot(sun.target.position.x-X,sun.target.position.z-Z)>r*.22||abs(sc.right-r)>r*.2){
   sun.position.sub(sun.target.position);sun.target.position.set(X,h,Z);sun.position.add(sun.target.position)
@@ -2798,7 +2816,8 @@ async function setup(){
  ambient=new T.HemisphereLight(0xffffff,0xaaa4a0,1)
  searchLight.visible=false
  scene.add(sun,sun.target,ambient,searchLight,searchLight.target)
- art=studio(scene,null,touchDevice);terrain();mountains=ranges(scene,ridgeData,height)
+ art=studio(scene,null,touchDevice);terrain();mountains=ranges(scene,ridgeData,height,!!highlands)
+ if(highlands)alpine=buildHighlands(scene,art,highlands,d.r[841][2],height,mountains)
  await paintStep(72)
  buildings()
  renderYarEstate(art,height,city.b,atlas)
@@ -2986,8 +3005,9 @@ async function setup(){
  const northDeck=kurzalDecks(height,d.r)
  obstacles.underpass=northDeck.underpass
  const {ground:baseGround,blocked:closed}=obstacles
- obstacles.ground=(x,z)=>northDeck.at(x,z)?.y??baseGround(x,z)
+ obstacles.ground=(x,z)=>z>6250&&highlands?bridgeGround(x,z):northDeck.at(x,z)?.y??baseGround(x,z)
  obstacles.blocked=(x,z,driving=false)=>{
+  if(inHighlands(x,z)&&highlands)return !roadAt(x,z,driving?3.9:5.5)
   const deck=northDeck.at(x,z)
   if(deck)return !deck.walk
   if(electronicsNarzanBlocked(x,z)||(x-261)**2+(z+718)**2<16)return true
@@ -3051,7 +3071,7 @@ function frame(t){
  else if(tripView.animating)camera()
  if(flying||modes?.ground){
   showSpeed(sampleSpeed(t,eagleActive?cruise:tripView.position??cam.position,rider?bridgeGround:height))
-  radar??=miniMap($('#miniMap'),city,d)
+  radar??=miniMap($('#miniMap'),city,d,highlands?jilyRoad:null)
   const pos=cruise??tripView.position??cam.position
   radar(t,pos.x,pos.z,yaw,measuredKph,pos.y-(rider?bridgeGround:obstacles.ground)(pos.x,pos.z))
  }
@@ -3750,7 +3770,27 @@ function drawStreetNames(layer,W,H,markers){
   streetNames.delete(key)
  }
 }
+let selectedStop=-1
+function updateMountainStops(){
+ const strip=$('#mountainStops')
+ const code=atlas.index.get(chosen)?.code
+ const stop=code?.startsWith('jily-')&&!groundMode&&!flying?jilyStops.findIndex(([id])=>code==='jily-'+id):-1
+ if(stop===selectedStop)return
+ selectedStop=stop
+ strip.hidden=stop===-1
+ if(strip.hidden)return
+ const buttons=strip.querySelectorAll('button')
+ strip.querySelector('span').textContent=displayName(jilyStops[stop][1])
+ for(const [i,button] of buttons.entries()){
+  const next=jilyStops[stop+(i?1:-1)]
+  button.disabled=!next
+  button.title=next?displayName(next[1]):''
+  button.setAttribute('aria-label',button.title||displayName(jilyStops[stop][1]))
+  button.onclick=next?()=>choose(atlas.keys.get('jily-'+next[0]).i):null
+ }
+}
 function drawTags(t){
+ updateMountainStops()
  const elapsed=t-tagTime
  tagTime=t
  const decay=staticLabels.matches||!(elapsed>0&&elapsed<200)?0:Math.exp(-elapsed/72)
@@ -3854,7 +3894,7 @@ function objectLabel(x,y,destination=false){
  const closest=[vehicle,house,hit,landmark].filter(Boolean).sort((a,b)=>a.distance-b.distance)[0]
  if(!closest&&!destination)return
  if(destination||closest===vehicle||closest===landmark){
-  const surface=ray.intersectObjects([near,ground].filter(m=>m.visible),false)[0]
+  const surface=ray.intersectObjects([near,ground,alpine?.land].filter(m=>m?.visible),false)[0]
   if(surface&&(!closest||surface.distance+1<closest.distance))return destination?{point:surface.point}:undefined
   if(!closest)return
  }
@@ -3900,7 +3940,7 @@ function doubleClick(event){
  const hit=objectLabel(event.clientX,event.clientY,true)
  if(!hit?.point)return
  const view=approachView(hit,cam.position,dist,yaw,innerWidth,innerHeight)
- if(!view||view[0]<westLimit||view[0]>6820||view[1]<-7300||view[1]>6250)return
+ if(!view||!inMap(view[0],view[1]))return
  event.preventDefault()
  hideObjectHint()
  $('#card').hidden=true
@@ -3983,7 +4023,7 @@ function hoverObject(event){
   el.style.top=round(y+20+el.offsetHeight<innerHeight?y+14:max(8,y-el.offsetHeight-10))+'px'
  },130)
 }
-function bound(){X=clamp(X,westLimit,6820);Z=clamp(Z,-7300,6250);refresh()}
+function bound(){[X,Z]=clampMap(X,Z);refresh()}
 // Residual travel in world metres, radians and log distance. Integrate the
 // exponential exactly so a 120 Hz tablet and a slower desktop stop alike.
 let glide=null
@@ -4465,8 +4505,7 @@ function interact(){
   const [dx,dy]=b.dataset.pan.split(',').map(Number)
   b.onclick=()=>{
    const step=armLength(dist)*.12,v=dy/max(.33,sin(pitch))
-   const x=clamp(X-step*(dx*cos(yaw)+v*sin(yaw)),westLimit,6820)
-   const z=clamp(Z-step*(v*cos(yaw)-dx*sin(yaw)),-7300,6250)
+   const [x,z]=clampMap(X-step*(dx*cos(yaw)+v*sin(yaw)),Z-step*(v*cos(yaw)-dx*sin(yaw)))
    fly(x,z,dist)
    if(flight){flight.duration=360;flight.arc=0;flight.local=true}
   }
@@ -4593,6 +4632,7 @@ function interact(){
 
   pilot,attitude,quad:()=>airMode==='quad',
   startCar(view){
+   if(rider&&inHighlands(view.X,view.Z)&&highlands)return startMountainDrive(view,rider,streetBlocked)
    if(rider)return roadStart(view,roadRoutes,rider,streetBlocked,bridgeGround,
     (x,z,length,heading)=>vehicleObstructed(driverPose(x,z,heading,rider)))
   },
@@ -4633,6 +4673,7 @@ async function start(){
  let loaded=0
  const weights=[9,15,9,3,7,3,2,5,2,1,1]
  function completed(value,i){loaded+=weights[i];progress(loaded);return value}
+ const relief=readAsset(new URL('./jily-relief.bin?v=3',import.meta.url)).then(mountainTerrain).catch(()=>null)
  const coverage=loadBuildingCoverage()
  const images=landCover().catch(()=>null).then(img=>completed(img,0))
  const downloads=data.map(async(n,i)=>{
@@ -4657,6 +4698,7 @@ async function start(){
   return completed(value,i+1)
  })
   ;[survey,city,d,raw,dem,roofs,lake,ridgeData,gardens,honeyHeights,honeyData]=await Promise.all([images,...downloads])
+ highlands=await relief
  westHeight=honeyElevation(honeyHeights,ridgeData,honeyData.rivers)
  await paintStep(58)
  addGastello(d)
@@ -4763,6 +4805,7 @@ async function start(){
  registerChurches(city.b,places,atlas)
  prepareAddresses(city.b,places)
  districtPins(places,atlas)
+ if(highlands)registerJily(places,atlas)
  applyBuildingCoverage(city.b,await coverage,roofs,atlas.facades)
  if(embedded){
   // Fetch in the background, but keep the heavy geometry build off the first screen.
