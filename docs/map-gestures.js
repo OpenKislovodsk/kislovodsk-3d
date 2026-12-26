@@ -1,3 +1,20 @@
+export const minMapDistance=3.5
+export const streetFocus=.8
+
+// Find the street detail below the cursor without raycasting the whole city.
+// Ignore the skyline and distant slopes instead of pulling the orbit sideways.
+export function streetAnchor({origin,direction},ground,x,z,dist){
+ if(direction.y>=-.075)return null
+ let u=x,v=z
+ for(let i=0;i<5;i++){
+  const t=(ground(u,v)+streetFocus-origin.y)/direction.y
+  if(!(t>0&&t<dist*2))return null
+  u=origin.x+t*direction.x
+  v=origin.z+t*direction.z
+ }
+ return Math.hypot(u-x,v-z)<dist*.8?{x:u,z:v}:null
+}
+
 function pairGeometry(points){
  const [[x,y],[u,v]]=points.values()
  return {x:(x+u)/2,y:(y+v)/2,r:Math.hypot(u-x,v-y),angle:Math.atan2(v-y,u-x)}

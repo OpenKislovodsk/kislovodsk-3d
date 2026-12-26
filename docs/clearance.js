@@ -73,6 +73,7 @@ export function clearance(scene,blocks,plaza,ring,height,decks,viaducts=[],honey
   }
  })
  const surface=(x,z,step)=>terrainSurface(height,x,z,step)
+ const ground=(x,z)=>honey?.at(x,z)?.y??decks?.deck(x,z)??surface(x,z,inHoneyDetail(x,z)?honeyDetailStep:20)+.05
  function floorAt(x,z,trees){
   const i=Math.floor(x/2),j=Math.floor(z/2),k=key(i,j),o=offset(i,j)
   return Math.max(height(x,z)+8,surface(x,z,20)+2.6,surface(x,z,40)+2.6,(roofs.get(k)?.[o]??-Infinity)+2.5,trees?(crowns.get(k)?.[o]??-Infinity)+2.5:-Infinity)
@@ -80,7 +81,7 @@ export function clearance(scene,blocks,plaza,ring,height,decks,viaducts=[],honey
  return {
   reset:()=>crowns.clear(),
   crown(x,z,r,y){stamp(crowns,x-r,z-r,x+r,z+r,y)},
-  ground:(x,z)=>honey?.at(x,z)?.y??decks?.deck(x,z)??surface(x,z,inHoneyDetail(x,z)?honeyDetailStep:20)+.05,
+  ground,
   blocked(x,z,onRoad=false){
    if(!(x>=-6050&&x<=6820&&z>=-7300&&z<=6250||x>=-11360&&x< -6050&&z>=-400&&z<=3600))return true
    const honeyBridge=honey?.at(x,z,.7)
@@ -103,15 +104,19 @@ export function clearance(scene,blocks,plaza,ring,height,decks,viaducts=[],honey
   // Map orbit, zoom and restored views can approach a facade from any
   // direction. Blend roof clearance in before the near plane reaches it.
   // No forward sweep here: orbit positions are independent of input speed.
-  orbitFloor(x,z){
-   const base=height(x,z)+8,u=Math.floor(x/2),v=Math.floor(z/2)
+  orbitFloor(x,z,close=0,buildings=true){
+   const high=height(x,z)+8
+   const base=close?T.MathUtils.lerp(high,ground(x,z)+1.4,close):high
+   if(!buildings)return base
+   const u=Math.floor(x/2),v=Math.floor(z/2),margin=2.5-1.6*close
+   const ramp=9-6*close
    let y=base
    for(let i=u-5;i<=u+5;i++)for(let j=v-5;j<=v+5;j++){
     const roof=roofs.get(key(i,j))?.[offset(i,j)]
-    if(!(roof+2.5>y))continue
+    if(!(roof+margin>y))continue
     const dx=Math.max(0,Math.abs(x-2*i-1)-1),dz=Math.max(0,Math.abs(z-2*j-1)-1)
-    const blend=1-T.MathUtils.smoothstep(Math.hypot(dx,dz),1,9)
-    y=Math.max(y,base+(roof+2.5-base)*blend)
+    const blend=1-T.MathUtils.smoothstep(Math.hypot(dx,dz),1,ramp)
+    y=Math.max(y,base+(roof+margin-base)*blend)
    }
    return y
   },

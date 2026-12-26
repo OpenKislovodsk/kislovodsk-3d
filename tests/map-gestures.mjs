@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {mapGestures} from '../docs/map-gestures.js'
+import {mapGestures,streetAnchor,minMapDistance} from '../docs/map-gestures.js'
 
 function map(){
  let view=[0,0,100,0,0]
@@ -54,4 +54,16 @@ test('Tap jitter, cancellation and mouse buttons preserve selection and desktop 
  g.down(event(2,10,10,'mouse',2))
  g.move(event(2,20,30,'mouse',2))
  assert.deepEqual(view(),[10,20,100,-.06,.1])
+})
+
+test('Street zoom locates a detail under the pointer and ignores the skyline',()=>{
+ const ground=(x,z)=>.1*x
+ const origin={x:5,y:5,z:10}
+ const hit=streetAnchor({origin,direction:{x:-.25,y:-.4,z:-1}},ground,0,0,12)
+ const t=(5-.8-.1*5)/(.4-.1*.25)
+ assert.ok(Math.abs(hit.x-(5-.25*t))<.001&&Math.abs(hit.z-(10-t))<.001)
+ for(const y of [.5,-.05,-.09]){
+  assert.equal(streetAnchor({origin,direction:{x:0,y,z:-1}},ground,0,0,12),null)
+ }
+ assert.equal(minMapDistance,3.5)
 })
