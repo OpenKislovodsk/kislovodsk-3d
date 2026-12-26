@@ -1,5 +1,6 @@
 const {sin,cos,abs,min,exp}=Math
 export const animals={
+ horse:{eye:2.33,follow:5.25,step:6,scale:2},
  dog:{eye:.62,follow:2.05,step:10,scale:1},
  cat:{eye:.29,follow:1.28,step:8,scale:.48},
  squirrel:{eye:.19,follow:.92,step:6,scale:.29}
