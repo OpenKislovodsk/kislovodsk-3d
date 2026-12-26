@@ -1,4 +1,4 @@
-import {roadPainter} from './road-paint.js?v=565'
+import {roadPainter} from './road-paint.js?v=566'
 
 import {mipChain} from './road-mips.js?v=521'
 const on={},buffers=new Map()
