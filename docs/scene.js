@@ -549,7 +549,7 @@ function bridgeGround(x,z){
  return bed
 }
 function overBridge(x,z){return !!riverDecks?.at(x,z,2)}
-import {landscape} from './landscape.js?v=564'
+import {landscape} from './landscape.js?v=565'
 import {pedestrians} from './pedestrians.js?v=369'
 import {busDistrict,fleetYard,yardView,insideFleetYard,inspectionBays,prepareBusDistrict} from './bus-yard.js?v=351'
 import {boulevardPair} from './boulevardPair.js?v=6'
@@ -557,7 +557,7 @@ import {vehicles as createVehicles} from './vehicles.js?v=384'
 import {createParking} from './parking.js?v=379'
 let parking
 import {ikarusRoute,ikarusDisplay,ikarusTrip,ikarusStopSign,ikarusKey} from './ikarus.js?v=2'
-import {trafficPlan,signalLights} from './junctions.js?v=564'
+import {trafficPlan,signalLights} from './junctions.js?v=565'
 let trafficControl,signalUpdate,routeSign
 import conflicts from './conflicts.js?v=10'
 import {trafficRoutes,demand} from './traffic.js?v=33'
@@ -1058,10 +1058,10 @@ function graphicsSettings(){
   save()
  }
 }
-import {roadPainter} from './road-paint.js?v=564'
+import {roadPainter} from './road-paint.js?v=565'
 let streetsByPath=new Map(),detailMaps
 // Two camera-centred texture levels share the relief, lighting and snow shader.
-import {roadStream} from './road-stream.js?v=564'
+import {roadStream} from './road-stream.js?v=565'
 let streamRoad
 function roadDetail(mat){
  const levels=(touchDevice?[3200,384,112]:[384,112]).map((span,i)=>({
@@ -1491,6 +1491,22 @@ function buildings(){
  const groups=new Map()
  for(let id=0;id<city.b.length;id++){
   let [k,h,f,src,title,a]=city.b[id],pts=[]
+  // Тепличное хозяйство в Нежинском. Два синих навеса и
+  // поперечный корпус на выезде, высоты оценены по снимку.
+  if(id===323||id===368||id===591){
+   const [x,z,length,width,color]=id===323?[-2875,-3693,62,13,'#234779']:
+    id===368?[-2882,-3672,47,10,'#25487b']:[-2813,-3693,14,36,'#344959']
+   const shed=art.place(x,height(x,z),z,.054)
+   shed.box(0,2.15,0,length,4.3,width,'#d6caba')
+   for(const side of [-1,1]){
+    const span=id===591?length:width
+    const offset=side*span*.25
+    shed.box(id===591?offset:0,4.7,id===591?0:offset,
+     id===591?length*.52:length+.6,.24,id===591?width+.6:width*.52,
+     color,0,id===591?-side*.11:0,0,id===591?0:-side*.11)
+   }
+   continue
+  }
   if(id===14014){
    const tank=art.place(-5735,height(-5735,-4879),-4879)
    tank.cyl(0,3.5,0,7.2,7,'#d9ded8')
@@ -1650,7 +1666,11 @@ function buildings(){
    else if(id!==1569&&id!==1567)dress(art,entry,city.b[id],id,base,top,height,d.r,city.b)
   }
   const pobedyStyle=pobedy157Style[id]
-  const localRoof=({4739:'#954b39',4740:'#435768',4741:'#818e96',4743:'#818e96',4744:'#818e96',4745:'#818e96',4747:'#818e96',14012:'#24706a',15577:'#236150',14015:'#2e6c5b',12588:'#687d80',4275:'#765347'})[id]??industry?.roof??district?.roof??address?.roof??block?.roof??pobedyStyle?.roof??upperKutFinishes[id]?.roof??({3666:'#787a77',2:'#7d8587',9:'#bcbdb8',1782:'#284e87',2569:'#687777',[terminalBuilding]:'#7e8683'})[id]??engelsStyle?.roof??osipStyle?.roof??({12062:'#724335',7894:'#6f5651',7895:'#94374e',7896:'#756460',16435:'#777573',16436:'#85847c',7902:'#a4503c',1569:"#7d3036",1567:"#686568"})[id]??villaRoofs[id]??(id===1752?'#74665e':id===3578?'#684537':id===3524?'#777974':lakeRoof[id]??ostRoof[id]??kirRoof[id]??zanRoof[id]??medRoof[id]??octRoof[id]??erRoof[id]??lomRoof[id]??podRoof[id]??(id===16589?'#ad4134':voyRoof(id))),localWall=({2581:'#914c39',2679:'#b1a092',2680:'#ae977b',12588:'#c6c0ad',3124:'#cda98e',198:'#e6dfd0'})[id]??industry?.wall??district?.wall??address?.wall??pobedyStyle?.wall??upperKutFinishes[id]?.wall??engelsStyle?.wall??osipStyle?.wall??({2:'#b0b4b1',9:'#e7e6df',[terminalBuilding]:'#969c9a',12062:'#f5f2e4',7894:'#afa394',7895:'#eee7d8',7896:'#b8b5a7',16435:'#eee9e0',1569:"#b54d58",1567:"#bcb0a1"})[id]??villaWalls[id]??(id===1752?'#f3ede4':kolColors[id]??clinicColors[id]??mirColors[id]??(id===7918?'#dd9a67':id===15662?'#d6b061':id===1642?'#e4d9bf':lakeWall[id]??ostWall[id]??kirWall[id]??zanWall[id]??medWall[id]??octWall[id]??erWall[id]??lomWall[id]??podWall[id]??voyWall(id)))
+  const localRoof=({9842:'#78969f',9838:'#82979d',9841:'#bf6740',9840:'#b1663f',
+  9839:'#79909b',9837:'#556e89',9867:'#533830',9864:'#b0533a',316:'#9b493b',324:'#9d4537',337:'#ae4b3b',349:'#99483a',
+  350:'#a54e40',369:'#9a4638',377:'#a34737',388:'#a34b3a',390:'#9d4436',
+  401:'#a24a3c',413:'#a25040',439:'#a2483a',443:'#a34b3b',445:'#ac5141',
+  336:'#82929c',403:'#377759',417:'#336450',431:'#285d50',17755:'#376958',4739:'#954b39',4740:'#435768',4741:'#818e96',4743:'#818e96',4744:'#818e96',4745:'#818e96',4747:'#818e96',14012:'#24706a',15577:'#236150',14015:'#2e6c5b',12588:'#687d80',4275:'#765347'})[id]??industry?.roof??district?.roof??address?.roof??block?.roof??pobedyStyle?.roof??upperKutFinishes[id]?.roof??({3666:'#787a77',2:'#7d8587',9:'#bcbdb8',1782:'#284e87',2569:'#687777',[terminalBuilding]:'#7e8683'})[id]??engelsStyle?.roof??osipStyle?.roof??({12062:'#724335',7894:'#6f5651',7895:'#94374e',7896:'#756460',16435:'#777573',16436:'#85847c',7902:'#a4503c',1569:"#7d3036",1567:"#686568"})[id]??villaRoofs[id]??(id===1752?'#74665e':id===3578?'#684537':id===3524?'#777974':lakeRoof[id]??ostRoof[id]??kirRoof[id]??zanRoof[id]??medRoof[id]??octRoof[id]??erRoof[id]??lomRoof[id]??podRoof[id]??(id===16589?'#ad4134':voyRoof(id))),localWall=({2581:'#914c39',2679:'#b1a092',2680:'#ae977b',12588:'#c6c0ad',3124:'#cda98e',198:'#e6dfd0'})[id]??industry?.wall??district?.wall??address?.wall??pobedyStyle?.wall??upperKutFinishes[id]?.wall??engelsStyle?.wall??osipStyle?.wall??({2:'#b0b4b1',9:'#e7e6df',[terminalBuilding]:'#969c9a',12062:'#f5f2e4',7894:'#afa394',7895:'#eee7d8',7896:'#b8b5a7',16435:'#eee9e0',1569:"#b54d58",1567:"#bcb0a1"})[id]??villaWalls[id]??(id===1752?'#f3ede4':kolColors[id]??clinicColors[id]??mirColors[id]??(id===7918?'#dd9a67':id===15662?'#d6b061':id===1642?'#e4d9bf':lakeWall[id]??ostWall[id]??kirWall[id]??zanWall[id]??medWall[id]??octWall[id]??erWall[id]??lomWall[id]??podWall[id]??voyWall(id)))
   if(id===0)roof.set('#9c9e9b')
   if(localRoof)roof.set(localRoof)
   if(localWall)color.set(localWall)
@@ -1809,6 +1829,11 @@ function grow(X,Z){
   if(x===-261&&z===-492||x===-259&&(z===-511||z===-486))continue
   if(x===846&&z===-4985||x===821&&z===-4969||x===834&&z===-4995||z===-5014&&(x===839||x===843)||x===850&&z===-5029)continue
   if(hypot(x-698,z+4569)<13||hypot(x-680,z+4550)<12)continue
+  // Сохраняем просветы между кронами и проездами у Чехова.
+  if(x>1450&&x<1750&&z> -4610&&z< -4450){
+   if(abs(z+4470+.29*(x-1520))<7||abs(z+4490+.46*(x-1485))<7||
+    abs(z+4544+.27*(x-1592))<7||abs(z+4502+.34*(x-1467))<7)continue
+  }
   // Проход по дамбе и свободные участки на опушке.
   if(x>80&&x<280&&z> -4705&&z< -4390&&abs(z+4696-1.65*(x-89))<13)continue
   if(x>90&&x<300&&z> -4720&&z< -4400&&abs(z+4715-1.65*(x-100))<8)continue
@@ -2789,6 +2814,18 @@ async function setup(){
    shed.box(0,3.65,side*width/4,length+.4,.18,width*.52,roof,0,0,0,-side*.16)
   shed.box(0,3.65+width*.04,0,length+.5,.16,.24,'#d0d2c9')
  }
+ // Площадка на северном краю теплиц и резервуар у котельной.
+ const service=art.place(-2953,height(-2953,-3690),-3690,.06)
+ service.box(0,2.15,0,35,4.3,23,'#bbb6a4')
+ service.box(0,4.5,0,36,.35,24,'#647478')
+ service.box(1,4.88,0,24,.4,17,'#95a2a4')
+ const block=art.place(-2873,height(-2873,-3727),-3727,.42)
+ block.box(0,2.35,0,37,4.7,15,'#e2dac7')
+ block.box(0,4.9,0,37.8,.4,15.8,'#346542')
+ const tank=art.place(-2932,height(-2932,-3427),-3427)
+ tank.cyl(0,3,0,9.7,6,'#594f48')
+ tank.cyl(0,6.1,0,9.9,.32,'#44474c')
+ tank.cyl(0,6.32,0,2.2,.25,'#606264')
  // Длинный низкий навес между теплицами и трассой А-157.
  const canopyRoof=art.place(-5803,height(-5803,-5100),-5100,.22)
  canopyRoof.box(0,1.45,0,79,2.9,9,'#878c87')
@@ -5970,6 +6007,31 @@ async function start(){
   -8088,-5130,-8104,-5124,-8108,-5151,-8122,-5141,-8132,-5168,
   -8096,-5177,-8082,-5191,-8103,-5203,-8121,-5183,-8140,-5196
  )
+ // Кромка леса за проездом у Чехова и зелёная полоса между участками.
+ city.trees.push(1462,-4482,1467,-4477,1479,-4460,1492,-4451,1506,-4453,
+  1519,-4458,1532,-4458,1544,-4464,1557,-4463,1569,-4468,1578,-4470,
+  1591,-4475,1606,-4479,1619,-4485,1630,-4490,1647,-4493,1660,-4499,
+  1674,-4502,1685,-4505,1696,-4512,1708,-4513,1722,-4518,1734,-4519,
+  1742,-4517,1753,-4519,1766,-4527,1776,-4531,1790,-4534,1800,-4535,
+  1549,-4447,1573,-4453,1588,-4458,1610,-4460,1620,-4470,1645,-4475,
+  1674,-4488,1686,-4485,1699,-4494,1714,-4492,1725,-4500,1740,-4501,
+  1755,-4507,1770,-4508,1780,-4514,1792,-4519,1804,-4521,
+  1490,-4515,1500,-4510,1525,-4519,1532,-4528,1548,-4533,
+  1554,-4521,1565,-4517,1575,-4509,1590,-4490,1601,-4493,1616,-4498,
+  1637,-4502,1652,-4508,1664,-4513,1675,-4516,1685,-4520,1697,-4524,
+  1695,-4542,1689,-4550,1696,-4560,1705,-4563,1716,-4559,1720,-4569,
+  1612,-4565,1626,-4569,1638,-4571,1650,-4577,1664,-4583,1675,-4584,
+  1686,-4592,1690,-4603,1700,-4605,1712,-4601,1724,-4600)
+ // Разреженные посадки у котельной, между двумя тепличными блоками.
+ city.trees.push(-2916,-3473,-2908,-3472,-2898,-3472,-2889,-3477,
+  -2867,-3479,-2856,-3474,-2846,-3480,-2837,-3471,-2823,-3483,
+  -2848,-3491,-2871,-3494,-2898,-3491,-2914,-3492,
+  -2768,-3659,-2768,-3642,-2766,-3621,-2765,-3607,-2765,-3598,
+  -2711,-3572,-2706,-3567,-2687,-3567,-2680,-3556,-2669,-3553,
+  -2637,-3571,-2619,-3573,-2608,-3555,-2566,-3557,-2552,-3577,
+  -2492,-3618,-2473,-3603,-2457,-3609,-2444,-3615,-2432,-3614,
+  -2414,-3611,-2402,-3607,-2386,-3606,-2372,-3608,-2361,-3606,
+  -2451,-3509,-2435,-3504,-2418,-3505,-2401,-3505,-2384,-3508)
  // Два ряда деревьев между восточной границей теплиц и амбулаторией.
  city.trees.push(
   -2792,-3644,-2791,-3630,-2793,-3611,-2795,-3595,-2796,-3579,
