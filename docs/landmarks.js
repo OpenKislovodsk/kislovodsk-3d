@@ -150,9 +150,25 @@ const pitches=[
  [453,-4662,-1.55,-148,56,36,false],
  [3487,435,.126,330,56,36,false]
 ]
+// Границы террас привязаны к вершинам двадцатиметровой сетки рельефа.
+const tennisTerraces=[[3486,242,320,240],[3498,283,322.6,280]]
+export function tennisGrade(x,z,y){
+ for(const [,,level,row] of tennisTerraces){
+  const edge=max(abs(x-3500)-20,abs(z-row)-20)
+  if(edge<=0)return level
+  if(edge<20)y+=(level-y)*(1-edge/20)
+ }
+ return y
+}
 export function sportsGrade(x,z,y){
  y=stationGrade(x,z,y)
  if(!(x>3080&&x<3650&&z> -40&&z<590||x>65&&x<570&&z< -2120&&z> -4820))return y
+ // Две площадки у восточной границы комплекса расположены на разных террасах.
+ if(y===null)for(const [cx,cz] of tennisTerraces){
+  const dx=x-cx,dz=z-cz
+  const edge=max(abs(dx*cos(.283)-dz*sin(.283))-14,abs(dz*cos(.283)+dx*sin(.283))-20)
+  if(edge<0)return true
+ }
  for(let [cx,cz,a,l,w,d] of pitches){
   let dx=x-cx,dz=z-cz
   if(abs(dx)>143||abs(dz)>143)continue
@@ -338,10 +354,10 @@ function district(studio,at,atlas){
  fair.part('pyr',0,7,0,14,4.8,11,red)
  fair.part('orb',0,6.81,5.42,2.28,2.28,.3,cream)
  fair.rod(0,6.81,5.61,.14,7.64,5.61,.11,metal);fair.rod(0,6.81,5.61,-.58,6.6,5.61,.11,metal)
- for(let [x,z] of [[3498,283],[3486,242]]){
-  const court=at(x,z,-.283)
+ for(const [x,z,level] of tennisTerraces){
+  const court=studio.place(x,level,z,-.283)
   court.box(0,-1.34,0,18,3.8,33,'#478479')
-  court.box(0,.61,0,11,.16,24,'#4775a0')
+  court.box(0,.61,0,11,.16,24,z===242?'#a96147':'#34475d')
   for(let s of [-1,1]){
    for(let w of [4.1,5.5])court.box(w*s,.72,0,.11,.08,24,cream)
    for(let l of [6.4,12])court.box(0,.72,l*s,11,.08,.11,cream)

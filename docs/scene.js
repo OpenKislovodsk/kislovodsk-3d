@@ -549,7 +549,7 @@ function bridgeGround(x,z){
  return bed
 }
 function overBridge(x,z){return !!riverDecks?.at(x,z,2)}
-import {landscape} from './landscape.js?v=553'
+import {landscape} from './landscape.js?v=554'
 import {pedestrians} from './pedestrians.js?v=369'
 import {busDistrict,fleetYard,yardView,insideFleetYard,inspectionBays,prepareBusDistrict} from './bus-yard.js?v=351'
 import {boulevardPair} from './boulevardPair.js?v=6'
@@ -557,7 +557,7 @@ import {vehicles as createVehicles} from './vehicles.js?v=384'
 import {createParking} from './parking.js?v=379'
 let parking
 import {ikarusRoute,ikarusDisplay,ikarusTrip,ikarusStopSign,ikarusKey} from './ikarus.js?v=2'
-import {trafficPlan,signalLights} from './junctions.js?v=553'
+import {trafficPlan,signalLights} from './junctions.js?v=554'
 let trafficControl,signalUpdate,routeSign
 import conflicts from './conflicts.js?v=10'
 import {trafficRoutes,demand} from './traffic.js?v=29'
@@ -700,7 +700,7 @@ import {parkSanatoriumGrade,prepareParkSanatoria} from './parkSanatoria.js?v=4'
 import {dress} from './architecture.js?v=37'
 import {ranges,lakeBed,borgustan} from './ranges.js?v=521'
 import {waterfront} from './waterfront.js?v=38'
-import {landmarks,sportsGrade,sites} from './landmarks.js?v=522'
+import {landmarks,sportsGrade,tennisGrade,sites} from './landmarks.js?v=523'
 import {approachView,approachStep} from './map-approach.js?v=2'
 import {stationHands,cityClocks} from './moscow-clock.js?v=134'
 import {pineWalks,middleParkClear,prepareMiddlePark,pineGrade} from './middle-park.js?v=521'
@@ -879,6 +879,7 @@ function height(x,z){
  original=leninSanatoriaGrade(x,z,original)
  original=mayrvedaGrade(x,z,original)
  original=pumpRoomGrade(x,z,original)
+ if(x>=3460&&x<=3540&&z>=200&&z<=320)original=tennisGrade(x,z,original)
  return original+(12-original)*clamp(min(u0+19,144-u0,v0+19,80-v0)/19,0,1)
 }
 function refresh(shadow=false){overviewCache?.reset();dirty=true;needsShadow||=shadow}
@@ -1057,10 +1058,10 @@ function graphicsSettings(){
   save()
  }
 }
-import {roadPainter} from './road-paint.js?v=553'
+import {roadPainter} from './road-paint.js?v=554'
 let streetsByPath=new Map(),detailMaps
 // Two camera-centred texture levels share the relief, lighting and snow shader.
-import {roadStream} from './road-stream.js?v=553'
+import {roadStream} from './road-stream.js?v=554'
 let streamRoad
 function roadDetail(mat){
  const levels=(touchDevice?[3200,384,112]:[384,112]).map((span,i)=>({
@@ -5482,6 +5483,23 @@ async function start(){
   -1508,-3111,-1569,-3121,-1551,-3135,-1556,-3149,-1549,-3169,
   -1543,-3184,-1539,-3205,-1532,-3215,-1514,-3230,-1501,-3255,
   -1400,-3341,-1374,-3354
+ )
+ // Деревья между корпусами и футбольным полем у Малого Седла.
+ city.trees.push(
+  3384,354,3397,349,3408,346,3422,344,3436,347,3445,353,
+  3459,355,3468,365,3479,369,3491,372,3505,376,3518,376,
+  3517,405,3531,409,3542,414,3551,422,3556,433,3550,447,
+  3557,170,3565,186,3570,202,3577,214,3583,237,3587,261,
+  3589,281,3590,301,3585,318,3581,338,3575,349,3564,368,
+  3038,-4505,3039,-4488,3036,-4464,3039,-4441,3041,-4420,
+  3064,-4372,3074,-4365,3088,-4350,3094,-4328,3093,-4304,
+  3095,-4283,3092,-4249,3099,-4222,3104,-4185,3085,-4157,
+  3075,-4147,3052,-4128,3046,-4119,3021,-4109,3010,-4097,
+  3141,-4364,3145,-4338,3146,-4319,3149,-4297,3150,-4275,
+  3147,-4255,3154,-4232,3156,-4204,3149,-4185,3148,-4168,
+  3124,-4122,3147,-4079,3155,-4058,3163,-4036,3170,-4016,
+  3181,-3983,3185,-3965,3191,-3944,3200,-3924,3205,-3899,
+  3212,-3859,3222,-3841,3224,-3825,3231,-3804,3201,-3781
  )
  // Посадки у береговых проездов. На открытых съездах оставлены просветы.
  city.trees.push(
