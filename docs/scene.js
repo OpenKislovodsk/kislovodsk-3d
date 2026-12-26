@@ -549,7 +549,7 @@ function bridgeGround(x,z){
  return bed
 }
 function overBridge(x,z){return !!riverDecks?.at(x,z,2)}
-import {landscape} from './landscape.js?v=561'
+import {landscape} from './landscape.js?v=562'
 import {pedestrians} from './pedestrians.js?v=369'
 import {busDistrict,fleetYard,yardView,insideFleetYard,inspectionBays,prepareBusDistrict} from './bus-yard.js?v=351'
 import {boulevardPair} from './boulevardPair.js?v=6'
@@ -557,10 +557,10 @@ import {vehicles as createVehicles} from './vehicles.js?v=384'
 import {createParking} from './parking.js?v=379'
 let parking
 import {ikarusRoute,ikarusDisplay,ikarusTrip,ikarusStopSign,ikarusKey} from './ikarus.js?v=2'
-import {trafficPlan,signalLights} from './junctions.js?v=561'
+import {trafficPlan,signalLights} from './junctions.js?v=562'
 let trafficControl,signalUpdate,routeSign
 import conflicts from './conflicts.js?v=10'
-import {trafficRoutes,demand} from './traffic.js?v=32'
+import {trafficRoutes,demand} from './traffic.js?v=33'
 let streetWalls,rider,bars,carWalls,vehicleAt,carTrip=false
 function prepareWalls(){
  if(streetWalls&&(!carTrip||carWalls))return
@@ -1058,10 +1058,10 @@ function graphicsSettings(){
   save()
  }
 }
-import {roadPainter} from './road-paint.js?v=561'
+import {roadPainter} from './road-paint.js?v=562'
 let streetsByPath=new Map(),detailMaps
 // Two camera-centred texture levels share the relief, lighting and snow shader.
-import {roadStream} from './road-stream.js?v=561'
+import {roadStream} from './road-stream.js?v=562'
 let streamRoad
 function roadDetail(mat){
  const levels=(touchDevice?[3200,384,112]:[384,112]).map((span,i)=>({
@@ -1565,6 +1565,8 @@ function buildings(){
   if(id===15665){city.b[id][2]=f=1;city.b[id][1]=h=4.4}
   if(id===7945)a[0]=a[8]=a[2]=-602
   if(id===7948){a[2]=-597;a[4]=-598}
+  if(id===0){city.b[id][2]=f=1;city.b[id][1]=h=3.85}
+  if(id===4674)continue // Навес АЗС на опорах
   if(id===2887)continue // Memorial and plinth modelled in zanPark
   if(id===14561){a[0]=a[8]=-593.5;a[2]=-594;city.b[id][2]=f=1;city.b[id][1]=h=3.7}
   if(id===2805||id===12602){city.b[id][2]=f=3;city.b[id][1]=h=11}
@@ -1649,6 +1651,7 @@ function buildings(){
   }
   const pobedyStyle=pobedy157Style[id]
   const localRoof=({4739:'#954b39',4740:'#435768',4741:'#818e96',4743:'#818e96',4744:'#818e96',4745:'#818e96',4747:'#818e96',14012:'#24706a',15577:'#236150',14015:'#2e6c5b',12588:'#687d80',4275:'#765347'})[id]??industry?.roof??district?.roof??address?.roof??block?.roof??pobedyStyle?.roof??upperKutFinishes[id]?.roof??({3666:'#787a77',2:'#7d8587',9:'#bcbdb8',1782:'#284e87',2569:'#687777',[terminalBuilding]:'#7e8683'})[id]??engelsStyle?.roof??osipStyle?.roof??({12062:'#724335',7894:'#6f5651',7895:'#94374e',7896:'#756460',16435:'#777573',16436:'#85847c',7902:'#a4503c',1569:"#7d3036",1567:"#686568"})[id]??villaRoofs[id]??(id===1752?'#74665e':id===3578?'#684537':id===3524?'#777974':lakeRoof[id]??ostRoof[id]??kirRoof[id]??zanRoof[id]??medRoof[id]??octRoof[id]??erRoof[id]??lomRoof[id]??podRoof[id]??(id===16589?'#ad4134':voyRoof(id))),localWall=({2581:'#914c39',2679:'#b1a092',2680:'#ae977b',12588:'#c6c0ad',3124:'#cda98e',198:'#e6dfd0'})[id]??industry?.wall??district?.wall??address?.wall??pobedyStyle?.wall??upperKutFinishes[id]?.wall??engelsStyle?.wall??osipStyle?.wall??({2:'#b0b4b1',9:'#e7e6df',[terminalBuilding]:'#969c9a',12062:'#f5f2e4',7894:'#afa394',7895:'#eee7d8',7896:'#b8b5a7',16435:'#eee9e0',1569:"#b54d58",1567:"#bcb0a1"})[id]??villaWalls[id]??(id===1752?'#f3ede4':kolColors[id]??clinicColors[id]??mirColors[id]??(id===7918?'#dd9a67':id===15662?'#d6b061':id===1642?'#e4d9bf':lakeWall[id]??ostWall[id]??kirWall[id]??zanWall[id]??medWall[id]??octWall[id]??erWall[id]??lomWall[id]??podWall[id]??voyWall(id)))
+  if(id===0)roof.set('#9c9e9b')
   if(localRoof)roof.set(localRoof)
   if(localWall)color.set(localWall)
   const wallTone=['#e3dbca','#c4b8aa','#e4dfd4','#cac1ae','#d2b7a0','#d3cabe','#ded6c9']
@@ -1806,6 +1809,12 @@ function grow(X,Z){
   if(x===-261&&z===-492||x===-259&&(z===-511||z===-486))continue
   if(x===846&&z===-4985||x===821&&z===-4969||x===834&&z===-4995||z===-5014&&(x===839||x===843)||x===850&&z===-5029)continue
   if(hypot(x-698,z+4569)<13||hypot(x-680,z+4550)<12)continue
+  // Открытая полоса вдоль северного въезда и дороги за Калинина.
+  if(x>1920&&x<2170&&z< -5590&&z> -5810){
+   const edge=z> -5663?1948+(-5608-z)*1.26:z> -5744?2037+(-5675-z)*.61:2079+(-5744-z)*1.55
+   if(abs(x-edge)<6||x>2090&&x<2150&&z> -5728&&z< -5668)continue
+  }
+  if(x>2370&&x<2455&&z> -2865&&z< -2795&&abs(z+2808+.72*(x-2380))<9)continue
   // На лесной дороге оставляем свободными полотно и площадки у развилок.
   if(z>2100&&z<2650&&x> -1910&&x< -1700){
    const edge=z<2265?-1819+(2265-z)*.55:z<2300?-1821+(z-2268)*.3:
@@ -2638,6 +2647,27 @@ async function setup(){
  d.walkDecks=over151(art,height)
  d.walkDecks.push(kurzalBridge(art,height,d.r),...kurzalWalks(),...stationPlatformWalks(d.t,railY))
  fuel151(art,height)
+ // Навес над колонками у северного въезда в город.
+ art.identify('АЗС «Лукойл» · А-157')
+ art.level('public',820)
+ const station=art.place(2115,height(2115,-5695),-5695,.48)
+ station.box(0,5.3,0,15,.46,10,'#e8e6df')
+ station.box(0,5.63,0,15.15,.26,10.15,'#c9392d')
+ station.box(0,5.8,0,14.9,.12,9.9,'#d6d8d9')
+ for(const x of [-4.6,0,4.6]){
+  station.box(x,.12,0,1.1,.2,6.1,'#aaa9a4')
+  station.box(x,2.6,-1.6,.42,5.2,.42,'#e6e4da')
+  station.box(x,1,.9,.85,1.75,1.2,'#bc302a')
+  station.box(x,1.52,.9,.88,.52,1.24,'#303635')
+  station.box(x,1.93,.9,.88,.32,1.24,'#f8f6ed')
+ }
+ const shop=art.place(2105,height(2105,-5710),-5710,-.49)
+ shop.box(0,3.5,5.25,14.9,.31,.22,'#ba3026')
+ for(const x of [-5.4,-3.6,-1.8,0,1.8,3.6,5.4]){
+  shop.box(x,1.69,5.16,1.71,2.64,.23,'#31424c')
+  shop.box(x+.88,1.71,5.29,.085,2.72,.11,'#e4e3db')
+ }
+ station.sign(0,5.41,5.1,4.9,.53,'ЛУКОЙЛ','#bf2924','#fafafa',true)
  euro157(art,height)
  pobedy151(art,height,d.r)
  northExit(art,height,d.r)
@@ -5491,6 +5521,45 @@ async function start(){
   const j=i-i%2
   return hypot(trees[j]-1612,trees[j+1]-1872)>23
  })
+ // Полоса деревьев между складами и проездом за улицей Калинина.
+ city.trees.push(
+  1803,-2740,1820,-2749,1836,-2742,1850,-2736,1866,-2740,1889,-2739,
+  1905,-2747,1923,-2750,1930,-2732,1950,-2736,1967,-2742,1981,-2759,
+  1780,-2688,1811,-2695,1840,-2701,1853,-2694,1872,-2695,1901,-2682,
+  1917,-2675,1936,-2680,1959,-2686,1966,-2671,1986,-2674,2004,-2690,
+  2015,-2702,2037,-2691,2054,-2702,2074,-2706,2091,-2707,2099,-2716,
+  2114,-2710,2125,-2714,2140,-2719,2159,-2722,2183,-2742,
+  2178,-2768,2191,-2775,2220,-2810,2241,-2796,2252,-2779,
+  2284,-2759,2309,-2753,2320,-2760,2340,-2769,2356,-2782,2366,-2790,
+  2398,-2816,2413,-2836,2439,-2841,2458,-2858,2477,-2879,
+  2431,-2804,2456,-2818,2481,-2839,2491,-2854,2510,-2876,
+  2044,-5758,2040,-5740,2033,-5725,2047,-5718,2060,-5731,2051,-5703,
+  2024,-5732,2030,-5754,2047,-5784,2056,-5801,2078,-5820,2095,-5834,
+  2152,-5799,2173,-5814,2190,-5823,2208,-5838,2231,-5842,
+  2129,-5740,2146,-5738,2160,-5746,2192,-5736,2208,-5730,
+  1929,-2604,1951,-2602,1969,-2605,1989,-2615,2010,-2621,2035,-2629,
+  2053,-2630,2064,-2640,2086,-2643,2108,-2655,2126,-2659,2142,-2664,
+  2166,-2672,2180,-2678,2201,-2692,2211,-2700,2226,-2715,2240,-2724,
+  2020,-2615,2041,-2620,2060,-2628,2082,-2637,2099,-2641,2116,-2648,
+  2153,-2662,2177,-2668,2188,-2674,2215,-2695,2237,-2712,
+  2234,-2641,2245,-2656,2262,-2641,2273,-2658,2299,-2659,2310,-2678,
+  2318,-2703,2332,-2721,2343,-2732,2358,-2746,2365,-2761,2395,-2761,
+  2429,-2764,2441,-2784,2456,-2806,2465,-2824,2489,-2830,2504,-2844,
+  2456,-2763,2482,-2790,2509,-2821,2523,-2851,2546,-2868,
+  1936,-2655,1952,-2664,1940,-2693,1954,-2697,1981,-2686,
+  1972,-2728,1986,-2742,2002,-2752,2025,-2755,2047,-2762,2063,-2769,
+  2094,-2786,2120,-2780,2132,-2775,2160,-2781,2188,-2795,2226,-2821,
+  2249,-2815,2269,-2825,2281,-2810,2301,-2805,2320,-2819,2340,-2835,
+  2302,-2750,2327,-2755,2341,-2761,2364,-2778,2378,-2803,2391,-2811,
+  2056,-5738,2053,-5751,2061,-5767,2075,-5784,2086,-5795,2102,-5805,
+  2067,-5725,2076,-5745,2090,-5768,2098,-5781,2117,-5797,2125,-5806,
+  2045,-5767,2059,-5786,2078,-5804,2098,-5811,2127,-5822,2146,-5832,
+  2122,-5768,2144,-5789,2148,-5802,2167,-5824,2182,-5844,
+  1957,-5645,1961,-5663,1964,-5680,1939,-5705,1944,-5734,
+  1959,-5726,1927,-5745,1936,-5755,1955,-5770,1926,-5784,
+  2008,-5625,2026,-5629,2031,-5647,2041,-5657,2057,-5664,
+  2178,-5710,2204,-5710,2224,-5713,2243,-5712,2270,-5724,2303,-5738
+ )
  // Опушка вдоль дороги в Берёзовском ущелье и садовые участки Нарзанного.
  city.trees.push(
   -1737,2115,-1755,2131,-1760,2141,-1774,2166,-1785,2187,-1797,2212,

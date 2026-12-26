@@ -817,8 +817,8 @@ function roads(){
  add([152,-88,179,-80,183,-86,160,-97],'#cdb49a')
  const schoolRoad=d.r[schoolRoadId]
  const pruDefault=pruSouthDefaultLine(d.r[1093][2])
- for(let [id,[w,n,a]] of d.r.entries())if(id!==616&&id!==620&&id!==1258&&id!==633&&id!==3170&&id!==1329&&id!==144&&id!==145&&id!==148&&id!==2648&&id!==2988&&id!==2681&&id!==2206&&id!==2205&&id!==818&&id!==2321&&id!==2684&&id!==2764&&id!==2421&&id!==2422&&id!==2423&&id!==735&&id!==742&&id!==734&&id!==661&&id!==675&&id!==686&&id!==688&&id!==667&&id!==679&&id!==677&&id!==669&&id!==1343&&id!==1344&&id!==1340&&id!==1342&&id!==1290&&id!==1291&&id!==1292&&id!==1313&&id!==1306&&id!==1302&&id!==1307&&id!==3165&&id!==1347&&id!==692&&id!==1115&&id!==1116&&id!==2132&&id!==974&&id!==2519&&id!==2520&&id!==1308&&id!==1309&&id!==3166&&id!==2431&&id!==1358&&id!==1361&&id!==2027&&id!==2410&&id!==2411&&id!==2414&&id!==2756&&id!==2757&&id!==2758&&id!==2420&&id!==2419&&id!==2413&&id!==2417&&id!==2408&&id!==2425&&id!==1888&&id!==1889&&id!==725&&id!==727&&id!==684&&id!==685&&id!==731&&id!==2822&&id!==1458&&id!==2821&&id!==195&&id!==349&&id!==2906&&id!==2905&&id!==1341&&id!==1360&&id!==489&&id!==263&&id!==1317&&id!==1298&&id!==1303&&id!==791&&id!==142&&id!==2058&&id!==2081&&id!==2075&&id!==2076&&id!==2072&&id!==2056&&id!==2083&&id!==147&&id!==146&&id!==831&&id!==730&&id!==987&&id!==1063&&id!==3133&&id!==396&&id!==508&&id!==530&&id!==615&&id!==1674&&!donskayaSurfaceIds.has(id)&&!olSouthSurfaceIds.has(id)&&!pruSouthSurfaceIds.has(id)&&!upperDonSurfaceIds.has(id)&&!kislovodskayaSurfaceIds.has(id)&&!adjarskayaSurfaceIds.has(id)&&id!==schoolRoadId&&id!==schoolLaneId&&id!==81&&id!==1685&&!lunaLane(id)&&!parkLane(id)&&!fitnessLane(id)&&!sanLane(id)&&!valleyLane(id)&&!parkClimbLane(id)&&id!==462&&id!==463)add(id===1093?pruDefault:a,'#fcf3dc',w+3.4)
- for(let [id,[w,n,a]] of d.r.entries())if(id!==616&&id!==620&&id!==1258&&id!==633&&id!==3170&&id!==1329&&id!==144&&id!==145&&id!==148&&id!==2648&&id!==2988&&id!==2681&&id!==2206&&id!==2205&&id!==818&&id!==2321&&id!==2684&&id!==2764&&id!==2421&&id!==2422&&id!==2423&&id!==735&&id!==742&&id!==734&&id!==661&&id!==675&&id!==686&&id!==688&&id!==667&&id!==679&&id!==677&&id!==669&&id!==1343&&id!==1344&&id!==1340&&id!==1342&&id!==1290&&id!==1291&&id!==1292&&id!==1313&&id!==1306&&id!==1302&&id!==1307&&id!==3165&&id!==1347&&id!==692&&id!==1115&&id!==1116&&id!==2132&&id!==974&&id!==2519&&id!==2520&&id!==1308&&id!==1309&&id!==3166&&id!==2431&&id!==1358&&id!==1361&&id!==2027&&id!==2410&&id!==2411&&id!==2414&&id!==2756&&id!==2757&&id!==2758&&id!==2420&&id!==2419&&id!==2413&&id!==2417&&id!==2408&&id!==2425&&id!==1888&&id!==1889&&id!==725&&id!==727&&id!==684&&id!==685&&id!==731&&id!==2822&&id!==1458&&id!==2821&&id!==195&&id!==349&&id!==2906&&id!==2905&&id!==1341&&id!==1360&&id!==489&&id!==263&&id!==1317&&id!==1298&&id!==1303&&id!==791&&id!==142&&id!==2058&&id!==2081&&id!==2075&&id!==2076&&id!==2072&&id!==2056&&id!==2083&&id!==147&&id!==146&&id!==831&&id!==730&&id!==987&&id!==1063&&id!==3133&&id!==396&&id!==508&&id!==530&&id!==615&&id!==1674&&!donskayaSurfaceIds.has(id)&&!olSouthSurfaceIds.has(id)&&!pruSouthSurfaceIds.has(id)&&!upperDonSurfaceIds.has(id)&&!kislovodskayaSurfaceIds.has(id)&&!adjarskayaSurfaceIds.has(id)&&id!==schoolRoadId&&id!==schoolLaneId&&id!==81&&id!==1685&&!lunaLane(id)&&!parkLane(id)&&!fitnessLane(id)&&!sanLane(id)&&!valleyLane(id)&&!parkClimbLane(id)&&id!==462&&id!==463)add(id===1093?pruDefault:a,w<4?'#bcb8ae':'#919599',w+.45)
+ for(let [id,[w,n,a]] of d.r.entries())if(id!==1940&&id!==1941&&id!==1942&&id!==1943&&id!==616&&id!==620&&id!==1258&&id!==633&&id!==3170&&id!==1329&&id!==144&&id!==145&&id!==148&&id!==2648&&id!==2988&&id!==2681&&id!==2206&&id!==2205&&id!==818&&id!==2321&&id!==2684&&id!==2764&&id!==2421&&id!==2422&&id!==2423&&id!==735&&id!==742&&id!==734&&id!==661&&id!==675&&id!==686&&id!==688&&id!==667&&id!==679&&id!==677&&id!==669&&id!==1343&&id!==1344&&id!==1340&&id!==1342&&id!==1290&&id!==1291&&id!==1292&&id!==1313&&id!==1306&&id!==1302&&id!==1307&&id!==3165&&id!==1347&&id!==692&&id!==1115&&id!==1116&&id!==2132&&id!==974&&id!==2519&&id!==2520&&id!==1308&&id!==1309&&id!==3166&&id!==2431&&id!==1358&&id!==1361&&id!==2027&&id!==2410&&id!==2411&&id!==2414&&id!==2756&&id!==2757&&id!==2758&&id!==2420&&id!==2419&&id!==2413&&id!==2417&&id!==2408&&id!==2425&&id!==1888&&id!==1889&&id!==725&&id!==727&&id!==684&&id!==685&&id!==731&&id!==2822&&id!==1458&&id!==2821&&id!==195&&id!==349&&id!==2906&&id!==2905&&id!==1341&&id!==1360&&id!==489&&id!==263&&id!==1317&&id!==1298&&id!==1303&&id!==791&&id!==142&&id!==2058&&id!==2081&&id!==2075&&id!==2076&&id!==2072&&id!==2056&&id!==2083&&id!==147&&id!==146&&id!==831&&id!==730&&id!==987&&id!==1063&&id!==3133&&id!==396&&id!==508&&id!==530&&id!==615&&id!==1674&&!donskayaSurfaceIds.has(id)&&!olSouthSurfaceIds.has(id)&&!pruSouthSurfaceIds.has(id)&&!upperDonSurfaceIds.has(id)&&!kislovodskayaSurfaceIds.has(id)&&!adjarskayaSurfaceIds.has(id)&&id!==schoolRoadId&&id!==schoolLaneId&&id!==81&&id!==1685&&!lunaLane(id)&&!parkLane(id)&&!fitnessLane(id)&&!sanLane(id)&&!valleyLane(id)&&!parkClimbLane(id)&&id!==462&&id!==463)add(id===1093?pruDefault:a,'#fcf3dc',w+3.4)
+ for(let [id,[w,n,a]] of d.r.entries())if(id!==1940&&id!==1941&&id!==1942&&id!==1943&&id!==616&&id!==620&&id!==1258&&id!==633&&id!==3170&&id!==1329&&id!==144&&id!==145&&id!==148&&id!==2648&&id!==2988&&id!==2681&&id!==2206&&id!==2205&&id!==818&&id!==2321&&id!==2684&&id!==2764&&id!==2421&&id!==2422&&id!==2423&&id!==735&&id!==742&&id!==734&&id!==661&&id!==675&&id!==686&&id!==688&&id!==667&&id!==679&&id!==677&&id!==669&&id!==1343&&id!==1344&&id!==1340&&id!==1342&&id!==1290&&id!==1291&&id!==1292&&id!==1313&&id!==1306&&id!==1302&&id!==1307&&id!==3165&&id!==1347&&id!==692&&id!==1115&&id!==1116&&id!==2132&&id!==974&&id!==2519&&id!==2520&&id!==1308&&id!==1309&&id!==3166&&id!==2431&&id!==1358&&id!==1361&&id!==2027&&id!==2410&&id!==2411&&id!==2414&&id!==2756&&id!==2757&&id!==2758&&id!==2420&&id!==2419&&id!==2413&&id!==2417&&id!==2408&&id!==2425&&id!==1888&&id!==1889&&id!==725&&id!==727&&id!==684&&id!==685&&id!==731&&id!==2822&&id!==1458&&id!==2821&&id!==195&&id!==349&&id!==2906&&id!==2905&&id!==1341&&id!==1360&&id!==489&&id!==263&&id!==1317&&id!==1298&&id!==1303&&id!==791&&id!==142&&id!==2058&&id!==2081&&id!==2075&&id!==2076&&id!==2072&&id!==2056&&id!==2083&&id!==147&&id!==146&&id!==831&&id!==730&&id!==987&&id!==1063&&id!==3133&&id!==396&&id!==508&&id!==530&&id!==615&&id!==1674&&!donskayaSurfaceIds.has(id)&&!olSouthSurfaceIds.has(id)&&!pruSouthSurfaceIds.has(id)&&!upperDonSurfaceIds.has(id)&&!kislovodskayaSurfaceIds.has(id)&&!adjarskayaSurfaceIds.has(id)&&id!==schoolRoadId&&id!==schoolLaneId&&id!==81&&id!==1685&&!lunaLane(id)&&!parkLane(id)&&!fitnessLane(id)&&!sanLane(id)&&!valleyLane(id)&&!parkClimbLane(id)&&id!==462&&id!==463)add(id===1093?pruDefault:a,w<4?'#bcb8ae':'#919599',w+.45)
  // Береговой проезд и открытая площадка к востоку от моста.
  add([4394,-6727,4437,-6787,4505,-6847,4602,-6939,4673,-6986,4778,-7032,4801,-7043,
   4781,-7020,4664,-6932,4604,-6887,4480,-6787,4417,-6737],'#a59e85')
@@ -1308,7 +1308,7 @@ function roads(){
  add([1024,4370,1074,4376,1098,4386,1092,4400,1030,4405,998,4396,995,4380],'#aea48b')
  // Щебёночные проезды у Кисловодской и Бригадной.
  const gravelRoads=[network[263],network[1317],network[1298],network[142],network[2081],network[2075],network[2076],network[2072],
-  network[2056],network[2083],network[791],network[2058],network[489],network[147],network[1063],network[987],network[730],network[831],network[146],network[145],network[148],network[633],network[3170],network[1329],network[616],network[1258]]
+  network[2056],network[2083],network[791],network[2058],network[489],network[147],network[1063],network[987],network[730],network[831],network[146],network[145],network[148],network[633],network[3170],network[1329],network[616],network[1258],network[1940],network[1941],network[1942],network[1943]]
  for(const road of gravelRoads)add(road.curve,'#c4b99f',road.w+.6)
  // Светлая бровка серпантина от Центральной до съезда у Карагёза.
  const ridge=[-5381,4115,-5363,4124,-5357,4132,-5357,4140,-5364,4148,
@@ -1333,6 +1333,44 @@ function roads(){
  add([-4914,-2877,-4897,-2878,-4872,-2879,-4838,-2875],'#b7a98f',3.4)
  // На повороте светлая отсыпка продолжается до первого двора на Бригадной.
  const karagyozEntry=add(d.r[830][2],'#b7ac96',3.6)
+ // Въезд с А-157, площадка АЗС и ответвления на северном склоне.
+ add([2092,-5709,2129,-5727,2146,-5691,2111,-5674,2104,-5661,
+  2096,-5660,2091,-5687],'#a8a6a1')
+ add([2102,-5646,2102,-5664,2099,-5676,2098,-5695],'#a4a39e',7.1)
+ add([2118,-5700,2129,-5690,2155,-5680,2173,-5671],'#a4a39e',7.3)
+ add([1951,-5594,1951,-5607,1945,-5618,1940,-5615,1936,-5607,
+  1938,-5597,1943,-5590],'#b4a588')
+ add([1943,-5606,1934,-5627,1920,-5653,1909,-5670,1892,-5681,
+  1881,-5698,1883,-5713,1896,-5742],'#bba98b',2.9)
+ add([1961,-5627,1981,-5625,2004,-5625,2024,-5633,2034,-5643],
+  '#bca98f',2.6)
+ add([2108,-5766,2116,-5776,2131,-5783,2122,-5762,2106,-5756,
+  2095,-5749,2085,-5741,2097,-5760],'#c1b296')
+ add([2260,-5838,2272,-5827,2298,-5821,2332,-5817,2361,-5808,
+  2391,-5808,2426,-5812,2458,-5824,2479,-5841,2497,-5851,
+  2530,-5875,2541,-5913],'#b9ac91',2.9)
+ add([2282,-5838,2291,-5834,2303,-5836,2313,-5847],'#ae9e82',2.1)
+ add([2391,-5860,2415,-5878,2436,-5895,2452,-5890,2473,-5889,
+  2487,-5905,2448,-5939,2411,-5926,2382,-5906,2378,-5873],'#a49f91')
+ add(network[1121].curve,'#a29986',5.8)
+ add(network[1121].curve,'#bcbaad',4.6)
+ // Две параллельные грунтовые дороги выше улицы Калинина.
+ add([2087,-2664,2108,-2670,2154,-2688,2136,-2701,2120,-2705,
+  2103,-2704,2092,-2693],'#9f9275')
+ add([2157,-2722,2166,-2725,2195,-2739,2204,-2747,2194,-2753,
+  2171,-2741,2150,-2730,2138,-2718],'#b6a587')
+ add([2310,-2771,2342,-2785,2364,-2797,2390,-2815,2424,-2828,
+  2454,-2827,2448,-2843,2420,-2863,2380,-2842,2350,-2820,2329,-2808],
+  '#ad9e81')
+ add([2410,-2826,2429,-2805,2420,-2777,2405,-2766,2390,-2778,
+  2378,-2781,2380,-2795],'#b8a587')
+ add([2095,-2664,2107,-2676,2126,-2685,2132,-2696,2128,-2714],
+  '#bdad90',2.8)
+ add([1985,-2714,2011,-2729,2038,-2747,2070,-2753,2094,-2746,
+  2112,-2743,2145,-2741,2165,-2753],'#ae9d80',2.1)
+ add([2170,-2754,2207,-2757,2223,-2774],'#bbac8c',2.7)
+ add(network[2220].curve,'#b4a38b',4.2)
+ add(network[2221].curve,'#b0a087',3.8)
  // Светлый проезд по ущелью Аликоновки и расширения у поворотов.
  add(network[620].curve,'#998e78',6.4)
  add(network[620].curve,'#c7b9a1',5.4)
@@ -1498,7 +1536,7 @@ function roads(){
    c.save()
    c.lineJoin='round';c.lineCap='round'
    c.lineWidth=approach.w+.7;c.strokeStyle='#ad9d84';c.stroke(center)
-   c.lineWidth=approach.w;c.strokeStyle=approach===network[616]||approach===network[1258]||approach===network[3170]||approach===network[1329]||approach===network[633]||approach===network[489]||approach===network[1063]||approach===network[987]?'#d5c9ae':'#c0b59e';c.stroke(center)
+   c.lineWidth=approach.w;c.strokeStyle=approach===network[1940]||approach===network[1943]||approach===network[616]||approach===network[1258]||approach===network[3170]||approach===network[1329]||approach===network[633]||approach===network[489]||approach===network[1063]||approach===network[987]?'#d5c9ae':'#c0b59e';c.stroke(center)
    if(span<=112){
     c.globalAlpha=.34;c.strokeStyle=gravelSurface(c);c.stroke(center)
    }
@@ -1631,6 +1669,15 @@ function roads(){
   if(abs(x+75)<b+23&&abs(z+414)<b+32)paintSafNorth(c,d.r,real,span<=112)
   if(abs(x-194)<b+158&&abs(z+210)<b+171)paintDepot(c,d.r,x,z,b,span<=112)
   if(abs(x-606)<b+49&&abs(z+4082)<b+48)paintOver151(c)
+  if(abs(x-2121)<b+67&&abs(z+5691)<b+56){
+   c.strokeStyle='#a4a39e'
+   c.lineCap='butt'
+   c.lineWidth=6.5
+   c.stroke(path([2109,-5695,2104,-5674,2101,-5662,2101,-5649]))
+   c.stroke(path([2118,-5700,2158,-5681,2169,-5674]))
+   c.stroke(network[2022].p)
+   c.restore()
+  }
   if(abs(x-574)<b+42&&abs(z+4154)<b+34)paintFuel151(c)
   if(abs(x-635)<b+25&&abs(z+4292)<b+55)paintEuro157(c)
   if(abs(x+120)<b+245&&abs(z-456)<b+400)paintLowerPark(c,real,span<=112,x,z,b)
