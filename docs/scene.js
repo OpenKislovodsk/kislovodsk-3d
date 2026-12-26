@@ -549,7 +549,7 @@ function bridgeGround(x,z){
  return bed
 }
 function overBridge(x,z){return !!riverDecks?.at(x,z,2)}
-import {landscape} from './landscape.js?v=554'
+import {landscape} from './landscape.js?v=555'
 import {pedestrians} from './pedestrians.js?v=369'
 import {busDistrict,fleetYard,yardView,insideFleetYard,inspectionBays,prepareBusDistrict} from './bus-yard.js?v=351'
 import {boulevardPair} from './boulevardPair.js?v=6'
@@ -557,7 +557,7 @@ import {vehicles as createVehicles} from './vehicles.js?v=384'
 import {createParking} from './parking.js?v=379'
 let parking
 import {ikarusRoute,ikarusDisplay,ikarusTrip,ikarusStopSign,ikarusKey} from './ikarus.js?v=2'
-import {trafficPlan,signalLights} from './junctions.js?v=554'
+import {trafficPlan,signalLights} from './junctions.js?v=555'
 let trafficControl,signalUpdate,routeSign
 import conflicts from './conflicts.js?v=10'
 import {trafficRoutes,demand} from './traffic.js?v=29'
@@ -1058,10 +1058,10 @@ function graphicsSettings(){
   save()
  }
 }
-import {roadPainter} from './road-paint.js?v=554'
+import {roadPainter} from './road-paint.js?v=555'
 let streetsByPath=new Map(),detailMaps
 // Two camera-centred texture levels share the relief, lighting and snow shader.
-import {roadStream} from './road-stream.js?v=554'
+import {roadStream} from './road-stream.js?v=555'
 let streamRoad
 function roadDetail(mat){
  const levels=(touchDevice?[3200,384,112]:[384,112]).map((span,i)=>({
@@ -5483,6 +5483,40 @@ async function start(){
   -1508,-3111,-1569,-3121,-1551,-3135,-1556,-3149,-1549,-3169,
   -1543,-3184,-1539,-3205,-1532,-3215,-1514,-3230,-1501,-3255,
   -1400,-3341,-1374,-3354
+ )
+ // Сады вдоль Подкумка и полоса деревьев к северу от Донской.
+ city.trees.push(
+  3501,-5612,3505,-5638,3511,-5656,3508,-5674,3491,-5696,
+  3477,-5711,3468,-5734,3465,-5752,3467,-5774,3476,-5797,
+  3493,-5810,3514,-5826,3532,-5840,3551,-5847,3571,-5857,
+  3589,-5878,3612,-5881,3638,-5879,3654,-5871,3679,-5864,
+  3693,-5851,3714,-5842,3729,-5837,3751,-5858,3761,-5875,
+  3775,-5891,3785,-5920,3787,-5940,3797,-5964,3803,-5983,
+  3549,-5652,3563,-5663,3564,-5690,3580,-5703,3592,-5700,
+  3592,-5827,3620,-5847,3641,-5839,3662,-5831,3682,-5821,
+  3690,-5806,3707,-5802,3724,-5796,3738,-5801,3756,-5817,
+  3774,-5835,3783,-5857,3801,-5886,3822,-5917,3840,-5944,
+  3846,-5961,3839,-5985,3841,-6003,3884,-6073,3902,-6084,
+  3927,-6101,3947,-6129,3977,-6153,3991,-6176,4003,-6214,
+  4024,-6256,4084,-6257,4111,-6299,4150,-6326,
+  4172,-6355,4190,-6374,4207,-6396,4227,-6411,4245,-6424,
+  4272,-6439,4296,-6458,4310,-6464,4339,-6465,4351,-6452,
+  4381,-6457,4400,-6465,4420,-6466,4448,-6478,4467,-6476,
+  4492,-6464,4517,-6457,4532,-6452,4562,-6453,4571,-6443,
+  4602,-6440,4620,-6430,4643,-6427,4668,-6401,4684,-6386,
+  4698,-6365,4701,-6344,4720,-6327,4528,-6418,4564,-6397,
+  4576,-6389,4604,-6398,4631,-6380,4632,-6353,4650,-6336,
+  4327,-6410,4352,-6411,4386,-6421,4412,-6428,4481,-6430,
+  4502,-6420,4517,-6407,4529,-6394,4564,-6368,4617,-6352,
+  2832,-6547,2844,-6529,2859,-6510,2890,-6509,2890,-6483,
+  2908,-6475,2926,-6460,2942,-6447,2966,-6432,2990,-6427,
+  3009,-6446,3024,-6462,3036,-6489,3020,-6507,2998,-6516,
+  2937,-6609,2958,-6616,2985,-6638,3007,-6645,3034,-6624,
+  568,5535,550,5561,549,5589,536,5607,521,5640,511,5685,
+  501,5707,504,5735,488,5763,474,5791,477,5823,541,5787,
+  551,5758,562,5739,576,5709,574,5674,596,5645,590,5611,
+  571,5591,615,5551,632,5526,657,5504,553,5466,509,5463,
+  487,5440,468,5399,449,5346,426,5322,409,5308
  )
  // Деревья между корпусами и футбольным полем у Малого Седла.
  city.trees.push(
