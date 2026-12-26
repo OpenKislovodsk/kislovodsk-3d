@@ -73,3 +73,19 @@ test('Approach, wait, launch, zoom, leave and return to one parked DeLorean',()=
  car.parked(cam,false)
  assert.equal(scene.children[0].visible,false)
 })
+
+test('Street orbit comes down to eye level outside the garage and clears the roof',async()=>{
+ const {clearance}=await import('../docs/clearance.js')
+ const scene=new T.Scene(),home=location(scene)
+ const garage=new T.Mesh(new T.BoxGeometry(20.25,3.45,7.3))
+ garage.position.set(-680,13.725,-845.5)
+ garage.rotation.y=Math.atan2(19,7)
+ scene.add(garage)
+ const empty=new T.Mesh(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute([],3)))
+ const terrain=clearance(scene,[garage],{site:new T.Group()},empty,ground)
+ const x=home.x+3,z=home.z+1
+ assert.equal(terrain.orbitFloor(x,z),20)
+ assert.ok(terrain.orbitFloor(x,z,1)<14)
+ assert.ok(terrain.orbitFloor(-680,-845.5,1)>15.45)
+ assert.equal(terrain.floorAt(x,z,false),20)
+})

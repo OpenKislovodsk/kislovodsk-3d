@@ -2,7 +2,7 @@ import {t,language,distance} from './language.js?v=5'
 import {translatePlace} from './place-languages.js?v=23'
 import {houseLabel,houseLocality,localityAt,streetAt,streetGroups,withLocality,locationLabel} from './locality.js?v=4'
 import {mobileStartup,recoverGraphics} from './graphics-recovery.js?v=3'
-import {mapGestures} from './map-gestures.js?v=1'
+import {mapGestures,minMapDistance,streetFocus,streetAnchor} from './map-gestures.js?v=2'
 import {PackedValues} from './packed-values.js?v=1'
 import {solShalyapin} from './sol-shalyapin.js?v=1'
 import {marketFacades} from './market-facades.js?v=2'
@@ -470,7 +470,7 @@ import {touchDrive} from './touch-drive.js?v=2'
 import {movement,keyboardNavigation} from './movement.js?v=232'
 import {drone,MACH,groundSpeed,margin,cloudBand,flightStart} from './drone.js?v=230'
 import {panels,sightList} from './panels.js?v=210'
-import {clearance,terrainSurface} from './clearance.js?v=366'
+import {clearance,terrainSurface} from './clearance.js?v=367'
 import {riverBarrier} from './riverbanks.js?v=2'
 import {alignParkCrossings,alignKislovodskayaBridgePaths,buildBridges,postOfficeJunction} from './bridges.js?v=26'
 let riverDecks
@@ -2092,22 +2092,27 @@ function camera(){
  else if(cruise?.turnFov!=null)fov=cruise.turnFov
  else if(settling?.fov!=null)fov=T.MathUtils.lerp(settling.fov,fov,T.MathUtils.smoothstep(performance.now()-settling.start,0,850))
  if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}
+ const close=!flying&&!modes?.ground&&!flight?.intro&&!flight?.pose?1-T.MathUtils.smoothstep(dist,6,42):0
+ const shiftX=mobile.matches?0:-153*(1-close)
  const radius=(flight?.intro?dist:armLength(dist))*Math.tan(PI/8)/Math.tan(fov*PI/360)
  if(dist>6800&&!flight?.intro){
   const shift=mobile.matches?0:-153*(1-T.MathUtils.smoothstep(dist,6800,150000))
   cam.setViewOffset(innerWidth,innerHeight,shift,0,innerWidth,innerHeight)
- }else if(!flight?.intro&&innerWidth>540&&cam.view?.offsetX!==(mobile.matches?0:-153)){
-  cam.setViewOffset(innerWidth,innerHeight,mobile.matches?0:-153,0,innerWidth,innerHeight)
+ }else if(!flight?.intro&&innerWidth>540&&cam.view?.offsetX!==shiftX){
+  cam.setViewOffset(innerWidth,innerHeight,shiftX,0,innerWidth,innerHeight)
  }
  if(innerWidth<=540){
   const inset=clamp(1-hypot(X-1037,Z+50)/160,0,1)*clamp((dist-120)/170,0,1)*clamp((640-dist)/160,0,1)
   cam.setViewOffset(innerWidth,innerHeight,0,innerHeight*(.095-.11*(1-T.MathUtils.smoothstep(pitch,.22,.52))-.20*plazaLens)*inset,innerWidth,innerHeight)
  }
  let h=focusHeight(),s=radius*cos(pitch)
+ if(close)h=T.MathUtils.lerp(h,obstacles.ground(X,Z)+streetFocus,close)
  const pose=flight?.pose,rise=radius*sin(pitch)+(flight?.intro?0:zoomLift(dist))
  const cx=pose?.x??cruise?.x??(X+s*sin(yaw)),cz=pose?.z??cruise?.z??(Z+s*cos(yaw))
  const protect=cruise||flight?.home||flight?.approach||(!modes?.ground&&$('#cameraPad').classList.contains('guided'))
- const floorY=eagleActive||dmc?.active&&!dmc.ready?cruise.y:protect?obstacles.swept(tripView.position?.x??cam.position.x,tripView.position?.z??cam.position.z,cx,cz,on.trees):on.houses&&!modes?.ground?obstacles.orbitFloor(cx,cz):height(cx,cz)+8
+ const floorY=eagleActive||dmc?.active&&!dmc.ready?cruise.y:
+  protect?obstacles.swept(tripView.position?.x??cam.position.x,tripView.position?.z??cam.position.z,cx,cz,on.trees):
+  modes?.ground?height(cx,cz)+8:obstacles.orbitFloor(cx,cz,close,on.houses)
  if(cruise){
   const c=cruise
   if(c.y<=floorY&&sin(c.pathPitch)<0)c.pathPitch=round(c.pathPitch/PI)*PI
@@ -2220,7 +2225,7 @@ function camera(){
  }
  const mode=pitch>1.55?'3D':'2D'
  if($('#mode').textContent!==mode)$('#mode').textContent=mode
- let scale=max(dist,cam.position.y-880)*.828/innerHeight,num=[5,10,20,50,100,200,500,1000,2000,5000,10000,20000,50000,100000,200000,500000,1000000,2000000,5000000,10000000].find(n=>n/scale>50)||10000000
+ let scale=max(dist,cam.position.y-880)*.828/innerHeight,num=[.1,.2,.5,1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,20000,50000,100000,200000,500000,1000000,2000000,5000000,10000000].find(n=>n/scale>50)||10000000
  const rulerText=num>2000?distance(num/1000,'км'):distance(num,'м')
  if($('#bar').textContent!==rulerText)$('#bar').textContent=rulerText;$('#bar').style.width=num/scale+'px'
 }
@@ -3242,7 +3247,7 @@ function menu(){
   fly(X,Z,dist,0,pitch>1.55&&abs(sin(yaw/2))<.001?.55:1.5707)
  }
  $('#mode').onclick=()=>{leaveGround();if(flying)guide(false);fly(X,Z,dist,yaw,pitch>1.55?.68:PI/2-.0001)}
- const zoomTo=f=>fly(X,Z,clamp((flight?.local?flight.to[2]:dist)*f,42,maxZoom))
+ const zoomTo=f=>fly(X,Z,clamp((flight?.local?flight.to[2]:dist)*f,minMapDistance,maxZoom))
  $('#plus').onclick=()=>zoomTo(.7);$('#minus').onclick=()=>zoomTo(1.43)
  $('#photo').onclick=()=>{
   const note=$('#photoStatus')
@@ -3270,7 +3275,8 @@ function menu(){
  function viewUrl(){
   let url=new URL(location.href);url.searchParams.delete('embed')
   const [x,z,r,a,p]=flight?.intro?flight.to:[X,Z,dist,yaw,pitch]
-  url.hash=['v3',round(x),round(z),round(r),a.toFixed(3),p.toFixed(4),round(time*60),chosen,Object.keys(on).map(key=>(key==='tagsight'?'1':'')+Number(on[key])).join(''),round(flow*100),seasons.indexOf(season)].join(',')
+  const coord=n=>r<42?Number(n.toFixed(2)):round(n)
+  url.hash=['v3',coord(x),coord(z),coord(r),a.toFixed(3),p.toFixed(4),round(time*60),chosen,Object.keys(on).map(key=>(key==='tagsight'?'1':'')+Number(on[key])).join(''),round(flow*100),seasons.indexOf(season)].join(',')
   if(routes.selection()||flying&&airMode==='plane')url.hash+=','+routes.selection()
   if(flying&&airMode==='plane'&&cruise){
    url.hash+=['','plane',round(cruise.x),round(cruise.z),round(cruise.y),pilot.kph].join(',')
@@ -3302,7 +3308,7 @@ function restore(initial=false){
  if(a.length===5&&a.every(v=>Number.isFinite(+v))){
   X=+a[0];Z=+a[1];dist=clamp(530/+a[2],70,6800);chosen=+a[4];if(!+a[3])pitch=1.5706
  }else if(['v2','v3'].includes(a[0])&&a.length>=9&&a.slice(1,8).every(v=>Number.isFinite(+v))){
-  X=+a[1];Z=+a[2];dist=clamp(+a[3],42,maxZoom);yaw=+a[4];pitch=clamp(+a[5],.15,1.5707);time=clamp(+a[6],0,1439)/60;chosen=+a[7]
+  X=+a[1];Z=+a[2];dist=clamp(+a[3],minMapDistance,maxZoom);yaw=+a[4];pitch=clamp(+a[5],.15,1.5707);time=clamp(+a[6],0,1439)/60;chosen=+a[7]
   const order=Object.keys(on).filter(k=>a[0]==='v3'||k!=='real')
   // Keep the retired master bit in v2/v3 URLs so later layers keep their positions.
   const slot=order.indexOf('tagsight'),flags=a[8]
@@ -3702,34 +3708,51 @@ function hoverObject(event){
 function bound(){[X,Z]=clampMap(X,Z);refresh()}
 // Residual travel in world metres, radians and log distance. Integrate the
 // exponential exactly so a 120 Hz tablet and a slower desktop stop alike.
-let glide=null
-function stopMotion(){glide=null;updateEarth?.brake()}
+let glide=null,wheelAim=null
+function stopMotion(keepAim=false){glide=null;if(!keepAim)wheelAim=null;updateEarth?.brake()}
 function coastFrame(t){
  const g=glide
  if(!g||t<=g.last)return
  const dt=t-g.last
- if(dt>350&&g.wheel){stopMotion();return}
  g.last=t
- const decay=Math.exp(-min(dt,80)/g.tau)
+ const decay=Math.exp(-(g.wheel?dt:min(dt,80))/g.tau)
  g.rest*=decay
  const done=g.rest<.002
  const fraction=done?1:1-decay
  X+=g.x*fraction;Z+=g.z*fraction
  yaw+=g.a*fraction
  pitch=clamp(pitch+g.b*fraction,.15,1.5707)
- dist=clamp(dist*Math.exp(g.log*fraction),42,maxZoom)
+ const before=dist
+ dist=clamp(dist*Math.exp(g.log*fraction),minMapDistance,maxZoom)
+ if(g.anchor){
+  const approach=1-(dist/before)**1.4
+  X+=(g.anchor.x-X)*approach
+  Z+=(g.anchor.z-Z)*approach
+ }
  bound()
- if(done)stopMotion()
+ if(done)stopMotion(g.wheel)
  else{g.x*=decay;g.z*=decay;g.a*=decay;g.b*=decay;g.log*=decay}
 }
 function wheelMotion(e){
  e.preventDefault()
- const delta=clamp(e.deltaY*(e.deltaMode===1?32:e.deltaMode===2?innerHeight:1),-200,200)*.0019*(dist>=6800?1.8:1)/(expandedMap()&&dist<6800?3:1)
+ const delta=clamp(e.deltaY*(e.deltaMode===1?32:e.deltaMode===2?innerHeight:1),-200,200)*.0019*(dist>=6800?1.8:dist<100?1.25:1)
  if(!delta)return
  finishLayerTransition();flight=null
  const previous=glide?.wheel?glide.log:0
- const log=Math.log(clamp(dist*Math.exp(delta+(previous*delta>0?previous:0)),42,maxZoom)/dist)
- glide=log?{wheel:true,x:0,z:0,a:0,b:0,log,last:performance.now(),tau:87,rest:1}:null
+ const log=Math.log(clamp(dist*Math.exp(delta+(previous*delta>0?previous:0)),minMapDistance,maxZoom)/dist)
+ let anchor=null
+ const px=e.clientX,py=e.clientY
+ if(log<0&&dist<=100){
+  if(wheelAim&&hypot(wheelAim.px-px,wheelAim.py-py)<6)anchor=wheelAim.anchor
+  else{
+   ray.setFromCamera({x:px/innerWidth*2-1,y:1-py/innerHeight*2},cam)
+   anchor=streetAnchor(ray.ray,obstacles.ground,X,Z,dist)
+  }
+ }
+ // On a slow wheel the glide may have finished between two notches.
+ // Keep the original street point until the pointer or the view changes.
+ wheelAim=anchor?{anchor,px,py}:null
+ glide=log?{wheel:true,anchor,x:0,z:0,a:0,b:0,log,last:performance.now(),tau:87,rest:1}:null
 }
 function gestureHistory(){
  const samples=[]
@@ -3753,7 +3776,7 @@ function gestureHistory(){
  }
  return {begin,record,release}
 }
-function zoom(f){finishLayerTransition();flight=null;dist=clamp(dist*f,42,maxZoom);refresh()}
+function zoom(f){finishLayerTransition();flight=null;dist=clamp(dist*f,minMapDistance,maxZoom);refresh()}
 function pan(dx,dy){
  finishLayerTransition()
  flight=null;let u=dx*armLength(dist)*.828/innerHeight,v=dy*armLength(dist)*.828/innerHeight/max(.33,sin(pitch))
@@ -4333,6 +4356,7 @@ function interact(){
   gestures.down(e);$('#tip').hidden=true
  }
  cv.onpointermove=e=>{
+  if(wheelAim&&hypot(wheelAim.px-e.clientX,wheelAim.py-e.clientY)>=6)wheelAim=null
   if(globeDrag?.id===e.pointerId){
    if(!flight)globeDrag.move(e)
    return
