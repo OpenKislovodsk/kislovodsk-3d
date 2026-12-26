@@ -1,6 +1,6 @@
 import {scenic,scenicModes,gorgeFlight} from './gorge-flight.js?v=2'
-import {carCluster} from './car-cluster.js?v=2'
-import {instruments} from './instruments.js?v=3'
+import {carCluster} from './car-cluster.js?v=270'
+import {instruments} from './instruments.js?v=270'
 import {diagnostic} from './diagnostic.js?v=4'
 import {t,language,distance} from './language.js?v=521'
 import {translatePlace} from './place-languages.js?v=25'
@@ -470,30 +470,30 @@ import {minutkaApproach} from './minutka.js?v=1'
 import {railElevation,platformGround,isStationQuery} from './rail-corridor.js?v=4'
 import {railwayScenery,railwayTraffic,terminusPlatformOffset,stationPlatformWalks} from './railway.js?v=10'
 import {updateBoulevard,boulevardClear} from './boulevard.js?v=351'
-import {garage,cars,preview} from './garage.js?v=523'
-import {mapSession} from './map-session.js?v=523'
+import {garage,cars,preview} from './garage.js?v=270'
+import {mapSession} from './map-session.js?v=270'
 import {driverLights} from './driver-lights.js?v=6'
 let roadLights
-import {excursion} from './excursion.js?v=523'
+import {excursion} from './excursion.js?v=270'
 import {pawGround} from './paw-ground.js?v=521'
-import {animals} from './wildlife.js?v=523'
-import {traveller} from './travellers.js?v=523'
-import {garageId,garageFront,timeCar} from './dmc-flight.js?v=521'
-import {timeDrive,roadLimit,airLimit,contact as carContact} from './dmc-motion.js?v=521'
+import {animals} from './wildlife.js?v=270'
+import {traveller} from './travellers.js?v=270'
+import {garageId,garageFront,timeCar} from './dmc-flight.js?v=270'
+import {timeDrive,roadLimit,airLimit,contact as carContact} from './dmc-motion.js?v=270'
 let dmc,tripView,carPicker,horse,openHorse,removeTrail,horseLanding
-import {goldenEagle} from './eagle.js?v=523'
+import {goldenEagle} from './eagle.js?v=270'
 import {walk,roadStart} from './walk.js?v=389'
 import {groundWalls,buildingParts} from './ground-walls.js?v=521'
 import {handlebars} from './handlebars.js?v=202'
 import {touchDrive} from './touch-drive.js?v=6'
-import {movement,keyboardNavigation} from './movement.js?v=523'
+import {movement,keyboardNavigation} from './movement.js?v=270'
 import {enterFlight,top} from './flight-control.js?v=5'
 import {drone,MACH,groundSpeed,margin,cloudBand,flightStart} from './drone.js?v=521'
 import {panels,sightList} from './panels.js?v=375'
 import {clearance,terrainSurface} from './clearance.js?v=521'
 import {riverBarrier,riverPalette} from './riverbanks.js?v=2'
 import {alignParkCrossings,alignKislovodskayaBridgePaths,buildBridges,postOfficeJunction,paintPostOffice} from './bridges.js?v=26'
-import {narsana,registerNarsana,paddock,railHeight} from './narsana.js?v=523'
+import {narsana,registerNarsana,paddock,railHeight} from './narsana.js?v=270'
 let riverDecks
 // Vehicle tyres repeatedly sample the same 20/40 m grid vertices. Keep the
 // surveyed elevations at full precision, interpolating the exact face as before.
@@ -556,10 +556,10 @@ import {vehicles as createVehicles} from './vehicles.js?v=384'
 import {createParking} from './parking.js?v=379'
 let parking
 import {ikarusRoute,ikarusDisplay,ikarusTrip,ikarusStopSign,ikarusKey} from './ikarus.js?v=2'
-import {trafficPlan,signalLights} from './junctions.js?v=554'
+import {trafficPlan,signalLights} from './junctions.js?v=270'
 let trafficControl,signalUpdate,routeSign
 import conflicts from './conflicts.js?v=10'
-import {trafficRoutes,demand} from './traffic.js?v=29'
+import {trafficRoutes,demand} from './traffic.js?v=270'
 let streetWalls,rider,bars,carWalls,vehicleAt,carTrip=false
 function prepareWalls(){
  if(streetWalls&&(!carTrip||carWalls))return
@@ -740,7 +740,7 @@ import {maraTerrain,buildMara} from './mara-terrain.js?v=10'
 import {maraRoads,maraWater} from './mara.js?v=7'
 import {maraTrees} from './mara-data.js?v=3'
 import {bermamytLine} from './bermamyt-road.js?v=1'
-import {horseRide,horseTrails,drawTrail,horsePanel,gaits} from './horse.js?v=523'
+import {horseRide,horseTrails,drawTrail,horsePanel,gaits} from './horse.js?v=270'
 import {mountainHerds} from './herds.js?v=4'
 import {mountainOverview,distantObjects} from './mountain-view.js?v=1'
 import {airportLine} from './airport-data.js?v=1'
@@ -766,13 +766,13 @@ import {honeyElevation,westTerrain,accessTerrain,honeyDetail,honeyGroundPaint,ho
 import {honeyFalls,honeyComplex,honeyDecks,registerHoney} from './honeyWaterfalls.js?v=1'
 let honeyData,westHeight,westernGround,honeyDetailGround,honeyWaters,northGround
 import {loadModels} from './model-library.js?v=14'
-import {citySound} from './sound.js?v=521'
+import {citySound} from './sound.js?v=270'
 import {carRadio} from './car-radio.js?v=6'
 import {driveNavigator} from './drive-navigator.js?v=10'
 import {miniMap} from './minimap.js?v=86'
 let sound,groundMode,radar,updateClocks,relays,atlas,art,lake,waters,glassJet,parkJets,resortJets,ridgeData,mountains
 import * as T from './three.module.min.js'
-import {plaza} from './plaza.js?v=114'
+import {plaza} from './plaza.js?v=270'
 let complex,roadRoutes=[],navigatorRoads=[],directions,radio,debug,meters,cluster
 const displayName=name=>translatePlace(t(name),language)
 function showStreet(name){
@@ -2348,7 +2348,7 @@ function camera(){
  const pose=flight?.pose,rise=radius*sin(pitch)+(mountain||flight?.intro?0:zoomLift(dist))
  const cx=pose?.x??cruise?.x??(X+s*sin(yaw)),cz=pose?.z??cruise?.z??(Z+s*cos(yaw))
  const protect=cruise||flight?.home||flight?.approach||(!modes?.ground&&$('#cameraPad').classList.contains('guided'))
- const floorY=eagleActive||dmc?.active&&(!dmc.ready||cruise.contact)?cruise.y:
+ const floorY=eagleActive||dmc?.active&&(!dmc.ready||dmc.routePhase||cruise.contact)?cruise.y:
   protect?obstacles.swept(tripView.position?.x??cam.position.x,tripView.position?.z??cam.position.z,cx,cz,on.trees):
   modes?.ground?height(cx,cz)+8:obstacles.orbitFloor(cx,cz,close,on.houses)
  if(cruise){
@@ -2976,7 +2976,18 @@ function frame(t){
    speed.value=cruise.road?min(roadLimit,pilot.kph):cruise.airSpeed
    speed.dispatchEvent(new Event('input',{bubbles:true}))
   }
+  const routePhase=dmc.routePhase
   dmc.step(Math.min(.5,elapsed),cruise,dmc.ready?0:obstacles.floorAt(cruise.x,cruise.z,on.trees))
+  if(routePhase){
+   yaw=cruise.yaw
+   X=cruise.x-dist*cos(pitch)*sin(yaw)
+   Z=cruise.z-dist*cos(pitch)*cos(yaw)
+   if(routePhase!=='landed')activityAt=t
+   if(routePhase==='flight'&&dmc.routePhase==='landed'){
+    $('#tip').textContent='Посадка у входа с крыши Plaza SPA · R / Page Up — взлёт'
+    $('#tip').hidden=false
+   }
+  }
   refresh()
  }
  if(settling)refresh()
@@ -4600,6 +4611,7 @@ function guide(active){
   finishApproach();tripView.stop(cam)
   if(dmc?.active){
    dmc.exit(cam);modes.select('drone')
+   $('#tip').classList.remove('plaza-flight')
    $('#tip').hidden=true;$('#tip').textContent=previousTip
   }
   if(scenic(airMode))modes.select('drone')
@@ -4667,7 +4679,7 @@ function tripChoices(){
   section.addEventListener('toggle',()=>{
    if(!section.open)return
    for(const button of section.querySelectorAll('[data-trip]')){
-    if(["paraglider","balloon"].includes(button.dataset.trip))continue
+    if(["paraglider","balloon","deloreanPlaza"].includes(button.dataset.trip))continue
     if(button.querySelector('canvas'))continue
     const id=button.dataset.trip,canvas=document.createElement('canvas')
     canvas.width=264;canvas.height=159;canvas.setAttribute('aria-hidden','true')
@@ -4822,6 +4834,8 @@ async function travel(id,landing,resume=false){
  tours?.reset()
  reference?.dismiss()
  const request=++tripRequest
+ const plazaFlight=id==='deloreanPlaza'
+ if(plazaFlight)id='delorean'
  if(id==='horse'){
   keyboard.stop();wake()
   await tripView.loadRide('horse')
@@ -4862,14 +4876,16 @@ async function travel(id,landing,resume=false){
   }
   if(flying&&id==='delorean'){
    modes.select(id)
-   cruise=dmc.enter(original)
+   cruise=dmc.enter(original,plazaFlight?complex.roofApproach:null,
+    (x,z,u,v)=>obstacles.swept(x,z,u,v,on.trees))
    yaw=cruise.yaw;dist=70;pitch=.28;chosen=-1;$('#card').hidden=true
    X=cruise.x-dist*cos(pitch)*sin(yaw);Z=cruise.z-dist*cos(pitch)*cos(yaw)
    const speed=$('#flightSpeed')
    speed.min=10;speed.step=10;speed.max=airLimit;speed.value=140
    speed.dispatchEvent(new Event('input',{bubbles:true}))
    previousTip=$('#tip').textContent
-   $('#tip').textContent='После открытия дверей нажмите W или ↑ для взлёта'
+   $('#tip').classList.toggle('plaza-flight',plazaFlight)
+   $('#tip').textContent=plazaFlight?'DeLorean летит к крыше Plaza SPA':'После открытия дверей нажмите W или ↑ для взлёта'
    $('#tip').hidden=false
   }
   if(flying&&bird){
@@ -5287,8 +5303,9 @@ function interact(){
  $('#scenicBar button').onclick=()=>{signal();cv.focus({preventScroll:true})}
  for(const button of $('#gorgeLaunch').children)button.onclick=()=>travel(button.dataset.launch)
  modes=movement(world,{paraglider:()=>scenicPilots.paraglider,balloon:()=>scenicPilots.balloon,horse:()=>horse,gunn:w=>horseRide(w,horseBlocked,()=>{sound.hoof(0,30,true);sound.hoof(1,30,true)},(x,z)=>on.houses&&on.public?railHeight(x,z):0),drone,delorean:w=>{
-  const drive=timeDrive(w,drivingGround,dmcBlocked,(x,z)=>obstacles.floorAt(x,z,on.trees))
-  return {move(input){if(dmc.ready)drive.move(input)}}
+  const drive=timeDrive(w,drivingGround,dmcBlocked,(x,z)=>obstacles.floorAt(x,z,on.trees),
+   (x,z,heading)=>complex.roofSurface(x,z,heading))
+  return {move(input){if(dmc.ready&&!dmc.routePhase)drive.move(input)}}
  },eagle:()=>({move:input=>eagle.move(input)}),ground:w=>walk(w,null)})
  keyboard=keyboardNavigation({$,cv,modes,attitude,refresh,
   eagleWaiting:()=>eagleActive&&eagle.statue&&!eagle.arriving,

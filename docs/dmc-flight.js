@@ -40,7 +40,7 @@ export function garageFront(studio,outline,ground,top){
 }
 
 export function timeCar(scene,home,ground,wallHeight=()=>-Infinity){
- let model,origin,arrival=0,takeoff=null,zoom=1,goal=1,previous,initialNear
+ let model,origin,arrival=0,takeoff=null,zoom=1,goal=1,previous,initialNear,route
  const pivot=new T.Vector3(),eye=new T.Vector3(),target=new T.Vector3()
  const parkedTilt=Math.atan2(ground(home.x-1.3*sin(home.yaw),home.z-1.3*cos(home.yaw))-
   ground(home.x+1.3*sin(home.yaw),home.z+1.3*cos(home.yaw)),2.6)
@@ -58,6 +58,7 @@ export function timeCar(scene,home,ground,wallHeight=()=>-Infinity){
   get active(){return !!origin},
   get inside(){return !!origin&&zoom<.38},
   get ready(){return airborne()},
+  get routePhase(){return route?.phase},
   get position(){return previous},
   preview(draw){
    const clone=load().body.clone()
@@ -70,11 +71,26 @@ export function timeCar(scene,home,ground,wallHeight=()=>-Infinity){
    if(near&&!model?.body.visible){load();park()}
    if(model)model.body.visible=near
   },
-  enter(cam){
+  enter(cam,destination,routeFloor){
    origin=cam.clone();initialNear=cam.near
    arrival=0;takeoff=null;previous=null;goal=zoom=1
+   const start=destination?{x:510,z:-247,y:ground(510,-247)+.026,yaw:-Math.atan2(1,.27)}:home
+   const points=destination?[start,{x:610,z:-204},{x:817,z:-148},{x:977,z:-105},
+    {x:1100,z:-110},{x:1160,z:-55},{x:1140,z:30},{x:1060,z:75},
+    {x:960,z:35},{x:955,z:-55},...(destination.approach??[]),destination]:null
+   const curve=points&&new T.CatmullRomCurve3(points.map(point=>new T.Vector3(point.x,0,point.z)),false,'centripetal')
+   let altitude=destination?.y??0
+   if(curve){
+    const samples=curve.getSpacedPoints(Math.ceil(curve.getLength()/8))
+    for(let i=1;i<samples.length;i++){
+     const from=samples[i-1],to=samples[i]
+     altitude=Math.max(altitude,routeFloor(from.x,from.z,to.x,to.z)+14)
+    }
+   }
+   route=destination?{...destination,start,curve,phase:'flight',elapsed:0,altitude}:null
    load();park();model.body.visible=true
-   return {...home,turnFov:58,lens:1}
+   if(route)model.body.position.set(start.x,start.y,start.z)
+   return {...start,turnFov:58,lens:1}
   },
   resume(view){
    if(!origin)return
@@ -84,10 +100,15 @@ export function timeCar(scene,home,ground,wallHeight=()=>-Infinity){
   },
   exit(cam){
    if(!origin)return
-   origin=null;previous=null;park()
+   origin=null;previous=null;route=null;park()
    cam.near=initialNear;cam.updateProjectionMatrix()
   },
   launch(code){
+   if(route){
+    if(route.phase!=='landed'||!['KeyR','PageUp'].includes(code))return false
+    route.phase='departure';route.elapsed=0
+    return true
+   }
    if(arrival<1||takeoff!==null||!/^(Key[WASDRFQE]|Arrow(Up|Down|Left|Right)|Page(Up|Down))$/.test(code))return false
    takeoff=0
    return true
@@ -99,9 +120,35 @@ export function timeCar(scene,home,ground,wallHeight=()=>-Infinity){
   },
   step(dt,p,safeY){
    arrival=Math.min(1,arrival+dt/3)
+   if(route&&arrival===1&&takeoff===null)takeoff=0
    if(takeoff!==null&&!airborne()){
     takeoff=Math.min(3,takeoff+dt)
-    p.y=lerp(home.y,Math.max(home.y+13,safeY),smooth(takeoff,.67,3))
+    const start=route?.start??home
+    p.y=lerp(start.y,Math.max(start.y+13,safeY),smooth(takeoff,.67,3))
+   }else if(route&&airborne()){
+    const {x,y,z,altitude}=route
+    route.elapsed+=Math.min(.1,dt)
+    if(route.phase==='departure'){
+     p.y=lerp(y,altitude,smooth(route.elapsed,0,4))
+     if(route.elapsed>=4){p.contact=null;route=null}
+    }else if(route.phase==='flight'){
+     route.startY??=p.y
+     const cruiseTime=route.approach?51:45
+     const travel=clamp((route.elapsed-4)/cruiseTime,0,1)
+     const braking=clamp((travel-.94)/.06,0,1)
+     const progress=travel+.06*braking**2*(1-braking)
+     const position=route.curve.getPointAt(progress),direction=route.curve.getTangentAt(progress)
+     p.y=lerp(route.startY,altitude,smooth(route.elapsed,0,4))
+     p.y=lerp(p.y,y,smooth(route.elapsed,4+cruiseTime,10+cruiseTime))
+     p.x=position.x;p.z=position.z
+     const heading=travel===1&&route.yaw!=null?route.yaw:Math.atan2(-direction.x,-direction.z)
+     p.yaw+=Math.atan2(sin(heading-p.yaw),cos(heading-p.yaw))*(1-Math.exp(-dt*2))
+     p.contact={y,pitch:0,roll:0,twist:0}
+     if(route.elapsed>=10+cruiseTime){
+      p.yaw=heading
+      route.phase='landed'
+     }
+    }
    }
    zoom=lerp(zoom,goal,1-Math.exp(-dt*9))
    if(Math.abs(zoom-goal)<.001)zoom=goal

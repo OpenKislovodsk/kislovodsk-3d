@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js'
-import {kit,traveller} from './travellers.js?v=523'
+import {kit,traveller} from './travellers.js?v=270'
 import {hikerModel} from './characters.js?v=2'
 
 const jackets=[0xed582f,0x238ac6,0xf5bd27,0x18a188,0x8245ac]

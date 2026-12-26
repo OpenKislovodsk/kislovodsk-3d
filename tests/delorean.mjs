@@ -81,6 +81,33 @@ test('Approach, wait, launch, zoom, leave and return to one parked DeLorean',()=
  assert.equal(scene.children[0].visible,false)
 })
 
+test('Plaza route clears the approach, lands on the roof and takes off again',()=>{
+ const scene=new T.Scene(),home=location(scene),car=timeCar(scene,home,ground)
+ const cam=new T.PerspectiveCamera(54,1.6,.15,9000)
+ const roof={x:1078,y:36.64,z:-63}
+ const p=car.enter(cam,roof,()=>145)
+ let crossed=false
+ for(let i=0;i<1500&&car.routePhase!=='landed';i++){
+  car.step(.05,p,28)
+  if(p.x>600&&p.x<800&&p.y>100){
+   crossed=true
+   assert.ok(p.y>=159)
+  }
+ }
+ assert.ok(crossed)
+ assert.equal(car.routePhase,'landed')
+ assert.deepEqual([p.x,p.y,p.z],[roof.x,roof.y,roof.z])
+ assert.equal(p.contact.y,roof.y)
+ car.step(.5,p,28)
+ assert.equal(p.y,roof.y)
+ assert.equal(car.launch('KeyW'),false)
+ assert.ok(car.launch('KeyR'))
+ for(let i=0;i<100;i++)car.step(.05,p,28)
+ assert.equal(car.routePhase,undefined)
+ assert.equal(p.contact,null)
+ assert.deepEqual([p.x,p.y,p.z],[roof.x,159,roof.z])
+})
+
 function journey(surface=ground,blocked=()=>false){
  const p={x:0,z:0,y:surface(0,0)+13,lens:1}
  const view={cruise:p,yaw:0,dist:70,pitch:.28}
@@ -136,6 +163,27 @@ test('Landing respects roofs and a 200 ms ground step cannot tunnel through a wa
  move(1,0)
  land()
  assert.ok(p.road&&p.y===12)
+})
+
+test('Manual roof landing keeps contact, stops at the edge and takes off',()=>{
+ const p={x:0,z:0,y:45,lens:1}
+ const view={cruise:p,yaw:0,dist:70,pitch:.28}
+ const camera={read:()=>view,write:v=>Object.assign(view,v)}
+ const drive=timeDrive({camera,pilot:{kph:50,lean:1},attitude:{nose:0,bank:0}},ground,
+  ()=>true,()=>42,(x,z)=>Math.abs(x)<4&&Math.abs(z)<4?36:null)
+ const move=(forward,lift)=>{
+  const dt=.1,velocity=[0,forward,lift,0]
+  drive.move({forward:forward*dt,right:0,lift:lift*dt,turn:0,dt,velocity,target:velocity})
+ }
+ for(let i=0;i<100;i++)move(0,-1)
+ assert.ok(p.roof)
+ assert.equal(p.y,36)
+ for(let i=0;i<30;i++)move(1,0)
+ assert.ok(p.z>=-4)
+ assert.equal(p.y,36)
+ move(0,1)
+ assert.equal(p.roof,false)
+ assert.ok(p.y>36)
 })
 
 test('Street orbit comes down to eye level outside the garage and clears the roof',async()=>{

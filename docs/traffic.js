@@ -59,8 +59,8 @@ export function trafficRoutes(d,city,streetsByPath,lampSites=[]){
   joined.push({...street,points,one:1,road:{...street.road,w:5.5,lanes:1,split:0}})
  }
  for(const {points:a,road,one,name} of joined){
-  const fieldTrack=[144,195,349,1341,1360,2905,2906,3133].some(id=>road?.a===d.r[id][2])
-  const unlit=fieldTrack||[263,1317,1298,1303,142,791,2058,2081,2075,2076,2072,2056,2083].some(id=>road?.a===d.r[id][2])||road?.a===d.r[489][2]||road?.a===d.r[147][2]||road?.a===d.r[146][2]||road?.a===d.r[831][2]||road?.a===d.r[730][2]||road?.a===d.r[1063][2]||road?.a===d.r[987][2]
+  const fieldTrack=[144,195,349,1341,1360,2905,2906,3133].some(id=>d.r[id]&&road?.a===d.r[id][2])
+  const unlit=fieldTrack||[263,1317,1298,1303,142,791,2058,2081,2075,2076,2072,2056,2083,489,147,146,831,730,1063,987].some(id=>d.r[id]&&road?.a===d.r[id][2])
   let segments=[],len=0,next=12
   for(let i=2;i<a.length;i+=2){
    let x=a[i-2],z=a[i-1],dx=a[i]-x,dz=a[i+1]-z,s=hypot(dx,dz)

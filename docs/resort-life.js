@@ -1,6 +1,6 @@
 import * as T from './three.module.min.js'
 import {loadCharacter,hikerModel} from './characters.js?v=2'
-import {traveller} from './travellers.js?v=379'
+import {traveller} from './travellers.js?v=270'
 import {gathering} from './seasonal-details.js?v=7'
 import {offset} from './dombay-lifts.js?v=5'
 import {roadAt} from './jily.js?v=35'

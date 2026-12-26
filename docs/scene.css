@@ -334,6 +334,7 @@ nav #cameraPad{position:fixed;left:max(20px,env(safe-area-inset-left));bottom:ma
 body:not(.night) :is(#tip,#card,#fps,#cityLoad #status){--pane-top:#fffef9cc;--pane-bottom:#f8f6f1a8;color:#221f19}
 body.night :is(#tip,#card,#fps){--pane-top:#25272ac4;--pane-bottom:#181c20b8}
 @media(min-width:850px) and (max-width:1260px){#tip:not([hidden]){display:block;left:55%;max-width:calc(100% - 375px)}}
+#tip.plaza-flight:not([hidden]){display:block;top:15px;bottom:auto;left:50%;max-width:calc(100% - 140px)}
 #foldArea{overflow:hidden}
 aside #content{overscroll-behavior:contain}
 
