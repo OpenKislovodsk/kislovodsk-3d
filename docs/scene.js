@@ -549,7 +549,7 @@ function bridgeGround(x,z){
  return bed
 }
 function overBridge(x,z){return !!riverDecks?.at(x,z,2)}
-import {landscape} from './landscape.js?v=559'
+import {landscape} from './landscape.js?v=560'
 import {pedestrians} from './pedestrians.js?v=369'
 import {busDistrict,fleetYard,yardView,insideFleetYard,inspectionBays,prepareBusDistrict} from './bus-yard.js?v=351'
 import {boulevardPair} from './boulevardPair.js?v=6'
@@ -557,10 +557,10 @@ import {vehicles as createVehicles} from './vehicles.js?v=384'
 import {createParking} from './parking.js?v=379'
 let parking
 import {ikarusRoute,ikarusDisplay,ikarusTrip,ikarusStopSign,ikarusKey} from './ikarus.js?v=2'
-import {trafficPlan,signalLights} from './junctions.js?v=559'
+import {trafficPlan,signalLights} from './junctions.js?v=560'
 let trafficControl,signalUpdate,routeSign
 import conflicts from './conflicts.js?v=10'
-import {trafficRoutes,demand} from './traffic.js?v=30'
+import {trafficRoutes,demand} from './traffic.js?v=31'
 let streetWalls,rider,bars,carWalls,vehicleAt,carTrip=false
 function prepareWalls(){
  if(streetWalls&&(!carTrip||carWalls))return
@@ -1058,10 +1058,10 @@ function graphicsSettings(){
   save()
  }
 }
-import {roadPainter} from './road-paint.js?v=559'
+import {roadPainter} from './road-paint.js?v=560'
 let streetsByPath=new Map(),detailMaps
 // Two camera-centred texture levels share the relief, lighting and snow shader.
-import {roadStream} from './road-stream.js?v=559'
+import {roadStream} from './road-stream.js?v=560'
 let streamRoad
 function roadDetail(mat){
  const levels=(touchDevice?[3200,384,112]:[384,112]).map((span,i)=>({
@@ -5483,6 +5483,30 @@ async function start(){
   const j=i-i%2
   return hypot(trees[j]-1612,trees[j+1]-1872)>23
  })
+ // Деревья вдоль южного съезда и на опушке у Подкумка.
+ city.trees.push(
+  -2173,6122,-2191,6110,-2209,6099,-2222,6090,-2238,6077,
+  -2251,6068,-2254,6081,-2268,6071,-2278,6060,-2293,6043,
+  -2307,6028,-2317,6014,-2331,6000,-2348,5981,
+  3130,-5652,3143,-5656,3161,-5665,3184,-5672,3201,-5689,3226,-5706,
+  3248,-5720,3266,-5725,3301,-5740,3319,-5764,3329,-5782,3331,-5801,
+  3350,-5840,3361,-5841,3384,-5861,3402,-5866,3425,-5881,3444,-5895,
+  3173,-5625,3194,-5637,3210,-5643,3236,-5659,3259,-5670,3274,-5681,
+  3333,-5803,3343,-5813,3365,-5839,3388,-5869,3412,-5892,3440,-5915,
+  3197,-5704,3224,-5723,3243,-5751,3259,-5765,3273,-5770,3308,-5793,
+  3159,-5581,3175,-5589,3192,-5596,3204,-5604,3225,-5611,3231,-5626,
+  3198,-5505,3209,-5521,3230,-5529,3260,-5540,3277,-5553,3307,-5565,
+  3270,-5618,3296,-5617,3312,-5622,3320,-5631,3349,-5635,3387,-5621,
+  3406,-5617,3436,-5612,3457,-5599,3478,-5585,3490,-5572,3501,-5550,
+  3105,-5545,3117,-5529,3124,-5511,3138,-5499,3146,-5481,3155,-5469,
+  3121,-5572,3124,-5593,3132,-5604,3148,-5643,3134,-5663,3128,-5679,
+  3347,-5687,3388,-5700,3401,-5681,3438,-5689,3464,-5701,3482,-5700,
+  3469,-5751,3481,-5765,3497,-5769,3510,-5753,3513,-5731,3522,-5705,
+  3264,-5322,3291,-5338,3309,-5316,3325,-5301,3341,-5290,3356,-5280,
+  3291,-5277,3313,-5260,3336,-5249,3364,-5237,3383,-5226,3404,-5235,
+  3293,-5250,3319,-5233,3345,-5216,3366,-5217,3388,-5198,3404,-5190,
+  3318,-5211,3351,-5198,3370,-5177,3389,-5174,3419,-5165,3444,-5158
+ )
  // Деревья у западного подъезда к теплицам.
  city.trees.push(-6102,-5125,-6108,-5107,-6111,-5088,-6118,-5067,
   -6123,-5047,-6125,-5022,-6129,-5003,-6133,-4985,-6140,-4967,
