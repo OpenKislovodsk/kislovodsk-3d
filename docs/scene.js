@@ -549,7 +549,7 @@ function bridgeGround(x,z){
  return bed
 }
 function overBridge(x,z){return !!riverDecks?.at(x,z,2)}
-import {landscape} from './landscape.js?v=558'
+import {landscape} from './landscape.js?v=559'
 import {pedestrians} from './pedestrians.js?v=369'
 import {busDistrict,fleetYard,yardView,insideFleetYard,inspectionBays,prepareBusDistrict} from './bus-yard.js?v=351'
 import {boulevardPair} from './boulevardPair.js?v=6'
@@ -557,10 +557,10 @@ import {vehicles as createVehicles} from './vehicles.js?v=384'
 import {createParking} from './parking.js?v=379'
 let parking
 import {ikarusRoute,ikarusDisplay,ikarusTrip,ikarusStopSign,ikarusKey} from './ikarus.js?v=2'
-import {trafficPlan,signalLights} from './junctions.js?v=558'
+import {trafficPlan,signalLights} from './junctions.js?v=559'
 let trafficControl,signalUpdate,routeSign
 import conflicts from './conflicts.js?v=10'
-import {trafficRoutes,demand} from './traffic.js?v=29'
+import {trafficRoutes,demand} from './traffic.js?v=30'
 let streetWalls,rider,bars,carWalls,vehicleAt,carTrip=false
 function prepareWalls(){
  if(streetWalls&&(!carTrip||carWalls))return
@@ -1058,10 +1058,10 @@ function graphicsSettings(){
   save()
  }
 }
-import {roadPainter} from './road-paint.js?v=558'
+import {roadPainter} from './road-paint.js?v=559'
 let streetsByPath=new Map(),detailMaps
 // Two camera-centred texture levels share the relief, lighting and snow shader.
-import {roadStream} from './road-stream.js?v=558'
+import {roadStream} from './road-stream.js?v=559'
 let streamRoad
 function roadDetail(mat){
  const levels=(touchDevice?[3200,384,112]:[384,112]).map((span,i)=>({
@@ -5510,6 +5510,17 @@ async function start(){
   -1508,-3111,-1569,-3121,-1551,-3135,-1556,-3149,-1549,-3169,
   -1543,-3184,-1539,-3205,-1532,-3215,-1514,-3230,-1501,-3255,
   -1400,-3341,-1374,-3354
+ )
+ // Деревья между теплицами и проездом с трассы.
+ city.trees.push(
+  -5125,-4956,-5126,-4930,-5135,-4914,-5132,-4899,-5142,-4890,
+  -5135,-4878,-5150,-4873,-5156,-4854,-5131,-4844,-5140,-4837,
+  -5146,-4802,-5155,-4798,-5164,-4782,-5158,-4774,-5175,-4763,
+  -5164,-4749,-5156,-4735,-5174,-4729,-5179,-4715,-5185,-4699,
+  -5180,-4661,-5189,-4652,-5184,-4637,-5201,-4626,-5198,-4607,
+  -5179,-4587,-5189,-4572,-5198,-4563,-5186,-4549,
+  -5154,-2693,-5168,-2678,-5173,-2659,-5161,-2642,-5186,-2634,
+  -5170,-2623,-5166,-2611,-5162,-2591,-5166,-2579,-5172,-2562
  )
  // Посадки вдоль полевого проезда к пруду.
  city.trees.push(
