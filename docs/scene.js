@@ -549,7 +549,7 @@ function bridgeGround(x,z){
  return bed
 }
 function overBridge(x,z){return !!riverDecks?.at(x,z,2)}
-import {landscape} from './landscape.js?v=550'
+import {landscape} from './landscape.js?v=551'
 import {pedestrians} from './pedestrians.js?v=369'
 import {busDistrict,fleetYard,yardView,insideFleetYard,inspectionBays,prepareBusDistrict} from './bus-yard.js?v=351'
 import {boulevardPair} from './boulevardPair.js?v=6'
@@ -557,7 +557,7 @@ import {vehicles as createVehicles} from './vehicles.js?v=384'
 import {createParking} from './parking.js?v=379'
 let parking
 import {ikarusRoute,ikarusDisplay,ikarusTrip,ikarusStopSign,ikarusKey} from './ikarus.js?v=2'
-import {trafficPlan,signalLights} from './junctions.js?v=550'
+import {trafficPlan,signalLights} from './junctions.js?v=551'
 let trafficControl,signalUpdate,routeSign
 import conflicts from './conflicts.js?v=10'
 import {trafficRoutes,demand} from './traffic.js?v=29'
@@ -693,7 +693,7 @@ import {pobedy157Style,pobedy157Front,pobedy157Grade} from './pobedy157.js?v=1'
 import {prepareLeninSanatoria,leninSanatoria,leninSanatoriaGrade,leninSanatoriumBuildings} from './leninSanatoria.js?v=2'
 import {prepareClassicSanatoria} from './classicSanatoria.js?v=3'
 import {prepareVillaSanatoria,villaSanatoriumGrade,villaSanatoriumClear} from './villaSanatoria.js?v=1'
-import {prepareHillsideSanatoria,hillsideSanatoriaGrade,hillsideSanatoria,hillsideBuildings} from './hillsideSanatoria.js?v=1'
+import {prepareHillsideSanatoria,hillsideSanatoriaGrade,hillsideSanatoria,hillsideBuildings} from './hillsideSanatoria.js?v=2'
 import {prepareCentralResorts,centralResortGrade} from './centralResorts.js?v=5'
 import {prepareHillSanatoria,hillSanatoriumGrade} from './hillSanatoria.js?v=1'
 import {parkSanatoriumGrade,prepareParkSanatoria} from './parkSanatoria.js?v=4'
@@ -1057,10 +1057,10 @@ function graphicsSettings(){
   save()
  }
 }
-import {roadPainter} from './road-paint.js?v=550'
+import {roadPainter} from './road-paint.js?v=551'
 let streetsByPath=new Map(),detailMaps
 // Two camera-centred texture levels share the relief, lighting and snow shader.
-import {roadStream} from './road-stream.js?v=550'
+import {roadStream} from './road-stream.js?v=551'
 let streamRoad
 function roadDetail(mat){
  const levels=(touchDevice?[3200,384,112]:[384,112]).map((span,i)=>({
@@ -5450,6 +5450,11 @@ async function start(){
  liftPaths151(d)
  d.p.push(...shorePaths)
  city.trees.push(...gardens,...sedloTrees,...kutuzovTrees,...gagarinTrees,...shoreTrees)
+ // В чаше фонтана и на круговой площадке «Зари» нет деревьев.
+ city.trees=city.trees.filter((_,i,trees)=>{
+  const j=i-i%2
+  return hypot(trees[j]-1612,trees[j+1]-1872)>23
+ })
  // Рощи между прудом и Подкумком. Сохраняем просветы у развилок.
  city.trees.push(
   -1402,-4037,-1391,-4056,-1352,-4050,-1333,-4038,-1320,-4027,

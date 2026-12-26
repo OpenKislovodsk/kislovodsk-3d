@@ -335,6 +335,12 @@ function zarya(art,height){
  for(const s of [-1,1])front.rod(s*5.99,3.34,4.89,s*6.08,4.19,1.24,.147,metal)
  art.level('land',930)
  const f=art.place(1612,terrainSurface(height,1612,1872),1872)
+ // Круговая площадка с радиальными дорожками вокруг чаши.
+ for(let i=0;i<8;i++){
+  const q=f.frame(0,0,0,i*PI/4)
+  q.box(0,.14,13.5,1.45,.25,8.4,'#e0d7c8')
+  q.box(0,.28,17.6,2.6,.16,.38,'#b2a796')
+ }
  f.cyl(0,.17,0,14.85,.58,stone)
  f.cyl(0,.53,0,14.32,.095,'#5b9ca7')
  f.cyl(0,.81,0,1.56,.7,ivory)
