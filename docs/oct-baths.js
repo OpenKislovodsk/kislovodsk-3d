@@ -105,15 +105,7 @@ function veranda(art,height){
   q.box(0,.28,0,2.85,.57,.68,'#755b43')
   for(let j=-2;j<=2;j++)q.part('hedge',j*.53,.7,0,.66,.72,.64,'#557037')
  }
- const cafe=art.place(-270,height(-270,-174),-174,-PI/2)
- art.identify('Кафе · Курортный бульвар')
- cafe.box(0,1.7,0,12.4,5.84,17.7,'#e1d7c1')
- cafe.box(0,4.77,0,12.62,.43,18.01,roof)
- for(let j=-2;j<=2;j++){
-  cafe.box(j*2.42,2.39,8.93,2.16,3.77,.12,glass,0,0,1)
-  cafe.box(j*2.42+1.13,2.29,9.12,.21,4.59,.36,white)
- }
- cafe.box(0,4.1,9.5,12.6,.24,1.94,'#895943')
+
 }
 
 function square(art,height){

@@ -95,7 +95,7 @@ export function buildLabyrinth(road,terrain,roadMesh,city){
  }
  const [x,z]=labWalk.at(-1)
  path.push([x,z,ground(x,z)+880])
- const trail=roadMesh(path.slice(0,-14),[[-.64,.05],[0,.13],[.64,.05]],['#a3976f','#b2a37f','#9c8f6b'])
+ const trail=roadMesh(path,[[-.81,-.06],[-.57,.10],[0,.16],[.57,.10],[.81,-.06]],['#8a845a','#ab976f','#c1ae86','#ad9a75','#86805a'])
  trail.name=labName
  road.add(trail)
  for(const [name,width,axis] of labStreams){

@@ -1,6 +1,6 @@
 // Layer switches are created in URL flag order by scene.js. Move the existing
 // elements so toggles, restored values and listeners stay attached.
-import {samples,totals,progressRecords,format} from './survey.js?v=2'
+import {samples,totals,progressRecords,format} from './survey.js?v=7'
 export function setupSettings([city, ,buildings],roads){
  const link=document.getElementById('surveyLink')
  let points

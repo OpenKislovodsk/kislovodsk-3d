@@ -57,6 +57,22 @@ function stoneHouse(art,height){
   p.box(x,5.44,-.84,.07,.87,.06,ivory)
  }
 }
+// Верхние номера мансарды над тремя этажами.
+function roofWindows(p,width,depth){
+ const rear=p.frame(0,0,-depth,Math.PI)
+ for(const side of [-1,1]){
+  const x=side*width/4
+  for(const row of [p,rear]){
+   const bay=row.frame(x,0,-.8)
+   bay.box(0,11.57,-1.09,2.28,1.88,2.24,ivory)
+   bay.box(0,11.57,.05,1.73,1.53,.12,glass,0,0,1)
+   bay.box(0,11.57,.15,.076,1.53,.09,ivory)
+   bay.box(0,11.92,.15,1.73,.076,.09,ivory)
+   bay.box(0,10.82,.14,2.4,.16,.35,ivory)
+   bay.part('pyr',0,12.85,-1.08,2.62,.89,2.46,gold)
+  }
+ }
+}
 function hotelFront(p,width,arched,peak){
  const step=width/5
  p.box(0,2.13,.12,width,4.29,.32,'#776252')
@@ -107,6 +123,7 @@ export function kurortWest(art,height,{mass,side,arched,peak}){
  const north=base.frame(15,0,0)
  mass(north,34,19,10.65,'#e9c997',gold)
  hotelFront(north,34,arched,peak)
+ roofWindows(north,34,19)
  side(north.frame(17,0,-9.5,half),5,3.52)
  const west=base.frame(11,0,-18.97)
  mass(west,23,14,9.11,'#d7a188')
@@ -122,6 +139,7 @@ export function kurortWest(art,height,{mass,side,arched,peak}){
  const south=base.frame(-20,0,0)
  mass(south,24,18,10.65,'#e9c997',gold)
  hotelFront(south,24,arched,peak)
+ roofWindows(south,24,18)
  for(let i=0;i<16;i++){
   const a=i*Math.PI/16,b=(i+1)*Math.PI/16
   south.rod(1.85*Math.cos(a),4.2+1.85*Math.sin(a),1.08,1.85*Math.cos(b),4.2+1.85*Math.sin(b),1.08,.29,ivory)

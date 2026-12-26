@@ -1,4 +1,4 @@
-import {inMap} from './jily.js?v=30'
+import {inMap} from './jily.js?v=35'
 
 // Project the map focus onto a drivable lane. Allow enough distance along the road
 // for the initial roll and check the whole vehicle, including the bus tail.
@@ -76,14 +76,21 @@ function lanePoint(guide,s){
 export function guidedBus(guide,travel,length){
  const along=guide.along+travel*guide.sign
  if(along<0||along>(guide.route.len??guide.route.segments.at(-1).end))return null
+ // Read the direction across several metres of highway while retaining
+ // the axle midpoint for lane position and collision checks.
  const span=guide.sign*length*.36
  const [ax,az]=lanePoint(guide,along-span),[bx,bz]=lanePoint(guide,along+span)
- const yaw=Math.atan2(ax-bx,az-bz)
+ let yaw=Math.atan2(ax-bx,az-bz)
+ if((guide.mara||guide.airport)&&length<10){
+  const look=guide.sign*Math.max(length*.36,4.5)
+  const [u,v]=lanePoint(guide,along-look),[x,z]=lanePoint(guide,along+look)
+  yaw=Math.atan2(u-x,v-z)
+ }
  return {X:(ax+bx)/2+Math.cos(yaw)*guide.lane,Z:(az+bz)/2-Math.sin(yaw)*guide.lane,yaw,along}
 }
 
 export function walk({camera,blocked,ride=()=>null,startCar,blockedOnFoot=blocked,terrain=()=>0,vehicleTop=()=>null,vehicleAt=(x,z)=>({top:vehicleTop(x,z)}),pilot},speed=1.65){
- let feet=0,vertical=0,grounded=true,rider=null,exit=null,guide=null
+ let feet=0,vertical=0,grounded=true,rider=null,exit=null,guide=null,run=0
  function release(){
   if(rider)rider.pose.ridden=false
   rider=null
@@ -128,9 +135,10 @@ export function walk({camera,blocked,ride=()=>null,startCar,blockedOnFoot=blocke
  }
  function stepTo(v,x,z){
   if(blockedOnFoot(x,z,feet,v))return
+  const contact=vehicleAt(x,z),top=contact?.top,floor=top??terrain(x,z)
+  if(!Number.isFinite(floor)||floor-feet>.32)return
   v.X=x;v.Z=z
   if(!grounded)return
-  const contact=vehicleAt(x,z),top=contact?.top,floor=top??terrain(x,z)
   if(top!=null||feet-floor<=.25)feet=floor
   else grounded=false
   if(grounded)stand(v,contact)
@@ -140,9 +148,10 @@ export function walk({camera,blocked,ride=()=>null,startCar,blockedOnFoot=blocke
  return {
   ground:true,follow,leave:release,
   get riding(){return rider?.pose},
+  get road(){return guide?.mara?'mara':guide&&!guide.airport?'lane':null},
   enter(){
    const view=camera.read()
-   release();exit=guide=null;feet=vertical=0;grounded=true
+   release();exit=guide=null;feet=vertical=run=0;grounded=true
    const start=startCar?.(view)
    if(start!==undefined){
     if(!start)return false
@@ -240,9 +249,20 @@ export function walk({camera,blocked,ride=()=>null,startCar,blockedOnFoot=blocke
 
    v.pitch=limit(v.pitch+tilt)
    const c=Math.cos(v.yaw),s=Math.sin(v.yaw)
-   const pace=exit?0:(roadSpeed??speed??pilot.kph/3.6)*(sprint&&!vehicle?2.15:1)
+   const base=roadSpeed??speed??pilot.kph/3.6
+   const running=!vehicle&&sprint===true&&(forward>0||!dt)
+   run=dt?run+(Number(running)-run)*-Math.expm1(-dt/.16):Number(running)
+   const pace=exit?0:base+run*(Math.min(15/3.6,base*2.5)-base)
+   if(!vehicle&&dt&&roadSpeed==null){
+    // Walking sideways and backwards uses a shorter stride.
+    const factor=forward<0?.69:forward===0?.81:1
+    forward*=factor
+    right*=factor
+   }
    const dx=pace*(right*c-forward*s),dz=-pace*(right*s+forward*c)
    const steps=Math.ceil(Math.hypot(dx,dz)/.2)
+   const startYaw=v.yaw
+   let guidedDistance=0
    for(let i=0;i<steps;i++){
     if(guide&&vehicle){
      if(guide.finished)break
@@ -251,7 +271,9 @@ export function walk({camera,blocked,ride=()=>null,startCar,blockedOnFoot=blocke
      const next=guidedBus(guide,guide.airport||guide.mara?Math.min(advance,remaining):advance,vehicle.length)
      if(next){
       if(guide.airport?blocked.airport(next.X,next.Z,next.yaw):blocked.turnBlocked(next.X,next.Z,next.yaw))break
-      vehicle.steer=Math.max(-1,Math.min(1,Math.sin(next.yaw-v.yaw)*12))
+      // Average the curvature across the frame instead of sampling
+      // only the last collision substep.
+      guidedDistance+=Math.abs(next.along-guide.along)
       guide.along=next.along
       if((guide.airport||guide.mara)&&remaining-advance<.001){guide.finished=true;guide.auto=false}
       v.X=next.X;v.Z=next.Z;v.yaw=next.yaw
@@ -268,6 +290,7 @@ export function walk({camera,blocked,ride=()=>null,startCar,blockedOnFoot=blocke
     if(dx)stepTo(v,v.X+dx/steps,v.Z)
     if(dz)stepTo(v,v.X,v.Z+dz/steps)
    }
+   if(guidedDistance>0)vehicle.steer=Math.max(-1,Math.min(1,Math.sin(v.yaw-startYaw)*2.4/guidedDistance))
    camera.write(v)
   }
  }

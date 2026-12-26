@@ -49,6 +49,15 @@ export function paintValley(c,r,p,real,fine){
   c.lineWidth=w;c.strokeStyle=col;c.stroke()
  }
  const grey=real?'#68686b':'#858487'
+ // Гравийные проходы между прямоугольными клумбами и лучи
+ // вокруг центрального круга лежат на том же рельефе, что аллея.
+ const bed=(u,v)=>[1464+u*67-v*19,443+u*10+v*103]
+ for(let j=0;j<=9;j++)line([...bed(j/9,0),...bed(j/9,1)],1.05,'#eee3ca')
+ for(let j=0;j<=10;j++)line([...bed(0,j/10),...bed(1,j/10)],1.12,'#eee3ca')
+ for(let j=370;j<=377;j++)line(p[j][2],2.1,'#e3d9c3')
+ c.beginPath()
+ for(const [x,z] of [[1502,254],[1518,258],[1506,319],[1489,315],[1502,254]])c.lineTo(x,z)
+ c.fillStyle='#ede9df';c.fill()
  // Paint on the triangulated ground instead of stepped horizontal slabs.
  c.lineCap='butt'
  line([1493.15,312.1,1425.25,575.95],8.52,'#bead93')

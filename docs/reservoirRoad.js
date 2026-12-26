@@ -65,7 +65,13 @@ export function paintReservoir(c,roads,real,fine){
  c.save()
  c.lineJoin='round';c.lineCap='round';c.setLineDash([])
  c.beginPath();c.rect(-340,reservoirPavedEnd,240,670);c.clip()
- draw(c,center,2.74,real?'#887a5d78':'#aa967475')
+ paintFieldTrack(c,line,real,fine)
+ c.restore()
+}
+export function paintFieldTrack(c,line,real,fine){
+ c.save()
+ c.lineJoin='round';c.lineCap='round';c.setLineDash([])
+ draw(c,trace(line),2.74,real?'#887a5d78':'#aa967475')
  for(const side of [-1,1]){
   draw(c,trace(line,.72*side),.47,real?'#a69575ab':'#bdab8c9f')
   if(fine){

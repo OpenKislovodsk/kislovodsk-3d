@@ -1,10 +1,11 @@
-import {localityAt,streetAt,withLocality} from './locality.js?v=4'
+import {drawElbrus,inElbrus} from './elbrus-places.js?v=4'
+import {localityAt,streetAt,withLocality} from './locality.js?v=5'
 import {distance,language} from './language.js?v=2'
 // Ground speed in km/h, altitude and visible radius in metres.
 export const mapRadius=(speed,agl)=>Math.min(8500,75+3.45*Math.max(0,speed)+1.15*Math.max(0,agl-3))
 
 // North-up cache. Only rotate and crop it between neighbourhood changes.
-export function miniMap(canvas,city,data,mountainRoads,waterfalls=[],streamsInWest=[]){
+export function miniMap(canvas,city,data,mountainRoads,waterfalls=[],streamsInWest=[],elbrusMap){
  const streets=[...data.r,...(mountainRoads||[])].filter(([width,name])=>name&&width>=3)
  const pad=canvas.closest('#cameraPad')
  let nearby=[],street='',labelX,labelZ,labelYaw,nearX,nearZ
@@ -33,6 +34,7 @@ export function miniMap(canvas,city,data,mountainRoads,waterfalls=[],streamsInWe
   const r=320/zoom
   g.fillStyle='#414f54'
   g.fillRect(x-r-1,z-r-1,2*r+2,2*r+2)
+  if(elbrusMap?.image&&inElbrus(x,z))drawElbrus(g,elbrusMap.image)
   g.lineJoin=g.lineCap='round'
   function layer(rows,index,color,width=0){
    g.beginPath()
@@ -86,16 +88,21 @@ export function miniMap(canvas,city,data,mountainRoads,waterfalls=[],streamsInWe
   last=t
   const zoom=160/radius
   if(!scale||abs(zoom/scale-1)>.25||hypot(cx-x,cz-z)*scale>98)paint(x,z,zoom)
-  if(driver){
+  if(driver?.show){
    const name=currentStreet(driver.x,driver.z,yaw)
    if(name!==undefined)driver.show(name)
   }else labelX=undefined
-  const route=driver?.route
+  const route=driver?.route,trail=driver?.trail
   if(previous&&previous[0]===x&&previous[1]===z&&previous[2]===yaw&&previous[3]===zoom&&previous[4]===route)return
   previous=[x,z,yaw,zoom,route]
   ctx.setTransform(1,0,0,1,160,160)
   ctx.save();ctx.rotate(yaw);ctx.scale(zoom/scale,zoom/scale)
   ctx.drawImage(tile,(cx-x)*scale-320,(cz-z)*scale-320)
+  if(trail){
+   ctx.beginPath()
+   for(const [u,v] of trail.points)ctx.lineTo((u-x)*scale,(v-z)*scale)
+   ctx.lineWidth=4*scale/zoom;ctx.strokeStyle='#ffce7e';ctx.stroke()
+  }
   if(route?.parts.length){
    const {parts,cursor,along}=route
    let i=cursor

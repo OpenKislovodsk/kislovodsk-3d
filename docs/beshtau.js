@@ -1,4 +1,4 @@
-import {octBaths} from './oct-baths.js?v=1'
+import {octBaths} from './oct-baths.js?v=2'
 // Западная сторона у Нарзанной галереи. Местные оси вдоль витрин и на улицу.
 const white='#fff6df',frame='#593e32',glass='#405668',iron='#292a2e',slate='#756e65'
 function windowBay(p,x,y,z){

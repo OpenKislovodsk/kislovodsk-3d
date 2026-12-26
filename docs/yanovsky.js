@@ -79,7 +79,6 @@ export function yanovsky(art,h){
  }
  side(-450,156,-456,146,2,'#decbac')
  side(-446,142,-425,177,3,'#e8cd88')
- side(-375,63,-395,70,3,'#eadbad')
  const shop=at(-385,66.5,-.337)
  shop.sign(0,3.01,.55,4,.69,'СЕРЖ',trim,'#694446')
  const gate=at(-434,84)

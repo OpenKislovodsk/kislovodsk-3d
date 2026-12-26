@@ -34,6 +34,11 @@ export function paintBirch(c,r,real){
  line([-426,-290,-426,-269],4.8,asphalt)
  line([-352,78,-335,96],5.25,asphalt)
  line([-391,29,-376,39],6,'#cec0ac')
+ // Въезд за аркадой и площадка со стороны гостиницы.
+ c.fillStyle='#c1b8a9'
+ c.beginPath()
+ for(const [x,z] of [[-388,18],[-363,18],[-357,12],[-348,16],[-354,23],[-367,43],[-376,38],[-371,34],[-388,24]])c.lineTo(x,z)
+ c.closePath();c.fill()
  const zig=[]
  for(let i=0;i<11;i++)zig.push(-426+(i%2)*1.86,-289+i*1.86)
  line(zig,.18,'#ecc037')
@@ -102,6 +107,49 @@ function arcade(at){
  gate.box(0,.57,0,.4,1.36,.38,'#e48735')
  gate.box(2,1.14,0,4.16,.12,.12,white)
  for(let i=0;i<5;i++)gate.box(.6+i*.75,1.14,0,.34,.13,.13,'#b63331')
+}
+function parkHotel(at){
+ const p=at(-381,6),plaster='#e3c192',trim='#f4e6cc',roof='#46464b'
+ p.box(0,4.6,0,32,11.2,24,plaster)
+ for(const y of [.45,3.38,6.75,10.1])p.box(0,y,0,32.35,.23,24.35,trim)
+ p.part('mansard',0,11.46,0,32.6,2.6,24.6,roof)
+ p.part('pyr',0,13.54,0,21.7,1.6,16.4,roof)
+ for(const side of [0,1,2,3]){
+  const front=side%2===0,face=p.frame(0,0,0,side*PI/2)
+  const z=front?12:16
+  const count=front?9:7
+  for(let i=0;i<count;i++){
+   const x=(i-(count-1)/2)*3.28
+   for(const y of [1.81,5.1,8.45]){
+    face.box(x,y,z,1.84,2.47,.23,trim)
+    face.box(x,y,z+.13,1.51,2.14,.11,glass)
+    face.box(x,y,z+.21,.07,2.14,.07,trim)
+    face.box(x,y+.45,z+.21,1.49,.06,.07,trim)
+    if(y>2&&i%2===1){
+     face.box(x,y-1.16,z+.7,2.65,.18,1.48,trim)
+     for(let j=-5;j<=5;j++)face.box(x+j*.24,y-.59,z+1.4,.045,.96,.045,iron)
+     face.box(x,y-.1,z+1.4,2.55,.07,.08,iron)
+     for(const s of [-1,1])face.box(x+s*1.23,y-.1,z+.71,.07,.07,1.4,iron)
+    }
+   }
+   if(i%2===1){
+    face.box(x,11.56,z-1.1,1.65,1.83,1.7,trim)
+    face.box(x,11.55,z-.21,1.21,1.46,.12,glass)
+    face.part('pyr',x,12.9,z-1.1,2.08,1,2.1,roof)
+   }
+  }
+ }
+ const corner=p.frame(13,0,9.1)
+ corner.cyl(0,10.96,0,6.1,3.1,plaster)
+ for(let i=0;i<8;i++)corner.frame(0,0,0,i*PI/4).box(0,11,3.01,1.25,1.9,.15,glass)
+ corner.cyl(0,12.6,0,6.55,.22,trim)
+ corner.part('spire',0,14.72,0,6.74,4.1,roof)
+ corner.cyl(0,17.1,0,.09,1.1,iron)
+ for(const [x,z] of [[-355,19],[-350,23],[-352,30]]){
+  const tree=at(x,z)
+  tree.cyl(0,1.55,0,.34,3.1,'#665641')
+  for(let i=0;i<4;i++)tree.part('spire',0,3.9+i*1.7,0,4.8-i*.84,5.1-i*.46,4.8-i*.84,'#315443')
+ }
 }
 function dining(at){
  const p=at(-336,105,-2.35)
@@ -198,6 +246,7 @@ export function birchWalk(art,height,r){
  rail(-422,-176,-423,-157,true)
  stop(at)
  arcade(at)
+ parkHotel(at)
  dining(at)
  each(r,(id,i,l,pos,a,x,z)=>{
   if(z< -289||z>=100)return

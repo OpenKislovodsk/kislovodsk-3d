@@ -1,4 +1,4 @@
-import {airRadio} from './air-radio.js?v=1'
+import {airRadio} from './air-radio.js?v=2'
 import {t} from './language.js?v=3'
 const {min,max,hypot,sin,cos}=Math
 const unit=v=>max(0,min(1,v))
@@ -30,6 +30,7 @@ export function citySound($){
  const storage='openkislovodsk.audio.v1',prefs={},buffers=new Map(),voices=new Map()
  const dispatch=airRadio($('#airRadio'))
  let station,radioStatus,radioPaused,pausedAt=0
+ let radioVolume,radioSlider
  let saved={},ctx,output,last=-Infinity,shown=true,cryAt=-Infinity,diving=false
  try{saved=JSON.parse(localStorage.getItem(storage))||{}}catch{}
  const level=id=>prefs[id].on?prefs[id].volume/100:0
@@ -65,6 +66,7 @@ export function citySound($){
   slider.value=saved[id]?.volume??value
   function sync(){
    prefs[id]={on:toggle.checked,volume:slider.valueAsNumber}
+   if(id==='radio'&&radioVolume)radioVolume(slider.value)
    row.lastChild.textContent=slider.value+'%'
    slider.setAttribute('aria-valuetext',slider.value+'%')
   }
@@ -73,6 +75,7 @@ export function citySound($){
    sync();unlock();master()
    try{localStorage.setItem(storage,JSON.stringify(prefs))}catch{}
   }
+  if(id==='radio')radioSlider=slider
   $(id==='master'?'#masterSound':'#soundChannels').append(row)
  }
  for(const event of ['pointerdown','keydown','touchend','click'])window.addEventListener(event,unlock,{capture:true,passive:true})
@@ -118,7 +121,14 @@ export function citySound($){
     stereo=ctx.createStereoPanner()
     gain.connect(filter).connect(stereo).connect(output)
    }else gain.connect(output)
-   v={src,gain,stereo,start:ctx.currentTime}
+   let analyser,levels
+   if(id==='radio'&&ctx.createAnalyser){
+    analyser=ctx.createAnalyser()
+    analyser.fftSize=256
+    levels=new Uint8Array(analyser.frequencyBinCount)
+    gain.connect(analyser)
+   }
+   v={src,gain,stereo,analyser,levels,start:ctx.currentTime}
    voices.set(id,v)
    src.onended=()=>{if(voices.get(id)===v)voices.delete(id);src.disconnect();gain.disconnect();stereo?.disconnect()}
    if(id==='radio')src.start(0,pausedAt%buffer.duration)
@@ -172,6 +182,23 @@ export function citySound($){
  return {
   visibility,hoof,
   get audible(){return level('master')>0},
+  bindRadioVolume(input,output){
+   radioVolume=value=>{
+    input.value=value
+    output.textContent=value+'%'
+   }
+   radioVolume(radioSlider.value)
+   input.oninput=()=>{
+    radioSlider.value=input.value
+    radioSlider.dispatchEvent(new Event('input',{bubbles:true}))
+   }
+  },
+  radioLevels(){
+   const v=voices.get('radio')
+   if(!v?.analyser||!level('master')||!level('radio'))return
+   v.analyser.getByteFrequencyData(v.levels)
+   return [1,3,6,11,18].map(i=>.15+.85*v.levels[i]/255)
+  },
   radio(channel,status,paused=false){
    const file=channel?'radio-'+channel:null
    const playing=voices.get('radio')
@@ -206,7 +233,7 @@ export function citySound($){
    fire()
   },
   due:t=>ctx?.state==='running'&&shown&&t-last>=90,
-  update(t,mode,speed,pos,yaw,agl,night,fleet,dive,inCabin){
+  update(t,mode,speed,pos,yaw,agl,night,fleet,dive,inCabin,approach){
    last=t
    const flight=inCabin&&(mode==='drone'||mode==='plane')?mode:null
    const volume=level('master')*level('dispatch')
@@ -215,13 +242,13 @@ export function citySound($){
     voices.get('dispatch').src.stop()
     voices.delete('dispatch')
    }
-   if(dispatch.update(t,flight,agl,volume))play('dispatch',.42)
+   if(dispatch.update(t,flight,agl,volume,approach))play('dispatch',.42)
    if(station&&!radioPaused&&mode==='niva'&&level('master'))play('radio',1)
    else if(voices.has('radio')){
     voices.get('radio').src.stop()
     voices.delete('radio')
    }
-   const signal=mode==='delorean'||mode==='niva'||mode==='moto'?'horn':mode==='bike'?'bell':mode==='horse'?'whinny':mode==='eagle'?'eagle':null
+   const signal=mode==='delorean'||mode==='niva'||mode==='moto'?'horn':mode==='bike'?'bell':(mode==='horse'||mode==='gunn')?'whinny':mode==='eagle'?'eagle':null
    if(pending?.id!==signal)pending=null
    if(pending)fire()
    if(signal==='whinny'&&level('master')&&level('whinny'))sample('whinny')
@@ -240,7 +267,7 @@ export function citySound($){
    play('birds',near*(1-night)*(.75-.6*travel))
    play('wind',air*min(1,.08+.65*travel+.18*unit(alt/300)+(dive ? .42:0)),.72+.57*travel+(dive ? .28:0))
    play('rotor',mode==='quad' ? .33:mode==='drone' ? .84:0,mode==='quad'?2.1+.44*travel:.94+.15*travel)
-   play('jet',mode==='plane' ? .72+.28*unit(speed/900):0,.77+.55*unit(speed/1050))
+   play('jet',mode==='plane' ? (approach?.stage==='parked'?.25:.72+.28*unit(speed/900)):0,.77+.55*unit(speed/1050))
    play('moto',mode==='moto' ? .47+.51*travel:0,.72+.78*travel)
    play('bike',mode==='bike'?unit(speed/6):0,.7+.7*unit(speed/30))
    play('steps',mode==='walk'?unit(speed/2):0,.77+.9*unit(speed/15))

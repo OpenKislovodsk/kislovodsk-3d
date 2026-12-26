@@ -24,7 +24,13 @@ export function insideFleetYard(x,z){
 
 const displayRow=[18,9.45,.9,-7.65,-16.2,-24.75,-33.3,-41.85,-50.4]
 const heavyRow=[50,42,34,26]
-const displayPriority=id=>isChineseCar(id)?2:yardAssets[id]?1:0
+const entranceOrder=['GAZ-66','niva','GAZ-24','Ikarus-280']
+function displayPriority(id){
+ const index=entranceOrder.indexOf(id)
+ if(index>=0)return entranceOrder.length+2-index
+ return isChineseCar(id)?2:yardAssets[id]?1:0
+}
+const displayOrder=([a],[b])=>displayPriority(b)-displayPriority(a)||a.localeCompare(b)
 const bayWidth=4.7,heavyBayLength=20.1
 const stripeHalfWidth=.055,displayBayHalfLength=3.3,heavyBayHalfWidth=2.1
 
@@ -50,8 +56,8 @@ export function fleetYardMarkings(){
 export function inspectionBays(models){
  const long=[],regular=[]
  for(const model of models)(model[1]>7?long:regular).push(model)
- regular.sort(([a],[b])=>displayPriority(b)-displayPriority(a)||a.localeCompare(b))
- long.sort(([a],[b])=>a.localeCompare(b))
+ regular.sort(displayOrder)
+ long.sort(displayOrder)
  return [
   ...long.map((model,i)=>{
    const [x,z]=yard((i%3-1)*heavyBayLength,heavyRow[Math.floor(i/3)])

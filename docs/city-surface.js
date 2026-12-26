@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js'
-import {terrainSurface} from './clearance.js?v=366'
+import {terrainSurface} from './clearance.js?v=521'
 
 // Keep the park at its native survey spacing even outside the moving
 // street texture. The rest of the city retains the original 40 m mesh.

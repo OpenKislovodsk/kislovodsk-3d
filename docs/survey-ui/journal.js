@@ -1,6 +1,7 @@
+import {inMap} from '../jily.js?v=35'
 import {estimate,weeklyGoal} from './estimate.js?v=2'
-import {samples,totals,newestFirst,progressRecords,panorama,view,format,reviewedObjects,objectView} from '../survey.js?v=6'
-import {surveyCategories,linkSurveyObjects,matchesSurveyCategory,prioritySurveyQueue,essentialSurveyObjects,surveyObjectSources} from '../survey-priority.js?v=2'
+import {samples,totals,newestFirst,progressRecords,panorama,googlePanorama,view,format,reviewedObjects,objectView} from '../survey.js?v=7'
+import {surveyCategories,linkSurveyObjects,matchesSurveyCategory,prioritySurveyQueue,essentialSurveyObjects,surveyObjectSources} from '../survey-priority.js?v=4'
 
 import {loadAirViews,airStatus} from '../survey-air.js?v=2'
 
@@ -207,7 +208,10 @@ function row(p){
   when.append(day.format(date),element('span','',clock.format(date)+(git?'*':'')))
  }
  const actions=element('div','actions')
- for(const [name,label,url] of [['box-3','В 3D',view(p)],['arrow-right-up','По улице',panorama(p)],['arrow-left-up','Обратно',panorama(p,180)]]){
+ const links=[['arrow-right-up','По улице',panorama(p)],['arrow-left-up','Обратно',panorama(p,180)],['arrow-right-up','Google',googlePanorama(p)]]
+ if(inMap(p.x,p.z)&&inMap(Math.round(p.x),Math.round(p.z)))links.unshift(['box-3','В 3D',view(p)])
+ else actions.append(element('small','','Вне зоны 3D'))
+ for(const [name,label,url] of links){
   const link=element('a')
   link.href=url
   link.target='_blank'

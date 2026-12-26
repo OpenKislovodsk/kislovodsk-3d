@@ -1,4 +1,4 @@
-import {railSouth,railStops} from './rail-data.js?v=4'
+import {railSouth,railStops} from './rail-data.js?v=5'
 import {podkumok} from './rail-corridor.js?v=4'
 import {minutkaCenter,minutkaPavilion,minutkaName} from './minutka.js?v=1'
 // Kislovodsk terminus, Minutka and the neighbouring carriage sidings.

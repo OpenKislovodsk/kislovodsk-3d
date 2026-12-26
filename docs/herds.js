@@ -1,5 +1,7 @@
 import * as T from './three.module.min.js'
+import {distantObjects} from './mountain-view.js?v=1'
 import {pastures} from './herd-sites.js?v=1'
+import {loadCharacter,character} from './characters.js?v=2'
 
 const {sin,cos,PI,hypot}=Math
 const kinds={
@@ -166,19 +168,35 @@ export function mountainHerds(scene,terrains){
    return mesh
   }
   const parts=[batch(torso),batch(head),batch(legs[0]),batch(legs[1]),batch(tail),batch(shadow,shade)]
-  batches.push({type,sites,parts,neck,body})
+  const group={type,sites,parts,neck,body}
+  batches.push(group)
+  if(typeof Image!=='undefined'&&typeof DecompressionStream!=='undefined'){
+   loadCharacter(type).then(asset=>{
+    if(!asset)return
+    group.rig=character(asset,count)
+    group.rig.mesh.name=kinds[type].name+' · близкий план'
+    group.rig.finish(0)
+    scene.add(group.rig.mesh)
+   })
+  }
  }
+ const distant=distantObjects(scene,'Стада · дальний план',pastures.reduce((n,p)=>n+p[6],0))
  let tick=-1
+ const coat=new T.Color(),white=new T.Color(0xffffff)
  return (time,eye,enabled)=>{
   const now=Math.floor(time*15)
   if(tick===now&&enabled)return
   tick=now
-  for(const {type,sites,parts,neck,body} of batches){
-   let index=0
+  for(const {type,sites,parts,neck,body,rig} of batches){
+   let index=0,near=0,shadows=0
    if(enabled)for(const site of sites){
-    if(hypot(site.x-eye.x,site.z-eye.z)>530)continue
+    const range=hypot(site.x-eye.x,site.z-eye.z)
+    if(range>6500)continue
     for(const {x,y,z,slope,scale,color,phase,graze,step} of site.animals){
-     if(Math.abs(y-eye.y)>260)continue
+     if(range>530||Math.abs(y-eye.y)>260){
+      if(Math.abs(y-eye.y)<6500)distant.add(x,y+kinds[type].size,z,color)
+      continue
+     }
      const wave=time*.43+phase
      const dip=graze?T.MathUtils.smoothstep(sin(wave*.42),-.85,.16):Math.max(0,sin(wave))*.27
      const pace=step?.5-.5*cos(time*.48+phase):0
@@ -188,40 +206,56 @@ export function mountainHerds(scene,terrains){
      root.quaternion.copy(slope)
      root.scale.setScalar(scale)
      root.updateMatrix()
-     for(let j=0;j<5;j++)parts[j].setColorAt(index,color)
-     parts[0].setMatrixAt(index,root.matrix)
-     for(const j of [2,3]){
-      local.position.set(0,kinds[type].leg,0)
-      local.rotation.set(j===2?stride:-stride,0,0)
+     const detail=rig&&range<115&&Math.abs(y-eye.y)<95
+     if(detail){
+      rig.mesh.setMatrixAt(near,root.matrix)
+      const tint=coat.copy(color).lerp(white,type==='horse'?.65:.89)
+      rig.mesh.setColorAt(near,tint)
+      const walking=step&&Math.abs(sin(time*.48+phase))>.18
+      const clip=walking?'walk':graze&&type!=='horse'?'graze':'idle'
+      const progress=walking?pace*(type==='sheep'?.7:.87):time*.17+phase
+      const gait=step?T.MathUtils.smoothstep(Math.abs(sin(time*.48+phase)),.08,.45):0
+      if(walking)rig.pose(near,'idle',time*.17+phase,clip,progress,gait)
+      else rig.pose(near,clip,progress)
+      near++
+     }else{
+      for(let j=0;j<5;j++)parts[j].setColorAt(index,color)
+      parts[0].setMatrixAt(index,root.matrix)
+      for(const j of [2,3]){
+       local.position.set(0,kinds[type].leg,0)
+       local.rotation.set(j===2?stride:-stride,0,0)
+       local.scale.set(1,1,1)
+       local.updateMatrix()
+       parts[j].setMatrixAt(index,matrix.multiplyMatrices(root.matrix,local.matrix))
+      }
+      local.position.set(0,neck[1],neck[0])
+      local.rotation.set(dip*(type==='horse'?1.95:1.21)+.045*sin(time*2+phase),.13*sin(wave),0)
       local.scale.set(1,1,1)
       local.updateMatrix()
-      parts[j].setMatrixAt(index,matrix.multiplyMatrices(root.matrix,local.matrix))
+      parts[1].setMatrixAt(index,matrix.multiplyMatrices(root.matrix,local.matrix))
+      local.position.set(0,kinds[type].size+.12,-body[2]*.92)
+      local.rotation.set(0,0,.27*sin(time*2.7+phase))
+      local.updateMatrix()
+      parts[4].setMatrixAt(index,matrix.multiplyMatrices(root.matrix,local.matrix))
+      index++
      }
-     local.position.set(0,neck[1],neck[0])
-     local.rotation.set(dip*(type==='horse'?1.95:1.21)+.045*sin(time*2+phase),.13*sin(wave),0)
-     local.scale.set(1,1,1)
-     local.updateMatrix()
-     parts[1].setMatrixAt(index,matrix.multiplyMatrices(root.matrix,local.matrix))
-     local.position.set(0,kinds[type].size+.12,-body[2]*.92)
-     local.rotation.set(0,0,.27*sin(time*2.7+phase))
-     local.updateMatrix()
-     parts[4].setMatrixAt(index,matrix.multiplyMatrices(root.matrix,local.matrix))
      local.position.set(0,.028,0)
      local.rotation.set(0,0,0)
      local.scale.set(body[0]*1.6,1,body[2]*1.18)
      local.updateMatrix()
-     parts[5].setMatrixAt(index,matrix.multiplyMatrices(root.matrix,local.matrix))
-     index++
+     parts[5].setMatrixAt(shadows++,matrix.multiplyMatrices(root.matrix,local.matrix))
     }
    }
+   rig?.finish(near)
    for(const mesh of parts){
-    mesh.visible=index>0
-    mesh.count=index
-    if(index){
+    mesh.count=mesh===parts[5]?shadows:index
+    mesh.visible=mesh.count>0
+    if(mesh.count){
      mesh.instanceMatrix.needsUpdate=true
      if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true
     }
    }
   }
+  distant.finish()
  }
 }

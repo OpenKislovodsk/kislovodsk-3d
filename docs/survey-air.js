@@ -1,4 +1,4 @@
-import {objectView} from './survey.js?v=6'
+import {objectView} from './survey.js?v=7'
 
 const base='https://yandex.com/maps/11062/kislovodsk/'
 const coord=value=>value.split(',').map(Number)

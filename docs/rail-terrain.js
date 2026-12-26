@@ -1,7 +1,7 @@
 import * as T from './three.module.min.js'
-import {roadMesh} from './jilyTerrain.js?v=28'
-import {village} from './gum.js?v=9'
-import {railNorth,railSouth,railYard,railPlatforms,railBridges,railCrossings,railHouses} from './rail-data.js?v=4'
+import {roadMesh} from './jilyTerrain.js?v=32'
+import {village} from './gum.js?v=12'
+import {railNorth,railSouth,railYard,railPlatforms,railBridges,railCrossings,railHouses} from './rail-data.js?v=5'
 import {terminalName,terminalPoint,terminalYaw,terminalPlatform,stationBuildings,platformHeight,railElevation} from './rail-corridor.js?v=4'
 
 const {atan2,hypot,PI}=Math
@@ -207,26 +207,48 @@ function station(art){
    for(const y of [1.05,5.16,9.77,10.45])wing.box(0,y,z,32.6,.32,.68,cream)
   }
   const portico=f.frame(0,0,side*10.5,side===1?0:PI)
-  portico.box(0,9.56,3.13,31,1.49,6.45,cream)
-  portico.box(0,10.28,3.1,32,.32,6.93,cream)
-  for(let i=-3;i<=3;i++){
-   const u=i*4.22
-   portico.box(u,3.21,.1,3.29,5.9,.28,cream)
-   portico.box(u,3.2,.32,2.9,5.55,.18,glass)
-   portico.box(u,3.2,.44,.12,5.54,.09,cream)
+  const white='#f5f2e9',bronze='#554e43'
+  // The deep semicircular colonnade wraps the entrance on both sides.
+  for(let i=0;i<7;i++){
+   const u=(i-3)*4.12
+   portico.box(u,3.42,.14,3.36,6.3,.28,white)
+   portico.box(u,3.44,.33,2.72,5.94,.18,glass)
+   portico.part('orb',u,6.41,.35,2.74,2.74,.22,glass)
+   portico.box(u,3.2,.48,.12,5.64,.09,white)
+   portico.box(u,5.61,.48,2.74,.14,.08,white)
   }
-  for(let i=0;i<8;i++){
-   const u=(i-3.5)*4.05
-   portico.cyl(u,4.65,5.65,.88,8.5,cream)
-   for(const y of [.46,1,8.46,8.82])portico.box(u,y,5.65,1.2,.29,1.2,cream)
+  const entry=portico.frame(0,0,.6,0)
+  for(let i=0;i<=16;i++){
+   const a=(i-8)*PI/16
+   const col=entry.frame(14.94*Math.sin(a),0,14.94*Math.cos(a),a)
+   col.cyl(0,4.99,0,.85,8.94,white)
+   col.cyl(0,.46,0,1.12,.79,'#a0988a')
+   col.box(0,9.5,0,1.25,.57,1.28,white)
+   col.box(0,9.81,0,1.42,.12,1.45,white)
+   if(i===16)continue
+   const arc=entry.frame(15*Math.sin(a+PI/32),0,15*Math.cos(a+PI/32),a+PI/32)
+   for(const [y,h,w,d,color] of [[9.98,.32,3.1,1.84,white],[10.64,1,3.09,1.62,'#e5e2d7'],[11.25,.27,3.2,2.15,white]]){
+    arc.box(0,y,0,w,h,d,color)
+   }
+   arc.box(0,11.34,-6.84,3.03,.37,13.99,'#dad8d0')
+   for(let j=0;j<4;j++)arc.box((j-1.5)*.72,10.79,.85,.34,.43,.15,white)
   }
-  for(let i=0;i<5;i++)portico.box(0,.14+i*.135,8.8-i*.53,31,.21,1.04,'#bbb3a6')
+  for(let i=0;i<5;i++)portico.box(0,.08+i*.12,15.9-i*.58,30,.2,1.14,'#bdb6a6')
+  for(const [u,text] of [[-5.4,'МИНЕРАЛЬНЫЕ'],[6.8,'ВОДЫ']]){
+   const a=u/15
+   const sign=entry.frame(15*Math.sin(a),0,15*Math.cos(a),a)
+   sign.sign(0,12.52,.8,text==='ВОДЫ'?6.2:12.2,1.6,text,'#235575','#f1f1ec')
+  }
+  const monument=entry.frame(0,0,7,0)
+  monument.box(0,.38,0,3.52,.76,3.52,'#756861')
+  monument.box(0,1.78,0,2.28,2.12,2.28,'#865443')
+  monument.box(0,2.94,0,2.65,.24,2.65,'#a4896d')
+  monument.part('orb',0,3.62,0,1.15,1.28,1.57,bronze)
+  monument.part('orb',0,4.29,.22,.62,.81,.6,bronze)
   for(const k of [-1,1]){
-   portico.rod(0,14.1,6.23,15.6*k,10.35,6.23,.49,cream)
-   portico.rod(0,13.49,6.23,14.5*k,10.05,6.23,.16,cream)
+   monument.box(k*.95,4.36,0,1.82,.36,.76,bronze,0,k*.82)
+   monument.box(k*1.86,5.27,0,.85,.21,.74,bronze,0,k*.68)
   }
-  for(let i=0;i<14;i++)portico.box(0,10.49+i*.24,5.93,30-i*2.1,.25,.58,'#f4e4bc')
-  portico.sign(0,9.6,6.46,20.8,1.23,'МИНЕРАЛЬНЫЕ ВОДЫ','#a93929',cream)
  }
  f.part('pyr',0,13.32,0,36,3.8,22,olive)
  f.cyl(0,15.05,0,10,2.65,cream)
@@ -238,9 +260,9 @@ function station(art){
   q.cyl(.8,17.36,4.6,.25,3.92,cream)
  }
  f.cyl(0,19.21,0,10,.49,cream)
- f.part('ringRoof',0,20.32,0,10.1,3.62,10.1,olive)
+ f.part('ringRoof',0,20.32,0,10.1,3.62,10.1,'#899093')
  f.cyl(0,22.7,0,1.43,1.94,cream)
- f.cyl(0,25.3,0,.19,5.12,'#bea475')
+ f.part('spire',0,25.3,0,1.88,5.12,1.88,'#aaa99d')
  f.part('orb',0,27.82,0,.57,.57,.57,'#d3ae4d')
  art.identify(null)
 }

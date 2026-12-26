@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js'
-import {delorean} from './delorean.js?v=250'
+import {delorean} from './delorean.js?v=521'
 
 const {sin,cos,hypot,PI}=Math,{smoothstep:smooth,lerp,clamp}=T.MathUtils
 export const garageId=4298
@@ -75,6 +75,12 @@ export function timeCar(scene,home,ground,wallHeight=()=>-Infinity){
    arrival=0;takeoff=null;previous=null;goal=zoom=1
    load();park();model.body.visible=true
    return {...home,turnFov:58,lens:1}
+  },
+  resume(view){
+   if(!origin)return
+   arrival=1
+   takeoff=3
+   zoom=goal=view?.driver?0:1
   },
   exit(cam){
    if(!origin)return

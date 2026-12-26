@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js'
-import {cityParts} from './tiles.js?v=212'
+import {cityParts} from './tiles.js?v=521'
 import {PackedValues} from './packed-values.js?v=1'
 const {cos,sin,PI,floor,hypot,max,min}=Math
 // Small architectural parts are batched by neighbourhood, material and level of detail.

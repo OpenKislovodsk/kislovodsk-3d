@@ -61,6 +61,7 @@ addLabels(`
 Нижняя Ермоловка|Nizhnyaya Yermolovka|下叶尔莫洛夫卡|Nijnyaya Yermolovka
 Нижний Архыз|Nizhny Arkhyz|下阿尔赫兹|Nijni Arhız
 Архыз|Arkhyz|阿尔赫兹|Arhız
+Софийские водопады|Sofia Waterfalls|索菲亚瀑布|Sofya Şelaleleri
 Долина Большого Зеленчука|Bolshoy Zelenchuk Valley|大泽连丘克河谷|Büyük Zelençuk Vadisi
 Романтик|Romantik|罗曼季克|Romantik
 Лунная Поляна|Lunnaya Polyana|月亮林间空地|Lunnaya Polyana
@@ -235,6 +236,10 @@ addLabels(`
 Церковь Покрова Пресвятой Богородицы|Church of the Protection of the Mother of God|圣母庇护教堂|Meryem Ana’nın Koruması Kilisesi
 Храм Александра Невского|Alexander Nevsky Church|亚历山大·涅夫斯基教堂|Aleksandr Nevski Kilisesi
 Храм Георгия Победоносца|St George the Victorious Church|胜利者圣乔治教堂|Muzaffer Aziz Yorgi Kilisesi
+Мечеть · Белореченский|Belorechensky Mosque|别洛列琴斯基清真寺|Beloreçenski Camii
+Мечеть · Индустрия|Industriya Mosque|因杜斯特里亚清真寺|İndustriya Camii
+Церковь христиан адвентистов седьмого дня|Seventh-day Adventist Church|基督复临安息日会教堂|Yedinci Gün Adventist Kilisesi
+Часовня святителя Николая Чудотворца|Chapel of St Nicholas|圣尼古拉小教堂|Aziz Nikola Şapeli
 Храм святой равноапостольной Нины|Church of St Nino|圣尼诺教堂|Azize Nino Kilisesi
 Часовня Пантелеимона при санатории «Луч»|St Panteleimon Chapel at Luch Health Resort|卢奇疗养院圣潘捷列伊蒙小堂|Luç Kaplıca Tesisindeki Aziz Panteleimon Şapeli
 Часовня иконы Божией Матери «Скоропослушница»|Chapel of the Quick to Hear Icon|垂听祈祷圣母圣像小堂|Duaları Çabuk Duyan Meryem İkonası Şapeli
@@ -268,6 +273,12 @@ addLabels(`
 Городская больница|City Hospital|市立医院|Şehir Hastanesi
 Детская больница|Children’s Hospital|儿童医院|Çocuk Hastanesi
 Курортная больница|Resort Hospital|疗养区医院|Kaplıca Hastanesi
+Санаторий «Колос»|Kolos Sanatorium|科洛斯疗养院|Kolos Sanatoryumu
+Летний корпус|Summer wing|夏季楼|Yazlık bina
+Торговый павильон за поликлиникой|Shops behind the clinic|诊所后方的商铺|Poliklinik arkasındaki mağazalar
+Павильон у «Лавки чудес»|Pavilion near the Wonder Shop|奇迹商店旁的商亭|Harikalar Dükkânı yanındaki pavyon
+Дом Калинкина|Kalinkin House|卡林金故居|Kalinkin Evi
+Почта России|Russian Post|俄罗斯邮政|Rusya Postası
 Курортная поликлиника|Resort Clinic|疗养区门诊部|Kaplıca Polikliniği
 Свято-Никольская классическая гимназия|St Nicholas Classical School|圣尼古拉古典中学|Aziz Nikolaos Klasik Lisesi
 Мебельная фабрика «Биштау»|Bishtau Furniture Factory|比什套家具厂|Biştau Mobilya Fabrikası
@@ -361,6 +372,11 @@ addLabels(`
 Место, где стоял дом Е. А. Хостатовой (двоюродной бабушки Лермонтова)|Site of the house of E. A. Khostatova, Lermontov’s great-aunt|莱蒙托夫姨祖母霍斯塔托娃故居旧址|Lermontov’un büyük teyzesi E. A. Hostatova’nın evinin eski yeri
 Хранители парка|Guardians of the Park|公园守护者|Parkın Koruyucuları
 Мостик «Дамский каприз»|Lady’s Whim Bridge|女士的奇想桥|Hanımefendinin Kaprisi Köprüsü
+Баба-яга · Комсомольский парк|Baba Yaga · Komsomol Park|芭芭雅嘎雕像 · 共青团公园|Baba Yaga · Komsomol Parkı
+Кафе «Под самолётом»|Under the Plane Café|飞机下咖啡馆|Uçağın Altında Kafe
+Форелевый племенной завод|Trout hatchery|鳟鱼养殖场|Alabalık çiftliği
+Боргустан · вышки связи|Borgustan · communications towers|博尔古斯坦通信塔|Borgustan · iletişim kuleleri
+Новое озеро · Подкумок|New Lake · Podkumok|新湖 · 波德库莫克|Yeni Göl · Podkumok
 Комсомольский парк|Komsomol Park|共青团公园|Komsomol Parkı
 Руины бассейна|Swimming Pool Ruins|游泳池遗址|Havuz Kalıntıları
 Музей Солженицына|Solzhenitsyn Museum|索尔仁尼琴博物馆|Soljenitsin Müzesi
@@ -685,7 +701,7 @@ Moкрaя Бaлкa|Mokraya Balka Ravine|莫克拉亚巴尔卡峡谷|Mokraya Balk
 
 const chineseStreets = new Map(Object.entries({
  '1-й Солнечный':'第一阳光', '2-й Солнечный':'第二阳光', '3-й Солнечный':'第三阳光', '2-й Зеленогорский':'第二绿山',
- Абрикосовая:'杏树', Авиации:'航空', Аджарская:'阿扎尔', Аланасенко:'阿拉纳先科', 'Алексея Реброва':'阿列克谢·列布罗夫',
+ Абрикосовая:'杏树', Авиации:'航空', Аджарская:'阿扎尔', Аланасенко:'阿拉纳先科', Апанасенко:'阿帕纳先科', 'Алексея Реброва':'阿列克谢·列布罗夫',
  Аликоновская:'阿利科诺夫斯卡亚', Аллейный:'林荫', Анджиевского:'安吉耶夫斯基', Артёма:'阿尔乔姆',
  Бассейная:'泳池', Безымянная:'无名', Белоглинская:'别洛格林斯卡亚', Белореченская:'别洛列琴斯卡亚',
  Белорусская:'白俄罗斯', Березовская:'别列佐夫斯卡亚', Берёзовая:'白桦', 'Богдана Хмельницкого':'博格丹·赫梅利尼茨基',

@@ -1,6 +1,52 @@
 // Street fronts and walled gardens on the southern run of Katykhina.
 // Wall heights and additional storeys are estimates from street views.
+// The developer's site plan shows a three-level garage with a sports
+// terrace in the gap between the five blocks. Footprint is approximate.
+function pechorinCourt(art,height){
+ const x=-2322,z=1877,base=height(x,z)
+ const p=art.place(x,base,z,-.38)
+ const stone='#d7d5ce',steel='#52606a',shade='#303e46'
+ art.level('public',1050)
+ art.identify('ЖК «Печорин» · паркинг')
+ p.box(0,3.3,0,26,13.2,24,stone)
+ for(let side=0;side<4;side++){
+  const w=side%2?24:26
+  const wall=p.frame(0,0,0,side*Math.PI/2).frame(0,0,side%2?13:12)
+  for(let j=0;j<3;j++){
+   const y=1.56+j*3.3
+   wall.box(0,y,.09,w-.8,2.14,.21,shade)
+   for(let k=-3;k<=3;k++)wall.box(k*w/7,y,.24,.38,2.4,.42,stone)
+   wall.box(0,y+1.28,.37,w,.41,.95,stone)
+  }
+  wall.box(0,10.82,0,w+.12,1.58,.29,steel)
+  for(let k=-6;k<=6;k++)wall.box(k*w/13,11.93,.02,.12,2,.12,steel)
+  wall.box(0,12.9,.02,w,.14,.14,steel)
+ }
+ p.box(0,10,0,26.3,.35,24.3,'#acb2ac')
+ p.box(-3.25,10.21,0,16,.08,19,'#55836f')
+ for(const s of [-1,1]){
+  p.box(-3.25,10.27,s*9.2,15.65,.04,.11,'#faf5e5')
+  p.box(-3.25+s*7.7,10.27,0,.11,.04,18.4,'#faf5e5')
+  p.box(-3.25,11.62,s*8.8,.15,2.8,.15,steel)
+  p.box(-3.25,12.86,s*8.64,1.7,.97,.09,stone)
+ }
+ p.box(-3.25,10.27,0,15.52,.04,.11,'#faf5e5')
+ for(const z of [-6,5]){
+  p.box(8,10.93,z,4.1,.21,2.25,'#537184')
+  p.box(8,11.2,z,4.1,.36,.08,steel)
+  for(const side of [-1,1])p.box(8+side*1.58,10.51,z,.19,.9,1.54,steel)
+ }
+ for(const [x,z] of [[-2351,1938],[-2341,1956],[-2330,1972],[-2294,1982],[-2279,1988],[-2202,1970]]){
+  const f=art.place(x,height(x,z),z)
+  f.cyl(0,1.41,0,.17,2.82,'#756347')
+  f.part('hedge',0,3.36,0,2.85,3.12,2.86,'#547340')
+  f.part('hedge',0,4.64,0,1.5,2.25,1.76,'#628152')
+ }
+ art.identify(null)
+}
+
 export function katWest(art,height,r,p,b){
+ pechorinCourt(art,height)
  const {hypot,atan2,PI,ceil,round}=Math
  const a=r[454][2],ivory='#ece3ce',sand='#d7b983',glass='#51606a',iron='#514e4b',rock='#978674'
  art.level('land',485)

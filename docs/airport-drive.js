@@ -1,6 +1,6 @@
-import {cars} from './garage.js?v=379'
-import {airportYaw,rentalPlaces,returnPlaces,returnWalk,returnYaw,airportGuide} from './airport.js?v=5'
-import {guidedBus} from './walk.js?v=383'
+import {cars} from './garage.js?v=395'
+import {airportPoint,airportYaw,rentalPlaces,returnPlaces,returnWalk,returnYaw,airportGuide} from './airport.js?v=7'
+import {guidedBus} from './walk.js?v=389'
 import {distance,t,language} from './language.js?v=2'
 
 const labels=new Map([
@@ -22,7 +22,16 @@ export function airportDrive(garage,parking,nearCars,view,travel,stop){
   const car=cars[i]
   return {x,z,car,slot:i,yaw:airportYaw,model:[car.file,...car.spec.slice(1)],inspection:true,parked:true}
  })
- parking.fillInspection(slots.map(car=>({...car,rental:car})))
+ const parked=[]
+ for(const [left,right] of [[16,60],[104,133]])for(let u=left+3;u<right-2;u+=2.7){
+  for(const v of [40,63]){
+   if(Math.round(u+v)%3===0)continue
+   const [x,z]=airportPoint(u,v)
+   const car=cars[parked.length%4]
+   parked.push({x,z,yaw:airportYaw+(v===40?Math.PI:0),model:[car.file,...car.spec.slice(1)],inspection:true,parked:true})
+  }
+ }
+ parking.fillInspection([...slots.map(car=>({...car,rental:car})),...parked])
  const returned=new Set()
  let trip,selected,loading=false
  const nearby=(car,{X,Z})=>Math.hypot(X-car.x,Z-car.z)<6.2
@@ -115,5 +124,17 @@ export function airportDrive(garage,parking,nearCars,view,travel,stop){
  }
  exit.textContent=caption('Выйти из машины')
  exit.onclick=park
- return {update,start,cancel,pick,stop(){if(trip)trip.guide.auto=false},get trip(){return trip}}
+ function resume(data){
+  const car=slots[data?.slot]
+  if(!car||car.car!==garage.car||!Number.isInteger(data.bay)||!returnPlaces[data.bay])return
+  const guide=airportGuide(car.slot,data.bay)
+  if(!Number.isFinite(data.along)||data.along<0||data.along>guide.route.len)return
+  guide.along=data.along
+  guide.manual=data.manual===true
+  guide.finished=data.finished===true
+  car.taken=true
+  trip={car,guide,starting:false}
+  return guide
+ }
+ return {update,start,cancel,pick,resume,stop(){if(trip)trip.guide.auto=false},get trip(){return trip}}
 }

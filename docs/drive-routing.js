@@ -66,9 +66,9 @@ export function driveNetwork(cityRoutes,roads,vehicleWidth=2){
   if(footOnly||(road?.w??6)<vehicleWidth+.6)continue
   for(const {x,z,dx,dz,start,end} of line)add(x,z,x+dx*(end-start),z+dz*(end-start),name,one)
  }
- for(const [width,name,line] of roads){
+ for(const [width,name,line,one=false] of roads){
   if(width<vehicleWidth+.6)continue
-  for(let i=2;i<line.length;i+=2)add(line[i-2],line[i-1],line[i],line[i+1],name,false)
+  for(let i=2;i<line.length;i+=2)add(line[i-2],line[i-1],line[i],line[i+1],name,one)
  }
  // Short gaps at the edges of the same asphalt junction, and the join
  // between the urban and regional surveys on the outbound carriageway.

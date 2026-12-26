@@ -1,6 +1,6 @@
-import {roadPainter} from './road-paint.js?v=212'
+import {roadPainter} from './road-paint.js?v=554'
 
-import {mipChain} from './road-mips.js?v=212'
+import {mipChain} from './road-mips.js?v=521'
 const on={},buffers=new Map()
 let paint
 function texture(size){

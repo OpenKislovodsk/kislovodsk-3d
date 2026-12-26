@@ -35,7 +35,10 @@ export function crowd(scene,mobile,models){
  geometry.setAttribute('position',position)
  geometry.setAttribute('color',color)
  geometry.setIndex(index)
- const material=new T.MeshStandardMaterial({flatShading:true,vertexColors:true,roughness:.88})
+ const normals=new T.BufferAttribute(new Float32Array(limit*3),3)
+ normals.setUsage(T.DynamicDrawUsage)
+ geometry.setAttribute('normal',normals)
+ const material=new T.MeshLambertMaterial({vertexColors:true})
  const mesh=new T.Mesh(geometry,material)
  mesh.name='Пешеходы · Quaternius'
  mesh.frustumCulled=false
@@ -79,7 +82,24 @@ export function crowd(scene,mobile,models){
  function finish(){
   mesh.visible=used>0
   geometry.setDrawRange(0,faces)
-  if(used)for(const a of [position,color,index]){
+  if(used){
+   const n=normals.array,p=position.array,ix=index.array
+   n.fill(0,0,used*3)
+   for(let i=0;i<faces;i+=3){
+    const a=ix[i]*3,b=ix[i+1]*3,c=ix[i+2]*3
+    const x=p[b]-p[a],y=p[b+1]-p[a+1],z=p[b+2]-p[a+2]
+    const u=p[c]-p[a],v=p[c+1]-p[a+1],w=p[c+2]-p[a+2]
+    const nx=y*w-z*v,ny=z*u-x*w,nz=x*v-y*u
+    n[a]+=nx;n[a+1]+=ny;n[a+2]+=nz
+    n[b]+=nx;n[b+1]+=ny;n[b+2]+=nz
+    n[c]+=nx;n[c+1]+=ny;n[c+2]+=nz
+   }
+   for(let i=0;i<used*3;i+=3){
+    const d=Math.hypot(n[i],n[i+1],n[i+2])||1
+    n[i]/=d;n[i+1]/=d;n[i+2]/=d
+   }
+  }
+  if(used)for(const a of [position,color,index,normals]){
    a.clearUpdateRanges()
    a.addUpdateRange(0,a===index?faces:used*3)
    a.needsUpdate=true

@@ -1,4 +1,5 @@
-import {drone} from './drone.js?v=230'
+import {drone} from './drone.js?v=521'
+import {top} from './flight-control.js?v=5'
 import {MathUtils} from './three.module.min.js'
 
 const {min,max,sin,cos,abs,atan2,hypot,ceil}=Math
@@ -54,7 +55,7 @@ export function timeDrive({camera,pilot,attitude},ground,blocked,clearance){
   controls.kph=min(pilot.kph,approach?roadLimit+(airLimit-roadLimit)*smoothstep(agl,2.5,18):airLimit)
   fly.move({...input,right:0,lift:0,turn,velocity:[-turn/dt,...input.velocity.slice(1)],target:[-turn/dt,...input.target.slice(1)]})
   p.road=false
-  p.y=min(42000000,p.y+lift*min(airLimit/3.6,(lift>0?4:2)+agl*.85))
+  p.y=min(top,p.y+lift*min(airLimit/3.6,(lift>0?4:2)+agl*.85))
   if(!approach)return
   const view=camera.read(),heading=view.yaw
   const dx=p.x-x,dz=p.z-z,steps=max(1,ceil(hypot(dx,dz)/.75))

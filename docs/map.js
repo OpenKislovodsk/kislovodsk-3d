@@ -1,7 +1,7 @@
-import {addResortPlan} from './resort-roads.js?v=3'
-import {addMaraPlan} from './mara.js?v=6'
+import {addResortPlan} from './resort-roads.js?v=4'
+import {addMaraPlan} from './mara.js?v=7'
 import {addRailPlan,isStationQuery} from './rail-corridor.js?v=4'
-import {roadLabels,airportName} from './airport.js?v=5'
+import {roadLabels,airportName} from './airport.js?v=7'
 import {airportOutlines,monasteryOutlines} from './airport-data.js?v=1'
 import {minutkaName,minutkaCenter,minutkaAlias,minutkaApproach} from './minutka.js?v=1'
 import {fallTrail,fallStreams} from './karakaya.js?v=1'
@@ -17,15 +17,19 @@ import {castleWater} from './castleGorge.js?v=2'
 import {birchChannel} from './birchWalk.js?v=2'
 import {yanChannel} from './yanovsky.js?v=2'
 import {streams as khasautStreams,houses as khasautHouses} from './khasaut-data.js?v=2'
-import {khasautRoad,khasautStreets,gumRoad,clampMap,road,plateauRoad,plateauPaths,registerJily,honeyRoad} from './jily.js?v=30'
-import {translatePlace} from './place-languages.js?v=23'
-import {houseLabel,localityAt,streetGroups,withLocality} from './locality.js?v=4'
-import {houseIndex,loadHouseAddresses} from './house-addresses.js?v=2'
-import {t,language,distance} from './language.js?v=2'
+import {registerResortFeatures} from './resort-features.js?v=6'
+import {registerElbrus,drawElbrus,inElbrus} from './elbrus-places.js?v=4'
+import {khasautRoad,khasautStreets,gumRoad,clampMap,road,plateauRoad,plateauPaths,registerJily,honeyRoad} from './jily.js?v=35'
+import {translatePlace} from './place-languages.js?v=25'
+import {houseLabel,localityAt,streetGroups,withLocality,gpsSearch} from './locality.js?v=5'
+import {houseIndex,loadHouseAddresses} from './house-addresses.js?v=7'
+import {prepareBoulevard} from './boulevard-buildings.js?v=1'
+import {t,language,distance} from './language.js?v=12'
 import {northPins} from './industrial.js?v=5'
-import {prepareDistrict,districtPins} from './district-fronts.js?v=5'
-import {prepareAddresses} from './address-buildings.js?v=10'
-import {registerChurches} from './churches.js?v=4'
+import {prepareDistrict,districtPins} from './district-fronts.js?v=9'
+import {sedloDuplicates} from './sedlogorskaya.js?v=2'
+import {prepareAddresses} from './address-buildings.js?v=11'
+import {registerChurches} from './churches.js?v=5'
 import {loadBuildingCoverage,applyBuildingCoverage} from './building-coverage.js?v=1'
 import {addFlatBlocks} from './city-corrections.js?v=207'
 import {addAtlasBuildings,addGastello} from './atlasBuildings.js?v=4'
@@ -54,6 +58,7 @@ const svg=k=>'<svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"
 document.querySelectorAll('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',svg(el.dataset.icon)))
 let streets,streetsRaw,visibleHomes=[],visibleRoads=[],houseNames,houseSearch=[]
 const hint=$('#objectHint')
+let elbrusImage
 let W,H,dpr,X,Y,S,tilt=true,chosen=-1,places=[],data,queued=false,markers=[],timer
 const clamp=(v,l,h)=>Math.max(l,Math.min(v,h)),cx=()=>W/2+(mobile.matches||$('aside').classList.contains('hide')?0:160),cy=()=>H*.54,sy=()=>S*(tilt?.68:1)
 function resize(){
@@ -115,7 +120,7 @@ function select(i,point){
  if(mobile.matches){fold(true);$('input').blur()}
  list();request()
 }
-const norm=v=>v.toLowerCase().replaceAll('i̇','i').replaceAll('ё','е').replaceAll('·',' ').replace(/["«»,.]/g,'').replace(/\s+/g,' ').trim()
+const norm=v=>v.toLowerCase().replaceAll('i̇','i').replaceAll('ё','е').replaceAll('·',' ').replace(/["«»,.]/g,'').replace(/\s+/g,' ').trim().replace(/(?:а?панасенко|аланасенко)/g,'апанасенко')
 function list(){
  const q=norm($('input').value),box=$('#results')
  box.replaceChildren()
@@ -123,6 +128,14 @@ function list(){
  title.textContent=t(q?'Результаты':'Интересные места')
  box.append(title)
  if(!places.length)return
+ const gps=gpsSearch($('input').value,streetsRaw)
+ if(gps){
+  const btn=document.createElement('button')
+  btn.className='row';btn.textContent=displayName(gps.translated)
+  btn.onclick=()=>select(-1,gps.point)
+  box.append(btn)
+  return
+ }
  let count=0
  if(q)for(const {name,label,point} of streets.values()){
   if(label===name)continue
@@ -285,7 +298,7 @@ function shape(a){
 function prepare(raw){
  let d={}
  for(let k in raw)d[k]=raw[k].map((v,id)=>Array.isArray(v.at(-1))?{...shape(v.at(-1)),id,v:v[0],name:v[1]}:shape(v))
- d.b.sort((a,b)=>a.b-b.b)
+ d.b=d.b.filter(o=>!sedloDuplicates.has(o.id)).sort((a,b)=>a.b-b.b)
  return d
 }
 const c=ctx, icons=Object.fromEntries(Object.entries(paths).map(([k,v])=>[k,new Path2D(v)]))
@@ -299,6 +312,14 @@ function draw(){
  const local=k=>(data[k]||[]).filter(visible)
  c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle='#efeada';c.fillRect(0,0,W,H)
  c.translate(A,B);c.scale(S,sy());c.lineCap='round';c.lineJoin='round'
+ if(inElbrus(X,Y)){
+  if(!elbrusImage){
+   elbrusImage=new Image()
+   elbrusImage.onload=request
+   elbrusImage.src='elbrus.jpg?v=1'
+  }
+  if(elbrusImage.naturalWidth)drawElbrus(c,elbrusImage)
+ }
  const greens=local('g'),roads=local('r').filter(o=>S>.2||o.v>=4.5||o.name),homes=S>.12?local('b'):[],paths=local('p')
  visibleHomes=homes;visibleRoads=roads
  for(let o of greens){
@@ -345,7 +366,7 @@ function draw(){
  markers=[];let boxes=[]
  const overlap=([x,y,u,v])=>boxes.some(([l,t,r,b])=>l<u+6&&r>x-6&&t<v+6&&b>y-6)
  c.textAlign='center';c.textBaseline='middle'
- for(let i of [chosen,6,...places.flatMap(([n],i)=>/^санаторий /i.test(n)?[i]:[])]){
+ for(let i of [chosen,6,...places.flatMap(([n,x,z],i)=>/^санаторий /i.test(n)||inElbrus(x,z)?[i]:[])]){
  if(i<0||!places[i]||markers.some(m=>m[4]===i))continue
  let [name,x,y,k]=places[i];name=displayName(withLocality(name,localityAt(x,y)));x=x*S+A;y=y*sy()+B
  if(x<0||x>W||y<0||y>H)continue
@@ -402,11 +423,13 @@ Promise.all([...base,loadBuildingCoverage(),loadHouseAddresses()]).then(([raw,p,
  addFlatBlocks(raw,p)
  registerChurches(raw.b,p)
  prepareAddresses(raw.b,p,true)
- prepareDistrict(raw.b,p,true)
+ prepareDistrict(raw.b,p,true,raw.r)
  districtPins(p)
  raw.p.push(minutkaApproach)
  p.push([minutkaName,...minutkaCenter,'pin',null,minutkaAlias])
  registerJily(p)
+ registerElbrus(p)
+ registerResortFeatures(p,null,true,true)
  addMaraPlan(raw)
  addResortPlan(raw)
  registerGorges(p)
@@ -441,7 +464,8 @@ Promise.all([...base,loadBuildingCoverage(),loadHouseAddresses()]).then(([raw,p,
  for(const [id,,,,,,outline] of observatoryBuildings)raw.b.push([id===411560856?15:5,outline])
  raw.p.push([3.8,'',viewpointTrack.flat()])
  raw.p.push(...plateauPaths.map(path=>[1.8,'',path.flat()]))
- const index=houseIndex(raw.b,p,addresses,true)
+ prepareBoulevard(raw.b,p)
+ const index=houseIndex(raw.b,p,addresses,true,raw.r,coverage.outlines)
  houseNames=index.names
  houseSearch=index.search
  for(const [i,name] of addresses.extra.entries())houseNames[raw.b.length+i]=name

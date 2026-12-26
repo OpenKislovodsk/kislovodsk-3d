@@ -1,14 +1,17 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
+import {gunzipSync} from 'node:zlib'
 import {cars,drivingModel} from '../docs/garage.js'
 import {Box3,Vector3} from '../docs/three.module.min.js'
 
 test('Garage models have working wheels, correct dimensions and usable speed limits',()=>{
- assert.equal(new Set(cars.map(c=>c.key)).size,9)
+ assert.equal(new Set(cars.map(c=>c.key)).size,10)
  assert.ok(cars.some(c=>c.key==='Ikarus-280'))
+ assert.ok(cars.some(c=>c.key==='GAZ-66'))
  for(const car of cars){
-  const b=readFileSync(new URL('../docs/cars/'+car.file+'.glb',import.meta.url))
+  const source=readFileSync(new URL('../docs/cars/'+(car.detail?.file??car.file+'.glb'),import.meta.url))
+  const b=car.detail?gunzipSync(source):source
   const model=drivingModel(car,b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength))
   const size=new Box3().setFromObject(model.body).getSize(new Vector3())
   assert.ok(Math.abs(size.z-car.length)<.25,car.label)
@@ -17,6 +20,25 @@ test('Garage models have working wheels, correct dimensions and usable speed lim
   model.animate(.1,.8,0,0,1.2)
   const attrs=model.body.children[0].geometry.attributes
   assert.equal(attrs.wheelTravel?.getX(0),Math.fround(1.2),car.key)
+  assert.ok(attrs.steering.getX(0)>0,car.key)
+  if(car.detail){
+   assert.ok(attrs.normal.normalized,car.key)
+   assert.equal(attrs.lampPart.count,attrs.position.count)
+   assert.ok(attrs.uv||attrs.lampPart.array.includes(1)&&attrs.lampPart.array.includes(2),car.key)
+  }
+  if(car.key!=='Ikarus-280'){
+   const {position,wheelPivot}=attrs,axles=new Set()
+   for(let i=0;i<position.count;i++)if(wheelPivot.getZ(i)){
+    axles.add(Math.sign(position.getX(i))+':'+Math.sign(position.getZ(i)))
+   }
+   assert.equal(axles.size,4,car.key)
+   const indices=model.body.children[0].geometry.index.array
+   for(let i=0;i<indices.length;i+=3){
+    const pivot=wheelPivot.getZ(indices[i])
+    assert.equal(wheelPivot.getZ(indices[i+1]),pivot,car.key)
+    assert.equal(wheelPivot.getZ(indices[i+2]),pivot,car.key)
+   }
+  }
   if(car.key==='Ikarus-280')assert.ok(attrs.rearAngle.getX(0)<0)
  }
 })

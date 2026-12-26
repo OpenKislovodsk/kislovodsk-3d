@@ -77,6 +77,25 @@ export function paintLowerWalk(c,roads,fine){
  rect(-289,-75,19,99,'#c29e96')
  for(let i=0;i<7;i++)rect(-288,-104+4.96*i,82,.43,cream)
  for(let i=0;i<10;i++)rect(-286+8.8*i,-105,.51,33,cream)
+ // Роза ветров в светлом квадрате на оси бульвара.
+ c.save()
+ c.translate(-239,-93.5)
+ rect(-2.7,-2.7,5.4,5.4,'#dfc5ad')
+ for(let i=0;i<8;i++){
+  const radius=i%2?1.62:2.45
+  for(const s of [-1,1]){
+   c.beginPath()
+   c.moveTo(0,0);c.lineTo(s*.39,.86);c.lineTo(0,radius)
+   c.fillStyle=s<0?'#9a7770':'#c09a89';c.fill()
+  }
+  c.rotate(PI/4)
+ }
+ c.beginPath();c.arc(0,0,.39,0,2*PI);c.fillStyle=cream;c.fill()
+ c.restore()
+ for(const [x,z] of [[-243,-88],[-242,-90],[-242,-99]]){
+  c.beginPath();c.arc(x,z,.34,0,2*PI);c.fillStyle='#766661';c.fill()
+  c.strokeStyle='#a69184';c.lineWidth=.05;c.stroke()
+ }
  for(let i=0;i<=15;i++)for(let j=0;j<3;j++){
   c.save()
   c.translate(-286+j*6,-70+i*6)

@@ -1,5 +1,5 @@
 import {upperSport,upperCableStation,stationGrade} from './upper-sport.js?v=1'
-import {churches} from './churches.js?v=3'
+import {churches} from './churches.js?v=5'
 import {landau} from './landau.js?v=1'
 import {cathedralSDF} from './plaza.js?v=41'
 const {abs,min,max,floor,cos,sin,PI,hypot,atan2}=Math
@@ -51,36 +51,44 @@ function fountain(o,r,music=false){
   if(music)f.cyl(r*.49,r*.23,0,.097,r*(.66+.21*cos(j*2.7)),c,2)
  }
 }
+// Три отдельных цветника к востоку от туевой аллеи. Границы берём
+// из контуров map.g[378–380], а не из ширины всей долины.
 function roses(studio,at){
- let angle=.252,px=1460,pz=441
- const map=(u,v)=>[px+u*cos(angle)-v*sin(angle),pz+u*sin(angle)+v*cos(angle)]
- const base=(u,v)=>at(...map(u,v),angle)
+ studio.level('trees',1750)
  const petals=['#b34c43','#ffbc9b','#e76572','#efbd56','#cc3c57','#f3e7d0','#d96a46']
- for(let j=-9;j<=9;j++){
-  studio.level('trees',1750)
-  for(let k of [-1,1]){
-   for(let i=0;i<4;i++){
-    let u=k*(15+i*13),v=14*j
-    // The cross alley skirts the beds at an angle. Keep roses north
-    // of its sandy path and leave the central walk clear.
-    if(map(u,v)[1]>560)continue
-    if(abs(u-32)<22&&abs(v-37)<23)continue
-    let f=base(u,v)
-    f.box(0,.09,0,12.4,.58,12.87,'#558447')
-    for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){
-     let bush=base(u+a*2.2,v+b*2.2)
-     bush.part('hedge',0,.6,0,2.06,1.46,2.06,'#537039')
-     bush.part('hedge',0,1.1,0,1.61,.71,1.66,petals[(i*3+j+11+(k+1)*2)%7])
-    }
-   }
+ const place=(u,v)=>at(1464+u*67-v*19,443+u*10+v*103,.15)
+ for(let row=0;row<10;row++)for(let col=0;col<9;col++){
+  const tint=petals[(col*3+row+11)%petals.length]
+  for(let a=0;a<3;a++)for(let b=0;b<4;b++){
+   const f=place((col+(a+.5)/3)/9,(row+(b+.5)/4)/10)
+   const h=.59+.11*sin(row+col+b)
+   f.part('hedge',0,.37,0,2.24,h+.28,2.39,'#507335')
+   if((col+row)%2===0||row%4===1)f.part('hedge',0,h,0,1.94,.38,1.95,tint)
   }
  }
- for(let j=0;j<7;j++)for(let i=0;i<47;i++){
-  const a=i/47*2*PI+.37*j,r=2+j*2.1+sin(a*5+j*.87)*1.71
-  base(31+r*cos(a),37+r*sin(a)).part('orb',0,.86,0,2,1.16,2,j%2?'#b52f45':'#e66368')
+ // Круглый цветник в центре семи лучевых дорожек.
+ for(let i=0;i<52;i++){
+  const a=i*2*PI/52
+  at(1498.4+4.61*cos(a),399.5+4.61*sin(a)).part('hedge',0,.32,0,1.15,.73,1.15,'#91a035')
+  if(i%2===0)at(1498.4+3.62*cos(a),399.5+3.62*sin(a)).part('hedge',0,.36,0,1.12,.8,1.24,'#d0b33d')
+ }
+ // На белом фоне к северу от круга — роза с двумя парами листьев.
+ const stem=(u,v)=>at(1510-u*.98-v*.2,256-u*.2+v*.98,.2)
+ for(let v=3;v<=39;v+=.8)stem(.76*sin(v*.13),v).part('hedge',0,.36,0,1.5,.81,1.47,'#3b652a')
+ for(const [side,v] of [[1,5],[-1,10],[1,21],[-1,25]]){
+  for(let i=0;i<9;i++){
+   const leaf=stem(side*(.8+i*.62),v+2*sin(i*.29))
+   leaf.part('hedge',0,.44,0,1.53,1.19,1.3+1.32*sin(i*PI/8),'#476d3b')
+  }
+ }
+ for(let j=0;j<5;j++)for(let i=0;i<36;i++){
+  const a=i*PI/18+j*.5,r=1.15+j*1.12+.44*sin(5*a+j)
+  const leaf=stem(r*cos(a),46+1.47*r*sin(a))
+  leaf.part('hedge',0,.54,0,1.63,1.3,1.52,j%2?'#784b2e':'#a8aa33')
  }
 }
 import {lakeMig} from './lakeMig.js?v=2'
+import {saintNicholas} from './saint-nicholas.js?v=1'
 import {colonnadeLenin} from './colonnadeLenin.js?v=4'
 import {parkColonnade,chessHouse} from './parkDetails.js?v=2'
 function main(studio,at,height,atlas){
@@ -142,9 +150,25 @@ const pitches=[
  [453,-4662,-1.55,-148,56,36,false],
  [3487,435,.126,330,56,36,false]
 ]
+// Границы террас привязаны к вершинам двадцатиметровой сетки рельефа.
+const tennisTerraces=[[3486,242,320,240],[3498,283,322.6,280]]
+export function tennisGrade(x,z,y){
+ for(const [,,level,row] of tennisTerraces){
+  const edge=max(abs(x-3500)-20,abs(z-row)-20)
+  if(edge<=0)return level
+  if(edge<20)y+=(level-y)*(1-edge/20)
+ }
+ return y
+}
 export function sportsGrade(x,z,y){
  y=stationGrade(x,z,y)
  if(!(x>3080&&x<3650&&z> -40&&z<590||x>65&&x<570&&z< -2120&&z> -4820))return y
+ // Две площадки у восточной границы комплекса расположены на разных террасах.
+ if(y===null)for(const [cx,cz] of tennisTerraces){
+  const dx=x-cx,dz=z-cz
+  const edge=max(abs(dx*cos(.283)-dz*sin(.283))-14,abs(dz*cos(.283)+dx*sin(.283))-20)
+  if(edge<0)return true
+ }
  for(let [cx,cz,a,l,w,d] of pitches){
   let dx=x-cx,dz=z-cz
   if(abs(dx)>143||abs(dz)>143)continue
@@ -207,6 +231,8 @@ function sports(studio,lowerHeight){
    lodge.box(0,1.2,0,143,12,12,'#d7d9d4')
    for(let j=-15;j<=15;j++)for(let y of [1.9,5.2])lodge.box(j*3.79,y,6.1,3,2.1,.3,'#485d6d',0,0,1)
   }
+  // У стадиона на проспекте Победы вдоль дорожки нет крытой трибуны.
+  if(cx===354)continue
   const stand=o.frame(0,0,-d-1)
   for(let j=0;j<7;j++){
    stand.box(0,j*.22-1,-j*.91,75,2+j*.44,.99,'#b3b5ac')
@@ -328,10 +354,10 @@ function district(studio,at,atlas){
  fair.part('pyr',0,7,0,14,4.8,11,red)
  fair.part('orb',0,6.81,5.42,2.28,2.28,.3,cream)
  fair.rod(0,6.81,5.61,.14,7.64,5.61,.11,metal);fair.rod(0,6.81,5.61,-.58,6.6,5.61,.11,metal)
- for(let [x,z] of [[3498,283],[3486,242]]){
-  const court=at(x,z,-.283)
+ for(const [x,z,level] of tennisTerraces){
+  const court=studio.place(x,level,z,-.283)
   court.box(0,-1.34,0,18,3.8,33,'#478479')
-  court.box(0,.61,0,11,.16,24,'#4775a0')
+  court.box(0,.61,0,11,.16,24,z===242?'#a96147':'#34475d')
   for(let s of [-1,1]){
    for(let w of [4.1,5.5])court.box(w*s,.72,0,.11,.08,24,cream)
    for(let l of [6.4,12])court.box(0,.72,l*s,11,.08,.11,cream)
@@ -1098,8 +1124,8 @@ function surbVardan(studio,height){
 
 import {narzan,smallCascade,cranes} from './heritage.js?v=4'
 import {flowerCalendar,lermontovGrotto,lermontovEagle} from './lower-park-landmarks.js?v=352'
-import {middlePark} from './middle-park.js?v=220'
-import {boulevard} from './boulevard.js?v=3'
+import {middlePark} from './middle-park.js?v=4'
+import {boulevard} from './boulevard.js?v=351'
 import {staircase} from './staircase.js?v=1'
 import {restoreModel} from './model-library.js?v=13'
 import {krugozor} from './krugozor.js?v=6'
@@ -1141,12 +1167,13 @@ export function landmarks(studio,atlas,height,scene,models=new Map()){
  lermontovEagle(studio,height,atlas.keys.get('s22').n)
  middlePark(studio,height,atlas)
  boulevard(studio,scene,height)
+ saintNicholas(studio,height,atlas.keys.get('s35'))
  for(let [key,h] of Object.entries({p1:14,p2:12,p7:4.6,p10:10,p12:8,p13:10.4,s22:6.1,s60:2.75,p17:26,p18:10,s83:10}))atlas.keys.get(key).top=h
  let covered=new Set([...atlas.facades.values()].map(e=>e.rec.code))
  for(const [key] of churches)covered.add(key)
  for(let rec of atlas.records){
   const {code,x,z}=rec
-  if(['upper','upperTrack','s14','s81','pineSteps','pineView','teaHouse','p8','p9','s16','s22','s46','miraMuseumSquare','smallCascade'].includes(code))continue
+  if(['upper','upperTrack','s14','s35','s81','pineSteps','pineView','teaHouse','p8','p9','s16','s22','s46','miraMuseumSquare','smallCascade'].includes(code))continue
   if(x===-1124&&z===-1541)continue // Tsandera memorial is built by zanPark
   if(code==='s113')Object.assign(rec,{top:2.6,r:22,a:-.14,p:.28})
   if(code==='s25')Object.assign(rec,{top:3,r:42,a:-1.31,p:.21,alias:'Грот любви Уголок поцелуев'})

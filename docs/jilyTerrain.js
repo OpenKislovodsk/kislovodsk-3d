@@ -1,13 +1,14 @@
+import {relief} from './ranges.js?v=487'
 import * as T from './three.module.min.js'
 import {buildValley} from './narzan-valley.js?v=1'
 import {buildObservatory} from './observatory.js?v=1'
 import {buildViewpoint} from './shadzhatmaz.js?v=1'
 import {line,bridges,gravel,channels} from './jily-road.js?v=4'
 import {bermamytLine} from './bermamyt-road.js?v=1'
-import {roadAt,connectApproach,plateauPaths,indexRoad} from './jily.js?v=30'
+import {roadAt,roadGrade,connectApproach,plateauPaths,indexRoad} from './jily.js?v=35'
 
 // The terrain is a triangular network with extra samples on the road and its shoulders.
-export function mountainTerrain(bytes,{x0=-32120,z0=7000,step=.8,right=0,bottom=54000}={}){
+export function mountainTerrain(bytes,{x0=-32120,z0=7000,step=.8,right=0,bottom=54000,refine}={}){
  const [count,faces]=new Uint32Array(bytes,0,2)
  const offset=8+6*count+2*(count%2)
  if(!count||!faces||offset+12*faces!==bytes.byteLength)throw Error('Invalid mountain terrain')
@@ -44,15 +45,17 @@ export function mountainTerrain(bytes,{x0=-32120,z0=7000,step=.8,right=0,bottom=
   tone.fromArray(colors,3*i).lerp(rock,T.MathUtils.smoothstep(1-normals.getY(i),.05,.45))
   tone.toArray(colors,3*i)
  }
+ refine?.(geometry)
  const tiles=new Map()
  const key=(x,z)=>Math.floor(x/250)*512+Math.floor(z/250)
  function surface(x,z,bed=false){
   if(x<x0||x>right||z<z0||z>bottom)return
   const road=bed?null:roadAt(x,z)
   if(road)return road.y
+  const indices=geometry.index.array,pos=geometry.attributes.position.array
   if(!tiles.size){
-   for(let i=0;i<index.length;i+=3){
-    const a=index[i]*3,b=index[i+1]*3,c=index[i+2]*3
+   for(let i=0;i<indices.length;i+=3){
+    const a=indices[i]*3,b=indices[i+1]*3,c=indices[i+2]*3
     const l=Math.floor(Math.min(pos[a],pos[b],pos[c])/250),r=Math.floor(Math.max(pos[a],pos[b],pos[c])/250)
     const t=Math.floor(Math.min(pos[a+2],pos[b+2],pos[c+2])/250),d=Math.floor(Math.max(pos[a+2],pos[b+2],pos[c+2])/250)
     for(let u=l;u<=r;u++)for(let v=t;v<=d;v++){
@@ -63,7 +66,7 @@ export function mountainTerrain(bytes,{x0=-32120,z0=7000,step=.8,right=0,bottom=
    }
   }
   for(const i of tiles.get(key(x,z))||[]){
-   const a=index[i]*3,b=index[i+1]*3,c=index[i+2]*3
+   const a=indices[i]*3,b=indices[i+1]*3,c=indices[i+2]*3
    const dx=x-pos[a],dz=z-pos[a+2],bx=pos[b]-pos[a],bz=pos[b+2]-pos[a+2],cx=pos[c]-pos[a],cz=pos[c+2]-pos[a+2]
    const det=bx*cz-bz*cx
    const u=(dx*cz-dz*cx)/det,v=(bx*dz-bz*dx)/det
@@ -72,7 +75,7 @@ export function mountainTerrain(bytes,{x0=-32120,z0=7000,step=.8,right=0,bottom=
  }
  return {surface,geometry}
 }
-export function roadMesh(points,offsets,colors,shift=gravel,continuous=false){
+export function roadMesh(points,offsets,colors,shift=gravel,continuous=false,join=false){
  const position=[],shades=[],idx=[],normal=new T.Vector2(),left=new T.Vector2(),right=new T.Vector2()
  const palette=colors.map(hex=>new T.Color(hex))
  for(let i=0;i<points.length;i++){
@@ -89,7 +92,9 @@ export function roadMesh(points,offsets,colors,shift=gravel,continuous=false){
   const bridge=continuous&&offsets.length>3&&bridges.some(([start,end])=>i+shift>=start&&i+shift<=end)
   for(let j=0;j<offsets.length;j++){
    const [d,y]=offsets[j]
-   position.push(x+normal.x*d,h-880+(bridge&&Math.abs(d)>5?-1.1:y),z+normal.y*d)
+   const u=x+normal.x*d,v=z+normal.y*d
+   const baseHeight=join?roadGrade(u,v,h-880):h-880
+   position.push(u,baseHeight+(bridge&&Math.abs(d)>5?-1.1:y),v)
    const color=palette[j]
    if(i+shift<gravel)shades.push(.29,.245,.18)
    else shades.push(color.r,color.g,color.b)
@@ -162,8 +167,8 @@ function buildPlateau(road,art,terrain){
   }
  }
 }
-export function buildHighlands(scene,art,terrain,road841,height,hills,guardrails){
- const land=new T.Mesh(terrain.geometry,hills.material)
+export function buildHighlands(scene,art,terrain,road841,height,hasGum,guardrails){
+ const land=new T.Mesh(terrain.geometry,relief(scene,hasGum?[[-32120,7000,-12000,18000]]:[]))
  scene.add(land)
  const edge='#917f65',asphalt='#494b4d',white='#e0e0d6'
  const sections=[[-5.5,-.4],[-3.67,.09],[-3.48,.12],[-3.38,.14],[-3.22,.15],[-3.18,.15],[-.08,.16],[.08,.16],[3.18,.15],[3.22,.15],[3.38,.14],[3.48,.12],[3.67,.09],[5.5,-.4]]

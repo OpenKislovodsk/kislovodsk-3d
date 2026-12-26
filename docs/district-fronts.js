@@ -1,9 +1,14 @@
-import {streetHouses} from './district-houses.js?v=2'
+import {neighborhoodStyles} from './neighborhoods.js?v=1'
+import {streetHouses} from './district-houses.js?v=5'
+import {sedloDuplicates} from './sedlogorskaya.js?v=2'
 
 const {PI,atan2,hypot,sin,cos,round,max,min}=Math
 const cream='#f1e6ce',white='#e9e6db',brown='#594737',iron='#41484a'
 const glass=['#435967','#5b7178','#394c58','#667983']
 const colors={
+ unfinished:['#9a9994','#777775'],school:['#ddc8a4','#737e80'],
+ pobedyTower:['#dedbd4','#696766'],pechorin:['#d7d5cf','#555d63'],
+ club:['#d5c4ad','#765949'],terrace:['#e3d1bd','#777676'],shop:['#d7c7ad','#7c5545'],
  panel:['#c5bfb1','#747a79'],brick:['#d7c4a5','#817467'],tower:['#c5bfb4','#747779'],
  historic:['#e8d3bc','#6e655b'],ribbon:['#c5a77c','#6c7273'],pharmacy:['#c5ae90','#807468'],
  mural:['#c5b69b','#7f7c75'],star:['#bfb3a3','#767971'],
@@ -15,16 +20,24 @@ export const districtStyles=new Map()
 for(const rows of Object.values(streetHouses)){
  for(const [id,edge,floors,doors,style] of rows){
   const [wall,roof]=colors[style]
-  districtStyles.set(id,{edge,floors,doors,style,wall,roof,flat:!['house','low','park','historic','villa','favorit','raigond','brick'].includes(style)})
+  districtStyles.set(id,{edge,floors,doors,style,wall,roof,flat:!['house','low','park','historic','villa','favorit','raigond','brick','club','shop'].includes(style)})
  }
 }
 const names={
+ 5515:'проспект Победы 8А',
+ 4092:'Школа № 7 · улица Щербакова 20',
+ 2860:'Санаторий «Белая Вежа» · улица Войкова 39',
+ 17579:'ЖК «Печорин» · улица Катыхина 185/3',17580:'ЖК «Печорин» · улица Катыхина 185/2',
+ 17581:'ЖК «Печорин» · улица Катыхина 185/1',17651:'ЖК «Печорин» · улица Катыхина 185 с4',
+ 17652:'ЖК «Печорин» · улица Катыхина 185 с6',
  1618:'улица Клары Цеткин 28',1666:'улица Клары Цеткин 33',
  15588:'Парковая улица 1А, корпус 2',2816:'Дача Твалчрелидзе',
  1529:'Пансионат «Фаворит»',1577:'Отель «Райгонд»',1523:'Ресторанный комплекс «Юлий Цезарь»'
 }
 export {names as districtNames}
 const views={
+ [names[2860]]:[235,.46,.38,32],
+ [names[4092]]:[115,-1,.41,11],
  'Мемориал «Солдатам Родины»':[27,PI-.46,.21,6],
  [names[1529]]:[38,-2.71,.48,11],
  [names[1577]]:[51,-.69,.33,15],
@@ -32,6 +45,8 @@ const views={
  [names[1523]]:[48,2.87,.36,5]
 }
 const pins=[
+ [names[2860],1613,-495,'pin',names[2860],'недостроенный санаторий Белая Вежа'],
+ [names[4092],1760,-1105,'pin',names[4092],'СОШ №7 школа 7 Щербакова 20'],
  ['Мемориал «Солдатам Родины»',-1124,-1541,'sight','Никто не забыт, ничто не забыто','Вечный огонь Воинская слава проезд Цандера памятник воинам мемориальный парк'],
  [names[1529],1414,10,'hotel','Пансионат "Фаворит"','проспект Ленина 36 гостиница'],
  [names[1577],964,-188,'hotel','Отель "Райгонд"','Вилла Райгонд проспект Ленина 19'],
@@ -41,25 +56,47 @@ const pins=[
  ['Церковь святителя Луки',1494,14,'sight','Церковь святителя Луки','Храм святого Луки Войно Ясенецкого проспект Ленина 38']
 
 ]
-export function prepareDistrict(buildings,places,flat=false){
+export function prepareDistrict(buildings,places,flat=false,roads=[]){
+ if(roads.length)neighborhoodStyles(buildings,roads,places,districtStyles,flat)
  // Проезд у дома 10 на Жуковского проходит через смежную секцию без адреса.
+ if(flat){
+  places.push([names[5515],84,-1849,'pin',2,'Московская улица 8А Московская 8А Победы 8А'])
+ }else for(const id of [5515,4092,2860])buildings[id][4]=names[id]
+ // The facade of Mira 5 is supplied by clinicCourt.js.
+ if(flat)buildings[1714][0]=15.8
+ else buildings[1714].splice(1,3,15.8,5,'model')
  if(flat)buildings[1655][0]=15.9
  else buildings[1655].splice(1,2,15.9,5)
  for(const [id,{floors,style}] of districtStyles){
   const row=buildings[id]
   if(floors){
-   const h=style==='villa'?10.8:style==='favorit'?10.25:style==='raigond'?14.5:3*floors+.9
+   const h=style==='club'?9.9:style==='pechorin'?19.8:style==='villa'?10.8:style==='favorit'?10.25:style==='raigond'?14.5:3*floors+.9
    if(flat)row[0]=h
-   else row.splice(0,4,style==='villa'?'public':style==='favorit'||style==='raigond'?'hotel':'apart',h,floors,'model')
+   else{
+    const kind=style==='shop'?'other':style==='house'&&floors<=2?row[0]:style==='villa'?'public':style==='favorit'||style==='raigond'?'hotel':'apart'
+    row.splice(0,4,kind,h,floors,'model')
+    if(style==='club')row[4]=row[4].replace('_','/')
+   }
+  }
+  if(style==='unfinished'){
+   // The stepped shell has no single storey count. Only the maximum
+   // height is used on the plan and in the picking envelope.
+   if(flat)row[0]=32
+   else row.splice(0,4,'other',32,10,'?')
   }
   if(!flat&&names[id])row[4]=names[id]
   if(flat){
    const a=row.at(-1),name=names[id]
-   if(name&&/\d/.test(name)&&!places.some(p=>p[0]===name)){
+   if(name&&/\d/.test(name)&&!views[name]&&!places.some(p=>p[0]===name)){
     const mid=offset=>(Math.min(...a.filter((_,i)=>i%2===offset))+Math.max(...a.filter((_,i)=>i%2===offset)))/2
     places.push([name,mid(0),mid(1),'pin',floors])
    }
   }
+ }
+ for(const [id,original] of sedloDuplicates){
+  const row=buildings[original]
+  if(flat)buildings[id][0]=row[0]
+  else buildings[id].splice(0,4,...row.slice(0,4))
  }
 }
 export function districtPins(places,atlas){
@@ -217,7 +254,108 @@ function lodge(p,style,w,h){
   bay.part('pyr',0,h+.7,0,5.1,2.06,3.82,roof)
  }
 }
+// The twelve-storey block has projecting, paired loggias and a patterned
+// concrete screen on the stairwell. The end walls follow the stepped outline.
+function pobedyTower(p,front,h,w,number){
+ const concrete='#e8e6df',frame='#42464a',step=h/12
+ p.box(0,1.7,.1,w,3.4,.26,'#34393d')
+ p.box(0,h-.12,.17,w,.25,.4,concrete)
+ if(w<5)return
+ const screen=front&&w>10
+ const left=screen?-w*.5+1.5:-w*.5
+ if(screen){
+  p.box(left,.5*h,.29,2.75,h,.42,frame)
+  for(let i=0;i<36;i++){
+   const y=(i+.5)*h/36
+   for(const s of [-1,1]){
+    const x=left+s*.58
+    p.box(x,y,.56,.17,h/36+.08,.17,concrete)
+    p.box(x+(i%2?s:-s)*.3,y,.56,.76,.19,.17,concrete)
+   }
+  }
+ }
+ const free=w-(screen?3:0),count=max(1,round(free/3.3)),pitch=free/count
+ for(let i=0;i<count;i++){
+  const x=w*.5-(i+.5)*pitch
+  for(let f=1;f<12;f++){
+   const y=(f+.5)*step
+   if(i%3!==2&&w>9){
+    const offset=f%2?.83:.63
+    p.box(x,y,offset,pitch+.06,step-.24,.18,concrete)
+    p.box(x,y-.94,offset+.08,pitch+.02,.25,.16,frame)
+    p.box(x,y+.16,offset+.12,pitch-.35,1.4,.14,glass[(f+i)%4])
+    for(const s of [-1,0,1])p.box(x+s*pitch*.22,y+.16,offset+.22,.065,1.4,.06,white)
+    p.box(x,y-step*.5+.06,.41,pitch+.04,.18,.97,frame)
+   }else window(p,x,y,min(1.7,pitch*.68),1.57,glass[(i+f)%4])
+  }
+ }
+ if(front)entrance(p,w*.1,3.1,number)
+}
+
+function modernHome(p,style,front,h,w,levels,number){
+ const step=h/levels,pechorin=style==='pechorin',club=style==='club'
+ const count=max(1,round(w/(pechorin?2.5:3.4))),pitch=w/count
+ const stone=pechorin?'#62676a':club?'#9c8065':'#997f68'
+ const metal=pechorin?'#263847':'#524e4b'
+ p.box(0,step*.49,.09,w,step,.18,stone)
+ p.box(0,step,.17,w+.2,.22,.47,white)
+ p.box(0,h,.12,w+.18,.28,.54,pechorin?'#c8ac75':stone)
+ if(w<2.7)return
+ const door=front?Math.floor(count/2):-1
+ for(let i=0;i<count;i++){
+  const x=(i+.5-count/2)*pitch
+  if(door===i)entrance(p,x,min(2.75,pitch),number)
+  else window(p,x,step*.52,pitch*.71,step*.65,glass[i%4],metal)
+  if(pechorin){
+   p.box(x,(h+step)/2,.13,pitch*.79,h-step,.22,metal)
+   if(i%4===0)p.box(x-pitch*.49,(h+step)/2,.2,.14,h-step,.36,'#935f4d')
+  }
+  for(let f=1;f<levels;f++){
+   const y=(f+.53)*step
+   window(p,x,y,pitch*(pechorin?.63:.59),step*.58,glass[(f+i)%4],pechorin?metal:white)
+   if(pechorin){
+    p.box(x,y-step*.5+.36,.28,pitch*.7,.81,.19,'#d2d4d3')
+    p.box(x,y-step*.5+.37,.39,pitch*.46,.35,.13,'#aaaeb1')
+   }
+   if(i%3===1&&(!pechorin||f>=levels-2)){
+    const rail=pechorin?'#708996':metal
+    p.box(x,y-step*.5+.09,.74,pitch*.95,.2,1.36,stone)
+    p.box(x,y-step*.5+.65,1.4,pitch*.94,.97,.09,rail)
+    p.box(x,y-step*.5+1.14,1.43,pitch*.98,.078,.13,white)
+    for(const s of [-1,1])p.box(x+s*pitch*.46,y-step*.5+.67,.81,.09,1.06,1.25,metal)
+   }
+  }
+ }
+}
+
 function profile(p,style,edge,front,h,w,levels,doors,number){
+ if(style==='school'){
+  const step=h/levels,count=max(1,round(w/3.2)),pitch=w/count
+  p.box(0,.4,.16,w,.82,.35,'#827166')
+  p.box(0,h,.16,w+.42,.32,.57,'#f3e9da')
+  for(let j=0;j<count;j++){
+   const x=(j+.5-count/2)*pitch
+   for(let f=0;f<levels;f++){
+    if(front&&!f&&j===Math.floor(count/2))continue
+    window(p,x,(f+.54)*step,min(2.05,pitch*.74),step*.54,glass[(f+j)%4])
+   }
+  }
+  if(front){
+   entrance(p,0,3.6,number)
+   p.sign(0,2.98,.4,4.35,.68,'ШКОЛА № 7',white,'#345374')
+  }
+  return
+ }
+ if(style==='pobedyTower')return pobedyTower(p,front,h,w,number)
+ if(style==='pechorin'||style==='club'||style==='terrace')return modernHome(p,style,front,h,w,levels,number)
+ if(style==='shop'){
+  p.box(0,.38,.14,w,.77,.26,'#8e7868')
+  p.box(0,h-.16,.14,w+.23,.27,.52,'#724d3e')
+  entrance(p,-w*.22,2.45,number)
+  window(p,w*.19,h*.48,w*.39,1.82,glass[0])
+  p.sign(0,h-.56,.35,w*.67,.69,'ПРОДУКТЫ',white,'#48694b')
+  return
+ }
  const step=h/levels
  if(style==='historic'&&front){
   p.box(0,h*.55,.45,4.1,h*1.09,.9,cream)
@@ -296,13 +434,79 @@ export function districtTreeClear(x,z){
  // Оставить просветы перед входами между рядами деревьев.
  return x>1400&&x<1427&&z>15&&z<33||x>768&&x<798&&z>-192&&z< -174
 }
+// Voikova 39. Recessed concrete floors and the open central frame are
+// based on the municipal photograph, with an estimated stepped profile.
+export function belayaVezha(art,row,base){
+ const ring=row[5]
+ const concrete='#a29d93',shadow='#383a38',rust='#764b34'
+ art.level('public',1600)
+ art.identify(row[4])
+ function wing(a,b,depth,low,high){
+  const x=ring[a*2],z=ring[a*2+1],u=ring[b*2],v=ring[b*2+1]
+  const width=hypot(u-x,v-z),angle=atan2(v-z,u-x)+PI
+  const p=art.place((x+u)/2,base,(z+v)/2,angle)
+  const count=Math.ceil(width/4.3),pitch=width/count
+  for(let j=0;j<count;j++){
+   const t=(j+.5)/count,pos=(t-.5)*width
+   const floors=Math.round(low+(high-low)*t)
+   for(let k=0;k<floors;k++){
+    const y=k*3.18
+    p.box(pos,y+1.58,-depth/2,pitch+.01,3.18,depth-.68,shadow)
+    if(!k)p.box(pos,-4,-depth/2,pitch+.01,8,depth-.11,'#817c75')
+    p.box(pos,y+3.03,-depth/2,pitch+.08,.34,depth+.26,concrete)
+    p.box(pos,y+2.62,.03,pitch+.04,.56,.25,concrete)
+    p.box(pos-pitch/2,y+1.47,.02,.46,2.94,.42,concrete)
+    p.box(pos,y+.28,-depth+.01,pitch+.02,.4,.28,concrete)
+   }
+   p.box(pos,floors*3.18+.46,-depth/2,pitch,.96,depth+.25,'#86847e')
+  }
+ }
+ wing(0,1,10.4,10,4)
+ wing(10,11,11,4,10)
+ wing(11,0,10,10,10)
+ const framework=art.place(1609,base,-497,.43)
+ for(let i=0;i<=6;i++){
+  const x=(i-3)*4.6
+  for(const z of [-7,0,7])framework.box(x,11,z,.46,30,.46,rust)
+  for(let k=1;k<=8;k++)framework.box(x,3.18*k,0,.34,.39,14.3,rust)
+ }
+ for(let k=1;k<=8;k++)for(const z of [-7,0,7])framework.box(0,3.18*k,z,28,.33,.42,rust)
+ art.identify(null)
+}
+
+function neighborhoodFront(p,w,h,levels,number,seed,unknown){
+ const count=Math.max(1,Math.round(w/(unknown?5.2:3.1))),bay=w/count
+ const step=h/levels
+ const trim=seed%3===0?'#c9b797':white
+ const door=seed%2===0?0:count-1
+ p.box(0,.28,.07,w,.56,.16,'#8f8173')
+ p.box(0,h-.13,.13,w+.17,.22,.33,trim)
+ for(let i=0;i<count;i++){
+  const x=(i+.5-count/2)*bay
+  for(let floor=0;floor<levels;floor++){
+   if(!unknown&&i===door&&floor===0){
+    entrance(p,x,Math.min(bay,2.35),number)
+    continue
+   }
+   const y=floor*step+step*.5+.09
+   if(unknown){
+    p.box(x,y,.1,Math.min(2.4,bay*.62),Math.min(1.3,step*.42),.14,glass[(seed+i+floor)%glass.length])
+    p.box(x,y-.66,.16,Math.min(2.6,bay*.67),.12,.22,trim)
+    continue
+   }
+   const width=Math.min(1.7,bay*.61),height=Math.min(1.57,step*.54)
+   window(p,x,y,width,height,glass[(seed+i+floor)%glass.length],trim)
+  }
+ }
+}
+
 export function districtFront(art,row,id,base,top){
- const {edge,style,doors}=districtStyles.get(id)
+ const {edge,style,doors,unknown}=districtStyles.get(id)
  const [kind,,levels,,name,ring]=row
  const faces=new Set()
  let area=0
  for(let j=0;j<ring.length-2;j+=2)area+=ring[j]*ring[j+3]-ring[j+1]*ring[j+2]
- art.level(kind,style==='house'||style==='low'?380:890)
+ art.level(kind,style==='house'||style==='low'||style==='neighborhood'?380:890)
  art.identify(name)
  for(let j=0;j<ring.length-2;j+=2){
   const [x,z,u,v]=ring.slice(j,j+4),width=hypot(u-x,v-z)
@@ -314,9 +518,31 @@ export function districtFront(art,row,id,base,top){
    p.part('pyr',0,top-base+1.19,-depth*.5,width+.52,2.57,depth+.58,'#36588a')
   }
   const main=face===edge
+  if(id===2474&&main){
+   // После ремонта 2026 года нижняя полоса фасада темнее верхней.
+   p.box(0,(top-base)/2,.03,width,top-base,.08,'#f1ead6')
+   p.box(0,1.66,.08,width,3.32,.1,'#c69d76')
+   p.box(0,top-base+.11,.13,width+.12,.27,.39,'#494340')
+   p.rod(-width/2,3.51,.25,width/2,3.51,.25,.086,'#c79839')
+   for(let i=0;i<4;i++){
+    const x=(i-1.5)*width/4
+    p.box(x,2.73,.78,2.75,.14,1.53,'#3f4040')
+    p.box(x,1.28,.35,1.56,2.49,.09,'#595b5c')
+    p.box(x,1.19,.44,.055,2.32,.06,'#c7c1b2')
+    p.box(x+1.41,1.7,.31,.09,3.52,.13,'#3b322c')
+   }
+  }
+  if(style==='neighborhood'){
+   if(main){
+    const number=name.match(/(?:^| )([0-9]+[А-Яа-яЁё]?(?:\/[0-9]+)?)$/)?.[1]??''
+    neighborhoodFront(p,width,top-base,levels,number,id,unknown)
+    faces.add(face)
+   }
+   continue
+  }
   // На боковых стенах сохраняем штатную текстуру карты, кроме торцов с рельефами.
   const end=style==='mural'&&width<16||style==='medallion'&&face===0||style==='star'&&face===12
-  if(!main&&!end&&!['favorit','raigond','villa','historic','tower'].includes(style))continue
+  if(!main&&!end&&!['favorit','raigond','villa','historic','tower','club','pechorin','terrace','pobedyTower','school'].includes(style))continue
   if(!main&&width<3)continue
   const number=main&&/\d/.test(name)?name.split(' ').at(-1):''
   profile(p,style,face,main,top-base,width,levels,doors,number)

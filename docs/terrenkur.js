@@ -5,7 +5,7 @@ import {officialTracks} from './terrenkur-data.js?v=1'
 import {parkLane} from './parkLane.js?v=2'
 import {fitnessLane} from './dvushka.js?v=1'
 import {parkClimbLane} from './parkClimb.js?v=1'
-import {valleyLane} from './valleyLane.js?v=1'
+import {valleyLane} from './valleyLane.js?v=2'
 import {sanLane} from './sanTrail.js?v=1'
 
 const base='https://kispark.ru'

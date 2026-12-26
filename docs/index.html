@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
 <title>Кисловодск · Объёмная карта города</title>
-<link rel="stylesheet" href="style.css?v=12"><link rel="stylesheet" href="scene.css?v=261">
+<link rel="stylesheet" href="style.css?v=12"><link rel="stylesheet" href="scene.css?v=270">
 <body>
 
 <canvas tabindex="0" aria-label="Карта Кисловодска. Самолёт летит вперёд автоматически, S или ↓ поднимает нос, W или ↑ опускает, A и D меняют курс. На квадрокоптере и вертолёте стрелки или WASD задают движение, R и F или Page Up и Page Down меняют высоту, Q и E меняют курс."></canvas>
@@ -9,7 +9,7 @@
  <img src="kislovodsk-august.jpg" fetchpriority="high" alt="">
  <div id="cityColor"><img src="kislovodsk-august.jpg" alt=""></div>
  <section class="keyGuide" aria-labelledby="keyTitle">
-  <div class="keyHead"><strong id="keyTitle">Управление</strong><span>Кисловодск 3D<small>v2.6.1 · <time datetime="2026-12-26">26.12.2026</time></small></span></div>
+  <div class="keyHead"><strong id="keyTitle">Управление</strong><span>Кисловодск 3D<small>v2.7.0 · <time datetime="2026-12-26">26.12.2026</time></small></span></div>
   <div class="keyRows">
    <div><kbd>Q<i>↶</i></kbd><kbd>W<b>↑</b></kbd><kbd>E<i>↷</i></kbd><kbd>R<i>↑</i></kbd><kbd>T</kbd></div>
    <div><kbd>A<b>←</b></kbd><kbd>S<b>↓</b></kbd><kbd>D<b>→</b></kbd><kbd>F<i>↓</i></kbd></div>
@@ -61,7 +61,6 @@
  <details><summary>Звуки по отдельности</summary><div id="soundChannels"></div></details>
  <small id="soundNote" role="status" hidden></small>
 </section>
-<button id="info" hidden data-icon="info">О карте</button>
 <section id="pilot" hidden>
  <label class="languageChoice">Язык<select id="language"></select></label>
  <label for="leanPower">Наклон в полёте <output id="leanValue"></output></label>
@@ -72,10 +71,12 @@
  <label class="toggle">Поменять кнопки мыши местами<input id="swapMouse" type="checkbox" role="switch"></label>
  <label class="toggle">Инверсия по горизонтали<input id="reverseX" type="checkbox" role="switch"></label>
  <label class="toggle">Инверсия по вертикали<input id="reverseY" type="checkbox" role="switch"></label>
+ <label class="toggle">Отладочная информация<input id="debugToggle" type="checkbox" role="switch"></label>
 </section>
 <section id="graphics" hidden>
  <label for="quality">Текстуры дорог и рельефа</label>
  <select id="quality"><option value="low">Низкое качество</option><option value="medium">Среднее качество</option><option value="high" selected>Высокое качество</option></select>
+ <label class="toggle">Продолжать с последнего места<input type="checkbox" role="switch" id="resumeTrip"></label>
  <label class="toggle">Экономить ресурсы в движении<input type="checkbox" role="switch" id="adaptiveTrip" checked></label>
  <label for="viewRange">Дальность обзора <output id="viewValue">100%</output></label>
  <input id="viewRange" type="range" min="25" max="100" step="5" value="100">
@@ -107,6 +108,13 @@
   <div class="grip" title="Перетащить панель"></div>
 <button id="wide" aria-label="Развернуть меню"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 12h8M4 19h16m-4-10 3 3-3 3"/></svg></button>
   <button id="share" data-icon="share" aria-label="Поделиться картой"></button>
+  <button id="guideButton" data-icon="info" aria-label="Справочник" aria-controls="placeGuide" aria-pressed="false"></button>
+  <button id="toursButton" aria-label="Джип-туры" aria-controls="tourEditor" aria-expanded="false">
+   <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="m2 13 4-8h6l4 7h4l2 3v3h-2M2 13v5h2m5 0h6M3 12h13M9 5v7M17 6h4v4"/>
+    <circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="18" r="2.5"/>
+   </svg>
+  </button>
   <button id="north" aria-label="На север"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 5 15 12 12 19 9 12Z"/><path fill="currentColor" d="M12 5 15 12H9Z"/></svg></button>
   <button id="home" aria-label="Вернуться к Плаза СПА"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
  <path d="M9.5 7.8h3.8a3.6 3.6 0 0 1 0 7.2h-1.5l-2.3 3V7.8Z"/>
@@ -135,7 +143,6 @@
   <button id="tagsMenu" data-icon="pin" data-pref="tags" aria-controls="preferences" aria-expanded="false" aria-label="Метки"></button>
   <button id="timeMenu" data-icon="clock" data-pref="time" aria-controls="preferences" aria-expanded="false" aria-label="Время"></button>
   <button id="cityMenu" data-icon="buildings" data-pref="city" aria-controls="preferences" aria-expanded="false" aria-label="Город"></button>
-  <button id="settings" data-icon="sliders" data-pref="pilot" aria-controls="preferences" aria-expanded="false" aria-label="Управление"></button>
   <button id="gyro" hidden aria-label="Гироскоп" aria-pressed="false"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><path d="M10.4 21.9a10 10 0 0 0 9.94-15.42M13.5 2.1a10 10 0 0 0-9.84 15.42"/></svg></button>
 
 <button id="photo" aria-label="Сделать снимок" aria-keyshortcuts="T" title="Сделать снимок (T)"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5h4L9 4h6l2 2.5h4a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7.5a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4"/></svg></button>
@@ -160,14 +167,24 @@
  <div id="cameraPad" role="group" aria-label="Управление камерой">
   <div class="grip"></div>
   <button id="padFold" data-icon="fold" aria-expanded="true" aria-label="Свернуть управление картой"></button>
-  <div id="airspeed" class="instrument"><span>Скорость</span><strong>0</strong><small>км/ч</small><i aria-hidden="true"></i><span>До <b id="speedLimit"></b></span></div>
-  <button class="instrument" type="button" id="altitude" aria-pressed="true" aria-label="Показать высоту над уровнем моря"><span>Высота</span><strong>—</strong><small>м</small><span class="reference">Над землёй</span></button>
+  <div id="airspeed" class="instrument">
+   <span class="speedTitle">Скорость</span>
+   <div class="gauge"><strong>0</strong><small>км/ч</small></div>
+   <span class="flightReadout" hidden></span>
+   <span class="limitLabel"><b id="speedLimit"></b></span>
+  </div>
+  <button class="instrument" type="button" id="altitude" aria-pressed="false" aria-label="Показать высоту над землёй">
+   <span class="reference">Над уровнем моря</span>
+   <span class="heightValue"><strong>—</strong> <small>м</small></span>
+   <span class="secondary"></span>
+  </button>
   <div id="miniNavigation">
    <canvas id="miniMap" width="320" height="320" role="img" aria-label="Мини-карта по курсу движения, С — север"></canvas>
    <div id="miniStreet" hidden></div>
   </div>
   <div id="flightGuide">
-
+   <button type="button" id="headlights" data-headlights aria-pressed="false" hidden><kbd>L</kbd><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5h3a7 7 0 0 1 0 14h-3zM2 9l6-2M2 13l6-2M2 17l6-2"/></svg></button>
+   <button type="button" id="driverView" aria-pressed="false" aria-label="Сменить вид" hidden><span>Кабина</span></button>
    <button id="walkRun" class="walk-action" aria-pressed="false" aria-label="Бег · R"><kbd>R</kbd> Бег</button>
    <button id="walkJump" class="walk-action" aria-label="Прыжок · Пробел"><kbd>␣</kbd> Прыжок</button>
    <button type="button" data-key="KeyQ" aria-label="Q · Поворот влево"><kbd>Q</kbd><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M5.82843 6.99955L8.36396 9.53509L6.94975 10.9493L2 5.99955L6.94975 1.0498L8.36396 2.46402L5.82843 4.99955H13C17.4183 4.99955 21 8.58127 21 12.9996C21 17.4178 17.4183 20.9996 13 20.9996H4V18.9996H13C16.3137 18.9996 19 16.3133 19 12.9996C19 9.68584 16.3137 6.99955 13 6.99955H5.82843Z"/></svg></button>
@@ -190,6 +207,11 @@
   <button id="rightTurn" aria-label="Повернуть вправо">↷</button>
 <button data-pan="0,1" aria-label="Сдвинуть вид вверх">↑</button><button data-pan="1,0" aria-label="Сдвинуть вид влево">←</button><button data-pan="-1,0" aria-label="Сдвинуть вид вправо">→</button><button data-pan="0,-1" aria-label="Сдвинуть вид вниз">↓</button>
  </div>
+ <div id="mapActions">
+  <button id="speedDisplay" type="button" data-icon="speedometer" aria-controls="carCluster" hidden></button>
+  <button id="info" data-icon="info" aria-label="О проекте" aria-haspopup="dialog"></button>
+  <button id="settings" data-icon="sliders" data-pref="pilot" aria-controls="preferences" aria-expanded="false" aria-label="Настройки"></button>
+ </div>
 </nav>
 <section id="touchDrive" hidden>
  <div class="wheelPad" role="slider" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0" aria-label="Руль">
@@ -199,7 +221,6 @@
  </div>
  <div class="touchGear">
   <button type="button" data-gear="D" aria-pressed="true">D</button><button type="button" data-gear="R" aria-pressed="false">R</button>
-  <output id="touchSpeed"><strong>0</strong> <small>км/ч</small></output>
  </div>
  <div class="pedals">
   <button type="button" data-pedal="brake"><span>Тормоз</span></button>
@@ -207,39 +228,88 @@
  </div>
  <div class="touchTools">
   <button type="button" data-view>Кабина</button>
+  <button type="button" data-headlights aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5h3a7 7 0 0 1 0 14h-3zM2 9l6-2M2 13l6-2M2 17l6-2"/></svg></button>
   <button type="button" data-horn aria-label="Сигнал"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h6l8-5v16l-8-5H3zM7 15l1 5h3l-1-5M20 8q4 4 0 8"/></svg></button>
  </div>
 </section>
 <div id="airRadio" hidden></div>
+<div id="airMarks" aria-hidden="true" hidden></div>
+<section id="airNav" hidden>
+ <div><span class="bearing" aria-hidden="true">↑</span><strong></strong><span class="range"></span></div>
+ <output></output>
+ <button type="button" hidden></button>
+</section>
+<section id="diagnostic" hidden>
+ <button type="button" data-copy-debug aria-label="Скопировать данные">⧉</button>
+ <strong></strong><output></output>
+</section>
+<section id="carCluster" role="group" data-mode="compact" hidden>
+ <canvas aria-hidden="true"></canvas>
+ <div class="elevation">
+  <strong data-readout="height"></strong><small>м</small>
+  <span data-readout="slope"></span>
+ </div>
+ <button class="velocity" type="button">
+  <strong data-readout="speed"></strong><small>км/ч</small>
+ </button>
+ <div class="tripCentre">
+  <div class="indicators">
+   <b data-readout="left">←</b>
+   <span class="tuner" aria-hidden="true">▂▅▇▃▆</span>
+   <b data-readout="right">→</b>
+  </div>
+  <div class="turn">
+   <b data-readout="arrow"></b>
+   <div><strong data-readout="line"></strong><small data-readout="detail"></small></div>
+  </div>
+  <div class="tripInfo">
+   <span><strong data-readout="gear"></strong></span>
+   <span><strong data-readout="trip"></strong><small>Поездка</small></span>
+   <span><strong data-readout="limit"></strong><small>км/ч</small></span>
+  </div>
+ </div>
+</section>
+<section id="carRadio" aria-label="Радио" hidden>
+ <div class="radioDeck">
+  <button type="button" data-power><span aria-hidden="true"></span></button>
+  <button type="button" data-prev aria-label="Предыдущая станция">‹</button>
+  <button type="button" data-radio aria-expanded="false" aria-controls="stationList">
+   <span class="waves" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+   <strong data-now></strong>
+  </button>
+  <button type="button" data-next aria-label="Следующая станция">›</button>
+  <button type="button" data-close-radio aria-label="Закрыть" hidden>×</button>
+ </div>
+ <div id="stationList" data-stations hidden>
+  <div class="radioFace">
+   <div class="speaker" aria-hidden="true"></div>
+   <div class="dial" role="slider" tabindex="0" aria-label="Радио" aria-valuemin="1">
+    <span class="needle" aria-hidden="true"></span>
+   </div>
+  </div>
+  <div data-channels></div>
+  <label class="radioVolume">
+   <span>Громкость</span>
+   <input type="range" min="0" max="100" step="1">
+   <output></output>
+  </label>
+ </div>
+</section>
 <section id="driveNav" hidden>
- <div data-bar><button type="button" data-open><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 21 3 13 20l-2-7z" fill="currentColor"/></svg><span data-text="route"></span></button>
+ <div data-bar><button type="button" data-open><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 21 3 13 20l-2-7z" fill="currentColor"/></svg><span data-text="nav"></span></button>
  <div data-active hidden>
   <button type="button" data-change data-label="route">
    <span data-arrow aria-hidden="true">↑</span>
    <span><strong data-title></strong><small data-caption></small></span>
   </button>
+  <button type="button" data-fold-route data-label="hide" aria-expanded="true">⌃</button>
   <button type="button" data-end data-label="clear">×</button>
- </div>
- <button type="button" data-radio data-label="radio"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8 20 3M4 8h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2Z"/><circle cx="8" cy="14.5" r="3.3"/><path d="M15 12h4M15 16h4"/></svg><span data-now></span></button></div>
- <div data-stations hidden>
-  <header><strong data-text="radio"></strong><button type="button" data-label="close" data-close-radio>×</button></header>
-  <div data-channels>
-   <button type="button" data-channel="caucasus"></button>
-   <button type="button" data-channel="trance"></button>
-   <button type="button" data-channel="classic"></button>
-   <button type="button" data-channel="chanson"></button>
-   <button type="button" data-channel="pop"></button>
-   <button type="button" data-power></button>
+  <div data-times>
+   <span><small data-text="arrival"></small><strong data-eta></strong></span>
+   <span><small data-text="duration"></small><strong data-duration></strong></span>
+   <span><small data-text="leftDistance"></small><strong data-left></strong></span>
   </div>
-  <details><summary data-text="sites"></summary>
-  <a target="_blank" rel="noopener noreferrer" href="https://kavkazhit.com/">Кавказ Хит · 99,4 FM ↗</a>
-  <a target="_blank" rel="noopener noreferrer" href="https://priboyfm.ru/"><span data-text="priboy"></span> ↗</a>
-  <a target="_blank" rel="noopener noreferrer" href="https://radio.garden/">Radio Garden ↗</a>
-  <a target="_blank" rel="noopener noreferrer" href="https://www.di.fm/trance">DI.FM Trance ↗</a>
-  <a target="_blank" rel="noopener noreferrer" href="https://radio.orpheus.ru/player">Орфей ↗</a>
-  <a target="_blank" rel="noopener noreferrer" href="https://radioshanson.ru/info/online">Радио Шансон ↗</a>
-  <a target="_blank" rel="noopener noreferrer" href="https://europaplus.ru/live">Европа Плюс ↗</a>
-  </details>
+ </div>
  </div>
  <form hidden>
   <header><strong data-text="route"></strong><button type="button" data-label="close" data-close>×</button></header>
@@ -250,7 +320,51 @@
   <button type="submit" data-go data-text="go"></button>
  </form>
 </section>
+<dialog id="horseBriefing" aria-labelledby="horseTitle">
+ <form>
+  <header><strong id="horseTitle">Конная прогулка</strong><button type="button" data-close aria-label="Закрыть">×</button></header>
+  <label>Маршрут<select name="trail"></select></label>
+  <label>Масть<select name="coat">
+   <option value="0">Гнедая</option><option value="1">Вороная</option><option value="2">Серая</option>
+  </select></label>
+  <h3>Перед посадкой</h3>
+  <ol data-free hidden>
+   <li>Начните с шага. W — вперёд, S — назад. A и D поворачивают коня.</li>
+   <li>Меняйте аллюр клавишами Z и X. Шаг — 6 км/ч, рысь — 18 км/ч, галоп — 30 км/ч.</li>
+   <li>Держитесь подальше от стен и воды. Для завершения прогулки вернитесь к карте.</li>
+  </ol>
+  <ol data-trails>
+   <li>Дождитесь окончания посадки. Начните с шага. Вперёд — W, остановка — S.</li>
+   <li>Держитесь тропы. A и D смещают лошадь влево и вправо. Z и X меняют аллюр.</li>
+   <li>Перед разворотом или спешиванием остановитесь. На экране есть кнопки для обоих действий.</li>
+  </ol>
+  <label class="confirmation"><input type="checkbox" name="confirm" required>Инструктаж пройден</label>
+  <button type="submit" disabled>Сесть в седло</button>
+ </form>
+</dialog>
+<section id="horseStatus" hidden>
+ <strong></strong><output></output>
+ <div><button type="button" data-auto>По тропе</button><button type="button" data-turn>Развернуться</button><button type="button" data-exit>Спешиться</button></div>
+</section>
+<section id="scenicBar" hidden>
+ <div><small>Берёзовское ущелье</small><strong></strong></div>
+ <button type="button" aria-pressed="true">Вдоль реки</button>
+</section>
+<div id="infoPins" hidden></div>
+<section id="placeGuide" class="mapDrawer" hidden>
+ <header><strong></strong><button type="button">×</button></header><div></div>
+</section>
+<section id="tourEditor" class="mapDrawer" hidden>
+ <header><strong></strong><button type="button">×</button></header><div></div>
+</section>
+<section id="tourPlayer" hidden>
+ <output></output><input type="range" step="any"><div></div>
+</section>
 <div id="mountainStops" role="group" aria-label="Горная дорога" hidden>
+ <div id="gorgeLaunch" hidden>
+  <button type="button" data-launch="paraglider">Параплан</button>
+  <button type="button" data-launch="balloon">Воздушный шар</button>
+ </div>
  <button type="button">←</button><span aria-live="polite"></span><button type="button">→</button>
 </div>
 <section id="travel" aria-label="Передвижение" hidden>
@@ -266,18 +380,23 @@
  <button data-trip="eagle">Орёл <small>Лермонтовская площадка</small></button>
  <button data-trip="redEagle">Орёл <small>Красные камни</small></button>
  <button data-trip="woodpecker">Пёстрый дятел <small>до 60 км/ч</small></button>
- <button data-trip="horse">Вороной конь <small>Гунн · Z/X — аллюр</small></button>
+ <button data-trip="gunn">Вороной конь <small>Гунн · Z/X — аллюр</small></button>
+ <button data-trip="horse">Горные прогулки верхом <small>Три маршрута</small></button>
  <button data-trip="dog">Собака <small>до 30 км/ч</small></button>
  <button data-trip="cat">Кошка <small>до 24 км/ч</small></button>
  <button data-trip="squirrel">Рыжая белка <small>до 18 км/ч</small></button>
  </details>
  <details name="travelGroup"><summary>Авиация</summary>
+ <button data-trip="paraglider">Параплан <small>до 60 км/ч</small></button>
+ <button data-trip="balloon">Воздушный шар <small>до 24 км/ч</small></button>
+
  <button data-trip="quad">Квадрокоптер <small>до 200 км/ч</small></button>
  <button data-trip="drone">Вертолёт Ка-62 <small>до 300 км/ч</small></button>
  <button data-trip="delorean">DeLorean DMC-12 <small>200 км/ч на земле · 1000 в воздухе</small></button>
  <button data-trip="plane">Самолёт Су-27 <small>до 1 235 км/ч</small></button>
  </details>
  <button data-trip="map">Вернуться к карте</button>
+ <p>Параплан и шар летят вдоль Берёзовой. A и D — поворот, R и F — высота, C — автопилот, колесо мыши — смена вида.</p>
  <p>Выберите одну из двух скульптур. После подлёта нажмите клавишу движения, чтобы оживить орла. Без команд он кружит только после взлёта. W / ↑ / R — набор высоты, S / ↓ / Page Down — снижение. Удерживайте F для пике, отпустите для выхода. Колесо меняет дистанцию во всех режимах. Прокрутите вперёд для вида от первого лица. Зажмите кнопку мыши для обзора.</p>
  <p>Вороной конь ждёт у проката «Гунн» по дороге к Медовым водопадам. W — вперёд, S — осадить, A и D — поворот. X повышает аллюр, Z понижает. Шаг — 6 км/ч, рысь — 18, галоп — 30. Пробел — прыжок через ограду, C — ржание. Колесо мыши приближает камеру до вида из седла.</p>
  <p>Пешком A и D — шаг в сторону, на велосипеде, мотоцикле и автомобиле — поворот руля. W — вперёд, S — назад или торможение.</p>
@@ -299,6 +418,17 @@
  <button type="button" data-stop="dombay-8">Дорога на Домбай</button>
  <button type="button" data-stop="arkhyz-9">Дорога на Архыз</button>
 </div>
+<div id="airArrivals" hidden>
+ <button type="button" aria-expanded="false" aria-controls="arrivalList">Прилёты</button>
+ <section id="arrivalList" hidden>
+  <small>Симуляция</small><ol></ol>
+  <a href="https://mvairport.ru/passengers/information/timetable/" target="_blank" rel="noopener noreferrer">Онлайн-табло аэропорта</a>
+ </section>
+</div>
+<section id="labVisit" hidden>
+ <div><strong></strong><output></output></div>
+ <button type="button"></button><button type="button"></button><button type="button"></button>
+</section>
 <div id="airportDrive" hidden><strong></strong><button type="button"></button><button type="button">Выйти из машины</button></div>
 <div id="rideNotice" role="status" hidden></div><div id="walkWarning" role="status" hidden>Машина ждёт. Освободи проезд.</div>
 <div id="pedestrianLine" role="status" hidden></div>
@@ -321,13 +451,14 @@
   <details>
    <summary>Управление в полёте</summary>
    <p><strong>DeLorean DMC-12.</strong> Дождитесь открытия дверей у гаража. Для первого взлёта нажмите W или ↑. Удерживайте F до посадки. Колёса развернутся сами. Для повторного взлёта удерживайте R. Вперёд и назад — W/S, поворот — A/D, скорость — Z/X. На земле до 200 км/ч, в полёте до 1000 км/ч. Колесо мыши переводит камеру в салон и обратно.</p>
-   <p>Нажмите кнопку с вертолётом и выберите «Квадрокоптер», «Вертолёт Ка-62» или «Самолёт». Курс самолёта меняют A и D, квадрокоптера и вертолёта — Q и E. Чтобы осмотреться, ведите мышью с зажатой кнопкой или пальцем. Отпустите, и взгляд плавно вернётся вперёд. Колесо меняет масштаб. В автомобиле, Ка-62 и Су-27 приближайте вид колесом до входа в кабину. Прокрутите назад для выхода. Нажмите на высотомер, чтобы переключаться между высотой над уровнем моря и над землёй.</p>
+   <p>Нажмите кнопку с вертолётом и выберите «Квадрокоптер», «Вертолёт Ка-62» или «Самолёт». Для поворота нажмите ← или →. Чтобы осмотреться, ведите мышью с зажатой кнопкой или пальцем. Отпустите, и взгляд плавно вернётся вперёд. Колесо меняет масштаб. Приблизьте камеру колесом до упора, чтобы попасть в кабину. Нажмите на высотомер, чтобы переключаться между высотой над уровнем моря и над землёй.</p>
    <dl>
-    <dt>W / S или ↑ / ↓</dt><dd>Су-27 — W или ↑ опускает нос, S или ↓ поднимает. Удерживайте S или ↓ для мёртвой петли. При отпускании самолёт выравнивается в обычном или перевёрнутом положении. Квадрокоптер и вертолёт — вперёд и назад.</dd>
-    <dt>A / D или ← / →</dt><dd>Боковое движение на квадрокоптере и вертолёте. На самолёте — поворот.</dd>
-    <dt>R или Page Up</dt><dd>Подняться. У Су-27 — поднять нос.</dd>
-    <dt>F или Page Down</dt><dd>Снизиться. У Су-27 — опустить нос.</dd>
-    <dt>Q / E или Shift + ← / →</dt><dd>Повернуть на квадрокоптере и вертолёте</dd>
+    <dt>W / S или ↑ / ↓</dt><dd>Су-27 — W опускает нос, S поднимает. Удерживайте S для петли. Тяга регулируется ползунком или Z и X. Квадрокоптер и вертолёт — вперёд и назад.</dd>
+    <dt>A / D или ← / →</dt><dd>Поворот вертолёта и самолёта. На квадрокоптере — боковое движение.</dd>
+    <dt>R или Page Up</dt><dd>Вертикально вверх</dd>
+    <dt>F или Page Down</dt><dd>Вертикально вниз</dd>
+    <dt>Q / E</dt><dd>Поворот во всех трёх режимах</dd>
+    <dt>Shift + A / D</dt><dd>Боковое движение вертолёта</dd>
     <dt>Z / X</dt><dd>Скорость до 200 км/ч на квадрокоптере, до 300 км/ч на вертолёте и до 1 235 км/ч (1 Мах) на самолёте. Шаг до 50 — 10, до 300 — 50, затем 100 км/ч. Спидометр показывает скорость над землёй.</dd>
     <dt>C</dt><dd>Конь — ржание. Автомобиль и мотоцикл — клаксон. Велосипед — звонок. Орёл — крик. Су-27 — тепловые ловушки. Квадрокоптер и вертолёт — прожектор по направлению взгляда на закате и ночью.</dd>
     <dt>Shift + ↑ / ↓</dt><dd>Наклон</dd>
@@ -364,7 +495,7 @@
   </details>
  </div>
  <div class="helpContact"><a target="_blank" rel="noopener noreferrer" href="https://github.com/OpenKislovodsk/kislovodsk-3d">Проект на GitHub</a></div>
-</dialog><script src="icons.js?v=364"></script><script type="module" src="scene.js?v=261"></script></body></html>
+</dialog><script src="icons.js?v=270"></script><script type="module" src="scene.js?v=270"></script></body></html>
 
 
 

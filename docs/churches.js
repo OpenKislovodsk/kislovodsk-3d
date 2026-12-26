@@ -164,6 +164,7 @@ function baptistery(p){
  p.box(1.5,6.48,3.5,5.5,4,2.45,blue)
  gable(p,5.8,8.41,4.85,1.52,blue,white)
  for(const x of [.3,2.7])window(p,x,5.6,4.82,1.61,2.58)
+ window(p,-5.75,1.15,6.16,1.38,3.5)
  window(p,1.5,.38,4.81,2.39,4.22,white,'#673f31',false)
  canopy(p.frame(1.5,0,0),3.9,4.91,1.6,'#754939')
  for(const x of [5.11,6.82])window(p,x,1.18,4.6,1.31,3.32)
@@ -238,6 +239,11 @@ function paneBlue(p,x,z){
 function assumption(p){
  const wall='#554f47',roof='#4199b7'
  p.box(0,1.63,0,7.5,5.16,10.41,wall)
+ for(const a of sides){
+  const q=p.frame(0,0,0,a)
+  const depth=a%PI?3.76:5.22
+  for(let i=0;i<18;i++)q.box(0,.24*i,depth,a%PI?10.4:7.5,.043,.065,'#71665b')
+ }
  p.cyl(0,1.38,-5,6.66,5,wall)
  p.part('spire',0,4.59,-5,7.28,1.58,7.28,roof)
  p.part('mansard',0,4.96,0,8.36,1.69,11.12,roof)
@@ -408,23 +414,146 @@ function george(p){
 }
 // Построенная часть храма св. Нины на фотографии первой литургии, август 2026.
 function nina(p){
- const wall='#96563e',rim='#ad674e'
- p.box(0,3.81,0,18.5,10.8,16.8,wall)
+ const wall='#964e3b',rim='#a9644c',base='#a19a8b',metal='#433c38'
+ p.box(0,-.68,0,18.6,3.85,16.9,base)
+ p.box(0,5,0,18.5,8.6,16.8,wall)
  p.box(0,8.58,0,9.6,18.3,12.1,wall)
  p.box(0,4.55,8.54,11.58,11.3,4.24,wall)
- gable(p,11.67,10.1,10.67,3.86,wall,rim)
- gable(p,9.6,17.61,6.07,3.97,wall,rim)
- for(const x of [-8.9,-5.39,5.39,8.9])p.box(x,5,8.46,.54,10.11,.45,rim)
+ // The upper masonry is still under construction. Leave the roof open.
+ for(const a of sides){
+  const q=p.frame(0,0,0,a)
+  const half=a%PI?8.4:9.25,depth=a%PI?9.25:8.4
+  const face=q.frame(0,0,depth)
+  for(const x of [-half+.27,half-.27]){
+   face.box(x,5.05,.03,.54,9.72,.45,rim)
+   face.rod(x,9.8,0,x,11.32,0,.044,metal)
+  }
+  for(let y=1.36;y<9.2;y+=.27)face.box(0,y,.016,half*2,.022,.05,'#a0624d')
+  if(a)for(const x of [-5.9,0,5.9])window(face,x,2.45,.06,1.28,4.18,rim,glass,false)
+  const tower=q.frame(0,0,a%PI?4.8:6.05)
+  for(const x of [-3.3,3.3])window(tower,x,10.31,.1,1.39,4.19,rim,glass,false)
+  if(!a||a===PI){
+   gable(tower,9.6,17.61,.05,3.97,wall,rim)
+   window(tower,0,13.83,.13,1.49,3.76,rim,glass,false)
+  }
+  for(const x of [-4.5,4.5])tower.box(x,13.44,.08,.41,8.45,.37,rim)
+ }
+ const porch=p.frame(0,0,10.66)
+ gable(porch,11.67,10.1,.06,3.86,wall,rim)
+ for(const x of [-5.39,5.39])porch.box(x,5,.08,.54,10.11,.45,rim)
  for(const x of [-3.31,3.31]){
-  window(p,x,1.71,10.71,1.47,4.27,rim,glass,false)
-  arch(p,x,5.21,10.79,1.03,rim,.24)
-  window(p,x,10.31,6.16,1.39,4.19,rim,glass,false)
+  window(porch,x,1.71,.08,1.47,4.27,rim,glass,false)
   window(p,x*2.24,2.79,8.55,1.49,4.31,rim,glass,false)
  }
- window(p,0,1.01,10.76,2.61,7.28,rim,'#3b2927',false)
- for(const r of [1.53,1.86])arch(p,0,6.97,10.88,r,rim,.19)
- window(p,0,13.83,6.11,1.49,3.76,rim,glass,false)
+ window(porch,0,1.01,.12,2.61,7.28,rim,'#2b2421',false)
+ for(const [x,h,r] of [[-3.31,5.23,.74],[0,6.98,1.31],[3.31,5.23,.74]]){
+  for(let i=1;i<=3;i++){
+   const radius=r+i*.21
+   const col=i===2?'#7c4235':'#b27056'
+   arch(porch,x,h,.16+i*.09,radius,col,.19)
+   for(const side of [-1,1])porch.box(x+side*radius,(h+1.13)/2,.16+i*.09,.18,h-1.13,.21,col)
+  }
+ }
+ for(let y=1.3;y<10;y+=.27)for(const x of [-4.97,4.97])porch.box(x,y,.024,1.56,.024,.06,'#b47961')
  steps(p,10.88,4.05,1.04,6)
+ for(const x of [-1.9,1.9]){
+  for(let j=0;j<=3;j++)porch.rod(x,1-j*.26,.24+j*.63,x,1.95-j*.26,.24+j*.63,.055,metal)
+  porch.rod(x,1.95,.24,x,1.17,2.13,.052,metal)
+ }
+ // On the south side, a temporary scaffold and a water tank.
+ for(const z of [-4.6,-1.6,1.4,4.4]){
+  for(const x of [5.1,6.55])p.rod(x,9.3,z,x,16.4,z,.058,metal)
+  p.rod(5.1,16.3,z,6.55,16.3,z,.06,metal)
+  if(z<4.4)for(const y of [10,12.8,15.3]){
+   p.box(5.85,y,z+1.5,1.48,.095,3.1,'#77604a')
+   p.rod(6.55,y,z,6.55,y+2.7,z+3,.052,metal)
+  }
+ }
+ porch.box(-6.48,1.86,.92,1.8,1.78,1.72,'#c9c9c3')
+ for(let i=0;i<5;i++){
+  porch.box(-6.48,1+i*.43,1.8,1.85,.05,.06,pewter)
+  porch.box(-7.34+i*.43,1.86,1.8,.05,1.8,.06,pewter)
+ }
+}
+function adventists(p){
+ const plaster='#eeece1',trim='#f8f7ee'
+ p.box(0,2.1,0,13.9,6.7,16.3,plaster)
+ for(const s of [-1,1]){
+  p.box(s*3.67,6.68,0,8.1,.25,16.9,'#939b9c',0,-s*.39)
+  p.box(s*3.65,6.44,8.22,8.2,.25,.27,trim,0,-s*.39)
+  p.box(s*4.62,5.47,8.34,4.96,.26,.65,trim)
+  for(const v of [-5.5,-1.8,1.9,5.6])window(p.frame(s*7,0,v,s*PI/2),0,1.4,0,1.7,3.13,trim)
+  window(p,s*4.3,1.21,8.23,1.9,3.75,trim)
+  p.cyl(s*5.86,3.8,10.23,.32,7.7,'#7c694a')
+  p.part('spire',s*5.86,7.8,10.23,2.1,9.8,2.12,'#234532')
+ }
+ gable(p,14.1,5.42,8.2,2.94,plaster,trim)
+ p.part('cyl',0,6.65,8.35,1.41,.18,1.41,glass,0,0,0,PI/2)
+ p.box(0,6.65,8.48,1.4,.045,.08,trim)
+ window(p,0,.78,8.31,2.25,3.86,trim,'#474445',false)
+ for(const r of [1.28,1.45,1.65])arch(p,0,3.5,8.46,r,trim,.1)
+ steps(p,8.5,4.72,.8,5)
+ for(let i=-19;i<=19;i++)if(Math.abs(i)>6)p.rod(i*.34,0,11,i*.34,1.76,11,.043,'#40403c')
+ for(const s of [-1,1])p.box(s*4.35,1.32,11,4.6,.065,.08,'#40403c')
+}
+function belorechensky(p){
+ const col='#f1e6cc',top='#396357'
+ p.box(0,3.2,0,13.6,9.3,12.2,col)
+ p.part('orb',0,7.74,0,14.25,5.2,12.82,top)
+ p.cyl(0,10.51,0,.24,1.25,gold)
+ for(const a of sides){
+  const q=p.frame(0,0,0,a)
+  const depth=a%PI?6.8:6.1
+  for(const u of [-3.7,0,3.7]){
+   q.box(u,3.95,depth,.35,7.95,.47,white)
+   q.part('pyr',u,8.1,depth,.78,.7,.73,top)
+  }
+  for(const u of [-1.86,1.86]){
+   window(q,u,4.43,depth+.06,1.47,2.38,white)
+   q.box(u,2.28,depth+.06,1.64,2.29,.14,glass,0,0,2)
+   q.box(u,2.28,depth+.17,.08,2.33,.09,white)
+  }
+ }
+ const minaret=p.frame(-6.23,0,5.42)
+ minaret.cyl(0,6.12,0,3.5,14.34,col)
+ minaret.cyl(0,13.35,0,4.21,.48,top)
+ drum(minaret,13.5,1.43,3.09,col,white,8)
+ minaret.part('spire',0,16.85,0,3.14,.89,3.14,top)
+ minaret.cyl(0,18,0,.2,1.68,gold)
+}
+function industryMosque(p){
+ const cream='#f0d9a8',cap='#845839'
+ p.box(0,3.4,0,12.2,9.41,12.2,cream)
+ p.cyl(0,8.43,0,10.4,1.7,cream)
+ p.part('orb',0,9.31,0,10.5,9.3,10.5,cap)
+ p.cyl(0,14.09,0,.24,1.5,gold)
+ for(const a of sides){
+  const q=p.frame(0,0,0,a)
+  q.box(0,7.79,6.17,12.58,.56,.56,'#ac8855')
+  for(const x of [-4.2,0,4.2]){
+   q.box(x,3.92,6.25,.55,7.83,.67,white)
+   q.part('orb',x,8.38,6.2,1.04,1.22,1.1,cap)
+   q.box(x,.5,6.32,.45,1.02,.51,cream,0,0,3)
+  }
+  for(const x of [-2.15,2.15]){
+   window(q,x,1.07,6.18,1.94,5.42,white,glass)
+   q.box(x,1.76,6.26,1.82,1.27,.05,'#9b7147',0,0,2)
+  }
+ }
+}
+function nicholasChapel(p){
+ const stone='#f5ebdb'
+ p.box(0,1.9,0,6.6,5.5,5.3,stone)
+ p.box(0,5.14,0,7.2,.41,5.8,white)
+ p.part('mansard',0,5.65,0,7.16,.85,5.8,pewter)
+ for(const a of sides){
+  const q=p.frame(0,0,0,a)
+  const z=a%PI?3.3:2.65
+  for(const x of [-1.47,1.47])window(q,x,.45,z+.08,1.94,3.84,stone,glass,false)
+  for(const x of [-2.77,0,2.77])q.box(x,2.45,z+.23,.39,4.98,.46,white)
+ }
+ drum(p,6,1.32,1.42,white,stone,8)
+ dome(p,7.42,1.55,pewter,false)
 }
 function iconChapel(p){
  p.box(0,2.54,0,7.15,7.46,6.93,cream)
@@ -445,6 +574,11 @@ function iconChapel(p){
 }
 function luch(p){
  p.box(0,1.76,0,6.4,5.82,6.45,'#a56637')
+ for(const a of sides){
+  const q=p.frame(0,0,0,a)
+  for(const x of [-3.17,3.17])q.box(x,2.25,3.22,.2,4.5,.19,'#764826')
+  q.box(0,4.57,3.33,6.9,.25,.36,'#8b5530')
+ }
  for(const a of sides){
   const q=p.frame(0,0,0,a)
   for(let i=0;i<17;i++)q.box(0,.24*i,3.25,6.45,.077,.12,'#d7985b')
@@ -471,6 +605,10 @@ export const churches=[
  ['intercession','Церковь Покрова Пресвятой Богородицы',-3637,-556,-.36,30,intercession,17666],
  ['alexander','Храм Александра Невского',2078,1759,-.66,19,alexander,null,10,10],
  ['george','Храм Георгия Победоносца',-2304,-1946,0,14,george,null,8,11],
+ ['adventists','Церковь христиан адвентистов седьмого дня',601,-2664,-.72,10,adventists,2818],
+ ['belorechenskyMosque','Мечеть · Белореченский',3090,-1368,.65,19,belorechensky,4983],
+ ['industryMosque','Мечеть · Индустрия',-944,3118,.12,15,industryMosque,3155],
+ ['nicholasChapel','Часовня святителя Николая Чудотворца',46,-124,.45,12,nicholasChapel,1540],
  ['nina','Храм святой равноапостольной Нины',-1026,265,.28,22,nina,null,19,19],
  ['luchChurch','Часовня Пантелеимона при санатории «Луч»',-20,332,0,14,luch,null,7,7],
  ['iconChapel','Часовня иконы Божией Матери «Скоропослушница»',935,258,-.42,15,iconChapel,null,8,9]

@@ -1,9 +1,8 @@
-import {t} from './language.js?v=2'
 import * as T from './three.module.min.js'
 
 // NASA Earth Observatory, Blue Marble shaded relief and bathymetry, GIBS EPSG:4326.
 // Ray coordinates are east, up, south. Work in Earth radii to avoid far-plane clipping.
-export function horizon(scene,camera,refresh,height,imagery){
+export function horizon(scene,camera,refresh,imagery,defer=false){
  const spin=new T.Quaternion(),view=new T.Quaternion(),matrix=new T.Matrix4()
  const uniforms={solar:{value:new T.Vector3()},wind:{value:0},globe:{value:new T.Matrix3()},...imagery,inv:{value:camera.projectionMatrixInverse},basis:{value:camera.matrixWorld},sunlight:{value:1}}
  // Seed once, so the sky and both cloud layers remain stable between frames.
@@ -21,13 +20,18 @@ export function horizon(scene,camera,refresh,height,imagery){
  noise.needsUpdate=true
  uniforms.noiseMap={value:noise}
  const loader=new T.TextureLoader()
- let ready=0
- for(const key of ['world','caucasus']){
+ let ready=0,requested=false
+ function loadTextures(){
+  if(requested)return
+  requested=true
+  for(const key of ['world','caucasus']){
   const tx=loader.load(key+'.jpg',()=>{ready++;refresh()})
   tx.colorSpace=T.SRGBColorSpace
   if(key==='world')tx.wrapS=T.RepeatWrapping
-  uniforms[key]={value:tx}
+   uniforms[key]={value:tx}
+  }
  }
+ if(!defer)loadTextures()
  const mat=new T.ShaderMaterial({
   transparent:true,depthTest:false,depthWrite:false,uniforms,
   vertexShader:`
@@ -183,8 +187,13 @@ export function horizon(scene,camera,refresh,height,imagery){
      vec3 light=mix(vec3(.021,.034,.069),vec3(.48+.64*sqrt(max(mu,0.))),daylight);
      light*=mix(vec3(1.),vec3(1.13,.73,.58),terminator);
      vec3 color=mix(land,vec3(.34,.55,.79),mist)*mix(vec3(sunlight),light,orbital);
-     float range=length(n.xz)*R;
-     float blend=max(smoothstep(16400.,40000.,range)*smoothstep(3100.,7600.,h-880.),smoothstep(8200.,18000.,h));
+     // Use the union of the actual terrain footprints, not a circle around
+     // Kislovodsk. A high camera over a summit still sees the surveyed mesh.
+     vec2 metres=n.xz*R;
+     vec2 main=max(vec2(-78000.,-74000.)-metres,metres-vec2(66460.,85960.));
+     vec2 west=max(vec2(-136000.,-5200.)-metres,metres-vec2(-56000.,75600.));
+     float beyond=min(max(main.x,main.y),max(west.x,west.y));
+     float blend=max(smoothstep(-6500.,1200.,beyond)*smoothstep(3100.,7400.,h-880.),smoothstep(16000.,36000.,h));
      color=mix(space+vec3(.045,.19,.44),color,smoothstep(0.,limb,det)*orbital+1.-orbital);
      gl_FragColor=vec4(color,blend);
     }
@@ -193,30 +202,16 @@ export function horizon(scene,camera,refresh,height,imagery){
  })
  const layer=new T.Mesh(new T.PlaneGeometry(2,2),mat)
  layer.frustumCulled=false;layer.renderOrder=10000;layer.visible=false;scene.add(layer)
- const dial=document.getElementById('altitude'),readout=dial.querySelector('strong')
- const label=dial.querySelector('.reference'),unit=dial.querySelector('small')
- let agl=dial.getAttribute('aria-pressed')==='true'
- dial.onclick=()=>{
-  agl=!agl
-  dial.setAttribute('aria-pressed',String(agl))
-  label.textContent=t(agl?'Над землёй':'Над уровнем моря')
-  dial.setAttribute('aria-label',t(agl?'Показать высоту над уровнем моря':'Показать высоту над землёй'))
-  refresh()
- }
- function update(night,active,returning,position=camera.position,ground=height){
-  const y=camera.position.y,m=Math.round(agl?Math.max(0,position.y-ground(position.x,position.z)):position.y+880)
+ function update(night,active,returning,flying=false){
+  const y=camera.position.y
   if(y<2000000)spin.identity()
   const fraction=T.MathUtils.smoothstep(y,2000000,8500000)*(1-T.MathUtils.smoothstep(returning,0,.24))
   view.identity().slerp(spin,fraction)
   uniforms.globe.value.setFromMatrix4(matrix.makeRotationFromQuaternion(view))
   uniforms.sunlight.value=1-.86*night
-  layer.visible=ready===2&&active&&y>3100
-  if(dial.parentElement.classList.contains('guided')){
-   const value=(m<100000?m:Math.round(m/1000)).toLocaleString('ru-RU')
-   const suffix=t(m<100000?'м':'км')
-   if(readout.textContent!==value)readout.textContent=value
-   if(unit.textContent!==suffix)unit.textContent=suffix
-  }
+  if(active&&!flying&&y>3100)loadTextures()
+  layer.visible=ready===2&&active&&!flying&&y>3100
+
  }
  const turn=new T.Quaternion(),coastAxis=new T.Vector3()
  let rate=0,last=0
