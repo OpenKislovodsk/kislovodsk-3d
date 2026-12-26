@@ -74,6 +74,19 @@ export function paintKirov(c,r,real,fine){
   c.save();c.translate(x,z);c.rotate(-t)
   c.fillStyle=asphalt;c.fillRect(k?-1.66:-1.85,-3.29,k?3.32:3.7,6.58);c.restore()
  }
+ // Переход по оси пешеходной дорожки у выхода с бульвара.
+ for(const side of [-1,1]){
+  c.save()
+  c.translate(-258.6,-583);c.rotate(-.035)
+  if(side<0)c.rotate(Math.PI)
+  c.fillStyle='#f6f3ea'
+  c.fillRect(-3.3,1,.37,5.1)
+  c.translate(-8,3.55)
+  c.beginPath()
+  for(const [x,z] of [[-1.72,-.14],[.26,-.14],[.05,-.56],[1.66,0],[.05,.56],[.26,.14],[-1.72,.14]])c.lineTo(x,z)
+  c.closePath();c.fill()
+  c.restore()
+ }
  line(r[397][2].slice(0,6),.146,'#efe9dc')
  line(trace(street,-169,-133,0),.15,'#efe9dc',[2.1,2.95])
  line(trace(street,-129,-85,0),.15,'#efe9dc')

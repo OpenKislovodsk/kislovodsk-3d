@@ -1,4 +1,4 @@
-import {panorama, queue} from './survey.js?v=5'
+import {panorama,googlePanorama,queue} from './survey.js?v=7'
 
 export const surveyCategories = [
  {id: 'essential', label: 'Первоочередное'},
@@ -89,14 +89,18 @@ export function surveyObjectSources(object, air=[]) {
  photos.searchParams.set('text', 'Кисловодск ' + object.name)
  const mapPhotos = new URL(street)
  mapPhotos.search = new URLSearchParams({ll, z: '18', l: 'stv,sta'})
+ const bing = new URL('https://www.bing.com/maps')
+ bing.search = new URLSearchParams({cp:(43.9-object.z/111120).toFixed(6)+'~'+(42.72+object.x/80340).toFixed(6),lvl:'19',style:'a'})
  const links = [
   {label: 'Панорамы', url: street},
+  {label: 'Google', url: googlePanorama({...object,az:0})},
   {label: 'Фото', url: photos.href},
   {label: 'Снимки на карте', url: mapPhotos.href},
   {label: 'Спутник', url: satellite.href},
+  {label: 'Bing · с воздуха', url: bing.href},
  ]
  for(const item of air)if(item.objects.includes(object.name))
   links.push({label:'С воздуха · '+item.year, url:item.source})
- if (object.source) links.push({label: 'Официальный источник', url: object.source})
+ if (object.source) links.push({label: 'Источник', url: object.source})
  return links
 }

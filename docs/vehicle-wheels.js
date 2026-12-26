@@ -34,6 +34,20 @@ function components(geometry,length){
 }
 
 export function bindVehicleWheels(geometry,[,length,,width]){
+ // A model can identify its wheels explicitly when individual tread blocks
+ // and hub details are disconnected from the tyres.
+ const {axles}=geometry.userData
+ if(axles){
+  const attribute=new T.Float32BufferAttribute(new Float32Array(geometry.attributes.position.count*3),3)
+  const pivots=[]
+  for(const {start,end,y,z,radius} of axles){
+   const pivot=[y,z,1/(radius*length)]
+   for(let i=start;i<end;i++)attribute.setXYZ(i,...pivot)
+   pivots.push(pivot)
+  }
+  geometry.setAttribute('wheelPivot',attribute)
+  return pivots
+ }
  const {groups,parent}=components(geometry,length)
  const p=geometry.attributes.position
  const pivots=[]

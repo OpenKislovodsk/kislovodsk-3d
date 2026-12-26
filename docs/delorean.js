@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js'
-import {axles,halfTrack,radius} from './dmc-motion.js?v=250'
+import {axles,halfTrack,radius} from './dmc-motion.js?v=270'
 
 // DMC-12 in metres. The nose points down local -Z. Merge fixed components
 // by finish, keeping the hinges, hubs and luminous parts independent.

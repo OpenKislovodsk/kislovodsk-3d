@@ -1,7 +1,8 @@
+import {relief} from './ranges.js?v=487'
 import {gumStreams} from './gum-water.js?v=1'
 import * as T from './three.module.min.js'
 import {gumLine,gumBridges,lookout,villages,parkingLoop} from './gum-road.js?v=2'
-import {roadMesh,mountainTerrain} from './jilyTerrain.js?v=28'
+import {roadMesh,mountainTerrain} from './jilyTerrain.js?v=32'
 
 export function gumTerrain(bytes){
  return mountainTerrain(bytes,{x0:-46800,z0:-9000,step:.625,right:-12000,bottom:18000})
@@ -19,15 +20,31 @@ export function village(art,height,buildings=villages){
  const roofs=['#775649','#72655f','#646768','#834a37','#6d785f']
  for(const [x,z,w,d,a,h] of buildings){
   const id=Math.floor(Math.abs(x+z))
-  const f=art.place(x,height(x,z),z,a)
-  f.box(0,h/2-.9,0,w,h+1.8,d,plaster[id%plaster.length])
+  const base=height(x,z),floors=Math.max(1,Math.round(h/3.1))
+  const f=art.place(x,base,z,a)
+  const c=Math.cos(a),s=Math.sin(a)
+  let depth=1.8
+  for(const u of [-w/2,w/2])for(const v of [-d/2,d/2]){
+   const corner=height(x+u*c-v*s,z+u*s+v*c)
+   if(Number.isFinite(corner))depth=Math.max(depth,base-corner+.35)
+  }
+  f.box(0,(h-depth)/2,0,w,h+depth,d,plaster[id%plaster.length])
+  if(floors>2){
+   f.box(0,h+.1,0,w+.3,.22,d+.3,roofs[id%roofs.length])
+   for(const side of [-1,1])for(let i=0;i<floors;i++){
+    const y=(i+.5)*h/floors
+    f.box(0,y,side*(d/2+.035),w-.9,1.35,.08,'#495557')
+    f.box(side*(w/2+.035),y,0,.08,1.35,d-.9,'#495557')
+   }
+   continue
+  }
   const roof=roofs[id%roofs.length]
   const rise=Math.min(d*.26,2.1),tilt=atan2(2*rise,d)
   for(const side of [-1,1]){
    f.box(0,h+rise/2,side*d*.25,w+.45,.19,hypot(d/2,rise)+.42,roof,0,0,0,side*tilt)
    for(let i=0;i<Math.floor(w/3);i++){
     const u=(i+.5)*w/Math.floor(w/3)-w/2
-    f.box(u,h-1.55,side*(d*.5+.04),1.22,1.37,.12,'#495557')
+    for(let j=0;j<floors;j++)f.box(u,(j+.5)*h/floors,side*(d*.5+.04),1.22,1.37,.12,'#495557')
    }
   }
   f.box(0,h+rise/2,0,w-.2,rise,d*.43,roof)
@@ -81,8 +98,8 @@ function viewpoint(art,height,road){
  }
 }
 
-export function buildGum(scene,art,terrain,height,hills){
- const land=new T.Mesh(terrain.geometry,hills.material)
+export function buildGum(scene,art,terrain,height){
+ const land=new T.Mesh(terrain.geometry,relief(scene))
  const road=new T.Group()
  scene.add(land,road)
  land.name='Перевал Гум-Баши'

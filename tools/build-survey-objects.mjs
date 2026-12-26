@@ -1,3 +1,5 @@
+import {churches} from '../docs/churches.js'
+import {guideData} from '../docs/guide-data.js'
 import {resortViews} from '../docs/resortViews.js'
 import {readFileSync, writeFileSync} from 'node:fs'
 
@@ -131,6 +133,17 @@ function add(row) {
 }
 
 for (const row of curated) add(row)
+for (const [code, name, x, z] of churches)
+ add([name, x, z, 'heritage', 2, guideData[code].source])
+for (const [code, name, x, z, group] of [
+ ['lakeCafe', 'Кафе «Под самолётом»', -1971, -1444, 'food'],
+ ['lakeHotel', 'Гостиница на Озёрной', -1946, -1416, 'hotel'],
+ ['trout', 'Форелевый племенной завод', -1838, -3187, 'parks'],
+ ['baba', 'Баба-яга · Комсомольский парк', -1862, -1265, 'parks'],
+ ['ridgeTowers', 'Боргустан · вышки связи', -2248, -5995, 'parks'],
+ ['newLake', 'Новое озеро · Подкумок', -318, -4429, 'parks'],
+ ['sofia-falls', 'Софийские водопады', -115998, 51640, 'parks']
+]) add([name, x, z, group, 2, guideData[code].source])
 for (const [name, x, z, type] of poi) {
  const match = category(name)
  const park = type === 'sight' && /камн|парк|аллея|смотровая|грот|скала|водопад|хребет/i.test(name)

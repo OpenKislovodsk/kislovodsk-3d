@@ -65,6 +65,15 @@ test('Camera zoom preserves the pivot, clears previous models and restores map c
  t.after(()=>delete globalThis.document)
  const scene=new Scene(),cam=new PerspectiveCamera(45,1.6,.65,120000),view=excursion(scene)
  const pilot={x:100,y:145,z:230}
+ const position={x:0,y:100,z:0}
+ for(const [index,bank] of [-.21,.06,0,.22,-.05,0].entries()){
+  view.view(cam,'quad',position,0,{yaw:0,pitch:0},()=>0,()=>false,
+   {bank,nose:.09},0,0,index*50,100)
+  // The 2.6.1 FPV view follows the quad's roll and nose during braking.
+  assert.ok(Math.abs(cam.rotation.z+bank)<1e-10)
+  assert.ok(Math.abs(cam.rotation.x+.09)<1e-10)
+ }
+ view.stop(cam)
  for(const id of ['plane','quad','drone','walk','bike','moto','niva']){
   const frame=time=>view.view(cam,id,pilot,0,{yaw:0,pitch:0},()=>0,()=>false,{bank:0,nose:0},10,0,time,100)
   frame(0)
@@ -132,6 +141,31 @@ test('The bus stays on the road when zooming in and out of the cabin',t=>{
  assert.ok(!view.first&&cam.position.y>y)
  assert.equal(cam.rotation.x,pitch)
  assert.equal(model.body.position.z,3)
+})
+
+test('Chase and cabin cameras isolate axle bumps and follow the grade',t=>{
+ const ctx={createRadialGradient:()=>({addColorStop(){}}),createLinearGradient:()=>({addColorStop(){}}),fillRect(){},clearRect(){}}
+ globalThis.document={createElement:()=>({getContext:()=>ctx})}
+ t.after(()=>delete globalThis.document)
+ for(const car of cars){
+  const view=excursion(new Scene(),{car,model:traveller('niva')})
+  const cam=new PerspectiveCamera(68,1.6,.14,120000)
+  const ground=(x,z)=>-.06*z+.1*Math.max(0,1-Math.abs(z+20))
+  for(const cabin of [false,true]){
+   let prior
+   for(let i=0;i<=160;i++){
+    const z=-i*.4
+    view.view(cam,'niva',{x:0,y:0,z},0,{yaw:0,pitch:0},ground,()=>false,{bank:0,nose:0},86.4,0,i*1000/60,car.limit)
+    if(i===0&&cabin)view.toggleDriver()
+    if(i>2){
+     assert.ok(Math.abs(cam.rotation.x-prior.pitch)<.012,car.key+' pitch at '+z)
+     assert.ok(Math.abs(cam.position.y-prior.y)<.1,car.key+' lift at '+z)
+    }
+    prior={pitch:cam.rotation.x,y:cam.position.y}
+   }
+   assert.ok(Math.abs(cam.rotation.x-(Math.atan(.06)-(cabin?.085:.165)))<.001)
+  }
+ }
 })
 
 import {mapRadius} from '../docs/minimap.js'

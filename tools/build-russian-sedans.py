@@ -1,9 +1,11 @@
-"""Build the project's Lada Priora (2170) and GAZ-3110 GLBs.
+"""Build the project's Lada Priora (2170) and GAZ-24 and GAZ-3110 GLBs.
 
 Vehicle dimensions and surface design are based on the Lada 2007 brochure
 (https://automobilisto.de/de/archive/lada/priora/2007-de.pdf#page=14) and on
 front, side, and rear photographs in Wikimedia Commons, categories
-Lada Priora and GAZ-3110. Geometry and colors are authored here.
+Lada Priora and GAZ-3110. First-series GAZ-24 details are based on
+https://www.zr.ru/content/news/919666-/ and https://gaz24volga.narod.ru/otlich.htm.
+Geometry and colors are authored here.
 """
 import json
 import math
@@ -185,9 +187,10 @@ def cabin(mesh, lower, upper, paint, glass):
     for a, b, c, d in zip(lower,lower[1:],top_rows,top_rows[1:]):
         points = [(x,y,z) for z,y,x in (a,b,d,c)]
         glazing(mesh,points,paint,glass,mirrored=True,reverse=True)
+    return top_rows
 
 
-def wheel(mesh, side, x, z, r, width, hub, spokes):
+def wheel(mesh, side, x, z, r, width, hub, spokes, cap=False):
     """Make a connected, bevelled tire with separate caps captured by the axle binder."""
     profile = [(-.47,.78,RUBBER),(-.50,.91,RUBBER),(-.35,1,RUBBER),
                (.33,1,RUBBER),(.50,.91,WHEEL_EDGE),(.47,.77,WHEEL_EDGE)]
@@ -205,6 +208,11 @@ def wheel(mesh, side, x, z, r, width, hub, spokes):
         points = [(side*(x+width*dx),r+r*radius*math.sin(t),z+r*radius*math.cos(t))
                   for t in (i*math.tau/count for i in range(count))]
         mesh.polygon(points,color,reverse=side>0)
+    if cap:
+        for radius, dx, color in ((.58,.54,CHROME),(.53,.61,LIGHT),(.42,.64,ALLOY),(.36,.66,CHROME),(.12,.67,TAIL)):
+            points = [(side*(x+width*dx),r+r*radius*math.sin(t),z+r*radius*math.cos(t))
+                      for t in (i*math.tau/count for i in range(count))]
+            mesh.polygon(points,color,reverse=side>0)
     for i in range(spokes):
         angle = i*math.tau/spokes
         points = [(side*(x+width*.526),r+r*distance*math.sin(angle+offset),z+r*distance*math.cos(angle+offset))
@@ -379,6 +387,143 @@ def volga():
     mesh.write('Volga-3110',4.87)
 
 
+def volga_fascia(mesh):
+    """Chrome wraparound bumpers, a recessed grille and three-part rear lamps."""
+    def panel(x0, x1, y0, y1, z0, z1, color, bevel=.0, both=True):
+        # Separate the face, bevel and dark mounting recess so the trim is
+        # visible obliquely. All lengths are in metres in the unscaled model.
+        draw = mesh.mirrored if both else mesh.polygon
+        rings = []
+        for depth, inset in ((z0, 0), (z1-math.copysign(bevel,z1), 0), (z1, bevel)):
+            if rings and depth == rings[-1][0][2]:
+                continue
+            a,b,c,d = x0+inset,x1-inset,y0+inset,y1-inset
+            rings.append([(a,c,depth),(b,c,depth),(b,d,depth),(a,d,depth)])
+        for k,(inner,outer) in enumerate(zip(rings,rings[1:])):
+            for n in range(4):
+                m = (n+1)%4
+                draw([inner[n],inner[m],outer[m],outer[n]], color if k==0 else LIGHT, reverse=z1<0)
+        draw(rings[-1], color, reverse=z1<0)
+
+    for end in (-1,1):
+        # The pressed steel bumper wraps around each front or rear corner.
+        sections = [(.0,2.3675),(.78,2.3675),(.833,2.36),(.869,2.342),(.898,2.293),(.9,2.17)]
+        for (x,z),(u,v) in zip(sections,sections[1:]):
+            profile = [(.335,-.057),(.346,-.018),(.363,0),(.408,0),(.432,-.012),(.444,-.057)]
+            for n,((lo,a),(hi,b)) in enumerate(zip(profile,profile[1:])):
+                shade = [ALLOY,CHROME,0xc2c9cd,LIGHT,ALLOY][n]
+                mesh.mirrored([(x,lo,end*(z+a)),(u,lo,end*(v+a)),(u,hi,end*(v+b)),(x,hi,end*(z+b))],
+                              shade,reverse=end<0)
+        mesh.mirrored([(.9,.335,end*2.113),(.9,.335,end*2.17),(.9,.444,end*2.17),(.9,.444,end*2.113)],ALLOY)
+    panel(-.275,.275,.212,.352,2.31,2.366,ALLOY,.004,False)
+    panel(-.271,.271,.522,.666,-2.33,-2.342,BLACK,.003,False)
+    panel(-.105,.105,.675,.701,-2.33,-2.34,CHROME,.003,False)
+    # Plinth, bars and the central red badge.
+    panel(-.548,.548,.519,.757,2.31,2.326,CHROME,.004,False)
+    face_rectangle(mesh,-.535,.535,.528,.747,2.327,BLACK)
+    for i in range(-17,18):
+        x = i*.03
+        panel(x-.004,x+.004,.529,.746,2.327,2.337,CHROME,0,False)
+    panel(-.038,.038,.588,.689,2.337,2.345,0x9d151b,.003,False)
+    face_rectangle(mesh,-.022,.022,.622,.631,2.346,LIGHT)
+    panel(-.584,.584,.483,.501,2.31,2.324,CHROME,.003,False)
+    panel(.58,.812,.471,.533,2.31,2.33,CHROME,.004)
+    panel(.591,.801,.481,.523,2.33,2.337,AMBER,.004)
+    for i in range(1,13):
+        x = .595+i*.015
+        mesh.mirrored([(x,.486,2.338),(x+.002,.486,2.338),(x+.002,.518,2.338),(x,.518,2.338)],0xe1a567)
+
+    # Circular, stepped chrome surrounds and a domed lens with a graded edge.
+    rings = []
+    for radius,z in ((.137,2.31),(.137,2.329),(.131,2.34),(.119,2.344),(.113,2.34),
+                     (.105,2.338),(.089,2.346),(.069,2.352),(.04,2.358),(.0,2.36)):
+        rings.append([(.696+radius*math.cos(t),.644+radius*math.sin(t),z)
+                      for t in (i*math.tau/40 for i in range(40))])
+    colors = (ALLOY,CHROME,LIGHT,ALLOY,WINDOW_EDGE,0xa2b3b8,0xb8c8c9,0xd1dcdc,0xdde5e5)
+    for outer,inner,color in zip(rings,rings[1:],colors):
+        for i in range(40):
+            j = (i+1)%40
+            points = [outer[i],outer[j],inner[j]]
+            if inner[i]!=inner[j]:
+                points.append(inner[i])
+            mesh.mirrored(points,color)
+
+    panel(.605,.817,.49,.79,-2.33,-2.341,CHROME,.006)
+    panel(.615,.807,.501,.78,-2.341,-2.345,WINDOW_EDGE,.002)
+    for y0,y1,color in [(.51,.564,LIGHT),(.568,.68,TAIL_BRIGHT),(.684,.772,AMBER)]:
+        panel(.624,.798,y0,y1,-2.345,-2.353,color,.004)
+    panel(.35,.539,.521,.559,-2.33,-2.345,TAIL,.005)
+
+
+def volga_trim(mesh, rows, lower, roof):
+    """Door openings follow the actual pillars. The roof trim follows the glass."""
+    for (z,y,x),(u,v,w) in zip(roof,roof[1:]):
+        mesh.mirrored([(x+.004,y-.015,z),(w+.004,v-.015,u),(w+.004,v-.005,u),(x+.004,y-.005,z)],CHROME,True)
+    for (z,y,x),(u,v,w) in zip(lower,lower[1:]):
+        mesh.mirrored([(x+.005,y,z),(w+.005,v,u),(w+.005,v+.009,u),(x+.005,y+.009,z)],CHROME,True)
+    for index in (1,2,3):
+        z,y,x = lower[index]
+        u,v,w = roof[index]
+        mesh.mirrored([(x+.004,y,z),(w+.004,v,u),(w+.004,v,u+.01),(x+.004,y,z+.01)],CHROME,True)
+        if index==3:
+            # The front quarter light is in the moving door. The door cut
+            # starts at the windscreen base, beyond the small vent window.
+            z = lower[-1][0]
+        width,belt,_ = curve(rows,z)
+        bottom = .237
+        mesh.mirrored([(width-.054,bottom,z),(width+.003,belt-.014,z),
+                       (width+.003,belt-.014,z+.008),(width-.054,bottom,z+.008)],0x303537)
+    for z in (lower[1][0]+.14,lower[2][0]+.14):
+        width,belt,_ = curve(rows,z)
+        for y,h,color in [(belt-.102,.035,WINDOW_EDGE),(belt-.092,.017,CHROME)]:
+            mesh.mirrored([(width-.009,y,z-.076),(width+.017,y,z-.069),
+                           (width+.017,y,z+.069),(width-.009,y,z+.076)],color)
+            mesh.mirrored([(width+.017,y,z-.069),(width+.017,y+h,z-.069),
+                           (width+.017,y+h,z+.069),(width+.017,y,z+.069)],color)
+    # Rear ventilation grills. Follow the sloping pillar, inboard of the drip rail.
+    for i in range(7):
+        t = .26+i*.06
+        a,b = mix(lower[0],roof[0],t),mix(lower[1],roof[1],t)
+        z,y,x = mix(a,b,.13)
+        u,v,w = mix(a,b,.30)
+        mesh.mirrored([(x+.005,y,z),(w+.005,v,u),(w+.005,v+.014,u),(x+.005,y+.014,z)],ALLOY)
+    for (z,w,h,_),(u,v,j,_) in zip(rows,rows[1:]):
+        mesh.mirrored([(w-.001,h-.024,z),(v-.001,j-.024,u),(v-.001,j-.01,u),(w-.001,h-.01,z)],CHROME)
+    mesh.mirrored([(.851,.253,-1),(.851,.253,1),(.851,.27,1),(.851,.27,-1)],ALLOY)
+    # Driver's mirror on the left front wing. In fleet coordinates +X
+    # points towards the driver when the front of the model faces +Z.
+    mesh.polygon([(.82,.835,1.1),(.935,.965,1.09),(.935,.965,1.115),(.82,.835,1.13)],CHROME)
+    for z,color in [(1.089,0x667781),(1.122,CHROME)]:
+        mesh.polygon([(.85,.96,z),(1.02,.96,z),(1.02,1.065,z),(.85,1.065,z)],color)
+    for x in (.85,1.02):
+        mesh.polygon([(x,.96,1.089),(x,.96,1.122),(x,1.065,1.122),(x,1.065,1.089)],ALLOY)
+
+
+def volga24():
+    """Early GAZ-24. Body, grille and trim based on first-series photographs."""
+    mesh = Mesh()
+    black = 0x141619
+    rows = [(-2.33,.84,.786,.848),(-2.27,.898,.807,.873),(-1.83,.90,.826,.884),
+            (-1.12,.90,.834,.891),(-.48,.90,.834,.891),(.5,.90,.83,.891),
+            (.85,.90,.824,.89),(1.46,.90,.819,.872),(2.18,.894,.799,.843),
+            (2.31,.854,.765,.806)]
+    axles = (-1.4,1.4)
+    body(mesh,rows,axles,.329,.237,black)
+    lower = [(-1.35,.879,.785),(-.996,.872,.799),(-.18,.875,.808),
+             (.42,.88,.806),(.84,.879,.79)]
+    roof = cabin(mesh,lower,[(-.862,1.351,.665),(-.54,1.456,.712),
+                            (.22,1.456,.708),(.462,1.379,.661)],black,0x314553)
+    top_panel_gap(mesh,rows,[(.87,.735),(1.53,.691),(2.295,.614)],0x303437)
+    top_panel_gap(mesh,rows,[(-2.27,.693),(-1.93,.719),(-1.38,.75)],0x303437)
+    volga_trim(mesh,rows,lower,roof)
+    volga_fascia(mesh)
+    for side in (-1,1):
+        for z in axles:
+            wheel(mesh,side,.765,z,.329,.182,CHROME,0,cap=True)
+    mesh.write('GAZ-24',4.735)
+
+
 if __name__ == '__main__':
     priora()
     volga()
+    volga24()

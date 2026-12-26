@@ -1,14 +1,40 @@
-import {stationRoads} from './rail-data.js?v=4'
-import {buildRail} from './rail-terrain.js?v=4'
+import {taxiways} from './kmv-taxiways.js?v=1'
+import {gradeRunway} from './kmv-flights.js?v=8'
+import {kmvNetwork} from './kmv-network.js?v=1'
+import {exhibitionCentre} from './kmv-expo.js?v=1'
+import {airportSquare} from './airport-square.js?v=1'
+import {terminalFacade} from './kmv-terminal.js?v=2'
+import {kmvBounds,regionalCover} from './kmv.js?v=5'
+import {stationRoads} from './rail-data.js?v=5'
+import {buildRail} from './rail-terrain.js?v=7'
 import {roadsideHouses,roadsideTrees} from './airport-rural.js?v=1'
 import * as T from './three.module.min.js'
-import {mountainTerrain,roadMesh} from './jilyTerrain.js?v=28'
+import {mountainTerrain,roadMesh} from './jilyTerrain.js?v=32'
 import {airportLine,airportBranches,airportOutlines,monasteryOutlines,airportMore,airportBridges} from './airport-data.js?v=1'
-import {airportAt,airportName,airportRoad,airportBase,airportParking,airportStops,airportWest,airportNorth,airportEast,roadLabels} from './airport.js?v=5'
+import {airportAt,airportName,airportRoad,airportBase,airportParking,airportStops,roadLabels,airportLocal,expoBase,expoLane,connectCityRoads} from './airport.js?v=7'
 
 const {sin,cos,atan2,PI,hypot}=Math
 export function airportTerrain(bytes){
- return mountainTerrain(bytes,{x0:airportWest,z0:airportNorth,step:.625,right:airportEast,bottom:-7200})
+ const terrain=mountainTerrain(bytes,kmvBounds)
+ gradeRunway(terrain.geometry)
+ const {position}=terrain.geometry.attributes
+ for(let i=0;i<position.count;i++){
+  const x=position.getX(i),z=position.getZ(i)
+  const hit=airportAt(x,z,8)
+  if(hit&&position.getY(i)>hit.y-.17){
+   const cut=1-T.MathUtils.smoothstep(hit.edge,2,8)
+   position.setY(i,T.MathUtils.lerp(position.getY(i),hit.y-.17,cut))
+  }
+  if(x<28300||x>30050||z< -35670||z> -34400)continue
+  const [u,v]=airportLocal(x,z)
+  const edge=Math.max(-420-u,u-236,-330-v,v-137)
+  const expoEdge=Math.max(28565-x,x-28822,-34890-z,z+34628)
+  const target=edge<expoEdge?airportBase:expoBase
+  const weight=1-T.MathUtils.smoothstep(Math.min(edge,expoEdge),0,90)
+  position.setY(i,T.MathUtils.lerp(position.getY(i),target-.35,weight))
+ }
+ terrain.geometry.computeVertexNormals()
+ return terrain
 }
 function surface(group,outline,y,color,name){
  const geometry=new T.ShapeGeometry(new T.Shape(outline.map(([x,z])=>new T.Vector2(x,-z))))
@@ -19,34 +45,14 @@ function surface(group,outline,y,color,name){
  group.add(mesh)
 }
 
-function terminal(art,road){
+function terminal(art,road,terrain){
  const angle=atan2(116,181)
  const at=(x,z)=>art.place(x,airportBase,z,angle)
  const hall=at(29708,-35200)
  art.level('public',2200)
  art.identify(airportName)
  const windows='#345065',frame='#c1c8c9',wall='#e2e1dc',steel='#647686'
- hall.box(0,5.6,0,125,11.2,60,wall)
- hall.box(0,11.36,0,130,.65,63,steel)
- hall.box(0,11.81,0,107,.42,43,'#e5e4dc')
- for(const side of [-1,1]){
-  const f=hall.frame(0,0,side*30,side===1?0:PI)
-  f.box(0,5.65,.1,123,9.4,.24,windows,0,0,1)
-  for(let i=-30;i<=30;i++)f.box(i*2,5.65,.31,.15,9.56,.27,frame)
-  for(const y of [2.9,5.7,8.6])f.box(0,y,.29,123,.21,.24,frame)
-  for(let i=-5;i<=5;i++)f.box(i*11,5.65,.39,.67,10.93,.62,wall)
- }
- hall.box(0,5.11,35,128,.54,10.1,frame)
- for(let i=-6;i<=6;i++){
-  hall.cyl(i*10,2.41,38,.5,4.84,steel)
-  hall.box(i*10,4.72,35,.48,.4,8.9,frame)
- }
- for(const x of [-40,-20,0,20,40]){
-  hall.box(x,1.8,30.47,7,3.6,.18,windows)
-  for(let i=-2;i<=2;i++)hall.box(x+i*1.4,1.8,30.58,.11,3.6,.12,frame)
- }
- hall.sign(0,10.84,30.7,59,2.63,'МИНЕРАЛЬНЫЕ ВОДЫ','#fafafa','#243748')
- hall.sign(0,4.86,40.12,21,1.3,'ВЫЛЕТ  ·  DEPARTURES','#f9f9f8','#305c86')
+ terminalFacade(art,hall)
  for(const [x,z,w,d,h] of [[29393,-35399,112,40,8],[29444,-35297,45,30,5.6],[29383,-35195,37,23,5]]){
   const q=at(x,z)
   q.box(0,h/2,0,w,h,d,wall)
@@ -56,11 +62,45 @@ function terminal(art,road){
    for(let i=0;i<w/3;i++)q.box(-w/2+i*3,h*.58,side*(d*.5+.12),.16,h*.68,.18,frame)
   }
  }
+ art.identify('Грузовой терминал')
+ const cargo=at(29234,-35418)
+ cargo.box(0,4,0,70,8,28,wall)
+ cargo.box(0,8.4,0,71,.8,29,steel)
+ for(let i=-2;i<=2;i++){
+  cargo.box(i*12,2.6,14.1,6.8,5.2,.25,'#41535c')
+  cargo.box(i*12,5.9,15.7,8,.35,3.6,steel)
+ }
+ cargo.sign(0,7.05,14.3,26,1.25,'ГРУЗОВОЙ ТЕРМИНАЛ','#fff',steel)
+ art.identify(airportName)
  const arrival=at(29393,-35399)
+ for(const z of [-20,20]){
+  for(const y of [2.7,5.6])arrival.box(0,y,z,111,1.72,.26,'#244766')
+  for(let i=0;i<15;i++)arrival.box((i-7)*7.45,4.05,z+.2,.13,6.14,.23,'#dbe3e4')
+ }
+ arrival.box(0,8.9,20,114,1.34,1.8,'#ebedef')
+ arrival.sign(-24,9.14,21.05,29,1.72,'АЭРОПОРТ','#234977','#ebedef')
  arrival.sign(0,7.7,20.21,30,1.22,'ПРИЛЁТ  ·  ARRIVALS','#fff','#354867')
+ arrival.sign(33,7.7,20.21,24,1.22,'ТАМОЖНЯ  ·  CUSTOMS','#fff','#354867')
  art.level('land',1900)
  art.identify(airportParking)
  const parking=at(29547,-35200)
+ const bus=parking.frame(-2,0,128)
+ parking.box(-2,-.08,119,67,.36,33,'#777e81')
+ parking.box(-2,.15,107,62,.16,4,'#d5d6cc')
+ parking.box(-2,.14,77,6,.21,59,'#6d7778')
+ for(const u of [-28,-16,12,24]){
+  parking.box(u,.22,111,.12,.04,10,'#f7f3dc')
+  parking.cyl(u,3.1,124,.2,6.2,steel)
+  parking.box(u,6.15,122.75,.48,.22,2.8,'#e8e7df')
+ }
+ bus.box(0,.12,0,25,.24,9,'#bdbab3')
+ bus.box(0,3.52,0,25,.33,7,steel)
+ for(const u of [-11,-4,4,11]){
+  bus.box(u,1.7,-2.6,.28,3.4,.28,steel)
+  bus.box(u,1.7,2.6,.28,3.4,.28,steel)
+ }
+ bus.box(0,1.5,-2.6,22,2.84,.14,windows)
+ bus.sign(0,3.69,3.64,20,1.12,'АВТОСТАНЦИЯ · АЭРОПОРТ','#fff','#1d5274')
  parking.box(90,-.18,9,184,.58,21,'#595e61')
  parking.box(90,-.08,23,187,.34,8,'#56585a')
  parking.box(90,.12,20.4,186,.04,.12,'#e0ded7')
@@ -87,6 +127,12 @@ function terminal(art,road){
  }
  art.identify(airportName)
  for(const [i,p] of airportMore.entries())if(i)surface(road,p,airportBase+.07,i===1?'#6a6b6b':'#a7a89f',airportName)
+ const pad=art.place(29205,terrain.surface(29205,-35741,true),-35741,angle)
+ pad.cyl(0,.06,0,34,.28,'#62676a')
+ pad.cyl(0,.21,0,24,.04,'#ecede1')
+ pad.cyl(0,.25,0,22,.06,'#646a6b')
+ for(const side of [-1,1])pad.box(side*3.5,.31,0,1.5,.04,11,'#f8f8eb')
+ pad.box(0,.31,0,7,.04,1.5,'#f8f8eb')
  const apron=at(29608,-35432)
  apron.box(0,-.3,0,640,.78,160,'#a3a29d')
  for(let i=-15;i<=15;i++)apron.box(i*20,.105,0,.14,.03,160,'#8c8b87')
@@ -193,6 +239,7 @@ function roadside(art,terrain){
  const roofs=['#775348','#737e7f','#9c5442','#948a74']
  art.level('private',1450)
  for(const [x,z,w,d,yaw,h] of roadsideHouses){
+  if(hypot(x-29550,z+35230)<410||hypot(x-28665,z+34789)<145)continue
   if(airportAt(x,z,Math.min(8,Math.min(w,d)/2)))continue
   const y=terrain.surface(x,z,true)
   if(y==null)continue
@@ -205,6 +252,7 @@ function roadside(art,terrain){
  art.level('trees',1100)
  for(const [x,z] of roadsideTrees){
   const y=terrain.surface(x,z,true)
+  if(hypot(x-29550,z+35230)<410||hypot(x-28665,z+34789)<145)continue
   if(y==null||airportAt(x,z,4))continue
   const q=art.place(x,y,z)
   const size=5.2+2.4*sin(x*2.35+z*.22)
@@ -212,23 +260,31 @@ function roadside(art,terrain){
   q.part('hedge',0,size*.86,0,size*.82,size*.98,size*.82,sin(z)>.1?'#466334':'#567841')
  }
 }
-export function buildAirport(scene,art,terrain){
+export function buildAirport(scene,art,terrain,refresh,cityRoads){
  const material=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
- const land=new T.Mesh(terrain.geometry,material),road=new T.Group()
+ // The render cutout must not replace the elevation index used for
+ // road queries and the cached terrain cells.
+ const renderGeometry=new T.BufferGeometry()
+ for(const [name,attribute] of Object.entries(terrain.geometry.attributes))renderGeometry.setAttribute(name,attribute)
+ const land=new T.Mesh(renderGeometry,material),road=new T.Group()
  const {position}=terrain.geometry.attributes
  const indices=terrain.geometry.index.array,kept=[]
  for(let i=0;i<indices.length;i+=3){
   const a=indices[i],b=indices[i+1],c=indices[i+2]
-  if([a,b,c].every(k=>position.getZ(k)<=-9000||position.getX(k)>=8000))kept.push(a,b,c)
+  if([a,b,c].some(k=>position.getZ(k)<=-9000||position.getX(k)>=8000))kept.push(a,b,c)
  }
- terrain.geometry.setIndex(kept)
- const tint=new T.Color(),field=new T.Color('#b4ac74'),colors=terrain.geometry.attributes.color
+ renderGeometry.setIndex(kept)
+ // Trim crossing triangles at the city edge, without losing the outer half.
+ material.onBeforeCompile=s=>{
+  s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`
+   if(groundPos.z> -9000. && groundPos.x<8000.)discard;
+   #include <opaque_fragment>`)
+ }
+ regionalCover(land,refresh)
+ const tint=new T.Color(),colors=terrain.geometry.attributes.color
  for(let i=0;i<position.count;i++){
   const x=position.getX(i),z=position.getZ(i)
-  const grass=.5+.25*sin(x*.004+z*.01)+.25*cos(z*.003-x*.002)
-  tint.set('#809560').lerp(field,grass)
-  if(x>7000&&x<7500&&z> -14600&&z< -13900)tint.set('#84965d')
-  tint.multiplyScalar(.82+.14*sin(x*.03+z*.02)).toArray(colors.array,i*3)
+  tint.setRGB(1,1,1).multiplyScalar(.92+.08*sin(x*.03+z*.02)).toArray(colors.array,i*3)
  }
  colors.needsUpdate=true
  scene.add(land,road)
@@ -271,7 +327,30 @@ export function buildAirport(scene,art,terrain){
  const access=[]
  for(let i=0;i<entry.length;i+=2)access.push([entry[i],entry[i+1],airportBase+880])
  strip(access,7,airportParking,false)
+ strip(expoLane,6,'МинводыЭКСПО',false)
+ for(const [name,width,points] of connectCityRoads(cityRoads,terrain)){
+  if(points.some(([x,z])=>z< -9000||x>8000))strip(points,width,name,false)
+ }
  for(let i=0;i<airportLine.length-1;i+=240)strip(airportLine.slice(i,i+241),7.6,airportRoad,true)
+ for(const [,width,,,existing,points] of kmvNetwork){
+  if(existing)continue
+  const w=width/2
+  const mesh=roadMesh(points,[[-w-.7,-.38],[-w,.12],[w,.12],[w+.7,-.38]],
+   [edge,asphalt,asphalt,edge])
+  mesh.name='Дороги КМВ'
+  road.add(mesh)
+  if(width>=7.6){
+   const d=w-.22
+   for(const side of [-1,1])road.add(roadMesh(points,[[side*d-.06,.15],[side*d+.06,.15]],[white,white]))
+  }
+ }
+ for(const line of taxiways){
+  const points=line.map(([x,z])=>[x,z,880+terrain.surface(x,z,true)])
+  const asphalt=roadMesh(points,[[-12,.21],[12,.21]],['#666b6d','#666b6d'])
+  const stripe=roadMesh(points,[[-.16,.29],[.16,.29]],['#f6c338','#f6c338'])
+  asphalt.name=stripe.name='Рулёжные дорожки · Минеральные Воды'
+  road.add(asphalt,stripe)
+ }
  buildRail(road,art,terrain)
  for(const [name,width,points] of stationRoads)strip(points,width,name,false)
  for(const [,width,name,points] of airportBranches)strip(points,width,name||airportRoad,false)
@@ -300,24 +379,54 @@ export function buildAirport(scene,art,terrain){
    for(const side of [-1,1])f.box(0,.67,side*4.04,length+.3,.82,.21,'#a5a6a2',0,atan2(y-h,length))
   }
  }
- for(const [id,name,,, ,point] of airportStops){
-  if(id<2||id===3||id===9||id===12||id===13)continue
-  const [x,z]=point
-  const closest=airportLine.reduce((a,b)=>hypot(b[0]-x,b[1]-z)<hypot(a[0]-x,a[1]-z)?b:a)
-  // Put the sign before the split, facing the approaching traffic.
-  const i=airportLine.indexOf(closest)-10
+ // Sign positions and distances are calculated on the playable axis.
+ const marks=new Map([[2,96],[4,1583],[5,2688],[6,3817],[7,3871],[8,4250],[10,4708],[11,4824]])
+ const distance=[0]
+ for(let i=1;i<airportLine.length;i++){
+  const [x,z]=airportLine[i-1],[u,v]=airportLine[i]
+  distance.push(distance[i-1]+hypot(u-x,v-z))
+ }
+ let cityDistance=distance.at(-1)
+ const city=roadLabels[0][2]
+ for(let i=2*airportLine.length;i<city.length;i+=2)cityDistance+=hypot(city[i]-city[i-2],city[i+1]-city[i-1])
+ for(const [id,name] of airportStops){
+  const split=marks.get(id)
+  if(!split)continue
+  let i=split
+  while(i>1&&distance[split]-distance[i]<110)i--
   const [u,v,y]=airportLine[i],a=airportLine[i-1],b=airportLine[i+1]
   const f=art.place(u,y-880,v,atan2(b[1]-a[1],b[0]-a[0]))
+  const target=({2:'Р-217  Кавказ',4:'Железноводск  6 км',5:'Лермонтов 12 · Пятигорск 20 км',
+   7:'Санамер · Пятигорск 24 км',8:'Ессентуки  4 км',11:'Ессентуки  7 км'})[id]??name.replace(/^(Поворот на |Съезд на )/,'')
   art.level('land',1000)
   art.identify(name)
-  for(const u of [-4.1,4.1])f.box(0,3.8,u,.26,7.6,.23,'#828989')
-  f.box(0,6.68,0,.25,1.52,7.2,'#214f76')
-  f.frame(0,6.67,0,PI/2).sign(0,0,.14,6.94,1.38,name.replace(/^(Поворот на |Съезд на )/,'')+(id===11?'  ↖':'  ↗'),'#fff','#214f76')
+  for(const side of [-1,1])f.box(0,3.9,side*4.65,.26,7.8,.23,'#828989')
+  f.box(0,6.85,0,.25,2.04,8.75,'#214f76')
+  const front=f.frame(0,6.85,0,PI/2)
+  front.sign(0,.52,.14,8.48,.91,target+'   ↗','#fff','#214f76')
+  front.sign(0,-.48,.14,8.48,.94,'↑  Кисловодск   '+Math.round((cityDistance-distance[i])/1000)+' км','#fff','#214f76')
+  const back=f.frame(0,6.85,0,-PI/2)
+  back.sign(0,.5,.14,8.48,.91,'↑  Аэропорт   '+Math.round(distance[i]/1000)+' км','#fff','#214f76')
+  back.sign(0,-.48,.14,8.48,.94,'А-157  ·  Минеральные Воды','#fff','#214f76')
  }
  art.identify(null)
- terminal(art,road)
+ terminal(art,road,terrain)
+ airportSquare(art)
+ exhibitionCentre(art)
  monastery(art,terrain)
  petrol(art,terrain)
  roadside(art,terrain)
- return {land,road}
+ // All road and rail meshes use world coordinates. Cache the nearest
+ // possible point along any viewing direction for the whole corridor.
+ const bounds=new T.Box3().setFromObject(road)
+ const center=bounds.getCenter(new T.Vector3())
+ const half=bounds.getSize(new T.Vector3()).multiplyScalar(.5)
+ const direction=new T.Vector3()
+ function roadInView(camera,far){
+  camera.getWorldDirection(direction)
+  const depth=direction.dot(center)-direction.dot(camera.position)
+  const extent=Math.abs(direction.x)*half.x+Math.abs(direction.y)*half.y+Math.abs(direction.z)*half.z
+  return depth-extent<far
+ }
+ return {land,road,roadInView}
 }

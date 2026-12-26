@@ -7,7 +7,7 @@ const frontEdge={
  2425:0,145:1,2404:0,165:7,120:1,2420:3,122:3,109:3,2408:2,
  2407:0,2402:4,218:0,2438:4,2447:18,2452:6,1822:6,1823:5,4:1,
  127:3,211:0,3167:2,2405:1,2391:0,2395:0,2449:2,2450:1,2487:11,
- 2787:1,2788:2,2459:6,3171:12
+ 2787:1,2788:2,2459:6,3171:12,1799:4,1800:2,1801:1
 }
 const addresses=[
  // Этажность сверена по паспортам домов, кровли по снимкам сверху.
@@ -68,7 +68,7 @@ const addresses=[
  [2464,14,'#bfb19e','#dfdcd0',[0,2],3],
  [2465,14,'#c0b39f','#e0dacc',[0,2],3],
  [1799,5,'#dcb9a1','#e5dfd1',[1,4],4],
- [1800,6,'#e1c7a9','#ddd0b3',[1,3],4],
+ [1800,5,'#e1c7a9','#ddd0b3',[2,4],4],
  [1801,5,'#dfdbd0','#c4ad89',[1,3],4],
  [2429,9,'#b2b9b8','#c5c6c1',[2,3,4,6,7,9,10,11,12],4],
  [2482,5,'#c9c9c1','#e4ded6',[1,2,4,6,8,9],4],
@@ -127,6 +127,9 @@ function entrance(p,x,width,number){
  p.sign(x+1.06,2.05,.3,1,.52,number,white,'#304760',true)
  for(let i=0;i<3;i++)p.box(x,.17-i*.1,.45+i*.38,width,.34,.4,stone)
 }
+// Параметры подъездов на Победы 18, 20 и 22. Привязка к длинной грани
+// двора и равный шаг между лестничными клетками рассчитаны по контуру.
+const pobedyEntrances={1799:4,1800:1,1801:6}
 export function addressFront(art,id,row,base,top){
  const {floors,balcony,edges,repeat,roof}=addressStyles.get(id)
  const ring=row[5],h=top-base,step=h/floors,faces=new Set()
@@ -194,9 +197,11 @@ export function addressFront(art,id,row,base,top){
   const lightBase=id===15187||id===16
   if(loft||lightBase)p.box(0,step*.53,.09,length,step-.16,.14,'#484843')
   if(loft)p.box(0,step*1.51,.09,length,step-.13,.14,'#534e49')
+  const entrances=pobedyEntrances[id]
+  const stairs=entrances&&front?new Set(Array.from({length:entrances},(_,j)=>Math.floor((j+.5)*bays/entrances))):null
   for(let c=0;c<bays;c++){
    const u=(c+.5)*pitch-length/2
-   const stair=!green&&front&&!shop&&!star&&!tower&&c%6===2
+   const stair=!green&&front&&!shop&&!star&&!tower&&(stairs?stairs.has(c):c%6===2)
    const loggia=publicSide&&!stair&&!loft&&(tower?edge%4!==0:star?c%3!==1:c%repeat===1||panels&&c%repeat===2||id===2391||id===2395||id===127&&c%5===2)
    const glazed=loggia&&(!star||c%3===0)
    const accent=star?'#6e4c3e':tower&&edge%3===1?white:balcony

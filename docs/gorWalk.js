@@ -4,6 +4,8 @@ const {atan2,sin,cos,hypot,ceil}=Math
 export const terrace=[99,318,116,322,140,322,174,304,220,276,235,270,260,273,282,269,290,261,294,250]
 export const garageDrive=[305,190,294,250]
 export function prepareGor(map){
+ // От конца подъезда со стороны Реброва вдоль края клумб до входа.
+ map.p.push([4.04,'',[111,383,131,388,134,391,148,381,158,386]])
  map.p.push([2.75,'',terrace.slice()])
 }
 export function paintGorWalk(c,r,real,fine){

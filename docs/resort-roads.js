@@ -1,4 +1,4 @@
-import {arkhyzLine,dombayLine,resortStreets,resortWater,resortLakes,resortHouses} from './resort-data.js?v=3'
+import {arkhyzLine,dombayLine,resortStreets,resortWater,resortLakes,resortHouses} from './resort-data.js?v=4'
 
 export const resortWest=-130000,resortNorth=-1500,resortEast=-62000,resortSouth=72000
 export function inResorts(x,z){
@@ -55,7 +55,7 @@ export function addResortPlan(map){
  for(const [x,z,w,d,a,h] of resortHouses){
   const c=Math.cos(a),s=Math.sin(a)
   const outline=[[-w,-d],[w,-d],[w,d],[-w,d]].flatMap(([u,v])=>[x+(u*c-v*s)/2,z+(u*s+v*c)/2])
-  map.b.push(['private',h,1,'osm','',outline])
+  map.b.push(['private',h,Math.max(1,Math.round(h/3.1)),'osm','',outline])
  }
 }
 export const resortRoutes=[

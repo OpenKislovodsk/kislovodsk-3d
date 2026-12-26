@@ -1,11 +1,12 @@
 // Terrain-following plazas and local animation for the lower park.
 import * as T from './three.module.min.js'
 import {studio} from './studio.js?v=352'
+import {winterBoulevard} from './winter-boulevard.js?v=1'
 const {PI,sin,cos,hypot,abs,max,min,floor}=Math
 const tau=2*PI,iron='#343c40',ivory='#fff3dc'
 let animate=[]
-export function updateBoulevard(t,hour,night,x,z,dist){
- for(const f of animate)f(t,hour,night,x,z,dist)
+export function updateBoulevard(t,hour,night,x,z,dist,winter=false){
+ for(const f of animate)f(t,hour,night,x,z,dist,winter)
 }
 export function boulevardClear(x,z){
  return hypot(x+190,z+278)<18||hypot(x+172,z+303)<6||hypot(x+177,z+254)<6||
@@ -65,26 +66,32 @@ function musical(art,scene,height){
  const p=art.place(-190,y,-278)
  art.level('land',2300);art.identify('Цветомузыкальный фонтан')
  p.cyl(0,-.33,0,21,1.62,'#8e7063')
- p.cyl(0,.47,0,20.41,.12,'#459ca8')
+ const group=new T.Group()
+ group.name='Цветомузыкальный фонтан'
+ scene.add(group);group.position.set(-190,y+.55,-278)
+ const christmas=winterBoulevard(scene,y)
+ assembly(group,'Вода и струи',water=>{
+  water.cyl(0,-.08,0,20.41,.12,'#459ca8')
  for(let i=0;i<80;i++){
   const q=p.frame(0,0,0,tau*i/80)
   q.box(10.24,.54,0,.59,.26,.827,i%2?'#bb937e':'#d3b29b')
   q.cyl(8.93,.553,0,.28,.09,iron)
   q.cyl(8.93,.644,0,.18,.064,ivory,2)
+  const stream=water.frame(0,-.55,0,tau*i/80)
   for(let k=0;k<7;k++){
    const h=t=>.58+2.35*sin(t*PI)
-   q.rod(8.92-k*.47,h(k/7),0,8.92-(k+1)*.47,h((k+1)/7),0,.055,'#acf0f4')
+   stream.rod(8.92-k*.47,h(k/7),0,8.92-(k+1)*.47,h((k+1)/7),0,.055,'#acf0f4')
   }
  }
- const group=new T.Group()
- group.name='Цветомузыкальный фонтан'
- scene.add(group);group.position.set(-190,y+.55,-278)
+ })
  const jets=new T.InstancedMesh(new T.CylinderGeometry(.04,.114,1,7),new T.MeshBasicMaterial(),129)
  jets.frustumCulled=false
  group.add(jets)
  const m=new T.Matrix4(),c=new T.Color()
- function play(t,h,night,x,z,d){
-  group.visible=d<1800&&hypot(x+190,z+278)<650+d
+ function play(t,h,night,x,z,d,winter=false){
+  const near=d<1800&&hypot(x+190,z+278)<650+d
+  christmas(winter,night,near,t)
+  group.visible=!winter&&near
   if(!group.visible)return
   let count=0
   for(const [n,r] of [[1,0],[12,.9],[20,2.33],[32,5.4],[64,7.6]]){

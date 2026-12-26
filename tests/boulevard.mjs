@@ -26,8 +26,16 @@ const calendar=flowerCalendar(art,(x,z)=>x*.08-z*.04,scene,'Цветочный �
 art.finish()
 assert.ok(labels.includes('К'))
 assert.ok(labels.some(label=>/20\d\d/.test(label)))
-const [fountain,wheel,dial]=scene.children.filter(c=>c.isGroup)
-const jets=fountain.children[0],cars=wheel.children[1]
+const fountain=scene.getObjectByName('Цветомузыкальный фонтан')
+const wheel=scene.getObjectByName('Колесо обозрения')
+const tree=scene.getObjectByName('Новогодняя ёлка · Курортный бульвар')
+const dial=scene.children.find(c=>c.isGroup&&c!==fountain&&c!==wheel&&c!==tree)
+assert.ok(!tree.visible)
+updateBoulevard(12,22,1,-190,-278,67,true)
+assert.ok(tree.visible&&!fountain.visible)
+updateBoulevard(12,22,1,-190,-278,67,false)
+assert.ok(!tree.visible&&fountain.visible)
+const jets=fountain.children.find(child=>child.isInstancedMesh&&child.count===129),cars=wheel.children[1]
 assert.equal(cars.count,18*8)
 assert.equal(jets.count,129)
 const before=cars.instanceMatrix.array.slice(),water=jets.instanceMatrix.array.slice()

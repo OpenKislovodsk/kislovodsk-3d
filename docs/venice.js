@@ -1,4 +1,4 @@
-import {kurortWest} from './kurortWest.js?v=1'
+import {kurortWest} from './kurortWest.js?v=2'
 // North end of Kurortny Boulevard. Dimensions approximate the street views.
 // All facades face local +Z. The rear wings follow the mapped courtyard.
 const cream='#eee2cb',trim='#c7b49d',glass='#344757',wood='#53352b',roof='#83594b'

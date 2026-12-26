@@ -5,7 +5,8 @@ import {fleetYardMarkings,inspectionBays,terminalBays} from '../docs/bus-yard.js
 import {createParking} from '../docs/parking.js'
 import {terrainSurface} from '../docs/clearance.js'
 import {carGeometry,vehicles} from '../docs/vehicles.js'
-import {serviceBody,services} from '../docs/serviceVehicles.js'
+import {serviceBody,services,sedan} from '../docs/serviceVehicles.js'
+import {garageByKey} from '../docs/garage-cars.js'
 import {yardAssets} from '../docs/yard-assets.js'
 
 const root=new URL('../docs/cars/',import.meta.url)
@@ -31,13 +32,14 @@ for(const mobile of [false,true]){
  const parking=createParking(group,mobile,[],[])
  await Promise.all([fleet.ready,parking.ready])
  const bays=inspectionBays(fleet.inspectionModels())
- assert.ok(!bays.some(bay=>bay.model[0]==='Ikarus-280'),'Only the route bus should appear on the map')
+ assert.ok(bays.some(bay=>bay.model[0]==='Ikarus-280'))
  assert.ok(bays.every(bay=>bay.showcase))
  assert.ok(terminalBays(services.bus).every(bay=>!bay.showcase))
  if(!mobile)for(const bay of bays){
   const [name,length]=bay.model,asset=yardAssets[name]
-  const geometry=name==='minibus'?serviceBody(services.bus):
-   carGeometry(geometryData(new URL((asset?'yard/'+asset[1]:name)+'.glb',root)))
+  const file=garageByKey.get(name)?.file??(asset?'yard/'+asset[1]:name)
+  const geometry=name==='delivery'?serviceBody(services.truck):name==='taxi'?serviceBody(services.taxi,carGeometry(geometryData(new URL(sedan+'.glb',root)))):
+   carGeometry(geometryData(new URL(file+'.glb',root)))
   geometry.computeBoundingBox()
   triangles+=geometry.index.count/3
   const {min,max}=geometry.boundingBox,box=[min.x,max.x,min.z,max.z].map(value=>value*length)

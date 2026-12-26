@@ -1,5 +1,11 @@
 // The lower park has two distinct planting patterns: a clipped avenue and
 // irregular woodland. Distances and crown sizes are visual estimates in metres.
+// Контуры площадок у кафе «Старый парк» и Лукоморья.
+// OpenStreetMap w944310808, w724023829.
+const yards=[
+ [269.1,585.8,-.31,29.6,19.3],
+ [51.7,408.2,-.735,39.6,18.9]
+]
 const route=[2811,2812,922,3129,3128]
 const leaves=['#527837','#476d37','#668342','#416036','#547e42']
 const bark=['#67594a','#55483e','#67513d']
@@ -27,6 +33,10 @@ function clearances(r,p,b){
  }
  return (x,z,radius)=>{
   if(x>232&&x<283&&z>524)return false
+  for(const [a,b,yaw,w,d] of yards){
+   const u=x-a,v=z-b,co=Math.cos(yaw),si=Math.sin(yaw)
+   if(Math.abs(u*co+v*si)<w/2+radius&&Math.abs(v*co-u*si)<d/2+radius)return false
+  }
   for(const a of walls){
    let inside=false
    for(let i=0,j=a.length-2;i<a.length;j=i,i+=2){
@@ -81,7 +91,44 @@ export function parkCanopy(art,height,r,p,b=[]){
   f.part('stone',0,top+1.7,0,w,w*1.03,w,pick(leaves))
  }
  function avenue(x){return x>283&&x<495&&(x<398||x>405)}
+ // Обе площадки нанесены по контурам, размеры и цвета оборудования оценочны.
+ art.level('land',840)
+ for(const [x,z,yaw,w,d] of yards){
+  const co=Math.cos(yaw),si=Math.sin(yaw)
+  const world=(u,v)=>[x+u*co-v*si,z+u*si+v*co]
+  const ground=(u,v)=>height(...world(u,v))
+  const rows=Math.ceil(w/3),cols=Math.ceil(d/3)
+  const a=w/rows,b=d/cols
+  for(let i=0;i<rows;i++)for(let j=0;j<cols;j++){
+   const u=(i+.5)*a-w/2,v=(j+.5)*b-d/2
+   const [s,t]=world(u,v)
+   const roll=Math.atan2(ground(u+a/2,v)-ground(u-a/2,v),a)
+   const tilt=Math.atan2(ground(u,v-b/2)-ground(u,v+b/2),b)
+   art.place(s,ground(u,v),t,yaw).box(0,.045,0,a+.01,.16,b+.01,x>200?'#94987a':'#a16d56',0,roll,0,tilt)
+  }
+ }
+ for(const u of [-8,0,8]){
+  for(const v of [-4,4]){
+   const x=269.1+u*.952+v*.305,z=585.8-u*.305+v*.952
+   const f=art.place(x,height(x,z),z,-.31)
+   const metal='#484f4e',paint='#d4ac49'
+   for(const side of [-1,1])f.cyl(side*.72,1.13,0,.09,2.26,metal)
+   for(let j=0;j<6;j++)f.box(0,.76+j*.26,0,1.44,.053,.049,j===5?paint:metal)
+   if(v<0)for(const side of [-1,1]){
+    f.rod(-.72,1.12,side*.31,.72,1.12,side*.31,.065,paint)
+    for(const edge of [-1,1])f.cyl(edge*.72,.56,side*.31,.069,1.12,metal)
+   }
+  }
+ }
  art.level('trees',590)
+ // Сохраняем просветы у входов и не перекрываем дорогу.
+ for(const [x,z,w,d] of [[123,442,26,34],[177,509,37,16],[214,519,27,16],[314,593,22,16]]){
+  for(let i=0;i<46;i++){
+   const a=i*2.4,s=Math.sqrt((i+.5)/46)
+   const u=x+w*s*Math.cos(a),v=z+d*s*Math.sin(a)
+   if(u>80&&v>397)tree(u,v,false)
+  }
+ }
  along(5.45,()=>-3.59,(x,z)=>{
   if(avenue(x))tree(x,z,true)
   else if(x>580&&x<700)tree(x,z,false)

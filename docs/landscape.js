@@ -3,7 +3,7 @@ import * as T from './three.module.min.js'
 
 // Copernicus Sentinel-2 L2A, S2A_38TLP_20250823_0_L2A. Grid spans 32 by 40 km.
 // Fine-scale albedo from Poly Haven, aerial_grass_rock and rocky_terrain_02.
-export function landscape(surfaces,hills,refresh,compact=false){
+export function landscape(surfaces,hills,refresh,compact=false,airport){
  const loader=new T.TextureLoader()
  const regionReady={value:0},detailReady={value:0}
  function load(name,repeat){
@@ -33,9 +33,10 @@ export function landscape(surfaces,hills,refresh,compact=false){
  const shared={landGrain:{value:reliefNoise()},regionReady,regionMap:load('kislovodsk-august',false)}
  const fine={detailReady,turfMap:load('aerial_grass_rock',true),stoneMap:load('rocky_terrain_02',true)}
  for(const obj of [...surfaces,hills]){
+  if(!obj)continue
   const mat=obj.material,before=mat.onBeforeCompile
   const key=mat.customProgramCacheKey()
-  mat.customProgramCacheKey=()=>key+'landscape111'
+  mat.customProgramCacheKey=()=>key+'landscape113'
   mat.onBeforeCompile=(s,renderer)=>{
    before.call(mat,s,renderer)
    Object.assign(s.uniforms,shared,fine)
@@ -63,6 +64,13 @@ export function landscape(surfaces,hills,refresh,compact=false){
      float weight=max(outer*high,high*.72);
      weight=max(weight,green*.36*smoothstep(100.,900.,rangeM));
      weight=mix(weight,.96,belt);
+     // Match the satellite layer across the city and western survey edges.
+     weight=max(weight,smoothstep(500.,1500.,rangeM)*smoothstep(6500.,7900.,offset.x));
+     // Вдоль Подкумка у Мирного сохраняем контуры малых прудов и
+     // берегового проезда при переходе к региональной текстуре.
+     vec2 valley=abs(groundPos.xz-vec2(-7150.,-4930.));
+     float shore=(1.-smoothstep(1030.,1180.,valley.x))*(1.-smoothstep(350.,530.,valley.y));
+     weight*=1.-shore*(1.-smoothstep(900.,2400.,rangeM));
      // Preserve the narrow river and trail strokes at the edge of the survey.
      float gorge=step(420.,groundPos.z)*step(groundPos.x,-1080.);
      float bank=step(.004,diffuseColor.b-diffuseColor.r)*step(.01,diffuseColor.g-diffuseColor.r);
@@ -81,6 +89,21 @@ export function landscape(surfaces,hills,refresh,compact=false){
       float scale=smoothstep(900.,2450.,rangeM)*(1.-smoothstep(10000.,15500.,rangeM));
       outgoingLight*=1.+scale*(.67*surfaceNoise+sunward);
      }
+     ${obj===airport?`
+     // Aerial coverage must retain the slope, including where the land
+     // cover in the foothills is a flat polygon or a single land-use colour.
+     float reliefWeight=smoothstep(600.,1600.,rangeM);
+     float ridges=texture2D(landGrain,(groundPos.xz+groundPos.y*.32)/1700.).r-.5;
+     float fineNoise=texture2D(landGrain,groundPos.xz/510.).r-.5;
+     float facing=clamp(.72*grad.x-.37*grad.z,-.42,.42);
+     float crest=smoothstep(.03,.32,slope);
+     float exposed=smoothstep(1250.,2150.,groundPos.y+220.*ridges);
+     float alpine=smoothstep(2100.,3050.,groundPos.y+280.*ridges-260.*crest);
+     vec3 cliffs=mix(vec3(.29,.27,.22),vec3(.86,.91,.99),alpine);
+     float gravel=clamp(max(.67*crest,exposed)*(.8+.5*ridges),0.,1.);
+     outgoingLight=mix(outgoingLight,lit*cliffs,gravel*reliefWeight*(1.-stream));
+     outgoingLight*=1.+reliefWeight*(.58*ridges+.42*fineNoise+.9*facing);
+     `:''}
      if(rangeM<1450.&&detailReady>.99){
       vec2 uv=groundPos.xz+groundPos.y*vec2(.31,-.23);
       vec2 oblique=mat2(.8,.6,-.6,.8)*uv;
@@ -101,6 +124,14 @@ export function landscape(surfaces,hills,refresh,compact=false){
       float band=sin(groundPos.y*3.8+.14*groundPos.z+.35*debris.r);
       vec3 limestone=lit*vec3(.38,.31,.21)*(.65+grit.r*1.25+band*.07);
       outgoingLight=mix(outgoingLight,limestone,exposed*.72);
+      // Светлые выходы породы на южном склоне под лесной дорогой.
+      // Отступ от края проезда растёт к востоку вместе с уклоном.
+      float ridgeZ=mix(-6450.,-6290.,smoothstep(-80.,550.,groundPos.x));
+      float ridgeSide=smoothstep(-330.,-250.,groundPos.x)*(1.-smoothstep(550.,700.,groundPos.x));
+      float ridgeBand=smoothstep(0.,42.,groundPos.z-ridgeZ)*(1.-smoothstep(90.,175.,groundPos.z-ridgeZ));
+      float outcrop=smoothstep(.02,.18,slope+.12*(debris.r-.3));
+      outgoingLight=mix(outgoingLight,lit*vec3(.61,.57,.47)*(.48+grit.r*1.6),
+                        ridgeSide*ridgeBand*outcrop*medium*green);
       float flow=sin(dot(uv,vec2(2.8,4.2))+11.*grit.r)*.07;
       outgoingLight*=1.+stream*medium*clamp(flow+grit.r-.16,-.25,.25);
      }

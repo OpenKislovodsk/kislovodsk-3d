@@ -4,7 +4,7 @@
 const {abs,atan2,cos,sin,PI,max,min,hypot,round}=Math
 const ivory='#fff2d9',stone='#be9e77',glass='#415463',bronze='#664936'
 const blocks={
- 1642:[8,29.3,'e5d6c6','a69e8e'],
+ 1642:[8,29.3,'e5d6c6','d2cbbd'],
  1524:[4,15.6,'f3e3cb','957451'],1526:[4,14.4,'e8c7a9','978b7a'],
  1824:[4,14.5,'edcba9','9a8b79'],176:[3,11.4,'ead6c1','887b6b'],
  3658:[2,7.6,'f1e4cc','a18f80']
@@ -109,10 +109,17 @@ function militaryPortico(art,base){
 }
 
 function sourceCourt(art,base){
+ // Вдоль подхода со стороны Реброва — небольшие туи, в глубине двора
+ // — прямоугольные посадки и светлая дорожка к навесу между корпусами.
  const p=art.place(141,base,401,.89)
  p.box(0,.06,-23.9,28,.14,11.3,'#d3c8b7')
- p.box(-18,.055,0,8,.13,4,'#d3c8b7')
  p.box(0,.07,0,28,.15,37,'#d3c8b7')
+ const approach=art.place(121,base,385.5,atan2(5,20))
+ approach.box(0,.044,0,20.8,.14,4.4,'#c2bcb0')
+ approach.box(0,.118,0,20.5,.025,4.03,'#dedbd4')
+ for(let j=-9;j<=9;j++)approach.box(j,.134,0,.028,.016,4.03,'#b7b3ac')
+ // Продолжение дорожки к крыльцу идёт по краю мощения, мимо клумб.
+ p.box(-14.5,.065,-.43,3.28,.13,4.23,'#d3c8b7')
  for(const side of [-1,1]){
   p.box(side*7,.17,0,7.6,.18,31,'#798c4c')
   for(let i=0;i<5;i++){
@@ -124,7 +131,18 @@ function sourceCourt(art,base){
    bench.box(0,.85,-.21,2.1,.59,.09,bronze)
    for(const s of [-1,1])bench.box(.85*s,.22,0,.095,.45,.48,'#414746')
   }
+  for(let i=-10;i<=10;i+=2)approach.box(i,.126,side*2.08,.095,.15,.23,'#b8b6ae')
  }
+ art.level('trees',780)
+ for(const side of [-1,1]){
+  for(let j=-8;j<=6;j+=3.5){
+   const f=approach.frame(j,0,side*3.35),h=1.78+.24*sin(j)
+   f.cyl(0,.29,0,.12,.58,bronze)
+   f.part('hedge',0,h*.45,0,.94,h*.72,.98,'#28562f')
+   f.part('spire',0,h*.76,0,.84,h*.7,.85,'#306638')
+  }
+ }
+ art.level('spa',1750)
 }
 export function centralResortFacade(art,entry,b,id,base,top){
  if(!blocks[id])return false

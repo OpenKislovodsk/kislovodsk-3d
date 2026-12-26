@@ -1,9 +1,10 @@
-import {resortRoutes,inResorts,resortWest,resortEast,resortNorth,resortSouth} from './resort-roads.js?v=3'
-import {resortStreets} from './resort-data.js?v=3'
-import {maraLine,maraStreets} from './mara-data.js?v=2'
-import {maraWest,maraNorth,maraSouth,inMara,maraStops,maraGuide} from './mara.js?v=6'
+import {elbrusAir,inElbrus} from './elbrus-places.js?v=4'
+import {resortRoutes,inResorts,resortWest,resortEast,resortNorth,resortSouth} from './resort-roads.js?v=4'
+import {resortStreets} from './resort-data.js?v=4'
+import {maraLine,maraStreets} from './mara-data.js?v=3'
+import {maraWest,maraNorth,maraSouth,inMara,maraStops,maraGuide} from './mara.js?v=7'
 import {railPoints,railRouteStops} from './rail-corridor.js?v=4'
-import {inAirport,airportWest,airportEast,airportNorth,airportStops,landing} from './airport.js?v=5'
+import {inAirport,airportWest,airportEast,airportNorth,airportStops,landing} from './airport.js?v=7'
 import {fallStops} from './karakaya.js?v=1'
 import {fallPath} from './karakaya-data.js?v=1'
 import {labLine} from './labyrinth-data.js?v=1'
@@ -34,11 +35,18 @@ export function inHighlands(x,z){
  return z>6250&&z<=south&&x>=(z<=25200?plateauWest:z>=labNorth&&z<=labSouth?labWest:west)&&x<=0
 }
 export function inMap(x,z){
- return inAirport(x,z)||inGum(x,z)||x>=-11360&&x<=6820&&z>=-7300&&z<=6250||inHighlands(x,z)
+ return inElbrus(x,z)||inAirport(x,z)||inGum(x,z)||x>=-11360&&x<=6820&&z>=-7300&&z<=6250||inHighlands(x,z)
 }
 export function clampMap(x,z){
- if(z< -7300&&x>=airportWest||x>6820&&z< -6000)return [Math.max(airportWest,Math.min(airportEast,x)),Math.max(airportNorth,z)]
+ // A position already in the Teberda valley must stay there even if it
+ // shares the latitude of Elbrus. Only clamp positions outside the map.
+ if(inMap(x,z))return [x,z]
  if(x<=resortEast&&z>=resortNorth)return [Math.max(resortWest,x),Math.min(resortSouth,z)]
+ if(z>south&&x<=elbrusAir[1]||z>=elbrusAir[2]&&x<west){
+  const [l,r,t,b]=elbrusAir
+  return [Math.max(l,Math.min(r,x)),Math.min(b,z)]
+ }
+ if(z< -7300&&x>=airportWest||x>6820&&z< -6000)return [Math.max(airportWest,Math.min(airportEast,x)),Math.max(airportNorth,z)]
  if(x<gumWest&&z<=maraSouth)return [Math.max(maraWest,x),Math.max(maraNorth,z)]
  if(x< -11360&&z<=gumSouth)return [Math.max(gumWest,x),Math.max(gumNorth,Math.min(gumSouth,z))]
  if(z>6250&&x<=0){
@@ -229,6 +237,35 @@ export function roadAt(x,z,limit=4.1,walking=false){
  }
  return hit
 }
+// At a junction a wheel may cross between two independently surveyed
+// centrelines. Interpolate the nearby road profiles and blend the shoulder
+// into the terrain. Keep roadAt's nearest-segment result for steering.
+export function roadGrade(x,z,ground){
+ const candidates=segments.get(cell(x,z))
+ if(!candidates)return ground
+ let weight=0,level=0,nearest=Infinity
+ for(const [[a,b,h],[u,v,y],foot] of candidates){
+  if(foot||!Number.isFinite(h)||!Number.isFinite(y))continue
+  const dx=u-a,dz=v-b,len=dx*dx+dz*dz
+  if(!len)continue
+  // Use the finite segment for the weight, but extend its grade through
+  // the joint. Averaging clamped end heights creates a bump at every
+  // vertex even on a straight road with a constant incline.
+  const projection=((x-a)*dx+(z-b)*dz)/len
+  const t=Math.max(0,Math.min(1,projection))
+  const d=(x-a-dx*t)**2+(z-b-dz*t)**2
+  if(d>=49)continue
+  nearest=Math.min(nearest,d)
+  const w=(1-d/49)**2/(1+d*.16)
+  level+=w*(h+(y-h)*projection-880)
+  weight+=w
+ }
+ if(!weight)return ground
+ const edge=Math.max(0,Math.min(1,(Math.sqrt(nearest)-4)/3))
+ const blend=edge*edge*(3-2*edge)
+ return level/weight*(1-blend)+ground*blend
+}
+
 export function honeyGrade(x,z,elevation){
  if(x> -6050||z< -6600||z>1900)return elevation
  const hit=roadAt(x,z,64)

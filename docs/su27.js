@@ -210,7 +210,58 @@ export function su27({root,add,rod,oval,joint}){
   rod(tail,edge,[0,.04,-1.9],[s*2.86,-.03,.52],.04,.021)
   surfaces.push({s,tail,aileron,rudder})
  }
- return (dt,turn,phase,climb)=>{
+ // The exhaust stays attached to the nozzles as the aircraft banks.
+ const geometry=new T.ConeGeometry(.49,1,16,1,true)
+ geometry.rotateX(Math.PI/2)
+ geometry.translate(0,0,.5)
+ const positions=geometry.attributes.position
+ const colors=[]
+ for(let i=0;i<positions.count;i++){
+  const t=positions.getZ(i)
+  colors.push(1,.78-.46*t,.48-.3*t,1-t)
+ }
+ geometry.setAttribute('color',new T.Float32BufferAttribute(colors,4))
+ const material=new T.MeshBasicMaterial({
+  vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide,fog:false
+ })
+ const plumes=[-1.44,1.44].map(x=>{
+  const plume=new T.Mesh(geometry,material)
+  plume.position.set(x,-.42,8.48)
+  plume.visible=false
+  root.add(plume)
+  return plume
+ })
+ let wheels
+ function landingGear(){
+  const tire=new T.CylinderGeometry(.38,.38,.3,18).rotateZ(PI/2)
+  const rubber=new T.MeshLambertMaterial({color:0x171b20})
+  const steel=new T.MeshLambertMaterial({color:metal})
+  const strut=new T.CylinderGeometry(.105,.105,1.75,10)
+  const hub=new T.CylinderGeometry(.18,.18,.32,12).rotateZ(PI/2)
+  return [[0,-6.3],[-2.12,1.35],[2.12,1.35]].map(([x,z])=>{
+   const leg=joint(root,x,-.49,z)
+   const wheel=new T.Mesh(tire,rubber)
+   const piston=new T.Mesh(strut,steel)
+   wheel.position.y=-1.75
+   piston.position.y=-.875
+   wheel.add(new T.Mesh(hub,steel))
+   leg.add(piston,wheel)
+   return {leg,wheel}
+  })
+ }
+ return (dt,turn,phase,climb,travel,speed=0,gear=0)=>{
+  if(gear&&!wheels)wheels=landingGear()
+  if(wheels)for(const {leg,wheel} of wheels){
+   leg.visible=gear>0
+   leg.scale.y=gear
+   wheel.rotation.x-=travel/.38
+  }
+  const thrust=T.MathUtils.smoothstep(speed,300,1235)
+  material.opacity=.68*thrust
+  for(const plume of plumes){
+   plume.visible=thrust>0
+   plume.scale.z=1+thrust*(4+.22*Math.sin(phase*.47))
+  }
   for(const {s,tail,aileron,rudder} of surfaces){
    tail.rotation.x=climb*.45+s*turn*.14
    aileron.rotation.x=s*turn*.24

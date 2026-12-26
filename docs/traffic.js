@@ -1,4 +1,4 @@
-import {reservoirPavedPath} from './reservoirRoad.js?v=1'
+import {reservoirPavedPath} from './reservoirRoad.js?v=2'
 
 const {abs,hypot,min,max,floor,round,sin}=Math
 const clamp=(x,a,b)=>min(b,max(a,x))
@@ -59,14 +59,18 @@ export function trafficRoutes(d,city,streetsByPath,lampSites=[]){
   joined.push({...street,points,one:1,road:{...street.road,w:5.5,lanes:1,split:0}})
  }
  for(const {points:a,road,one,name} of joined){
+  const fieldTrack=[144,195,349,1341,1360,2905,2906,3133].some(id=>d.r[id]&&road?.a===d.r[id][2])
+  const unlit=fieldTrack||[263,1317,1298,1303,142,791,2058,2081,2075,2076,2072,2056,2083,489,147,146,831,730,1063,987].some(id=>d.r[id]&&road?.a===d.r[id][2])
   let segments=[],len=0,next=12
   for(let i=2;i<a.length;i+=2){
    let x=a[i-2],z=a[i-1],dx=a[i]-x,dz=a[i+1]-z,s=hypot(dx,dz)
    if(!s)continue
    dx/=s;dz/=s
    segments.push({x,z,dx,dz,start:len,end:len+s})
-   while(next<len+s){
-    lampSites.push([x+(next-len)*dx-max(4,(road?.w||0)/2+.68)*dz,z+(next-len)*dz+max(4,(road?.w||0)/2+.68)*dx,dx,dz]);next+=42
+   // Полевой проезд на западной окраине проходит без уличного освещения.
+   while(!unlit&&next<len+s){
+    lampSites.push([x+(next-len)*dx-max(4,(road?.w||0)/2+.68)*dz,z+(next-len)*dz+max(4,(road?.w||0)/2+.68)*dx,dx,dz])
+    next+=42
    }
    len+=s
   }
@@ -84,7 +88,7 @@ export function trafficRoutes(d,city,streetsByPath,lampSites=[]){
   // connected, but avoid feeding the cul-de-sacs like city through routes.
   const parkAccess=name==='улица Декабристов'&&a[0]===1366&&a[1]===-313||
     name==='улица Софьи Перовской'&&a.at(-2)===1257&&a.at(-1)===-135
-  routes.push({name,segments,len,one,road,central,main,footOnly,parkAccess,seed:routes.length+1})
+  routes.push({name,segments,len,one,road,central,main,footOnly,fieldTrack,parkAccess,seed:routes.length+1})
  }
  return exits(routes)
 }
@@ -109,7 +113,7 @@ function generateTrips(roadRoutes,time,flow,forLanes){
  let excess=0,capacity=0
 
  for(let route of roadRoutes){
-  if(route.footOnly)continue
+  if(route.footOnly||route.fieldTrack)continue
   let {len,seed,one,central,main}=route
   let jam=peak*central*(main?1:.06)
   let amount=density*len*((1+central*2.15+(main?.85:0))/142+jam*.088)

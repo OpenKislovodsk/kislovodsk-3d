@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {houseLabel,localityAt,streetAt,streetGroups,withLocality} from '../docs/locality.js'
+import {houseLabel,localityAt,streetAt,streetGroups,withLocality,gpsSearch,center} from '../docs/locality.js'
 import {houseIndex} from '../docs/house-addresses.js'
+import {prepareDistrict,districtPins,districtStyles,districtFront} from '../docs/district-fronts.js'
 import {houseNames} from '../docs/locality-houses.js'
 import {translatePlace} from '../docs/place-languages.js'
 
@@ -65,3 +66,58 @@ assert.ok(!cityIndex.search.some(([name])=>name.startsWith('№ ')))
 assert.equal(translatePlace('Рядом · проспект Победы · 43.93746, 42.72705','en'),'Nearby · Pobedy Avenue · 43.93746, 42.72705')
 assert.equal(withLocality('Нежинский · 1','Мирный'),'Нежинский · 1')
 assert.equal(withLocality('Левоберёзовский · 30','Левоберезовский'),'Левоберёзовский · 30')
+
+// The two maps share the same survey, even though their base data uses
+// different height fields. The historic address still leads to the same pin.
+const plan=read('map').b,model=read('city').b,places=[]
+prepareDistrict(plan,places,true)
+prepareDistrict(model,places)
+districtPins(places)
+for(const [id,style] of districtStyles){
+ const row=model[id]
+ assert.ok(style.edge<row[5].length/2-1)
+ if(style.floors)assert.equal(plan[id][0],row[1])
+}
+for(const [id,floors] of [[10781,1],[11544,12],[11542,12],[11392,12],[15512,10],[15513,10],[17651,6],[17652,6]]){
+ assert.equal(model[id][2],floors)
+}
+for(let i=16360;i<=16386;i++){
+ assert.equal(model[i][2],3)
+ assert.match(model[i][4],/Катыхина 18[13]\/[0-9]+$/)
+}
+assert.equal(model[5515][4],'проспект Победы 8А')
+const house=places.find(p=>p[0]===model[5515][4])
+assert.match(house[5],/Московская 8А/)
+assert.equal(places.filter(p=>p[0]===model[2860][4]).length,1)
+
+// The corrected street name must be identical in the search, street and house layers.
+const regionalRoads=structuredClone(roads),regionalPins=structuredClone(pins)
+prepareDistrict(model,regionalPins,false,regionalRoads)
+const coverage=read('building-coverage')
+const houseResults=houseIndex(model,regionalPins,addresses,false,regionalRoads,coverage)
+const flatResults=houseIndex(plan,regionalPins,addresses,true,regionalRoads,coverage)
+assert.equal(model[1065][4],'улица Апанасенко 5')
+assert.equal(houseResults.names[1065],flatResults.names[1065])
+assert.ok(regionalRoads.some(([,name])=>name==='улица Апанасенко'))
+for(const district of ['Мирный','Нежинский']){
+ const unknown=houseResults.search.find(([name])=>name.startsWith(district+' · Рядом · '))
+ assert.ok(unknown)
+ const [name,x,z]=unknown
+ const gps=gpsSearch('GPS ≈ '+name.split(' · ').at(-1),regionalRoads)
+ assert.ok(Math.hypot(x-gps.point[0],z-gps.point[1])<1)
+ assert.ok(flatResults.search.some(([label])=>label===name))
+}
+assert.equal(gpsSearch('улица Апанасенко 5',regionalRoads),null)
+assert.equal(gpsSearch('52.10000, 41.00000',regionalRoads),null)
+for(const [id,style] of districtStyles){
+ if(style.style!=='neighborhood')continue
+ const row=model[id]
+ const level=row[2]
+ const centerName=localityAt(...center(row[5]))
+ assert.ok(['Мирный','Нежинский'].includes(centerName)||row[4].startsWith('улица Апанасенко'))
+ const faces=districtFront({
+  identify(){},level(){},place(){return {box(){},sign(){}}}
+ },row,id,0,row[1])
+ assert.ok(faces.has(style.edge))
+ assert.equal(row[2],level)
+}

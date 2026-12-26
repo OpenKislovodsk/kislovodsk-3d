@@ -7,7 +7,9 @@ import {railwayScenery,railwayTraffic,stationPlaza,trip,railRoute,commuterServic
 import {railElevation,terminalName,isStationQuery} from '../docs/rail-corridor.js'
 import {railNorth,railSouth,railStops,railCrossings} from '../docs/rail-data.js'
 import {airportTerrain} from '../docs/airport-terrain.js'
-import {airportAt} from '../docs/airport.js'
+import {airportAt,airportGround} from '../docs/airport.js'
+import {peaks} from '../docs/kmv.js'
+import {runwayPose} from '../docs/kmv-flights.js'
 const read=name=>readFileSync(new URL('../docs/'+name,import.meta.url))
 const lines=JSON.parse(read('map.json')).t
 const dem=new Int16Array(Uint8Array.from(read('elevation.bin')).buffer)
@@ -80,6 +82,15 @@ console.log('Station square, Minutka, 5-car ES1, 10 stationary coaches with EP1M
 // The old suburban route ended before Podkumok. Check the complete
 // timetable in both directions, including the handoff to the regional DEM.
 const terrain=airportTerrain(Uint8Array.from(read('airport-relief.bin')).buffer)
+for(const [name,x,z,h] of peaks){
+ assert.ok(Math.abs(terrain.surface(x,z,true)+880-h)<3,name)
+}
+for(let seconds=-36;seconds<=38;seconds++){
+ const {x,y,z}=runwayPose(seconds,terrain)
+ const clearance=y-terrain.surface(x,z,true)
+ if(seconds<6)assert.ok(clearance>2.6)
+ else assert.ok(Math.abs(clearance-2.7)<.16)
+}
 const service=commuterService(lines,(x,z)=>railElevation(x,z)??height(x,z)+.46)
 assert.ok(service.track.length>64000&&service.track.length<65000)
 assert.equal(service.positions.length,railStops.length+3)
@@ -91,6 +102,20 @@ for(const axis of [railNorth,railSouth]){
   if(z> -7300)continue
   const ground=terrain.surface(x,z,true)
   assert.ok(Number.isFinite(ground)&&ground<h-880+.2)
+ }
+}
+// The two through carriageways meet in plan, but the lower car must not
+// jump to the A-157 deck when approaching from the R-217.
+const junction=[29098.38,-34615.53]
+const upper=airportGround(...junction,terrain,undefined,1,-527)
+const lower=airportGround(...junction,terrain,undefined,1,-533)
+assert.ok(upper-lower>5&&upper-lower<6)
+assert.ok(Math.abs(upper+527)<.5&&Math.abs(lower+533)<.5)
+// The slip road crosses the A-157 nearly five metres above the carriageway.
+for(let z=-18565;z< -18530;z+=.5){
+ for(const x of [7267.4,7268.5,7269.6]){
+  const y=airportGround(x,z,terrain)
+  assert.ok(Math.abs(y+153.6)<.3,'Carriageway at '+x+', '+z)
  }
 }
 for(const [x,z] of railCrossings){

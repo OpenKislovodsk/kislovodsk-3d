@@ -1,7 +1,8 @@
+import {roundRibbon} from './road-bends.js?v=1'
 import * as T from './three.module.min.js'
-import {mountainTerrain,roadMesh} from './jilyTerrain.js?v=28'
-import {maraLine,maraBridges,maraHouses,maraRivers,maraStreets} from './mara-data.js?v=2'
-import {maraName} from './mara.js?v=6'
+import {mountainTerrain,roadMesh} from './jilyTerrain.js?v=32'
+import {maraLine,maraBridges,maraHouses,maraRivers,maraStreets} from './mara-data.js?v=3'
+import {maraName} from './mara.js?v=7'
 
 const {hypot,atan2,PI}=Math
 export function maraTerrain(bytes){
@@ -107,8 +108,13 @@ export function buildMara(scene,art,terrain,height,drawHouses){
  for(const [name,width,line] of maraRivers)river(road,name,width,line)
  for(const [name,width,line] of maraStreets){
   const w=width/2
-  const mesh=roadMesh(line,[[-w-.7,-.25],[-w,.12],[w,.12],[w+.7,-.25]],['#999281','#56595c','#56595c','#999281'])
+  const mesh=roadMesh(roundRibbon(line,width),[[-w-.7,-.25],[-w,.12],[w,.12],[w+.7,-.25]],['#999281','#56595c','#56595c','#999281'],undefined,false,true)
   mesh.name=name
+  // Side streets meet the highway at a common grade. Keep their edges
+  // below the centreline marking even at a shallow viewing angle.
+  mesh.material.polygonOffset=true
+  mesh.material.polygonOffsetFactor=1
+  mesh.material.polygonOffsetUnits=2
   road.add(mesh)
  }
  const edge='#b2a893',asphalt='#51565a',white='#ede9d9'
@@ -117,8 +123,13 @@ export function buildMara(scene,art,terrain,height,drawHouses){
  const tones=[edge,edge,edge,white,white,asphalt,asphalt,white,white,edge,edge,edge]
  for(let i=0;i<maraLine.length-1;i+=240){
   const part=maraLine.slice(i,i+241)
-  for(const mesh of [roadMesh(part,sections,tones),roadMesh(part,[[-.07,.18],[.07,.18]],[white,white])]){
+  for(const mesh of [roadMesh(part,sections,tones,undefined,false,true),roadMesh(part,[[-.07,.18],[.07,.18]],[white,white],undefined,false,true)]){
    mesh.name=maraName
+   if(mesh.geometry.attributes.position.count===part.length*2){
+    mesh.material.polygonOffset=true
+    mesh.material.polygonOffsetFactor=-1
+    mesh.material.polygonOffsetUnits=-2
+   }
    road.add(mesh)
   }
  }

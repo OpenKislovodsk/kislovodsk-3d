@@ -62,10 +62,16 @@ export function panels($,hide,travel,section,garage){
  function align(){
   const target=menus.get(current)
   if(!target)return
-  const r=tools.getBoundingClientRect(),w=target.offsetWidth
+  const settings=current===$('#settings')
+  const r=(settings?$('#mapActions'):tools).getBoundingClientRect(),w=target.offsetWidth
   const x=r.left>=w+16?r.left-w-10:r.right+10
   const left=clamp(x,6,innerWidth-w-6)
   target.style.left=px(left)
+  if(settings){
+   target.style.maxHeight=Math.max(140,r.top-20)+'px'
+   target.style.top=px(Math.max(6,r.top-target.offsetHeight-10))
+   return
+  }
   if(target===prefs){
    const box=pad.getBoundingClientRect()
    const above=left<box.right&&left+w>box.left&&box.top-r.top>240
@@ -80,7 +86,7 @@ export function panels($,hide,travel,section,garage){
   $('#garage').hidden=!show
   $('#travel').classList.toggle('choosing',show)
   $('#travel').scrollTop=0
-  if(show)garage.show()
+  if(!show)selection++
   align()
  }
  $('#chooseCar').onclick=()=>{cars(true);$('#garageBack').focus({preventScroll:true})}
@@ -102,12 +108,14 @@ export function panels($,hide,travel,section,garage){
   }
   align()
  }
+ $('#info').addEventListener("click",()=>open(null))
  for(const [b,menu] of menus){
   b.onclick=()=>{
-   if(menu===$('#travel')&&b.getAttribute('aria-pressed')==='true'){
+   if(menu===$('#travel')&&b.getAttribute('aria-pressed')==='true'&&$('#chooseCar').getAttribute('aria-pressed')!=='true'){
     open(null);travel('map');return
    }
    open(current===b?null:b)
+   if(current===$('#drone')&&$('#chooseCar').getAttribute('aria-pressed')==='true')cars(true)
    if(current===$('#sights')){
     const search=aside.querySelector('input[type=search]')
     search.focus({preventScroll:true})
@@ -118,8 +126,17 @@ export function panels($,hide,travel,section,garage){
  const observer=new ResizeObserver(align)
  observer.observe(prefs);observer.observe($('#travel'))
  $('#fold').onclick=()=>open(null)
- $('#travel').onclick=e=>{
-  if(e.target.closest('[data-car]')){open(null);travel('niva');return}
+ let selection=0
+ $('#travel').onclick=async e=>{
+  const car=e.target.closest('[data-car]')
+  if(car){
+   if(car.getAttribute('aria-pressed')==='true'){open(null);return}
+   const request=++selection
+   if(await garage.choose(car.dataset.car)&&request===selection&&!$('#garage').hidden){
+    open(null);travel('niva')
+   }
+   return
+  }
   const choice=e.target.closest('[data-trip]')
   if(choice){open(null);travel(choice.dataset.trip)}
  }
@@ -130,11 +147,13 @@ export function panels($,hide,travel,section,garage){
   wide.setAttribute('aria-expanded',String(expanded))
  }
  document.addEventListener('pointerdown',e=>{
-  if(current&&!menus.get(current).contains(e.target)&&!tools.contains(e.target)&&
+  // iPhone Mirroring sends a mouse press at (-1,-1) before the real touch.
+  if(e.pointerType==='mouse'&&e.clientX<0&&e.clientY<0)return
+  if(current&&!menus.get(current).contains(e.target)&&!tools.contains(e.target)&&!$('#mapActions').contains(e.target)&&
      (menus.get(current)!==aside||innerWidth<720))open(null)
  },true)
  window.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&current&&!$('dialog').open&&!e.target.matches('input[type=search]')){
+  if(e.key==='Escape'&&current&&!$('dialog[open]')&&!e.target.matches('input[type=search]')){
    e.stopImmediatePropagation()
    if(!$('#garage').hidden){$('#garageBack').click();return}
    const b=current;open(null);b.focus()
@@ -158,8 +177,8 @@ export function panels($,hide,travel,section,garage){
   function move(x,y){
    const guided=panel===pad&&pad.classList.contains('guided')&&!pad.classList.contains('tripFolded')
    const box=panel.getBoundingClientRect()
-   const left=guided?box.left-$('#miniMap').getBoundingClientRect().left:0
-   const right=guided?$('#altitude').getBoundingClientRect().right-box.right:0
+   const left=guided?Math.max(0,box.left-$('#miniMap').getBoundingClientRect().left):0
+   const right=guided?Math.max(0,$('#altitude').getBoundingClientRect().right-box.right):0
    panel.style.left=px(clamp(x,6+left,innerWidth-panel.offsetWidth-right-6))
    panel.style.top=px(clamp(y,6,innerHeight-panel.offsetHeight-6))
    panel.style.right=panel.style.bottom='auto'

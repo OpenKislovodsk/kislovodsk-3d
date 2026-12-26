@@ -1,7 +1,9 @@
-import {resortWest,resortEast,resortNorth,resortSouth} from './resort-roads.js?v=3'
-import {maraWest,maraNorth,maraSouth} from './mara.js?v=6'
-import {airportWest,airportEast,airportNorth} from './airport.js?v=5'
-import {south,west,plateauWest,labWest,labNorth,labSouth,gumWest,gumNorth,gumSouth} from './jily.js?v=30'
+import {controlFlight,enterFlight,top} from './flight-control.js?v=5'
+import {resortWest,resortEast,resortNorth,resortSouth} from './resort-roads.js?v=4'
+import {maraWest,maraNorth,maraSouth} from './mara.js?v=7'
+import {airportWest,airportEast,airportNorth} from './airport.js?v=7'
+import {south,west,plateauWest,labWest,labNorth,labSouth,gumWest,gumNorth,gumSouth} from './jily.js?v=35'
+import {elbrusAir} from './elbrus-places.js?v=4'
 const {max,min,sin,cos,PI}=Math
 const clamp=(v,a,b)=>max(a,min(v,b))
 
@@ -9,6 +11,7 @@ export const MACH=1235 // Fixed reference for horizontal ground speed, km/h.
 // The flight area is a union. Shared edges between adjacent surveys are not
 // cloud walls, even when the aircraft flies exactly along a tile boundary.
 const regions=[
+ elbrusAir,
  [resortWest,resortEast,resortNorth,resortSouth],
  [airportWest,airportEast,airportNorth,-7300],[6820,airportEast,airportNorth,-6000],
  [maraWest,gumWest,maraNorth,maraSouth],[gumWest,-11360,gumNorth,gumSouth],
@@ -54,8 +57,11 @@ export function margin(x,z){
  return Math.sqrt(nearest)*(inside(x,z)?1:-1)
 }
 export const cloudBand=(plane,kph)=>plane?max(48,kph/3.6*1.45):max(27,kph/3.6*4.2)
-export function drone({camera,pilot,attitude,quad=()=>false}){
- return {move({right,forward,lift,turn,tilt,zoom,velocity,target,dt,cruising=false,autopilot=false}){
+export function drone({camera,pilot,attitude,quad=()=>false,surface,floor=surface}){
+ return {stop(){
+  const cruise=camera.read().cruise
+  if(cruise)cruise.yawRate=0
+ },move({right,forward,lift,turn,tilt,zoom,velocity,target,dt,cruising=false,autopilot=false}){
   if(!dt)return
   let {X,Z,dist,yaw,pitch,cruise}=camera.read()
   if(!inside(cruise.x,cruise.z)){
@@ -93,9 +99,11 @@ export function drone({camera,pilot,attitude,quad=()=>false}){
   // A camera quad pitches into motion and lifts its nose while braking.
   const fpv=i=>clamp(velocity[i]*.68+(target[i]-velocity[i])*1.75,-1,1)*pilot.lean*15*PI/180
   attitude.nose+=((cruising?0:quad()?fpv(1):lean(1,8))-attitude.nose)*blend
-  const bank=cruising?-turn/dt*pilot.lean*10*PI/180:quad()?fpv(0):lean(0,10)
+  // Lateral braking must not roll the camera past the horizon. The
+  // airframe still leans during the manoeuvre and eases back to level.
+  const bank=cruising?-turn/dt*pilot.lean*10*PI/180:quad()?lean(0,15):lean(0,10)
   attitude.bank+=(bank-attitude.bank)*blend
-  // Keep the existing vertical/zoom gain. Horizontal distances are in metres.
+  // The zoom gain is independent of the aircraft’s vertical speed.
   const speed=.4*(1+(pilot.kph-110)/300)
   const airspeed=min(MACH,pilot.kph)/3.6
   let scale=airspeed/max(1,Math.hypot(right,forward)/dt)
@@ -109,9 +117,25 @@ export function drone({camera,pilot,attitude,quad=()=>false}){
    const level=Math.round(before/PI-Math.sign(before)*1e-10)*PI
    const recovery=clamp((level-before)*(-Math.expm1(-dt/.13)),-dt*1.35,dt*1.35)
    cruise.pathPitch=before+(Math.abs(demand)>.005?demand*dt*PI/4:recovery)
+   if(floor&&cruise.y>=top&&demand>0)cruise.pathPitch=level
    const angle=(before+cruise.pathPitch)*.5
    scale=airspeed*cos(angle)
-   if(angle)cruise.y=min(42000000,cruise.y+airspeed*dt*sin(angle))
+   const turnAngle=cruise.pathPitch-before
+   const vertical=airspeed*sin(angle)
+   if(floor&&Math.abs(turnAngle)>1e-8){
+    // Интегрируем вертикальную скорость на дуге, включая переход через предел набора.
+    const limit=Math.asin(min(1,85/airspeed))
+    const integral=theta=>{
+     const a=theta-2*PI*Math.floor(theta/(2*PI))
+     const t=a<=PI?a:2*PI-a
+     const edge=min(t,PI-t,limit)
+     const climb=airspeed*(1-cos(edge))
+     if(t<=limit)return climb
+     const plateau=min(85,airspeed)*(min(t,PI-limit)-limit)
+     return t<=PI-limit?climb+plateau:2*airspeed*(1-cos(limit))+plateau-climb
+    }
+    cruise.y=min(top,cruise.y+dt*(integral(cruise.pathPitch)-integral(before))/turnAngle)
+   }else if(angle)cruise.y=min(top,cruise.y+(floor?clamp(vertical,-85,85):vertical)*dt)
   }
   // The aircraft is the pivot. The bounded map target follows its heading.
   const angle=turn*1.1,mid=yaw+angle/2
@@ -128,7 +152,15 @@ export function drone({camera,pilot,attitude,quad=()=>false}){
     dx=-cruise.x*gain;dz=-cruise.z*gain
    }
   }
-  const x=cruise.x+dx,z=cruise.z+dz
+  if(floor){
+   if(cruise.vertical==null)enterFlight(cruise,floor,cruising)
+   const heading=controlFlight(cruise,dx,dz,yaw,dt,cruising&&!autopilot?0:lift||0,cruising,surface,floor,target[3],quad())
+   if(heading!==yaw){
+    attitude.bank+=(yaw-heading)/dt*blend*.18
+    yaw=heading
+   }
+  }
+  const x=floor?cruise.x:cruise.x+dx,z=floor?cruise.z:cruise.z+dz
   if(inside(x,z)){
    cruise.x=x;cruise.z=z
   }else{
@@ -144,10 +176,7 @@ export function drone({camera,pilot,attitude,quad=()=>false}){
    cruise.x-=step*sin(inward)
    cruise.z-=step*cos(inward)
   }
-  if(lift&&!cruising){
-   const climb=max(clamp(dist*.25,12,240),cruise.y*.65)*speed
-   cruise.y=min(42000000,cruise.y+lift*climb)
-  }
+  if(!floor&&lift&&(!cruising||autopilot))cruise.y=min(top,cruise.y+lift*(cruising?85:24))
   if(zoom)dist=clamp(dist*Math.exp(zoom*.85*speed),42,6800)
   if(tilt)pitch=clamp(pitch+tilt*.75,.15,1.5707)
   const reach=dist*cruise.lens*cos(pitch)

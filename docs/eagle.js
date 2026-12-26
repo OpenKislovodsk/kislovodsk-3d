@@ -1,4 +1,4 @@
-import {traveller} from './travellers.js?v=220'
+import {traveller} from './travellers.js?v=270'
 import * as T from './three.module.min.js'
 
 const {sin,cos,PI,max,min,exp}=Math
@@ -304,6 +304,14 @@ export function diveControl(){
   get fold(){return fold},
   get boost(){return boost},
   get active(){return fold>.002||sink>0},
+  snapshot(){return {sink,fold,boost}},
+  resume(data){
+   if(!data||![data.sink,data.fold,data.boost].every(Number.isFinite)||
+    data.sink<0||data.sink>46||data.fold<0||data.fold>1||data.boost<0||data.boost>29)return false
+   ;({sink,fold,boost}=data)
+   locked=false
+   return true
+  },
   step(dt,held,c,heading,pace,obstacles,trees){
    if(!held)locked=false
    const before=sink
@@ -405,6 +413,25 @@ export function goldenEagle(scene,[startX,perchY,startZ],kind='eagle'){
    base=perchY
    bird.position.set(startX,base+.321,startZ)
    return {x:startX,z:startZ,y:base+.321,lens:1,turnFov:45}
+  },
+  snapshot(){
+   return {age,elapsed,phase,bank,pace,heading,climb,cameraDistance,zoomTarget,beat,dive:dive.snapshot()}
+  },
+  resume(data,c){
+   if(!data||![data.age,data.elapsed,data.phase,data.bank,data.pace,data.heading,data.climb,
+    data.cameraDistance,data.zoomTarget,data.beat].every(Number.isFinite)||
+    data.age< -1||data.elapsed<0||Math.abs(data.bank)>1||data.pace<0||data.pace>28||
+    Math.abs(data.climb)>2||data.cameraDistance<.45||data.cameraDistance>3.8||
+    data.zoomTarget<.45||data.zoomTarget>3.8||data.beat<0||data.beat>1||!dive.resume(data.dive))return false
+   ;({age,elapsed,phase,bank,pace,heading,climb,cameraDistance,zoomTarget,beat}=data)
+   last=0
+   clear()
+   if(c){
+    bird.position.set(c.x,c.y,c.z)
+    bird.rotation.set(0,heading,bank,'YXZ')
+    animate(elapsed,age,bank,beat,phase,climb,smooth(dive.fold,0,1))
+   }
+   return true
   },
   get diving(){return dive.fold>.34},
   exit(){world.visible=false},

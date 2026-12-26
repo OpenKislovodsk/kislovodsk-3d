@@ -1,5 +1,5 @@
 import {minutkaName,minutkaCenter,minutkaAlias} from './minutka.js?v=1'
-import {churches} from './churches.js?v=4'
+import {churches} from './churches.js?v=5'
 import {resortViews} from './resortViews.js?v=1'
 import {groceryName,museumSquareName} from './mira-quarter.js?v=2'
 import {ikarusLabel,ikarusView} from './ikarus.js?v=2'
@@ -179,6 +179,9 @@ export function register(city,places){
  Object.assign(station,{x:74,z:-137,r:79,a:-1.3,p:.39,top:15,alias:'ЖД Ж/Д станция перрон электричка'})
  Object.assign(keys.get('p7'),{alias:'Цветочные часы Цветочный календарь',r:44,a:-1.255,p:.48})
  Object.assign(keys.get('p13'),{alias:'Грот Лермонтова Грот Демона Лермонтовская площадка Лермонтовская лестница',r:36,a:-1.23,p:.26})
+ const nicholas=keys.get('s35')
+ nicholas.n=places[nicholas.i][0]='Памятник святителю Николаю Чудотворцу'
+ Object.assign(nicholas,{alias:'Николай Чудотворец Николай Мирликийский Салават Щербаков Курортный бульвар',a:0,r:12,p:.16,top:3.5})
  Object.assign(keys.get('s22'),{alias:'Орёл Орел на скале у Лермонтовской площадки',r:23,a:-.93,p:.30})
  Object.assign(keys.get('s60'),{alias:'Пещера Демона Грот Лермонтова',r:18,a:-1.23,p:.10})
  Object.assign(keys.get('p12'),{alias:'Стеклянные струи Зеркальный пруд',r:30,a:-.8,p:.32})
@@ -189,6 +192,13 @@ export function register(city,places){
   let rec=add(code,title,x,z,k,r,a,p,i<0?undefined:i)
   Object.assign(rec,{alias,top})
  }
+ locate('trout','Форелевый племенной завод',-1838,-3187,'sight',295,.4,'Форелевое хозяйство Дом рыбака форель Кисловодск',4,.77)
+ locate('lakeCafe','Кафе «Под самолётом»',-1971,-1444,'food',37,.2,'Под самолетом Озёрная 49 Родопи Радопи',5,.35)
+ locate('lakeHotel','Гостиница на Озёрной',-1946,-1416,'hotel',58,.4,'Озерная 49 Hotel Na Ozernoy',7)
+ facades.set(13738,{rec:keys.get('lakeHotel'),civic:true})
+ locate('baba','Баба-яга · Комсомольский парк',-1862,-1265,'sight',10,-.65,'Баба Яга скульптура скамейка Комсомольский парк',1.5,.29)
+ locate('newLake','Новое озеро · Подкумок',-318,-4429,'sight',890,.2,'Новое озеро бывшее озеро Подкумок',1,.83)
+ locate('ridgeTowers','Боргустан · вышки связи',-2248,-5995,'sight',256,-.8,'Баргустан Боргустан телевышка вышки связи',72,.32)
  locate('minutka',minutkaName,...minutkaCenter,'sight',36,1.36,minutkaAlias,10,.21)
  const circus=keys.get('p17')
  circus.n=places[17][0]='Кисловодский цирк'

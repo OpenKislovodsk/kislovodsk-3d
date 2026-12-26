@@ -65,9 +65,9 @@ export function dekEast(art,height,r,p,b,lamps=[]){
  const plinth=front(4017,4,6)
  plinth.box(0,.31,.28,38.25,2.36,.59,'#994938')
  for(let j=-4;j<=4;j++)plinth.box(j*4,1.69,.57,3.13,2.45,.16,glass)
- for(const [id,n,c] of [[15238,9,'#c9a472'],[4027,7,'#ead8bc'],[4025,4,'#dfbf9c']]){
-  const f=front(id,id===4025?2:4,id===4025?4:6)
-  const step=id===4025?4.12:4.91
+ {
+  const f=front(15238,4,6)
+  const n=9,c='#c9a472',step=4.91
   f.box(0,3.98,.06,n*step,11.51,.36,c)
   f.box(0,9.82,.17,n*step+.32,.28,.73,'#735d53')
   for(let i=0;i<n;i++){
@@ -76,11 +76,6 @@ export function dekEast(art,height,r,p,b,lamps=[]){
     const y=1.57+3.06*j
     f.box(x,y,.29,3.37,2.08,.18,milk)
     for(const s of [-1,0,1])f.box(x+s*1.08,y,.4,1,1.86,.09,glass)
-    if(!j||id===15238)continue
-    const col=id===4025?iron:milk
-    f.box(x,y-1.12,.86,3.92,.19,1.36,c)
-    f.box(x,y-.16,1.51,3.93,.08,.084,col)
-    for(let k=-6;k<=6;k++)f.box(x+k*.313,y-.65,1.51,.054,.95,.063,col)
    }
   }
  }

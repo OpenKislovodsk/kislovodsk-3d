@@ -1,7 +1,14 @@
 // Нижний подъезд. Шаг посадок и размеры крытого ряда — по видимым пропорциям.
 const {sin,cos,atan2,hypot,ceil,PI}=Math
 const tilt=atan2(-60,11),cx=309,cz=222
+const island=[293,209.5],islandLength=5.6,islandOffset=1.55
 const pt=(u,v)=>[cx+u*cos(tilt)-v*sin(tilt),cz+u*sin(tilt)+v*cos(tilt)]
+// Учитываем весь проезд, крытый ряд и открытые места при размещении деревьев.
+export function gorParkingClear(x,z){
+ const u=(x-cx)*cos(tilt)+(z-cz)*sin(tilt)
+ const v=(z-cz)*cos(tilt)-(x-cx)*sin(tilt)
+ return u>=-17&&u<=11&&v>=-10&&v<=5||hypot(x-island[0],z-island[1])<5
+}
 export function gorBays(r){
  return [-6.8,-3.4,0,3.4,6.8].map(u=>[...pt(u,0),PI-tilt,0,'hillside'])
 }
@@ -11,7 +18,8 @@ export function paintGorPark(c,r,real,fine){
   c.beginPath();c.lineTo(...pt(x,z));c.lineTo(...pt(u,v))
   c.strokeStyle=col;c.lineWidth=w;c.stroke()
  }
- line(-9,-2.3,9,-2.3,12.2,real?'#84827f':'#938e87')
+ // Два открытых места продолжают крытый ряд вдоль проезда.
+ line(-15.5,-2.3,9,-2.3,12.2,real?'#84827f':'#938e87')
  line(0,-7,0,-9,7.3,'#85817a')
  for(const s of [-1,1]){
   line(3.7*s,-7.25,8.9*s,-7.25,2.1,'#81805b')
@@ -20,8 +28,19 @@ export function paintGorPark(c,r,real,fine){
    for(let i=0;i<9;i++)line(3.7*s,i*.26-8.25,8.9*s,i*.26-8.25,.09,'#b7b3a2')
   }
  }
- for(let i=0;i<=5;i++)line(i*3.4-8.5,-3.4,i*3.4-8.5,3.3,.095,'#f3eddd')
- line(-8.6,3.3,8.6,3.3,.16,'#d5d0c4')
+ for(let i=0;i<=7;i++)line(i*3.4-15.3,-3.4,i*3.4-15.3,3.3,.095,'#f3eddd')
+ line(-15.4,3.3,8.6,3.3,.16,'#d5d0c4')
+ // Островок между съездом к парковке и служебным проездом.
+ const [x,z]=island
+ c.lineCap='round'
+ for(const [width,color] of [[3.05,'#a6a197'],[2.47,'#647847']]){
+  c.beginPath()
+  c.lineTo(x+islandOffset,z-islandLength/2)
+  c.lineTo(x-islandOffset,z+islandLength/2)
+  c.lineWidth=width
+  c.strokeStyle=color
+  c.stroke()
+ }
  c.restore()
 }
 export function gorLane(art,height,r,p,b){
@@ -69,13 +88,25 @@ export function gorLane(art,height,r,p,b){
   art.level('trees',520)
   for(let u=start+2;u<end-1;u+=3.35){
    if(j===2&&u>14)thuja(...position(u,4.3),2.45+.37*sin(u))
-   if(j===2&&(u>19&&u<45||Math.abs(u-14)<1.2||Math.abs(u-53)<1.2))continue
+   if(j===2&&(u>19&&u<51||Math.abs(u-14)<1.2||Math.abs(u-53)<1.2))continue
    if(j===0&&(Math.abs(u-12)<1.2||Math.abs(u-33)<1.2))continue
    const [X,Z]=position(u,-4.3)
    thuja(X,Z,2.32+.25*sin(u))
   }
  }
  art.level('land',540)
+ const [ix,iz]=island
+ const angle=atan2(islandLength,-2*islandOffset),length=hypot(islandLength,2*islandOffset)
+ const islandFrame=at(ix,iz,angle)
+ const grade=atan2(height(ix-islandOffset,iz+islandLength/2)-height(ix+islandOffset,iz-islandLength/2),length)
+ for(const side of [-1,1]){
+  islandFrame.box(0,.13,1.32*side,length,.26,.24,'#cec7b8',0,grade)
+  const [x,,z]=islandFrame.world(side*length/2,0,0)
+  const end=at(x,z,angle)
+  end.cyl(0,.11,0,2.83,.23,'#cec7b8')
+  end.cyl(0,.19,0,2.49,.12,'#647847')
+ }
+ islandFrame.box(0,.08,0,length,.22,2.48,'#647847',0,grade)
  const roof=height(cx,cz)+4.35
  const f=art.place(cx,roof,cz,tilt),concrete='#b8b6b0'
  f.box(0,0,0,18.14,.38,7.77,concrete)

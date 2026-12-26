@@ -84,33 +84,63 @@ function cafe(art,height,north){
 }
 
 function shop(art,height){
- art.identify('Л’Этуаль')
+ art.identify('Курортный бульвар, 9А')
  art.level('public',1700)
- // Витрина вогнута между белыми колоннами на скошенном углу.
- const p=art.place(-224,height(-228,-353),-352,2.59)
- p.box(0,3.1,-5.6,13.2,9.6,7.3,white)
- p.box(0,7.95,-5.6,13.8,.28,7.75,white)
- p.box(0,8.12,-5.6,13.14,.11,7.3,'#9c9487')
+ // Два этажа. Стеклянный вход расположен на скошенном углу здания.
+ const y=height(-228,-353)
+ const body=art.place(-210,y,-355)
+ body.box(-8.5,2.95,5.5,17,9.3,11,white)
+ body.box(-8.5,7.62,5.5,17.14,.24,11.12,white)
+ body.box(-8.5,7.81,5.5,17,.14,11,'#9c9487')
+ const p=art.place(-229,y,-350.5,Math.atan2(9,4))
+ // Ступенчатое заполнение за витриной следует контуру от -231 до -227.
+ for(let j=0;j<8;j++){
+  const u=(j-3.5)*1.23
+  const d=Math.min(2.53-u*4/9,10.9+2.25*u)
+  const inset=.92-.035*u*u
+  if(d>inset)p.box(u,3.6,-(d+inset)/2,1.24,8,d-inset,white)
+  p.box(u,7.65,-d/2,1.24,.27,d+.16,white)
+ }
  art.level('public',860)
- for(let j=0;j<6;j++)p.box(0,-.65+j*.09,-.08-j*.17,14,1.5+.18*j,5.04-.34*j,j%2?white:'#e6dac9')
- const depth=x=>-1.53+.047*x*x
+ const depth=x=>-.76+.035*x*x
  for(let i=-5;i<=5;i++){
-  const u=i*1.2,w=depth(u),a=Math.atan(.094*u)
+  const u=i*.88,w=depth(u),a=Math.atan(.07*u)
   const b=p.frame(u,0,w,a)
-  b.box(0,4.37,-1.14,1.2/cos(a)+.05,7.18,2.31,glass,0,0,1)
-  b.box(0,4.38,.08,.074,7.26,.11,'#869096')
-  for(const y of [3.6,5.41,7.49])b.box(0,y,.07,1.2/cos(a)+.03,.11,.13,white)
-  b.box(0,7.85,-.79,1.27/cos(a),.58,2.42,white)
+  b.box(0,4.16,-.14,.9,6.93,.29,glass,0,0,1)
+  b.box(0,4.16,.06,.065,6.93,.11,'#869096')
+  for(const h of [3.7,7.48])b.box(0,h,.07,.9,.11,.13,white)
+  b.box(0,7.64,.15,.91,.28,.84,white)
  }
  for(let i=0;i<6;i++){
-  const x=(i-2.5)*2.43,w=depth(x)+.44
-  p.cyl(x,4.23,w,.52,6.64,white)
-  p.box(x,1.26,w,.78,.59,.78,white)
-  for(const y of [1.59,6.92,7.35])p.cyl(x,y,w,.72,.14,white)
-  p.part('cup',x,7.17,w,.89,.36,.89,white)
-  p.box(x,7.5,w,.97,.23,.97,white)
+  const x=(i-2.5)*1.9,w=depth(x)+.46
+  p.cyl(x,4.16,w,.42,6.56,white)
+  p.box(x,1.13,w,.63,.56,.62,white)
+  for(const h of [1.43,6.87,7.24])p.cyl(x,h,w,.59,.14,white)
+  p.part('cup',x,7.06,w,.76,.36,.76,white)
+  p.box(x,7.4,w,.79,.22,.79,white)
  }
- p.sign(0,6.17,-.32,6.65,.97,'ЛЭТУАЛЬ',white,'#263877')
+ p.box(0,.32,-.53,9.8,.81,.82,stone)
+ p.box(0,.38,.39,6.6,.7,1.21,stone)
+ for(let j=0;j<6;j++)p.box(0,.08+j*.12,2.26-j*.31,6.6,.18,.38,j%2?white:'#e6dac9')
+ for(const x of [-2.9,2.9]){
+  p.rod(x,.93,2.26,x,1.54,.7,.06,iron)
+  for(let i=0;i<3;i++)p.rod(x,.13+i*.23,2.26-i*.62,x,.93+i*.23,2.26-i*.62,.044,iron)
+ }
+ p.box(0,2.21,-.53,2.68,3.03,.15,frame)
+ for(const x of [-.64,.64])p.box(x,2.21,-.4,1.17,2.8,.1,glass,0,0,1)
+ p.sign(0,6.17,.16,6.65,.97,'ЛЭТУАЛЬ',white,'#263877')
+ for(const z of [0,11]){
+  const side=body.frame(-8.5,0,z,z?0:PI)
+  for(let i=-2;i<=2;i++){
+   const x=i*3.25
+   for(const h of [2.09,5.63]){
+    side.box(x,h,.07,2.33,2.72,.16,stone)
+    side.box(x,h,.17,2.1,2.49,.09,glass,0,0,1)
+    side.box(x,h,.24,.08,2.5,.09,white)
+    side.box(x,h-1.31,.16,2.44,.14,.36,white)
+   }
+  }
+ }
 }
 
 export function resortFronts(art,height){

@@ -3,15 +3,19 @@ import {readFileSync,readdirSync} from 'node:fs'
 import * as T from '../docs/three.module.min.js'
 import {vehicles,carGeometry,chooseModel} from '../docs/vehicles.js'
 import {detailKamazCab} from '../docs/kamaz-cab.js'
+import {cars} from '../docs/garage.js'
 import {yardAssets,exoticFamily,chineseCars,isChineseCar,yardModels} from '../docs/yard-assets.js'
 import {insideFleetYard,inspectionBays} from '../docs/bus-yard.js'
-import {vehicleDetails,vehicleTrim,plateMounts} from '../docs/vehicle-details.js'
+import {traveller} from '../docs/travellers.js'
+import {vehicleDetails,vehicleTrim,plateMounts} from '../docs/vehicle-details.js?v=381'
 
 const root=new URL('../docs/cars/',import.meta.url)
 const catalog=JSON.parse(readFileSync(new URL('fleet.json',root)))
 const credits=readFileSync(new URL('index.html',root),'utf8')
 const files=readdirSync(root).filter(f=>f.endsWith('.glb'))
-assert.equal(files.length,144)
+const garageModels=['GAZ-66.glb','Niva-Sport.glb','GAZ-24.glb']
+assert.equal(files.length,144+garageModels.length)
+for(const model of garageModels)assert.ok(files.includes(model))
 for(const f of files)assert.ok(credits.includes('href="'+f+'"'))
 assert.ok(!credits.includes('by-nc'))
 const read=url=>Uint8Array.from(readFileSync(url)).buffer
@@ -92,11 +96,12 @@ for(const mobile of [true,false]){
  const bays=inspectionBays(fleet.inspectionModels())
  const used=new Set(bays.map(b=>b.model[0]))
  assert.equal(used.size,bays.length)
- assert.ok(Object.keys(yardAssets).filter(id=>id!=='KamAZ-5320'&&id!=='Ikarus-280').every(id=>used.has(id)))
+ assert.ok(Object.keys(yardAssets).every(id=>used.has(id)))
  assert.ok(passengerNames.every(id=>used.has(id)))
- assert.equal([...used].filter(id=>id.startsWith('KamAZ')).length,1)
+ assert.equal([...used].filter(id=>id.startsWith('KamAZ')).length,2)
  assert.equal([...used].filter(id=>id.startsWith('Honda')).length,1)
- assert.ok(!used.has('taxi'))
+ assert.ok(cars.every(car=>used.has(car.key)))
+ assert.ok(['taxi','delivery','minibus'].every(id=>used.has(id)))
  for(const bay of bays){
   assert.ok(insideFleetYard(bay.x,bay.z),bay.model[0])
   const yaw=.325,dx=Math.cos(yaw),dz=Math.sin(yaw)
@@ -143,7 +148,7 @@ for(const spec of yardModels){
  const [name,length]=spec
  const geometry=carGeometry(read(new URL('yard/'+yardAssets[name][1]+'.glb',root)))
  const mounts=plateMounts(geometry,spec)
- assert.equal(mounts.length,name==='mountain-bicycle'?0:name.endsWith('-motorcycle')?1:2,name)
+ assert.equal(mounts.length,name==='mountain-bicycle'||name==='electric-kick-scooter'?0:name.endsWith('-motorcycle')?1:2,name)
  for(const [side,y,z] of mounts){
   assert.ok(y>0&&side*z>length*.35&&side*z<length*.55,name)
  }
@@ -168,6 +173,43 @@ const [rim0,plate0]=transforms(0),[rim1,plate1]=transforms(.25)
 assert.notDeepEqual(rim0,rim1)
 assert.deepEqual(plate0,plate1)
 assert.deepEqual(transforms(.25)[0],rim1)
+// Both bikes have a two-line rear plate, with no car-sized plate behind it.
+// The scooter and bicycle never receive a registration or a holder.
+const twoWheelers=yardModels.filter(([name])=>name.endsWith('-motorcycle')||name==='electric-kick-scooter'||name==='mountain-bicycle')
+for(const spec of twoWheelers){
+ const [name,length]=spec
+ const geometry=carGeometry(read(new URL('yard/'+yardAssets[name][1]+'.glb',root)))
+ const end=plateMounts(geometry,spec)
+ decorations.begin()
+ decorations.draw({parked:true},0,0,0,0,0,{end,wheels:[]},{x:0,z:0},1,name)
+ decorations.finish()
+ rootNode.updateMatrixWorld()
+ assert.equal(plates.count,0,name)
+ const assembly=rootNode.getObjectByName('Номер мотоцикла · '+name)
+ if(!name.endsWith('-motorcycle')){
+  assert.equal(assembly,undefined)
+  continue
+ }
+ const panel=assembly.children[0]
+ const plate=panel.children.find(child=>child.material?.map)
+ assert.equal(plate.geometry.parameters.width,.19)
+ assert.equal(plate.geometry.parameters.height,.145)
+ assert.equal(plate.material.map.image.width/plate.material.map.image.height,190/145)
+ const center=plate.getWorldPosition(new T.Vector3())
+ assert.ok(Math.abs(center.y-end[0][1])<.0001&&Math.abs(center.z-end[0][2])<.0001)
+ const ray=new T.Raycaster(new T.Vector3(0,center.y,-2),new T.Vector3(0,0,1))
+ assert.ok(ray.intersectObject(plate).length>0)
+ if(name==='enduro-motorcycle'){
+  const {body}=traveller('moto',geometry.scale(length,length,length).rotateY(Math.PI))
+  const attached=body.getObjectByName(assembly.name)
+  assert.ok(attached)
+  const face=attached.children[0].children.find(child=>child.material?.map)
+  assert.equal(face.material.map,plate.material.map)
+  assert.ok(Math.abs(face.getWorldPosition(new T.Vector3()).z+center.z)<.0001)
+ }
+}
+decorations.begin()
+assert.equal(rootNode.getObjectByName('Номер мотоцикла · enduro-motorcycle').parent.visible,false)
 delete globalThis.document
 delete globalThis.Path2D
 console.log('Fleet and gallery GLBs, exotic spawn share, walking clearance, model visibility and cache limits passed')

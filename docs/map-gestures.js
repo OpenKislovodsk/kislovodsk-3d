@@ -22,7 +22,7 @@ function pairGeometry(points){
 
 // A single touch pans. Two touches transform a shared starting view, so
 // processing the two pointer events separately never doubles the movement.
-export function mapGestures({history,read,write,pan,orbit,zoom,rotatesMap,rotationGlide}){
+export function mapGestures({history,read,write,pan,orbit,zoom,rotatesMap,rotationGlide,mountain=()=>false}){
  const points=new Map()
  let start,rot,moved,remaining,pair
  function beginPair(){
@@ -59,8 +59,11 @@ export function mapGestures({history,read,write,pan,orbit,zoom,rotatesMap,rotati
    if(pair.r<10||next.r<10){beginPair();history.begin(e.timeStamp);return}
    const angle=next.angle-pair.angle
    write(pair.view)
-   pan(next.x-pair.x,next.y-pair.y)
-   orbit(Math.atan2(Math.sin(angle),Math.cos(angle)),0)
+   // A selected peak has a fixed centre. Drag both fingers vertically
+   // to tilt it, while preserving pinch zoom and rotation.
+   const fixed=mountain()
+   if(!fixed)pan(next.x-pair.x,next.y-pair.y)
+   orbit(Math.atan2(Math.sin(angle),Math.cos(angle)),fixed?(next.y-pair.y)*.005:0)
    zoom(pair.r/next.r)
   }else if(rot)orbit(-dx*.006,dy*.005)
   else pan(dx,dy)

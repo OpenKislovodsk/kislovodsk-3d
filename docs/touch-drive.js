@@ -22,7 +22,7 @@ export function pedalSpeed(speed,dt,gas,brake,limit,reverse){
 export function touchDrive({panel,view,move,start,refresh,horn,cabin}){
  const wheel=panel.querySelector('.wheelPad'),mark=wheel.firstElementChild
  const gas=panel.querySelector('[data-pedal=gas]'),brake=panel.querySelector('[data-pedal=brake]')
- const gears=panel.querySelectorAll('[data-gear]'),meter=panel.querySelector('output strong')
+ const gears=panel.querySelectorAll('[data-gear]')
  const camera=panel.querySelector('[data-view]'),signal=panel.querySelector('[data-horn]')
  const held=new Map()
  let speed=0,steer=0,reverse=false
@@ -88,6 +88,9 @@ export function touchDrive({panel,view,move,start,refresh,horn,cabin}){
   if(!panel.hidden&&!panel.contains(e.target)&&!e.target.closest('canvas'))stop()
  },true)
  return {
+  get reverse(){return reverse},
+  get braking(){return held.has(brake)},
+  setReverse(back){toggle(back===true)},
   get moving(){return speed>0||held.size>0},
   show(visible){
    stop()
@@ -96,9 +99,7 @@ export function touchDrive({panel,view,move,start,refresh,horn,cabin}){
    document.body.classList.toggle('touchDriving',visible)
   },
   stop,
-  display(kph,inside){
-   const number=String(Math.round(kph))
-   if(meter.textContent!==number)meter.textContent=number
+  display(inside){
    const title=t(inside?'Снаружи':'Кабина')
    if(camera.textContent!==title)camera.textContent=title
   },

@@ -1,5 +1,5 @@
-import {maraLine,maraStreets,maraRivers,maraHouses} from './mara-data.js?v=2'
-import {dombayLine,arkhyzLine} from './resort-data.js?v=3'
+import {maraLine,maraStreets,maraRivers,maraHouses} from './mara-data.js?v=3'
+import {dombayLine,arkhyzLine} from './resort-data.js?v=4'
 import {gumLine,lookout} from './gum-road.js?v=2'
 
 export const maraWest=-68000,maraNorth=8300,maraSouth=16800
@@ -36,7 +36,7 @@ export function addMaraPlan(map){
  for(const [x,z,w,d,a,h] of maraHouses){
   const c=Math.cos(a),s=Math.sin(a)
   const outline=[[-w,-d],[w,-d],[w,d],[-w,d]].flatMap(([u,v])=>[x+(u*c-v*s)/2,z+(u*s+v*c)/2])
-  map.b.push(['private',h,1,'osm','',outline])
+  map.b.push(['private',h,Math.max(1,Math.round(h/3.1)),'osm','',outline])
  }
 }
 

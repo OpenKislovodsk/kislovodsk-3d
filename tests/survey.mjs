@@ -1,11 +1,15 @@
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
-import {samples,panorama,view} from '../docs/survey.js'
+import {samples,panorama,googlePanorama,view} from '../docs/survey.js'
 import {stationStreet} from '../docs/vokzalnaya.js'
 import {studio} from '../docs/studio.js'
 import {excludedBays} from '../docs/conflicts.js'
 const read=name=>JSON.parse(readFileSync(new URL('../docs/'+name,import.meta.url)))
 const roads=read('map.json').r,points=samples(roads)
+const google=new URL(googlePanorama({x:0,z:0,az:-90}))
+assert.equal(google.searchParams.get('viewpoint'),'43.900000,42.720000')
+assert.equal(google.searchParams.get('heading'),'-90')
+assert.equal(google.searchParams.get('map_action'),'pano')
 assert.ok(points.filter(p=>p.id.startsWith("3138-")).every(p=>p.name==="Продолжение улицы Ермолова"))
 assert.equal(new Set(points.map(p=>p.id)).size,points.length)
 assert.equal(new Set(points.map(p=>p.id.split('-')[0])).size,roads.filter(a=>a[2].length>=4).length)

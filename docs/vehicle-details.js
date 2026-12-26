@@ -13,22 +13,37 @@ const regions=[
  '71','62','57','68','76','33','40','52','152','16','716'
 ]
 // Preserve the original 120 ordinary and eight Chiron registrations.
-const ikarusTile=128
+const ikarusTile=128,nivaTile=129
 const ordinaryTiles=ikarusTile-chironTiles
 export function plateTile(model,rank=0){
  if(model==='Ikarus-280')return ikarusTile
+ if(model==='niva'||model==='Niva-Sport')return nivaTile
  const seed=Math.max(0,Math.min(1-Number.EPSILON,rank))
  return model?.startsWith('Bugatti_CHIRON_')?ordinaryTiles+Math.floor(seed*chironTiles):Math.floor(seed*ordinaryTiles)
 }
 export function plateRegion(tile){
  if(tile===ikarusTile)return '97'
+ if(tile===nivaTile)return '09'
  return tile>=ordinaryTiles?(tile%2?'777':'95'):regions[(tile*17)%regions.length]
 }
 
 export function plateText(tile){
  if(tile===ikarusTile)return 'А001МР'
+ if(tile===nivaTile)return 'Т818АУ'
  const number=String(1+(tile*313+437)%999).padStart(3,'0')
  return letters[tile%12]+number+letters[(tile*7+3)%12]+letters[(tile*11+5)%12]
+}
+
+function plateGlyphsFor(ctx){
+ const outlines=new Map(Object.entries(plateGlyphs).map(([letter,[width,shape]])=>[letter,[width,new Path2D(shape)]]))
+ return (letter,x,baseline,height)=>{
+  const [width,path]=outlines.get(letter)
+  ctx.save()
+  ctx.translate(x-width*height/2000,baseline-height)
+  ctx.scale(height/1000,height/1000)
+  ctx.fill(path,'evenodd')
+  ctx.restore()
+ }
 }
 
 let atlas
@@ -37,16 +52,8 @@ function plateAtlas(){
  const canvas=document.createElement('canvas')
  canvas.width=columns*260;canvas.height=rows*56
  const ctx=canvas.getContext('2d')
- const outlines=new Map(Object.entries(plateGlyphs).map(([letter,[width,shape]])=>[letter,[width,new Path2D(shape)]]))
- function glyph(letter,x,baseline,height){
-  const [width,path]=outlines.get(letter)
-  ctx.save()
-  ctx.translate(x-width*height/2000,baseline-height)
-  ctx.scale(height/1000,height/1000)
-  ctx.fill(path,'evenodd')
-  ctx.restore()
- }
- for(let i=0;i<=ikarusTile;i++){
+ const glyph=plateGlyphsFor(ctx)
+ for(let i=0;i<=nivaTile;i++){
   const text=plateText(i)
   const region=plateRegion(i),three=region.length===3
   const main=three?[53,113,167,220,279,334]:[58,121,176,230,294,350]
@@ -76,6 +83,76 @@ function plateAtlas(){
  tex.anisotropy=8
  atlas=tex
  return tex
+}
+
+// Type 4: a single 190 × 145 mm rear plate. Measured positions are in the
+// rider's frame, with the tail along +Z. The same assembly is used in the yard.
+const motorcycleMounts={
+ 'road-motorcycle':{number:'5732',letters:'КМ',region:'26',height:.608,depth:1.049,tilt:-.16},
+ 'enduro-motorcycle':{number:'1846',letters:'АР',region:'09',height:.817,depth:1.074,tilt:0}
+}
+const motorcycleTextures=new Map()
+function motorcycleTexture(model){
+ if(motorcycleTextures.has(model))return motorcycleTextures.get(model)
+ const {number,letters,region}=motorcycleMounts[model]
+ const canvas=document.createElement('canvas')
+ canvas.width=380;canvas.height=290
+ const ctx=canvas.getContext('2d'),glyph=plateGlyphsFor(ctx)
+ ctx.scale(2,2)
+ ctx.fillStyle='#171919'
+ ctx.beginPath();ctx.roundRect(0,0,190,145,8);ctx.fill()
+ ctx.fillStyle='#fbfbf6'
+ ctx.beginPath();ctx.roundRect(3,3,184,139,6);ctx.fill()
+ ctx.fillStyle='#171919'
+ for(const [i,digit] of [...number].entries())glyph(digit,32+i*42,63,45)
+ for(const [i,letter] of [...letters].entries())glyph(letter,33+i*49,126,45)
+ ctx.fillRect(109,73,2,69)
+ for(const [i,digit] of [...region].entries())glyph(digit,132+i*33,110,35)
+ for(const [i,letter] of [...'RUS'].entries())glyph(letter,120+i*10,133,11)
+ ctx.fillRect(149,120,32,16)
+ for(const [i,color] of ['#fafaf6','#204a9b','#c62636'].entries()){
+  ctx.fillStyle=color;ctx.fillRect(150,121+i*4.7,30,4.7)
+ }
+ const map=new T.CanvasTexture(canvas)
+ map.colorSpace=T.SRGBColorSpace
+ map.anisotropy=4
+ motorcycleTextures.set(model,map)
+ return map
+}
+
+export function motorcyclePlate(model){
+ const mount=motorcycleMounts[model]
+ if(!mount||typeof document==='undefined')return
+ const {height,depth,tilt}=mount
+ const group=new T.Group()
+ group.name='Номер мотоцикла · '+model
+ const holder=new T.MeshLambertMaterial({color:0x22262a})
+ const hardware=new T.MeshLambertMaterial({color:0xa3a8ac})
+ const panel=new T.Group()
+ panel.position.set(0,height,depth)
+ panel.rotation.x=tilt
+ group.add(panel)
+ const plate=new T.Mesh(new T.PlaneGeometry(.19,.145),new T.MeshLambertMaterial({map:motorcycleTexture(model)}))
+ panel.add(plate)
+ const backing=new T.Mesh(new T.BoxGeometry(.196,.151,.009),holder)
+ backing.position.z=-.005
+ panel.add(backing)
+ const fastener=new T.CylinderGeometry(.004,.004,.004,8).rotateX(Math.PI/2)
+ for(const side of [-1,1]){
+  const bolt=new T.Mesh(fastener,hardware)
+  bolt.position.set(side*.082,.057,.002)
+  panel.add(bolt)
+ }
+ if(model==='enduro-motorcycle'){
+  const stem=new T.Mesh(new T.BoxGeometry(.082,.149,.035),holder)
+  stem.position.set(0,.939,1.049)
+  group.add(stem)
+ }else{
+  const stem=new T.Mesh(new T.BoxGeometry(.082,.068,.052),holder)
+  stem.position.set(0,.605,1.018)
+  group.add(stem)
+ }
+ return group
 }
 
 function alloyFace(){
@@ -127,13 +204,18 @@ export function vehicleTrim(geometry,model){
  return {wheels,end:plateMounts(geometry,model)}
 }
 
-export function plateMounts(geometry,[name,length,bodyHeight]){
- if(name==='mountain-bicycle')return []
+const plateHeights={'GAZ-24':[.591,.282],BMW_X5_2020_e0cb9b7d5f:[.89,.422]}
+export function plateMounts(geometry,[name,length,bodyHeight],heights){
+ if(name==='mountain-bicycle'||name==='electric-kick-scooter')return []
+ if(motorcycleMounts[name]){
+  const {height,depth}=motorcycleMounts[name]
+  return [[-1,height,-depth]]
+ }
  const mesh=new T.Mesh(geometry,new T.MeshBasicMaterial({side:T.DoubleSide})),ray=new T.Raycaster()
  const end=[]
  for(const side of [-1,1]){
-  if(name.endsWith('-motorcycle')&&side>0)continue
-  const y=name.endsWith('-motorcycle')?.61:name==='Ikarus-280'?(side<0?.94:.73):name==='minibus'||name==='delivery'?.52:max(.35,min(.58,bodyHeight*.34))
+  const mount=heights||plateHeights[name]
+  const y=mount?mount[side===1?1:0]:name==='GAZ-66'?(side<0?.831:.803):name==='niva'?(side<0?.728:.49):name==='Ikarus-280'?(side<0?.94:.73):name==='minibus'||name==='delivery'?.52:max(.35,min(.58,bodyHeight*.34))
   let depth=0
   ray.ray.direction.set(0,0,-side)
   for(const x of [-.25,-.125,0,.125,.25])for(const offset of [-.054,0,.054]){
@@ -141,7 +223,7 @@ export function plateMounts(geometry,[name,length,bodyHeight]){
    const hit=ray.intersectObject(mesh,false)[0]
    if(hit)depth=max(depth,hit.point.z*length*side)
   }
-  end.push([side,y,side*(max(depth,length*.36)+.022)])
+  end.push([side,y,side*(max(depth,length*.36)+(mount?.007:.022))])
  }
  mesh.material.dispose()
  return end
@@ -175,7 +257,15 @@ export function tintGlazing(material,model){
 // A garage vehicle has its own local frame, facing -Z instead of +Z.
 export function driverPlates(body,car,geometry){
  if(typeof document==='undefined')return
- const end=geometry?plateMounts(geometry,car.spec):[[-1,.68,-1.885],[1,.68,1.905]]
+ const mounts={
+  BMW_X5_2020_e0cb9b7d5f:[.98,.46],
+  Dodge_CHALLENGER_2018_25a0a63d9c:[.51,.49],
+  Lamborghini_HURACAN_2021_196187b593:[.55,.29],
+  'GAZ-24':[.57,.328],
+  'UAZ-452':[.63,.62],
+  'VAZ-2101':[.53,.49]
+ }
+ const end=geometry?plateMounts(geometry,car.spec,geometry.attributes.lampPart&&mounts[car.key]):[[-1,.68,-1.885],[1,.68,1.905]]
  const tile=plateTile(car.key,(car.length*.37)%1)
  const plane=new T.PlaneGeometry(.52,.112),uv=plane.attributes.uv
  for(let i=0;i<uv.count;i++)uv.setXY(i,(uv.getX(i)+tile%columns)/columns,(uv.getY(i)+rows-1-Math.floor(tile/columns))/rows)
@@ -219,6 +309,7 @@ export function vehicleDetails(parent){
    .replace('#include <uv_vertex>',`#include <uv_vertex>\nvMapUv=(vMapUv+plateCell)/vec2(${columns}.0,${rows}.0);`)
  }
  const plates=batch(plateGeometry,license)
+ const bikes=new Map()
  const world=new T.Matrix4(),local=new T.Matrix4(),axis=new T.Euler(0,0,0,'YXZ')
  function push(mesh,x,y,z,yaw,roll,scale){
   if(mesh.count>=capacity)return
@@ -234,6 +325,22 @@ export function vehicleDetails(parent){
    const phase=(car.wheelTravel||0)/(r/.69)
    push(rims,u,h,v,side*PI/2,side*phase,r)
   }
+  if(motorcycleMounts[model]){
+   if(!bikes.has(model)){
+    const plate=motorcyclePlate(model)
+    plate.rotation.y=PI
+    const mount=new T.Group()
+    mount.matrixAutoUpdate=false
+    mount.add(plate)
+    holder.add(mount)
+    bikes.set(model,mount)
+   }
+   const mount=bikes.get(model)
+   mount.matrix.copy(world)
+   mount.matrixWorldNeedsUpdate=true
+   mount.visible=true
+   return
+  }
   const tile=plateTile(model,car.rankModel)
   for(const [side,h,v] of trim.end){
    if(plates.count>=capacity)break
@@ -241,7 +348,7 @@ export function vehicleDetails(parent){
    const angle=side<0&&model==='Ikarus-280'?car.rearAngle||0:0
    const pivot=angle?car.model[1]*.094:0
    push(plates,(v+pivot)*sin(angle),h,(v+pivot)*cos(angle)-pivot,
-    (side<0?PI:0)-angle,0,model?.endsWith('-motorcycle')?.46:1)
+    (side<0?PI:0)-angle,0,1)
   }
  }
  function finish(){
@@ -251,5 +358,8 @@ export function vehicleDetails(parent){
   }
   if(plates.count)plateCell.needsUpdate=true
  }
- return {begin(){rims.count=plates.count=0},draw,finish}
+ return {begin(){
+  rims.count=plates.count=0
+  for(const mount of bikes.values())mount.visible=false
+ },draw,finish}
 }

@@ -1,3 +1,4 @@
+import {inMap} from '../docs/jily.js'
 import {readFileSync,writeFileSync,renameSync} from 'node:fs'
 import {samples,panorama,view,totals,queue,recordChecks,reviewedObjects,objectView} from '../docs/survey.js'
 import {essentialSurveyObjects,linkSurveyObjects,prioritySurveyQueue,surveyCategories,surveyObjectSources} from '../docs/survey-priority.js'
@@ -57,11 +58,13 @@ for(const [id,status] of Object.entries(records)){
  if(id==="_timestamps"||id==="_evidence"||id==="_objects")continue
  if(!valid.has(id)||!['done','missing'].includes(status))throw Error('Invalid record '+id)
 }
+const batchMode=action==='batch'
 const categoryMode=action==='queue'||action==='objects'
 const category=ids[0]??'essential'
-const usage='Usage: node tools/survey.mjs [air | air-add | air-done | air-fix | air-reopen | queue [category] | objects [category] | done|missing|reopen ID ...]'
+const usage='Usage: node tools/survey.mjs [air | air-add | air-done | air-fix | air-reopen | batch | queue [category] | objects [category] | done|missing|reopen ID ...]'
 if(categoryMode&&(ids.length>1||!surveyCategories.some(item=>item.id===category)))throw Error(usage+'\nCategories: '+surveyCategories.map(item=>item.id).join(', '))
-if(action&&!categoryMode){
+if(batchMode&&ids.length)throw Error(usage)
+if(action&&!categoryMode&&!batchMode){
  if(!['done','missing','reopen'].includes(action)||!ids.length)throw Error(usage)
  for(const id of ids){
   if(!valid.has(id))throw Error('Unknown point '+id)
@@ -92,7 +95,28 @@ if(categoryMode){
  console.log(surveyCategories.find(item=>item.id===category).label,'· в очереди',pending.length)
 }else pending=queue(points,records)
 const views=airViews(air)
-for(const p of pending.slice(0,12)){
+const visible=pending.filter(p=>inMap(p.x,p.z))
+if(visible.length!==pending.length)console.log('Вне границ 3D, нужна отдельная сверка:',pending.length-visible.length)
+if(batchMode){
+ // Сохраняем приоритет улиц, но внутри участка идём по порядку вдоль оси.
+ const rank=new Map(visible.map((p,i)=>[p.id,i]))
+ const runs=[]
+ let previous
+ for(const p of points){
+  if(!rank.has(p.id))continue
+  const [road,index]=p.id.split('-').map(Number)
+  if(!previous||road!==previous.road||index!==previous.index+1)runs.push([])
+  runs.at(-1).push(p)
+  previous={road,index}
+ }
+ const priority=run=>Math.min(...run.map(p=>rank.get(p.id)))
+ runs.sort((a,b)=>priority(a)-priority(b))
+ const run=runs.find(r=>r.length>=15)??runs[0]??[]
+ const count=run.length>20&&run.length<35?run.length-15:20
+ pending=run.slice(0,count)
+ if(pending.length)console.log('Участок',pending[0].name,'·',pending.length,'точек')
+}else pending=visible.slice(0,12)
+for(const p of pending){
  console.log(p.id,p.name,new URL(view(p),site).href,panorama(p),panorama(p,180))
  for(const item of views)if(item.points.includes(p.id))console.log(' С воздуха',item.id,item.source)
 }

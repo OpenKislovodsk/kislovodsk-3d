@@ -27,6 +27,12 @@ export function panorama({x,z,az},turn=0){
  u.search=new URLSearchParams({ll:coord,z:19,l:'stv,sta','panorama[point]':coord,'panorama[direction]':((Math.round(az)+turn+360)%360)+',0'})
  return u.href
 }
+export function googlePanorama({x,z,az}){
+ const u=new URL('https://www.google.com/maps/@')
+ const viewpoint=(43.9-z/111120).toFixed(6)+','+(42.72+x/80340).toFixed(6)
+ u.search=new URLSearchParams({api:1,map_action:'pano',viewpoint,heading:Math.round(az),pitch:0})
+ return u.href
+}
 export function view({x,z,az}){
  return './#v3,'+[Math.round(x),Math.round(z),45,(-az*Math.PI/180).toFixed(3),.7,780,-1,'1111110000000111111',100,0].join(',')
 }
@@ -49,7 +55,15 @@ export function totals(points,records){
  return {total:points.length,done,missing,left:points.length-done-missing,remaining:points.length-done}
 }
 export function queue(points,records){
- const priority=p=>p.name==='проспект Победы'?0:p.name==='Курортный бульвар'?1:Math.hypot(p.x,p.z)<1600?2:3
+ const streets=['Курортный бульвар','проспект Победы','проспект Мира','Первомайский проспект',
+  'улица Мира','улица Катыхина','Широкая улица','улица Декабристов','улица Войкова',
+  'улица Щербакова','Седлогорская улица','Октябрьская улица','Конечный переулок','Главная улица']
+ const priority=p=>{
+  const i=streets.indexOf(p.name)
+  if(i>=0&&i<4)return i
+  if(Math.hypot(p.x,p.z)<1600)return 4
+  return i>=0?5:6
+ }
  const pending=points.filter(p=>!['done','missing'].includes(records[p.id]))
  const origin=pending.sort((a,b)=>priority(a)-priority(b)||Math.hypot(a.x,a.z)-Math.hypot(b.x,b.z))[0]
  if(!origin)return []

@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js'
-import {interiors,paintCabin,paintHub,paintInstruments} from './cabin-art.js?v=370'
+import {interiors,paintCabin,paintHub,paintInstruments} from './cabin-art.js?v=374'
 
 // A dedicated near pass keeps the steering column, glass and controls independent
 // of the very long clipping range used by the terrain and the globe.
@@ -17,7 +17,7 @@ function surface(w,h,scale=1){
 function assembly(spec){
  const root=new T.Group(),materials=new Map(),layers=[]
  function material(color){
-  if(!materials.has(color))materials.set(color,new T.MeshPhongMaterial({color,shininess:24,specular:0x282828}))
+  if(!materials.has(color))materials.set(color,new T.MeshLambertMaterial({color}))
   return materials.get(color)
  }
  function mesh(o,geometry,col,x,y,z){
@@ -72,10 +72,56 @@ function assembly(spec){
  texture.fillRect(-650,605,2900,595);texture.restore()
  const {style:s,rim:r,accent}=spec
  const instruments=s==='jet'?layer(485,400,630,650,828,1.2):layer(485,646,630,380,828,1.4)
+ const rubber='#181a1d',chrome='#b2babd',ink='#101216'
+ // Recessed vents with separate slats, frame, thumb slider and shadow gap.
+ function airOutlet(x,y,w,h){
+  const k=835/focal
+  const group=new T.Group()
+  root.add(group)
+  group.position.set((x+w/2-800)*k,(500-y-h/2)*k,-835)
+  group.scale.setScalar(k)
+  const dark='#111619',rim='#474e52',silver='#a7b0b4'
+  box(group,0,0,2,w-4,h-4,4,dark)
+  for(const side of [-1,1]){
+   box(group,0,side*(h/2-4),5,w-8,3,6,rim)
+   box(group,side*(w/2-5),0,5,3,h-7,6,rim)
+  }
+  for(let i=1;i<=5;i++){
+   const cy=(i/6-.5)*(h-6)
+   box(group,0,cy,7,w-14,3,8,'#343a3f').rotation.x=-.32
+   box(group,0,cy+1.2,11,w-14,1,1,'#596168')
+  }
+  box(group,0,0,13,w*.21,8,7,silver)
+  for(let i=-2;i<=2;i++)box(group,i*4,0,17,1,5,1,'#4b5254')
+ }
+ if(s==='gazelle')for(const x of [1104,1428]){
+  const k=835/focal
+  const vent=new T.Group()
+  root.add(vent)
+  vent.position.set((x-800)*k,(500-756)*k,-832)
+  vent.scale.setScalar(k)
+  mesh(vent,new T.TorusGeometry(47,4,10,40),chrome,0,0,0)
+  for(let i=-4;i<=4;i++){
+   const h=i*9
+   box(vent,0,h,3,2*Math.sqrt(42*42-h*h),3,5,'#4c5357')
+  }
+  box(vent,0,0,7,22,8,6,chrome)
+ }
+ if(s==='niva')for(const x of [1099,1238])airOutlet(x,736,127,68)
+ if(s==='bmw'){
+  for(const x of [1077,1260])airOutlet(x,805,180,54)
+ }
+ if(s==='dodge'){
+  for(const x of [1066,1396])airOutlet(x,714,30,149)
+ }
+ if(s==='lambo')for(const x of [1118,1259])airOutlet(x,691,96,65)
+ if(['classic','bmw','dodge','lambo'].includes(s)){
+  airOutlet(301,739,150,78)
+  airOutlet(1511,735,160,79)
+ }
  const control=new T.Group(),column=new T.Group()
  root.add(column);column.add(control)
- const rubber='#181a1d',chrome='#b2babd',ink='#101216'
- const bus=s==='bus',jet=s==='jet',heli=s==='heli'
+ const bus=s==='bus',jet=s==='jet',heli=s==='heli',truck=s==='gaz66'
  if(jet||heli){
   column.position.set(heli?34:0,heli?-285:-278,-525)
   column.scale.setScalar(.68)
@@ -95,11 +141,11 @@ function assembly(spec){
    for(const x of [-326,-276])box(column,x,-19,-132,32,25,32,ink)
   }
  }else{
-  const veteran=['classic','uaz','niva','bus'].includes(s),sport=s==='lambo',classic=s==='classic'
+  const veteran=['classic','uaz','bus','volga'].includes(s),sport=s==='lambo',classic=s==='classic'
   const k=535/focal
   column.position.set(0,(500-spec.hub)*k,-535);column.scale.setScalar(k)
-  column.rotation.x=bus?-.83:s==='uaz'?-.53:classic?-.27:-.28
-  const rimWidth=bus?10:veteran?11:sport?21:19
+  column.rotation.x=truck?-.67:bus?-.83:s==='uaz'?-.53:classic?-.27:-.28
+  const rimWidth=truck?10:bus?10:veteran?11:sport?21:19
   const points=[]
   for(let i=0;i<100;i++){
    const a=i/100*2*Math.PI
@@ -121,7 +167,7 @@ function assembly(spec){
    rod(column,[-8,0,-66],[-164,48,-81],6,ink)
    rod(column,[-157,45,-80],[-204,62,-87],10,rubber)
   }
-  for(const d of bus?[]:[-1,1]){
+  for(const d of bus?[]:truck?[-1]:[-1,1]){
    rod(column,[0,0,-84],[d*(r+34),53,-74],7,ink)
    rod(column,[d*r,48,-75],[d*(r+49),55,-74],12,rubber)
    for(let j=0;j<3;j++)box(column,d*(r+18+j*6),51,-62,2,9,2,chrome)
@@ -134,21 +180,44 @@ function assembly(spec){
    }
    plate(control,[[-100,6],[-87,20],[87,20],[100,6],[94,-16],[79,-25],[-79,-25],[-94,-16]],17,0,ink)
    sphere(control,0,-2,14,83,21,10,'#181919')
+  }else if(truck){
+   rod(column,[0,0,-36],[0,0,-380],28,'#252827')
+   for(const angle of [Math.PI/2,Math.PI*7/6,Math.PI*11/6]){
+    const d=new T.Group()
+    d.rotation.z=angle;control.add(d)
+    plate(d,[[0,-19],[r-8,-11],[r-8,11],[0,19]],12,-7,rubber)
+    rod(d,[58,0,8],[r-17,0,8],2,'#494b47')
+   }
+   sphere(control,0,0,6,48,48,25,ink)
   }else if(veteran){
    for(const d of [-1,1]){
-    const height=classic?6:s==='uaz'?60:33
+    const height=s==='volga'?0:classic?6:s==='uaz'?60:33
     const width=classic?10:17
     plate(control,[[0,-width],[d*(r-7),height-width*.42],[d*(r-7),height+width*.42],[0,width]],13,-10,rubber)
-    if(classic||s==='niva')rod(control,[d*55,4,9],[d*(r-20),height+1,8],3,chrome)
+    if(classic)rod(control,[d*55,4,9],[d*(r-20),height+1,8],3,chrome)
    }
    if(s==='uaz')rod(control,[0,0,0],[0,-r,0],15,rubber)
-   if(s==='niva'){
-    plate(control,[[-99,24],[99,24],[88,-27],[-88,-27]],18,1,ink)
-    box(control,0,-22,24,166,3,3,chrome)
-   }else{
-    sphere(control,0,0,6,52,52,23,ink)
-    if(classic)mesh(control,new T.TorusGeometry(50,4,8,56),chrome,0,0,16)
+   sphere(control,0,0,6,52,52,23,ink)
+   if(classic)mesh(control,new T.TorusGeometry(50,4,8,56),chrome,0,0,16)
+   if(s==='volga'){
+    mesh(control,new T.TorusGeometry(r*.76,3,8,80),chrome,0,0,15)
+    for(const d of [-1,1])rod(control,[d*49,0,15],[d*r*.76,0,15],4,chrome)
    }
+  }else if(s==='niva'){
+   mesh(control,new T.TorusGeometry(r,20,14,8,.063),accent,0,0,0).rotation.z=Math.PI/2-.031
+   for(const d of [-1,1]){
+    plate(control,[[d*64,35],[d*181,31],[d*188,-37],[d*63,-33]],19,-12,ink)
+    box(control,d*136,0,12,100,57,12,'#232628')
+    for(let i=0;i<3;i++){
+     box(control,d*(108+26*i),14,20,15,8,4,'#777e82')
+     box(control,d*(108+26*i),-15,20,18,8,4,'#4b5156')
+    }
+    box(control,d*136,0,21,68,4,4,chrome)
+    rod(control,[d*54,-43,0],[d*43,-r+10,0],16,ink)
+    rod(control,[d*38,-81,14],[d*29,-r+19,14],3,chrome)
+   }
+   sphere(control,0,0,0,86,86,33,rubber)
+   mesh(control,new T.TorusGeometry(76,1.7,7,54),ink,0,0,16)
   }else{
    const four=spec.spokes===4
    for(const d of [-1,1]){
@@ -175,7 +244,7 @@ function assembly(spec){
   if(!bus){
    const badge=layer(0,0,200,200,1,1,control)
    badge.m.position.set(0,0,35)
-   badge.m.scale.setScalar(s==='dodge'?.68:classic?.345:.37)
+   badge.m.scale.setScalar(s==='niva'?.46:s==='dodge'?.68:classic?.345:.37)
    paintHub(badge.c,spec)
   }
   if(bus){
@@ -188,7 +257,7 @@ function assembly(spec){
   }else if(classic||s==='uaz'||s==='niva'||s==='volga'){
    const shift=s==='uaz'?393:324
    rod(root,[shift+19,-464,-621],[shift,-340,-637],8,chrome)
-   sphere(root,shift,-338,-637,25,23,26,s==='volga'?'#902421':ink)
+   sphere(root,shift,-338,-637,25,23,26,ink)
    sphere(root,shift,-326,-624,15,7,10,'#3f4245')
   }
  }
@@ -196,9 +265,9 @@ function assembly(spec){
  const surround=new T.Group()
  root.add(surround)
  const passenger=bus||s==='gazelle',air=jet||heli
- const width=air?890:bus?1480:1140,back=bus?3450:passenger?2660:air?815:1630
+ const width=air?890:bus?1480:truck?1320:1140,back=truck?825:bus?3450:passenger?2660:air?815:1630
  const ceiling=bus?640:jet?836:535
- const fabric=bus?'#5c6872':s==='classic'?'#79442b':s==='uaz'?'#53583e':s==='bmw'?'#714a39':s==='volga'?'#57595e':'#26292f'
+ const fabric=truck?'#664432':bus?'#5c6872':s==='classic'?'#79442b':s==='uaz'?'#53583e':s==='bmw'?'#714a39':s==='volga'?'#5b3025':'#26292f'
  const post=bus?'#e6e1d4':air?'#3b484c':spec.trim
  const front=-896
  box(root,0,-1030,-859,3500,590,18,ink)
@@ -221,7 +290,7 @@ function assembly(spec){
   }else if(!bus||d<0){
    box(surround,x-d*61,-376,-181,114,74,482,ink)
    box(surround,x-d*65,-259,-284,50,26,166,chrome)
-   if(['uaz','classic','niva'].includes(s)){
+   if(truck||['uaz','classic','niva'].includes(s)){
     rod(surround,[x-d*54,-440,-433],[x-d*119,-514,-492],16,chrome)
     sphere(surround,x-d*124,-514,-492,32,25,25,rubber)
    }
@@ -251,6 +320,11 @@ function assembly(spec){
   box(surround,x,-319,z,443,551,94,cloth).rotation.x=.1
   for(const d of [-1,1]){
    sphere(surround,x+d*197,-316,z-50,45,272,74,cloth)
+   if(s==='niva'){
+    const stripe='#ba2228'
+    rod(surround,[x+d*153,-553,z-92],[x+d*126,-81,z-42],13,stripe)
+    box(surround,x+d*144,-549,z-158,25,12,398,stripe)
+   }
    rod(surround,[x+d*74,-91,z],[x+d*74,59,z],8,chrome)
   }
   for(let i=0;i<5;i++)box(surround,x,-154-68*i,z-53-i*7,304,6,9,ink)
@@ -308,12 +382,37 @@ function assembly(spec){
    rod(surround,[d*655,409,z],[d*655,267,z],11,'#e2dbcb')
    mesh(surround,new T.TorusGeometry(55,8,8,22),rubber,d*655,211,z)
   }
+ }else if(truck){
+  // Engine cover between the two seats. The selector is behind the driver's right shoulder.
+  seat(941,248)
+  const cover='#3f4234'
+  box(surround,450,-501,-211,468,570,1020,cover)
+  box(surround,450,-211,-205,479,24,1022,'#5a5849')
+  for(const x of [265,636])box(surround,x,-196,-209,12,7,940,'#74715c')
+  for(const z of [-577,115])box(surround,450,-196,z,424,8,41,'#32322c')
+  rod(surround,[408,-212,262],[348,-140,322],12,ink)
+  rod(surround,[348,-140,322],[345,-77,325],10,chrome)
+  sphere(surround,345,-67,325,26,27,26,rubber)
+  for(const x of [306,396]){
+   rod(surround,[x,-753,-232],[x,-400,-308],10,chrome)
+   sphere(surround,x,-399,-308,24,24,24,ink)
+  }
+  for(const x of [-224,0,172]){
+   const pedal=box(surround,x,-695,-693,x===172?67:108,153,25,rubber)
+   pedal.rotation.x=-.66
+   rod(surround,[x,-770,-556],[x,-646,-710],12,'#5d605b')
+  }
  }else if(air){
   if(heli)seat(-625,145)
   box(surround,0,0,back,width*2,1600,86,rubber)
   if(jet)for(const d of [-1,1])rod(surround,[d*255,-120,459],[d*315,412,588],53,'#646b55')
  }else{
   seat(728,199)
+  if(s==='niva'){
+   box(surround,360,-521,-195,224,255,1010,ink)
+   box(surround,360,-354,166,219,101,476,'#313437')
+   for(const d of [-1,1])box(surround,360+d*98,-301,166,3,3,437,'#bf3735')
+  }
   for(const d of [-1,1])seat(d*555,back-298)
  }
  box(surround,0,-462,back,width*2,720,75,post)
@@ -321,9 +420,9 @@ function assembly(spec){
  // A low-resolution, throttled rear view shares the existing renderer and world.
  let mirror,mirrorEye,aisle,aisleEye,insideMirror,lastMirror=-Infinity
  if(!jet&&!heli){
-  const [x,y,w,h]=bus?[188,242,79,169]:[(['classic','uaz','niva'].includes(s)?1110:1150)-112,96,224,59]
-  mirror=new T.WebGLRenderTarget(bus?96:320,bus?224:96)
-  mirrorEye=new T.PerspectiveCamera(bus?36:26,w/h,.6,1600)
+  const [x,y,w,h]=truck?[213,205,74,162]:bus?[188,242,79,169]:[(['classic','uaz','niva'].includes(s)?1110:1150)-112,96,224,59]
+  mirror=new T.WebGLRenderTarget(bus||truck?96:320,bus||truck?224:96)
+  mirrorEye=new T.PerspectiveCamera(bus||truck?36:26,w/h,.6,1600)
   const d=820,k=d/focal
   const face=new T.Mesh(new T.PlaneGeometry(w*k,h*k),new T.MeshBasicMaterial({map:mirror.texture,transparent:true,color:0xd9e6ef}))
   // Reverse the texture rather than the camera pose.
@@ -346,13 +445,14 @@ function assembly(spec){
   if(!mirror||now-lastMirror<(state.speed>1?260:900)||state.opacity<.85)return
   lastMirror=now
   mirrorEye.position.copy(cam.position)
-  if(bus){
+  if(bus||truck){
    // The exterior mirror sits outside the driver's window, facing the left flank.
-   mirrorEye.position.x-=1.48*Math.cos(state.yaw)
-   mirrorEye.position.z+=1.48*Math.sin(state.yaw)
+   const offset=truck?.8:1.48
+   mirrorEye.position.x-=offset*Math.cos(state.yaw)
+   mirrorEye.position.z+=offset*Math.sin(state.yaw)
    mirrorEye.position.y+=.46
   }
-  mirrorEye.rotation.set(-.065-state.slope,state.yaw+Math.PI+(bus?.1:0),0,'YXZ')
+  mirrorEye.rotation.set(-.065-state.slope,state.yaw+Math.PI+(bus||truck?.1:0),0,'YXZ')
   const target=gl.getRenderTarget()
   try{
    gl.setRenderTarget(mirror);gl.render(world,mirrorEye)
@@ -403,6 +503,7 @@ export function driverCabin(){
   if(flight)control.rotation.set(-state.slope,0,turn*-.24)
   else control.rotation.z=turn*(key==='Ikarus-280'?1.55:1.04)
   const sample=[Math.round(state.speed),state.reverse]
+  if(key==='GAZ-24')sample.push(Math.floor((state.trip??0)/100),Math.floor(Date.now()/60000))
   if(flight||interiors[key].style==='bmw')sample.push(Math.round(state.yaw*57.3))
   if(flight)sample.push(Math.round(state.alt),Math.round(state.bank*100),Math.round(state.slope*100))
   const reading=sample.join()

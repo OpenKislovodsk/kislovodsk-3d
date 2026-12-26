@@ -104,7 +104,7 @@ export function houseLocality(id,outline){
 
 export function locationLabel(x,z,roads,locality=localityAt(x,z),number=''){
  const street=streetAt(roads,x,z,65)
- const gps=(43.9-z/111120).toFixed(5)+', '+(42.72+x/80200).toFixed(5)
+ const gps=(43.9-z/111120).toFixed(5)+', '+(42.72+x/80340).toFixed(5)
  return [locality,number,street&&'Рядом',street,gps].filter(Boolean).join(' · ')
 }
 
@@ -113,4 +113,15 @@ export function houseLabel(id,name,outline,roads){
  const locality=addressLocalities[id]||localityAt(x,z)
  if(name&&!name.startsWith('№ '))return withLocality(name,locality)
  return locationLabel(x,z,roads,locality,name)
+}
+
+// Resolve a copied map coordinate before the text search strips punctuation.
+// Only the city survey is covered by this local projection.
+export function gpsSearch(input,roads){
+ const match=input.trim().match(/^(?:GPS\s*[≈:]?\s*)?(\d{1,2}[.,]\d{3,})\s*[,; ]\s*(\d{1,2}[.,]\d{3,})$/i)
+ if(!match)return null
+ const lat=Number(match[1].replace(',','.')),lon=Number(match[2].replace(',','.'))
+ const x=(lon-42.72)*80340,z=(43.9-lat)*111120
+ if(x< -11360||x>6820||z< -7300||z>6250)return null
+ return {point:[x,z],angle:0,translated:locationLabel(x,z,roads)}
 }

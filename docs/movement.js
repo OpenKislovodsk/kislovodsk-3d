@@ -14,17 +14,19 @@ export function movement(world,factories){
    return true
   },
   get riding(){return active.riding},
+  get road(){return active.road},
   follow:()=>active.follow?.(),
   get lift(){return active.lift??0},
   get canJump(){return active.canJump===true},
   jump:()=>active.jump?.(),
   tick:dt=>active.tick?.(dt),
   move:input=>active.move(input),
+  stop:()=>active.stop?.(),
   look:(dx,dy)=>active.look?.(dx,dy)
  }
 }
 
-export function keyboardNavigation({$,cv,modes,attitude,refresh,mapPan,eagleWaiting=()=>false,flying,plane=()=>false,returning=()=>false,riding=()=>false,walking=()=>false,busy,wake,signal,canSignal,begin,holdAltitude}){
+export function keyboardNavigation({$,cv,modes,attitude,refresh,mapPan,eagleWaiting=()=>false,flying,aircraft=()=>false,plane=()=>false,returning=()=>false,riding=()=>false,walking=()=>false,busy,wake,signal,canSignal,begin,holdAltitude}){
  const keys=new Map(),velocity=[0,0,0,0,0,0]
  const actions={
   KeyW:[0,1],ArrowUp:[0,1],KeyS:[0,-1],ArrowDown:[0,-1],
@@ -35,10 +37,13 @@ export function keyboardNavigation({$,cv,modes,attitude,refresh,mapPan,eagleWait
  }
  const pad=$('#flightGuide'),buttons=new Map([...pad.querySelectorAll('button[data-key]')].map(b=>[b.dataset.key,b]))
  const touches=new Map(),pressedAt=new Map()
+ const arrows={ArrowLeft:'KeyA',ArrowRight:'KeyD',ArrowUp:'KeyW',ArrowDown:'KeyS'}
+ const buttonFor=code=>buttons.get(arrows[code]??code)
  const run=$('#walkRun'),jump=$('#walkJump')
  let running=false
  function toggleRun(){
   running=!running
+  refresh()
   run?.setAttribute('aria-pressed',String(running))
   cv.focus({preventScroll:true})
  }
@@ -48,6 +53,7 @@ export function keyboardNavigation({$,cv,modes,attitude,refresh,mapPan,eagleWait
  function stop(){
   for(const b of buttons.values())b.classList.remove('pressed')
   touches.clear();pressedAt.clear()
+  modes.stop?.()
   if(last!==null||attitude.nose||attitude.bank)refresh()
   attitude.nose=attitude.bank=0
   keys.clear();velocity.fill(0);last=null;roll=0;panning=false
@@ -112,11 +118,13 @@ export function keyboardNavigation({$,cv,modes,attitude,refresh,mapPan,eagleWait
   }
   if(modes.ground&&!(code==='KeyC'&&canSignal())&&!/^(Key[WASDQEZX]|Arrow(Up|Down|Left|Right))$/.test(code))return
   const fixedWing=plane()
-  if(fixedWing&&['KeyQ','KeyE'].includes(code)){
+  if(fixedWing&&$('#flightSpeed').disabled)return
+  if(fixedWing&&!aircraft()&&['KeyQ','KeyE'].includes(code)){
    e.preventDefault();return
   }
-  buttons.get(code)?.classList.add('pressed')
-  if(['KeyZ','KeyX','KeyC'].includes(code)){
+  const throttle=fixedWing&&!aircraft()&&(['KeyW','KeyS'].includes(code)||(!e.shiftKey&&['ArrowUp','ArrowDown'].includes(code)))
+  buttonFor(code)?.classList.add('pressed')
+  if(throttle||['KeyZ','KeyX','KeyC'].includes(code)){
    e.preventDefault()
    if(e.repeat)return
    wake()
@@ -137,7 +145,7 @@ export function keyboardNavigation({$,cv,modes,attitude,refresh,mapPan,eagleWait
   wake();begin(code)
   const t=performance.now()
   step(t);last=t
-  if(modes.ground)pressedAt.set(code,t)
+  if(modes.ground||aircraft())pressedAt.set(code,t)
   if(!modes.ground)holdAltitude()
   const a=actions[code]
   // Pull the stick towards the pilot to pitch up. R/F keep their lift signs.
@@ -145,7 +153,10 @@ export function keyboardNavigation({$,cv,modes,attitude,refresh,mapPan,eagleWait
    keys.set(code,[0,0,-a[1]])
    return
   }
-  if((fixedWing||riding())&&a[0]){
+  // Both aircraft steer with the horizontal arrows and the matching
+  // buttons. Shift+A/D gives the helicopter a lateral translation.
+  const strafe=aircraft()&&!fixedWing&&e.shiftKey&&['KeyA','KeyD'].includes(code)
+  if((fixedWing||riding()||aircraft()&&!strafe)&&a[0]){
    keys.set(code,[0,0,0,-a[0]])
    return
   }
@@ -154,7 +165,7 @@ export function keyboardNavigation({$,cv,modes,attitude,refresh,mapPan,eagleWait
  window.addEventListener('keydown',down)
  function up(e){
   const code=e.code||e.key
-  buttons.get(code)?.classList.remove('pressed')
+  buttonFor(code)?.classList.remove('pressed')
   if(!keys.has(code))return
   const now=performance.now(),action=keys.get(code)
   step(now);keys.delete(code)
@@ -163,6 +174,10 @@ export function keyboardNavigation({$,cv,modes,attitude,refresh,mapPan,eagleWait
   // Add only the missing travel to the existing release curve.
   const since=pressedAt.get(code)
   pressedAt.delete(code)
+  if(since!=null&&aircraft()&&action[3]){
+   const missing=max(0,.06-(now-since)/1000)
+   velocity[3]=clamp(velocity[3]+action[3]*missing/.125,-1,1)
+  }
   if(since!=null&&modes.ground){
    const elapsed=(now-since)/1000
    const speed=$('#flightSpeed').valueAsNumber/3.6
@@ -201,7 +216,9 @@ export function keyboardNavigation({$,cv,modes,attitude,refresh,mapPan,eagleWait
   step,stop,resetRun(){running=false;run?.setAttribute("aria-pressed","false")},
   // At 20 km/h this covers about 10 metres including coasting.
   roll(){last=performance.now();velocity[1]=1;roll=1.35},
+  get running(){return running},
   get moving(){return last!==null&&(!plane()||keys.size>0||velocity.some(v=>abs(v)>.001))},
+  get braking(){return keys.has('KeyS')||keys.has('ArrowDown')},
   get diveHeld(){return keys.has('KeyF')&&!keys.has('KeyR')&&!keys.has('PageUp')}
  }
 }

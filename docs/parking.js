@@ -2,7 +2,7 @@ import {excludedBays} from './conflicts.js?v=9'
 import * as T from './three.module.min.js'
 import {meetsVehicle,carTop,vehicleContact} from './walkTraffic.js?v=369'
 import {yardAssets} from './yard-assets.js?v=3'
-import {showcaseNearby,showcaseRadius} from './bus-yard.js?v=9'
+import {showcaseNearby,showcaseRadius} from './bus-yard.js?v=351'
 
 // A small, always-available car for distant spaces and during GLB streaming.
 function silhouette(){
@@ -51,7 +51,8 @@ const showcaseContacts={
  'street-sweeper':[-1.25,.66,.015,.022],
  'tow-truck':[-1.475,3.375,0,0],
  'tracked-excavator':[-3.25,-.10,0,0],
- 'Volga-3110':[-1.4,1.4,0,0]
+ 'Volga-3110':[-1.4,1.4,0,0],
+ 'GAZ-24':[-1.4,1.4,0,0]
 }
 
 function showcaseSurface(b,ground,dx,dz){
@@ -147,7 +148,7 @@ export const replacedBay=i=>i>=1657&&i<=1669|| // Walking route above Rose Valle
  i>=1523&&i<=1533||i>=1639&&i<=1641||i>=5112&&i<=5114||i>=5357&&i<=5378||
  i>=376&&i<=390||i===2376||i>=5636&&i<=5638||i>=2377&&i<=2403||i>=4021&&i<=4031||i>=3&&i<=20||i>=104&&i<=125||i===4107||i===4108||i===4930||i===4931||i===235||i===236||i>=265&&i<=270||i>=4195&&i<=4201||i>=1026&&i<=1039||i>=5688&&i<=5691
 export function createParking(group,mobile,lights,crossings,extraBays=[],reserved=()=>false){
- const limit=mobile?155:300,radius=mobile?205:338,cells=new Map()
+ const limit=mobile?155:300,radius=mobile?205:338,cells=new Map(),rentals=[]
  const matrix=new T.Matrix4(),rotation=new T.Euler(),color=new T.Color()
  const clip=new T.Frustum(),sphere=new T.Sphere(new T.Vector3(),3.3)
  const palette=[0xf0ebe3,0xb2b6b5,0x344656,0x36393c,0x9d3532,0xe0e1ec]
@@ -200,6 +201,7 @@ export function createParking(group,mobile,lights,crossings,extraBays=[],reserve
    const placed={...bay,tint:palette[i%palette.length],rankModel:i*.61803398875%1}
    cells.get(k).push(placed)
    if(placed.showcase)showcase.push(placed)
+   if(placed.rental)rentals.push(placed)
   }
  }
  function surface(b,terrain,overBridge){
@@ -226,7 +228,7 @@ export function createParking(group,mobile,lights,crossings,extraBays=[],reserve
   b.cross=cross;b.roll=Math.atan(cross*Math.cos(b.slope))
   return true
  }
- function update(camera,terrain,overBridge,draw){
+ function update(camera,terrain,overBridge,draw,airCars){
   paint.count=fallback.count=nearby.length=0
   const eye=camera.position
   clip.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
@@ -250,6 +252,13 @@ export function createParking(group,mobile,lights,crossings,extraBays=[],reserve
    }
   }
   if(nearby.length>limit)nearby.sort((a,b)=>a.d-b.d)
+  // Airport rental bays are surveyed and can be projected without scanning
+  // or loading the entire city's parking supply at cruising altitude.
+  if(airCars)for(const b of rentals){
+   if(b.rental.taken||nearby.includes(b)||Math.hypot(b.x-eye.x,b.z-eye.z)>6500)continue
+   b.valid??=surface(b,terrain,overBridge)
+   if(b.valid)airCars.add(b.x,b.y+1.5,b.z,b.tint??0xe8e3da)
+  }
   const shadowBays=[]
   for(let i=0;i<Math.min(limit,nearby.length);i++){
    const b=nearby[i],{x,y,z,yaw,slope,kind}=b

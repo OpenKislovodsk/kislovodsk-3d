@@ -1,4 +1,5 @@
 import * as T from './three.module.min.js'
+import {lakeLeisure} from './lake-leisure.js?v=1'
 const {sin,cos,hypot,PI,ceil,min,max}=Math
 export function waterfront(scene,studio,lake){
  const level=-79.55,wood='#d0a47b',rail='#f2d8af',trim='#5c4836'
@@ -109,6 +110,14 @@ export function waterfront(scene,studio,lake){
  stage.box(0,1.26,-15,29,1.36,12,wood)
  for(let x of [-14,14])stage.box(x,4.62,-15,.52,6.64,.52,trim)
  stage.box(0,7.88,-15,29,.48,.56,trim)
+ // Screen frame, canopy and two columns of speakers on the lakeside stage.
+ stage.box(0,5.1,-19.95,10.9,6.22,.38,'#2a323a')
+ stage.box(0,8.23,-15,29.6,.34,11.8,'#475866')
+ for(const x of [-13.8,13.8])stage.box(x,4.7,-20,.4,6.7,.4,trim)
+ for(const x of [-9,9])for(let i=0;i<5;i++){
+  stage.box(x,2.6+i*.49,-16.9,1,.45,.82,'#1c2431')
+  stage.box(x,2.6+i*.49,-16.45,.83,.32,.09,'#3c4650')
+ }
  for(let i=0;i<4;i++){let x=i%2*4-2,z=(i<2?-1:1)*2;beach.box(x,3.4,z,.22,4.9,.22,white)}
  beach.box(0,5.55,0,4.6,.19,4.6,white);beach.box(0,7.65,0,5,.24,5,'#b34c37')
  for(let j=0;j<38;j++)p.part('orb',-2294+.86*sin(j*.7),.12,-1612+j*6,.62,.56,.62,j%2?'#ee663e':'#fdfaf2')
@@ -119,11 +128,12 @@ export function waterfront(scene,studio,lake){
   points.push([-2282+16*sin(t)**3,-1661+13*cos(t)-5*cos(2*t)-2*cos(3*t)-cos(4*t)])
  }
  walkway(points,2.35)
- for(let [x,z,a,c] of [[-2234,-1495,.72,'#e9994c'],[-2186,-1582,1.1,'#e5e9f1'],[-2227,-1406,-.65,'#bc463a'],[-2152,-1528,.3,'#f3d54b']]){
-  let o=p.frame(x,0,z,a);studio.level('water',1600)
-  for(let q of [-1,1])o.part('orb',q*.8,.29,0,.75,.73,3.93,c)
-  o.box(0,.58,0,1.71,.26,2.56,white);o.box(0,.88,.14,1.7,.58,.34,c)
- }
- return {update(time,night,winter){mat.uniforms.snow.value=+winter;mat.uniforms.clock.value=time;mat.uniforms.night.value=night}}
+ const leisure=lakeLeisure(scene,level)
+ return {update(time,night,winter,season=winter?'winter':'summer',hour=13,camera,people=true){
+  mat.uniforms.snow.value=+winter
+  mat.uniforms.clock.value=time
+  mat.uniforms.night.value=night
+  if(camera)leisure(time,season,hour,camera,people)
+ }}
 }
 const white='#fffaf1'

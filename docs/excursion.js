@@ -1,16 +1,22 @@
+import {balloon} from './balloon.js?v=1'
+import {paraglider} from './paraglider.js?v=4'
+import {scenic} from './gorge-flight.js?v=2'
 import {vehicleSurface} from './walkTraffic.js?v=369'
 import * as T from './three.module.min.js'
-import {driverCabin} from './cabins.js?v=370'
+import {driverCabin} from './cabins.js?v=375'
 import {readAsset} from './asset-store.js?v=20'
-import {carGeometry} from './vehicles.js?v=377'
+import {carGeometry} from './vehicles.js?v=384'
 import {yardAssets} from './yard-assets.js?v=3'
-import {pilotEye} from './su27.js?v=2'
-import {traveller} from './travellers.js?v=261'
-import {animals} from './wildlife.js?v=260'
-import {margin,cloudBand} from './drone.js?v=230'
+import {pilotEye} from './su27.js?v=4'
+import {horseModel} from './horse-model.js?v=3'
+import {loadCharacter,hikerModel} from './characters.js?v=2'
+import {traveller} from './travellers.js?v=270'
+import {margin,cloudBand} from './drone.js?v=521'
+import {datum} from './flight-control.js?v=5'
+import {animals} from './wildlife.js?v=270'
 const {sin,cos,min,max,hypot,random}=Math
 const {smoothstep:smooth,clamp}=T.MathUtils
-const distance={walk:3.4,bike:4.2,moto:4.6,niva:7.6,plane:32,drone:18,quad:2.9}
+const distance={balloon:32,paraglider:17,horse:5.6,walk:3.4,bike:4.2,moto:4.6,niva:7.6,plane:32,drone:18,quad:2.9}
 const clouds=[[-3680,312,-2650],[2950,490,-3050],[-2650,618,3170],[4100,472,1800],[-7620,590,1350],[740,326,-5420]]
 
 export function mist(x,y,z,band=450){
@@ -27,18 +33,19 @@ function canvas(w,h){
 }
 function weather(scene){
  const [c,map]=canvas(128,128),gradient=c.createRadialGradient(64,64,0,64,64,64)
- gradient.addColorStop(0,'#ffffffef');gradient.addColorStop(.58,'#ecf3ff98');gradient.addColorStop(1,'#ffffff00')
+ gradient.addColorStop(0,'#ffffffb8');gradient.addColorStop(.48,'#ecf3ff75');gradient.addColorStop(1,'#ffffff00')
  c.fillStyle=gradient;c.fillRect(0,0,128,128)
+ const white=new T.Color(0xffffff)
  const bank=new T.Group(),material=new T.SpriteMaterial({map,depthWrite:false,opacity:.75})
  for(const [x,y,z] of clouds)for(let i=0;i<9;i++){
   const p=new T.Sprite(material)
-  p.position.set(x+sin(i*4)*248,y+sin(i*7)*49,z+cos(i*4)*215)
-  p.scale.set(800,280+120*cos(i),1);bank.add(p)
+  p.position.set(x+sin(i*4)*320,y+sin(i*7)*62,z+cos(i*4)*310)
+  p.scale.set(680+240*cos(i),150+80*cos(i*1.4),1);bank.add(p)
  }
  const veil=new T.Mesh(new T.SphereGeometry(1,16,10),new T.MeshBasicMaterial({side:T.BackSide,transparent:true,depthWrite:false,fog:false}))
  veil.renderOrder=9000
  bank.add(veil);scene.add(bank)
- return {bank,veil}
+ return {bank,veil,material,white}
 }
 
 // Draw the canopy in vehicle coordinates so marks stay on the glass during a head turn.
@@ -99,29 +106,56 @@ function windshield(scene){
 }
 
 export function excursion(scene,garage,timeCar){
- const cache=new Map(),rides=new Map(),anchor=new T.Vector3(),axis=new T.Vector3(),eye=new T.Vector3()
- let drawCabin,cabin,flares,driver=false
+ const cache=new Map(),anchor=new T.Vector3(),seatPoint=new T.Vector3(),axis=new T.Vector3()
+ let drawCabin,cabin,flares,driver=false,cabinFov=68
  let id,model,sky,dash,goal=1,zoom=1,last,phase,turn,slope,previous,initialNear
+ let parked,trip=0,reverse=false
+ let viewHeight,viewYaw,viewSlope,boom,boomLift,settling=false
+ let savedView
  function stop(cam){
   if(!id)return
   flares?.clear()
-  if(id!=='delorean')model.body.visible=false
+  if(id!=='delorean'&&model!==parked)model.body.visible=false
   if(sky)sky.bank.visible=false
   if(dash)dash.pane.visible=false
   cam.near=initialNear;cam.updateProjectionMatrix()
-  id=null;previous=null;cabin=null;driver=false
+  id=null;previous=null;cabin=null;driver=false;cabinFov=68
+  viewHeight=viewYaw=viewSlope=boom=boomLift=undefined
+  settling=false
  }
  return {
   stop,
+  parkHorse(){
+   if(id!=='horse')return
+   parked=model
+   parked.showRider(false)
+   model.body.visible=true
+  },
+  clearHorse(){
+   if(parked)parked.body.visible=false
+   parked=null
+  },
   async loadRide(key){
-   if(cache.has(key)||rides.has(key))return
+   if(cache.has(key))return
+   if(key==='walk'){
+    const asset=await loadCharacter('hiker')
+    if(asset)cache.set(key,hikerModel(asset))
+    return
+   }
+   if(key==='horse'){
+    const [mount,person]=await Promise.all([loadCharacter('saddle'),loadCharacter('hiker')])
+    if(mount)for(let coat=0;coat<3;coat++)cache.set('horse-'+coat,horseModel(coat,mount,person))
+    return
+   }
    const name=key==='moto'?'enduro-motorcycle':'mountain-bicycle'
    const [,file,length]=yardAssets[name]
    try{
     const bytes=await readAsset(new URL('./cars/yard/'+file+'.glb?v=12',import.meta.url))
-    rides.set(key,carGeometry(bytes).scale(length,length,length).rotateY(Math.PI))
+    const bike=traveller(key,carGeometry(bytes).scale(length,length,length).rotateY(Math.PI))
+    cache.set(key,bike)
    }catch(error){console.warn('Упрощённая модель '+name,error)}
   },
+  get motorcycle(){return cache.get('moto')},
   flare(){if(id==='plane')(flares??=flareShow(scene)).start()},
   renderCabin(gl,cam,speed,night){
    gl.domElement.ownerDocument.body.classList.toggle('inCabin',!!cabin||id==='delorean'&&timeCar().inside)
@@ -129,27 +163,28 @@ export function excursion(scene,garage,timeCar){
    drawCabin??=driverCabin()
    cabin.speed=speed;drawCabin(gl,cam,cabin,night,scene)
   },
-  get animating(){return id&&(id==='horse'||id==='delorean'||id==='quad'||id==='drone'||id==='plane'||zoom!==goal||Math.abs(turn)>.001)},
+  get animating(){return id&&(id==='gunn'||id==='delorean'||id==='walk'||id==='quad'||id==='drone'||id==='plane'||zoom!==goal||settling||Math.abs(turn)>.001)},
   get first(){return !!id&&id!=='delorean'&&!model.body.visible},
   get position(){return previous},
+  get dashboard(){return {trip,reverse,slope,steering:turn}},
   get driver(){return driver},
+  snapshot(){return {driver,zoom:goal,fov:cabinFov,trip,reverse}},
+  resume(data){savedView=data},
   get inCabin(){return !!cabin||id==='delorean'&&timeCar().inside},
-  toggleDriver(){
-   if(id==='niva'||id==='drone'||id==='plane'){
-    driver=!driver;goal=driver?0:1
-   }
-  },
+  toggleDriver(){if(id==='niva'||id==='drone'||id==='plane'||id==='horse'||id==='gunn'||scenic(id)){driver=!driver;zoom=goal=driver?0:1}},
   wheel(delta){
    if(id==='delorean')return timeCar().wheel(delta)
-   const cockpit=id==='niva'||id==='drone'||id==='plane'
-   const next=clamp(goal+clamp(delta*.0018,-.52,.52),0,id==='niva'?1.65:3.8)
-   // Keep intermediate positions inside the fuselage transient.
-   if(cockpit){
+   if(driver&&delta<=0){cabinFov=clamp(cabinFov+delta*.025,54,82);return}
+   if(id==='niva'||id==='plane'||id==='drone'||id==='horse'||id==='gunn'||scenic(id)){
+    const next=clamp(goal+clamp(delta*.0018,-.52,.52),0,id==='niva'?1.65:3.8)
     driver=driver?delta<=0:next<.45||goal===.56&&delta<0
     goal=driver?0:max(.56,next)
-   }else goal=next
+    return
+   }
+   const minimum=0
+   goal=clamp(goal+clamp(delta*.0018,-.52,.52),minimum,id==='niva'?1.65:scenic(id)?1.8:3.8)
   },
-  view(cam,key,p,yaw,gaze,ground,blocked,attitude,speed,steer,time,kph,lift=0,hoof){
+  view(cam,key,p,yaw,gaze,ground,blocked,attitude,speed,steer,time,kph,horse,lift=0,hoof){
    if(key==='delorean'){
     if(id!==key){stop(cam);id=key;initialNear=cam.near}
     const car=timeCar()
@@ -160,32 +195,53 @@ export function excursion(scene,garage,timeCar){
     sky.veil.position.copy(cam.position);sky.veil.material.opacity=wet;sky.veil.visible=wet>0
     return
    }
-   const pet=animals[key]
+   const pet=horse?null:animals[key==='gunn'?'horse':key]
    const vehicle=key==='niva'?garage?.car:null
-   const modelKey=vehicle?.key??key
+   const modelKey=horse?'horse-'+horse.coat:vehicle?.key??key
    if(id!==key){
     stop(cam);id=key;initialNear=cam.near
     if(!cache.has(modelKey)){
-     const m=vehicle?garage.model:traveller(id,rides.get(id))
-     rides.delete(id)
-     if(id!=='plane'&&id!=='drone'&&id!=='quad'){
+     const m=horse?horseModel(horse.coat):vehicle?garage.model:
+      id==='balloon'?balloon():id==='paraglider'?paraglider():traveller(id==='gunn'?'horse':id)
+     cache.set(modelKey,m)
+    }
+    const m=cache.get(modelKey)
+    if(!m.body.parent){
+     if(id!=='plane'&&id!=='drone'&&id!=='quad'&&!scenic(id)){
       const [c,map]=canvas(64,64),g=c.createRadialGradient(32,32,1,32,32,32)
       g.addColorStop(0,'#101420aa');g.addColorStop(1,'#10142000')
       c.fillStyle=g;c.fillRect(0,0,64,64)
       const shadow=new T.Mesh(new T.PlaneGeometry(pet?pet.scale*.81:vehicle?vehicle.width*1.7:1.24,pet?pet.scale*1.49:id==='walk'?1.1:vehicle?vehicle.length*1.42:2.86),new T.MeshBasicMaterial({map,transparent:true,depthWrite:false}))
-      shadow.rotation.x=-Math.PI/2;shadow.position.y=.044;m.body.add(shadow);m.shadow=shadow
+      shadow.rotation.x=-Math.PI/2;shadow.position.y=.044;m.shadow=shadow;m.body.add(shadow)
      }
-     scene.add(m.body);cache.set(modelKey,m)
+     scene.add(m.body)
     }
-    model=cache.get(modelKey);last=time;goal=zoom=id==='quad'?0:1;phase=turn=slope=0
+    model=cache.get(modelKey);last=time;goal=zoom=id==='quad'?0:1;phase=turn=slope=trip=0;reverse=false
     dash?.reset()
+    if(savedView){
+     const state=savedView
+     savedView=null
+     driver=state.driver===true
+     if(Number.isFinite(state.zoom))zoom=goal=clamp(state.zoom,0,3.8)
+     if(driver)zoom=goal=0
+     if(Number.isFinite(state.fov))cabinFov=clamp(state.fov,54,82)
+     if(Number.isFinite(state.trip))trip=clamp(state.trip,0,1e8)
+     reverse=state.reverse===true
+    }
    }
    const dt=clamp((time-last)/1000,0,.2)
    last=time
-   const quad=id==='quad',heli=id==='drone',air=quad||id==='plane'||heli,car=id==='niva',walk=id==='walk'
+   const quad=id==='quad',heli=id==='drone',tour=scenic(id)
+   const air=quad||id==='plane'||heli||tour,car=id==='niva',walk=id==='walk'
    const dx=previous?p.x-previous.x:0,dz=previous?p.z-previous.z:0
    const travel=hypot(dx,dz)*(-dx*sin(yaw)-dz*cos(yaw)<0?-1:1)
-   const change=previous?yaw-previous.yaw:0
+   const motion=walk?{x:dx,z:dz,lift}:undefined
+   if(vehicle&&travel){
+    trip+=Math.abs(travel)
+    reverse=travel<0
+   }
+   const change=previous?Math.atan2(sin(yaw-previous.yaw),cos(yaw-previous.yaw)):0
+   const previousY=previous?.y
    previous={x:p.x,y:p.y,z:p.z,yaw}
    const blend=1-Math.exp(-dt*10)
    turn+=((steer??clamp(change/max(.001,dt),-1,1))-turn)*blend
@@ -194,69 +250,121 @@ export function excursion(scene,garage,timeCar){
    if(Math.abs(zoom-goal)<.001)zoom=goal
    const body=model.body
    const support=vehicle&&vehicleSurface(ground,p.x,p.z,-sin(yaw),-cos(yaw),vehicle.length,vehicle.width)
-   const base=support?.y??(air?p.y:ground(p.x,p.z)+(id==='horse'?lift:0))
-   if(id==='horse')model.shadow.position.y=.044-lift
-   const tilt=support?support.slope:air?Math.atan2(p.y-(model.y??p.y),max(.4,Math.abs(travel))):
+   const base=support?.y??(air?p.y:ground(p.x,p.z)+(id==='gunn'?lift:0))
+   const tilt=support?support.slope:air?Math.atan2(p.y-(previousY??p.y),max(.4,Math.abs(travel))):
     Math.atan2(ground(p.x-sin(yaw),p.z-cos(yaw))-ground(p.x+sin(yaw),p.z+cos(yaw)),2)
-   model.y=p.y
    slope+=(clamp(tilt,-.45,.45)-slope)*(dt?blend:air?0:1)
    if(id==='plane'&&p.pathPitch!=null)slope=p.pathPitch
-   if(support){slope=tilt;previous.y=base+vehicle.eye}
+   if(support){
+    previous.y=base+vehicle.eye
+    // Follow the road grade, but isolate the camera from short changes
+    // in axle contact. Predict the vertical travel on a steady incline
+    // so the camera does not trail the vehicle on long climbs.
+    const grade=clamp(tilt,-.45,.45)
+    if(viewHeight==null||Math.abs(travel)>15){
+     viewHeight=base
+     viewSlope=slope=grade
+     viewYaw=yaw
+     boom=boomLift=undefined
+    }else{
+     const damping=1-Math.exp(-dt*6)
+     viewSlope+=(grade-viewSlope)*damping
+     const predicted=viewHeight+travel*Math.tan(viewSlope)
+     viewHeight=predicted+(base-predicted)*blend
+     viewYaw+=Math.atan2(sin(yaw-viewYaw),cos(yaw-viewYaw))*(1-Math.exp(-dt*15))
+     settling=Math.abs(viewHeight-base)>.002||Math.abs(viewSlope-grade)>.0005||Math.abs(sin(viewYaw-yaw))>.0005
+    }
+   }
    const orbit=air?smooth(p.y,12000,150000):0
-   const bank=pet?0:quad?-attitude.bank:air?turn*(id==='plane'?.76:.23)-attitude.bank*.46:walk?0:turn*(car?-.042:.32)*min(1,speed/15)
-   body.position.set(p.x,base+(walk?.044*Math.abs(sin(phase)):0),p.z)
-   body.rotation.set(walk?0:(quad?0:slope)-orbit*1.3-(air?attitude.nose:0),yaw,bank,'YXZ')
-   const jet=id==='plane',cockpit=jet||heli||car
-   const displayPitch=jet?Math.asin(sin(slope)):slope
-   model.animate(dt,turn,phase,displayPitch,travel,kph,lift,hoof)
-   let inside=cockpit?1-smooth(zoom,.01,.46):0
+   const jet=id==='plane',displayPitch=jet?Math.asin(sin(slope)):slope
+   const bank=pet?0:tour?turn*(id==='balloon'?.022:.37):quad?-attitude.bank:air?turn*(id==='plane'?.76:.23)-attitude.bank*.46:walk?0:turn*(car?-.042:.32)*min(1,speed/15)
+   const onTrail=horse||walk&&parked&&Math.hypot(p.x-parked.body.position.x,p.z-parked.body.position.z)<1.2
+   const clearance=walk||id==='gunn'?lift:0
+   body.position.set(p.x,base+(onTrail?.11:0),p.z)
+   if((walk||id==='gunn')&&model.shadow){
+    model.shadow.position.y=.044-clearance
+    model.shadow.material.opacity=1/(1+clearance)
+   }
+   body.rotation.set(p.landingPitch??(walk?0:(quad||tour?0:slope)-orbit*1.3-(air?attitude.nose:0)),yaw,bank,'YXZ')
+   if(id==='gunn')model.animate(dt,turn,phase,displayPitch,travel,kph,lift,hoof)
+   else model.animate(dt,turn,phase,displayPitch,travel,speed,horse?.mount??p.gear,motion)
+   const seatBlend=1-smooth(zoom,.1,.56)
+   if(id==='gunn')body.userData.rider.visible=zoom>.21
+   if(horse)model.showRider(zoom>.21)
    if(id==='plane')flares?.step(dt,body,speed)
    cam.clearViewOffset()
-   cam.near=air?.32:pet?.055:.14;cam.fov=68;cam.updateProjectionMatrix()
-   const external=smooth(zoom,0,.94),az=yaw+gaze.yaw+(pet?(id==='squirrel'?.53:.29)*external:0)
-   const offset=vehicle ? .14*(1-inside)-slope:(pet?.36:.24)*external
-   const elevation=clamp(offset+(jet?0:orbit*1.3)-gaze.pitch,-1.42,1.55)
+   cam.near=air?.32:pet?.055:.14;cam.fov=driver?cabinFov:68;cam.updateProjectionMatrix()
+   const az=(vehicle?viewYaw:yaw)+gaze.yaw,external=smooth(zoom,0,.94)
+   const offset=tour?(driver?.42:.29):horse?(driver?.14:.29)-slope:vehicle?(driver?0:.14)-viewSlope:air&&driver?0:.24*external
+   let elevation=clamp(offset+(jet?0:orbit*1.3)-gaze.pitch,-1.42,1.55)
    const follow=vehicle?Math.max(7.6,vehicle.length*1.42+2.2):pet?.follow??distance[id]
    const radius=follow*zoom*max(1,1.13/cam.aspect)
    axis.set(sin(az)*cos(elevation),sin(elevation),cos(az)*cos(elevation))
    anchor.set(p.x,p.y+(air?0:(base+(pet?pet.eye*.77:.99)-p.y)*external),p.z)
-   if(vehicle)anchor.y=base+vehicle.height+.7
+   if(tour){
+    anchor.y+=id==='balloon'?10:2.9
+    if(driver){
+     const eye=id==='balloon'?[.44,1.58,-.24]:[0,.7,-.25]
+     anchor.set(...eye).applyQuaternion(body.quaternion).add(body.position)
+    }
+   }else if(horse||id==='gunn'){
+    anchor.set(0,1.56+.92*seatBlend,-.14*seatBlend).applyQuaternion(body.quaternion).add(body.position)
+   }else if((heli||jet)&&seatBlend){
+    if(heli)seatPoint.set(.49,.12,-1.85)
+    else seatPoint.set(...pilotEye)
+    anchor.lerp(seatPoint.applyQuaternion(body.quaternion).add(body.position),seatBlend)
+   }else if(vehicle){
+    anchor.y=max(viewHeight,base-.55)+vehicle.height+.7
+    const seat=vehicle.length*.36,left=vehicle.width*.24
+    seatPoint.set(p.x-seat*sin(yaw)-left*cos(yaw),viewHeight+vehicle.eye+seat*sin(viewSlope),p.z-seat*cos(yaw)+left*sin(yaw))
+    anchor.lerp(seatPoint,seatBlend)
+   }
    if(jet){
     axis.set(sin(gaze.yaw)*cos(elevation),sin(elevation),cos(gaze.yaw)*cos(elevation)).applyQuaternion(body.quaternion)
    }
-   if(cockpit&&inside){
-    if(vehicle){
-     const seat=vehicle.length*.36,left=vehicle.width*.24
-     eye.set(p.x-seat*sin(yaw)-left*cos(yaw),base+vehicle.eye+seat*sin(slope),p.z-seat*cos(yaw)+left*sin(yaw))
-    }else{
-     if(jet)eye.set(...pilotEye)
-     else eye.set(.49,.12,-1.85)
-     eye.applyQuaternion(body.quaternion).add(body.position)
+   // Lift the boom above a rising shoulder before testing the line of sight.
+   // A single sample on a slope must not snap the camera onto the roof.
+   if(vehicle&&!driver&&radius>0){
+    const horizontal=radius*cos(elevation)
+    const count=Math.ceil(horizontal/.48)
+    let rise=-Infinity
+    for(let i=1;i<=count;i++){
+     const run=horizontal*i/count
+     const y=ground(anchor.x+run*sin(az),anchor.z+run*cos(az))
+     rise=max(rise,(y+.52-anchor.y)/run)
     }
-    anchor.lerp(eye,inside)
+    if(rise>Math.tan(elevation)){
+     elevation=clamp(Math.atan(rise),elevation,1.55)
+     axis.set(sin(az)*cos(elevation),sin(elevation),cos(az)*cos(elevation))
+    }
    }
    let reach=radius
    for(let d=.22;d<=radius+.4;d+=air?1:.32){
     const r=min(d,radius),x=anchor.x+r*axis.x,z=anchor.z+r*axis.z
-    if(anchor.y+r*axis.y<ground(x,z)+(pet?.08:.18)||(!air&&blocked(x,z))){
+    if(anchor.y+r*axis.y<ground(x,z)+(pet?.08:.18)||(!air&&!horse&&blocked(x,z))){
      reach=max(0,r-(air?1:.32));break
     }
    }
-   if(vehicle&&!inside&&reach<vehicle.length*.5+1){
-    // Keep the outside view above the roof when a wall shortens the boom.
-    // A camera obstruction must never change the selected driving mode.
-    reach=0
-    anchor.y=base+vehicle.height+2.2
+   if(vehicle&&!driver){
+    // Ease back out after a wall. As the boom retracts, lift the camera
+    // over the roof progressively instead of snapping to a second view.
+    const available=reach
+    boom=boom==null?reach:min(reach,boom+(reach-boom)*blend)
+    reach=boom
+    const lift=1-smooth(reach,0,vehicle.length*.5+1)
+    boomLift=boomLift==null||Math.abs(lift-boomLift)<.0001?lift:boomLift+(lift-boomLift)*blend
+    settling=settling||available-boom>.002||Math.abs(lift-boomLift)>.001
+    anchor.y+=boomLift*1.5*(1-seatBlend)
    }
    cam.position.copy(anchor).addScaledVector(axis,reach)
-   const fraction=reach/follow
-   if(!cockpit)inside=1-smooth(fraction,.02,.31)
-   if(id==='horse')body.userData.rider.visible=fraction>.21
-   const fade=id==='horse'?1:cockpit?smooth(zoom,.34,.55):smooth(fraction,air?.37:.18,air?.65:.5)
+   const cockpit=vehicle||heli||id==='plane'||tour
+   const fraction=reach/follow,inside=tour?Number(driver):cockpit?seatBlend:1-smooth(fraction,.02,.31)
+   if(id==='balloon')model.showPilot?.(!driver)
+   const fade=horse||id==='gunn'||id==='balloon'?1:cockpit?1-inside:smooth(fraction,air?.37:car?.26:.18,air?.65:.5)
    body.visible=fade>0
    model.paint.opacity=fade
    model.paint.transparent=fade<1
-   const pitch=vehicle?T.MathUtils.lerp(reach||inside?-.025:-.72,-.085,inside):(-.085+(heli||walk?0:slope))*inside
+   const pitch=tour?-.04:horse?0:air&&driver?-.085:vehicle?(driver?-.085:-.025-.695*boomLift):-.085*inside+(air?slope*.42:walk?0:slope)*inside
    cam.rotation.set(-elevation+pitch,az,bank*(.09+.6*inside),'YXZ')
    if(jet){
     // Both chase and pilot views share the airframe's local up through a loop.
@@ -264,25 +372,31 @@ export function excursion(scene,garage,timeCar){
     cam.quaternion.premultiply(body.quaternion)
    }
    if(quad){
+    // С места пилота видны наклон при разгоне и торможении и крен.
     cam.rotation.set(-elevation-orbit*1.3-attitude.nose*inside,az,bank*(.09+.91*inside),'YXZ')
    }
    const wet=air?mist(p.x,p.y,p.z,cloudBand(id==='plane',kph)):0
    if(air){
     sky??=weather(scene);sky.bank.visible=true
+    const light=scene.fog?.color??sky.white
+    const daylight=smooth(.035,.36,light.g)
+    sky.material.color.copy(light).lerp(sky.white,daylight*.85+.16)
+    sky.material.opacity=(.22+.47*daylight)*(1-.65*smooth(540,1950,p.y))
     sky.veil.position.copy(cam.position);sky.veil.material.opacity=wet;sky.veil.visible=wet>0
    }
-   if(!quad&&(air||car)&&inside>0){
+   if(!quad&&!tour&&(air||car)&&inside>0){
     dash??=windshield(scene)
     const pane=dash.pane
     pane.visible=true;pane.material.opacity=inside
-    pane.rotation.set(-.085-orbit*1.3+(air&&id!=='plane'?slope*.42:slope),yaw,bank*.69,'YXZ')
+    pane.rotation.set(-.085-orbit*1.3+(air?slope*.42:viewSlope),vehicle?viewYaw:yaw,bank*.69,'YXZ')
     if(jet){pane.quaternion.copy(body.quaternion);pane.rotateX(-.085)}
     pane.scale.setScalar(1+reach/.87)
     pane.position.set(0,0,-.87-reach).applyQuaternion(pane.quaternion).add(cam.position)
-    const alt=vehicle?vehicle.eye:p.y-ground(p.x,p.z)
-    dash.draw(time/1000,dt,car,speed,wet,alt)
+    const agl=vehicle?vehicle.eye:p.y-ground(p.x,p.z)
+    const alt=air?p.y+datum:agl
+    dash.draw(time/1000,dt,car,speed,wet,agl)
     const inverted=jet&&cos(slope)<0
-    cabin={key:modelKey,orientation:pane.quaternion,opacity:inside,reverse:travel<0,speed,alt,yaw:inverted?yaw+Math.PI:yaw,bank:bank+(inverted?Math.PI:0),slope:displayPitch,turn,limit:vehicle?.limit??(id==='plane'?1235:300)}
+    cabin={key:modelKey,trip,orientation:pane.quaternion,opacity:inside,reverse:travel<0,speed,alt,yaw:vehicle?viewYaw:inverted?yaw+Math.PI:yaw,bank:bank+(inverted?Math.PI:0),slope:vehicle?viewSlope:jet?displayPitch:slope,turn,limit:vehicle?.limit??(id==='plane'?1235:300)}
    }else{
     cabin=null
     if(dash)dash.pane.visible=false

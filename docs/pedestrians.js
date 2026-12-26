@@ -1,11 +1,12 @@
 import {pedestrianSpacing} from './pedestrianSpacing.js?v=356'
 import {pedestrianContacts} from './pedestrianContacts.js?v=356'
 import {crossingLights} from './walk-signals.js?v=2'
-import {carriageway,crosswalks,stepCrossing} from './crosswalks.js?v=8'
+import {carriageway,crosswalks,stepCrossing} from './crosswalks.js?v=9'
 import * as T from './three.module.min.js'
 
 import {party,companion} from './companions.js?v=5'
-import {crowd,decodeWalks} from './walkers.js?v=2'
+import {crowd,decodeWalks} from './walkers.js?v=3'
+import {loadCharacter,character} from './characters.js?v=2'
 import {readAsset} from './asset-store.js?v=20'
 
 const {abs,cos,sin,hypot,min,max,floor,ceil,PI}=Math
@@ -26,7 +27,7 @@ function routeIndex(map,entrance,controlled){
  let id=0
  function index(points,road,width,deck,spacing,loop=false,platform=false,terminal=false){
   const [x,z]=points[0]
-  if(abs(x)>7000||z< -7500||z>6400)return
+  if(!terminal&&(abs(x)>7000||z< -7500||z>6400))return
   const key=floor(x/cell)*1024+floor(z/cell)
   if(!grid.has(key))grid.set(key,[])
   grid.get(key).push({points,road,width,deck,spacing,loop,platform,terminal,id:++id})
@@ -155,7 +156,17 @@ export function crowdDensity(records=[]){
 }
 export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,control,zebras=[],benches=[],vehicle,records){
  const density=records?crowdDensity(records):()=>1
- let closePeople
+ let closePeople,hikers,hikerCount=0
+ const hikerLimit=touchDevice?5:12
+ const hikerPose=new T.Object3D()
+ if(typeof Image!=='undefined'&&typeof DecompressionStream!=='undefined'){
+  loadCharacter('hiker').then(asset=>{
+   if(!asset)return
+   hikers=character(asset,hikerLimit)
+   hikers.mesh.name='Пешеходы · туристы'
+   scene.add(hikers.mesh)
+  })
+ }
  // The map remains usable on slow connections or a failed model request.
  const ready=typeof window==='undefined'?null:readAsset(new URL('./walk.bin?v=1',import.meta.url))
   .then(bytes=>{closePeople=crowd(scene,touchDevice,decodeWalks(bytes))})
@@ -251,6 +262,18 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,contr
   const sz=walk.deck!=null?0:(obstacles.ground(x,z+.32)-obstacles.ground(x,z-.32))/.64
   matrix.set(.32,0,0,x,.32*sx,1,.32*sz,y+.022,0,0,.32,z,0,0,0,1)
   shadows.setMatrixAt(shadows.count++,matrix)
+  if(hikers&&hikerCount<hikerLimit&&range<(touchDevice?19:28)&&!w.owner&&!trekking&&!w.child&&
+   (walk.park||hash(seed+17)<.54)){
+   hikerPose.position.set(x,y,z)
+   hikerPose.rotation.y=yaw
+   hikerPose.scale.setScalar(size)
+   hikerPose.updateMatrix()
+   hikers.mesh.setMatrixAt(hikerCount,hikerPose.matrix)
+   hikers.mesh.setColorAt(hikerCount,color.setHex(pick([0xffffff,0xd9c5ee,0xf1dcb4,0xb9cece],12)))
+   hikers.pose(hikerCount,w.idle?'idle':'walk',w.idle?t/5+hash(seed):phase)
+   hikerCount++
+   return
+  }
   if(closePeople&&!cold&&!w.owner&&!trekking&&range<(touchDevice?54:83)){
    const type=modelType(w)
    if(closePeople.draw(w,type,top,legs,face,head,shoe,size,phase,sx,sz)){
@@ -450,7 +473,7 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,contr
    contacts.observe(w,w.key,modelType(w)<4)
   }
   if(closePeople||visible.length>limit)visible.sort((a,b)=>a.range-b.range)
-  bodies.count=shadows.count=0
+  bodies.count=shadows.count=hikerCount=0
   for(let i=0;i<min(limit,visible.length);i++)draw(visible[i],t,cold)
   for(const mesh of [bodies,shadows]){
    mesh.visible=mesh.count>0
@@ -459,7 +482,8 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,contr
     a.clearUpdateRanges();a.addUpdateRange(0,mesh.count*a.itemSize);a.needsUpdate=true
    }
   }
-  this.active=closePeople?.finish()||bodies.visible
+  hikers?.finish(hikerCount)
+  this.active=closePeople?.finish()||bodies.visible||hikerCount>0
  }
  return {update,ready,roads,enabled:true,active:false,
   blocked(x,z,feet,from){return this.enabled&&contacts.blocked(x,z,feet,from)},

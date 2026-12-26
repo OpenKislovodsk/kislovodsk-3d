@@ -4,17 +4,17 @@ const tile=32,key=(i,j)=>i*2048+j
 
 // Index road surfaces once. Ordinary walking routes are split at the curb,
 // including the places where a side street interrupts a pavement.
-export function carriageway(map){
+export function carriageway(map,margin=.6,minWidth=3.5){
  const grid=new Map()
  // The links north of Chapaeva are two halves of a single road.
  // A sidewalk inferred on their inside edges would follow the double line.
  const entry=map.r[191]?.[2]
  const roads=entry?.[0]===735&&entry[1]===-4597?[...map.r,entrySurface]:map.r
  for(const [width,,line] of roads){
-  if(width<3.5)continue
+  if(width<minWidth)continue
   for(let j=2;j<line.length;j+=2){
    const x=line[j-2],z=line[j-1],dx=line[j]-x,dz=line[j+1]-z
-   const l2=dx*dx+dz*dz,r=width/2+.6
+   const l2=dx*dx+dz*dz,r=width/2+margin
    if(!l2)continue
    const item={x,z,dx,dz,l2,r2:r*r}
    for(let u=floor((min(x,x+dx)-r)/tile);u<=floor((max(x,x+dx)+r)/tile);u++)

@@ -1,4 +1,5 @@
-import {drone} from './drone.js?v=230'
+import {drone} from './drone.js?v=521'
+import {top} from './flight-control.js?v=5'
 import {MathUtils} from './three.module.min.js'
 
 const {min,max,sin,cos,abs,atan2,hypot,ceil}=Math
@@ -18,7 +19,7 @@ export function contact(ground,x,z,yaw){
   roll:atan2(fr+rr-fl-rl,4*halfTrack),twist:clamp((fr-fl-rr+rl)/4,-.115,.115)}
 }
 
-export function timeDrive({camera,pilot,attitude},ground,blocked,clearance){
+export function timeDrive({camera,pilot,attitude},ground,blocked,clearance,roofSurface=()=>null){
  const controls={},fly=drone({camera,pilot:controls,attitude})
  return {move(input){
   const {dt,forward,lift,autopilot}=input
@@ -26,6 +27,23 @@ export function timeDrive({camera,pilot,attitude},ground,blocked,clearance){
   let {cruise:p,yaw,dist,pitch}=camera.read()
   const turn=clamp(input.turn-input.right,-dt,dt)
   if(autopilot){p.road=false;p.contact=null}
+  if(p.roof&&lift<=0){
+   const distance=forward*min(roadLimit,pilot.kph)/3.6
+   const angle=turn*1.1*clamp(distance/dt/4,-1,1)
+   const steps=max(1,ceil(abs(distance)/.6)),ds=distance/steps,da=angle/steps
+   for(let i=0;i<steps&&ds;i++){
+    const nextYaw=yaw+da,x=p.x-sin(yaw+da/2)*ds,z=p.z-cos(yaw+da/2)*ds
+    const height=roofSurface(x,z,nextYaw)
+    if(height===null||abs(height-p.y)>.12)break
+    p.x=x;p.z=z;yaw=nextYaw;p.y=height;p.spin=(p.spin??0)-ds/radius
+   }
+   p.contact={y:p.y,pitch:0,roll:0,twist:0}
+   attitude.bank=attitude.nose=0
+   const reach=dist*p.lens*cos(pitch)
+   camera.write({X:p.x-reach*sin(yaw),Z:p.z-reach*cos(yaw),dist,pitch,yaw})
+   return
+  }
+  if(p.roof&&lift>0){p.roof=false;p.contact=null}
   if(p.road&&lift<=0){
    // Integrate in short steps so a long frame at 200 km/h cannot skip a wall.
    const distance=forward*min(roadLimit,pilot.kph)/3.6
@@ -54,9 +72,18 @@ export function timeDrive({camera,pilot,attitude},ground,blocked,clearance){
   controls.kph=min(pilot.kph,approach?roadLimit+(airLimit-roadLimit)*smoothstep(agl,2.5,18):airLimit)
   fly.move({...input,right:0,lift:0,turn,velocity:[-turn/dt,...input.velocity.slice(1)],target:[-turn/dt,...input.target.slice(1)]})
   p.road=false
-  p.y=min(42000000,p.y+lift*min(airLimit/3.6,(lift>0?4:2)+agl*.85))
+  p.y=min(top,p.y+lift*min(airLimit/3.6,(lift>0?4:2)+agl*.85))
   if(!approach)return
   const view=camera.read(),heading=view.yaw
+  const roof=roofSurface(p.x,p.z,heading)
+  if(roof!==null&&p.y>=roof-3&&lift<=0){
+   if(p.y<=roof+.015){
+    p.y=roof;p.roof=true;p.returning=false
+    p.contact={y:roof,pitch:0,roll:0,twist:0}
+    attitude.bank=attitude.nose=0
+   }else p.contact={y:roof,pitch:0,roll:0,twist:0}
+   return
+  }
   const dx=p.x-x,dz=p.z-z,steps=max(1,ceil(hypot(dx,dz)/.75))
   let floor=-Infinity
   for(let i=1;i<=steps;i++){

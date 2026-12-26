@@ -97,5 +97,10 @@ for(const rank of [0,.46,.99]){
  assert.ok(!ordinarySlots.has(tile)&&!chironSlots.has(tile))
  assert.equal(plateText(tile),'А001МР')
  assert.equal(plateRegion(tile),'97')
+ const niva=plateTile('niva',rank)
+ assert.equal(plateTile('Niva-Sport',rank),niva)
+ assert.ok(niva!==tile&&!ordinarySlots.has(niva)&&!chironSlots.has(niva))
+ assert.equal(plateText(niva),'Т818АУ')
+ assert.equal(plateRegion(niva),'09')
 }
 console.log('Ikarus completes the trip with traffic lights and a Gagarina stop; plate regions validated')

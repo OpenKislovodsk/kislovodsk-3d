@@ -29,6 +29,10 @@ const ellipse=(x,z,[u,v,a,b])=>((x-u)/a)**2+((z-v)/b)**2<1
 // tall broadleaves along the valley, with evergreens around the pond and
 // a separate planted alley. Individual trees in the woodland are estimated.
 const groves=[
+ // Смыкающиеся группы у Читальни и по обеим сторонам Ольховки.
+ [-194,286,32,40],[-178,321,35,38],[-162,398,32,46],
+ [-121,425,28,51],[-106,469,32,34],[-90,509,30,39],
+ [-133,385,17,20],[-204,347,26,47],
  [-233,242,13,29],[-207,312,17,44],[-188,401,19,46],
  [-157,430,18,44],[-123,506,17,32],[-156,523,17,39],
  [-81,591,22,33],[-44,643,20,33],[-26,708,17,36],
@@ -122,6 +126,10 @@ export function prepareLowerPark(city,map){
   if(a.some((q,i)=>i%2===0&&q>-299&&q<190&&a[i+1]>105&&a[i+1]<895))
    links.push([a,6.4])
  }
+ // Берега у Читальни граничат с павильонами. Не заполняем их кронами.
+ for(const [,,,,,a] of city.b){
+  if(a.some((x,i)=>i%2===0&&x> -269&&x<0&&a[i+1]>220&&a[i+1]<610))links.push([a,4.2])
+ }
  const occupied=[]
  for(let i=0;i<city.trees.length;i+=2){
   const x=city.trees[i],z=city.trees[i+1]
@@ -133,6 +141,7 @@ export function prepareLowerPark(city,map){
    const angle=i*2.3999632+.024*v,d=Math.sqrt((i+.6)/samples)
    const x=Math.round(u+a*d*cos(angle)),z=Math.round(v+b*d*sin(angle))
    if(!ellipse(x,z,[u,v,a,b])||lowerParkClearing(x,z)||glades.some(g=>ellipse(x,z,g))||
+      hypot(x+116,z-353)<24||hypot(x+101,z-441)<14||hypot(x+66,z-499)<14||
       links.some(([line,width])=>nearest(x,z,line)<width)||
       occupied.some(([u,v])=>hypot(x-u,z-v)<4.8))continue
    occupied.push([x,z]);city.trees.push(x,z)
