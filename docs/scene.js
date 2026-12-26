@@ -459,8 +459,9 @@ import {pawGround} from './paw-ground.js?v=220'
 import {animals} from './wildlife.js?v=220'
 import {traveller} from './travellers.js?v=220'
 import {garage,preview} from './garage.js?v=220'
-import {excursion} from './excursion.js?v=230'
-let tripView,carPicker
+import {excursion} from './excursion.js?v=240'
+import {garageId,garageFront,timeCar} from './dmc-flight.js?v=240'
+let tripView,carPicker,dmc
 import {goldenEagle} from './eagle.js?v=232'
 import {walk,roadStart} from './walk.js?v=383'
 import {groundWalls,buildingParts} from './ground-walls.js?v=221'
@@ -609,7 +610,7 @@ import {mayrveda,mayrvedaGrade,prepareMayrveda} from './mayrveda.js?v=2'
 import {kurortEast} from './kurortEast.js?v=2'
 import {prepareKavkazHotel,kavkazHotel,kavkazGrade} from './kavkazHotel.js?v=2'
 import {krugozorGrade,krugozorClear} from './krugozor.js?v=6'
-import {studio} from './studio.js?v=220'
+import {studio} from './studio.js?v=240'
 import {cottage} from './cottage.js?v=113'
 import {pobedy124} from './pobedy124.js?v=1'
 import {pobedy134} from './pobedy134.js?v=1'
@@ -672,7 +673,7 @@ import {honeyElevation,westTerrain,accessTerrain,honeyDetail,honeyBays} from './
 import {honeyFalls,honeyComplex,honeyDecks,registerHoney} from './honeyWaterfalls.js?v=1'
 let honeyData,westHeight,westernGround,honeyDetailGround,honeyWaters,northGround
 import {loadModels} from './model-library.js?v=14'
-import {citySound} from './sound.js?v=357'
+import {citySound} from './sound.js?v=358'
 import {driveNavigator} from './drive-navigator.js?v=7'
 import {miniMap} from './minimap.js?v=82'
 let sound,groundMode,radar,updateClocks,relays,atlas,art,lake,waters,glassJet,parkJets,resortJets,ridgeData,mountains
@@ -1435,6 +1436,13 @@ function buildings(){
    const datum=entry.campus.datum??entry.campus
    base=height(datum.x,datum.z);top=base+h;low=min(low,base-1)
   }
+  if(id===garageId){
+   h=city.b[id][1]=3.45;f=city.b[id][2]=1
+   top=base+h
+   const surface=(x,z)=>terrainSurface(roadVertex,x,z,20)+.05
+   dmc=timeCar(scene,garageFront(art,a,surface,top),surface)
+   art.level('land')
+  }
   if(id===3124)top=base+6.7
   const district=districtStyles.get(id)
   const address=addressStyles.get(id)
@@ -1481,7 +1489,7 @@ function buildings(){
   }
   let begin=g.rgb.length
   const tris=T.ShapeUtils.triangulateShape(pts,[])
-  if(id===2581||id===2679||id===2680||id===12588||id===3271||id===15652||id===3666||id===1760||(industry&&!industry.house)||district?.flat||address?.flat||block||tower||id===2||id===9||pobedyStyle?.flat||id===terminalBuilding||engelsStyle?.flat||(entry&&id!==3169&&id!==3544)||rounded||lakeWall[id]||clinicColors[id]||mirColors[id]||id===7918||id===15662||id===1642||id===4564||id===6186||id===3469){
+  if(id===garageId||id===2581||id===2679||id===2680||id===12588||id===3271||id===15652||id===3666||id===1760||(industry&&!industry.house)||district?.flat||address?.flat||block||tower||id===2||id===9||pobedyStyle?.flat||id===terminalBuilding||engelsStyle?.flat||(entry&&id!==3169&&id!==3544)||rounded||lakeWall[id]||clinicColors[id]||mirColors[id]||id===7918||id===15662||id===1642||id===4564||id===6186||id===3469){
    for(const tri of tris)for(const j of tri)vertex(pts[j],top,0,0,roof)
   }else{
    roofscape(pts,tris,id,address&&!address.flat?'other':k,address&&!address.flat?3:f,(p,h)=>vertex(p,top+h,0,0,roof))
@@ -1510,7 +1518,7 @@ function buildings(){
     if(j===3||j===10)q=q.clone().lerp(p,2.68/p.distanceTo(q))
     if(j===4||j===11)p=p.clone().lerp(q,2.68/p.distanceTo(q))
    }
-   const plain=id===12588||id===1713||id===1715||id===1760||tower||id===2||id===terminalBuilding||customEdges?.has(j)||entry||(id===2775&&(j<=9||j>=20))||rounded||lakeWall[id]||(kolColors[id]&&q.x>p.x&&q.y>=p.y)
+   const plain=id===garageId||id===12588||id===1713||id===1715||id===1760||tower||id===2||id===terminalBuilding||customEdges?.has(j)||entry||(id===2775&&(j<=9||j>=20))||rounded||lakeWall[id]||(kolColors[id]&&q.x>p.x&&q.y>=p.y)
    let len=p.distanceTo(q),w=round(len/3.6)/8
    if(!len)continue
    for(let [a1,u,y,v] of [[p,0,base,0],[q,w,base,0],[q,w,top,f/8],[q,w,top,f/8],[p,0,top,f/8],[p,0,base,0]])vertex(a1,y,plain?0:seed+u,plain?0:seed+v,color)
@@ -2099,7 +2107,7 @@ function camera(){
  const pose=flight?.pose,rise=radius*sin(pitch)+(flight?.intro?0:zoomLift(dist))
  const cx=pose?.x??cruise?.x??(X+s*sin(yaw)),cz=pose?.z??cruise?.z??(Z+s*cos(yaw))
  const protect=cruise||flight?.home||flight?.approach||(!modes?.ground&&$('#cameraPad').classList.contains('guided'))
- const floorY=eagleActive?cruise.y:protect?obstacles.swept(tripView.position?.x??cam.position.x,tripView.position?.z??cam.position.z,cx,cz,on.trees):on.houses&&!modes?.ground?obstacles.orbitFloor(cx,cz):height(cx,cz)+8
+ const floorY=eagleActive||dmc?.active&&!dmc.ready?cruise.y:protect?obstacles.swept(tripView.position?.x??cam.position.x,tripView.position?.z??cam.position.z,cx,cz,on.trees):on.houses&&!modes?.ground?obstacles.orbitFloor(cx,cz):height(cx,cz)+8
  if(cruise){
   const c=cruise
   if(c.y<=floorY&&sin(c.pathPitch)<0)c.pathPitch=round(c.pathPitch/PI)*PI
@@ -2150,6 +2158,7 @@ function camera(){
  if(trip)tripView.view(cam,trip,groundMode?cam.position:cruise,yaw,gaze,rider?drivingGround:animals[groundMode]?animalFloor:groundMode==='walk'?walkingGround:obstacles.ground,streetWalls,attitude,measuredKph,rider?(demo||keyboard?.moving||carControls?.moving?rider.steer:0):null,performance.now(),pilot.kph)
  else tripView.stop(cam)
  if(eagleActive)eagle.view(cam,gaze,obstacles,on.trees)
+ dmc?.parked(cam,on.houses&&on.other)
  cam.updateMatrixWorld()
  showFences(cam.position,on,obstacles.ground,viewRange)
  updateEarth(night,!flight?.intro,flight?.fromSpace?flight.progress:0,eagleActive?cruise:tripView.position??cam.position,rider?bridgeGround:height)
@@ -2237,7 +2246,7 @@ async function setup(){
  gl.setPixelRatio(min(devicePixelRatio,recovering?1:touchDevice?1.25:1.6));gl.shadowMap.enabled=true;gl.shadowMap.type=T.PCFSoftShadowMap;gl.shadowMap.autoUpdate=false
  scene=new T.Scene();scene.matrixAutoUpdate=false;scene.background=new C();scene.fog=new T.Fog(0xffffff,800,2300)
  carPicker=garage(gl,$)
- tripView=excursion(scene,carPicker)
+ tripView=excursion(scene,carPicker,()=>dmc)
  cam=new T.PerspectiveCamera(45,1,.65,124000)
  sun=new T.DirectionalLight();sun.castShadow=true;sun.shadow.mapSize.setScalar(touchDevice?1024:2048);sun.shadow.bias=-.00015;sun.shadow.normalBias=.45
  ambient=new T.HemisphereLight(0xffffff,0xaaa4a0,1)
@@ -2539,7 +2548,8 @@ function frame(t){
   updateResortLinks()
   if(resortScene.road.visible&&X< -85000&&dist<4000)resortScene.update(t*.001)
  }
- const delta=walkFrame==null?0:Math.min(.085,Math.max(0,(t-walkFrame)/1000))
+ const elapsed=walkFrame==null?0:Math.max(0,(t-walkFrame)/1000)
+ const delta=Math.min(.085,elapsed)
  if(airportTrip)airportTrip.update(delta)
  if(carTrip&&!demo)carControls.step(delta)
  walkFrame=t
@@ -2557,6 +2567,11 @@ function frame(t){
   if(circle)$('#tip').hidden=true
   X=cruise.x-dist*cos(pitch)*sin(yaw)
   Z=cruise.z-dist*cos(pitch)*cos(yaw)
+  refresh()
+ }
+ if(dmc?.active&&cruise){
+  if(demo)dmc.launch('KeyW')
+  dmc.step(Math.min(.5,elapsed),cruise,dmc.ready?0:obstacles.floorAt(cruise.x,cruise.z,on.trees))
   refresh()
  }
  if(settling)refresh()
@@ -2683,7 +2698,7 @@ function approachFrame(f,t){
  refresh()
 }
 function fly(x,z,r,a=yaw,p=pitch){
- if(eagleActive)guide(false)
+ if(eagleActive||dmc?.active)guide(false)
  leaveGround()
  if(flying){keyboard?.stop();resetGaze()}
  releaseAltitude()
@@ -2935,13 +2950,13 @@ function pilotSettings(){
  function update(event){
   pilot.swap=swap.checked
   $('#mouseHelp').textContent=t(pilot.swap?'Правой кнопкой поворачивайте и наклоняйте карту. Левой перемещайте её.':'Левой кнопкой поворачивайте и наклоняйте карту. Правой перемещайте её.')
-  if(!touchDevice&&!eagleActive)$('#tip').textContent=t(pilot.swap?'Правая кнопка — вращение и наклон · Левая — сдвиг · Колесо — масштаб':'Левая кнопка — вращение и наклон · Правая — сдвиг · Колесо — масштаб')
+  if(!touchDevice&&!eagleActive&&!dmc?.active)$('#tip').textContent=t(pilot.swap?'Правая кнопка — вращение и наклон · Левая — сдвиг · Колесо — масштаб':'Левая кнопка — вращение и наклон · Правая — сдвиг · Колесо — масштаб')
   pilot.lean=power.valueAsNumber/100
   pilot.kph=speed.valueAsNumber
   if(!modes?.ground&&!eagleActive){
    if(flying&&airMode==='drone')heliKph=pilot.kph
    else if(flying&&airMode==='quad')quadKph=pilot.kph
-   else flightKph=pilot.kph
+   else if(!flying||airMode!=='delorean')flightKph=pilot.kph
   }
   $('#speedLimit').textContent=speedText(pilot.kph)
   $('#throttle strong').textContent=pilot.kph
@@ -3206,7 +3221,7 @@ function menu(){
  clock.oninput=()=>{time=+clock.value/60;changeLighting(true,true)}
  document.querySelectorAll('[data-hour]').forEach(el=>el.onclick=()=>{if(time!==+el.dataset.hour){time=+el.dataset.hour;changeLighting()}})
  $('#home').onclick=()=>{
- if(eagleActive)guide(false)
+ if(eagleActive||dmc?.active)guide(false)
  leaveGround()
   const offset=cam.position.y-focusHeight()-zoomLift(dist)-armLength(dist)*Math.tan(PI/8)/Math.tan(cam.fov*PI/360)*sin(pitch)
   const fov=cam.fov
@@ -3819,14 +3834,15 @@ function signalButton(mode){
  const b=$('#flightGuide [data-key=KeyC]')
  b.style.display=animals[mode]||mode==='woodpecker'?'none':''
  lampIcon??=b.querySelector('svg').innerHTML
- const key=mode==='niva'||mode==='moto'?'horn':mode
+ const key=mode==='delorean'||mode==='niva'||mode==='moto'?'horn':mode
  const spec=signals[key]
  b.dataset.signal=key||''
  b.querySelector('svg').innerHTML=spec?'<path d="'+spec[1]+'" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/>':lampIcon
  beam(false)
 }
 function signal(){
- if(groundMode==='niva'||groundMode==='moto')sound.signal('horn',groundMode==='moto'?1.25:1)
+ if(dmc?.active)sound.signal('horn',.95)
+ else if(groundMode==='niva'||groundMode==='moto')sound.signal('horn',groundMode==='moto'?1.25:1)
  else if(groundMode==='bike')sound.signal('bell')
  else if(eagleActive){if(birdKey!=='woodpecker')sound.signal('eagle')}
  else if(flying&&airMode==='plane')tripView.flare()
@@ -3858,7 +3874,13 @@ function highlightTrip(id){
 }
 let airMode='plane',heliKph=100,quadKph=100
 function guide(active){
- if(!active)tripView.stop(cam)
+ if(!active){
+  tripView.stop(cam)
+  if(dmc?.active){
+   dmc.exit(cam);modes.select('drone')
+   $('#tip').hidden=true;$('#tip').textContent=previousTip
+  }
+ }
  if(eagleActive&&!active){
   $('#flightGuide [data-key=KeyF]').setAttribute('aria-label','F · '+t('Снизиться'))
   eagle.exit();eagleActive=false;modes.select('drone')
@@ -3896,7 +3918,7 @@ function guide(active){
  resetSpeed()
  $('#cameraPad').classList.toggle('guided',active);refresh()
  droneButton.setAttribute('aria-pressed',String(active))
- droneButton.setAttribute('aria-label',t(active?(airMode==='plane'?'Самолёт':airMode==='quad'?'Квадрокоптер':'Вертолёт Ка-62'):'Передвижение'))
+ droneButton.setAttribute('aria-label',t(active?(airMode==='delorean'?'DeLorean DMC-12':airMode==='plane'?'Самолёт':airMode==='quad'?'Квадрокоптер':'Вертолёт Ка-62'):'Передвижение'))
  if(!active){keyboard?.stop();beam(false)}
  window.dispatchEvent(new Event("resize"))
 }
@@ -3915,6 +3937,7 @@ function tripChoices(){
     const id=button.dataset.trip,canvas=document.createElement('canvas')
     canvas.width=264;canvas.height=159;canvas.setAttribute('aria-hidden','true')
     if(id==='eagle'||id==='redEagle')birdFor(id).portrait(m=>preview(gl,m,canvas))
+    else if(id==='delorean')dmc.preview(m=>preview(gl,m,canvas))
     else{
      const model=traveller(id)
      preview(gl,model,canvas)
@@ -3997,10 +4020,10 @@ async function travel(id,landing){
  leaveGround()
  if(landing){X=landing.X;Z=landing.Z;yaw=landing.yaw}
  const bird=['eagle','redEagle','woodpecker'].includes(id)
- const original=bird?cam.clone():null
+ const original=bird||id==='delorean'?cam.clone():null
  const launchPoint=id==='woodpecker'?[clamp(X,-11000,6600),0,clamp(Z,-7100,6050)]:null
  if(launchPoint)launchPoint[1]=obstacles.floorAt(launchPoint[0],launchPoint[2],on.trees)+5
- if(bird||['drone','quad','plane'].includes(id)){
+ if(bird||['drone','quad','plane','delorean'].includes(id)){
   airMode=bird?'eagle':id
   guide(true)
   if(id==='drone'||id==='quad'){
@@ -4008,6 +4031,18 @@ async function travel(id,landing){
    speed.max=quad?200:300;speed.value=quad?quadKph:heliKph
    cruise.returning=margin(cruise.x,cruise.z)<cloudBand(false,speed.valueAsNumber)
    speed.dispatchEvent(new Event('input',{bubbles:true}))
+  }
+  if(flying&&id==='delorean'){
+   modes.select(id)
+   cruise=dmc.enter(original)
+   yaw=cruise.yaw;dist=70;pitch=.28;chosen=-1;$('#card').hidden=true
+   X=cruise.x-dist*cos(pitch)*sin(yaw);Z=cruise.z-dist*cos(pitch)*cos(yaw)
+   const speed=$('#flightSpeed')
+   speed.min=10;speed.step=10;speed.max=220;speed.value=140;speed.dataset.fixedStep='true'
+   speed.dispatchEvent(new Event('input',{bubbles:true}))
+   previousTip=$('#tip').textContent
+   $('#tip').textContent='После открытия дверей нажмите W или ↑ для взлёта'
+   $('#tip').hidden=false
   }
   if(flying&&bird){
    birdKey=id;eagle=birdFor(id)
@@ -4151,6 +4186,7 @@ function idleFrame(t){
    if(eagle.statue)eagle.launch('KeyW')
    if(!eagle.airborne)return
   }
+  if(dmc?.active&&!dmc.ready)return
   if(demo.auto&&dt){
    const ground=modes.ground
    const cmd=ground?demo.auto(dt,X,Z,yaw,pilot.kph):demo.auto(dt,cruise,yaw,pilot.kph,height)
@@ -4360,16 +4396,24 @@ function interact(){
    write(view){({X,Z,dist,yaw,pitch}=view);bound()}
   }
  }
- modes=movement(world,{drone,eagle:()=>({move:input=>eagle.move(input)}),ground:w=>walk(w,null)})
+ modes=movement(world,{drone,delorean:w=>{
+  const flight=drone(w)
+  return {move(input){
+   if(!dmc.ready||!input.dt)return
+   const turn=clamp(input.turn-input.right,-input.dt,input.dt)
+   flight.move({...input,right:0,turn,velocity:[-turn/input.dt,...input.velocity.slice(1)],target:[-turn/input.dt,...input.target.slice(1)]})
+  }}
+ },eagle:()=>({move:input=>eagle.move(input)}),ground:w=>walk(w,null)})
  keyboard=keyboardNavigation({$,cv,modes,attitude,refresh,
   eagleWaiting:()=>eagleActive&&eagle.statue&&!eagle.arriving,
   mapPan(dx,dy){const scale=innerHeight*.63;pan(dx*scale,dy*scale)},
-  flying:()=>flying,plane:()=>flying&&airMode==='plane',returning:()=>flying&&(airMode==='drone'||airMode==='quad')&&cruise?.returning,riding:()=>!!rider,walking:()=>groundMode==="walk",
+  flying:()=>flying,plane:()=>flying&&airMode==='plane',returning:()=>flying&&(airMode==='drone'||airMode==='quad'||airMode==='delorean')&&cruise?.returning,riding:()=>!!rider,walking:()=>groundMode==="walk",
   busy:()=>flight||demo||(glide&&!glide.rotation),wake,signal,canSignal:()=>!!rider,
   begin(code){
    carControls?.stop()
    if(airportTrip?.trip)airportTrip.stop()
    if(groundMode==="walk"){horn?.wake();passerbySpeech?.wake()}
+   if(dmc?.active&&dmc.launch(code))$('#tip').hidden=true
    if(eagleActive){
     if(eagle.launch(code))$('#tip').hidden=true
    }
