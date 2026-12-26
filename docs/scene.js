@@ -549,7 +549,7 @@ function bridgeGround(x,z){
  return bed
 }
 function overBridge(x,z){return !!riverDecks?.at(x,z,2)}
-import {landscape} from './landscape.js?v=551'
+import {landscape} from './landscape.js?v=552'
 import {pedestrians} from './pedestrians.js?v=369'
 import {busDistrict,fleetYard,yardView,insideFleetYard,inspectionBays,prepareBusDistrict} from './bus-yard.js?v=351'
 import {boulevardPair} from './boulevardPair.js?v=6'
@@ -557,7 +557,7 @@ import {vehicles as createVehicles} from './vehicles.js?v=384'
 import {createParking} from './parking.js?v=379'
 let parking
 import {ikarusRoute,ikarusDisplay,ikarusTrip,ikarusStopSign,ikarusKey} from './ikarus.js?v=2'
-import {trafficPlan,signalLights} from './junctions.js?v=551'
+import {trafficPlan,signalLights} from './junctions.js?v=552'
 let trafficControl,signalUpdate,routeSign
 import conflicts from './conflicts.js?v=10'
 import {trafficRoutes,demand} from './traffic.js?v=29'
@@ -1057,10 +1057,10 @@ function graphicsSettings(){
   save()
  }
 }
-import {roadPainter} from './road-paint.js?v=551'
+import {roadPainter} from './road-paint.js?v=552'
 let streetsByPath=new Map(),detailMaps
 // Two camera-centred texture levels share the relief, lighting and snow shader.
-import {roadStream} from './road-stream.js?v=551'
+import {roadStream} from './road-stream.js?v=552'
 let streamRoad
 function roadDetail(mat){
  const levels=(touchDevice?[3200,384,112]:[384,112]).map((span,i)=>({
@@ -5455,6 +5455,11 @@ async function start(){
   const j=i-i%2
   return hypot(trees[j]-1612,trees[j+1]-1872)>23
  })
+ // Деревья у западного подъезда к теплицам.
+ city.trees.push(-6102,-5125,-6108,-5107,-6111,-5088,-6118,-5067,
+  -6123,-5047,-6125,-5022,-6129,-5003,-6133,-4985,-6140,-4967,
+  -6145,-4948,-6152,-4926,-6159,-4901,-6164,-4889,-6167,-4867,
+  -6045,-4996,-5993,-4963,-5968,-4955,-5909,-4890,-5914,-4874)
  // Рощи между прудом и Подкумком. Сохраняем просветы у развилок.
  city.trees.push(
   -1402,-4037,-1391,-4056,-1352,-4050,-1333,-4038,-1320,-4027,
