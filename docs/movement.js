@@ -17,6 +17,7 @@ export function movement(world,factories){
   get road(){return active.road},
   follow:()=>active.follow?.(),
   get lift(){return active.lift??0},
+  get canJump(){return active.canJump===true},
   jump:()=>active.jump?.(),
   tick:dt=>active.tick?.(dt),
   move:input=>active.move(input),
@@ -109,7 +110,7 @@ export function keyboardNavigation({$,cv,modes,attitude,refresh,mapPan,eagleWait
   if(code==='KeyV'&&eagleWaiting()&&!e.repeat){
    e.preventDefault();wake();begin(code);return
   }
-  if(walking()&&(code==='KeyR'||code==='Space')){
+  if((walking()&&(code==='KeyR'||code==='Space'))||(modes.canJump&&code==='Space')){
    if(code==='Space'&&e.target.closest?.('button')&&!pad.contains(e.target))return
    e.preventDefault()
    if(!e.repeat)code==='KeyR'?toggleRun():modes.jump()

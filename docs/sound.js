@@ -5,7 +5,7 @@ const unit=v=>max(0,min(1,v))
 const channels=[
  ['master','Звук',45],['radio','Радио',35],['dispatch','Переговоры',60],['cars','Машины',55],['horn','Клаксон',65],['bell','Велосипедный звонок',60],['wind','Ветер',42],
  ['eagle','Крик орла',45],['rotor','Винты вертолёта',48],['jet','Двигатель самолёта',45],
- ['moto','Мотоцикл',48],['bike','Велосипед',50],['steps','Шаги',60],['birds','Птицы в парке',24]
+ ['moto','Мотоцикл',48],['bike','Велосипед',50],['steps','Шаги',60],['hooves','Стук копыт',65],['whinny','Ржание коня',65],['birds','Птицы в парке',24]
 ]
 
 export function nearbyCars(fleet,pos,yaw,alt){
@@ -104,7 +104,7 @@ export function citySound($){
   return buffers.get(file)
  }
  function play(id,amount,rate=1,pan=0){
-  const oneshot=id==='dispatch'||id==='eagle'||id==='horn'||id==='bell'
+  const oneshot=id==='whinny'||id==='dispatch'||id==='eagle'||id==='horn'||id==='bell'
   let v=voices.get(id)
   const target=amount*level(id)
   if(!v&&target>.001){
@@ -142,6 +142,32 @@ export function citySound($){
   ease(v.src.playbackRate,rate)
   if(v.stereo)ease(v.stereo.pan,pan)
  }
+ // Cache short resonant clops. Timing comes from the legs, never a loop or timer.
+ const clops=new Map()
+ function hoof(leg,kph,landing=false){
+  if(ctx?.state!=='running'||!shown||document.hidden||!level('master')||!level('hooves'))return
+  const hard=kph===30||landing,trot=kph===18
+  const key=(hard?4:trot?2:0)+(leg<2?1:0)
+  if(!clops.has(key)){
+   const rate=ctx.sampleRate,b=ctx.createBuffer(1,Math.ceil(rate*.17),rate)
+   const samples=b.getChannelData(0),f=(hard?115:trot?164:142)*(leg<2?1.12:.94)
+   for(let i=0;i<samples.length;i++){
+    const t=i/rate,w=2*Math.PI*f*t,noise=Math.random()*2-1
+    const thud=sin(w)*Math.exp(-t*36)*(hard?.64:.4)
+    const shell=(sin(w*4.3)+.53*sin(w*7.1))*Math.exp(-t*(trot?89:115))
+    const grain=noise*(.39*Math.exp(-t*164)+.07*Math.exp(-t*34))
+    samples[i]=(thud+.35*shell+grain)*min(1,t*2800)
+   }
+   clops.set(key,b)
+  }
+  const src=ctx.createBufferSource(),gain=ctx.createGain()
+  src.buffer=clops.get(key)
+  src.playbackRate.value=.965+Math.random()*.07
+  gain.gain.value=level('hooves')*(landing?1:hard?.76:trot?.62:.49)*(leg<2?1:.86)
+  src.connect(gain).connect(output)
+  src.start(ctx.currentTime+(leg%2?.021:0))
+  src.onended=()=>{src.disconnect();gain.disconnect()}
+ }
  let pending
  function fire(){
   const {id,rate,until}=pending
@@ -154,7 +180,7 @@ export function citySound($){
   play(id,id==='horn'?1:.85,rate)
  }
  return {
-  visibility,
+  visibility,hoof,
   get audible(){return level('master')>0},
   bindRadioVolume(input,output){
    radioVolume=value=>{
@@ -222,9 +248,11 @@ export function citySound($){
     voices.get('radio').src.stop()
     voices.delete('radio')
    }
-   const signal=mode==='delorean'||mode==='niva'||mode==='moto'?'horn':mode==='bike'?'bell':mode==='eagle'?'eagle':null
+   const signal=mode==='delorean'||mode==='niva'||mode==='moto'?'horn':mode==='bike'?'bell':(mode==='horse'||mode==='gunn')?'whinny':mode==='eagle'?'eagle':null
    if(pending?.id!==signal)pending=null
    if(pending)fire()
+   if(signal==='whinny'&&level('master')&&level('whinny'))sample('whinny')
+   else if(voices.has('whinny')){voices.get('whinny').src.stop();voices.delete('whinny')}
    if((signal==='horn'||signal==='bell')&&level('master')&&level(signal))sample(signal)
    else if(signal!=='horn'&&voices.has('horn')){voices.get('horn').src.stop();voices.delete('horn')}
    if(!level('master')){

@@ -8,27 +8,23 @@ export function instruments(panel){
  const flight=speed.querySelector('.flightReadout'),title=speed.querySelector('.speedTitle')
  const reference=dial.querySelector('.reference'),value=dial.querySelector('strong')
  const secondary=dial.querySelector('.secondary')
- let agl=false,last
+ let agl=true,last
  function write(el,text){
   if(el.textContent!==text)el.textContent=text
  }
  function showHeight(){
   const {mode,position,ground}=last
-  const air=mode==='plane'||mode==='drone'||mode==='quad'||mode==='delorean'||scenic(mode)
-  const {sea,agl:above}=air?altitude(position,ground):{sea:Math.round(position.y+datum),agl:0}
-  const local=air&&agl
-  if(dial.disabled===air)dial.disabled=!air
+  const {sea,agl:above}=altitude(position,ground)
+  const local=agl
+  dial.disabled=false
   if(dial.getAttribute('aria-pressed')!==String(local))dial.setAttribute('aria-pressed',String(local))
   const label=t(local?'Над землёй':'Над уровнем моря')
   write(reference,label)
   write(value,(local?above:sea).toLocaleString())
-  if(air){
+  {
    const action=t(local?'Показать высоту над уровнем моря':'Показать высоту над землёй')
    if(dial.getAttribute('aria-label')!==action)dial.setAttribute('aria-label',action)
    write(secondary,t(local?'Над уровнем моря':'Над землёй')+' · '+distance(local?sea:above,'м'))
-  }else{
-   if(dial.hasAttribute('aria-label'))dial.removeAttribute('aria-label')
-   write(secondary,t(mode==='niva'||mode==='moto'||mode==='bike'?'Высота дороги':'Высота местности'))
   }
  }
  dial.onclick=()=>{agl=!agl;showHeight()}
@@ -36,7 +32,7 @@ export function instruments(panel){
   last=state
   const {mode,speed:kph,limit,vertical,yaw,position}=state
   const air=mode==='plane'||mode==='drone'||mode==='quad'||mode==='delorean'||scenic(mode)
-  write(title,t(air?'Путевая скорость':'Скорость'))
+  write(title,t(mode==='gunn'?({6:'Шаг',18:'Рысь',30:'Галоп'}[limit]||'Шаг'):'Скорость'))
   write(digits,String(Math.round(kph)))
   write(limitLabel,speedLimit(limit))
   speed.style.setProperty('--fill',Math.min(100,100*kph/limit)+'%')

@@ -58,7 +58,7 @@ function needle(ctx,x,value,maximum,color,limit){
 
 export function carCluster(panel,button,focus){
  const storageKey='kislovodsk.speedDisplay'
- const actions={compact:'Показать приборную панель',full:'Скрыть спидометр',off:'Показать скорость'}
+ const actions={classic:'Показать компактный спидометр',compact:'Показать приборную панель',full:'Скрыть спидометр',off:'Показать скорость'}
  const velocity=panel.querySelector('.velocity')
  let mode='compact'
  try{
@@ -77,7 +77,7 @@ export function carCluster(panel,button,focus){
   focus()
  }
  display()
- button.onclick=()=>change(mode==='compact'?'full':mode==='full'?'off':'compact')
+ button.onclick=()=>change(mode==='compact'?'full':mode==='full'?'off':mode==='off'?'classic':'compact')
  velocity.onclick=()=>change(mode==='full'?'compact':'full')
 
  const canvas=panel.querySelector('canvas')
@@ -103,7 +103,7 @@ export function carCluster(panel,button,focus){
   previous=''
  }
  return ({speed,limit,maximum,ground,steering,reverse,trip,slope,route,street})=>{
-  if(mode==='off')return
+  if(mode==='off'||mode==='classic')return
   const kph=Math.round(speed)
   write('speed',String(kph))
   if(mode==='compact'){

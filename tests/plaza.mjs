@@ -2,9 +2,12 @@ import assert from 'node:assert/strict'
 import * as T from '../docs/three.module.min.js'
 import {plaza} from '../docs/plaza.js'
 import {clearance} from '../docs/clearance.js'
+import {timeCar} from '../docs/dmc-flight.js'
 
 // Only the geometry is needed here. Signs and lamp textures are painted in Chrome.
-const paint={fillText(){},fillRect(){},createRadialGradient:()=>({addColorStop(){}})}
+const gradient=()=>({addColorStop(){}})
+const paint={fillText(){},fillRect(){},scale(){},arc(){},beginPath(){},fill(){},lineTo(){},moveTo(){},stroke(){},
+ createRadialGradient:gradient,createLinearGradient:gradient}
 globalThis.document={createElement:()=>({getContext:()=>paint})}
 const scene=new T.Scene()
 const resort=plaza(scene)
@@ -26,6 +29,35 @@ for(const wing of [10,94]){
 }
 assert.equal(at(52,-35),20)
 assert.ok(at(52,23)<29,'camera lifted above a clear courtyard')
+const roofPad=resort.roofApproach
+assert.ok(Math.abs(resort.roofSurface(roofPad.x,roofPad.z,roofPad.yaw)-roofPad.y)<.01)
+const car=timeCar(scene,{x:0,y:12,z:0,yaw:0},()=>12)
+const flight=car.enter(new T.PerspectiveCamera(),roofPad,terrain.swept)
+const approachPoints=[[65,-10],[80,7],[91,40]]
+let checkpoint=0
+for(let frame=0;frame<800&&car.routePhase!=='landed';frame++){
+ car.step(.1,flight,20)
+ const next=approachPoints[checkpoint]
+ if(!next)continue
+ const local=resort.site.worldToLocal(new T.Vector3(flight.x,flight.y,flight.z))
+ if(Math.hypot(local.x-next[0],local.z-next[1])<2)checkpoint++
+}
+assert.equal(checkpoint,approachPoints.length,'approach visits avenue, sign and final alignment in order')
+assert.equal(car.routePhase,'landed')
+assert.equal(flight.yaw,resort.site.rotation.y+Math.PI,'headlights face the office windows')
+const roofEdge=resort.site.localToWorld(new T.Vector3(103.5,24.64,41))
+assert.equal(resort.roofSurface(roofEdge.x,roofEdge.z,-.262),null)
+const rooftopEquipment=resort.site.localToWorld(new T.Vector3(97,24.64,28))
+assert.equal(resort.roofSurface(rooftopEquipment.x,rooftopEquipment.z,-.262),null)
+// The touchdown and each side of the car have an unobstructed roof deck below.
+for(const offset of [[0,0],[-2.4,-1.6],[2.4,-1.6],[-2.4,1.6],[2.4,1.6]]){
+ const p=resort.site.worldToLocal(resort.roofLanding.clone())
+ p.x+=offset[0];p.z+=offset[1]
+ const top=resort.site.localToWorld(p).add(new T.Vector3(0,30,0))
+ const ray=new T.Raycaster(top,new T.Vector3(0,-1,0))
+ const hit=ray.intersectObject(resort.house,true)[0]
+ assert.ok(Math.abs(hit.point.y-resort.roofLanding.y)<1e-4,'landing area must be a clear, level deck')
+}
 let prev=at(-36,30)
 for(let u=-36;u<=32;u+=.1){
  const y=at(u,30)

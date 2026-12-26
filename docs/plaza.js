@@ -54,7 +54,10 @@ export function plaza(scene){
   for(const dir of [-1,1]){
    const a=x+10*dir
    for(const [y,h,t,c] of [[.18,.72,.25,shadow],[.56,.08,.31,sand],[23.48,.15,.35,sand],[24.97,.08,.53,slate]]){
-    box(a,y,33.5,t,h,67,c)
+    if(side<0&&dir<0&&y===24.97){
+     box(a,y,25.2,t,h,50.4,c)
+     box(a,y,65,t,h,4,c)
+    }else box(a,y,33.5,t,h,67,c)
    }
    for(let n=0;n<=10;n++){
     const z=n===10?66.67:.26+6.62*n
@@ -96,6 +99,7 @@ export function plaza(scene){
   }
   // Roof service equipment: independent fans and screened stair cores.
   for(let n=0;n<4;n++){
+   if(side<0&&n>=2)continue
    const z=22+6*n
    round(x+3,25.7,z,1.02,.13,steel)
    round(x+3,25.78,z,.82,.052,charcoal)
@@ -103,7 +107,7 @@ export function plaza(scene){
    for(let i=0;i<5;i++)box(x+3.63,24.85+i*.13,z,.06,.057,1.41,slate)
    box(x+1.55,24.89,z,2.7,.34,.39,slate)
   }
-  for(const j of [-6,-2,2,6]){
+  for(const j of side<0?[]:[-6,-2,2,6]){
    box(x+j,26.16,50.9,2.69,1.98,.21,charcoal)
    for(let k=0;k<9;k++)box(x+j,25.34+k*.2,50.74,2.63,.065,.2,slate)
   }
@@ -114,7 +118,10 @@ export function plaza(scene){
   box(x,24.55,33.5,19.5,.18,66.4,'#bbaea4')
   for(let dir of [-1,1]){
    let a=x+dir*10
-   box(a,24.6,33.5,.4,.7,67,white)
+   if(side<0&&dir<0){
+    box(a,24.6,25.2,.4,.7,50.4,white)
+    box(a,24.6,65,.4,.7,4,white)
+   }else box(a,24.6,33.5,.4,.7,67,white)
    box(a,22.94,33.5,.27,.25,67,white)
    for(let j=0;j<20;j++){
     let z=1.92+j*3.31+(j%2?-.32:.32)
@@ -159,30 +166,145 @@ export function plaza(scene){
   }
   // Projecting glazed stairwells with terracotta cladding.
   const a=x+side*12.7
-  wall(a,56.9,8.4,28.2,12.2,terra)
+  wall(a,56.9,8.4,side<0?24.5:28.2,12.2,terra)
   box(a,28.22,56.9,8.7,.32,12.5,'#c7b9ac')
-  wall(a+side*4.22,56.8,.26,28.15,5,glass,0)
-  add(pane,a,14,50.69,4.6,28,.32,glass,3)
+  wall(a+side*4.22,56.8,.26,side<0?24.5:28.15,5,glass,0)
+  add(pane,a,side<0?12.25:14,50.69,4.6,side<0?24.5:28,.32,glass,3)
   for(let dir of [-1,1]){
    const b=a+dir*3.19
-   box(b,14.05,50.74,1.66,28.1,.19,oxide)
-   box(b+dir*.85,14.05,50.58,.14,28.1,.29,white)
-   for(let n=1;n<32;n++)box(b,n*.875,50.63,1.65,.024,.062,bronze)
+   box(b,side<0?12.25:14.05,50.74,1.66,side<0?24.5:28.1,.19,oxide)
+   box(b+dir*.85,side<0?12.25:14.05,50.58,.14,side<0?24.5:28.1,.29,white)
+   for(let n=1;n<(side<0?28:32);n++)box(b,n*.875,50.63,1.65,.024,.062,bronze)
   }
   for(let j=-2;j<=2;j++){
-   box(a+j*1.12,14,50.47,.085,28,.13,white)
-   box(a+side*4.45,14,56.8+j*1.18,.1,28,.09,white)
+   box(a+j*1.12,side<0?12.25:14,50.47,.085,side<0?24.5:28,.13,white)
+   box(a+side*4.45,side<0?12.25:14,56.8+j*1.18,.1,side<0?24.5:28,.09,white)
   }
   for(let f=0;f<=8;f++){
    box(a,f*3.5,56.9,8.61,.19,12.63,white)
    box(a+side*4.48,f*3.5,56.9,.13,.16,5.1,white)
   }
-  box(x,26.26,56.9,18,3.54,11.9,terra)
+  if(side<0){
+   // The roof office replaces the solid service enclosure on wing A.
+   box(x,24.76,56.9,18,.24,11.9,'#d7c6a9')
+   box(x,26.35,62.76,18,3.05,.18,'#e7ded0')
+   for(const edge of [-1,1])box(x+edge*8.92,26.35,56.9,.18,3.05,11.9,'#e7ded0')
+   box(x,28.04,50.96,18,.32,.25,terra)
+   box(x,24.91,50.96,18,.36,.25,terra)
+   for(const j of [-9,-7,-5,-3,-1,1,3,5,7,9])box(x+j,26.34,50.94,.09,2.7,.18,steel)
+   // The door is centred at the location marked on the roof photograph.
+   box(x-1,26.13,50.83,1.35,2.58,.12,'#40535b')
+   box(x-.46,26.08,50.72,.07,.29,.07,'#d7bb79')
+   const label=document.createElement('canvas');label.width=512;label.height=128
+   const context=label.getContext('2d')
+   context.fillStyle='#eee3ce';context.fillRect(0,0,512,128)
+   context.fillStyle='#39352d';context.textAlign='center';context.font='bold 76px Arial, sans-serif'
+   context.fillText('IT отдел',256,90)
+   const texture=new T.CanvasTexture(label);texture.colorSpace=T.SRGBColorSpace
+   const sign=new T.Mesh(new T.PlaneGeometry(1.55,.39),new T.MeshBasicMaterial({map:texture,side:T.DoubleSide}))
+   sign.position.set(x-1,27.7,50.78);sign.rotation.y=Math.PI;house.add(sign)
+   // Furniture and people are visible through a lightly tinted glass facade.
+   const windowMaterial=new T.MeshBasicMaterial({color:'#b8d5dc',transparent:true,opacity:.18,side:T.DoubleSide,depthWrite:false})
+   const glassFront=new T.Mesh(new T.PlaneGeometry(17.8,2.64),windowMaterial)
+   glassFront.position.set(x,26.35,50.98);house.add(glassFront)
+   parent=close
+   // Lounge to the left when approaching the entrance from the roof.
+   box(x+5.4,25.25,54.1,3.4,.65,1.3,'#bca98e')
+   box(x+5.4,25.83,53.55,3.4,.9,.28,'#bca98e')
+   box(x+5.4,25.17,55.4,1.35,.17,.7,'#8a6c4a')
+   for(const j of [-.5,.5])box(x+5.4+j,24.98,55.4,.08,.35,.08,steel)
+   box(x+5.4,26.35,60.98,3.5,1.95,.13,'#20272d')
+   box(x+5.4,26.35,60.88,3.25,1.7,.04,'#648da3')
+   box(x+5.4,25.95,60.85,3.25,.25,.03,'#475e48')
+   box(x+5.4,25.52,54.15,.53,.74,.3,'#526579')
+   add(ball,x+5.4,26.06,54.15,.38,.43,.38,'#d4aa8d')
+   box(x+5.4,25.64,54.5,.42,.12,.5,'#526579')
+   box(x+5.4,25.66,54.8,.24,.08,.14,'#30353a')
+   // Three desks, monitors and seated staff on the right of the entrance.
+   for(const j of [-7,-4.8,-2.6]){
+    box(x+j,25.49,54.3,1.7,.11,.8,'#aa8d69')
+    for(const a of [-.7,.7])box(x+j+a,25.1,54.3,.07,.75,.7,steel)
+    box(x+j,25.97,54.42,.82,.52,.08,'#273b48')
+    box(x+j,25.96,54.36,.71,.4,.02,'#8fb8c8')
+    box(x+j,25.3,55.55,.6,.1,.6,'#53565a')
+    box(x+j,25.68,55.55,.5,.75,.3,'#617888')
+    add(ball,x+j,26.26,55.48,.38,.43,.38,'#d4aa8d')
+    box(x+j,25.62,55.15,.42,.12,.7,'#617888')
+   }
+   // A separate glazed meeting room occupies the top of the adjoining wing.
+   box(a,24.76,56.9,8.4,.24,11.9,'#d7c6a9')
+   box(a,26.33,62.7,8.4,2.95,.16,'#e7ded0')
+   const partitionX=a+4.12
+   box(partitionX,26.33,53.8,.16,2.95,5.8,'#e7ded0')
+   box(partitionX,26.33,60.4,.16,2.95,4.6,'#e7ded0')
+   box(partitionX,27.56,57.4,.16,.49,1.4,'#e7ded0')
+   for(const z of [56.7,58.1])box(partitionX,26, z,.23,2.3,.09,'#896d52')
+   box(partitionX,27.16,57.4,.23,.09,1.49,'#896d52')
+   rotated(partitionX-.57,25.98,57.86,1.24,2.2,.07,'#b79b7c',-.4)
+   box(partitionX-1.05,25.86,57.62,.14,.07,.15,steel)
+   box(a,28.04,50.76,8.4,.32,.2,terra)
+   box(a,24.9,50.76,8.4,.34,.2,terra)
+   for(const j of [-4,-2,0,2,4])box(a+j,26.35,50.72,.09,2.65,.14,steel)
+   const managerGlass=new T.Mesh(new T.PlaneGeometry(8.15,2.65),windowMaterial)
+   managerGlass.position.set(a,26.35,50.8);house.add(managerGlass)
+   const sideGlass=new T.Mesh(new T.PlaneGeometry(11.7,2.65),windowMaterial)
+   sideGlass.position.set(a-4.1,26.35,56.9);sideGlass.rotation.y=Math.PI/2;house.add(sideGlass)
+   for(const z of [51,53,55,57,59,61,62.7])box(a-4.12,26.35,z,.12,2.65,.09,steel)
+   // The two tops meet at z=58.725, with the chair at the far end.
+   box(a,25.5,56.5875,1.45,.12,4.275,'#9b7952')
+   for(const j of [-1.4,1.4])box(a,25.12,56.3+j,1.2,.7,.12,steel)
+   for(const j of [-1.35,0,1.35])for(const side of [-1,1]){
+    box(a+side*1.25,25.19,56.3+j,.56,.14,.56,'#746a5d')
+    box(a+side*1.49,25.54,56.3+j,.12,.62,.56,'#746a5d')
+   }
+   box(a,25.5,59.2,2.05,.12,.95,'#9b7952')
+   for(const dx of [-.85,.85])box(a+dx,25.14,59.2,.17,.6,.78,'#806144')
+   box(a+.62,25.64,59.25,.44,.12,.24,steel)
+   box(a+.62,25.83,59.25,.08,.28,.08,steel)
+   box(a+.62,26.07,59.25,.7,.43,.075,'#273b48')
+   box(a+.62,26.07,59.3,.63,.36,.025,'#82aab9')
+   round(a,24.91,60.48,.76,.16,steel)
+   round(a,25.09,60.48,.09,.3,steel)
+   box(a,25.28,60.48,.68,.17,.67,'#494c50')
+   box(a,25.79,60.78,.74,.91,.16,'#494c50')
+   for(const dx of [-.36,.36])box(a+dx,25.49,60.48,.09,.09,.48,'#494c50')
+   // Open shelves face into the room from behind the chair.
+   box(a,26.15,62.43,3.85,2.5,.11,'#8a6c4a')
+   for(const dx of [-1.9,-.65,.65,1.9])box(a+dx,26.15,62.16,.09,2.5,.48,'#8a6c4a')
+   for(const y of [24.94,25.59,26.24,26.86,27.39])box(a,y,62.16,3.9,.09,.52,'#9b7952')
+   const bookColors=['#687d78','#a57054','#6a7485','#b4a07d','#7b6c71']
+   for(const y of [25.64,26.29])for(const dx of [-1.65,.88])for(let i=0;i<5;i++){
+    const height=.26+.045*(i%3)
+    box(a+dx+i*.17,y+height/2,62.05,.14,height,.26,bookColors[i])
+   }
+   for(const [dx,y] of [[-.31,26.52],[.3,26.54],[.02,27.11]]){
+    box(a+dx,y,62.05,.43,.33,.06,'#ad8b59')
+    box(a+dx,y,62.01,.36,.26,.02,'#f3ead4')
+    for(let i=0;i<3;i++)box(a+dx,y+.055-i*.04,61.996,.22,.009,.009,'#8b7c66')
+   }
+   // Roof garden sits to the left of the path, clear of the landing pad.
+   box(x+5.5,24.77,44,6.1,.18,7.2,'#d5c7ac')
+   round(x+5.5,25.48,44,.12,1.5,steel)
+   round(x+5.5,25.47,44,1.8,.12,'#b59a72')
+   round(x+5.5,26.15,44,.065,2.85,steel)
+   add(cone,x+5.5,27.7,44,4.2,.65,4.2,'#f2e7d4')
+   for(const [dx,dz] of [[-1.55,0],[1.55,0],[0,-1.55],[0,1.55]]){
+    box(x+5.5+dx,25.12,44+dz,.66,.14,.66,'#83725f')
+    box(x+5.5+dx,24.91,44+dz,.48,.42,.48,steel)
+   }
+   for(const z of [40.5,47.5]){
+    box(x+7.7,25.1,z,1.8,.16,.55,'#947b5a')
+    box(x+7.7,25.5,z+.2,1.8,.7,.14,'#947b5a')
+    box(x+3.1,25.04,z,1.2,.65,.65,'#c4b598')
+    for(let i=-1;i<=1;i++)add(ball,x+3.1+i*.36,25.62,z,.55,.66,.55,'#6d8b54')
+   }
+   parent=house
+  }else box(x,26.26,56.9,18,3.54,11.9,terra)
   box(x,28.19,56.9,18.3,.29,12.2,'#c7b9ac')
   box(x-side*3,26.29,63.4,12,3.52,4.6,terra)
   box(x-side*3,28.2,63.4,12.3,.3,4.85,'#c7b9ac')
   box(x,24.87,29,.72,.54,40,'#b1aaa0')
-  for(let j=0;j<4;j++)box(x+3,25.1,22+j*6,1.25,1.1,1.75,'#dfdcd6')
+  for(let j=0;j<(side<0?2:4);j++)box(x+3,25.1,22+j*6,1.25,1.1,1.75,'#dfdcd6')
   // A is on the pool side. Only A carries the rooftop sign.
   if(side<0){
    add(pane,x-10.4,13.4,11.8,1.28,26.8,3.4,glass,3)
@@ -568,7 +690,30 @@ export function plaza(scene){
  }
  // The modelled pedestrian entrance is missing from the city polylines.
  const entrance=[0,36].map(z=>site.localToWorld(new T.Vector3(66,.324,z)))
- return {house,site,detailView,entrance,update(on,night,buildingLight,late,winter=0){
+ // Wing A: the open deck in front of the north face of the roof enclosure.
+ const roofLanding=site.localToWorld(new T.Vector3(91,24.64,45))
+ const roofApproach={
+  ...roofLanding,
+  // Return to the avenue, turn toward the sign, then line up with the office.
+  approach:[[12,-21],[48,-14],[65,-10],[75,-11],[79,-4],[80,7],[82,21],[88,32],[91,40]]
+   .map(([x,z])=>site.localToWorld(new T.Vector3(x,0,z))),
+  yaw:site.rotation.y+Math.PI
+ }
+ const roofRay=new T.Raycaster(),roofPoint=new T.Vector3(),roofDown=new T.Vector3(0,-1,0)
+ function roofSurface(x,z,yaw){
+  roofPoint.set(x,0,z);site.worldToLocal(roofPoint)
+  if(roofPoint.x< -3||roofPoint.x>107||roofPoint.z< -3||roofPoint.z>70)return null
+  const u=Math.sin(yaw),v=Math.cos(yaw),heights=[]
+  for(const dz of [-2.4,0,2.4])for(const dx of [-1.15,0,1.15]){
+   roofRay.set(new T.Vector3(x+dz*u+dx*v,site.position.y+50,z+dz*v-dx*u),roofDown)
+   const hit=roofRay.intersectObject(house,true)[0]
+   if(!hit||hit.point.y<site.position.y+20)return null
+   heights.push(hit.point.y)
+  }
+  const low=Math.min(...heights),high=Math.max(...heights)
+  return high-low<.12?high:null
+ }
+ return {house,site,detailView,entrance,roofLanding,roofApproach,roofSurface,update(on,night,buildingLight,late,winter=0){
   snow=winter
   evening=night
   dark.value=night

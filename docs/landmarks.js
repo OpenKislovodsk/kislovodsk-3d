@@ -1,7 +1,7 @@
 import {upperSport,upperCableStation,stationGrade} from './upper-sport.js?v=1'
 import {churches} from './churches.js?v=5'
 import {landau} from './landau.js?v=1'
-import {cathedralSDF} from './plaza.js?v=41'
+import {cathedralSDF} from './plaza.js?v=571'
 const {abs,min,max,floor,cos,sin,PI,hypot,atan2}=Math
 const plaster='#fff9e9',stone='#dec094',slate='#637983',bronze='#645142',metal='#5c6765',water='#59c3cf',gold='#e6b959',leaf='#367345'
 function col(o,x,z,h,r=.35,c=plaster){

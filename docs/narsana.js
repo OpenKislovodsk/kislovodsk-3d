@@ -15,6 +15,16 @@ function stall(u,w){
  return {X:club.x+c*u-s*w,Z:club.z+s*u+c*w,yaw:Math.PI-angle}
 }
 export const saddle=stall(0,4)
+// Same local spans as the rails drawn by fence() below.
+export function railHeight(x,z){
+ for(const site of [club,tea]){
+  const dx=x-site.x,dz=z-site.z,u=Math.abs(c*dx+s*dz),w=c*dz-s*dx
+  if(site===club){
+   if((Math.abs(w)<.32&&u>1.7&&u<10.3)||(Math.abs(u-10)<.32&&w>-.3&&w<10.3))return 1.4
+  }else if(Math.abs(w-6)<.32&&u>9.7&&u<18.3)return 1.8
+ }
+ return 0
+}
 export function inLodge(x,z){
  for(const site of [club,tea]){
   const dx=x-site.x,dz=z-site.z,u=Math.abs(c*dx+s*dz),w=c*dz-s*dx

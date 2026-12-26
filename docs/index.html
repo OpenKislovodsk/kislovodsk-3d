@@ -119,12 +119,12 @@
 }
 </script>
 <script>performance.setResourceTimingBufferSize?.(1600)</script>
-<link rel="stylesheet" href="style.css?v=350"><link rel="stylesheet" href="scene.css?v=523">
+<link rel="stylesheet" href="style.css?v=350"><link rel="stylesheet" href="scene.css?v=571">
 <link rel="stylesheet" href="loader/loader.css?v=2">
 </head>
 <body>
 
-<canvas tabindex="0" aria-label="Карта Кисловодска. Самолёт летит вперёд автоматически, A и D меняют курс. На Су-27 W опускает нос, S поднимает. На вертолёте A и D поворачивают, Shift+A и Shift+D дают боковое движение. R и F меняют высоту."></canvas>
+<canvas tabindex="0" aria-label="Карта Кисловодска. Самолёт летит вперёд автоматически, S или ↓ поднимает нос, W или ↑ опускает, A и D меняют курс. На квадрокоптере и вертолёте стрелки или WASD задают движение, R и F или Page Up и Page Down меняют высоту, Q и E меняют курс."></canvas>
 <main id="cityLoad">
   <div class="landscape" aria-hidden="true"></div>
   <div class="eagle" aria-hidden="true"></div>
@@ -141,7 +141,7 @@
   </div>
   <div id="status" role="alert" hidden></div>
  <section class="keyGuide" aria-labelledby="keyTitle">
-  <div class="keyHead"><strong id="keyTitle">Управление</strong><span>Кисловодск 3D<small>v2.6.0 · <time datetime="2026-12-26">26.12.2026</time></small></span></div>
+  <div class="keyHead"><strong id="keyTitle">Управление</strong><span>Кисловодск 3D<small>v2.7.0 · <time datetime="2026-12-26">26.12.2026</time></small></span></div>
   <div class="keyRows">
    <div><kbd>Q<i>↶</i></kbd><kbd>W<b>↑</b></kbd><kbd>E<i>↷</i></kbd><kbd>R<i>↑</i></kbd><kbd>T</kbd></div>
    <div><kbd>A<b>←</b></kbd><kbd>S<b>↓</b></kbd><kbd>D<b>→</b></kbd><kbd>F<i>↓</i></kbd></div>
@@ -208,6 +208,7 @@
 <section id="graphics" hidden>
  <label for="quality">Текстуры дорог и рельефа</label>
  <select id="quality"><option value="low">Низкое качество</option><option value="medium">Среднее качество</option><option value="high" selected>Высокое качество</option></select>
+ <label class="toggle">Продолжать с последнего места<input type="checkbox" role="switch" id="resumeTrip" checked></label>
  <label class="toggle">Экономить ресурсы в движении<input type="checkbox" role="switch" id="adaptiveTrip" checked></label>
  <label for="viewRange">Дальность обзора <output id="viewValue">100%</output></label>
  <input id="viewRange" type="range" min="25" max="100" step="5" value="100">
@@ -502,7 +503,6 @@
  <div id="tripList">
  <strong>Передвижение</strong>
  <button data-trip="walk">Пешком <small>до 15 км/ч</small></button>
- <button data-trip="horse">Верхом <small>до 15 км/ч</small></button>
  <details name="travelGroup"><summary>Наземный транспорт</summary>
  <button id="chooseCar" aria-controls="garage"><span id="carLabel">Автомобиль</span><small>Выбрать ›</small></button>
  <button data-trip="bike">Велосипед · горный <small>до 30 км/ч</small></button>
@@ -513,6 +513,7 @@
  <button data-trip="redEagle">Орёл <small>Красные камни</small></button>
  <button data-trip="woodpecker">Пёстрый дятел <small>до 60 км/ч</small></button>
  <button data-trip="gunn">Вороной конь <small>Гунн · Z/X — аллюр</small></button>
+ <button data-trip="horse">Горные прогулки верхом <small>Три маршрута</small></button>
  <button data-trip="dog">Собака <small>до 30 км/ч</small></button>
  <button data-trip="cat">Кошка <small>до 24 км/ч</small></button>
  <button data-trip="squirrel">Рыжая белка <small>до 18 км/ч</small></button>
@@ -524,12 +525,13 @@
  <button data-trip="quad">Квадрокоптер <small>до 200 км/ч</small></button>
  <button data-trip="drone">Вертолёт Ка-62 <small>до 300 км/ч</small></button>
  <button data-trip="delorean">DeLorean DMC-12 <small>200 км/ч на земле · 1000 в воздухе</small></button>
+ <button data-trip="deloreanPlaza">К входу на крыше Plaza SPA</button>
  <button data-trip="plane">Самолёт Су-27 <small>до 1 235 км/ч</small></button>
  </details>
  <button data-trip="map">Вернуться к карте</button>
- <p>Параплан и шар летят вдоль Берёзовой. A и D — поворот, R и F — высота, C — автопилот, V — смена вида.</p>
+ <p>Параплан и шар летят вдоль Берёзовой. A и D — поворот, R и F — высота, C — автопилот, колесо мыши — смена вида.</p>
  <p>Выберите одну из двух скульптур. После подлёта нажмите клавишу движения, чтобы оживить орла. Без команд он кружит только после взлёта. W / ↑ / R — набор высоты, S / ↓ / Page Down — снижение. Удерживайте F для пике, отпустите для выхода. Колесо меняет дистанцию во всех режимах. Прокрутите вперёд для вида от первого лица. Зажмите кнопку мыши для обзора.</p>
- <p>Вороной конь ждёт у проката «Гунн» по дороге к Медовым водопадам. W — вперёд, S — осадить, A и D — поворот. X повышает аллюр, Z понижает. Шаг — 6 км/ч, рысь — 18, галоп — 30. Колесо мыши приближает камеру до вида из седла.</p>
+ <p>Вороной конь ждёт у проката «Гунн» по дороге к Медовым водопадам. W — вперёд, S — осадить, A и D — поворот. X повышает аллюр, Z понижает. Шаг — 6 км/ч, рысь — 18, галоп — 30. Пробел — прыжок через ограду, C — ржание. Колесо мыши приближает камеру до вида из седла.</p>
  <p>Пешком A и D — шаг в сторону, на велосипеде, мотоцикле и автомобиле — поворот руля. W — вперёд, S — назад или торможение.</p>
  <p>Z и X меняют скорость. На Су-27 S или ↓ поднимает нос, W или ↑ опускает. Рычаг «Тяга» справа задаёт скорость. Поворот на самолёте — A и D, на квадрокоптере и вертолёте — Q и E.</p>
  </div>
@@ -582,7 +584,7 @@
   <details>
    <summary>Управление в полёте</summary>
    <p><strong>DeLorean DMC-12.</strong> Дождитесь открытия дверей у гаража. Для первого взлёта нажмите W или ↑. Удерживайте F до посадки. Колёса развернутся сами. Для повторного взлёта удерживайте R. Вперёд и назад — W/S, поворот — A/D, скорость — Z/X. На земле до 200 км/ч, в полёте до 1000 км/ч. Колесо мыши переводит камеру в салон и обратно.</p>
-   <p>Нажмите кнопку с вертолётом и выберите «Квадрокоптер», «Вертолёт Ка-62» или «Самолёт». Для поворота нажмите ← или →. Чтобы осмотреться, ведите мышью с зажатой кнопкой или пальцем. Отпустите, и взгляд плавно вернётся вперёд. Колесо меняет масштаб. В Ка-62 и Су-27 нажмите V для перехода в кабину и обратно. Нажмите на высотомер, чтобы переключаться между высотой над уровнем моря и над землёй.</p>
+   <p>Нажмите кнопку с вертолётом и выберите «Квадрокоптер», «Вертолёт Ка-62» или «Самолёт». Для поворота нажмите ← или →. Чтобы осмотреться, ведите мышью с зажатой кнопкой или пальцем. Отпустите, и взгляд плавно вернётся вперёд. Колесо меняет масштаб. Приблизьте камеру колесом до упора, чтобы попасть в кабину. Нажмите на высотомер, чтобы переключаться между высотой над уровнем моря и над землёй.</p>
    <dl>
     <dt>W / S или ↑ / ↓</dt><dd>Су-27 — W опускает нос, S поднимает. Удерживайте S для петли. Тяга регулируется ползунком или Z и X. Квадрокоптер и вертолёт — вперёд и назад.</dd>
     <dt>A / D или ← / →</dt><dd>Поворот вертолёта и самолёта. На квадрокоптере — боковое движение.</dd>
@@ -591,7 +593,7 @@
     <dt>Q / E</dt><dd>Поворот во всех трёх режимах</dd>
     <dt>Shift + A / D</dt><dd>Боковое движение вертолёта</dd>
     <dt>Z / X</dt><dd>Скорость до 200 км/ч на квадрокоптере, до 300 км/ч на вертолёте и до 1 235 км/ч (1 Мах) на самолёте. Шаг до 50 — 10, до 300 — 50, затем 100 км/ч. Спидометр показывает скорость над землёй.</dd>
-    <dt>C</dt><dd>Автомобиль и мотоцикл — клаксон. Велосипед — звонок. Орёл — крик. Су-27 — тепловые ловушки. Квадрокоптер и вертолёт — прожектор по направлению взгляда на закате и ночью.</dd>
+    <dt>C</dt><dd>Конь — ржание. Автомобиль и мотоцикл — клаксон. Велосипед — звонок. Орёл — крик. Су-27 — тепловые ловушки. Квадрокоптер и вертолёт — прожектор по направлению взгляда на закате и ночью.</dd>
     <dt>Shift + ↑ / ↓</dt><dd>Наклон</dd>
    </dl>
   </details>
@@ -626,7 +628,7 @@
   </details>
  </div>
  <div class="helpContact"><a target="_blank" rel="noopener noreferrer" href="https://github.com/mxmsmnv/kislovodsk-3d">Проект на GitHub</a></div>
-</dialog><script src="icons.js?v=365"></script><script type="module" src="loader/loader.js?v=2"></script><script type="module" src="scene.js?v=570"></script></body></html>
+</dialog><script src="icons.js?v=365"></script><script type="module" src="loader/loader.js?v=2"></script><script type="module" src="scene.js?v=571"></script></body></html>
 
 
 

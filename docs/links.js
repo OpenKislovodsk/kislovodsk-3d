@@ -1,4 +1,4 @@
-import {laneSamples} from './traffic.js?v=29'
+import {laneSamples} from './traffic.js?v=571'
 import {roadPose} from './vehicles.js?v=376'
 
 const key=c=>c.seed+':'+c.reverse+':'+c.lane

@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js'
-import {kit} from './travellers.js?v=379'
+import {kit} from './travellers.js?v=571'
 
 const gold=0xffbc24,orange=0xe85520,navy=0x163347,white=0xf8f5e8
 const charcoal=0x232b32,metal=0xb4c7cf,red=0xc93624
