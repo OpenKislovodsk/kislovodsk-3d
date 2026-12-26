@@ -242,6 +242,134 @@ function finishBody(body,steel){
  return shade
 }
 
+// EAH DMC-10003, sheet 1. Approximate dimensions fitted to the sloping deck.
+function greenTubes(b,d){
+ const x=.46,z=1.075
+ b.box(x,.987,z,.112,.009,.108,alloy,.09)
+ for(const i of [-1,1])for(const j of [-1,1])
+  d.cylinder(x+i*.044,.995-j*.004,z+j*.042,.006,.007,trim,.09,0,6)
+ b.box(x,1.044,z,.006,.117,.099,iron)
+ for(const u of [z-.048,z+.048]){
+  for(const s of [-1,1]){
+   b.panel(alloy,[x,1.099,u],[x+s*.024,1.109,u],[x+s*.024,1.052,u],[x,1.052,u])
+   b.box(x+s*.033,1.051,u,.028,.007,.006,alloy)
+  }
+ }
+ const axis=new T.Quaternion().setFromAxisAngle(new V(1,0,0),pi/2)
+ for(const [u,y] of [[x-.049,1.073],[x+.049,1.073],[x,1.131]]){
+  b.cylinder(u,y,z,.027,.16,0x458461,pi/2,0,20)
+  for(const s of [-1,1]){
+   const [r1,r2]=s>0?[.013,.027]:[.027,.013]
+   b.add(new T.CylinderGeometry(r1,r2,.141,20,1,true),0x458461,u,y,z+s*.1505,axis)
+   b.cylinder(u,y,z+s*.23,.013,.018,0x396b4a,pi/2,0,16)
+   d.cylinder(u,y,z+s*.239,.01,.001,black,pi/2,0,16)
+  }
+ }
+}
+
+function rearPanel(b,d,s){
+ const right=s>0,x=s*.619
+ b.box(x,.983,1.102,.139,.014,.551,iron,.09)
+ for(let i=0;i<4;i++){
+  const z=.906+i*.127,y=1.144-i*.0115
+  b.cylinder(x,y-.087,z,.051,.172,right?0x21569b:0xc12d27,0,0,24)
+  for(const h of [y-.128,y-.009])b.cylinder(x,h,z,.053,.011,alloy,0,0,24)
+  d.cylinder(x,y,z,.045,.009,black,0,0,20)
+  const count=right?2:3
+  for(let j=0;j<count;j++){
+   const a=j*2*pi/count,u=x+.027*cos(a),v=z+.027*sin(a)
+   b.cylinder(u,y+.012,v,.008,.019,0xcfa560,0,0,6)
+   d.tube([0xe3aa38,black,0xb22820][j],.004,[[u,y+.018,v],[u+s*.022,y+.045,v+.015],[s*(.685+.011*j),y,z],[s*.665,y-.19,z+.048]],12,6)
+  }
+ }
+ for(let i=0;i<3;i++){
+  const u=s*(.096+i*.086)
+  d.box(u,1.026,.927,.078,.09,.19,black)
+  b.box(u,1.073,.927,.08,.008,.193,right?alloy:iron)
+  for(const v of [.85,1.004])d.cylinder(u,1.08,v,.006,.008,trim,0,0,6)
+  d.tube(i===1?0xbb3226:black,.009,[[u,1.024,1.022],[u,1.04,1.113],[u*.76,.946,1.248]],12)
+ }
+ if(right)greenTubes(b,d)
+ else{
+  b.box(-.446,.995,1.064,.202,.017,.508,alloy,.09)
+  for(let i=0;i<2;i++){
+   const z=.925+.165*i,y=1.084-.015*i
+   d.cylinder(-.447,y-.006,z,.068,.152,black,0,0,24)
+   for(const h of [y-.052,y+.062])b.cylinder(-.447,h,z,.07,.009,iron,0,0,24)
+   b.cylinder(-.447,y+.075,z,.022,.016,alloy,0,0,8)
+  }
+  for(let j=0;j<6;j++)d.box(-.446,.995-.002*j,1.193+.019*j,.146,.006,.009,trim)
+ }
+ const hose=b.tube(alloy,.032,[[s*.18,.888,1.969],[s*.28,1.093,1.797],[s*.312,1.182,1.465],[s*.326,1.185,.817],[s*.175,1.24,.704]],56,12)
+ const up=new V(0,1,0)
+ for(const t of [.064,.31,.59,.9])for(const j of [-1,0,1]){
+  const f=t+j*.017,p=hose.getPointAt(f),q=new T.Quaternion().setFromUnitVectors(up,hose.getTangentAt(f))
+  b.add(new T.CylinderGeometry(.041,.041,j?.009:.038,14),j?rim:trim,p.x,p.y,p.z,q)
+ }
+ d.box(s*.145,.822,2.025,.286,.121,.073,trim)
+ for(let i=0;i<3;i++){
+  const u=s*(.053+i*.09)
+  b.cylinder(u,.824,2.07,.034,.028,iron,pi/2,0,12)
+  b.cylinder(u,.824,2.092,.024,.021,0xb18251,pi/2,0,8)
+  d.tube(i===1?0x9e3325:black,.012,[[u,.824,2.101],[u,.854,2.148],[u+s*.026,.934,2.068],[u+s*.035,.91,1.837]],16)
+ }
+}
+
+function fluxCapacitor(b,d){
+ d.box(0,.899,.496,.244,.301,.092,iron)
+ d.box(0,.899,.449,.22,.276,.012,black)
+ for(const s of [-1,1]){
+  b.box(.112*s,.899,.44,.009,.278,.011,alloy)
+  b.box(0,.899+s*.139,.44,.228,.009,.011,alloy)
+  for(const y of [.769,1.029])b.cylinder(.103*s,y,.435,.005,.009,iron,pi/2,0,6)
+ }
+ for(const [x,y] of [[-.075,.97],[.075,.97],[0,.803]]){
+  b.cylinder(x,y,.435,.023,.019,0xba8946,pi/2,0,20)
+  d.cylinder(x,y,.423,.015,.008,0xb62b22,pi/2,0,16)
+  b.tube(0xa6e6ff,.006,[[x,y,.416],[0,.903,.416]])
+  const cable=x?[[x,y,.422],[x*1.22,y+.013,.41],[x,1.014,.422],[x*.5,1.014,.445]]:
+   [[0,y,.422],[.025,.78,.41],[.089,.795,.418],[.091,.907,.445]]
+  d.tube(0xe4ac35,.004,cable,16)
+  const [u,v]=cable.at(-1)
+  b.cylinder(u,v,.44,.009,.012,iron,pi/2,0,12)
+ }
+ b.cylinder(0,.903,.416,.011,.014,rim,pi/2,0,12)
+}
+
+const blueGrey=0x657d91
+function roofUnit(b,d){
+ b.box(0,1.35,.65,.16,.04,.145,iron)
+ for(const s of [-1,1]){
+  b.box(s*.122,1.285,.65,.234,.104,.159,blueGrey)
+  b.box(s*.153,1.342,.65,.127,.012,.123,alloy)
+  for(const u of [.104,.153,.202])for(const v of [.606,.694])
+   d.cylinder(s*u,1.353,v,.006,.011,black,0,0,6)
+  b.cylinder(s*.046,1.403,.625,.052,.248,blueGrey,pi/2)
+  b.cylinder(s*.046,1.403,.754,.04,.015,iron,pi/2)
+  d.cylinder(s*.046,1.403,.763,.032,.006,black,pi/2)
+  d.tube(s>0?0xc98626:0x282e37,.014,[[s*.116,1.284,.724],[s*.121,1.199,.816],[s*.132,.973,.764]],20)
+  b.cylinder(s*.132,1.02,.764,.023,.042,iron,0,0,14)
+ }
+ b.box(0,1.405,.612,.112,.099,.223,blueGrey)
+ d.box(0,1.405,.495,.161,.078,.016,black)
+ for(let i=-4;i<=4;i++)b.box(i*.018,1.405,.485,.004,.072,.009,iron)
+}
+
+function fluxBox(b,d,s){
+ b.box(s*.927,.469,-1.958,.06,.153,.265,blueGrey)
+ b.box(s*.924,.452,-2.112,.066,.094,.045,blueGrey)
+ for(const [z,w,h] of [[-2.051,.053,.104],[-1.923,.136,.074]]){
+  b.box(s*.961,.47,z,.009,h,w,alloy)
+  for(const a of [-1,1])for(const j of [-1,0,1])
+   d.cylinder(s*.97,.47+a*(h/2-.009),z+j*(w/2-.009),.004,.009,black,0,pi/2,6)
+ }
+ b.box(s*.932,.552,-1.921,.058,.013,.081,alloy)
+ b.cylinder(s*.936,.569,-1.921,.021,.024,iron,pi/2,0,16)
+ d.tube(black,.011,[[s*.936,.569,-1.932],[s*.944,.584,-1.873],[s*.955,.617,-1.8]],10)
+ for(const y of [.409,.469,.529])
+  b.tube(alloy,.009,[[s*.935,y,-2.08],[s*.934,y,-2.181],[s*.898,y,-2.23],[s*.835,y,-2.239]],12)
+}
+
 export function delorean(){
  const body=new T.Group(),doors=[],wheels=[]
  const spec={side:T.DoubleSide,vertexColors:true}
@@ -264,6 +392,9 @@ export function delorean(){
  d.box(0,.69,.575,1.49,.86,.06,trim)
  d.box(0,.87,1.29,1.37,.186,1.401,iron,.09)
  d.box(0,.62,1.88,1.74,.34,.45,black)
+ fluxCapacitor(b,d)
+ d.box(0,1.119,.626,1.27,.184,.073,trim)
+ for(let i=-12;i<=12;i++)b.box(i*.049,1.137,.667,.027,.106,.019,iron)
  const steering=new T.Group(),readout=instruments(body,d,steering)
  readout(0,0)
  for(const s of [-1,1]){
@@ -330,12 +461,14 @@ export function delorean(){
     flux.tube(0x54dcff,.026,points.map(([x,y,z],i)=>[x+(i>1&&i<9?s*.015:0),y+.014,z+.017]),90,10)
     for(let i=0;i<24;i++){
      const a=curve.getPointAt((i+.5)/24)
-     b.box(a.x,a.y,a.z,.054,.129,.012,iron)
+     const tangent=curve.getTangentAt((i+.5)/24)
+     const q=new T.Quaternion().setFromUnitVectors(new V(0,0,1),tangent)
+     d.add(new T.BoxGeometry(.061,.135,.026),trim,a.x,a.y,a.z,q)
+     b.add(new T.BoxGeometry(.066,.14,.012),iron,a.x,a.y,a.z,q)
     }
    }
   }
-  b.box(.927*s,.469,-1.958,.06,.153,.265,iron)
-  for(const u of [-2.051,-1.875])for(const y of [.425,.518])b.cylinder(.969*s,y,u,.013,.024,rim,0,pi/2,8)
+  fluxBox(b,d,s)
   for(const i of [0,1]){
    const x=s*(.516+i*.207)
    d.box(x,.587,-2.163,.208,.151,.072,black)
@@ -354,17 +487,17 @@ export function delorean(){
    d.panel(trim,[u,.676,1.974],[u,.657,2.293],[u,1.294,2.138],[u,.883,1.419])
   }
   d.panel(iron,[x-.205,.889,1.411],[x+.205,.889,1.411],[x+.205,1.294,2.138],[x-.205,1.294,2.138])
-  for(let j=0;j<6;j++){
-   d.box(x,.681+j*.119,2.127-.021*j,.422,.014,.366-.021*j,0x36393d)
-   b.box(x,.687+j*.119,2.309-.032*j,.422,.009,.009,iron)
+  for(const y of [.674,.805,.936,1.067,1.292]){
+   const lip=2.293-(y-.657)*.155/.637
+   d.box(x,y,lip-.156,.416,.012,.312,0x36393d)
+   b.box(x,y,lip,.422,.009,.009,iron)
   }
-  for(let i=0;i<4;i++){
-   b.cylinder(s*.605,1.004,.881+i*.124,.047,.177,0xbc2132)
-   b.cylinder(s*.605,1.094,.881+i*.124,.035,.025,iron)
-   b.tube(i%2?0x215584:0xd19a35,.009,[[s*.6,1.107,.878+i*.124],[s*.464,1.154,1+i*.13],[s*.36,1.08,1.352+i*.074]])
+  for(const side of [-.201,0,.201]){
+   b.tube(iron,.006,[[x+side,.674,2.289],[x+side,1.292,2.139]])
+   for(const y of [.674,.805,.936,1.067,1.292])
+    b.cylinder(x+side,y,2.3-(y-.657)*.155/.637,.006,.01,alloy,pi/2,0,6)
   }
-  b.tube(rim,.036,[[s*.18,.888,1.969],[s*.28,1.093,1.797],[s*.312,1.182,1.465],[s*.386,1.101,.817],[s*.175,1.24,.704]])
-  for(let j=0;j<13;j++)b.box(.433*s,.991,.77+j*.035,.156,.036,.014,alloy)
+  rearPanel(b,d,s)
  }
  b.box(0,.728,2.042,1.768,.062,.157,alloy)
  d.box(0,.365,2.093,1.809,.19,.175,trim)
@@ -377,15 +510,33 @@ export function delorean(){
   for(const y of [.402,.476])b.cylinder(i*.268,y,-2.248,.007,.012,rim,pi/2,0,8)
  }
  for(let i=-9;i<=9;i++)d.box(i*.043,.30,-2.174,.014,.126,.018,iron)
- for(const y of [.39,.432,.473])flux.box(0,y,-2.232,1.796,.025,.02,0x44caff)
+ for(const y of [.392,.438,.484])b.box(0,y,-2.236,1.77,.009,.012,iron)
+ for(let j=-38;j<=38;j++)d.box(j*.023,.438,-2.232,.005,.087,.005,trim)
+ for(const y of [.413,.463])flux.box(0,y,-2.232,1.796,.023,.02,0x44caff)
  for(const [y,r,h,c] of [[.987,.289,.144,trim],[1.075,.291,.043,iron],[1.121,.234,.065,alloy],[1.188,.192,.081,black],[1.238,.155,.037,iron],[1.352,.126,.202,0xebe8de],[1.467,.151,.045,trim]])
   b.cylinder(0,y,1.56,r,h,c,0,0,64)
  for(let j=0;j<48;j++){
   const a=j*pi/24
   b.box(.256*sin(a),1.04,1.56+.256*cos(a),.009,.143,.104,alloy,0,a)
  }
- b.box(0,1.293,.62,.27,.12,.199,iron)
- b.cylinder(0,1.4,.62,.053,.29,rim,0,pi/2)
+ roofUnit(b,d)
+ // The flight variant keeps the reactor above the ribbed base.
+ for(const s of [-1,1]){
+  b.box(.131*s,1.383,1.56,.033,.179,.048,trim)
+  b.box(.131*s,1.469,1.56,.053,.026,.072,iron)
+ }
+ b.cylinder(0,1.498,1.56,.107,.018,black)
+ b.box(0,1.521,1.56,.163,.034,.044,iron)
+ const label=lettering(body,0,1.36,1.56,.252,.098,false,c=>{
+  c.fillStyle='#ebe8de';c.fillRect(0,0,512,200)
+  c.fillStyle='#202329';c.font='italic 900 79px Arial';c.fillText('MR. FUSION',256,80,486)
+  c.fillStyle='#aa3327';c.fillRect(18,122,476,10)
+  c.font='bold 31px Arial';c.fillText('HOME ENERGY REACTOR',256,160)
+ },512)
+ if(label){
+  label.geometry.dispose()
+  label.geometry=new T.CylinderGeometry(.127,.127,.098,32,1,true,-1,2)
+ }
  b.tube(black,.005,[[-.794,.841,1.74],[-.837,1.91,1.831]])
  lettering(body,0,.59,-2.207,.216,.054,true,c=>{
   c.fillStyle='#101317';c.fillRect(0,0,512,128);c.fillStyle='#eef1fa';c.font='900 130px Arial';c.fillText('D M C',256,68)

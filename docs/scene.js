@@ -478,7 +478,7 @@ import {excursion} from './excursion.js?v=270'
 import {pawGround} from './paw-ground.js?v=521'
 import {animals} from './wildlife.js?v=270'
 import {traveller} from './travellers.js?v=270'
-import {garageId,garageFront,timeCar} from './dmc-flight.js?v=270'
+import {garageId,garageFront,timeCar} from './dmc-flight.js?v=271'
 import {timeDrive,roadLimit,airLimit,contact as carContact} from './dmc-motion.js?v=270'
 let dmc,tripView,carPicker,horse,openHorse,removeTrail,horseLanding
 import {goldenEagle} from './eagle.js?v=270'
