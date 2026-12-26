@@ -485,7 +485,7 @@ import {timeDrive,roadLimit,airLimit,contact as carContact} from './dmc-motion.j
 let dmc,tripView,carPicker,horse,openHorse,removeTrail,horseLanding
 import {goldenEagle} from './eagle.js?v=523'
 import {walk,roadStart} from './walk.js?v=389'
-import {groundWalls,buildingParts} from './ground-walls.js?v=569'
+import {groundWalls,buildingParts} from './ground-walls.js?v=570'
 import {handlebars} from './handlebars.js?v=202'
 import {touchDrive} from './touch-drive.js?v=6'
 import {movement,keyboardNavigation} from './movement.js?v=523'
@@ -550,7 +550,7 @@ function bridgeGround(x,z){
  return bed
 }
 function overBridge(x,z){return !!riverDecks?.at(x,z,2)}
-import {landscape} from './landscape.js?v=569'
+import {landscape} from './landscape.js?v=570'
 import {pedestrians} from './pedestrians.js?v=369'
 import {busDistrict,fleetYard,yardView,insideFleetYard,inspectionBays,prepareBusDistrict} from './bus-yard.js?v=351'
 import {boulevardPair} from './boulevardPair.js?v=6'
@@ -558,7 +558,7 @@ import {vehicles as createVehicles} from './vehicles.js?v=384'
 import {createParking} from './parking.js?v=379'
 let parking
 import {ikarusRoute,ikarusDisplay,ikarusTrip,ikarusStopSign,ikarusKey} from './ikarus.js?v=2'
-import {trafficPlan,signalLights} from './junctions.js?v=569'
+import {trafficPlan,signalLights} from './junctions.js?v=570'
 let trafficControl,signalUpdate,routeSign
 import conflicts from './conflicts.js?v=10'
 import {trafficRoutes,demand} from './traffic.js?v=33'
@@ -1059,10 +1059,10 @@ function graphicsSettings(){
   save()
  }
 }
-import {roadPainter} from './road-paint.js?v=569'
+import {roadPainter} from './road-paint.js?v=570'
 let streetsByPath=new Map(),detailMaps
 // Two camera-centred texture levels share the relief, lighting and snow shader.
-import {roadStream} from './road-stream.js?v=569'
+import {roadStream} from './road-stream.js?v=570'
 let streamRoad
 function roadDetail(mat){
  const levels=(touchDevice?[3200,384,112]:[384,112]).map((span,i)=>({
@@ -5964,6 +5964,16 @@ async function start(){
   city.b[id][1]=3.9
   city.b[id][2]=1
  }
+ // Кровли у двух поперечных проездов севернее садовой развилки.
+ // Высота одноэтажных строений оценочная, контуры уточнены по виду сверху.
+ for(const outline of [
+  [-4223,-5899,-4216,-5897,-4219,-5887,-4226,-5889,-4223,-5899],
+  [-4303,-5827,-4289,-5823,-4295,-5806,-4309,-5810,-4303,-5827],
+  [-4825,-5777,-4814,-5774,-4817,-5764,-4828,-5767,-4825,-5777],
+  [-4812,-5907,-4804,-5905,-4807,-5896,-4815,-5898,-4812,-5907],
+  [-4608,-5986,-4601,-5984,-4603,-5978,-4610,-5980,-4608,-5986],
+  [-4586,-6020,-4576,-6017,-4579,-6008,-4589,-6011,-4586,-6020]
+ ])city.b.push(['other',3.7,1,'model','',outline])
  // Сиреневая продолжается от Донской вдоль леса до южных домов.
  d.r[489][1]='Сиреневая улица'
  city.trees.push(
@@ -6103,6 +6113,27 @@ async function start(){
   -4588,-5110,-4576,-5127,-4575,-5143,-4581,-5161,-4597,-5178,
   -4605,-5209,-4623,-5217,-4635,-5220,-4651,-5232,-4653,-5244,
   -4637,-5244,-4611,-5246,-4594,-5247,-4580,-5245)
+ // Посадки у границ садовых участков по обе стороны северной развилки.
+ city.trees.push(-4883,-5714,-4870,-5714,-4861,-5715,-4859,-5726,
+  -4853,-5742,-4829,-5740,-4814,-5744,-4790,-5741,-4778,-5731,
+  -4765,-5724,-4750,-5720,-4734,-5712,-4719,-5705,
+  -4883,-5815,-4862,-5815,-4834,-5824,-4820,-5811,-4803,-5799,
+  -4781,-5812,-4764,-5818,-4758,-5824,-4745,-5836,-4726,-5849,
+  -4854,-5896,-4827,-5902,-4810,-5911,-4792,-5914,-4779,-5921,
+  -4765,-5931,-4752,-5911,-4734,-5906,-4728,-5898,
+  -4621,-5953,-4612,-5960,-4601,-5958,-4597,-5942,-4588,-5919,
+  -4579,-5924,-4556,-5920,-4544,-5913,-4529,-5917,-4505,-5911,
+  -4484,-5899,-4468,-5893,-4451,-5884,-4434,-5881,-4413,-5874,
+  -4407,-5898,-4392,-5894,-4378,-5886,-4365,-5879,-4339,-5871,
+  -4317,-5862,-4303,-5838,-4291,-5836,-4272,-5846,-4227,-5848,
+  -4216,-5839,-4209,-5830,-4205,-5813,-4198,-5806,-4203,-5793,
+  -4224,-5773,-4240,-5756,-4238,-5744,-4247,-5729,-4245,-5717,
+  -4254,-5698,-4244,-5675,-4245,-5659,-4231,-5650,-4220,-5638,
+  -4364,-5791,-4347,-5783,-4316,-5779,-4308,-5788,-4277,-5796,
+  -4333,-5939,-4348,-5949,-4368,-5950,-4388,-5954,-4401,-5953,
+  -4437,-5966,-4468,-5985,-4489,-5990,-4505,-5997,-4523,-6003,
+  -4541,-6005,-4560,-6017,-4568,-6013,-4582,-6047,
+  -4290,-5960,-4274,-5966,-4255,-5981,-4259,-5989,-4249,-6006)
  // Посадки у Крепостной и между берегом Берёзовой и Водопойной.
  city.trees.push(-15,-4019,-8,-4036,0,-4046,15,-4057,21,-4060,35,-4065,
   42,-4072,54,-4068,65,-4057,77,-4054,89,-4044,96,-4037,117,-4030,
