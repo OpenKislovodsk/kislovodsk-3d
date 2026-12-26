@@ -98,14 +98,14 @@ function windshield(scene){
  }}
 }
 
-export function excursion(scene,garage){
+export function excursion(scene,garage,timeCar){
  const cache=new Map(),rides=new Map(),anchor=new T.Vector3(),axis=new T.Vector3(),eye=new T.Vector3()
  let drawCabin,cabin,flares,driver=false
  let id,model,sky,dash,goal=1,zoom=1,last,phase,turn,slope,previous,initialNear
  function stop(cam){
   if(!id)return
   flares?.clear()
-  model.body.visible=false
+  if(id!=='delorean')model.body.visible=false
   if(sky)sky.bank.visible=false
   if(dash)dash.pane.visible=false
   cam.near=initialNear;cam.updateProjectionMatrix()
@@ -124,22 +124,23 @@ export function excursion(scene,garage){
   },
   flare(){if(id==='plane')(flares??=flareShow(scene)).start()},
   renderCabin(gl,cam,speed,night){
-   gl.domElement.ownerDocument.body.classList.toggle('inCabin',!!cabin)
+   gl.domElement.ownerDocument.body.classList.toggle('inCabin',!!cabin||id==='delorean'&&timeCar().inside)
    if(!cabin)return
    drawCabin??=driverCabin()
    cabin.speed=speed;drawCabin(gl,cam,cabin,night,scene)
   },
-  get animating(){return id&&(id==='quad'||id==='drone'||id==='plane'||zoom!==goal||Math.abs(turn)>.001)},
-  get first(){return !!id&&!model.body.visible},
+  get animating(){return id&&(id==='delorean'||id==='quad'||id==='drone'||id==='plane'||zoom!==goal||Math.abs(turn)>.001)},
+  get first(){return !!id&&id!=='delorean'&&!model.body.visible},
   get position(){return previous},
   get driver(){return driver},
-  get inCabin(){return !!cabin},
+  get inCabin(){return !!cabin||id==='delorean'&&timeCar().inside},
   toggleDriver(){
    if(id==='niva'||id==='drone'||id==='plane'){
     driver=!driver;goal=driver?0:1
    }
   },
   wheel(delta){
+   if(id==='delorean')return timeCar().wheel(delta)
    const cockpit=id==='niva'||id==='drone'||id==='plane'
    const next=clamp(goal+clamp(delta*.0018,-.52,.52),0,id==='niva'?1.65:3.8)
    // Keep intermediate positions inside the fuselage transient.
@@ -149,6 +150,16 @@ export function excursion(scene,garage){
    }else goal=next
   },
   view(cam,key,p,yaw,gaze,ground,blocked,attitude,speed,steer,time,kph){
+   if(key==='delorean'){
+    if(id!==key){stop(cam);id=key;initialNear=cam.near}
+    const car=timeCar()
+    car.view(cam,p,yaw,gaze,attitude,time,speed)
+    previous=car.position
+    const wet=mist(p.x,p.y,p.z,cloudBand(false,kph))
+    sky??=weather(scene);sky.bank.visible=true
+    sky.veil.position.copy(cam.position);sky.veil.material.opacity=wet;sky.veil.visible=wet>0
+    return
+   }
    const pet=animals[key]
    const vehicle=key==='niva'?garage?.car:null
    const modelKey=vehicle?.key??key

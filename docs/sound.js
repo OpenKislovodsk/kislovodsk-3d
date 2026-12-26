@@ -195,7 +195,7 @@ export function citySound($){
     voices.get('radio').src.stop()
     voices.delete('radio')
    }
-   const signal=mode==='niva'||mode==='moto'?'horn':mode==='bike'?'bell':mode==='eagle'?'eagle':null
+   const signal=mode==='delorean'||mode==='niva'||mode==='moto'?'horn':mode==='bike'?'bell':mode==='eagle'?'eagle':null
    if(pending?.id!==signal)pending=null
    if(pending)fire()
    if((signal==='horn'||signal==='bell')&&level('master')&&level(signal))sample(signal)

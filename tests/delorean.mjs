@@ -1,0 +1,75 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import * as T from '../docs/three.module.min.js'
+import {studio} from '../docs/studio.js'
+import {delorean} from '../docs/delorean.js'
+import {garageId,garageFront,timeCar} from '../docs/dmc-flight.js'
+
+const ground=()=>12
+function location(scene){
+ const outline=JSON.parse(readFileSync(new URL('../docs/city.json',import.meta.url))).b[garageId][5]
+ return garageFront(studio(scene),outline,ground,15.45)
+}
+
+test('Right bay on the linked frontage faces the access road',()=>{
+ const home=location(new T.Scene())
+ assert.ok(Math.abs(home.x+670.85)<.1&&Math.abs(home.z+849.61)<.25)
+ assert.ok(-Math.sin(home.yaw)>.93&&-Math.cos(home.yaw)>.32)
+})
+
+test('DMC-12 batches the details and articulates the four wheels and gull-wing doors',()=>{
+ const {body,pose}=delorean()
+ let triangles=0,meshes=0
+ body.traverse(o=>{
+  if(!o.isMesh)return
+  for(const a of Object.values(o.geometry.attributes))assert.ok(a.array.every(Number.isFinite))
+  meshes++
+  triangles+=o.geometry.index.count/3
+ })
+ assert.ok(triangles>=80000&&triangles<150000&&meshes<=25)
+ const groups=body.children.filter(o=>o.isGroup)
+ pose(1,0,0)
+ assert.equal(groups.filter(o=>Math.abs(o.rotation.z)>1).length,2)
+ pose(0,1,1,.1)
+ assert.equal(groups.filter(o=>o.rotation.z===-.5).length,1)
+ assert.equal(groups.filter(o=>Math.abs(o.rotation.z)===Math.PI/2).length,4)
+ assert.equal(groups.filter(o=>o.rotation.z===0).length,2)
+})
+
+test('Approach, wait, launch, zoom, leave and return to one parked DeLorean',()=>{
+ const scene=new T.Scene(),home=location(scene),car=timeCar(scene,home,ground)
+ const cam=new T.PerspectiveCamera(54,1.6,.15,9000)
+ cam.position.set(0,130,0)
+ car.parked(cam,true)
+ assert.equal(scene.children.length,0)
+ car.preview(({body})=>assert.ok(body.visible))
+ assert.equal(scene.children[0].visible,false)
+ const p=car.enter(cam),start=cam.position.clone()
+ const view=()=>car.view(cam,p,p.yaw,{yaw:0,pitch:0},{nose:0,bank:0},1200)
+ const run=n=>{for(let i=0;i<n;i++){car.step(.05,p,28);view()}}
+ view()
+ assert.ok(cam.position.distanceTo(start)<1e-7)
+ run(59)
+ assert.equal(car.launch('KeyW'),false)
+ run(80)
+ assert.equal(p.y,home.y)
+ assert.equal(car.launch('KeyC'),false)
+ assert.ok(car.launch('ArrowUp'))
+ assert.equal(car.launch('KeyW'),false)
+ run(62)
+ assert.ok(car.ready&&p.y>=28)
+ for(let i=0;i<60;i++)car.wheel(-5)
+ run(24)
+ assert.ok(car.inside&&cam.position.distanceTo(p)<1.3)
+ car.wheel(250)
+ run(24)
+ assert.ok(!car.inside&&cam.position.distanceTo(p)>3)
+ car.exit(cam)
+ assert.equal(cam.near,.15)
+ car.parked(cam,true)
+ assert.equal(scene.children.length,1)
+ assert.equal(scene.children[0].position.distanceTo(home),0)
+ car.parked(cam,false)
+ assert.equal(scene.children[0].visible,false)
+})
