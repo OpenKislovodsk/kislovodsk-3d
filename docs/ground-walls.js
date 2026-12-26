@@ -48,7 +48,9 @@ export function groundWalls(buildings,extras=[],gate=()=>false,pad=.28,shoulder=
    cells.get(k).push(wall)
   }
  }
- const openFrames=new Set([17494,17495,17496,2887])
+ // На Замковой эти контуры относятся к открытому полю с колеями.
+ const openFrames=new Set([17494,17495,17496,2887,
+  17628,17629,17630,17631,17632,17633,17634,17635,17637,17638])
  buildings.forEach((row,id)=>{if(!openFrames.has(id))add(row[5],id)})
  for(const a of extras)add(a,-1)
  function hit(x,z){

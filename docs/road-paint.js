@@ -193,6 +193,7 @@ import {isRingPath,addRingPaths,paintRingGround} from './ringMountain.js?v=2'
 import {addCastleGround} from './castleGorge.js?v=2'
 import {honeyGroundPaint} from './honeyTerrain.js?v=6'
 import {newLakeOutline} from './lakeside.js?v=3'
+import {campusGround} from './zamkovaya-campus.js?v=2'
 import {roundRoad,gravelSurface} from './road-bends.js?v=2'
 const {sin,cos,hypot,PI,round,floor,abs,max,min}=Math,clamp=(n,a,b)=>max(a,min(b,n))
 const surfaces={
@@ -817,7 +818,7 @@ function roads(){
  add([152,-88,179,-80,183,-86,160,-97],'#cdb49a')
  const schoolRoad=d.r[schoolRoadId]
  // Проверенные грунтовые проезды на окраинах города.
- const surveyGravel=new Set([648,798,799,800,201,224,3169].map(id=>network[id]))
+ const surveyGravel=new Set([648,798,799,800,201,224,3169,2882,2881].map(id=>network[id]))
  const pruDefault=pruSouthDefaultLine(d.r[1093][2])
  for(let [id,[w,n,a]] of d.r.entries())if(!surveyGravel.has(network[id])&&id!==1940&&id!==1941&&id!==1942&&id!==1943&&id!==616&&id!==620&&id!==1258&&id!==633&&id!==3170&&id!==1329&&id!==144&&id!==145&&id!==148&&id!==2648&&id!==2988&&id!==2681&&id!==2206&&id!==2205&&id!==818&&id!==2321&&id!==2684&&id!==2764&&id!==2421&&id!==2422&&id!==2423&&id!==735&&id!==742&&id!==734&&id!==661&&id!==675&&id!==686&&id!==688&&id!==667&&id!==679&&id!==677&&id!==669&&id!==1343&&id!==1344&&id!==1340&&id!==1342&&id!==1290&&id!==1291&&id!==1292&&id!==1313&&id!==1306&&id!==1302&&id!==1307&&id!==3165&&id!==1347&&id!==692&&id!==1115&&id!==1116&&id!==2132&&id!==974&&id!==2519&&id!==2520&&id!==1308&&id!==1309&&id!==3166&&id!==2431&&id!==1358&&id!==1361&&id!==2027&&id!==2410&&id!==2411&&id!==2414&&id!==2756&&id!==2757&&id!==2758&&id!==2420&&id!==2419&&id!==2413&&id!==2417&&id!==2408&&id!==2425&&id!==1888&&id!==1889&&id!==725&&id!==727&&id!==684&&id!==685&&id!==731&&id!==2822&&id!==1458&&id!==2821&&id!==195&&id!==349&&id!==2906&&id!==2905&&id!==1341&&id!==1360&&id!==489&&id!==263&&id!==1317&&id!==1298&&id!==1303&&id!==791&&id!==142&&id!==2058&&id!==2081&&id!==2075&&id!==2076&&id!==2072&&id!==2056&&id!==2083&&id!==147&&id!==146&&id!==831&&id!==730&&id!==987&&id!==1063&&id!==3133&&id!==396&&id!==508&&id!==530&&id!==615&&id!==1674&&!donskayaSurfaceIds.has(id)&&!olSouthSurfaceIds.has(id)&&!pruSouthSurfaceIds.has(id)&&!upperDonSurfaceIds.has(id)&&!kislovodskayaSurfaceIds.has(id)&&!adjarskayaSurfaceIds.has(id)&&id!==schoolRoadId&&id!==schoolLaneId&&id!==81&&id!==1685&&!lunaLane(id)&&!parkLane(id)&&!fitnessLane(id)&&!sanLane(id)&&!valleyLane(id)&&!parkClimbLane(id)&&id!==462&&id!==463)add(id===1093?pruDefault:a,'#fcf3dc',w+3.4)
  for(let [id,[w,n,a]] of d.r.entries())if(!surveyGravel.has(network[id])&&id!==1940&&id!==1941&&id!==1942&&id!==1943&&id!==616&&id!==620&&id!==1258&&id!==633&&id!==3170&&id!==1329&&id!==144&&id!==145&&id!==148&&id!==2648&&id!==2988&&id!==2681&&id!==2206&&id!==2205&&id!==818&&id!==2321&&id!==2684&&id!==2764&&id!==2421&&id!==2422&&id!==2423&&id!==735&&id!==742&&id!==734&&id!==661&&id!==675&&id!==686&&id!==688&&id!==667&&id!==679&&id!==677&&id!==669&&id!==1343&&id!==1344&&id!==1340&&id!==1342&&id!==1290&&id!==1291&&id!==1292&&id!==1313&&id!==1306&&id!==1302&&id!==1307&&id!==3165&&id!==1347&&id!==692&&id!==1115&&id!==1116&&id!==2132&&id!==974&&id!==2519&&id!==2520&&id!==1308&&id!==1309&&id!==3166&&id!==2431&&id!==1358&&id!==1361&&id!==2027&&id!==2410&&id!==2411&&id!==2414&&id!==2756&&id!==2757&&id!==2758&&id!==2420&&id!==2419&&id!==2413&&id!==2417&&id!==2408&&id!==2425&&id!==1888&&id!==1889&&id!==725&&id!==727&&id!==684&&id!==685&&id!==731&&id!==2822&&id!==1458&&id!==2821&&id!==195&&id!==349&&id!==2906&&id!==2905&&id!==1341&&id!==1360&&id!==489&&id!==263&&id!==1317&&id!==1298&&id!==1303&&id!==791&&id!==142&&id!==2058&&id!==2081&&id!==2075&&id!==2076&&id!==2072&&id!==2056&&id!==2083&&id!==147&&id!==146&&id!==831&&id!==730&&id!==987&&id!==1063&&id!==3133&&id!==396&&id!==508&&id!==530&&id!==615&&id!==1674&&!donskayaSurfaceIds.has(id)&&!olSouthSurfaceIds.has(id)&&!pruSouthSurfaceIds.has(id)&&!upperDonSurfaceIds.has(id)&&!kislovodskayaSurfaceIds.has(id)&&!adjarskayaSurfaceIds.has(id)&&id!==schoolRoadId&&id!==schoolLaneId&&id!==81&&id!==1685&&!lunaLane(id)&&!parkLane(id)&&!fitnessLane(id)&&!sanLane(id)&&!valleyLane(id)&&!parkClimbLane(id)&&id!==462&&id!==463)add(id===1093?pruDefault:a,w<4?'#bcb8ae':'#919599',w+.45)
@@ -1733,6 +1734,7 @@ function roads(){
  addLuna(add,d.r)
  addFitness(add,d.r)
  addParkLane(add,d.r)
+ campusGround(add,network)
  for(let r of network){
   r.p=path(r.curve)
   if(r.a===d.r[1093][2])r.pruDefault={...r,a:pruDefault,p:path(pruDefault),lines:new Map()}

@@ -112,6 +112,7 @@ import {donskayaCorner} from './donskayaCorner.js?v=1'
 import {kislovodskayaFrontages} from './kislovodskayaFrontages.js?v=1'
 import {adjPlantings} from './adjPlantings.js?v=1'
 import {adjarskayaSigns} from './adjarskayaSigns.js?v=1'
+import {campusDetails} from './zamkovaya-campus.js?v=2'
 import {schoolSigns} from './shkolnayaSigns.js?v=2'
 import {schoolPlantings} from './schoolPlantings.js?v=2'
 import {schoolZebra,setBackSchoolHouse} from './shkolnayaSurface.js?v=2'
@@ -484,7 +485,7 @@ import {timeDrive,roadLimit,airLimit,contact as carContact} from './dmc-motion.j
 let dmc,tripView,carPicker,horse,openHorse,removeTrail,horseLanding
 import {goldenEagle} from './eagle.js?v=523'
 import {walk,roadStart} from './walk.js?v=389'
-import {groundWalls,buildingParts} from './ground-walls.js?v=521'
+import {groundWalls,buildingParts} from './ground-walls.js?v=567'
 import {handlebars} from './handlebars.js?v=202'
 import {touchDrive} from './touch-drive.js?v=6'
 import {movement,keyboardNavigation} from './movement.js?v=523'
@@ -549,7 +550,7 @@ function bridgeGround(x,z){
  return bed
 }
 function overBridge(x,z){return !!riverDecks?.at(x,z,2)}
-import {landscape} from './landscape.js?v=566'
+import {landscape} from './landscape.js?v=567'
 import {pedestrians} from './pedestrians.js?v=369'
 import {busDistrict,fleetYard,yardView,insideFleetYard,inspectionBays,prepareBusDistrict} from './bus-yard.js?v=351'
 import {boulevardPair} from './boulevardPair.js?v=6'
@@ -557,7 +558,7 @@ import {vehicles as createVehicles} from './vehicles.js?v=384'
 import {createParking} from './parking.js?v=379'
 let parking
 import {ikarusRoute,ikarusDisplay,ikarusTrip,ikarusStopSign,ikarusKey} from './ikarus.js?v=2'
-import {trafficPlan,signalLights} from './junctions.js?v=566'
+import {trafficPlan,signalLights} from './junctions.js?v=567'
 let trafficControl,signalUpdate,routeSign
 import conflicts from './conflicts.js?v=10'
 import {trafficRoutes,demand} from './traffic.js?v=33'
@@ -1058,10 +1059,10 @@ function graphicsSettings(){
   save()
  }
 }
-import {roadPainter} from './road-paint.js?v=566'
+import {roadPainter} from './road-paint.js?v=567'
 let streetsByPath=new Map(),detailMaps
 // Two camera-centred texture levels share the relief, lighting and snow shader.
-import {roadStream} from './road-stream.js?v=566'
+import {roadStream} from './road-stream.js?v=567'
 let streamRoad
 function roadDetail(mat){
  const levels=(touchDevice?[3200,384,112]:[384,112]).map((span,i)=>({
@@ -1491,6 +1492,8 @@ function buildings(){
  const groups=new Map()
  for(let id=0;id<city.b.length;id++){
   let [k,h,f,src,title,a]=city.b[id],pts=[]
+  // На участке между школой и Звёздной открытое поле с колеями.
+  if(id>=17628&&id<=17635||id===17637||id===17638)continue
   // Старый контур входит в корпус автосервиса у Римгорской.
   if(id===5710)continue
   // Тепличное хозяйство в Нежинском. Два синих навеса и
@@ -1668,7 +1671,7 @@ function buildings(){
    else if(id!==1569&&id!==1567)dress(art,entry,city.b[id],id,base,top,height,d.r,city.b)
   }
   const pobedyStyle=pobedy157Style[id]
-  const localRoof=({2334:'#8e9ca6',2453:'#9da8af',2478:'#8498a3',2519:'#96a2ad',
+  const localRoof=({17004:'#b6b9bd',17005:'#424d65',17006:'#684e48',2334:'#8e9ca6',2453:'#9da8af',2478:'#8498a3',2519:'#96a2ad',
   2707:'#827f7c',2738:'#797979',3253:'#ad503f',2486:'#a7b1bb',2517:'#a0aab1',
   3988:'#918787',2624:'#758b96',2787:'#a6afb2',
   2788:'#a8b1b5',2450:'#c0b6a1',2487:'#b8b0a0',9842:'#78969f',9838:'#82979d',9841:'#bf6740',9840:'#b1663f',
@@ -1834,6 +1837,10 @@ function grow(X,Z){
   if(x===-261&&z===-492||x===-259&&(z===-511||z===-486))continue
   if(x===846&&z===-4985||x===821&&z===-4969||x===834&&z===-4995||z===-5014&&(x===839||x===843)||x===850&&z===-5029)continue
   if(hypot(x-698,z+4569)<13||hypot(x-680,z+4550)<12)continue
+  if(x> -1790&&x< -1660&&z> -2290&&z< -2130&&abs(x+1744+.52*(z+2225))<7)continue
+  if(x> -1610&&x< -1460&&z> -2940&&z< -2830&&abs(x+1572+.74*(z+2874))<9)continue
+  if(x> -1880&&x< -1600&&z> -2870&&z< -2480&&abs(x+1859+.51*(z+2486))<8)continue
+  if(x> -1920&&x< -1740&&z> -2870&&z< -2640&&abs(x+1792-.4*(z+2646))<6)continue
   if(x> -160&&x< -45&&z> -3575&&z< -3490&&abs(z+3515-.09*(x+112))<7)continue
   if(x>120&&x<205&&z> -3590&&z< -3400&&abs(x-152+.28*(z+3516))<7)continue
   if(x> -20&&x<180&&z> -4060&&z< -3950){
@@ -2817,6 +2824,7 @@ async function setup(){
  schoolPlantings(art,height)
  schoolLanePlantings(art,height)
  schoolSigns(art,height)
+ campusDetails(art,height)
  for(const build of [depotWalk,depotLot,depotEdge,spaGate])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [forestRoad,forestSlope,forestWall,forestLot,zaryaRoad,zaryaEdge,zaryaPines,prudPost,birchRavine,birchSpan,birchHomes,birchGates,kabLane,kabMid,kabEast,kabWest,cascadeCourt,herzenCourt,volodCourt,parkChestnuts,parkBend,parkCrest,parkClimb,valleyLaneTrees,valleySouth,roseKiosk,roseBirch])build(art,height,d.r,d.p,city.b,city.trees)
  sanPines(art,height,d.r,d.p,city.b,city.trees)
@@ -6040,6 +6048,28 @@ async function start(){
   -8088,-5130,-8104,-5124,-8108,-5151,-8122,-5141,-8132,-5168,
   -8096,-5177,-8082,-5191,-8103,-5203,-8121,-5183,-8140,-5196
  )
+ // Деревья вдоль Заозёрной и по краям открытого участка на Замковой.
+ city.trees.push(-2032,-2154,-2013,-2148,-1992,-2141,-1974,-2134,
+  -1953,-2126,-1932,-2119,-1913,-2114,-1896,-2106,-1877,-2099,
+  -1852,-2089,-1827,-2079,-1801,-2072,-1781,-2067,-1760,-2061,
+  -1739,-2054,-1715,-2047,-1693,-2038,-1666,-2026,-1643,-2017,
+  -1927,-2104,-1921,-2092,-1890,-2096,-1880,-2087,-1867,-2084,
+  -1849,-2075,-1844,-2056,-1830,-2053,-1815,-2041,-1804,-2032,
+  -1798,-2024,-1787,-2014,-1785,-2005,-1764,-1995,-1752,-1988,
+  -1739,-1971,-1724,-1958,-1738,-1941,-1750,-1932,-1757,-1914,
+  -1784,-1889,-1796,-1892,-1802,-1901,-1814,-1910,-1829,-1919,
+  -1851,-1920,-1868,-1916,-1891,-1925,-1907,-1934,-1919,-1946,
+  -1703,-2182,-1692,-2192,-1686,-2204,-1682,-2222,-1673,-2240,
+  -1665,-2256,-1656,-2274,-1643,-2291,-1631,-2305,-1615,-2313,
+  -1606,-2332,-1595,-2344,-1586,-2354,-1580,-2369,-1570,-2380,
+  -1698,-2167,-1690,-2164,-1678,-2163,-1669,-2178,-1665,-2193,
+  -1652,-2222,-1646,-2244,-1642,-2266,-1632,-2287,-1620,-2291,
+  -1958,-2317,-1965,-2308,-1981,-2300,-2003,-2284,-2010,-2264,
+  -2023,-2246,-2033,-2231,-2051,-2216,-2070,-2213,-2096,-2218,
+  -1987,-2320,-1993,-2337,-2006,-2354,-2010,-2366,-2023,-2372,
+  -1868,-2631,-1860,-2641,-1859,-2653,-1861,-2661,-1869,-2670,
+  -1879,-2676,-1884,-2661,-1891,-2659,-1895,-2673,-1898,-2638,
+  -1700,-2580,-1695,-2598,-1687,-2605,-1677,-2602,-1682,-2614)
  // Посадки у Крепостной и между берегом Берёзовой и Водопойной.
  city.trees.push(-15,-4019,-8,-4036,0,-4046,15,-4057,21,-4060,35,-4065,
   42,-4072,54,-4068,65,-4057,77,-4054,89,-4044,96,-4037,117,-4030,
