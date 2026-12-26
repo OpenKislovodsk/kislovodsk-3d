@@ -460,7 +460,7 @@ import {animals} from './wildlife.js?v=220'
 import {traveller} from './travellers.js?v=220'
 import {garage,preview} from './garage.js?v=220'
 import {excursion} from './excursion.js?v=240'
-import {garageId,garageFront,timeCar} from './dmc-flight.js?v=240'
+import {garageId,garageFront,timeCar} from './dmc-flight.js?v=241'
 let tripView,carPicker,dmc
 import {goldenEagle} from './eagle.js?v=232'
 import {walk,roadStart} from './walk.js?v=383'

@@ -132,10 +132,11 @@ function instruments(body,b,steering){
   }
  })
  const clock=new Intl.DateTimeFormat('en-US',{timeZone:'Europe/Moscow',month:'short',day:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
+ const presentGreen='#68ff69'
  const panel=lettering(body,.269,.766,-.356,.56,.19,false,c=>{
   c.fillStyle='#14171a';c.fillRect(0,0,512,180)
-  for(const [i,t] of ['OCT 21 2015  04:29','','OCT 26 1985  01:21'].entries()){
-   c.fillStyle=['#ff4232','#abff65','#ffa62d'][i];c.shadowColor=c.fillStyle;c.shadowBlur=6
+  for(const [i,t] of ['FEB 17 2033  02:52','','FEB 17 1973  02:52'].entries()){
+   c.fillStyle=['#ff4232',presentGreen,'#ffca36'][i];c.shadowColor=c.fillStyle;c.shadowBlur=6
    c.font='bold 34px monospace';c.fillText(t,208,23+i*56)
    c.font='12px Arial';c.fillText(['DESTINATION TIME','PRESENT TIME','LAST TIME DEPARTED'][i],208,46+i*56)
   }
@@ -158,9 +159,9 @@ function instruments(body,b,steering){
   if(minute!==lastMinute){
    const map=panel.material.map,c=map.image.getContext('2d')
    c.shadowBlur=0;c.fillStyle='#14171a';c.fillRect(0,59,410,40)
-   c.shadowBlur=6;c.shadowColor=c.fillStyle='#abff65'
+   c.shadowBlur=6;c.shadowColor=c.fillStyle=presentGreen
    c.font='bold 34px monospace'
-   c.fillText(clock.format(new Date()).replaceAll(',','').toUpperCase(),208,79,400)
+   c.fillText(clock.format(minute*60000).replaceAll(',','').toUpperCase(),208,79,400)
    map.needsUpdate=true;lastMinute=minute
   }
   needles[0].rotation.z=-2.38-Math.min(1,speed/224)*4.672
