@@ -144,7 +144,8 @@ import {prepareGor,paintGorWalk,gorWalk} from './gorWalk.js?v=2'
 import {gorGate} from './gorGate.js?v=1'
 import {gorLane,gorBays,paintGorPark,gorParkingClear} from './gorLane.js?v=3'
 import {gorSouth} from './gorSouth.js?v=1'
-import {prepareLuch,luchBays} from './luchStreet.js?v=1'
+import {luchOpening,soffit as luchSoffit} from './luch-passage.js?v=1'
+import {prepareLuch,luchBays} from './luchStreet.js?v=3'
 import {luchTunnel} from './luchTunnel.js?v=1'
 import {luchBend,luchCanopy} from './luchBend.js?v=2'
 import {luchGrove,luchService} from './luchGrove.js?v=2'
@@ -485,7 +486,7 @@ import {timeDrive,roadLimit,airLimit,contact as carContact} from './dmc-motion.j
 let dmc,tripView,carPicker,horse,openHorse,removeTrail,horseLanding
 import {goldenEagle} from './eagle.js?v=571'
 import {walk,roadStart} from './walk.js?v=389'
-import {groundWalls,buildingParts} from './ground-walls.js?v=571'
+import {groundWalls,buildingParts} from './ground-walls.js?v=572'
 import {handlebars} from './handlebars.js?v=202'
 import {touchDrive} from './touch-drive.js?v=6'
 import {movement,keyboardNavigation} from './movement.js?v=571'
@@ -558,10 +559,10 @@ import {vehicles as createVehicles} from './vehicles.js?v=384'
 import {createParking} from './parking.js?v=379'
 let parking
 import {ikarusRoute,ikarusDisplay,ikarusTrip,ikarusStopSign,ikarusKey} from './ikarus.js?v=2'
-import {trafficPlan,signalLights} from './junctions.js?v=571'
+import {trafficPlan,signalLights} from './junctions.js?v=572'
 let trafficControl,signalUpdate,routeSign
 import conflicts from './conflicts.js?v=10'
-import {trafficRoutes,demand} from './traffic.js?v=571'
+import {trafficRoutes,demand} from './traffic.js?v=572'
 let streetWalls,rider,bars,carWalls,vehicleAt,carTrip=false
 function prepareWalls(){
  if(streetWalls&&(!carTrip||carWalls))return
@@ -698,8 +699,8 @@ import {prepareVillaSanatoria,villaSanatoriumGrade,villaSanatoriumClear} from '.
 import {prepareHillsideSanatoria,hillsideSanatoriaGrade,hillsideSanatoria,hillsideBuildings} from './hillsideSanatoria.js?v=2'
 import {prepareCentralResorts,centralResortGrade} from './centralResorts.js?v=5'
 import {prepareHillSanatoria,hillSanatoriumGrade} from './hillSanatoria.js?v=1'
-import {parkSanatoriumGrade,prepareParkSanatoria} from './parkSanatoria.js?v=4'
-import {dress} from './architecture.js?v=37'
+import {parkSanatoriumGrade,prepareParkSanatoria} from './parkSanatoria.js?v=5'
+import {dress} from './architecture.js?v=38'
 import {ranges,lakeBed,borgustan} from './ranges.js?v=521'
 import {waterfront} from './waterfront.js?v=38'
 import {landmarks,sportsGrade,tennisGrade,sites} from './landmarks.js?v=523'
@@ -1065,10 +1066,10 @@ function graphicsSettings(){
   save()
  }
 }
-import {roadPainter} from './road-paint.js?v=571'
+import {roadPainter} from './road-paint.js?v=572'
 let streetsByPath=new Map(),detailMaps
 // Two camera-centred texture levels share the relief, lighting and snow shader.
-import {roadStream} from './road-stream.js?v=571'
+import {roadStream} from './road-stream.js?v=572'
 let streamRoad
 function roadDetail(mat){
  const levels=(touchDevice?[3200,384,112]:[384,112]).map((span,i)=>({
@@ -1713,6 +1714,17 @@ function buildings(){
   const wallStart=g.rgb.length
   for(let j=0;j<pts.length;j++){
    let p=pts[j],q=pts[(j+1)%pts.length]
+   const opening=id===2684&&luchOpening(j,p.x,p.y,q.x,q.y)
+   if(opening){
+    const [a,b]=opening
+    const left=p.clone().lerp(q,a),right=p.clone().lerp(q,b)
+    const y=base+luchSoffit
+    for(const [v,h] of [[left,y],[right,y],[right,top],[right,top],[left,top],[left,y]])vertex(v,h,0,0,color)
+    g.ids.push(id,id)
+    if(a===0&&b===1)continue
+    if(a===0)p=right
+    else q=left
+   }
    if(id===3572&&[1,2,5,6].includes(j)){
     const [a,b]=kolOpening(j,p,q)
     const [left,right]=a===p?[b,q]:[p,a]

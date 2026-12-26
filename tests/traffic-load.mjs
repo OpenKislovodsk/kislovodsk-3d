@@ -78,6 +78,10 @@ const streets=new Map(map.r.map(([w,name,path],i)=>{
  return [path.join(),{w,lanes,walk:tags[i]?.[3],split:back??Math.max(1,Math.floor(lanes/2))}]
 }))
 const routes=trafficRoutes(map,city,streets)
+const luch=routes.find(r=>r.name==='Проезд у санатория «Луч»')
+assert.ok(!luch.one&&!luch.footOnly)
+assert.deepEqual(luch.segments.slice(-2).map(s=>[s.x,s.z]),[[19,184],[13,187]])
+assert.ok(![...demand(routes,12,100).values()].some(v=>v.seed===luch.seed))
 assert.ok(routes.some(r=>r.footOnly&&r.name==='улица Войкова'&&r.segments[0].x===1820))
 const descent=routes.find(route=>route.name==='Эльбрусская улица'&&route.segments[0].x===-786)
 const lastHill=descent.segments.at(-1)

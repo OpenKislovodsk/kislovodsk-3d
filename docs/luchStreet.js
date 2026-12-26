@@ -9,12 +9,24 @@ function offset(a,d){
  }
  return out
 }
-function road(r){return [169,66.55,151,80,...r[157][2]]}
+function road(r){return [169,66.55,151,80,...r[157][2],...r[1828][2].slice(2)]}
+function pavement(r){
+ const path=offset(road(r),2.48)
+ // У Реброва проезжая часть расширяется до 5,5 м. Отвести тротуар
+ // от края дороги до выхода из-под корпуса и продолжить до поворота.
+ const [x,z,u,v]=r[1828][2],len=Math.hypot(u-x,v-z)
+ const dx=(u-x)/len,dz=(v-z)/len
+ const [px,pz]=offset(r[158][2].slice(0,6),3.4).slice(2,4)
+ path.splice(-2,2,u-5*dx-2.48*dz,v-5*dz+2.48*dx,u-3.1*dz,v+3.1*dx,px,pz)
+ return path
+}
 export function prepareLuch(map){
- const {r,p}=map,a=offset(road(r),2.48)
+ const {r,p}=map,a=pavement(r)
  p[483]=[1.16,'',a.slice(0,4)]
  p[1183]=[1.16,'',a.slice(2,6)]
- p[1184]=[1.16,'',a.slice(4)]
+ p[1184]=[1.16,'',a.slice(4,-6)]
+ p[1186]=[1.16,'',a.slice(-8,-2)]
+ p[1185]=[1.16,'',a.slice(-4)]
  p[1829]=[1.3,'',[96,209,99,209]]
  const j=r[157][2].indexOf(95)+4
  p[1830]=[1.3,'',[...a.slice(j,j+2),95,206,96,209]]
@@ -39,7 +51,7 @@ export function paintLuch(c,r,real,fine){
  line(r[1087][2].slice(0,16),3.69,'#827c72')
  line(r[921][2].slice(2),3.57,asphalt)
  line(a,3.84,'#ada697')
- line(offset(a,2.48),1.45,'#a7a095')
+ line(pavement(r),1.16,'#a7a095')
  line(a,3.52,asphalt)
  line(offset(a.slice(6),1.84),.18,'#a64434')
  line(offset(a.slice(6,32),-1.82),.15,'#ab4e40')
