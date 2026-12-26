@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js'
-import {delorean} from './delorean.js?v=241'
+import {delorean} from './delorean.js?v=250'
 
 const {sin,cos,hypot,PI}=Math,{smoothstep:smooth,lerp,clamp}=T.MathUtils
 export const garageId=4298
@@ -39,7 +39,7 @@ export function garageFront(studio,outline,ground,top){
  return home
 }
 
-export function timeCar(scene,home,ground){
+export function timeCar(scene,home,ground,wallHeight=()=>-Infinity){
  let model,origin,arrival=0,takeoff=null,zoom=1,goal=1,previous,initialNear
  const pivot=new T.Vector3(),eye=new T.Vector3(),target=new T.Vector3()
  const parkedTilt=Math.atan2(ground(home.x-1.3*sin(home.yaw),home.z-1.3*cos(home.yaw))-
@@ -101,19 +101,22 @@ export function timeCar(scene,home,ground){
    if(Math.abs(zoom-goal)<.001)zoom=goal
   },
   view(cam,p,yaw,gaze,attitude,time,speed=0){
-   const t=takeoff??0,up=smooth(t,.69,1.83),chase=smooth(t,1.37,3)
+   const t=takeoff??0,chase=smooth(t,1.37,3)
+   const up=p.contact?smooth(p.y-p.contact.y,.18,2.4):smooth(t,.69,1.83)
    const {body}=model
    previous={x:p.x,y:p.y,z:p.z}
    body.position.set(p.x,p.y+.043*up*sin(time*.0028),p.z)
-   body.rotation.set(parkedTilt*(1-up)-attitude.nose*.76,yaw,-attitude.bank*.79,'YXZ')
-   model.pose(smooth(arrival,.73,1)*(1-smooth(t,0,.68)),up,time*.001,attitude.bank*up)
+   body.rotation.set(lerp(p.contact?.pitch??parkedTilt,-attitude.nose*.76,up),yaw,
+    lerp(p.contact?.roll??0,-attitude.bank*.79,up),'YXZ')
+   model.pose(smooth(arrival,.73,1)*(1-smooth(t,0,.68)),up,time*.001,
+    attitude.bank,p.spin,p.contact?.twist)
    cam.clearViewOffset()
    cam.near=this.inside?.035:.18
    cam.fov=lerp(origin.fov,58,smooth(arrival,0,.85))+30*(1-smooth(zoom,0,.38))
    cam.updateProjectionMatrix()
    // Cross the engine and seat in one step so the camera never rests inside a panel.
    const inside=this.inside?1:0
-   if(inside)model.readout(speed,p.y-ground(p.x,p.z))
+   if(inside)model.readout(speed,p.y-(p.contact?.y??ground(p.x,p.z)))
    const az=yaw+gaze.yaw+2.42*(1-chase)*(1-inside)
    const down=clamp(.24-gaze.pitch+.29*sin(chase*PI),-1.42,1.42)
    const r=inside?0:Math.max(.61,zoom)*6.65*Math.max(1,1.29/cam.aspect)
@@ -123,6 +126,22 @@ export function timeCar(scene,home,ground){
    cam.position.set(sin(az)*cos(down),sin(down),cos(az)*cos(down)).multiplyScalar(r).add(pivot)
    cam.position.y=Math.max(cam.position.y,ground(cam.position.x,cam.position.z)+.24)
    cam.rotation.set(-down+(.034+body.rotation.x)*inside,az,body.rotation.z*(.12+.88*inside),'YXZ')
+   // A low chase camera can end up inside the garage on touchdown.
+   if(p.contact&&!inside){
+    const span=r*cos(down)
+    for(let d=.35;d<=span+.35;d+=.35){
+     const reach=Math.min(d,span),x=p.x+sin(az)*reach,z=p.z+cos(az)*reach
+     const gap=wallHeight(x,z)-target.y-reach*Math.tan(down)
+     if(gap<=0)continue
+     // Swing up as the roof comes into view. Give the rear bumper
+     // some extra space above the instrument panel when looking down.
+     const back=lerp(span,Math.max(.08,reach-.35),smooth(gap,0,1.7))
+     const rise=Math.sqrt(r*r-back*back)+2.25*(span-back)/r
+     cam.position.set(p.x+sin(az)*back,target.y+rise,p.z+cos(az)*back)
+     break
+    }
+    cam.lookAt(target)
+   }
    if(arrival<1){
     const blend=smooth(arrival,0,1),distance=origin.position.distanceTo(target)
     cam.position.lerp(origin.position,1-blend)

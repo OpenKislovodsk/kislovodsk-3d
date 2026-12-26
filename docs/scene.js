@@ -460,7 +460,8 @@ import {animals} from './wildlife.js?v=220'
 import {traveller} from './travellers.js?v=220'
 import {garage,preview} from './garage.js?v=220'
 import {excursion} from './excursion.js?v=240'
-import {garageId,garageFront,timeCar} from './dmc-flight.js?v=241'
+import {garageId,garageFront,timeCar} from './dmc-flight.js?v=250'
+import {timeDrive,roadLimit,airLimit} from './dmc-motion.js?v=250'
 let tripView,carPicker,dmc
 import {goldenEagle} from './eagle.js?v=232'
 import {walk,roadStart} from './walk.js?v=383'
@@ -487,7 +488,7 @@ import {shoulders} from './shoulders.js?v=221'
 const guardrails=new Set()
 let shoulderAt
 function carShoulder(x,z){
- if(!carTrip||!(airport&&inAirport(x,z)||gum&&x< -6050||highlands&&z>6250))return
+ if(!(carTrip||dmc?.active)||!(airport&&inAirport(x,z)||gum&&x< -6050||highlands&&z>6250))return
  shoulderAt??=shoulders(guardrails)
  return shoulderAt(x,z)
 }
@@ -527,8 +528,21 @@ function streetBlocked(x,z,heading=yaw){
   streetWalls=groundWalls(city.b,shells,museumGatePassage,.28,carShoulder)
  }
  if(!carTrip)return streetWalls(x,z)||mirrorWaterAt(x,z)||(obstacles.blocked(x,z,!!rider)&&!museumGatePassage(x,z))
- carWalls??=groundWalls(city.b,buildingParts(scene,complex.house,obstacles.ground),museumGatePassage,1.35,carShoulder)
+ ensureCarWalls()
  return streetBlocked.turnBlocked(x,z,heading)
+}
+// The DeLorean can also land off the mountain roads. Keep solid outlines and map limits.
+function ensureCarWalls(){
+ carWalls??=groundWalls(city.b,buildingParts(scene,complex.house,obstacles.ground),museumGatePassage,1.35,
+  (x,z)=>dmc?.active?0:carShoulder(x,z))
+}
+function dmcBlocked(x,z,heading){
+ ensureCarWalls()
+ for(let i=-2;i<=2;i++){
+  const a=x+i*.73*sin(heading),b=z+i*.73*cos(heading)
+  if(carWalls(a,b)||mirrorWaterAt(a,b))return true
+ }
+ return false
 }
 // Sample the full vehicle along its heading, especially the ends of the articulated bus.
 streetBlocked.camera=(x,z)=>streetWalls(x,z)
@@ -1440,7 +1454,8 @@ function buildings(){
    h=city.b[id][1]=3.45;f=city.b[id][2]=1
    top=base+h
    const surface=(x,z)=>terrainSurface(roadVertex,x,z,20)+.05
-   dmc=timeCar(scene,garageFront(art,a,surface,top),surface)
+   dmc=timeCar(scene,garageFront(art,a,surface,top),drivingGround,
+    (x,z)=>on.houses&&carWalls?.(x,z)?obstacles.orbitFloor(x,z,1):-Infinity)
    art.level('land')
   }
   if(id===3124)top=base+6.7
@@ -2110,7 +2125,7 @@ function camera(){
  const pose=flight?.pose,rise=radius*sin(pitch)+(flight?.intro?0:zoomLift(dist))
  const cx=pose?.x??cruise?.x??(X+s*sin(yaw)),cz=pose?.z??cruise?.z??(Z+s*cos(yaw))
  const protect=cruise||flight?.home||flight?.approach||(!modes?.ground&&$('#cameraPad').classList.contains('guided'))
- const floorY=eagleActive||dmc?.active&&!dmc.ready?cruise.y:
+ const floorY=eagleActive||dmc?.active&&(!dmc.ready||cruise.contact)?cruise.y:
   protect?obstacles.swept(tripView.position?.x??cam.position.x,tripView.position?.z??cam.position.z,cx,cz,on.trees):
   modes?.ground?height(cx,cz)+8:obstacles.orbitFloor(cx,cz,close,on.houses)
  if(cruise){
@@ -2166,7 +2181,7 @@ function camera(){
  dmc?.parked(cam,on.houses&&on.other)
  cam.updateMatrixWorld()
  showFences(cam.position,on,obstacles.ground,viewRange)
- updateEarth(night,!flight?.intro,flight?.fromSpace?flight.progress:0,eagleActive?cruise:tripView.position??cam.position,rider?bridgeGround:height)
+ updateEarth(night,!flight?.intro,flight?.fromSpace?flight.progress:0,eagleActive?cruise:tripView.position??cam.position,cruise?.contact?()=>cruise.contact.y:rider?bridgeGround:height)
  ringCliff.visible=hypot(X+2111,Z+4613)<dist+2600*viewRange
  if(searchLight.visible){
   searchLight.intensity=clamp(dist*dist*3.1,1500,44000)
@@ -2576,6 +2591,13 @@ function frame(t){
  }
  if(dmc?.active&&cruise){
   if(demo)dmc.launch('KeyW')
+  const speed=$('#flightSpeed'),limit=cruise.road?roadLimit:airLimit
+  if(speed.max!==String(limit)){
+   if(cruise.road)cruise.airSpeed=pilot.kph
+   speed.max=limit
+   speed.value=cruise.road?min(roadLimit,pilot.kph):cruise.airSpeed
+   speed.dispatchEvent(new Event('input',{bubbles:true}))
+  }
   dmc.step(Math.min(.5,elapsed),cruise,dmc.ready?0:obstacles.floorAt(cruise.x,cruise.z,on.trees))
   refresh()
  }
@@ -2610,7 +2632,7 @@ function frame(t){
   }
   const driver=carTrip?{x:X,z:Z,show:showStreet,route:directions.route}:null
   const heading=airMode==='plane'&&cos(pos.pathPitch)<0?yaw+PI:yaw
-  radar(t,driver?.x??pos.x,driver?.z??pos.z,heading,measuredKph,pos.y-(rider?bridgeGround:obstacles.ground)(pos.x,pos.z),driver)
+  radar(t,driver?.x??pos.x,driver?.z??pos.z,heading,measuredKph,pos.y-(cruise?.contact?.y??(rider?bridgeGround:obstacles.ground)(pos.x,pos.z)),driver)
  }
  if(sound?.due(t)){
   const pos=eagleActive?cruise:tripView.position??cam.position
@@ -4061,7 +4083,7 @@ async function travel(id,landing){
    yaw=cruise.yaw;dist=70;pitch=.28;chosen=-1;$('#card').hidden=true
    X=cruise.x-dist*cos(pitch)*sin(yaw);Z=cruise.z-dist*cos(pitch)*cos(yaw)
    const speed=$('#flightSpeed')
-   speed.min=10;speed.step=10;speed.max=220;speed.value=140;speed.dataset.fixedStep='true'
+   speed.min=10;speed.step=10;speed.max=airLimit;speed.value=140
    speed.dispatchEvent(new Event('input',{bubbles:true}))
    previousTip=$('#tip').textContent
    $('#tip').textContent='После открытия дверей нажмите W или ↑ для взлёта'
@@ -4421,12 +4443,8 @@ function interact(){
   }
  }
  modes=movement(world,{drone,delorean:w=>{
-  const flight=drone(w)
-  return {move(input){
-   if(!dmc.ready||!input.dt)return
-   const turn=clamp(input.turn-input.right,-input.dt,input.dt)
-   flight.move({...input,right:0,turn,velocity:[-turn/input.dt,...input.velocity.slice(1)],target:[-turn/input.dt,...input.target.slice(1)]})
-  }}
+  const drive=timeDrive(w,drivingGround,dmcBlocked,(x,z)=>obstacles.floorAt(x,z,on.trees))
+  return {move(input){if(dmc.ready)drive.move(input)}}
  },eagle:()=>({move:input=>eagle.move(input)}),ground:w=>walk(w,null)})
  keyboard=keyboardNavigation({$,cv,modes,attitude,refresh,
   eagleWaiting:()=>eagleActive&&eagle.statue&&!eagle.arriving,

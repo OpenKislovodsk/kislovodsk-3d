@@ -1,4 +1,5 @@
 import * as T from './three.module.min.js'
+import {axles,halfTrack,radius} from './dmc-motion.js?v=250'
 
 // DMC-12 in metres. The nose points down local -Z. Merge fixed components
 // by finish, keeping the hinges, hubs and luminous parts independent.
@@ -198,15 +199,17 @@ function wheel(body,mat,s,z,jet){
  b.cylinder(s*.134,0,0,.096,.018,alloy,0,pi/2,48)
  for(let i=0;i<4;i++)b.cylinder(s*.148,.068*cos(i*pi/2),.068*sin(i*pi/2),.012,.013,black,0,pi/2,8)
  b.cylinder(s*.147,0,0,.033,.014,trim,0,pi/2)
- b.finish()
+ const tyre=b.finish()
  const flame=new T.Mesh(new T.ConeGeometry(.223,.68,40,1,true),jet)
  flame.rotation.z=-s*pi/2
  const colour=[],p=flame.geometry.attributes.position
  for(let i=0;i<p.count;i++)colour.push(.44,.9,1,p.getY(i)>.1?0:1)
  flame.geometry.setAttribute('color',new T.Float32BufferAttribute(colour,4))
  group.add(flame)
- return (k,t)=>{
-  group.position.set(s*(.792+.164*k),.324-.237*k,z)
+ return (k,t,spin,steer,twist)=>{
+  group.position.set(s*(halfTrack+.164*k),radius-.236*k+s*(z<0?1:-1)*twist*(1-k),z)
+  tyre.rotation.x=spin
+  group.rotation.y=z<0?steer*(1-k):0
   group.rotation.z=-s*k*pi/2
   flame.visible=k>.7
   flame.scale.y=.82+.135*sin(t*21+z)
@@ -289,7 +292,7 @@ export function delorean(){
   b.panel(alloy,[s*.66,1.209,.597],[s*.876,.842,.604],[s*.91,.81,2.074],[s*.801,.933,1.945])
   b.box(s*.846,.165,-.095,.135,.091,1.738,trim)
   // Fender stations follow both wheel apertures instead of a solid box.
-  for(const z of [-1.297,1.146]){
+  for(const z of axles){
    wheels.push(wheel(body,dark,s,z,jet))
    const front=z<0,a=front?-2.135:.54,end=front?-.807:2.102
    const heights=u=>front?.707+.102*(u+2.14):.849-.053*(u-.54)
@@ -396,10 +399,10 @@ export function delorean(){
  })
  b.finish();d.finish();g.finish()
  const glow=flux.finish()
- function pose(open,k,t,bank=0){
+ function pose(open,k,t,bank=0,spin=0,twist=0){
   steering.rotation.z=-bank*5
   for(const door of doors)door(open)
-  for(const wheel of wheels)wheel(k,t)
+  for(const wheel of wheels)wheel(k,t,spin,-bank,twist)
   if(shade)shade.visible=k<.01
   glow.visible=k>.15
   light.color.setScalar(.68+.28*sin(t*9))
