@@ -549,7 +549,7 @@ function bridgeGround(x,z){
  return bed
 }
 function overBridge(x,z){return !!riverDecks?.at(x,z,2)}
-import {landscape} from './landscape.js?v=557'
+import {landscape} from './landscape.js?v=558'
 import {pedestrians} from './pedestrians.js?v=369'
 import {busDistrict,fleetYard,yardView,insideFleetYard,inspectionBays,prepareBusDistrict} from './bus-yard.js?v=351'
 import {boulevardPair} from './boulevardPair.js?v=6'
@@ -557,7 +557,7 @@ import {vehicles as createVehicles} from './vehicles.js?v=384'
 import {createParking} from './parking.js?v=379'
 let parking
 import {ikarusRoute,ikarusDisplay,ikarusTrip,ikarusStopSign,ikarusKey} from './ikarus.js?v=2'
-import {trafficPlan,signalLights} from './junctions.js?v=557'
+import {trafficPlan,signalLights} from './junctions.js?v=558'
 let trafficControl,signalUpdate,routeSign
 import conflicts from './conflicts.js?v=10'
 import {trafficRoutes,demand} from './traffic.js?v=29'
@@ -1058,10 +1058,10 @@ function graphicsSettings(){
   save()
  }
 }
-import {roadPainter} from './road-paint.js?v=557'
+import {roadPainter} from './road-paint.js?v=558'
 let streetsByPath=new Map(),detailMaps
 // Two camera-centred texture levels share the relief, lighting and snow shader.
-import {roadStream} from './road-stream.js?v=557'
+import {roadStream} from './road-stream.js?v=558'
 let streamRoad
 function roadDetail(mat){
  const levels=(touchDevice?[3200,384,112]:[384,112]).map((span,i)=>({
@@ -5510,6 +5510,30 @@ async function start(){
   -1508,-3111,-1569,-3121,-1551,-3135,-1556,-3149,-1549,-3169,
   -1543,-3184,-1539,-3205,-1532,-3215,-1514,-3230,-1501,-3255,
   -1400,-3341,-1374,-3354
+ )
+ // Посадки вдоль полевого проезда к пруду.
+ city.trees.push(
+  -4623,-958,-4639,-929,-4679,-925,-4698,-943,-4712,-956,
+  -4736,-966,-4769,-985,-4797,-995,-4819,-993,-4842,-997,
+  -4872,-1012,-4884,-1008,-4915,-1017,-4942,-1009,-4962,-1005,
+  -4999,-1009,-5018,-1002,-5040,-1013
+ )
+ // Полоса деревьев у Плановой и кустарник на склоне возле пруда.
+ city.trees.push(
+  -4728,-721,-4741,-726,-4761,-717,-4779,-728,-4794,-719,-4812,-729,
+  -4836,-732,-4856,-733,-4877,-735,-4899,-739,-4927,-741,-4948,-737,
+  -4964,-737,-4995,-730,-4994,-690,-5002,-677,-5033,-681,-5041,-689,
+  -5053,-678,-5069,-689,-5087,-692,-5100,-681,-5113,-673,-5136,-668,
+  -4758,-768,-4766,-786,-4798,-792,-4811,-786,-4853,-780,-4880,-790,
+  -4901,-794,-4925,-801,-4959,-803,-4977,-790,-5000,-777,
+  -5021,-989,-5033,-1001,-5045,-1019,-5040,-1038,-5066,-1062,
+  -5040,-1168,-5057,-1186,-5077,-1200,-5102,-1213,-5115,-1238,
+  -4588,-2794,-4595,-2775,-4609,-2757,-4621,-2734,-4643,-2724,
+  -4660,-2726,-4680,-2738,-4688,-2753,-4701,-2767,-4706,-2803,
+  -4713,-2822,-4682,-2814,-4657,-2816,-4619,-2816,-4600,-2826,
+  -4305,-4773,-4284,-4766,-4266,-4761,-4251,-4757,-4239,-4754,
+  -4216,-4751,-4193,-4741,-4174,-4738,-4151,-4719,-4164,-4676,
+  -4205,-4660,-4225,-4665,-4265,-4675,-4286,-4687,-4315,-4694
  )
  // Посадки вокруг поля у озера и за гаражами на Северной.
  city.trees.push(
