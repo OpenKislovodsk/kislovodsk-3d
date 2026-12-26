@@ -14,10 +14,46 @@ export function ranges(scene,data,height,highlands=false,gum=false,airport=false
   ref.set('#aaba88').lerp(new T.Color('#7f935f'),T.MathUtils.smoothstep(edge,170,4900)).lerp(new T.Color('#716d64'),T.MathUtils.clamp((y-840)/1080,0,1))
   ref.lerp(new T.Color('#fbfdff'),T.MathUtils.clamp((snow-2320)/680,0,1)).multiplyScalar(.92+.12*rough)
   shade.push(ref.r,ref.g,ref.b)
+  // The two western surveys fill this rectangle. Stitch the neighbouring
+  // triangles to their 20 m and 40 m edges instead of clipping in the shader.
+  if(i&&j&&x[i-1]>=-12000&&u<=-8000&&z[j-1]>=-6400&&v<=3600)continue
   if(airport&&i&&j&&x[i-1]>=-1200&&u<=36480&&z[j-1]>=-40000&&v<=-9000)continue
   if(gum&&i&&j&&x[i-1]>=-46800&&u<=-12000&&z[j-1]>=-9000&&v<=18000)continue
   if(highlands&&i&&j&&x[i-1]>=-32120&&u<=0&&z[j-1]>=7000&&v<=54000)continue
-  if(i&&j&&(u<=-7800||x[i-1]>=7800||v<=-8820||z[j-1]>=6820))idx.push(k-nx-1,k-1,k,k-nx-1,k,k-nx)
+  if(i&&j&&(u<=-7800||x[i-1]>=7800||v<=-8820||z[j-1]>=6820)){
+   const west=x[i-1]>=-12000&&u<=-8000
+   if(!west||v!==-6400)idx.push(k-nx-1,k-1,k)
+   if(!west||z[j-1]!==3600)idx.push(k-nx-1,k,k-nx)
+  }
+ }
+ for(const [edgeZ,step] of [[-6400,40],[3600,20]]){
+  const row=z.indexOf(edgeZ)
+  if(row<0)continue
+  for(let i=1;i<nx;i++){
+   const left=x[i-1],right=x[i]
+   if(left< -12000||right> -8000)continue
+   const k=row*nx+i
+   // Some ridge vertices fall halfway between access grid samples.
+   const elevation=u=>{
+    const a=Math.floor(u/step)*step
+    return u===a?height(a,edgeZ):(height(a,edgeZ)+height(a+step,edgeZ))*.5
+   }
+   pts[(k-1)*3+1]=elevation(left)
+   pts[k*3+1]=elevation(right)
+   const top=edgeZ<0,k0=top?k-nx-1:k+nx
+   // Split the single face touching the opening into a fan.
+   let start=k-1
+   for(let u=(Math.floor(left/step)+1)*step;u<right;u+=step){
+    const next=pts.length/3
+    pts.push(u,elevation(u),edgeZ)
+    shade.push(shade[3*k],shade[3*k+1],shade[3*k+2])
+    if(top)idx.push(k0,start,next)
+    else idx.push(k0,next,start)
+    start=next
+   }
+   if(top)idx.push(k0,start,k)
+   else idx.push(k0,k,start)
+  }
  }
  geom.setAttribute('position',new T.Float32BufferAttribute(pts,3))
  geom.setAttribute('color',new T.Float32BufferAttribute(shade,3))
@@ -26,7 +62,14 @@ export function ranges(scene,data,height,highlands=false,gum=false,airport=false
  mat.onBeforeCompile=s=>{
   s.uniforms.strata={value:reliefNoise()}
   s.uniforms.haze={value:scene.fog.color}
-  s.fragmentShader='uniform sampler2D strata; uniform vec3 haze;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+  s.fragmentShader=`uniform sampler2D strata; uniform vec3 haze;
+   // Fade the distant tint and haze from the actual survey boundary.
+   float surveyDistance(vec2 xz){
+    vec2 city=abs(xz+vec2(0.,1000.))-8000.;
+    vec2 west=abs(xz+vec2(10000.,1400.))-vec2(2000.,5000.);
+    return min(max(city.x,city.y),max(west.x,west.y));
+   }
+  `+s.fragmentShader.replace('#include <opaque_fragment>',`
    #include <opaque_fragment>
    // Apply aerial perspective after satellite albedo and seasonal colouring.
    vec3 localSurface=gl_FragColor.rgb;
@@ -36,7 +79,6 @@ export function ranges(scene,data,height,highlands=false,gum=false,airport=false
    ${airport?'if(groundPos.x >= -1200. && groundPos.x <= 36480. && groundPos.z >= -40000. && groundPos.z < -8000.) discard;':''}
    ${gum?'if(groundPos.x >= -70000. && groundPos.x < -46800. && groundPos.z >= 7000. && groundPos.z <= 18000.) discard;':''}
    ${resorts?'if(groundPos.x >= -136000. && groundPos.x <= -56000. && groundPos.z >= -5200. && groundPos.z <= 75600. && (groundPos.x < -70000. || groundPos.z < 7000. || groundPos.z > 18000.))discard;':''}
-   if(groundPos.x< -7999. && groundPos.x> -12000. && groundPos.z> -6400. && groundPos.z<3600.)discard;
    float rock=smoothstep(1300.,2600.,groundPos.y);
    float cap=smoothstep(2080.,2850.,groundPos.y+350.*norm.y-320.*abs(norm.x));
    vec3 tint=mix(haze,haze*vec3(.48,.72,1.08),.76*day);
@@ -53,8 +95,7 @@ export function ranges(scene,data,height,highlands=false,gum=false,airport=false
    vec3 surface=mix(gl_FragColor.rgb,mix(stone,ice,cap),rock*day);
    mist=mix(mist*(1.-cap*.74),1.,smoothstep(78600.,92500.,depth));
    // Blend in linear colour, then taper the city fog in output colour space.
-   vec2 rim=abs(groundPos.xz+vec2(0.,1000.));
-   float farBlend=smoothstep(8000.,11000.,max(rim.x,rim.y));
+   float farBlend=smoothstep(0.,3000.,surveyDistance(groundPos.xz));
    gl_FragColor.rgb=mix(localSurface,mix(surface*relief,tint,mist),farBlend);`).replace('#include <fog_fragment>',`
    vec3 distantSurface=gl_FragColor.rgb;
    #include <fog_fragment>

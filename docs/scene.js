@@ -509,7 +509,7 @@ function bridgeGround(x,z){
  return terrainSurface(roadVertex,x,z,detailed||parkGrid(x,z)?20:40)+(detailed?.05:0)
 }
 function overBridge(x,z){return !!riverDecks?.at(x,z,2)}
-import {landscape} from './landscape.js?v=356'
+import {landscape} from './landscape.js?v=251'
 import {pedestrians} from './pedestrians.js?v=366'
 import {busDistrict,fleetYard,yardView,insideFleetYard,inspectionBays,prepareBusDistrict} from './bus-yard.js?v=350'
 import {boulevardPair} from './boulevardPair.js?v=6'
@@ -607,7 +607,7 @@ import {busTerminal,busTerminalAlias,drawTerminal,prepareTerminal,terminalBays,t
 import {isZmkBuilding,zmk} from './zmk.js?v=2'
 import {airTour,eagleTour,groundTour} from './tour.js?v=131'
 import {orbitPath} from './orbit.js?v=12'
-import {atmosphere,seasonMaterials,lightPins} from './atmosphere.js?v=366'
+import {atmosphere,seasonMaterials,lightPins} from './atmosphere.js?v=251'
 import {horizon} from './horizon.js?v=369'
 let updateEarth
 const seasons=['summer','winter','spring','fall']
@@ -637,7 +637,7 @@ import {prepareCentralResorts,centralResortGrade} from './centralResorts.js?v=4'
 import {prepareHillSanatoria,hillSanatoriumGrade} from './hillSanatoria.js?v=1'
 import {parkSanatoriumGrade,prepareParkSanatoria} from './parkSanatoria.js?v=4'
 import {dress} from './architecture.js?v=36'
-import {ranges,lakeBed,borgustan} from './ranges.js?v=358'
+import {ranges,lakeBed,borgustan} from './ranges.js?v=251'
 import {waterfront} from './waterfront.js?v=37'
 import {landmarks,sportsGrade,sites} from './landmarks.js?v=220'
 import {approachView,approachStep} from './map-approach.js?v=2'
@@ -743,7 +743,7 @@ function height(x,z){
   const y=mara.surface(x,z)
   if(y!=null)return y
  }
- if(gum&&x< -12000){
+ if(gum&&x<= -12000){
   const y=gum.surface(x,z)
   if(y!=null)return y
  }
@@ -974,7 +974,9 @@ function roadDetail(mat){
   s.uniforms.patchCenter={value:near.position}
   let decl='uniform vec3 patchCenter;\n',body='#include <map_fragment>\nvec2 streetXZ=(vMapUv-.5)*vec2(3200.,-3200.)+patchCenter.xz;\n'
   if(gum)body+='if(streetXZ.x< -12000.)discard;\n'
-  body+='if(streetXZ.x> -10925. && streetXZ.x< -10490. && streetXZ.y>1620. && streetXZ.y<2070.)discard;\n'
+  // The moving street grid sits 5 cm above the terrain. Leave a narrow
+  // overlap at the fine waterfall grid so its lower edge never shows sky.
+  body+='if(streetXZ.x> -10924. && streetXZ.x< -10491. && streetXZ.y>1621. && streetXZ.y<2069.)discard;\n'
   // On tablets the near mesh reuses the full-city survey as its permanent base.
   if(touchDevice)body+='diffuseColor.rgb=texture2D(map,vec2(.5,.4375)+streetXZ/vec2(16000.,-16000.)).rgb;\n'
   if(touchDevice){
@@ -2488,7 +2490,11 @@ async function setup(){
  relays=studio(scene,null,touchDevice);borgustan(relays,height)
  await paintStep(83)
  forest();traffic();trains=railway();complex=plaza(scene)
- sky=atmosphere(scene);pins=lightPins(scene,lampSites,height);weather=seasonMaterials(scene,ground,near,mountains,complex,carGroup,westernGround,honeyDetailGround,maraScene?.land,resortScene?.land)
+ // The western grids replace a cutout in the mountains. All local surfaces
+ // need the same world coordinates for the seasons and the satellite image.
+ const surfaces=[ground,near,westernGround,northGround,honeyDetailGround,maraScene?.land,resortScene?.land].filter(Boolean)
+ sky=atmosphere(scene);pins=lightPins(scene,lampSites,height)
+ weather=seasonMaterials(scene,surfaces,mountains,complex,carGroup)
  obstacles=clearance(scene,blocks.concat(alikonovkaCliff,gorgeRocks,honeyWaters.rocks),complex,ringCliff,height,riverDecks,spans,honeyBridges,riverBarrier(d.w,honeyData.rivers))
  const northDeck=kurzalDecks(height,d.r)
  obstacles.underpass=northDeck.underpass
@@ -2531,7 +2537,7 @@ async function setup(){
  walkers=pedestrians(scene,upperKutWalks(terminalWalks(engelsWalks(climbWalks(valleyWalks(sanTrailWalks(sanWalks(perWalks(zhWalks(lunaWalks(aviationWalks(riseWalks(fitnessWalks(recreationalWalks(kirovPaths(volPaths(cascadePaths(hillPaths(walkingMap(lerWalks(marketWalks(oktWalks(kurgWalks(katWalks(ermWalks(zetWalks(velWalks(mosWalks(shirWalks(kubWalks(rubWalks(krupWalks(telWalks(kutWalks(ozWalks(kuiWalks(gubWalks(linWalks(lakeWalks(ostWalks(kirWalks(zanWalks(medWalks(octWalks(erWalks(lomWalks(podWalks(voyWalks(pruWalks(olWalks(pikWalks(profWalks(zhukWalks(dobWalks(dekWalks(centreWalks(d)))))))))))))))))))))))))))))))))))))))))))))))))))))),obstacles.ground)),obstacles,touchDevice,complex.entrance,trafficControl,zebraSites,art.seats,
   (x,z,y,radius)=>on.cars&&parking.topAt(x,z,y,obstacles,overBridge,nearCars.parkedFootprint,radius)!=null,atlas.records)
  updateBoulevardPair=boulevardPair(scene,height)
- const imagery=landscape(ground,near,mountains,refresh,touchDevice,maraScene?.land,resortScene?.land)
+ const imagery=landscape(surfaces,mountains,refresh,touchDevice)
  routes=parkRoutes(T,d,[ground,near],refresh,touchDevice,view=>fly(...view))
  updateEarth=horizon(scene,cam,refresh,height,imagery)
  const regions=[airportScene,pass,alpine,maraScene,resortScene].filter(Boolean)
