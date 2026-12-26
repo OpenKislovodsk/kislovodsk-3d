@@ -456,12 +456,12 @@ import {railElevation,platformGround,isStationQuery} from './rail-corridor.js?v=
 import {railwayScenery,railwayTraffic,terminusPlatformOffset,stationPlatformWalks} from './railway.js?v=10'
 import {updateBoulevard,boulevardClear} from './boulevard.js?v=350'
 import {pawGround} from './paw-ground.js?v=220'
-import {narsana,registerNarsana,paddock} from './narsana.js?v=260'
-import {horseRide,gaits} from './horse.js?v=260'
+import {narsana,registerNarsana,paddock,railHeight} from './narsana.js?v=261'
+import {horseRide,gaits} from './horse.js?v=261'
 import {animals} from './wildlife.js?v=260'
-import {traveller} from './travellers.js?v=260'
+import {traveller} from './travellers.js?v=261'
 import {garage,preview} from './garage.js?v=220'
-import {excursion} from './excursion.js?v=260'
+import {excursion} from './excursion.js?v=261'
 import {garageId,garageFront,timeCar} from './dmc-flight.js?v=250'
 import {timeDrive,roadLimit,airLimit} from './dmc-motion.js?v=250'
 let tripView,carPicker,dmc
@@ -470,7 +470,7 @@ import {walk,roadStart} from './walk.js?v=383'
 import {groundWalls,buildingParts} from './ground-walls.js?v=221'
 import {handlebars} from './handlebars.js?v=202'
 import {touchDrive} from './touch-drive.js?v=2'
-import {movement,keyboardNavigation} from './movement.js?v=260'
+import {movement,keyboardNavigation} from './movement.js?v=261'
 import {drone,MACH,groundSpeed,margin,cloudBand,flightStart} from './drone.js?v=230'
 import {panels,sightList} from './panels.js?v=210'
 import {clearance,terrainSurface} from './clearance.js?v=367'
@@ -705,7 +705,7 @@ import {honeyElevation,westTerrain,accessTerrain,honeyDetail,honeyBays} from './
 import {honeyFalls,honeyComplex,honeyDecks,registerHoney} from './honeyWaterfalls.js?v=1'
 let honeyData,westHeight,westernGround,honeyDetailGround,honeyWaters,northGround
 import {loadModels} from './model-library.js?v=14'
-import {citySound} from './sound.js?v=358'
+import {citySound} from './sound.js?v=261'
 import {driveNavigator} from './drive-navigator.js?v=7'
 import {miniMap} from './minimap.js?v=82'
 let sound,groundMode,radar,updateClocks,relays,atlas,art,lake,waters,glassJet,parkJets,resortJets,ridgeData,mountains
@@ -2195,7 +2195,7 @@ function camera(){
   cam.rotation.set(-pitch,yaw,0,'YXZ')
  }
  const trip=modes?.riding?null:groundMode||(flying&&!eagleActive&&cruise&&!flight?airMode:null)
- if(trip)tripView.view(cam,trip,groundMode?cam.position:cruise,yaw,gaze,rider?drivingGround:groundMode==='horse'?horseGround:animals[groundMode]?animalFloor:groundMode==='walk'?walkingGround:obstacles.ground,groundMode==='horse'?horseBlocked:streetWalls,attitude,measuredKph,rider?(demo||keyboard?.moving||carControls?.moving?rider.steer:0):null,performance.now(),pilot.kph)
+ if(trip)tripView.view(cam,trip,groundMode?cam.position:cruise,yaw,gaze,rider?drivingGround:groundMode==='horse'?horseGround:animals[groundMode]?animalFloor:groundMode==='walk'?walkingGround:obstacles.ground,groundMode==='horse'?horseBlocked:streetWalls,attitude,measuredKph,rider?(demo||keyboard?.moving||carControls?.moving?rider.steer:0):null,performance.now(),pilot.kph,modes.lift,sound.hoof)
  else tripView.stop(cam)
  if(eagleActive)eagle.view(cam,gaze,obstacles,on.trees)
  dmc?.parked(cam,on.houses&&on.other)
@@ -3915,6 +3915,7 @@ let ringCliff
 const searchLight=new T.SpotLight(0xfff3df,8500,360,.265,.65,2)
 const droneButton=$('#drone')
 const signals={
+ horse:['Ржание коня','M3 19l3-7 6-7 1-3 3 4 3-2-1 5 3 8-3 2-5-5-2 7 M15 10h1'],
  bike:['Позвонить в велосипедный звонок','M2 16h20 M4 16a8 8 0 0 1 16 0 M10 5h4 M12 5v3 M6 18v2h12v-2 M18 7l3-3'],
  horn:['Подать звуковой сигнал','M3 9h5l8-5v16l-8-5H3z M19 8q4 4 0 8'],
  eagle:['Крик орла','M2 5l8 3 2 3 2-3 8-3-4 8-4 1-2 5-2-5-4-1z'],
@@ -3923,7 +3924,7 @@ const signals={
 let lampIcon
 function signalButton(mode){
  const b=$('#flightGuide [data-key=KeyC]')
- b.style.display=animals[mode]||mode==='woodpecker'?'none':''
+ b.style.display=animals[mode]&&mode!=='horse'||mode==='woodpecker'?'none':''
  lampIcon??=b.querySelector('svg').innerHTML
  const key=mode==='delorean'||mode==='niva'||mode==='moto'?'horn':mode
  const spec=signals[key]
@@ -3935,6 +3936,7 @@ function signal(){
  if(dmc?.active)sound.signal('horn',.95)
  else if(groundMode==='niva'||groundMode==='moto')sound.signal('horn',groundMode==='moto'?1.25:1)
  else if(groundMode==='bike')sound.signal('bell')
+ else if(groundMode==='horse')sound.signal('whinny')
  else if(eagleActive){if(birdKey!=='woodpecker')sound.signal('eagle')}
  else if(flying&&airMode==='plane')tripView.flare()
  else if(flying)beam(!searchLight.visible)
@@ -4064,6 +4066,7 @@ function groundPanel(id){
  if(!carTrip)showStreet('')
  keyboard.resetRun()
  document.body.classList.toggle('walking',id==='walk')
+ document.body.classList.toggle('horseback',id==='horse')
  fountainAmbience?.mode(id==='walk')
  if(id==='walk'){horn?.wake();passerbySpeech?.wake()}
  else{horn?.update(0,null);passerbySpeech?.update(0,null)}
@@ -4490,7 +4493,7 @@ function interact(){
    write(view){({X,Z,dist,yaw,pitch}=view);bound()}
   }
  }
- modes=movement(world,{drone,horse:w=>horseRide(w,horseBlocked),delorean:w=>{
+ modes=movement(world,{drone,horse:w=>horseRide(w,horseBlocked,()=>{sound.hoof(0,30,true);sound.hoof(1,30,true)},(x,z)=>on.houses&&on.public?railHeight(x,z):0),delorean:w=>{
   const drive=timeDrive(w,drivingGround,dmcBlocked,(x,z)=>obstacles.floorAt(x,z,on.trees))
   return {move(input){if(dmc.ready)drive.move(input)}}
  },eagle:()=>({move:input=>eagle.move(input)}),ground:w=>walk(w,null)})
@@ -4498,7 +4501,7 @@ function interact(){
   eagleWaiting:()=>eagleActive&&eagle.statue&&!eagle.arriving,
   mapPan(dx,dy){const scale=innerHeight*.63;pan(dx*scale,dy*scale)},
   flying:()=>flying,plane:()=>flying&&airMode==='plane',returning:()=>flying&&(airMode==='drone'||airMode==='quad'||airMode==='delorean')&&cruise?.returning,riding:()=>!!rider,walking:()=>groundMode==="walk",
-  busy:()=>flight||demo||(glide&&!glide.rotation),wake,signal,canSignal:()=>!!rider,
+  busy:()=>flight||demo||(glide&&!glide.rotation),wake,signal,canSignal:()=>!!rider||groundMode==='horse',
   begin(code){
    carControls?.stop()
    if(airportTrip?.trip)airportTrip.stop()

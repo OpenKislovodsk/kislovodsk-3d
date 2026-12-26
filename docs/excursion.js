@@ -5,7 +5,7 @@ import {readAsset} from './asset-store.js?v=20'
 import {carGeometry} from './vehicles.js?v=377'
 import {yardAssets} from './yard-assets.js?v=3'
 import {pilotEye} from './su27.js?v=2'
-import {traveller} from './travellers.js?v=260'
+import {traveller} from './travellers.js?v=261'
 import {animals} from './wildlife.js?v=260'
 import {margin,cloudBand} from './drone.js?v=230'
 const {sin,cos,min,max,hypot,random}=Math
@@ -149,7 +149,7 @@ export function excursion(scene,garage,timeCar){
     goal=driver?0:max(.56,next)
    }else goal=next
   },
-  view(cam,key,p,yaw,gaze,ground,blocked,attitude,speed,steer,time,kph){
+  view(cam,key,p,yaw,gaze,ground,blocked,attitude,speed,steer,time,kph,lift=0,hoof){
    if(key==='delorean'){
     if(id!==key){stop(cam);id=key;initialNear=cam.near}
     const car=timeCar()
@@ -173,7 +173,7 @@ export function excursion(scene,garage,timeCar){
       g.addColorStop(0,'#101420aa');g.addColorStop(1,'#10142000')
       c.fillStyle=g;c.fillRect(0,0,64,64)
       const shadow=new T.Mesh(new T.PlaneGeometry(pet?pet.scale*.81:vehicle?vehicle.width*1.7:1.24,pet?pet.scale*1.49:id==='walk'?1.1:vehicle?vehicle.length*1.42:2.86),new T.MeshBasicMaterial({map,transparent:true,depthWrite:false}))
-      shadow.rotation.x=-Math.PI/2;shadow.position.y=.044;m.body.add(shadow)
+      shadow.rotation.x=-Math.PI/2;shadow.position.y=.044;m.body.add(shadow);m.shadow=shadow
      }
      scene.add(m.body);cache.set(modelKey,m)
     }
@@ -194,7 +194,8 @@ export function excursion(scene,garage,timeCar){
    if(Math.abs(zoom-goal)<.001)zoom=goal
    const body=model.body
    const support=vehicle&&vehicleSurface(ground,p.x,p.z,-sin(yaw),-cos(yaw),vehicle.length,vehicle.width)
-   const base=support?.y??(air?p.y:ground(p.x,p.z))
+   const base=support?.y??(air?p.y:ground(p.x,p.z)+(id==='horse'?lift:0))
+   if(id==='horse')model.shadow.position.y=.044-lift
    const tilt=support?support.slope:air?Math.atan2(p.y-(model.y??p.y),max(.4,Math.abs(travel))):
     Math.atan2(ground(p.x-sin(yaw),p.z-cos(yaw))-ground(p.x+sin(yaw),p.z+cos(yaw)),2)
    model.y=p.y
@@ -207,7 +208,7 @@ export function excursion(scene,garage,timeCar){
    body.rotation.set(walk?0:(quad?0:slope)-orbit*1.3-(air?attitude.nose:0),yaw,bank,'YXZ')
    const jet=id==='plane',cockpit=jet||heli||car
    const displayPitch=jet?Math.asin(sin(slope)):slope
-   model.animate(dt,turn,phase,displayPitch,travel,kph)
+   model.animate(dt,turn,phase,displayPitch,travel,kph,lift,hoof)
    let inside=cockpit?1-smooth(zoom,.01,.46):0
    if(id==='plane')flares?.step(dt,body,speed)
    cam.clearViewOffset()

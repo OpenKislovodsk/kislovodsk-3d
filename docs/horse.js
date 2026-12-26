@@ -1,4 +1,4 @@
-import {saddle,inLodge} from './narsana.js?v=260'
+import {saddle,inLodge,railHeight} from './narsana.js?v=261'
 
 const {sin,cos,min,max,abs,PI}=Math
 export const gaits=[
@@ -6,10 +6,36 @@ export const gaits=[
  {name:'Рысь',kph:18,stride:3.05,lift:.21,span:.53,offset:[0,.5,.5,0]},
  {name:'Галоп',kph:30,stride:4.84,lift:.32,span:.69,offset:[.47,.37,.12,0]}
 ]
-export function horseRide({camera,pilot},wall){
+export function horseRide({camera,pilot},wall,land=()=>{},rails=railHeight){
+ let lift=0,velocity=0,lastClear
  return {
+  get lift(){return lift},
+  canJump:true,
+  get jumping(){return velocity!==0||lift>0},
+  jump(){
+   if(this.jumping)return
+   velocity=6.25
+   lastClear=camera.read()
+  },
+  tick(dt){
+   if(!this.jumping)return false
+   lift+=velocity*dt-4.905*dt*dt
+   velocity-=9.81*dt
+   const v=camera.read()
+   // A short jump must finish on the approach side, never inside a rail.
+   const rail=rails(v.X,v.Z)
+   if(rail>0&&lift<rail&&velocity<0){
+    camera.write({...v,X:lastClear.X,Z:lastClear.Z})
+   }
+   if(lift<=0&&velocity<0){
+    lift=velocity=0
+    land()
+   }
+   return true
+  },
   ground:true,
   enter(){
+   lift=velocity=0
    camera.write({...camera.read(),...saddle,dist:10,pitch:0})
   },
   move({forward=0,right=0,turn=0}){
@@ -19,7 +45,9 @@ export function horseRide({camera,pilot},wall){
    for(let i=0;i<n;i++){
     const a=v.yaw+delta*(i+.5)/n
     const x=v.X-sin(a)*d/n,z=v.Z-cos(a)*d/n
-    if(inLodge(x,z)||wall(x,z))break
+    const rail=rails(x,z)
+    if(inLodge(x,z)||wall(x,z)||rail>lift)break
+    if(!rail&&this.jumping)lastClear={X:x,Z:z}
     v.X=x;v.Z=z
    }
    v.yaw+=delta
@@ -129,13 +157,14 @@ export function steed({root,joint,oval,rod,box},{coat='black',mounted=true}={}){
  }
  updateReins()
  let cycle=0,time=coat==='white'?2:coat==='bay'?4:0,effort=0
- return (dt,turn,phase,pitch,travel=0,kph=6)=>{
+ return (dt,turn,phase,pitch,travel=0,kph=6,lift=0,hoof)=>{
   const gait=travel<=0?gaits[0]:gaits.find(g=>g.kph===kph)||gaits[0]
   time+=dt
+  const before=cycle,jump=min(1,lift/.95)
   cycle+=travel/gait.stride
   effort+=(min(1,abs(travel)/max(.001,dt*gait.kph/3.6))-effort)*(1-Math.exp(-dt*14))
   const gallop=gait===gaits[2],beat=cycle*2*PI
-  const bounce=effort*(gallop?.088:.036)*sin(beat*(gallop?1:2))
+  const bounce=(1-jump)*effort*(gallop?.088:.036)*sin(beat*(gallop?1:2))
   trunk.position.y=1.21+bounce+.005*sin(time*2)
   trunk.rotation.x=effort*(gallop?.093:.013)*cos(beat)
   trunk.rotation.z=turn*.048
@@ -144,16 +173,19 @@ export function steed({root,joint,oval,rod,box},{coat='black',mounted=true}={}){
   head.rotation.x=-.056+.048*cos(time*1.53)
   tail.rotation.x=-.11-.48*effort+.064*sin(time*3)
   tail.rotation.z=.125*sin(time*3)+.2*turn
-  rider.rotation.x=-.064-(gallop?.22:.05)*effort-.45*trunk.rotation.x
+  rider.rotation.x=-.064-.33*jump-(gallop?.22:.05)*effort-.45*trunk.rotation.x
   rider.position.y=.42+max(0,bounce)*.54
   updateReins()
   for(const [i,{arm,shin,front}] of limbs.entries()){
    const t=cycle-gait.offset[i],p=t-Math.floor(t)
    const support=(1-gait.span)/2,flight=max(0,min(1,(p-support)/gait.span))
+   // Report the instant each foot finishes swinging, including reverse steps.
+   const contact=gait.offset[i]+support+gait.span
+   if(!lift&&hoof&&Math.floor(before-contact)!==Math.floor(cycle-contact))hoof(i,gait.kph)
    const rise=sin(PI*flight)
    const swing=p<support?p/support:p>1-support?(p-1)/support:cos(PI*flight)
-   const z=swing*min(.49,support*gait.stride)*effort
-   const h=1.16+bounce-effort*gait.lift*rise
+   const z=swing*min(.49,support*gait.stride)*effort*(1-jump)+jump*(front?-.11:.37)
+   const h=1.16+bounce-effort*gait.lift*rise*(1-jump)-jump*(front?.55:.34)
    // Two-link inverse kinematics. Knees and hocks flex in opposite directions.
    const bend=(front?1:-1)*Math.acos(min(1,Math.hypot(z,h)/1.16))
    arm.position.y=1.16+bounce

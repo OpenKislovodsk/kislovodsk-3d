@@ -551,7 +551,7 @@ nav #tools #gyro[hidden]{display:none}
 #cameraPad.onGround #flightGuide{grid-template-columns:repeat(3,var(--key))}
 #cameraPad.onGround #flightGuide :is([data-key=KeyR],[data-key=KeyF],[data-key=KeyC]){display:none}
 #cameraPad.onGround #flightGuide button{left:0}
-#cameraPad.onGround #flightGuide :is([data-signal=horn],[data-signal=bike]){display:flex;grid-area:4/2}
+#cameraPad.onGround #flightGuide :is([data-signal=horn],[data-signal=bike],[data-signal=horse]){display:flex;grid-area:4/2}
 #cameraPad.onGround #flightGuide [data-key=KeyZ]{grid-area:3/1}
 #cameraPad.onGround #flightGuide [data-key=KeyX]{grid-area:3/3}
 @media(max-height:582px){
@@ -792,8 +792,8 @@ body.night :is(#objectHint,#vehicleHint:not([hidden]),#pedestrianLine,#rideNotic
  background:linear-gradient(145deg,#25272af0,#181c20de);color:#f1eee6
 }
 #cameraPad #flightGuide .walk-action{display:none}
-body.walking #cameraPad #flightGuide .walk-action{display:flex;grid-column:1/-1;width:auto;flex-direction:row;gap:6px;font-size:13px}
-body.walking #flightGuide #walkRun{grid-row:5}
+body.horseback #cameraPad #flightGuide #walkJump,body.walking #cameraPad #flightGuide .walk-action{display:flex;grid-column:1/-1;width:auto;flex-direction:row;gap:6px;font-size:13px}
+body.horseback #flightGuide #walkJump,body.walking #flightGuide #walkRun{grid-row:5}
 body.walking #flightGuide #walkJump{grid-row:6}
 #walkAudio,.routeActions button{padding:8px;border-radius:7px;border:1px solid var(--line);font-size:13px;background:var(--surface);color:inherit}
 #walkAudio[aria-pressed=true],#walkAudio:hover,.routeActions button:hover{background:var(--gold);color:#2b2013}

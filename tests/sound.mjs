@@ -32,6 +32,8 @@ test('Switch engines, trigger one call per dive and respect the master switch',a
    constructor(){context=this}
    state='running'
    currentTime=0
+   sampleRate=44100
+   createBuffer(_,size){return {getChannelData:()=>new Float32Array(size)}}
    createGain(){return {...node(),gain:param()}}
    createBufferSource(){return {...node(),playbackRate:param(),start(_,offset){this.offset=offset;started.push(this)},stop(){this.stopped=true}}}
    decodeAudioData(id){return id.startsWith('radio-')?{id,duration:60}:id}
@@ -50,7 +52,15 @@ test('Switch engines, trigger one call per dive and respect the master switch',a
   await new Promise(resolve=>setImmediate(resolve))
   mix.update(time+120,mode,95,origin,0,350,0,null,dive)
  }
+ await run(-500,'horse')
+ mix.signal('whinny')
+ const whinny=started.find(s=>s.buffer==='whinny.mp3')
+ assert.equal(whinny.loop,false)
+ for(const speed of [6,18,30])mix.hoof(0,speed)
+ const clops=started.slice(-3)
+ assert.equal(new Set(clops.map(s=>s.buffer)).size,3)
  await run(0,'drone')
+ assert.ok(whinny.stopped)
  const rotor=started.find(s=>s.buffer==='rotor.mp3')
  assert.ok(rotor.next.gain.value>0)
  await run(300,'plane')

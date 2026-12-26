@@ -70,3 +70,35 @@ test('Walk, diagonal trot and gallop articulate the legs differently',()=>{
  assert.notDeepEqual(poses[0],poses[1])
  assert.notDeepEqual(poses[1],poses[2])
 })
+
+test('A galloping horse clears the paddock rail only in the air, then lands once',()=>{
+ let v,landings=0
+ const camera={read:()=>({...v}),write:p=>{v=p}}
+ const horse=horseRide({camera,pilot:{kph:30}},()=>false,()=>landings++)
+ const distance=()=>Math.hypot(v.X-saddle.X,v.Z-saddle.Z)
+ horse.enter()
+ horse.move({turn:Math.PI/2/1.62})
+ horse.move({forward:2})
+ assert.ok(distance()>9&&distance()<10)
+ horse.jump()
+ for(let i=0;i<100;i++){
+  horse.tick(1/60)
+  if(i===28)horse.jump()
+  horse.move({forward:1/60})
+ }
+ assert.ok(distance()>18)
+ assert.equal(horse.lift,0)
+ assert.equal(landings,1)
+})
+
+test('Each stride has four contacts, diagonal trot pairs, and silent flight',()=>{
+ for(const g of gaits){
+  const m=traveller('horse'),hits=[]
+  for(let i=0;i<200;i++){
+   m.animate(.01,0,0,0,g.stride/100,g.kph,i<100?0:1,()=>hits.push(i))
+  }
+  assert.equal(hits.length,4)
+  assert.ok(hits.every(i=>i<100))
+  assert.equal(new Set(hits).size,g.kph===18?2:4)
+ }
+})
