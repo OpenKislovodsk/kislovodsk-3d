@@ -485,7 +485,7 @@ import {timeDrive,roadLimit,airLimit,contact as carContact} from './dmc-motion.j
 let dmc,tripView,carPicker,horse,openHorse,removeTrail,horseLanding
 import {goldenEagle} from './eagle.js?v=523'
 import {walk,roadStart} from './walk.js?v=389'
-import {groundWalls,buildingParts} from './ground-walls.js?v=567'
+import {groundWalls,buildingParts} from './ground-walls.js?v=568'
 import {handlebars} from './handlebars.js?v=202'
 import {touchDrive} from './touch-drive.js?v=6'
 import {movement,keyboardNavigation} from './movement.js?v=523'
@@ -550,7 +550,7 @@ function bridgeGround(x,z){
  return bed
 }
 function overBridge(x,z){return !!riverDecks?.at(x,z,2)}
-import {landscape} from './landscape.js?v=567'
+import {landscape} from './landscape.js?v=568'
 import {pedestrians} from './pedestrians.js?v=369'
 import {busDistrict,fleetYard,yardView,insideFleetYard,inspectionBays,prepareBusDistrict} from './bus-yard.js?v=351'
 import {boulevardPair} from './boulevardPair.js?v=6'
@@ -558,7 +558,7 @@ import {vehicles as createVehicles} from './vehicles.js?v=384'
 import {createParking} from './parking.js?v=379'
 let parking
 import {ikarusRoute,ikarusDisplay,ikarusTrip,ikarusStopSign,ikarusKey} from './ikarus.js?v=2'
-import {trafficPlan,signalLights} from './junctions.js?v=567'
+import {trafficPlan,signalLights} from './junctions.js?v=568'
 let trafficControl,signalUpdate,routeSign
 import conflicts from './conflicts.js?v=10'
 import {trafficRoutes,demand} from './traffic.js?v=33'
@@ -1059,10 +1059,10 @@ function graphicsSettings(){
   save()
  }
 }
-import {roadPainter} from './road-paint.js?v=567'
+import {roadPainter} from './road-paint.js?v=568'
 let streetsByPath=new Map(),detailMaps
 // Two camera-centred texture levels share the relief, lighting and snow shader.
-import {roadStream} from './road-stream.js?v=567'
+import {roadStream} from './road-stream.js?v=568'
 let streamRoad
 function roadDetail(mat){
  const levels=(touchDevice?[3200,384,112]:[384,112]).map((span,i)=>({
@@ -6070,6 +6070,9 @@ async function start(){
   -1868,-2631,-1860,-2641,-1859,-2653,-1861,-2661,-1869,-2670,
   -1879,-2676,-1884,-2661,-1891,-2659,-1895,-2673,-1898,-2638,
   -1700,-2580,-1695,-2598,-1687,-2605,-1677,-2602,-1682,-2614)
+ // Лесополоса у северной обочины Кисловодской.
+ city.trees.push(-2379,-2742,-2390,-2746,-2402,-2747,
+  -2411,-2752,-2423,-2751,-2436,-2757,-2445,-2758,-2455,-2762)
  // Посадки у Крепостной и между берегом Берёзовой и Водопойной.
  city.trees.push(-15,-4019,-8,-4036,0,-4046,15,-4057,21,-4060,35,-4065,
   42,-4072,54,-4068,65,-4057,77,-4054,89,-4044,96,-4037,117,-4030,
