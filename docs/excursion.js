@@ -5,8 +5,8 @@ import {readAsset} from './asset-store.js?v=20'
 import {carGeometry} from './vehicles.js?v=377'
 import {yardAssets} from './yard-assets.js?v=3'
 import {pilotEye} from './su27.js?v=2'
-import {traveller} from './travellers.js?v=220'
-import {animals} from './wildlife.js?v=220'
+import {traveller} from './travellers.js?v=260'
+import {animals} from './wildlife.js?v=260'
 import {margin,cloudBand} from './drone.js?v=230'
 const {sin,cos,min,max,hypot,random}=Math
 const {smoothstep:smooth,clamp}=T.MathUtils
@@ -129,7 +129,7 @@ export function excursion(scene,garage,timeCar){
    drawCabin??=driverCabin()
    cabin.speed=speed;drawCabin(gl,cam,cabin,night,scene)
   },
-  get animating(){return id&&(id==='delorean'||id==='quad'||id==='drone'||id==='plane'||zoom!==goal||Math.abs(turn)>.001)},
+  get animating(){return id&&(id==='horse'||id==='delorean'||id==='quad'||id==='drone'||id==='plane'||zoom!==goal||Math.abs(turn)>.001)},
   get first(){return !!id&&id!=='delorean'&&!model.body.visible},
   get position(){return previous},
   get driver(){return driver},
@@ -207,7 +207,7 @@ export function excursion(scene,garage,timeCar){
    body.rotation.set(walk?0:(quad?0:slope)-orbit*1.3-(air?attitude.nose:0),yaw,bank,'YXZ')
    const jet=id==='plane',cockpit=jet||heli||car
    const displayPitch=jet?Math.asin(sin(slope)):slope
-   model.animate(dt,turn,phase,displayPitch,travel)
+   model.animate(dt,turn,phase,displayPitch,travel,kph)
    let inside=cockpit?1-smooth(zoom,.01,.46):0
    if(id==='plane')flares?.step(dt,body,speed)
    cam.clearViewOffset()
@@ -250,7 +250,8 @@ export function excursion(scene,garage,timeCar){
    cam.position.copy(anchor).addScaledVector(axis,reach)
    const fraction=reach/follow
    if(!cockpit)inside=1-smooth(fraction,.02,.31)
-   const fade=cockpit?smooth(zoom,.34,.55):smooth(fraction,air?.37:.18,air?.65:.5)
+   if(id==='horse')body.userData.rider.visible=fraction>.21
+   const fade=id==='horse'?1:cockpit?smooth(zoom,.34,.55):smooth(fraction,air?.37:.18,air?.65:.5)
    body.visible=fade>0
    model.paint.opacity=fade
    model.paint.transparent=fade<1
