@@ -549,7 +549,7 @@ function bridgeGround(x,z){
  return bed
 }
 function overBridge(x,z){return !!riverDecks?.at(x,z,2)}
-import {landscape} from './landscape.js?v=555'
+import {landscape} from './landscape.js?v=556'
 import {pedestrians} from './pedestrians.js?v=369'
 import {busDistrict,fleetYard,yardView,insideFleetYard,inspectionBays,prepareBusDistrict} from './bus-yard.js?v=351'
 import {boulevardPair} from './boulevardPair.js?v=6'
@@ -557,7 +557,7 @@ import {vehicles as createVehicles} from './vehicles.js?v=384'
 import {createParking} from './parking.js?v=379'
 let parking
 import {ikarusRoute,ikarusDisplay,ikarusTrip,ikarusStopSign,ikarusKey} from './ikarus.js?v=2'
-import {trafficPlan,signalLights} from './junctions.js?v=555'
+import {trafficPlan,signalLights} from './junctions.js?v=556'
 let trafficControl,signalUpdate,routeSign
 import conflicts from './conflicts.js?v=10'
 import {trafficRoutes,demand} from './traffic.js?v=29'
@@ -1058,10 +1058,10 @@ function graphicsSettings(){
   save()
  }
 }
-import {roadPainter} from './road-paint.js?v=555'
+import {roadPainter} from './road-paint.js?v=556'
 let streetsByPath=new Map(),detailMaps
 // Two camera-centred texture levels share the relief, lighting and snow shader.
-import {roadStream} from './road-stream.js?v=555'
+import {roadStream} from './road-stream.js?v=556'
 let streamRoad
 function roadDetail(mat){
  const levels=(touchDevice?[3200,384,112]:[384,112]).map((span,i)=>({
@@ -5483,6 +5483,39 @@ async function start(){
   -1508,-3111,-1569,-3121,-1551,-3135,-1556,-3149,-1549,-3169,
   -1543,-3184,-1539,-3205,-1532,-3215,-1514,-3230,-1501,-3255,
   -1400,-3341,-1374,-3354
+ )
+ // Деревья между береговой дорожкой и жилыми улицами.
+ city.trees.push(
+  3618,-6172,3599,-6170,3581,-6157,3554,-6139,3543,-6133,
+  3524,-6118,3513,-6104,3498,-6090,3471,-6072,3455,-6056,
+  3437,-6033,3421,-6016,3409,-6005,3393,-5990,3374,-5974,
+  3344,-5944,3331,-5932,3313,-5915,3284,-5886,3269,-5867,
+  3443,-6091,3409,-6073,3398,-6067,3380,-6051,3365,-6028,
+  3347,-6016,3332,-6014,3318,-5980,3304,-5968,3284,-5942,
+  3263,-5962,3257,-5974,3247,-5971,3231,-5947,3215,-5940,
+  3194,-5924,3177,-5913,3167,-5905,3134,-5853,3124,-5834,
+  3130,-5781,3110,-5761,3079,-5745,3064,-5727,3053,-5705,
+  3016,-5616,2991,-5595,2976,-5584,2956,-5573,2927,-5545,
+  2913,-5536,2894,-5522,2879,-5506,2863,-5494,2844,-5475,
+  3595,-6102,3552,-6064,3523,-6039,3505,-6023,3464,-5977,
+  3430,-5953,3423,-5935,3405,-5921,3387,-5903,3368,-5885,
+  3328,-5840,3298,-5818,3279,-5793,3250,-5767,3229,-5753,
+  2596,-4482,2612,-4472,2630,-4450,2649,-4435,2667,-4424,
+  2694,-4425,2714,-4423,2732,-4412,2758,-4400,2773,-4407,
+  2798,-4422,2808,-4447,2800,-4461,2793,-4473,2751,-4489,
+  2737,-4481,2724,-4471,2701,-4465,2677,-4464,2656,-4470,
+  2639,-4488,2628,-4501,2619,-4522,2648,-4510,2679,-4494,
+  2708,-4489,2717,-4516,2730,-4520,2727,-4542,2730,-4567,
+  2486,-4763,2470,-4745,2458,-4744,2435,-4749,2419,-4766,
+  2415,-4779,2375,-4788,2351,-4803,2336,-4811,2323,-4819,
+  2402,-4808,2417,-4833,2432,-4863,2449,-4886,2469,-4908,
+  2485,-4913,2499,-4928,2515,-4923,2537,-4899,2545,-4882,
+  2532,-4860,2526,-4836,2508,-4810,2471,-4817,2462,-4802,
+  3183,-5089,3165,-5096,3139,-5113,3121,-5133,3137,-5149,
+  3153,-5161,3212,-4569,3226,-4549,3230,-4526,3210,-4602,
+  3173,-4605,3172,-4571,3175,-4544,3179,-4519,3173,-4495,
+  3277,-4760,3304,-4735,3325,-4713,3347,-4701,3341,-4750,
+  3302,-4771,3296,-4810,3270,-4821,3253,-4841
  )
  // Сады вдоль Подкумка и полоса деревьев к северу от Донской.
  city.trees.push(
