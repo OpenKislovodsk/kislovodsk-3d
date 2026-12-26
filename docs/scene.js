@@ -549,7 +549,7 @@ function bridgeGround(x,z){
  return bed
 }
 function overBridge(x,z){return !!riverDecks?.at(x,z,2)}
-import {landscape} from './landscape.js?v=556'
+import {landscape} from './landscape.js?v=557'
 import {pedestrians} from './pedestrians.js?v=369'
 import {busDistrict,fleetYard,yardView,insideFleetYard,inspectionBays,prepareBusDistrict} from './bus-yard.js?v=351'
 import {boulevardPair} from './boulevardPair.js?v=6'
@@ -557,7 +557,7 @@ import {vehicles as createVehicles} from './vehicles.js?v=384'
 import {createParking} from './parking.js?v=379'
 let parking
 import {ikarusRoute,ikarusDisplay,ikarusTrip,ikarusStopSign,ikarusKey} from './ikarus.js?v=2'
-import {trafficPlan,signalLights} from './junctions.js?v=556'
+import {trafficPlan,signalLights} from './junctions.js?v=557'
 let trafficControl,signalUpdate,routeSign
 import conflicts from './conflicts.js?v=10'
 import {trafficRoutes,demand} from './traffic.js?v=29'
@@ -1058,10 +1058,10 @@ function graphicsSettings(){
   save()
  }
 }
-import {roadPainter} from './road-paint.js?v=556'
+import {roadPainter} from './road-paint.js?v=557'
 let streetsByPath=new Map(),detailMaps
 // Two camera-centred texture levels share the relief, lighting and snow shader.
-import {roadStream} from './road-stream.js?v=556'
+import {roadStream} from './road-stream.js?v=557'
 let streamRoad
 function roadDetail(mat){
  const levels=(touchDevice?[3200,384,112]:[384,112]).map((span,i)=>({
@@ -1459,6 +1459,32 @@ import {prepareBoulevard} from './boulevard-buildings.js?v=1'
 import {boulevardFacade} from './boulevard-facades.js?v=1'
 import {loadBuildingCoverage,applyBuildingCoverage} from './building-coverage.js?v=1'
 import {roofPalette,roofscape} from './roofscape.js?v=2'
+// Низкие гаражи с отдельными металлическими кровлями и воротами.
+function northernGarages(){
+ const roofs=['#a9b3b6','#8d9da5','#b7bab5','#87949f','#a4a6a4']
+ const doors=['#596569','#776558','#455b62','#6b7778']
+ art.level('other',1050)
+ for(const [x,z,end,finish,side,depth] of [
+  [-2296,-3078,-1986,-3065,1,7],[-2286,-3060,-1995,-3047,-1,8],
+  [-2268,-3043,-2071,-3034,-1,7],[-2031,-3032,-1997,-3031,-1,7],[-2464,-3092,-2339,-3089,1,9],
+  [-2462,-3073,-2340,-3068,-1,8],[-2465,-3050,-2370,-3046,-1,7],
+  [-2466,-3039,-2372,-3031,1,6],[-2344,-3028,-2340,-3027,1,6],[-2589,-3070,-2506,-3065,1,6],
+  [-2587,-3053,-2506,-3049,-1,7],[-2575,-3043,-2506,-3039,-1,6]
+ ]){
+  const count=round(hypot(end-x,finish-z)/4.2)
+  const width=hypot(end-x,finish-z)/count
+  for(let j=0;j<count;j++){
+   const t=(j+.5)/count,px=x+(end-x)*t,pz=z+(finish-z)*t
+   const h=2.55+(j%4)*.08
+   const unit=art.place(px,height(px,pz),pz,Math.atan2(finish-z,end-x))
+   unit.box(0,h/2-.6,0,width-.08,h+1.2,depth,'#968979')
+   unit.box(0,h+.06,0,width-.03,.16,depth+.24,roofs[(j+side+5)%5])
+   unit.box(0,1.2,side*(depth/2+.03),width-.6,2.28,.09,doors[j%4])
+   unit.box(0,1.2,side*(depth/2+.09),.05,2.24,.04,'#434c4e')
+  }
+ }
+ art.level('land')
+}
 function buildings(){
  const roofTone=roofPalette(city.b,roofs)
  facade=windows()
@@ -2561,6 +2587,7 @@ async function setup(){
  herds=mountainHerds(scene,{jily:highlands,lab:highlands,bermamyt:highlands,khasaut:highlands,gum,mara,dombay:resorts,arkhyz:resorts})
  await paintStep(72)
  buildings()
+ northernGarages()
  renderYarEstate(art,height,city.b,atlas)
  renderChurches(art,height,atlas)
  troutLife=lakeside(art,(x,z)=>terrainSurface(roadVertex,x,z,20),d.lake,scene)
@@ -5483,6 +5510,21 @@ async function start(){
   -1508,-3111,-1569,-3121,-1551,-3135,-1556,-3149,-1549,-3169,
   -1543,-3184,-1539,-3205,-1532,-3215,-1514,-3230,-1501,-3255,
   -1400,-3341,-1374,-3354
+ )
+ // Посадки вокруг поля у озера и за гаражами на Северной.
+ city.trees.push(
+  -2194,-1792,-2188,-1812,-2175,-1823,-2165,-1848,-2142,-1867,
+  -2128,-1859,-2110,-1864,-2095,-1877,-2082,-1852,-2061,-1878,
+  -2038,-1889,-2016,-1881,-2026,-1845,-2012,-1828,-1989,-1809,
+  -1976,-1796,-1974,-1758,-1988,-1749,-2004,-1736,-2016,-1724,
+  -2208,-1786,-2226,-1795,-2245,-1803,-2261,-1822,-2281,-1834,
+  -2247,-1758,-2229,-1745,-2210,-1742,-2183,-1739,-2164,-1728,
+  -2134,-1718,-2116,-1708,-2097,-1693,-2077,-1684,-2053,-1669,
+  -2276,-3014,-2245,-3019,-2213,-3017,-2191,-3014,-2170,-3018,
+  -2148,-3009,-2122,-3012,-2096,-3008,-2083,-3007,-2061,-3006,
+  -2047,-3009,-2024,-3005,-2007,-3006,-1988,-3002,-1974,-3013,
+  -2359,-2996,-2382,-3002,-2414,-3008,-2441,-3008,-2473,-3012,
+  -2506,-3010,-2533,-3007,-2559,-3013,-2578,-3014
  )
  // Деревья между береговой дорожкой и жилыми улицами.
  city.trees.push(
