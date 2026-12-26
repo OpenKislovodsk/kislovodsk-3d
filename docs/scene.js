@@ -4,7 +4,7 @@ import {carCluster} from './car-cluster.js?v=571'
 import {instruments} from './instruments.js?v=571'
 import {diagnostic} from './diagnostic.js?v=4'
 import {t,language,distance} from './language.js?v=521'
-import {translatePlace} from './place-languages.js?v=25'
+import {translatePlace} from './place-languages.js?v=26'
 import {houseLabel,houseLocality,localityAt,streetAt,streetGroups,withLocality,locationLabel,gpsSearch} from './locality.js?v=5'
 import {mobileStartup,recoverGraphics} from './graphics-recovery.js?v=3'
 import {mapGestures,minMapDistance,streetFocus,streetAnchor} from './map-gestures.js?v=521'
@@ -417,8 +417,8 @@ import {firstNorth} from './firstNorth.js?v=1'
 import {vokzalSlope,slopeBays} from './vokzalSlope.js?v=2'
 import {vokzalShops,stationOffice} from './vokzalShops.js?v=3'
 import {stationDrive,stationBays} from './stationDrive.js?v=2'
-import {marksWalk} from './marksWalk.js?v=350'
-import {marksArcade} from './marksArcade.js?v=1'
+import {marksWalk} from './marksWalk.js?v=351'
+import {marksArcade} from './marksArcade.js?v=2'
 import {narzanBlock,narzanBuildings,prepareNarzanBlock} from './narzanBlock.js?v=4'
 import {narzanHotel} from './narzanHotel.js?v=2'
 import {rebrova,paintRebrova,rebrovaBays} from './rebrova.js?v=350'
@@ -677,7 +677,7 @@ let updateEarth
 const seasons=['summer','winter','spring','fall']
 const seasonMonths={spring:3,summer:6,fall:9,winter:0}
 let sky,weather,pins,season='summer',winter=false
-import {register} from './catalog.js?v=486'
+import {register} from './catalog.js?v=487'
 import {miraBuildings,miraQuarter,paintMiraQuarter} from './mira-quarter.js?v=3'
 import {krepostMuseum,museumGatePassage} from './krepost-museum.js?v=2'
 import {krepostSanatorium,krepostBuildings} from './krepost-sanatorium.js?v=3'
@@ -724,7 +724,7 @@ import {streams as khasautStreams} from './khasaut-data.js?v=2'
 import {terminalPaths} from './airport-square.js?v=1'
 import {airportDrive} from './airport-drive.js?v=27'
 import {airportTerrain,buildAirport} from './airport-terrain.js?v=24'
-import {elbrusTerrain,buildElbrus} from './elbrus.js?v=6'
+import {elbrusTerrain,buildElbrus} from './elbrus.js?v=7'
 import {peakLimit,mountainEye} from './peak-orbit.js?v=2'
 import {registerElbrus,inElbrus,onSummit,summit} from './elbrus-places.js?v=4'
 import {regionalTerrain,registerPeaks,regionalObjects,regionalTraffic} from './kmv.js?v=6'
@@ -1066,10 +1066,10 @@ function graphicsSettings(){
   save()
  }
 }
-import {roadPainter} from './road-paint.js?v=572'
+import {roadPainter} from './road-paint.js?v=573'
 let streetsByPath=new Map(),detailMaps
 // Two camera-centred texture levels share the relief, lighting and snow shader.
-import {roadStream} from './road-stream.js?v=572'
+import {roadStream} from './road-stream.js?v=573'
 let streamRoad
 function roadDetail(mat){
  const levels=(touchDevice?[3200,384,112]:[384,112]).map((span,i)=>({
@@ -1560,7 +1560,7 @@ function buildings(){
   if(id===3725||id===3726||id===3728||id===15165||id===15166)continue
   if(id===2260||id===1691||id===147||id===195||id===12664||id===1788||id===238||id===286||id===1625||id===2289||id===3462||id===1781||id===1540||id===2288||id===1636||id===1724||id===1711)continue
   if(title==="Плаза"&&k==="spa"||[1592,1535,1585,2273,3139,15076,2565,2678,4300,5501,15070,15069,15071,1802,290,288,207,1593,3592,5360,5357,1794,2793,12670,2276,137].includes(id))continue
-  if([2367,7930,2859,4028,17,3660,1679,2801,190,1677,1608,3514,3515,1674,3516,3518,3998,1670,1584,1578,1581,17508,3225,3226,3227,15484,1542,1543,1544,1620,2269,2270,15447,1541,16929,1586,1671,3454,2364,2365,1686,1681,1688,1678,1675,15276,106,11266,3455,3456,13849,8,3452,3671,11546,11547,11548,11549,17507,5369,11394].includes(id))continue
+  if([2367,7930,2859,4028,17,3660,1679,2801,190,1677,1608,3514,3515,1674,3516,3518,3998,1670,1584,1578,1581,17508,3225,3226,3227,15484,1542,1543,1544,1620,3217,14855,2269,2270,15447,1541,16929,1586,1671,3454,2364,2365,1686,1681,1688,1678,1675,15276,106,11266,3455,3456,13849,8,3452,3671,11546,11547,11548,11549,17507,5369,11394].includes(id))continue
   if(id===pyatCornerBuilding||vysotaFootprints.has(id)||isZmkBuilding(id)||castleBuildings.has(id))continue
   if(id===pioneersBuilding||miraBuildings.has(id)||narzanBuildings.has(id))continue
   if(id===2812||id===3461||id===1790)continue // Detailed gatehouse and tea house
@@ -2769,7 +2769,7 @@ async function setup(){
  moscowJinalGround(art,height)
  beshtau(art,height)
  marksWalk(art,height)
- marksArcade(art,height)
+ marksArcade(art,height,city.b)
  narzanHotel(art,height)
  narzanBlock(art,height)
  rebrova(art,height,d.r)

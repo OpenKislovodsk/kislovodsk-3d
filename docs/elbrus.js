@@ -3,7 +3,7 @@ import {elbrusBounds as bounds,summit} from './elbrus-places.js?v=4'
 import {lodges,valleyPaths,forest} from './elbrus-sites.js?v=2'
 import {roundRibbon} from './road-bends.js?v=1'
 import {cableways} from './elbrus-lifts.js?v=1'
-import {elbrusLife} from './elbrus-life.js?v=2'
+import {elbrusLife} from './elbrus-life.js?v=3'
 
 const {west,east,north,south}=bounds
 const step=20,cols=(east-west)/step+1,rows=(south-north)/step+1
