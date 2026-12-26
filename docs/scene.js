@@ -549,7 +549,7 @@ function bridgeGround(x,z){
  return bed
 }
 function overBridge(x,z){return !!riverDecks?.at(x,z,2)}
-import {landscape} from './landscape.js?v=548'
+import {landscape} from './landscape.js?v=549'
 import {pedestrians} from './pedestrians.js?v=369'
 import {busDistrict,fleetYard,yardView,insideFleetYard,inspectionBays,prepareBusDistrict} from './bus-yard.js?v=351'
 import {boulevardPair} from './boulevardPair.js?v=6'
@@ -557,7 +557,7 @@ import {vehicles as createVehicles} from './vehicles.js?v=384'
 import {createParking} from './parking.js?v=379'
 let parking
 import {ikarusRoute,ikarusDisplay,ikarusTrip,ikarusStopSign,ikarusKey} from './ikarus.js?v=2'
-import {trafficPlan,signalLights} from './junctions.js?v=548'
+import {trafficPlan,signalLights} from './junctions.js?v=549'
 let trafficControl,signalUpdate,routeSign
 import conflicts from './conflicts.js?v=10'
 import {trafficRoutes,demand} from './traffic.js?v=29'
@@ -1057,10 +1057,10 @@ function graphicsSettings(){
   save()
  }
 }
-import {roadPainter} from './road-paint.js?v=548'
+import {roadPainter} from './road-paint.js?v=549'
 let streetsByPath=new Map(),detailMaps
 // Two camera-centred texture levels share the relief, lighting and snow shader.
-import {roadStream} from './road-stream.js?v=548'
+import {roadStream} from './road-stream.js?v=549'
 let streamRoad
 function roadDetail(mat){
  const levels=(touchDevice?[3200,384,112]:[384,112]).map((span,i)=>({
@@ -5601,6 +5601,11 @@ async function start(){
  // Ряд деревьев между теплицами и служебным проездом на востоке.
  city.trees.push(-2846,-3324,-2866,-3326,-2882,-3327,-2902,-3328,
   -2918,-3330,-2931,-3331,-2962,-3333,-2976,-3334,-3004,-3337)
+ // Разреженная посадка вдоль восточного торца тепличного блока.
+ city.trees.push(-3475,-3612,-3474,-3638,-3474,-3665,-3475,-3686,
+  -3476,-3712,-3476,-3737,-3475,-3762,-3475,-3786,-3474,-3810,
+  -3473,-3841,-3474,-3864,-3460,-3893,-3435,-3887,-3406,-3884,
+  -2884,-3471,-2867,-3468,-2851,-3467,-2831,-3468)
  // Северная опушка у теплиц. Между проездом и полем остаются просветы.
  city.trees.push(
   -3972,-3438,-3932,-3421,-3918,-3419,-3907,-3409,-3882,-3406,-3872,-3398,
