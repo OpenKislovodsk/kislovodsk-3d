@@ -549,7 +549,7 @@ function bridgeGround(x,z){
  return bed
 }
 function overBridge(x,z){return !!riverDecks?.at(x,z,2)}
-import {landscape} from './landscape.js?v=552'
+import {landscape} from './landscape.js?v=553'
 import {pedestrians} from './pedestrians.js?v=369'
 import {busDistrict,fleetYard,yardView,insideFleetYard,inspectionBays,prepareBusDistrict} from './bus-yard.js?v=351'
 import {boulevardPair} from './boulevardPair.js?v=6'
@@ -557,7 +557,7 @@ import {vehicles as createVehicles} from './vehicles.js?v=384'
 import {createParking} from './parking.js?v=379'
 let parking
 import {ikarusRoute,ikarusDisplay,ikarusTrip,ikarusStopSign,ikarusKey} from './ikarus.js?v=2'
-import {trafficPlan,signalLights} from './junctions.js?v=552'
+import {trafficPlan,signalLights} from './junctions.js?v=553'
 let trafficControl,signalUpdate,routeSign
 import conflicts from './conflicts.js?v=10'
 import {trafficRoutes,demand} from './traffic.js?v=29'
@@ -1057,10 +1057,10 @@ function graphicsSettings(){
   save()
  }
 }
-import {roadPainter} from './road-paint.js?v=552'
+import {roadPainter} from './road-paint.js?v=553'
 let streetsByPath=new Map(),detailMaps
 // Two camera-centred texture levels share the relief, lighting and snow shader.
-import {roadStream} from './road-stream.js?v=552'
+import {roadStream} from './road-stream.js?v=553'
 let streamRoad
 function roadDetail(mat){
  const levels=(touchDevice?[3200,384,112]:[384,112]).map((span,i)=>({
@@ -5482,6 +5482,23 @@ async function start(){
   -1508,-3111,-1569,-3121,-1551,-3135,-1556,-3149,-1549,-3169,
   -1543,-3184,-1539,-3205,-1532,-3215,-1514,-3230,-1501,-3255,
   -1400,-3341,-1374,-3354
+ )
+ // Посадки у береговых проездов. На открытых съездах оставлены просветы.
+ city.trees.push(
+  2934,-5584,2961,-5622,2990,-5641,3008,-5651,3016,-5670,3043,-5706,
+  3074,-5753,3106,-5768,3119,-5784,3138,-5797,3156,-5819,3201,-5844,
+  3218,-5848,3240,-5868,3277,-5914,3323,-5965,3350,-5991,
+  2182,-4891,2201,-4911,2218,-4925,2245,-4947,2257,-4963,
+  2307,-5008,2343,-5015,2370,-5054,2395,-5094,2412,-5109,
+  2449,-5131,2469,-5141,2489,-5144,2512,-5168,
+  4335,-6690,4348,-6699,4357,-6706,4378,-6720,4397,-6742,
+  4412,-6773,4435,-6792,4464,-6822,4489,-6847,4470,-6880,
+  4486,-6912,4524,-6901,4527,-6925,4494,-6954,4531,-6973,
+  4787,-7064,4809,-7072,4828,-7082,4836,-7084,4866,-7115,
+  4884,-7135,4911,-7145,4921,-7171,4934,-7191,4967,-7216,
+  4982,-7237,5004,-7254,5026,-7283,5038,-7310,5046,-7334,
+  4797,-7113,4824,-7137,4833,-7154,4861,-7179,4873,-7195,
+  4892,-7216,4920,-7240,4947,-7269,4959,-7295,4993,-7325
  )
  // Зелёная полоса между стадионом и дельфинарием, деревья вдоль берега.
  city.trees.push(
