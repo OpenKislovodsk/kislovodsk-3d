@@ -11,7 +11,7 @@ import {mapGestures,minMapDistance,streetFocus,streetAnchor} from './map-gesture
 import {PackedValues} from './packed-values.js?v=1'
 import {solShalyapin} from './sol-shalyapin.js?v=1'
 import {marketFacades} from './market-facades.js?v=2'
-import {shaumyanFront,polyClinicFront,greenPark} from './shaumyan-clinic.js?v=1'
+import {shaumyanFront,polyClinicFront,greenPark} from './shaumyan-clinic.js?v=2'
 import {industrialStyle,industrialFront,northPins} from './industrial.js?v=5'
 import {yarEstateBuildings,renderYarEstate} from './yar-estate.js?v=1'
 import {shoreTrees,shorePaths} from './north-shore.js?v=1'
