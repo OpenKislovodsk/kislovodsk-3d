@@ -549,7 +549,7 @@ function bridgeGround(x,z){
  return bed
 }
 function overBridge(x,z){return !!riverDecks?.at(x,z,2)}
-import {landscape} from './landscape.js?v=560'
+import {landscape} from './landscape.js?v=561'
 import {pedestrians} from './pedestrians.js?v=369'
 import {busDistrict,fleetYard,yardView,insideFleetYard,inspectionBays,prepareBusDistrict} from './bus-yard.js?v=351'
 import {boulevardPair} from './boulevardPair.js?v=6'
@@ -557,10 +557,10 @@ import {vehicles as createVehicles} from './vehicles.js?v=384'
 import {createParking} from './parking.js?v=379'
 let parking
 import {ikarusRoute,ikarusDisplay,ikarusTrip,ikarusStopSign,ikarusKey} from './ikarus.js?v=2'
-import {trafficPlan,signalLights} from './junctions.js?v=560'
+import {trafficPlan,signalLights} from './junctions.js?v=561'
 let trafficControl,signalUpdate,routeSign
 import conflicts from './conflicts.js?v=10'
-import {trafficRoutes,demand} from './traffic.js?v=31'
+import {trafficRoutes,demand} from './traffic.js?v=32'
 let streetWalls,rider,bars,carWalls,vehicleAt,carTrip=false
 function prepareWalls(){
  if(streetWalls&&(!carTrip||carWalls))return
@@ -1058,10 +1058,10 @@ function graphicsSettings(){
   save()
  }
 }
-import {roadPainter} from './road-paint.js?v=560'
+import {roadPainter} from './road-paint.js?v=561'
 let streetsByPath=new Map(),detailMaps
 // Two camera-centred texture levels share the relief, lighting and snow shader.
-import {roadStream} from './road-stream.js?v=560'
+import {roadStream} from './road-stream.js?v=561'
 let streamRoad
 function roadDetail(mat){
  const levels=(touchDevice?[3200,384,112]:[384,112]).map((span,i)=>({
@@ -1806,6 +1806,14 @@ function grow(X,Z){
   if(x===-261&&z===-492||x===-259&&(z===-511||z===-486))continue
   if(x===846&&z===-4985||x===821&&z===-4969||x===834&&z===-4995||z===-5014&&(x===839||x===843)||x===850&&z===-5029)continue
   if(hypot(x-698,z+4569)<13||hypot(x-680,z+4550)<12)continue
+  // На лесной дороге оставляем свободными полотно и площадки у развилок.
+  if(z>2100&&z<2650&&x> -1910&&x< -1700){
+   const edge=z<2265?-1819+(2265-z)*.55:z<2300?-1821+(z-2268)*.3:
+    z<2510?-1808:-1807+(z-2510)*.165
+   if(abs(x-edge)<5||z>2260&&z<2310&&x< -1818&&x> -1883||
+    z>2424&&z<2485&&x> -1822&&x< -1795||
+    z>2573&&z<2624&&x> -1796&&x< -1750)continue
+  }
   // В долине Ольховки лес подходит к проезду с запада только за поворотом.
   if(x>760&&x<1320&&z>3150&&z<4615){
    const edge=z<3550?Math.min(1110,812+(z-3150)*.68):z<3870?Math.min(1135,1106+(z-3550)*.15):
@@ -5483,6 +5491,31 @@ async function start(){
   const j=i-i%2
   return hypot(trees[j]-1612,trees[j+1]-1872)>23
  })
+ // Опушка вдоль дороги в Берёзовском ущелье и садовые участки Нарзанного.
+ city.trees.push(
+  -1737,2115,-1755,2131,-1760,2141,-1774,2166,-1785,2187,-1797,2212,
+  -1798,2234,-1803,2247,-1764,2144,-1778,2161,-1786,2182,-1800,2201,
+  -1810,2220,-1824,2241,-1848,2246,-1863,2259,-1883,2269,-1901,2271,
+  -1787,2305,-1794,2324,-1784,2347,-1793,2365,-1797,2387,-1794,2411,
+  -1818,2321,-1826,2340,-1829,2370,-1820,2380,-1826,2408,-1835,2422,
+  -1790,2490,-1794,2506,-1798,2521,-1782,2540,-1773,2550,-1764,2568,
+  -1831,2525,-1818,2547,-1833,2566,-1809,2583,-1815,2607,-1805,2629,
+  2757,3993,2778,3989,2794,4001,2800,4017,2821,4034,2845,4039,
+  2860,4016,2871,4007,2884,3982,2886,3965,2916,3957,2930,3952,
+  2946,3942,2956,3937,2968,3930,2991,3946,3015,3938,3028,3943,
+  3022,3926,3048,3926,3068,3909,3085,3907,3091,3916,3112,3920,
+  2793,3917,2806,3932,2822,3920,2842,3917,2855,3912,2863,3892,
+  2887,3912,2903,3891,2920,3893,2937,3887,2956,3897,2971,3894,
+  2728,4002,2738,4027,2720,4030,2728,4047,2741,4044,2755,4058,
+  2752,4028,2767,4048,2775,4063,2781,4077,2787,4094,2802,4042,
+  2837,4088,2829,4104,2850,4099,2858,4111,2882,4117,2896,4136,
+  2909,4147,2920,4159,2931,4174,2940,4183,2965,4194,2986,4211,
+  2634,4110,2652,4126,2659,4148,2675,4166,2703,4188,2729,4205,
+  2752,4218,2769,4229,2781,4242,2796,4251,2820,4268,2832,4284,
+  2190,3732,2207,3726,2236,3712,2260,3691,2282,3683,2292,3676,
+  2304,3658,2327,3638,2331,3615,2345,3595,2354,3585,2365,3565,
+  2376,3550,2382,3531,2394,3519,2397,3503,2422,3495,2433,3491
+ )
  // Деревья вдоль южного съезда и на опушке у Подкумка.
  city.trees.push(
   -2173,6122,-2191,6110,-2209,6099,-2222,6090,-2238,6077,
