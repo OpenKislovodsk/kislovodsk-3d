@@ -390,7 +390,7 @@ import {chkalov,chkalovBays} from './chkalov.js?v=1'
 import {chkalovNorth} from './chkalovNorth.js?v=2'
 import {chkalovMiddle} from './chkalovMiddle.js?v=1'
 import {chkalovSouth} from './chkalovSouth.js?v=1'
-import {yanChannel,yanBays,yanovsky} from './yanovsky.js?v=3'
+import {yanChannel,yanBays,yanovsky} from './yanovsky.js?v=4'
 import {yanHotel} from './yanHotel.js?v=1'
 import {shaumNorth} from './shaumNorth.js?v=1'
 import {shaumSouth} from './shaumSouth.js?v=1'
@@ -1463,10 +1463,10 @@ function districtDetails(entry,b,id,base,top){
  art.level('public')
 }
 import {houseIndex,loadHouseAddresses} from './house-addresses.js?v=7'
-import {prepareBoulevard} from './boulevard-buildings.js?v=1'
-import {boulevardFacade} from './boulevard-facades.js?v=1'
+import {prepareBoulevard} from './boulevard-buildings.js?v=2'
+import {boulevardFacade} from './boulevard-facades.js?v=2'
 import {loadBuildingCoverage,applyBuildingCoverage} from './building-coverage.js?v=1'
-import {roofPalette,roofscape} from './roofscape.js?v=2'
+import {roofPalette,roofscape} from './roofscape.js?v=3'
 // Низкие гаражи с отдельными металлическими кровлями и воротами.
 function northernGarages(){
  const roofs=['#a9b3b6','#8d9da5','#b7bab5','#87949f','#a4a6a4']
@@ -1678,7 +1678,7 @@ function buildings(){
    else if(id!==1569&&id!==1567)dress(art,entry,city.b[id],id,base,top,height,d.r,city.b)
   }
   const pobedyStyle=pobedy157Style[id]
-  const localRoof=({17004:'#b6b9bd',17005:'#424d65',17006:'#684e48',2334:'#8e9ca6',2453:'#9da8af',2478:'#8498a3',2519:'#96a2ad',
+  const localRoof=({7967:'#795343',7968:'#80564a',7969:'#884c37',17004:'#b6b9bd',17005:'#424d65',17006:'#684e48',2334:'#8e9ca6',2453:'#9da8af',2478:'#8498a3',2519:'#96a2ad',
   2707:'#827f7c',2738:'#797979',3253:'#ad503f',2486:'#a7b1bb',2517:'#a0aab1',
   3988:'#918787',2624:'#758b96',2787:'#a6afb2',
   2788:'#a8b1b5',2450:'#c0b6a1',2487:'#b8b0a0',9842:'#78969f',9838:'#82979d',9841:'#bf6740',9840:'#b1663f',
@@ -1698,7 +1698,7 @@ function buildings(){
   }
   let begin=g.rgb.length
   const tris=T.ShapeUtils.triangulateShape(pts,[])
-  if(id===garageId||id===2581||id===2679||id===2680||id===12588||id===3271||id===15652||id===3666||id===1760||(industry&&!industry.house)||district?.flat||address?.flat||block||tower||id===2||id===9||pobedyStyle?.flat||id===terminalBuilding||engelsStyle?.flat||(entry&&id!==3169&&id!==3544)||rounded||lakeWall[id]||clinicColors[id]||mirColors[id]||id===7918||id===15662||id===1642||id===4564||id===6186||id===3469){
+  if(id===garageId||id===2581||id===2679||id===2680||id===12588||id===3271||id===15652||id===3666||id===1760||(industry&&!industry.house)||district?.flat||address?.flat||block||tower||id===2||id===9||pobedyStyle?.flat||id===terminalBuilding||engelsStyle?.flat||(entry&&id!==3169&&id!==3544&&id!==7967&&id!==7968)||rounded||lakeWall[id]||clinicColors[id]||mirColors[id]||id===7918||id===15662||id===1642||id===4564||id===6186||id===3469){
    for(const tri of tris)for(const j of tri)vertex(pts[j],top,0,0,roof)
   }else{
    roofscape(pts,tris,id,address&&!address.flat?'other':k,address&&!address.flat?3:f,(p,h)=>vertex(p,top+h,0,0,roof))
