@@ -3,7 +3,7 @@
 const key='kislovodsk.resume.v1'
 const maxAge=30*24*60*60
 const limit=3750
-const modes=new Set(['map','walk','niva','bike','moto','atv','horse','dog','cat','squirrel','delorean','gunn','drone','quad','plane','eagle','balloon','paraglider'])
+const modes=new Set(['map','walk','niva','bike','moto','atv','dog','cat','squirrel','delorean','gunn','drone','quad','plane','eagle','balloon','paraglider'])
 const validNumber=(v,min,max)=>Number.isFinite(v)&&v>=min&&v<=max
 
 export function validSession(data,now=Date.now()){
@@ -21,10 +21,10 @@ export function validSession(data,now=Date.now()){
 }
 
 function fallback(data){
- const {v,at,view,mode,speed,car,hash,air,cabin,radio,trip,horse,lift,nav,airport,source,guide,reverse,road,headlights,labCar}=data
- const copy={v,at,view,mode,speed,car,hash,air,cabin,radio,trip,horse,lift,nav,airport,source,guide,reverse,road,headlights,labCar}
+ const {v,at,view,mode,speed,car,hash,air,cabin,radio,trip,lift,nav,airport,source,guide,reverse,road,headlights,labCar}=data
+ const copy={v,at,view,mode,speed,car,hash,air,cabin,radio,trip,lift,nav,airport,source,guide,reverse,road,headlights,labCar}
  let encoded=encodeURIComponent(JSON.stringify(copy))
- for(const prop of ['source','nav','guide','radio','airport','trip','horse','lift','air']){
+ for(const prop of ['source','nav','guide','radio','airport','trip','lift','air']){
   if(encoded.length<=limit)break
   delete copy[prop]
   encoded=encodeURIComponent(JSON.stringify(copy))

@@ -39,7 +39,7 @@ for(const id of ['atv','moto'])test(id+' rear hubs stay on the ground through la
  for(let i=0;i<=150;i++){
   const speed=i<35?8.33*(1-Math.exp(-i/21.6)):0
   z-=speed/60
-  view.view(cam,id,{x:0,y:1.64,z},0,{yaw:0,pitch:0},()=>0,()=>false,{bank:0,nose:0},speed*3.6,0,i*1000/60,30,null,0,null,i<35)
+  view.view(cam,id,{x:0,y:1.64,z},0,{yaw:0,pitch:0},()=>0,()=>false,{bank:0,nose:0},speed*3.6,0,i*1000/60,30,0,null,i<35)
   const body=scene.children.find(o=>o.userData.wheels)
   for(const w of body.userData.wheels){
    const hub=w.fork.getWorldPosition(new Vector3())

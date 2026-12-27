@@ -1063,65 +1063,6 @@ body.touchDriving nav #cameraPad.guided{--radar:84px;bottom:calc(max(8px,env(saf
 }
 
 
-#horseBriefing,#horseStatus{
- color:var(--ink);background:var(--paper);border:1px solid var(--edge);
- border-radius:14px;box-shadow:var(--shadow);box-sizing:border-box;
-}
-#horseBriefing{padding:0;width:min(440px,94vw);max-height:92dvh}
-#horseBriefing::backdrop{background:#18232b88}
-#horseBriefing form{padding:18px;display:grid;gap:13px}
-#horseBriefing header,#horseStatus div{display:flex;justify-content:space-between;align-items:center;gap:6px}
-#horseBriefing strong{font-size:21px}
-#horseBriefing [data-close]{width:34px;height:34px;font-size:22px}
-#horseBriefing label:not([hidden]){display:grid;gap:5px;font-size:14px}
-#horseBriefing select,#horseStatus button{
- padding:9px 10px;border-radius:8px;background:var(--surface);color:inherit;border:1px solid var(--line);
- font:inherit;min-height:40px
-}
-#horseBriefing h3{font-size:16px;margin:4px 0 0}
-#horseBriefing ol{font-size:14px;line-height:1.4;margin:0;padding-left:20px}
-#horseBriefing li+li{margin-top:6px}
-#horseBriefing .confirmation{display:flex;align-items:center;gap:10px;min-height:34px}
-#horseBriefing input{width:19px;height:19px;accent-color:var(--accent)}
-#horseBriefing [type=submit]{min-height:44px;width:100%;background:var(--gold);color:#241f16;border-radius:9px;font-weight:600}
-#horseBriefing button:disabled,#horseStatus button:disabled{opacity:.5;cursor:default}
-#horseStatus{position:fixed;z-index:4;top:max(14px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);
- width:min(335px,calc(100vw - 128px));padding:10px;font-size:13px;text-align:center}
-#horseStatus output{display:block;margin:4px 0 8px;font-variant-numeric:tabular-nums}
-#horseStatus button{flex:1;width:auto;height:auto;font-size:12px;padding:5px 3px;min-height:36px;white-space:normal}
-#horseStatus button[aria-pressed=true],#horseStatus button:not(:disabled):hover{background:var(--gold);color:#241f16}
-body.horse #cameraPad #flightGuide :is([data-key=KeyQ],[data-key=KeyE]){display:none}
-body.horse #flightGuide [data-key=KeyW]{grid-area:1/2}
-body.horse #flightGuide [data-key=KeyA]{grid-area:2/1}
-body.horse #flightGuide [data-key=KeyS]{grid-area:2/2}
-body.horse #flightGuide [data-key=KeyD]{grid-area:2/3}
-body.horse #flightGuide #driverView span{font-size:11px;line-height:1.1}
-body.horse #cameraPad #flightGuide #driverView:not([hidden]){min-height:38px}
-body.horse #cameraPad #flightGuide #driverView span{max-width:100%}
-body.horse #cameraPad.guided>#altitude{display:none}
-@media(max-height:520px) and (min-width:641px){
- body.horse nav #cameraPad.guided:not(.tripFolded){--radar:94px}
- body.horse #cameraPad.guided>#airspeed{width:88px;height:104px;padding:5px;font-size:9px;bottom:0}
- body.horse #cameraPad.guided>#airspeed strong{font-size:24px}
- body.horse #horseStatus{padding:6px 8px}
- body.horse #horseStatus output{margin:2px 0 4px}
-}
-@media(max-width:640px){
- body.horse #cameraPad #flightGuide #driverView:not([hidden]){height:40px;gap:3px}
- body.horse #cameraPad #flightGuide #driverView kbd{display:none}
- body.horse #cameraPad #flightGuide #driverView span{font-size:10px}
- body.horse #cameraPad.guided>#airspeed{height:calc(100% - 56px)}
-}
-body.horse #cameraPad #flightGuide #driverView:not([hidden]){grid-row:4}
-body.horse #cameraPad #flightGuide button{touch-action:none;-webkit-touch-callout:none}
-@media(max-width:540px){
- #horseStatus{width:calc(100vw - 123px);padding:8px;font-size:12px}
- #horseStatus div{display:grid;grid-template-columns:1fr 1fr}
- #horseStatus [data-auto]{grid-column:1/-1}
- #horseStatus button{width:100%;font-size:11px;min-height:37px}
- #horseBriefing form{padding:14px;gap:10px}
- #horseBriefing ol{font-size:13px}
-}
 
 #cameraPad #altitude .secondary{font-size:10px;line-height:1.24;letter-spacing:0;text-align:center;text-transform:none}
 #cameraPad #altitude .secondary[hidden]{display:none}
