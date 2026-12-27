@@ -3,14 +3,14 @@ import {carCluster} from './car-cluster.js?v=270'
 import {instruments} from './instruments.js?v=270'
 import {diagnostic} from './diagnostic.js?v=4'
 import {t,language,distance} from './language.js?v=521'
-import {translatePlace} from './place-languages.js?v=25'
+import {translatePlace} from './place-languages.js?v=26'
 import {houseLabel,houseLocality,localityAt,streetAt,streetGroups,withLocality,locationLabel,gpsSearch} from './locality.js?v=5'
 import {mobileStartup,recoverGraphics} from './graphics-recovery.js?v=3'
 import {mapGestures,minMapDistance,streetFocus,streetAnchor} from './map-gestures.js?v=521'
 import {PackedValues} from './packed-values.js?v=1'
 import {solShalyapin} from './sol-shalyapin.js?v=1'
 import {marketFacades} from './market-facades.js?v=2'
-import {shaumyanFront,polyClinicFront,greenPark} from './shaumyan-clinic.js?v=1'
+import {shaumyanFront,polyClinicFront,greenPark} from './shaumyan-clinic.js?v=2'
 import {industrialStyle,industrialFront,northPins} from './industrial.js?v=5'
 import {yarEstateBuildings,renderYarEstate} from './yar-estate.js?v=1'
 import {shoreTrees,shorePaths} from './north-shore.js?v=1'
@@ -111,6 +111,7 @@ import {donskayaCorner} from './donskayaCorner.js?v=1'
 import {kislovodskayaFrontages} from './kislovodskayaFrontages.js?v=1'
 import {adjPlantings} from './adjPlantings.js?v=1'
 import {adjarskayaSigns} from './adjarskayaSigns.js?v=1'
+import {campusDetails} from './zamkovaya-campus.js?v=2'
 import {schoolSigns} from './shkolnayaSigns.js?v=2'
 import {schoolPlantings} from './schoolPlantings.js?v=2'
 import {schoolZebra,setBackSchoolHouse} from './shkolnayaSurface.js?v=2'
@@ -142,7 +143,8 @@ import {prepareGor,paintGorWalk,gorWalk} from './gorWalk.js?v=2'
 import {gorGate} from './gorGate.js?v=1'
 import {gorLane,gorBays,paintGorPark,gorParkingClear} from './gorLane.js?v=3'
 import {gorSouth} from './gorSouth.js?v=1'
-import {prepareLuch,luchBays} from './luchStreet.js?v=1'
+import {luchOpening,soffit as luchSoffit} from './luch-passage.js?v=1'
+import {prepareLuch,luchBays} from './luchStreet.js?v=3'
 import {luchTunnel} from './luchTunnel.js?v=1'
 import {luchBend,luchCanopy} from './luchBend.js?v=2'
 import {luchGrove,luchService} from './luchGrove.js?v=2'
@@ -387,7 +389,7 @@ import {chkalov,chkalovBays} from './chkalov.js?v=1'
 import {chkalovNorth} from './chkalovNorth.js?v=2'
 import {chkalovMiddle} from './chkalovMiddle.js?v=1'
 import {chkalovSouth} from './chkalovSouth.js?v=1'
-import {yanChannel,yanBays,yanovsky} from './yanovsky.js?v=3'
+import {yanChannel,yanBays,yanovsky} from './yanovsky.js?v=4'
 import {yanHotel} from './yanHotel.js?v=1'
 import {shaumNorth} from './shaumNorth.js?v=1'
 import {shaumSouth} from './shaumSouth.js?v=1'
@@ -414,8 +416,8 @@ import {firstNorth} from './firstNorth.js?v=1'
 import {vokzalSlope,slopeBays} from './vokzalSlope.js?v=2'
 import {vokzalShops,stationOffice} from './vokzalShops.js?v=3'
 import {stationDrive,stationBays} from './stationDrive.js?v=2'
-import {marksWalk} from './marksWalk.js?v=350'
-import {marksArcade} from './marksArcade.js?v=1'
+import {marksWalk} from './marksWalk.js?v=351'
+import {marksArcade} from './marksArcade.js?v=2'
 import {narzanBlock,narzanBuildings,prepareNarzanBlock} from './narzanBlock.js?v=4'
 import {narzanHotel} from './narzanHotel.js?v=2'
 import {rebrova,paintRebrova,rebrovaBays} from './rebrova.js?v=350'
@@ -483,7 +485,7 @@ import {timeDrive,roadLimit,airLimit,contact as carContact} from './dmc-motion.j
 let dmc,tripView,carPicker,horse,openHorse,removeTrail,horseLanding
 import {goldenEagle} from './eagle.js?v=270'
 import {walk,roadStart} from './walk.js?v=389'
-import {groundWalls,buildingParts} from './ground-walls.js?v=521'
+import {groundWalls,buildingParts} from './ground-walls.js?v=572'
 import {handlebars} from './handlebars.js?v=202'
 import {touchDrive} from './touch-drive.js?v=6'
 import {movement,keyboardNavigation} from './movement.js?v=270'
@@ -548,7 +550,7 @@ function bridgeGround(x,z){
  return bed
 }
 function overBridge(x,z){return !!riverDecks?.at(x,z,2)}
-import {landscape} from './landscape.js?v=554'
+import {landscape} from './landscape.js?v=570'
 import {pedestrians} from './pedestrians.js?v=369'
 import {busDistrict,fleetYard,yardView,insideFleetYard,inspectionBays,prepareBusDistrict} from './bus-yard.js?v=351'
 import {boulevardPair} from './boulevardPair.js?v=6'
@@ -556,10 +558,10 @@ import {vehicles as createVehicles} from './vehicles.js?v=384'
 import {createParking} from './parking.js?v=379'
 let parking
 import {ikarusRoute,ikarusDisplay,ikarusTrip,ikarusStopSign,ikarusKey} from './ikarus.js?v=2'
-import {trafficPlan,signalLights} from './junctions.js?v=270'
+import {trafficPlan,signalLights} from './junctions.js?v=572'
 let trafficControl,signalUpdate,routeSign
 import conflicts from './conflicts.js?v=10'
-import {trafficRoutes,demand} from './traffic.js?v=270'
+import {trafficRoutes,demand} from './traffic.js?v=572'
 let streetWalls,rider,bars,carWalls,vehicleAt,carTrip=false
 function prepareWalls(){
  if(streetWalls&&(!carTrip||carWalls))return
@@ -674,7 +676,7 @@ let updateEarth
 const seasons=['summer','winter','spring','fall']
 const seasonMonths={spring:3,summer:6,fall:9,winter:0}
 let sky,weather,pins,season='summer',winter=false
-import {register} from './catalog.js?v=486'
+import {register} from './catalog.js?v=487'
 import {miraBuildings,miraQuarter,paintMiraQuarter} from './mira-quarter.js?v=3'
 import {krepostMuseum,museumGatePassage} from './krepost-museum.js?v=2'
 import {krepostSanatorium,krepostBuildings} from './krepost-sanatorium.js?v=3'
@@ -696,8 +698,8 @@ import {prepareVillaSanatoria,villaSanatoriumGrade,villaSanatoriumClear} from '.
 import {prepareHillsideSanatoria,hillsideSanatoriaGrade,hillsideSanatoria,hillsideBuildings} from './hillsideSanatoria.js?v=2'
 import {prepareCentralResorts,centralResortGrade} from './centralResorts.js?v=5'
 import {prepareHillSanatoria,hillSanatoriumGrade} from './hillSanatoria.js?v=1'
-import {parkSanatoriumGrade,prepareParkSanatoria} from './parkSanatoria.js?v=4'
-import {dress} from './architecture.js?v=37'
+import {parkSanatoriumGrade,prepareParkSanatoria} from './parkSanatoria.js?v=5'
+import {dress} from './architecture.js?v=38'
 import {ranges,lakeBed,borgustan} from './ranges.js?v=521'
 import {waterfront} from './waterfront.js?v=38'
 import {landmarks,sportsGrade,tennisGrade,sites} from './landmarks.js?v=523'
@@ -721,7 +723,7 @@ import {streams as khasautStreams} from './khasaut-data.js?v=2'
 import {terminalPaths} from './airport-square.js?v=1'
 import {airportDrive} from './airport-drive.js?v=27'
 import {airportTerrain,buildAirport} from './airport-terrain.js?v=24'
-import {elbrusTerrain,buildElbrus} from './elbrus.js?v=6'
+import {elbrusTerrain,buildElbrus} from './elbrus.js?v=7'
 import {peakLimit,mountainEye} from './peak-orbit.js?v=2'
 import {registerElbrus,inElbrus,onSummit,summit} from './elbrus-places.js?v=4'
 import {regionalTerrain,registerPeaks,regionalObjects,regionalTraffic} from './kmv.js?v=6'
@@ -1063,10 +1065,10 @@ function graphicsSettings(){
   save()
  }
 }
-import {roadPainter} from './road-paint.js?v=554'
+import {roadPainter} from './road-paint.js?v=573'
 let streetsByPath=new Map(),detailMaps
 // Two camera-centred texture levels share the relief, lighting and snow shader.
-import {roadStream} from './road-stream.js?v=554'
+import {roadStream} from './road-stream.js?v=573'
 let streamRoad
 function roadDetail(mat){
  const levels=(touchDevice?[3200,384,112]:[384,112]).map((span,i)=>({
@@ -1460,16 +1462,62 @@ function districtDetails(entry,b,id,base,top){
  art.level('public')
 }
 import {houseIndex,loadHouseAddresses} from './house-addresses.js?v=7'
-import {prepareBoulevard} from './boulevard-buildings.js?v=1'
-import {boulevardFacade} from './boulevard-facades.js?v=1'
+import {prepareBoulevard} from './boulevard-buildings.js?v=2'
+import {boulevardFacade} from './boulevard-facades.js?v=2'
 import {loadBuildingCoverage,applyBuildingCoverage} from './building-coverage.js?v=1'
-import {roofPalette,roofscape} from './roofscape.js?v=2'
+import {roofPalette,roofscape} from './roofscape.js?v=3'
+// Низкие гаражи с отдельными металлическими кровлями и воротами.
+function northernGarages(){
+ const roofs=['#a9b3b6','#8d9da5','#b7bab5','#87949f','#a4a6a4']
+ const doors=['#596569','#776558','#455b62','#6b7778']
+ art.level('other',1050)
+ for(const [x,z,end,finish,side,depth] of [
+  [-2296,-3078,-1986,-3065,1,7],[-2286,-3060,-1995,-3047,-1,8],
+  [-2268,-3043,-2071,-3034,-1,7],[-2031,-3032,-1997,-3031,-1,7],[-2464,-3092,-2339,-3089,1,9],
+  [-2462,-3073,-2340,-3068,-1,8],[-2465,-3050,-2370,-3046,-1,7],
+  [-2466,-3039,-2372,-3031,1,6],[-2344,-3028,-2340,-3027,1,6],[-2589,-3070,-2506,-3065,1,6],
+  [-2587,-3053,-2506,-3049,-1,7],[-2575,-3043,-2506,-3039,-1,6]
+ ]){
+  const count=round(hypot(end-x,finish-z)/4.2)
+  const width=hypot(end-x,finish-z)/count
+  for(let j=0;j<count;j++){
+   const t=(j+.5)/count,px=x+(end-x)*t,pz=z+(finish-z)*t
+   const h=2.55+(j%4)*.08
+   const unit=art.place(px,height(px,pz),pz,Math.atan2(finish-z,end-x))
+   unit.box(0,h/2-.6,0,width-.08,h+1.2,depth,'#968979')
+   unit.box(0,h+.06,0,width-.03,.16,depth+.24,roofs[(j+side+5)%5])
+   unit.box(0,1.2,side*(depth/2+.03),width-.6,2.28,.09,doors[j%4])
+   unit.box(0,1.2,side*(depth/2+.09),.05,2.24,.04,'#434c4e')
+  }
+ }
+ art.level('land')
+}
 function buildings(){
  const roofTone=roofPalette(city.b,roofs)
  facade=windows()
  const groups=new Map()
  for(let id=0;id<city.b.length;id++){
   let [k,h,f,src,title,a]=city.b[id],pts=[]
+  // На участке между школой и Звёздной открытое поле с колеями.
+  if(id>=17628&&id<=17635||id===17637||id===17638)continue
+  // Старый контур входит в корпус автосервиса у Римгорской.
+  if(id===5710)continue
+  // Тепличное хозяйство в Нежинском. Два синих навеса и
+  // поперечный корпус на выезде, высоты оценены по снимку.
+  if(id===323||id===368||id===591){
+   const [x,z,length,width,color]=id===323?[-2875,-3693,62,13,'#234779']:
+    id===368?[-2882,-3672,47,10,'#25487b']:[-2813,-3693,14,36,'#344959']
+   const shed=art.place(x,height(x,z),z,.054)
+   shed.box(0,2.15,0,length,4.3,width,'#d6caba')
+   for(const side of [-1,1]){
+    const span=id===591?length:width
+    const offset=side*span*.25
+    shed.box(id===591?offset:0,4.7,id===591?0:offset,
+     id===591?length*.52:length+.6,.24,id===591?width+.6:width*.52,
+     color,0,id===591?-side*.11:0,0,id===591?0:-side*.11)
+   }
+   continue
+  }
   if(id===14014){
    const tank=art.place(-5735,height(-5735,-4879),-4879)
    tank.cyl(0,3.5,0,7.2,7,'#d9ded8')
@@ -1511,7 +1559,7 @@ function buildings(){
   if(id===3725||id===3726||id===3728||id===15165||id===15166)continue
   if(id===2260||id===1691||id===147||id===195||id===12664||id===1788||id===238||id===286||id===1625||id===2289||id===3462||id===1781||id===1540||id===2288||id===1636||id===1724||id===1711)continue
   if(title==="Плаза"&&k==="spa"||[1592,1535,1585,2273,3139,15076,2565,2678,4300,5501,15070,15069,15071,1802,290,288,207,1593,3592,5360,5357,1794,2793,12670,2276,137].includes(id))continue
-  if([2367,7930,2859,4028,17,3660,1679,2801,190,1677,1608,3514,3515,1674,3516,3518,3998,1670,1584,1578,1581,17508,3225,3226,3227,15484,1542,1543,1544,1620,2269,2270,15447,1541,16929,1586,1671,3454,2364,2365,1686,1681,1688,1678,1675,15276,106,11266,3455,3456,13849,8,3452,3671,11546,11547,11548,11549,17507,5369,11394].includes(id))continue
+  if([2367,7930,2859,4028,17,3660,1679,2801,190,1677,1608,3514,3515,1674,3516,3518,3998,1670,1584,1578,1581,17508,3225,3226,3227,15484,1542,1543,1544,1620,3217,14855,2269,2270,15447,1541,16929,1586,1671,3454,2364,2365,1686,1681,1688,1678,1675,15276,106,11266,3455,3456,13849,8,3452,3671,11546,11547,11548,11549,17507,5369,11394].includes(id))continue
   if(id===pyatCornerBuilding||vysotaFootprints.has(id)||isZmkBuilding(id)||castleBuildings.has(id))continue
   if(id===pioneersBuilding||miraBuildings.has(id)||narzanBuildings.has(id))continue
   if(id===2812||id===3461||id===1790)continue // Detailed gatehouse and tea house
@@ -1544,6 +1592,8 @@ function buildings(){
   if(id===15665){city.b[id][2]=f=1;city.b[id][1]=h=4.4}
   if(id===7945)a[0]=a[8]=a[2]=-602
   if(id===7948){a[2]=-597;a[4]=-598}
+  if(id===0){city.b[id][2]=f=1;city.b[id][1]=h=3.85}
+  if(id===4674)continue // Навес АЗС на опорах
   if(id===2887)continue // Memorial and plinth modelled in zanPark
   if(id===14561){a[0]=a[8]=-593.5;a[2]=-594;city.b[id][2]=f=1;city.b[id][1]=h=3.7}
   if(id===2805||id===12602){city.b[id][2]=f=3;city.b[id][1]=h=11}
@@ -1627,7 +1677,15 @@ function buildings(){
    else if(id!==1569&&id!==1567)dress(art,entry,city.b[id],id,base,top,height,d.r,city.b)
   }
   const pobedyStyle=pobedy157Style[id]
-  const localRoof=({4739:'#954b39',4740:'#435768',4741:'#818e96',4743:'#818e96',4744:'#818e96',4745:'#818e96',4747:'#818e96',14012:'#24706a',15577:'#236150',14015:'#2e6c5b',12588:'#687d80',4275:'#765347'})[id]??industry?.roof??district?.roof??address?.roof??block?.roof??pobedyStyle?.roof??upperKutFinishes[id]?.roof??({3666:'#787a77',2:'#7d8587',9:'#bcbdb8',1782:'#284e87',2569:'#687777',[terminalBuilding]:'#7e8683'})[id]??engelsStyle?.roof??osipStyle?.roof??({12062:'#724335',7894:'#6f5651',7895:'#94374e',7896:'#756460',16435:'#777573',16436:'#85847c',7902:'#a4503c',1569:"#7d3036",1567:"#686568"})[id]??villaRoofs[id]??(id===1752?'#74665e':id===3578?'#684537':id===3524?'#777974':lakeRoof[id]??ostRoof[id]??kirRoof[id]??zanRoof[id]??medRoof[id]??octRoof[id]??erRoof[id]??lomRoof[id]??podRoof[id]??(id===16589?'#ad4134':voyRoof(id))),localWall=({2581:'#914c39',2679:'#b1a092',2680:'#ae977b',12588:'#c6c0ad',3124:'#cda98e',198:'#e6dfd0'})[id]??industry?.wall??district?.wall??address?.wall??pobedyStyle?.wall??upperKutFinishes[id]?.wall??engelsStyle?.wall??osipStyle?.wall??({2:'#b0b4b1',9:'#e7e6df',[terminalBuilding]:'#969c9a',12062:'#f5f2e4',7894:'#afa394',7895:'#eee7d8',7896:'#b8b5a7',16435:'#eee9e0',1569:"#b54d58",1567:"#bcb0a1"})[id]??villaWalls[id]??(id===1752?'#f3ede4':kolColors[id]??clinicColors[id]??mirColors[id]??(id===7918?'#dd9a67':id===15662?'#d6b061':id===1642?'#e4d9bf':lakeWall[id]??ostWall[id]??kirWall[id]??zanWall[id]??medWall[id]??octWall[id]??erWall[id]??lomWall[id]??podWall[id]??voyWall(id)))
+  const localRoof=({7967:'#795343',7968:'#80564a',7969:'#884c37',17004:'#b6b9bd',17005:'#424d65',17006:'#684e48',2334:'#8e9ca6',2453:'#9da8af',2478:'#8498a3',2519:'#96a2ad',
+  2707:'#827f7c',2738:'#797979',3253:'#ad503f',2486:'#a7b1bb',2517:'#a0aab1',
+  3988:'#918787',2624:'#758b96',2787:'#a6afb2',
+  2788:'#a8b1b5',2450:'#c0b6a1',2487:'#b8b0a0',9842:'#78969f',9838:'#82979d',9841:'#bf6740',9840:'#b1663f',
+  9839:'#79909b',9837:'#556e89',9867:'#533830',9864:'#b0533a',316:'#9b493b',324:'#9d4537',337:'#ae4b3b',349:'#99483a',
+  350:'#a54e40',369:'#9a4638',377:'#a34737',388:'#a34b3a',390:'#9d4436',
+  401:'#a24a3c',413:'#a25040',439:'#a2483a',443:'#a34b3b',445:'#ac5141',
+  336:'#82929c',403:'#377759',417:'#336450',431:'#285d50',17755:'#376958',4739:'#954b39',4740:'#435768',4741:'#818e96',4743:'#818e96',4744:'#818e96',4745:'#818e96',4747:'#818e96',14012:'#24706a',15577:'#236150',14015:'#2e6c5b',12588:'#687d80',4275:'#765347'})[id]??industry?.roof??district?.roof??address?.roof??block?.roof??pobedyStyle?.roof??upperKutFinishes[id]?.roof??({3666:'#787a77',2:'#7d8587',9:'#bcbdb8',1782:'#284e87',2569:'#687777',[terminalBuilding]:'#7e8683'})[id]??engelsStyle?.roof??osipStyle?.roof??({12062:'#724335',7894:'#6f5651',7895:'#94374e',7896:'#756460',16435:'#777573',16436:'#85847c',7902:'#a4503c',1569:"#7d3036",1567:"#686568"})[id]??villaRoofs[id]??(id===1752?'#74665e':id===3578?'#684537':id===3524?'#777974':lakeRoof[id]??ostRoof[id]??kirRoof[id]??zanRoof[id]??medRoof[id]??octRoof[id]??erRoof[id]??lomRoof[id]??podRoof[id]??(id===16589?'#ad4134':voyRoof(id))),localWall=({2581:'#914c39',2679:'#b1a092',2680:'#ae977b',12588:'#c6c0ad',3124:'#cda98e',198:'#e6dfd0'})[id]??industry?.wall??district?.wall??address?.wall??pobedyStyle?.wall??upperKutFinishes[id]?.wall??engelsStyle?.wall??osipStyle?.wall??({2:'#b0b4b1',9:'#e7e6df',[terminalBuilding]:'#969c9a',12062:'#f5f2e4',7894:'#afa394',7895:'#eee7d8',7896:'#b8b5a7',16435:'#eee9e0',1569:"#b54d58",1567:"#bcb0a1"})[id]??villaWalls[id]??(id===1752?'#f3ede4':kolColors[id]??clinicColors[id]??mirColors[id]??(id===7918?'#dd9a67':id===15662?'#d6b061':id===1642?'#e4d9bf':lakeWall[id]??ostWall[id]??kirWall[id]??zanWall[id]??medWall[id]??octWall[id]??erWall[id]??lomWall[id]??podWall[id]??voyWall(id)))
+  if(id===0)roof.set('#9c9e9b')
   if(localRoof)roof.set(localRoof)
   if(localWall)color.set(localWall)
   const wallTone=['#e3dbca','#c4b8aa','#e4dfd4','#cac1ae','#d2b7a0','#d3cabe','#ded6c9']
@@ -1639,7 +1697,7 @@ function buildings(){
   }
   let begin=g.rgb.length
   const tris=T.ShapeUtils.triangulateShape(pts,[])
-  if(id===garageId||id===2581||id===2679||id===2680||id===12588||id===3271||id===15652||id===3666||id===1760||(industry&&!industry.house)||district?.flat||address?.flat||block||tower||id===2||id===9||pobedyStyle?.flat||id===terminalBuilding||engelsStyle?.flat||(entry&&id!==3169&&id!==3544)||rounded||lakeWall[id]||clinicColors[id]||mirColors[id]||id===7918||id===15662||id===1642||id===4564||id===6186||id===3469){
+  if(id===garageId||id===2581||id===2679||id===2680||id===12588||id===3271||id===15652||id===3666||id===1760||(industry&&!industry.house)||district?.flat||address?.flat||block||tower||id===2||id===9||pobedyStyle?.flat||id===terminalBuilding||engelsStyle?.flat||(entry&&id!==3169&&id!==3544&&id!==7967&&id!==7968)||rounded||lakeWall[id]||clinicColors[id]||mirColors[id]||id===7918||id===15662||id===1642||id===4564||id===6186||id===3469){
    for(const tri of tris)for(const j of tri)vertex(pts[j],top,0,0,roof)
   }else{
    roofscape(pts,tris,id,address&&!address.flat?'other':k,address&&!address.flat?3:f,(p,h)=>vertex(p,top+h,0,0,roof))
@@ -1655,6 +1713,17 @@ function buildings(){
   const wallStart=g.rgb.length
   for(let j=0;j<pts.length;j++){
    let p=pts[j],q=pts[(j+1)%pts.length]
+   const opening=id===2684&&luchOpening(j,p.x,p.y,q.x,q.y)
+   if(opening){
+    const [a,b]=opening
+    const left=p.clone().lerp(q,a),right=p.clone().lerp(q,b)
+    const y=base+luchSoffit
+    for(const [v,h] of [[left,y],[right,y],[right,top],[right,top],[left,top],[left,y]])vertex(v,h,0,0,color)
+    g.ids.push(id,id)
+    if(a===0&&b===1)continue
+    if(a===0)p=right
+    else q=left
+   }
    if(id===3572&&[1,2,5,6].includes(j)){
     const [a,b]=kolOpening(j,p,q)
     const [left,right]=a===p?[b,q]:[p,a]
@@ -1785,6 +1854,60 @@ function grow(X,Z){
   if(x===-261&&z===-492||x===-259&&(z===-511||z===-486))continue
   if(x===846&&z===-4985||x===821&&z===-4969||x===834&&z===-4995||z===-5014&&(x===839||x===843)||x===850&&z===-5029)continue
   if(hypot(x-698,z+4569)<13||hypot(x-680,z+4550)<12)continue
+  if(x> -1790&&x< -1660&&z> -2290&&z< -2130&&abs(x+1744+.52*(z+2225))<7)continue
+  if(x> -1610&&x< -1460&&z> -2940&&z< -2830&&abs(x+1572+.74*(z+2874))<9)continue
+  if(x> -1880&&x< -1600&&z> -2870&&z< -2480&&abs(x+1859+.51*(z+2486))<8)continue
+  if(x> -1920&&x< -1740&&z> -2870&&z< -2640&&abs(x+1792-.4*(z+2646))<6)continue
+  if(x> -160&&x< -45&&z> -3575&&z< -3490&&abs(z+3515-.09*(x+112))<7)continue
+  if(x>120&&x<205&&z> -3590&&z< -3400&&abs(x-152+.28*(z+3516))<7)continue
+  if(x> -20&&x<180&&z> -4060&&z< -3950){
+   if(abs(z+4054-.62*(x-41))<6&&x>=41||abs(z+4054+1.12*(x-41))<7&&x<41||
+    abs(z+4003-.87*(x+4))<7&&x<45||abs(z+4013-.22*(x-100))<7&&x>90)continue
+  }
+  if(x> -755&&x< -480&&z> -3760&&z< -3620){
+   if(abs(z+3744)<7||abs(x+724)<8||hypot(x+725,z+3633)<20)continue
+  }
+  if(x> -742&&x< -730&&z> -3610&&z< -3513)continue
+  if(x> -535&&x< -490&&z> -3748&&z< -3670&&abs(x+525-.16*(z+3744))<6)continue
+  if(x> -490&&x< -414&&z> -3740&&z< -3680)continue
+  if(x> -670&&x< -480&&z< -3750&&z> -3820&&abs(z+3750+.53*(x+598))<8)continue
+  if(x>390&&x<540&&z> -3930&&z< -3740){
+   if(abs(x-444-.24*(-z-3785))<6||abs(z+3894-.22*(x-447))<7||
+    abs(z+3751-.35*(x-495))<6||abs(z+3865-.25*(x-429))<6)continue
+  }
+  if(x>395&&x<490&&z> -4190&&z< -4100&&abs(z+4170-2*(x-429))<10)continue
+  // Сохраняем просветы между кронами и проездами у Чехова.
+  if(x>1450&&x<1750&&z> -4610&&z< -4450){
+   if(abs(z+4470+.29*(x-1520))<7||abs(z+4490+.46*(x-1485))<7||
+    abs(z+4544+.27*(x-1592))<7||abs(z+4502+.34*(x-1467))<7)continue
+  }
+  // Проход по дамбе и свободные участки на опушке.
+  if(x>80&&x<280&&z> -4705&&z< -4390&&abs(z+4696-1.65*(x-89))<13)continue
+  if(x>90&&x<300&&z> -4720&&z< -4400&&abs(z+4715-1.65*(x-100))<8)continue
+  if(x> -310&&x<283&&z< -3780&&z> -4460){
+   const edge=x> -55?-4118-.755*(x+55):x> -96?-4118-1.04*(x+55):-4078-1.385*(x+96)
+   if(abs(z-edge)<9||x< -260&&z> -3860&&z< -3800)continue
+  }
+  if(x>300&&x<780&&z> -7240&&z< -6640){
+   if(z> -6800&&z< -6750&&x>360&&x<540||z> -7044&&z< -7019&&x<560||
+    z> -6930&&z< -6890&&x<506&&x>400||
+    z< -6900&&z> -7006&&abs(x-500)<14||
+    z< -6980&&abs(z+6970+.87*(x-498))<10)continue
+  }
+  // Открытая полоса вдоль северного въезда и дороги за Калинина.
+  if(x>1920&&x<2170&&z< -5590&&z> -5810){
+   const edge=z> -5663?1948+(-5608-z)*1.26:z> -5744?2037+(-5675-z)*.61:2079+(-5744-z)*1.55
+   if(abs(x-edge)<6||x>2090&&x<2150&&z> -5728&&z< -5668)continue
+  }
+  if(x>2370&&x<2455&&z> -2865&&z< -2795&&abs(z+2808+.72*(x-2380))<9)continue
+  // На лесной дороге оставляем свободными полотно и площадки у развилок.
+  if(z>2100&&z<2650&&x> -1910&&x< -1700){
+   const edge=z<2265?-1819+(2265-z)*.55:z<2300?-1821+(z-2268)*.3:
+    z<2510?-1808:-1807+(z-2510)*.165
+   if(abs(x-edge)<5||z>2260&&z<2310&&x< -1818&&x> -1883||
+    z>2424&&z<2485&&x> -1822&&x< -1795||
+    z>2573&&z<2624&&x> -1796&&x< -1750)continue
+  }
   // В долине Ольховки лес подходит к проезду с запада только за поворотом.
   if(x>760&&x<1320&&z>3150&&z<4615){
    const edge=z<3550?Math.min(1110,812+(z-3150)*.68):z<3870?Math.min(1135,1106+(z-3550)*.15):
@@ -2570,6 +2693,7 @@ async function setup(){
  herds=mountainHerds(scene,{jily:highlands,lab:highlands,bermamyt:highlands,khasaut:highlands,gum,mara,dombay:resorts,arkhyz:resorts})
  await paintStep(72)
  buildings()
+ northernGarages()
  renderYarEstate(art,height,city.b,atlas)
  renderChurches(art,height,atlas)
  troutLife=lakeside(art,(x,z)=>terrainSurface(roadVertex,x,z,20),d.lake,scene)
@@ -2612,6 +2736,27 @@ async function setup(){
  d.walkDecks=over151(art,height)
  d.walkDecks.push(kurzalBridge(art,height,d.r),...kurzalWalks(),...stationPlatformWalks(d.t,railY))
  fuel151(art,height)
+ // Навес над колонками у северного въезда в город.
+ art.identify('АЗС «Лукойл» · А-157')
+ art.level('public',820)
+ const station=art.place(2115,height(2115,-5695),-5695,.48)
+ station.box(0,5.3,0,15,.46,10,'#e8e6df')
+ station.box(0,5.63,0,15.15,.26,10.15,'#c9392d')
+ station.box(0,5.8,0,14.9,.12,9.9,'#d6d8d9')
+ for(const x of [-4.6,0,4.6]){
+  station.box(x,.12,0,1.1,.2,6.1,'#aaa9a4')
+  station.box(x,2.6,-1.6,.42,5.2,.42,'#e6e4da')
+  station.box(x,1,.9,.85,1.75,1.2,'#bc302a')
+  station.box(x,1.52,.9,.88,.52,1.24,'#303635')
+  station.box(x,1.93,.9,.88,.32,1.24,'#f8f6ed')
+ }
+ const shop=art.place(2105,height(2105,-5710),-5710,-.49)
+ shop.box(0,3.5,5.25,14.9,.31,.22,'#ba3026')
+ for(const x of [-5.4,-3.6,-1.8,0,1.8,3.6,5.4]){
+  shop.box(x,1.69,5.16,1.71,2.64,.23,'#31424c')
+  shop.box(x+.88,1.71,5.29,.085,2.72,.11,'#e4e3db')
+ }
+ station.sign(0,5.41,5.1,4.9,.53,'ЛУКОЙЛ','#bf2924','#fafafa',true)
  euro157(art,height)
  pobedy151(art,height,d.r)
  northExit(art,height,d.r)
@@ -2627,7 +2772,7 @@ async function setup(){
  moscowJinalGround(art,height)
  beshtau(art,height)
  marksWalk(art,height)
- marksArcade(art,height)
+ marksArcade(art,height,city.b)
  narzanHotel(art,height)
  narzanBlock(art,height)
  rebrova(art,height,d.r)
@@ -2700,6 +2845,7 @@ async function setup(){
  schoolPlantings(art,height)
  schoolLanePlantings(art,height)
  schoolSigns(art,height)
+ campusDetails(art,height)
  for(const build of [depotWalk,depotLot,depotEdge,spaGate])build(art,height,d.r,d.p,city.b,lampSites)
  for(const build of [forestRoad,forestSlope,forestWall,forestLot,zaryaRoad,zaryaEdge,zaryaPines,prudPost,birchRavine,birchSpan,birchHomes,birchGates,kabLane,kabMid,kabEast,kabWest,cascadeCourt,herzenCourt,volodCourt,parkChestnuts,parkBend,parkCrest,parkClimb,valleyLaneTrees,valleySouth,roseKiosk,roseBirch])build(art,height,d.r,d.p,city.b,city.trees)
  sanPines(art,height,d.r,d.p,city.b,city.trees)
@@ -2720,6 +2866,28 @@ async function setup(){
    shed.box(0,3.65,side*width/4,length+.4,.18,width*.52,roof,0,0,0,-side*.16)
   shed.box(0,3.65+width*.04,0,length+.5,.16,.24,'#d0d2c9')
  }
+ // Низкий корпус автосервиса на Римгорской, с двумя крыльями.
+ const rimGarage=art.place(-668,height(-668,-3532),-3532,.1)
+ rimGarage.box(0,2.15,0,52,4.3,16,'#baada0')
+ rimGarage.box(0,4.45,0,53,.38,17,'#4f4140')
+ rimGarage.box(28,2.1,-6,18,4.2,26,'#a69d93')
+ rimGarage.box(28,4.4,-6,18.6,.42,26.8,'#534643')
+ for(let x=-22;x<=20;x+=7){
+  rimGarage.box(x,1.85,8.05,5.5,3.7,.18,'#4e5355')
+  rimGarage.box(x,3.18,8.16,5.5,.18,.1,'#acb1b1')
+ }
+ // Площадка на северном краю теплиц и резервуар у котельной.
+ const service=art.place(-2953,height(-2953,-3690),-3690,.06)
+ service.box(0,2.15,0,35,4.3,23,'#bbb6a4')
+ service.box(0,4.5,0,36,.35,24,'#647478')
+ service.box(1,4.88,0,24,.4,17,'#95a2a4')
+ const block=art.place(-2873,height(-2873,-3727),-3727,.42)
+ block.box(0,2.35,0,37,4.7,15,'#e2dac7')
+ block.box(0,4.9,0,37.8,.4,15.8,'#346542')
+ const tank=art.place(-2932,height(-2932,-3427),-3427)
+ tank.cyl(0,3,0,9.7,6,'#594f48')
+ tank.cyl(0,6.1,0,9.9,.32,'#44474c')
+ tank.cyl(0,6.32,0,2.2,.25,'#606264')
  // Длинный низкий навес между теплицами и трассой А-157.
  const canopyRoof=art.place(-5803,height(-5803,-5100),-5100,.22)
  canopyRoof.box(0,1.45,0,79,2.9,9,'#878c87')
@@ -5474,11 +5642,130 @@ async function start(){
   const j=i-i%2
   return hypot(trees[j]-1612,trees[j+1]-1872)>23
  })
+ // Полоса деревьев между складами и проездом за улицей Калинина.
+ city.trees.push(
+  1803,-2740,1820,-2749,1836,-2742,1850,-2736,1866,-2740,1889,-2739,
+  1905,-2747,1923,-2750,1930,-2732,1950,-2736,1967,-2742,1981,-2759,
+  1780,-2688,1811,-2695,1840,-2701,1853,-2694,1872,-2695,1901,-2682,
+  1917,-2675,1936,-2680,1959,-2686,1966,-2671,1986,-2674,2004,-2690,
+  2015,-2702,2037,-2691,2054,-2702,2074,-2706,2091,-2707,2099,-2716,
+  2114,-2710,2125,-2714,2140,-2719,2159,-2722,2183,-2742,
+  2178,-2768,2191,-2775,2220,-2810,2241,-2796,2252,-2779,
+  2284,-2759,2309,-2753,2320,-2760,2340,-2769,2356,-2782,2366,-2790,
+  2398,-2816,2413,-2836,2439,-2841,2458,-2858,2477,-2879,
+  2431,-2804,2456,-2818,2481,-2839,2491,-2854,2510,-2876,
+  2044,-5758,2040,-5740,2033,-5725,2047,-5718,2060,-5731,2051,-5703,
+  2024,-5732,2030,-5754,2047,-5784,2056,-5801,2078,-5820,2095,-5834,
+  2152,-5799,2173,-5814,2190,-5823,2208,-5838,2231,-5842,
+  2129,-5740,2146,-5738,2160,-5746,2192,-5736,2208,-5730,
+  1929,-2604,1951,-2602,1969,-2605,1989,-2615,2010,-2621,2035,-2629,
+  2053,-2630,2064,-2640,2086,-2643,2108,-2655,2126,-2659,2142,-2664,
+  2166,-2672,2180,-2678,2201,-2692,2211,-2700,2226,-2715,2240,-2724,
+  2020,-2615,2041,-2620,2060,-2628,2082,-2637,2099,-2641,2116,-2648,
+  2153,-2662,2177,-2668,2188,-2674,2215,-2695,2237,-2712,
+  2234,-2641,2245,-2656,2262,-2641,2273,-2658,2299,-2659,2310,-2678,
+  2318,-2703,2332,-2721,2343,-2732,2358,-2746,2365,-2761,2395,-2761,
+  2429,-2764,2441,-2784,2456,-2806,2465,-2824,2489,-2830,2504,-2844,
+  2456,-2763,2482,-2790,2509,-2821,2523,-2851,2546,-2868,
+  1936,-2655,1952,-2664,1940,-2693,1954,-2697,1981,-2686,
+  1972,-2728,1986,-2742,2002,-2752,2025,-2755,2047,-2762,2063,-2769,
+  2094,-2786,2120,-2780,2132,-2775,2160,-2781,2188,-2795,2226,-2821,
+  2249,-2815,2269,-2825,2281,-2810,2301,-2805,2320,-2819,2340,-2835,
+  2302,-2750,2327,-2755,2341,-2761,2364,-2778,2378,-2803,2391,-2811,
+  2056,-5738,2053,-5751,2061,-5767,2075,-5784,2086,-5795,2102,-5805,
+  2067,-5725,2076,-5745,2090,-5768,2098,-5781,2117,-5797,2125,-5806,
+  2045,-5767,2059,-5786,2078,-5804,2098,-5811,2127,-5822,2146,-5832,
+  2122,-5768,2144,-5789,2148,-5802,2167,-5824,2182,-5844,
+  1957,-5645,1961,-5663,1964,-5680,1939,-5705,1944,-5734,
+  1959,-5726,1927,-5745,1936,-5755,1955,-5770,1926,-5784,
+  2008,-5625,2026,-5629,2031,-5647,2041,-5657,2057,-5664,
+  2178,-5710,2204,-5710,2224,-5713,2243,-5712,2270,-5724,2303,-5738
+ )
+ // Опушка вдоль дороги в Берёзовском ущелье и садовые участки Нарзанного.
+ city.trees.push(
+  -1737,2115,-1755,2131,-1760,2141,-1774,2166,-1785,2187,-1797,2212,
+  -1798,2234,-1803,2247,-1764,2144,-1778,2161,-1786,2182,-1800,2201,
+  -1810,2220,-1824,2241,-1848,2246,-1863,2259,-1883,2269,-1901,2271,
+  -1787,2305,-1794,2324,-1784,2347,-1793,2365,-1797,2387,-1794,2411,
+  -1818,2321,-1826,2340,-1829,2370,-1820,2380,-1826,2408,-1835,2422,
+  -1790,2490,-1794,2506,-1798,2521,-1782,2540,-1773,2550,-1764,2568,
+  -1831,2525,-1818,2547,-1833,2566,-1809,2583,-1815,2607,-1805,2629,
+  2757,3993,2778,3989,2794,4001,2800,4017,2821,4034,2845,4039,
+  2860,4016,2871,4007,2884,3982,2886,3965,2916,3957,2930,3952,
+  2946,3942,2956,3937,2968,3930,2991,3946,3015,3938,3028,3943,
+  3022,3926,3048,3926,3068,3909,3085,3907,3091,3916,3112,3920,
+  2793,3917,2806,3932,2822,3920,2842,3917,2855,3912,2863,3892,
+  2887,3912,2903,3891,2920,3893,2937,3887,2956,3897,2971,3894,
+  2728,4002,2738,4027,2720,4030,2728,4047,2741,4044,2755,4058,
+  2752,4028,2767,4048,2775,4063,2781,4077,2787,4094,2802,4042,
+  2837,4088,2829,4104,2850,4099,2858,4111,2882,4117,2896,4136,
+  2909,4147,2920,4159,2931,4174,2940,4183,2965,4194,2986,4211,
+  2634,4110,2652,4126,2659,4148,2675,4166,2703,4188,2729,4205,
+  2752,4218,2769,4229,2781,4242,2796,4251,2820,4268,2832,4284,
+  2190,3732,2207,3726,2236,3712,2260,3691,2282,3683,2292,3676,
+  2304,3658,2327,3638,2331,3615,2345,3595,2354,3585,2365,3565,
+  2376,3550,2382,3531,2394,3519,2397,3503,2422,3495,2433,3491
+ )
+ // Деревья вдоль южного съезда и на опушке у Подкумка.
+ city.trees.push(
+  -2173,6122,-2191,6110,-2209,6099,-2222,6090,-2238,6077,
+  -2251,6068,-2254,6081,-2268,6071,-2278,6060,-2293,6043,
+  -2307,6028,-2317,6014,-2331,6000,-2348,5981,
+  3130,-5652,3143,-5656,3161,-5665,3184,-5672,3201,-5689,3226,-5706,
+  3248,-5720,3266,-5725,3301,-5740,3319,-5764,3329,-5782,3331,-5801,
+  3350,-5840,3361,-5841,3384,-5861,3402,-5866,3425,-5881,3444,-5895,
+  3173,-5625,3194,-5637,3210,-5643,3236,-5659,3259,-5670,3274,-5681,
+  3333,-5803,3343,-5813,3365,-5839,3388,-5869,3412,-5892,3440,-5915,
+  3197,-5704,3224,-5723,3243,-5751,3259,-5765,3273,-5770,3308,-5793,
+  3159,-5581,3175,-5589,3192,-5596,3204,-5604,3225,-5611,3231,-5626,
+  3198,-5505,3209,-5521,3230,-5529,3260,-5540,3277,-5553,3307,-5565,
+  3270,-5618,3296,-5617,3312,-5622,3320,-5631,3349,-5635,3387,-5621,
+  3406,-5617,3436,-5612,3457,-5599,3478,-5585,3490,-5572,3501,-5550,
+  3105,-5545,3117,-5529,3124,-5511,3138,-5499,3146,-5481,3155,-5469,
+  3121,-5572,3124,-5593,3132,-5604,3148,-5643,3134,-5663,3128,-5679,
+  3347,-5687,3388,-5700,3401,-5681,3438,-5689,3464,-5701,3482,-5700,
+  3469,-5751,3481,-5765,3497,-5769,3510,-5753,3513,-5731,3522,-5705,
+  3264,-5322,3291,-5338,3309,-5316,3325,-5301,3341,-5290,3356,-5280,
+  3291,-5277,3313,-5260,3336,-5249,3364,-5237,3383,-5226,3404,-5235,
+  3293,-5250,3319,-5233,3345,-5216,3366,-5217,3388,-5198,3404,-5190,
+  3318,-5211,3351,-5198,3370,-5177,3389,-5174,3419,-5165,3444,-5158
+ )
  // Деревья у западного подъезда к теплицам.
  city.trees.push(-6102,-5125,-6108,-5107,-6111,-5088,-6118,-5067,
   -6123,-5047,-6125,-5022,-6129,-5003,-6133,-4985,-6140,-4967,
   -6145,-4948,-6152,-4926,-6159,-4901,-6164,-4889,-6167,-4867,
   -6045,-4996,-5993,-4963,-5968,-4955,-5909,-4890,-5914,-4874)
+ // Деревья у южного берега Нового озера и на кромке северной просеки.
+ city.trees.push(
+  124,-4699,145,-4668,161,-4638,184,-4609,214,-4560,232,-4531,
+  229,-4577,252,-4547,251,-4523,273,-4514,261,-4490,269,-4474,
+  286,-4461,306,-4451,294,-4470,292,-4502,258,-4569,238,-4589,
+  281,-4419,308,-4411,319,-4424,344,-4382,371,-4352,387,-4336,
+  199,-4306,179,-4289,152,-4272,123,-4251,102,-4237,81,-4222,
+  61,-4203,40,-4191,13,-4171,-7,-4158,-23,-4143,-39,-4132,
+  -51,-4116,-64,-4109,-75,-4097,-103,-4068,-123,-4044,-147,-4017,
+  -159,-4023,-177,-4037,-201,-4045,-226,-4057,-245,-4039,-259,-4026,
+  -277,-4032,-289,-4017,-286,-3991,-272,-3981,-248,-3996,-226,-3984,
+  -239,-3957,-250,-3942,-263,-3918,-291,-3892,-317,-3901,-344,-3883,
+  -327,-3849,-308,-3822,-311,-3798,-347,-3783,-363,-3777,-388,-3777,
+  -398,-3795,-406,-3817,-421,-3834,-458,-3835,-482,-3811,-511,-3818,
+  -541,-3793,-559,-3778,-625,-3748,-643,-3744,-657,-3722,-649,-3704,
+  -652,-3689,-632,-3676,-611,-3681,-600,-3689,-587,-3703,-566,-3716,
+  -550,-3739,-584,-3734,-608,-3727,-625,-3718,-667,-3692,-686,-3671,
+  -683,-3669,-707,-3694,-717,-3706,-658,-3760,-679,-3753,-702,-3771,
+  -729,-3785,-749,-3787,-775,-3763,-789,-3743,-783,-3715,-807,-3709,
+  -788,-3681,-779,-3670,-757,-3663,-797,-3658,-805,-3643,
+  345,-6690,329,-6706,331,-6729,318,-6748,332,-6776,339,-6798,
+  375,-6797,392,-6792,405,-6798,428,-6803,444,-6809,460,-6815,
+  476,-6819,495,-6826,522,-6843,539,-6859,552,-6881,544,-6900,
+  466,-6922,448,-6942,432,-6961,404,-6986,388,-6986,368,-6987,
+  379,-7014,413,-7012,434,-7010,461,-7004,477,-6993,
+  491,-7037,502,-7065,515,-7083,520,-7100,547,-7095,578,-7102,
+  606,-7115,637,-7132,666,-7141,684,-7160,699,-7182,717,-7206,
+  540,-6909,565,-6919,577,-6931,588,-6942,605,-6958,618,-6974,
+  631,-6991,643,-7002,661,-7011,682,-7022,709,-7036,725,-7042,
+  744,-7051,754,-7074,775,-7089,789,-7108,807,-7115,830,-7133
+ )
  // Рощи между прудом и Подкумком. Сохраняем просветы у развилок.
  city.trees.push(
   -1402,-4037,-1391,-4056,-1352,-4050,-1333,-4038,-1320,-4027,
@@ -5501,6 +5788,123 @@ async function start(){
   -1508,-3111,-1569,-3121,-1551,-3135,-1556,-3149,-1549,-3169,
   -1543,-3184,-1539,-3205,-1532,-3215,-1514,-3230,-1501,-3255,
   -1400,-3341,-1374,-3354
+ )
+ // Деревья между теплицами и проездом с трассы.
+ city.trees.push(
+  -5125,-4956,-5126,-4930,-5135,-4914,-5132,-4899,-5142,-4890,
+  -5135,-4878,-5150,-4873,-5156,-4854,-5131,-4844,-5140,-4837,
+  -5146,-4802,-5155,-4798,-5164,-4782,-5158,-4774,-5175,-4763,
+  -5164,-4749,-5156,-4735,-5174,-4729,-5179,-4715,-5185,-4699,
+  -5180,-4661,-5189,-4652,-5184,-4637,-5201,-4626,-5198,-4607,
+  -5179,-4587,-5189,-4572,-5198,-4563,-5186,-4549,
+  -5154,-2693,-5168,-2678,-5173,-2659,-5161,-2642,-5186,-2634,
+  -5170,-2623,-5166,-2611,-5162,-2591,-5166,-2579,-5172,-2562
+ )
+ // Посадки вдоль полевого проезда к пруду.
+ city.trees.push(
+  -4623,-958,-4639,-929,-4679,-925,-4698,-943,-4712,-956,
+  -4736,-966,-4769,-985,-4797,-995,-4819,-993,-4842,-997,
+  -4872,-1012,-4884,-1008,-4915,-1017,-4942,-1009,-4962,-1005,
+  -4999,-1009,-5018,-1002,-5040,-1013
+ )
+ // Полоса деревьев у Плановой и кустарник на склоне возле пруда.
+ city.trees.push(
+  -4728,-721,-4741,-726,-4761,-717,-4779,-728,-4794,-719,-4812,-729,
+  -4836,-732,-4856,-733,-4877,-735,-4899,-739,-4927,-741,-4948,-737,
+  -4964,-737,-4995,-730,-4994,-690,-5002,-677,-5033,-681,-5041,-689,
+  -5053,-678,-5069,-689,-5087,-692,-5100,-681,-5113,-673,-5136,-668,
+  -4758,-768,-4766,-786,-4798,-792,-4811,-786,-4853,-780,-4880,-790,
+  -4901,-794,-4925,-801,-4959,-803,-4977,-790,-5000,-777,
+  -5021,-989,-5033,-1001,-5045,-1019,-5040,-1038,-5066,-1062,
+  -5040,-1168,-5057,-1186,-5077,-1200,-5102,-1213,-5115,-1238,
+  -4588,-2794,-4595,-2775,-4609,-2757,-4621,-2734,-4643,-2724,
+  -4660,-2726,-4680,-2738,-4688,-2753,-4701,-2767,-4706,-2803,
+  -4713,-2822,-4682,-2814,-4657,-2816,-4619,-2816,-4600,-2826,
+  -4305,-4773,-4284,-4766,-4266,-4761,-4251,-4757,-4239,-4754,
+  -4216,-4751,-4193,-4741,-4174,-4738,-4151,-4719,-4164,-4676,
+  -4205,-4660,-4225,-4665,-4265,-4675,-4286,-4687,-4315,-4694
+ )
+ // Посадки вокруг поля у озера и за гаражами на Северной.
+ city.trees.push(
+  -2194,-1792,-2188,-1812,-2175,-1823,-2165,-1848,-2142,-1867,
+  -2128,-1859,-2110,-1864,-2095,-1877,-2082,-1852,-2061,-1878,
+  -2038,-1889,-2016,-1881,-2026,-1845,-2012,-1828,-1989,-1809,
+  -1976,-1796,-1974,-1758,-1988,-1749,-2004,-1736,-2016,-1724,
+  -2208,-1786,-2226,-1795,-2245,-1803,-2261,-1822,-2281,-1834,
+  -2247,-1758,-2229,-1745,-2210,-1742,-2183,-1739,-2164,-1728,
+  -2134,-1718,-2116,-1708,-2097,-1693,-2077,-1684,-2053,-1669,
+  -2276,-3014,-2245,-3019,-2213,-3017,-2191,-3014,-2170,-3018,
+  -2148,-3009,-2122,-3012,-2096,-3008,-2083,-3007,-2061,-3006,
+  -2047,-3009,-2024,-3005,-2007,-3006,-1988,-3002,-1974,-3013,
+  -2359,-2996,-2382,-3002,-2414,-3008,-2441,-3008,-2473,-3012,
+  -2506,-3010,-2533,-3007,-2559,-3013,-2578,-3014
+ )
+ // Деревья между береговой дорожкой и жилыми улицами.
+ city.trees.push(
+  3618,-6172,3599,-6170,3581,-6157,3554,-6139,3543,-6133,
+  3524,-6118,3513,-6104,3498,-6090,3471,-6072,3455,-6056,
+  3437,-6033,3421,-6016,3409,-6005,3393,-5990,3374,-5974,
+  3344,-5944,3331,-5932,3313,-5915,3284,-5886,3269,-5867,
+  3443,-6091,3409,-6073,3398,-6067,3380,-6051,3365,-6028,
+  3347,-6016,3332,-6014,3318,-5980,3304,-5968,3284,-5942,
+  3263,-5962,3257,-5974,3247,-5971,3231,-5947,3215,-5940,
+  3194,-5924,3177,-5913,3167,-5905,3134,-5853,3124,-5834,
+  3130,-5781,3110,-5761,3079,-5745,3064,-5727,3053,-5705,
+  3016,-5616,2991,-5595,2976,-5584,2956,-5573,2927,-5545,
+  2913,-5536,2894,-5522,2879,-5506,2863,-5494,2844,-5475,
+  3595,-6102,3552,-6064,3523,-6039,3505,-6023,3464,-5977,
+  3430,-5953,3423,-5935,3405,-5921,3387,-5903,3368,-5885,
+  3328,-5840,3298,-5818,3279,-5793,3250,-5767,3229,-5753,
+  2596,-4482,2612,-4472,2630,-4450,2649,-4435,2667,-4424,
+  2694,-4425,2714,-4423,2732,-4412,2758,-4400,2773,-4407,
+  2798,-4422,2808,-4447,2800,-4461,2793,-4473,2751,-4489,
+  2737,-4481,2724,-4471,2701,-4465,2677,-4464,2656,-4470,
+  2639,-4488,2628,-4501,2619,-4522,2648,-4510,2679,-4494,
+  2708,-4489,2717,-4516,2730,-4520,2727,-4542,2730,-4567,
+  2486,-4763,2470,-4745,2458,-4744,2435,-4749,2419,-4766,
+  2415,-4779,2375,-4788,2351,-4803,2336,-4811,2323,-4819,
+  2402,-4808,2417,-4833,2432,-4863,2449,-4886,2469,-4908,
+  2485,-4913,2499,-4928,2515,-4923,2537,-4899,2545,-4882,
+  2532,-4860,2526,-4836,2508,-4810,2471,-4817,2462,-4802,
+  3183,-5089,3165,-5096,3139,-5113,3121,-5133,3137,-5149,
+  3153,-5161,3212,-4569,3226,-4549,3230,-4526,3210,-4602,
+  3173,-4605,3172,-4571,3175,-4544,3179,-4519,3173,-4495,
+  3277,-4760,3304,-4735,3325,-4713,3347,-4701,3341,-4750,
+  3302,-4771,3296,-4810,3270,-4821,3253,-4841
+ )
+ // Сады вдоль Подкумка и полоса деревьев к северу от Донской.
+ city.trees.push(
+  3501,-5612,3505,-5638,3511,-5656,3508,-5674,3491,-5696,
+  3477,-5711,3468,-5734,3465,-5752,3467,-5774,3476,-5797,
+  3493,-5810,3514,-5826,3532,-5840,3551,-5847,3571,-5857,
+  3589,-5878,3612,-5881,3638,-5879,3654,-5871,3679,-5864,
+  3693,-5851,3714,-5842,3729,-5837,3751,-5858,3761,-5875,
+  3775,-5891,3785,-5920,3787,-5940,3797,-5964,3803,-5983,
+  3549,-5652,3563,-5663,3564,-5690,3580,-5703,3592,-5700,
+  3592,-5827,3620,-5847,3641,-5839,3662,-5831,3682,-5821,
+  3690,-5806,3707,-5802,3724,-5796,3738,-5801,3756,-5817,
+  3774,-5835,3783,-5857,3801,-5886,3822,-5917,3840,-5944,
+  3846,-5961,3839,-5985,3841,-6003,3884,-6073,3902,-6084,
+  3927,-6101,3947,-6129,3977,-6153,3991,-6176,4003,-6214,
+  4024,-6256,4084,-6257,4111,-6299,4150,-6326,
+  4172,-6355,4190,-6374,4207,-6396,4227,-6411,4245,-6424,
+  4272,-6439,4296,-6458,4310,-6464,4339,-6465,4351,-6452,
+  4381,-6457,4400,-6465,4420,-6466,4448,-6478,4467,-6476,
+  4492,-6464,4517,-6457,4532,-6452,4562,-6453,4571,-6443,
+  4602,-6440,4620,-6430,4643,-6427,4668,-6401,4684,-6386,
+  4698,-6365,4701,-6344,4720,-6327,4528,-6418,4564,-6397,
+  4576,-6389,4604,-6398,4631,-6380,4632,-6353,4650,-6336,
+  4327,-6410,4352,-6411,4386,-6421,4412,-6428,4481,-6430,
+  4502,-6420,4517,-6407,4529,-6394,4564,-6368,4617,-6352,
+  2832,-6547,2844,-6529,2859,-6510,2890,-6509,2890,-6483,
+  2908,-6475,2926,-6460,2942,-6447,2966,-6432,2990,-6427,
+  3009,-6446,3024,-6462,3036,-6489,3020,-6507,2998,-6516,
+  2937,-6609,2958,-6616,2985,-6638,3007,-6645,3034,-6624,
+  568,5535,550,5561,549,5589,536,5607,521,5640,511,5685,
+  501,5707,504,5735,488,5763,474,5791,477,5823,541,5787,
+  551,5758,562,5739,576,5709,574,5674,596,5645,590,5611,
+  571,5591,615,5551,632,5526,657,5504,553,5466,509,5463,
+  487,5440,468,5399,449,5346,426,5322,409,5308
  )
  // Деревья между корпусами и футбольным полем у Малого Седла.
  city.trees.push(
@@ -5590,6 +5994,16 @@ async function start(){
   city.b[id][1]=3.9
   city.b[id][2]=1
  }
+ // Кровли у двух поперечных проездов севернее садовой развилки.
+ // Высота одноэтажных строений оценочная, контуры уточнены по виду сверху.
+ for(const outline of [
+  [-4223,-5899,-4216,-5897,-4219,-5887,-4226,-5889,-4223,-5899],
+  [-4303,-5827,-4289,-5823,-4295,-5806,-4309,-5810,-4303,-5827],
+  [-4825,-5777,-4814,-5774,-4817,-5764,-4828,-5767,-4825,-5777],
+  [-4812,-5907,-4804,-5905,-4807,-5896,-4815,-5898,-4812,-5907],
+  [-4608,-5986,-4601,-5984,-4603,-5978,-4610,-5980,-4608,-5986],
+  [-4586,-6020,-4576,-6017,-4579,-6008,-4589,-6011,-4586,-6020]
+ ])city.b.push(['other',3.7,1,'model','',outline])
  // Сиреневая продолжается от Донской вдоль леса до южных домов.
  d.r[489][1]='Сиреневая улица'
  city.trees.push(
@@ -5674,6 +6088,157 @@ async function start(){
   -8088,-5130,-8104,-5124,-8108,-5151,-8122,-5141,-8132,-5168,
   -8096,-5177,-8082,-5191,-8103,-5203,-8121,-5183,-8140,-5196
  )
+ // Деревья вдоль Заозёрной и по краям открытого участка на Замковой.
+ city.trees.push(-2032,-2154,-2013,-2148,-1992,-2141,-1974,-2134,
+  -1953,-2126,-1932,-2119,-1913,-2114,-1896,-2106,-1877,-2099,
+  -1852,-2089,-1827,-2079,-1801,-2072,-1781,-2067,-1760,-2061,
+  -1739,-2054,-1715,-2047,-1693,-2038,-1666,-2026,-1643,-2017,
+  -1927,-2104,-1921,-2092,-1890,-2096,-1880,-2087,-1867,-2084,
+  -1849,-2075,-1844,-2056,-1830,-2053,-1815,-2041,-1804,-2032,
+  -1798,-2024,-1787,-2014,-1785,-2005,-1764,-1995,-1752,-1988,
+  -1739,-1971,-1724,-1958,-1738,-1941,-1750,-1932,-1757,-1914,
+  -1784,-1889,-1796,-1892,-1802,-1901,-1814,-1910,-1829,-1919,
+  -1851,-1920,-1868,-1916,-1891,-1925,-1907,-1934,-1919,-1946,
+  -1703,-2182,-1692,-2192,-1686,-2204,-1682,-2222,-1673,-2240,
+  -1665,-2256,-1656,-2274,-1643,-2291,-1631,-2305,-1615,-2313,
+  -1606,-2332,-1595,-2344,-1586,-2354,-1580,-2369,-1570,-2380,
+  -1698,-2167,-1690,-2164,-1678,-2163,-1669,-2178,-1665,-2193,
+  -1652,-2222,-1646,-2244,-1642,-2266,-1632,-2287,-1620,-2291,
+  -1958,-2317,-1965,-2308,-1981,-2300,-2003,-2284,-2010,-2264,
+  -2023,-2246,-2033,-2231,-2051,-2216,-2070,-2213,-2096,-2218,
+  -1987,-2320,-1993,-2337,-2006,-2354,-2010,-2366,-2023,-2372,
+  -1868,-2631,-1860,-2641,-1859,-2653,-1861,-2661,-1869,-2670,
+  -1879,-2676,-1884,-2661,-1891,-2659,-1895,-2673,-1898,-2638,
+  -1700,-2580,-1695,-2598,-1687,-2605,-1677,-2602,-1682,-2614)
+ // Лесополоса у северной обочины Кисловодской.
+ city.trees.push(-2379,-2742,-2390,-2746,-2402,-2747,
+  -2411,-2752,-2423,-2751,-2436,-2757,-2445,-2758,-2455,-2762)
+ // Полоса деревьев между двумя грунтовыми проездами и вдоль оврага.
+ city.trees.push(-4523,-4981,-4521,-4989,-4529,-4998,-4526,-5013,
+  -4529,-5027,-4528,-5041,-4527,-5055,-4529,-5068,-4528,-5088,
+  -4526,-5102,-4519,-5111,-4508,-5117,-4501,-5130,-4505,-5143,
+  -4517,-5162,-4511,-5179,-4511,-5198,-4498,-5205,-4487,-5212,
+  -4477,-5222,-4474,-5236,-4458,-5240,-4448,-5249,-4439,-5268,
+  -4436,-5284,-4437,-5294,-4434,-5324,-4426,-5342,-4424,-5355,
+  -4408,-5385,-4400,-5395,-4395,-5410,-4386,-5438,-4379,-5453,
+  -4375,-5469,-4367,-5495,-4362,-5518,-4371,-5515,-4383,-5501,
+  -4495,-4957,-4484,-4964,-4471,-4963,-4443,-4960,-4422,-4959,
+  -4405,-4967,-4391,-4962,-4370,-4971,-4324,-4975,-4308,-4967,
+  -4286,-4959,-4270,-4962,-4257,-4976,-4230,-4965,-4211,-4964,
+  -4202,-4960,-4198,-4976,-4197,-4991,-4192,-5018,-4204,-5031,
+  -4215,-5046,-4248,-5048,-4262,-5039,-4272,-5049,-4296,-5048,
+  -4362,-5050,-4387,-5051,-4400,-5040,-4448,-5032,-4463,-5021)
+ // Восточный склон оврага и края садов у северной развилки.
+ city.trees.push(-4487,-5093,-4475,-5104,-4463,-5112,-4455,-5101,
+  -4457,-5136,-4458,-5148,-4465,-5158,-4462,-5165,-4465,-5173,
+  -4457,-5198,-4440,-5195,-4422,-5198,-4407,-5209,-4390,-5220,
+  -4414,-5226,-4404,-5238,-4390,-5244,-4375,-5258,-4369,-5271,
+  -4362,-5287,-4354,-5302,-4345,-5316,-4333,-5337,-4346,-5351,
+  -4340,-5366,-4327,-5379,-4299,-5393,-4293,-5413,-4298,-5425,
+  -4285,-5441,-4297,-5455,-4311,-5475,-4306,-5491,-4306,-5507,
+  -4295,-5524,-4282,-5539,-4274,-5554,-4276,-5566,-4268,-5574,
+  -4320,-5432,-4328,-5447,-4318,-5461,-4332,-5478,-4327,-5501,
+  -4321,-5514,-4308,-5527,-4291,-5546,-4287,-5560,-4262,-5581,
+  -4574,-5024,-4563,-5044,-4557,-5057,-4571,-5085,-4582,-5096,
+  -4588,-5110,-4576,-5127,-4575,-5143,-4581,-5161,-4597,-5178,
+  -4605,-5209,-4623,-5217,-4635,-5220,-4651,-5232,-4653,-5244,
+  -4637,-5244,-4611,-5246,-4594,-5247,-4580,-5245)
+ // Посадки у границ садовых участков по обе стороны северной развилки.
+ city.trees.push(-4883,-5714,-4870,-5714,-4861,-5715,-4859,-5726,
+  -4853,-5742,-4829,-5740,-4814,-5744,-4790,-5741,-4778,-5731,
+  -4765,-5724,-4750,-5720,-4734,-5712,-4719,-5705,
+  -4883,-5815,-4862,-5815,-4834,-5824,-4820,-5811,-4803,-5799,
+  -4781,-5812,-4764,-5818,-4758,-5824,-4745,-5836,-4726,-5849,
+  -4854,-5896,-4827,-5902,-4810,-5911,-4792,-5914,-4779,-5921,
+  -4765,-5931,-4752,-5911,-4734,-5906,-4728,-5898,
+  -4621,-5953,-4612,-5960,-4601,-5958,-4597,-5942,-4588,-5919,
+  -4579,-5924,-4556,-5920,-4544,-5913,-4529,-5917,-4505,-5911,
+  -4484,-5899,-4468,-5893,-4451,-5884,-4434,-5881,-4413,-5874,
+  -4407,-5898,-4392,-5894,-4378,-5886,-4365,-5879,-4339,-5871,
+  -4317,-5862,-4303,-5838,-4291,-5836,-4272,-5846,-4227,-5848,
+  -4216,-5839,-4209,-5830,-4205,-5813,-4198,-5806,-4203,-5793,
+  -4224,-5773,-4240,-5756,-4238,-5744,-4247,-5729,-4245,-5717,
+  -4254,-5698,-4244,-5675,-4245,-5659,-4231,-5650,-4220,-5638,
+  -4364,-5791,-4347,-5783,-4316,-5779,-4308,-5788,-4277,-5796,
+  -4333,-5939,-4348,-5949,-4368,-5950,-4388,-5954,-4401,-5953,
+  -4437,-5966,-4468,-5985,-4489,-5990,-4505,-5997,-4523,-6003,
+  -4541,-6005,-4560,-6017,-4568,-6013,-4582,-6047,
+  -4290,-5960,-4274,-5966,-4255,-5981,-4259,-5989,-4249,-6006)
+ // Посадки у Крепостной и между берегом Берёзовой и Водопойной.
+ city.trees.push(-15,-4019,-8,-4036,0,-4046,15,-4057,21,-4060,35,-4065,
+  42,-4072,54,-4068,65,-4057,77,-4054,89,-4044,96,-4037,117,-4030,
+  127,-4036,138,-4048,154,-4040,166,-4035,178,-4039,190,-4043,
+  38,-4033,47,-4023,60,-4020,69,-4017,74,-4008,60,-4000,39,-3991,
+  33,-3980,19,-3966,34,-3961,48,-3966,63,-3970,73,-3971,85,-3979,
+  93,-3994,114,-3998,136,-3987,147,-3992,151,-3982,162,-3987,
+  95,-3526,91,-3507,104,-3506,100,-3486,97,-3468,95,-3453,
+  101,-3435,108,-3412,114,-3417,123,-3398,138,-3382,149,-3376,
+  163,-3382,177,-3387,190,-3398,201,-3401,217,-3406,225,-3403,
+  128,-3515,137,-3530,145,-3541,153,-3555,160,-3560,172,-3565,
+  183,-3567,189,-3572,212,-3570,218,-3563,234,-3567,
+  148,-3466,155,-3455,172,-3453,194,-3449,200,-3464,209,-3492,
+  207,-3529,208,-3543,219,-3546,227,-3544,229,-3531,237,-3522,
+  -186,-3549,-172,-3557,-169,-3571,-156,-3575,-139,-3581,-129,-3583,
+  -113,-3588,-99,-3583,-87,-3581,-75,-3583,-59,-3582,-47,-3580,
+  -37,-3572,-28,-3565,-35,-3552,-41,-3537,-29,-3522,-16,-3510,
+  -173,-3519,-167,-3506,-167,-3493,-158,-3484,-141,-3488,-140,-3505,
+  -104,-3497,-93,-3495,-79,-3496,-75,-3489,-82,-3476,-92,-3465)
+ // Берег Подкумка у разворота и скверы у проспекта Победы.
+ city.trees.push(-783,-3738,-777,-3732,-769,-3724,-761,-3726,-748,-3723,
+  -747,-3705,-744,-3697,-755,-3682,-768,-3677,-783,-3674,-793,-3667,
+  -797,-3713,-807,-3674,-813,-3690,-821,-3672,-839,-3695,-841,-3738,
+  -697,-3696,-690,-3686,-682,-3679,-673,-3676,-655,-3674,-633,-3668,
+  -623,-3662,-612,-3660,-603,-3664,-597,-3660,-591,-3668,-581,-3671,
+  -583,-3682,-580,-3699,-587,-3713,-598,-3723,-605,-3720,-613,-3708,
+  -620,-3694,-627,-3686,-635,-3678,-638,-3701,-647,-3690,-653,-3701,
+  -649,-3713,-639,-3716,-626,-3717,-613,-3718,-603,-3731,-570,-3721,
+  -568,-3708,-556,-3701,-548,-3714,-555,-3731,-563,-3730,
+  -789,-3546,-802,-3553,-817,-3550,-827,-3557,-840,-3562,-851,-3568,
+  -768,-3558,-757,-3553,-756,-3564,-754,-3579,-746,-3588,-752,-3599,
+  -722,-3576,-716,-3568,-709,-3558,-695,-3565,-682,-3561,-667,-3565,
+  -650,-3566,-643,-3572,-627,-3565,-615,-3566,-601,-3564,-582,-3570,
+  -696,-3516,-687,-3514,-675,-3514,-662,-3515,-654,-3515,
+  -718,-3499,-704,-3490,-692,-3484,-685,-3487,-677,-3483,-660,-3478,
+  -776,-3503,-756,-3492,-741,-3495,-726,-3494,-715,-3498,-705,-3495,
+  -547,-3692,-538,-3689,-535,-3693,-469,-3734,-459,-3736,
+  -456,-3727,-447,-3741,-454,-3766,-446,-3777,-440,-3793,-429,-3799,
+  460,-3750,450,-3756,442,-3751,433,-3749,427,-3752,418,-3755,
+  415,-3769,419,-3773,441,-3774,438,-3775,431,-3773,425,-3772,
+  432,-3797,421,-3806,414,-3812,411,-3824,396,-3835,409,-3845,
+  395,-3852,402,-3865,405,-3873,414,-3870,420,-3858,425,-3860,
+  417,-3906,427,-3913,435,-3908,447,-3911,466,-3904,474,-3908,
+  506,-3802,512,-3817,519,-3849,516,-3858,527,-3880,
+  363,-4146,377,-4134,386,-4138,390,-4118,395,-4107,410,-4100,
+  405,-4182,413,-4171,424,-4156,452,-4167,
+  465,-4189,475,-4188,491,-4184,505,-4192,522,-4198,536,-4195,
+  553,-4206,559,-4208,573,-4208,584,-4211,584,-4187,592,-4184,
+  508,-4242,501,-4257,497,-4271,504,-4281,511,-4291,522,-4293,
+  532,-4283,540,-4293,549,-4285,561,-4281,577,-4271,589,-4262)
+ // Кромка леса за проездом у Чехова и зелёная полоса между участками.
+ city.trees.push(1462,-4482,1467,-4477,1479,-4460,1492,-4451,1506,-4453,
+  1519,-4458,1532,-4458,1544,-4464,1557,-4463,1569,-4468,1578,-4470,
+  1591,-4475,1606,-4479,1619,-4485,1630,-4490,1647,-4493,1660,-4499,
+  1674,-4502,1685,-4505,1696,-4512,1708,-4513,1722,-4518,1734,-4519,
+  1742,-4517,1753,-4519,1766,-4527,1776,-4531,1790,-4534,1800,-4535,
+  1549,-4447,1573,-4453,1588,-4458,1610,-4460,1620,-4470,1645,-4475,
+  1674,-4488,1686,-4485,1699,-4494,1714,-4492,1725,-4500,1740,-4501,
+  1755,-4507,1770,-4508,1780,-4514,1792,-4519,1804,-4521,
+  1490,-4515,1500,-4510,1525,-4519,1532,-4528,1548,-4533,
+  1554,-4521,1565,-4517,1575,-4509,1590,-4490,1601,-4493,1616,-4498,
+  1637,-4502,1652,-4508,1664,-4513,1675,-4516,1685,-4520,1697,-4524,
+  1695,-4542,1689,-4550,1696,-4560,1705,-4563,1716,-4559,1720,-4569,
+  1612,-4565,1626,-4569,1638,-4571,1650,-4577,1664,-4583,1675,-4584,
+  1686,-4592,1690,-4603,1700,-4605,1712,-4601,1724,-4600)
+ // Разреженные посадки у котельной, между двумя тепличными блоками.
+ city.trees.push(-2916,-3473,-2908,-3472,-2898,-3472,-2889,-3477,
+  -2867,-3479,-2856,-3474,-2846,-3480,-2837,-3471,-2823,-3483,
+  -2848,-3491,-2871,-3494,-2898,-3491,-2914,-3492,
+  -2768,-3659,-2768,-3642,-2766,-3621,-2765,-3607,-2765,-3598,
+  -2711,-3572,-2706,-3567,-2687,-3567,-2680,-3556,-2669,-3553,
+  -2637,-3571,-2619,-3573,-2608,-3555,-2566,-3557,-2552,-3577,
+  -2492,-3618,-2473,-3603,-2457,-3609,-2444,-3615,-2432,-3614,
+  -2414,-3611,-2402,-3607,-2386,-3606,-2372,-3608,-2361,-3606,
+  -2451,-3509,-2435,-3504,-2418,-3505,-2401,-3505,-2384,-3508)
  // Два ряда деревьев между восточной границей теплиц и амбулаторией.
  city.trees.push(
   -2792,-3644,-2791,-3630,-2793,-3611,-2795,-3595,-2796,-3579,

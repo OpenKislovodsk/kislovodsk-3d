@@ -1,4 +1,5 @@
 import {inGum,inMap,roadAt} from './jily.js?v=35'
+import {luchPassage} from './luch-passage.js?v=1'
 import {Matrix4} from './three.module.min.js'
 
 // Additional ground-floor volumes from custom buildings, including Plaza.
@@ -27,7 +28,8 @@ export function buildingParts(scene,house,ground){
 // Ground travel tests actual outlines. Buckets only limit the search.
 const {min,max,floor,hypot,abs}=Math
 const key=(x,z)=>floor(x/32)*65536+floor(z/32)
-function passage(id,x,z){
+function passage(id,x,z,pad){
+ if(id===2684)return luchPassage(x,z,pad)
  // Portals in the two facades cut by buildings() in scene.js.
  if(id===3572)return abs(.8*(x+421)+.6*(z-683))<1.22&&abs(-.6*(x+424)+.8*(z-687))<6
  if(id===1655)return abs(14*(x-607)+4*(z+1128))<2.35*hypot(14,4)&&abs(z+1119)<11
@@ -48,7 +50,9 @@ export function groundWalls(buildings,extras=[],gate=()=>false,pad=.28,shoulder=
    cells.get(k).push(wall)
   }
  }
- const openFrames=new Set([17494,17495,17496,2887])
+ // На Замковой эти контуры относятся к открытому полю с колеями.
+ const openFrames=new Set([17494,17495,17496,2887,
+  17628,17629,17630,17631,17632,17633,17634,17635,17637,17638])
  buildings.forEach((row,id)=>{if(!openFrames.has(id))add(row[5],id)})
  for(const a of extras)add(a,-1)
  function hit(x,z){
@@ -59,7 +63,7 @@ export function groundWalls(buildings,extras=[],gate=()=>false,pad=.28,shoulder=
   const candidates=cells.get(key(x,z))
   if(!candidates||gate(x,z))return false
   for(const w of candidates){
-   if(x<w.l||x>w.r||z<w.t||z>w.b||passage(w.id,x,z))continue
+   if(x<w.l||x>w.r||z<w.t||z>w.b||passage(w.id,x,z,pad))continue
    let inside=false,best=Infinity,edge=0
    const a=w.a
    for(let i=0;i<a.length-2;i+=2){

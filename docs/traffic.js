@@ -58,9 +58,16 @@ export function trafficRoutes(d,city,streetsByPath,lampSites=[]){
   street.points=east>fork?a.slice(0,fork+2):a.slice(fork)
   joined.push({...street,points,one:1,road:{...street.road,w:5.5,lanes:1,split:0}})
  }
- for(const {points:a,road,one,name} of joined){
-  const fieldTrack=[144,195,349,1341,1360,2905,2906,3133].some(id=>d.r[id]&&road?.a===d.r[id][2])
-  const unlit=fieldTrack||[263,1317,1298,1303,142,791,2058,2081,2075,2076,2072,2056,2083,489,147,146,831,730,1063,987].some(id=>d.r[id]&&road?.a===d.r[id][2])
+ // Подъезд к «Лучу» есть в карте, но отсутствует в исходных city.lines.
+ // Одна полоса в обоих направлениях, без фонового потока и фонарей под крышей.
+ const approach=d.r[157]?.[2],passage=d.r[1828]?.[2]
+ if(approach?.slice(-2).join()==='13,187'&&passage?.join()==='13,187,-4,201'){
+  const points=[...approach,...passage.slice(2)]
+  joined.push({points,road:{w:3.5,lanes:1,a:points},one:0,name:'Проезд у санатория «Луч»',service:true})
+ }
+ for(const {points:a,road,one,name,service} of joined){
+  const fieldTrack=[144,2648,2988,195,349,1341,1360,2905,2906,3133].some(id=>d.r[id]&&road?.a===d.r[id][2])
+  const unlit=service||fieldTrack||[1940,1941,1942,1943,616,620,1258,633,3170,1329,145,148,263,1317,1298,1303,142,791,2058,2081,2075,2076,2072,2056,2083,489,147,146,831,730,1063,987].some(id=>d.r[id]&&road?.a===d.r[id][2])
   let segments=[],len=0,next=12
   for(let i=2;i<a.length;i+=2){
    let x=a[i-2],z=a[i-1],dx=a[i]-x,dz=a[i+1]-z,s=hypot(dx,dz)
@@ -88,7 +95,7 @@ export function trafficRoutes(d,city,streetsByPath,lampSites=[]){
   // connected, but avoid feeding the cul-de-sacs like city through routes.
   const parkAccess=name==='улица Декабристов'&&a[0]===1366&&a[1]===-313||
     name==='улица Софьи Перовской'&&a.at(-2)===1257&&a.at(-1)===-135
-  routes.push({name,segments,len,one,road,central,main,footOnly,fieldTrack,parkAccess,seed:routes.length+1})
+  routes.push({name,segments,len,one,road,central,main,footOnly,fieldTrack,parkAccess,service,seed:routes.length+1})
  }
  return exits(routes)
 }
@@ -113,7 +120,7 @@ function generateTrips(roadRoutes,time,flow,forLanes){
  let excess=0,capacity=0
 
  for(let route of roadRoutes){
-  if(route.footOnly||route.fieldTrack)continue
+  if(route.footOnly||route.fieldTrack||route.service)continue
   let {len,seed,one,central,main}=route
   let jam=peak*central*(main?1:.06)
   let amount=density*len*((1+central*2.15+(main?.85:0))/142+jam*.088)

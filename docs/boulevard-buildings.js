@@ -1,7 +1,7 @@
 // Stable footprint IDs in city.json and map.json. The photograph of the
 // boulevard shows the narrow west end of 15486, between 2364 and 1539.
 export const boulevardBlocks=[
- ['kolos','Санаторий «Колос»',-480,154,'spa',23,1.65,.29,
+ ['kolos','Санаторий «Колос»',-480,154,'spa',87,1.72,.48,
   'Колос Яновского 7 переулок Яновского 7 улица Яновского 7',
   [[7967,2,7.4,'f5e6cc','6c4534'],[7968,3,10.6,'efd0c0','8c624d'],[7969,2,7.2,'f3e3cb','884c37']]],
  ['summerWing','Летний корпус · Курортный бульвар, 15',-217,-227,'shop',48,-1.61,.32,

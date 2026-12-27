@@ -110,16 +110,18 @@ export function greenPark(art,row,base,top,height){
   const end=root.frame(s*29,h,-31,PI)
   tower(end,17,16,7,step,true)
   for(let k=0;k<5;k++){
-   const depth=14-2.5*k
-   const y=(7+k+.5)*step
-   end.box(0,y,depth/2-8,16,step,depth,tan)
-   end.box(0,y,depth-7.9,13,1.8,.22,glass)
+   // У каждой площадки свой передний край, общий только задний торец.
+   const depth=14-2.5*k,front=depth-8,mid=front-depth/2
+   const y=(7+k+.5)*step,deck=y+step/2
+   end.box(0,y,mid,16,step,depth,tan)
+   end.box(0,y,front+.1,13,1.8,.22,glass)
    for(const side of [-1,1]){
-    end.box(side*8.1,y,depth/2-8,.21,1.83,depth*.73,glass)
-    end.box(side*8.25,y,depth/2-8,.12,1.83,.13,ivory)
+    end.box(side*8.1,y,mid,.21,1.83,depth*.73,glass)
+    end.box(side*8.25,y,mid,.12,1.83,.13,ivory)
    }
-   end.box(0,y+step/2,depth/2-8,16.4,.31,depth+.36,ivory)
-   end.box(0,y+step/2+.5,8,16,.93,.07,glass)
+   end.box(0,deck,mid,16.4,.31,depth+.36,ivory)
+   end.box(0,deck+.5,front,16,.93,.07,glass)
+   end.box(0,deck+.99,front,16.1,.07,.12,metal)
   }
  }
  const court=root.frame(0,0,0,PI)

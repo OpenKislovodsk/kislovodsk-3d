@@ -1,3 +1,4 @@
+import {luchOpening,halfWidth,soffit} from './luch-passage.js?v=1'
 import {uzbekistan} from './uzbekistan-facades.js?v=3'
 // Четыре санатория. Контуры city.b, размеры секций по фотографиям.
 // Россия: https://sanatorii-mvd.ru/kavkaz/rossiya-kislovodsk.html
@@ -247,6 +248,21 @@ function rodnik(art,b,base,h,height){
 function luch(art,b,id,base,h,height){
  edges(art,b,base,(f,w,i)=>{
   if(id===2684&&i>=18)return
+  if(id===2684){
+   const opening=luchOpening(i,...b[5].slice(i*2,i*2+4))
+   if(opening){
+    const [a,end]=opening
+    const span=(end-a)*w
+    const arch=f.frame((1-a-end)*w/2,0,0)
+    arch.box(0,soffit+.14,.11,span,.28,.28,rust)
+    arch.box(0,h-.12,.22,span,.27,.61,white)
+    const count=round(span/1.25)
+    for(let j=0;j<count;j++)window(arch,(j+.5-count/2)*span/count,soffit+2,span/count-.18,2.45,0,1)
+    if(a===0&&end===1)return
+    f=f.frame((a===0?-end:1-a)*w/2,0,0)
+    w-=span
+   }
+  }
   const tower=id===1633,curved=tower&&i%2===1
   facade(art,f,w,b[2],h,{panel:curved?cream:null,depth:1.23,curve:curved,
    strip:rust,wide:!tower,entry:id===2684&&i===11?5:0,blank:id===3230&&i>=32&&i<=35})
@@ -260,6 +276,21 @@ function luch(art,b,id,base,h,height){
    }
   }
  })
+ if(id===2684){
+  // Красные опоры и потолок над проездом, по фотографии со стороны ворот.
+  const tunnel=art.place(4.5,base,194,atan2(14,-17))
+  const length=hypot(17,14)
+  tunnel.box(0,soffit+.14,0,length,.28,halfWidth*2,cream)
+  for(const side of [-1,1]){
+   const edge=tunnel.frame(0,0,side*halfWidth)
+   edge.box(0,soffit-4,0,length,8,.12,trim)
+   for(const x of [-length/2+1,0,length/2-1]){
+    const [u,y,v]=edge.world(x,0,0)
+    const bottom=terrainSurface(height,u,v)-y-.2
+    edge.box(x,(soffit+bottom)/2,0,.48,soffit-bottom,.34,rust)
+   }
+  }
+ }
  if(id!==1633)return
  // Тёплый переход между главным и нижним корпусом, открытая дорога под ним.
  const p=art.place(23,terrainSurface(height,23,278),278,.714)

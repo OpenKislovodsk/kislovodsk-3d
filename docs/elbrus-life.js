@@ -87,11 +87,15 @@ function vehicles(group,art,ground,refresh){
  const shuttle=shuttleRoute(ground)
  const material=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
  const bus=new T.Mesh(serviceBody(services.bus),material)
+ // Вне долины обновление транспорта пропускается. До первого расчёта
+ // маршрута у шаттла нет позиции, поэтому его нельзя показывать в (0,0,0).
  bus.name='Шаттл · Азау'
+ bus.visible=false
  bus.scale.setScalar(services.bus[1])
  group.add(bus)
  const lights=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshBasicMaterial(),4)
  lights.name='Фары шаттла'
+ lights.visible=false
  bus.add(lights)
  const obj=new T.Object3D()
  for(let i=0;i<4;i++){
