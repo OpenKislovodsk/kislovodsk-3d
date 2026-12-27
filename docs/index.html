@@ -5,18 +5,22 @@
 <link rel="icon" href="favicon-96.png?v=275" type="image/png" sizes="96x96">
 <link rel="icon" href="elbrus.svg?v=275" type="image/svg+xml" sizes="any">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=275" sizes="180x180">
-<link rel="stylesheet" href="style.css?v=12"><link rel="stylesheet" href="scene.css?v=2751">
+<link rel="stylesheet" href="style.css?v=12"><link rel="stylesheet" href="scene.css?v=2761">
 <body>
 
 <canvas tabindex="0" aria-label="Карта Кисловодска. Самолёт летит вперёд автоматически, S или ↓ поднимает нос, W или ↑ опускает, A и D меняют курс. На квадрокоптере и вертолёте стрелки или WASD задают движение, R и F или Page Up и Page Down меняют высоту, Q и E меняют курс."></canvas>
 <div id="cityLoad">
  <img src="kislovodsk-august.jpg" fetchpriority="high" alt="">
  <div id="cityColor"><img src="kislovodsk-august.jpg" alt=""></div>
- <section class="keyGuide">
-  <div class="keyHead"><img width="42" height="42" src="elbrus.svg?v=275" alt=""><span>3D Kislovodsk<small>v2.7.5 · <time datetime="2026-12-27">27.12.2026</time></small></span></div>
-  <div class="loadTrack" aria-hidden="true"><div></div></div>
-  <div id="status" role="status">Создаём объёмную карту…</div>
- </section>
+ <svg class="loadTitle" viewBox="0 0 1200 180" role="img" aria-label="Кисловодск">
+  <defs><linearGradient id="sunrise"><stop stop-color="#ffce71"/><stop offset=".45" stop-color="#fff5a2"/><stop offset="1" stop-color="#68ffe0"/></linearGradient></defs>
+  <text x="0" y="146" textLength="1200" lengthAdjust="spacingAndGlyphs" fill="url(#sunrise)">КИСЛОВОДСК</text>
+ </svg>
+ <div class="loadFoot">
+  <div class="loadMeta"><small>v2.7.6 · 28.12.2026</small><span id="loadCount" role="progressbar" aria-label="Загрузка" aria-valuenow="0"><i></i><i>0</i><i>0</i>%</span></div>
+  <div class="loadSteps">СНИМКИ · РЕЛЬЕФ · КАРТА · ЗДАНИЯ · ДОРОГИ · МОДЕЛИ · ТЕКСТУРЫ · ОСВЕЩЕНИЕ · ПЕРВЫЙ КАДР</div>
+ </div>
+ <div id="status" role="status" hidden></div>
 </div>
 <div id="ripple" aria-hidden="true"></div><div id="tags"></div><aside class="hide">
 <header><h1>3D Kislovodsk</h1><button id="resetSight" hidden title="Снять выбор достопримечательности" aria-label="Снять выбор достопримечательности">Сбросить</button><button id="fold" aria-label="Свернуть или развернуть меню" aria-expanded="false" aria-controls="foldArea" data-icon="fold"></button></header>
@@ -143,6 +147,8 @@
   <polygon points="10 8 16 12 10 16 10 8" />
   <path class="pause" d="M10 15V9m4 6V9" />
 </svg></button>
+  <button id="info" data-icon="info" aria-label="О проекте" aria-haspopup="dialog"></button>
+  <button id="settings" data-icon="sliders" data-pref="pilot" aria-controls="preferences" aria-expanded="false" aria-label="Настройки"></button>
  </div>
  <div id="cameraPad" role="group" aria-label="Управление камерой">
   <div class="grip"></div>
@@ -189,8 +195,6 @@
  </div>
  <div id="mapActions">
   <button id="speedDisplay" type="button" data-icon="speedometer" aria-controls="carCluster" hidden></button>
-  <button id="info" data-icon="info" aria-label="О проекте" aria-haspopup="dialog"></button>
-  <button id="settings" data-icon="sliders" data-pref="pilot" aria-controls="preferences" aria-expanded="false" aria-label="Настройки"></button>
  </div>
 </nav>
 <section id="touchDrive" hidden>
@@ -349,25 +353,30 @@
 </div>
 <section id="travel" aria-label="Передвижение" hidden>
  <div id="tripList">
- <strong>Наземный транспорт</strong>
+ <details name="mobility" open><summary>Наземный транспорт</summary>
  <div class="rides">
  <button data-trip="walk">Пешком</button>
  <button data-trip="bike">Велосипед · горный</button>
  <button data-trip="atv">Квадроцикл · 4×4</button>
  <button data-trip="moto">Мотоцикл · Эндуро 250</button>
  <div id="carGrid"></div></div>
- <strong>Животные и птицы</strong>
+ </details>
+ <details name="mobility"><summary>Животные</summary>
  <div class="rides">
- <button data-trip="eagle">Орёл <small>Лермонтовская площадка</small></button>
- <button data-trip="redEagle">Орёл <small>Красные камни</small></button>
- <button data-trip="woodpecker">Пёстрый дятел</button>
  <button data-trip="gunn">Вороной конь</button>
  <button data-trip="horse">Горные прогулки верхом</button>
  <button data-trip="dog">Собака</button>
  <button data-trip="cat">Кошка</button>
  <button data-trip="squirrel">Рыжая белка</button>
  </div>
- <strong>Авиация</strong>
+ </details>
+ <details name="mobility"><summary>Птицы</summary>
+ <div class="rides">
+ <button data-trip="eagle">Орёл <small>Лермонтовская площадка</small></button>
+ <button data-trip="redEagle">Орёл <small>Красные камни</small></button>
+ <button data-trip="woodpecker">Пёстрый дятел</button>
+ </div></details>
+ <details name="mobility"><summary>Авиация</summary>
  <div class="rides">
  <button data-trip="paraglider">Параплан</button>
  <button data-trip="balloon">Воздушный шар</button>
@@ -377,6 +386,7 @@
  <button data-trip="delorean">DeLorean DMC-12</button>
  <button data-trip="plane">Самолёт Су-27</button>
  </div>
+ </details>
  <button data-trip="map">Вернуться к карте</button>
  </div>
  <section class="keyGuide" aria-labelledby="keyTitle">
@@ -387,17 +397,8 @@
    <div><kbd>Z<i>−</i></kbd><kbd>X<i>+</i></kbd><kbd>C</kbd></div>
    <div class="arrows"><kbd><b>↑</b></kbd><kbd><b>←</b></kbd><kbd><b>↓</b></kbd><kbd><b>→</b></kbd></div>
   </div>
-  <div class="keyLegend">
-   <span><b>W ↑</b>Вперёд</span><span><b>S ↓</b>Назад</span><span><b>A ←</b>Влево</span><span><b>D →</b>Вправо</span>
-   <span><i>Q E</i>Курс</span><span><i>R F</i>Высота</span><span><i>Z X</i>Скорость</span><span><strong>T</strong>Снимок</span>
-  </div>
-  <div class="keyNotes">
-   <p><b>Карта</b> WASD или стрелки перемещают карту.</p>
-   <p><b>Орёл</b> W / ↑ — взлёт и подъём, S / ↓ — снижение, F — пике.</p>
-   <p><b>Су-27</b> S / ↓ — нос вверх, W / ↑ — вниз. Удерживайте S для петли. Z / X — тяга.</p>
-   <p><b>C</b> Сигнал, звонок, крик орла, прожектор или тепловые ловушки.</p>
-   <p><b>Мышь</b> Зажмите кнопку для обзора. Колесо — масштаб и вход в кабину.</p>
-  </div>
+  <div class="keyLegend"></div>
+  <div class="keyNotes"></div>
  </section>
 </section>
 <output id="photoStatus" hidden></output><section id="preferences" aria-labelledby="prefTitle" hidden><strong id="prefTitle"></strong></section><div id="sensorNotice" role="status" hidden></div>
@@ -487,7 +488,7 @@
   </details>
  </div>
  <div class="helpContact"><a target="_blank" rel="noopener noreferrer" href="https://github.com/OpenKislovodsk/kislovodsk-3d">Проект на GitHub</a></div>
-</dialog><script src="icons.js?v=270"></script><script type="module" src="scene.js?v=2751"></script></body></html>
+</dialog><script src="icons.js?v=270"></script><script type="module" src="scene.js?v=2761"></script></body></html>
 
 
 

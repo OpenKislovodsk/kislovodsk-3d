@@ -62,16 +62,10 @@ export function panels($,hide,travel,section,garage){
  function align(){
   const target=menus.get(current)
   if(!target)return
-  const settings=current===$('#settings')
-  const r=(settings?$('#mapActions'):tools).getBoundingClientRect(),w=target.offsetWidth
+  const r=tools.getBoundingClientRect(),w=target.offsetWidth
   const x=r.left>=w+16?r.left-w-10:r.right+10
   const left=clamp(x,6,innerWidth-w-6)
   target.style.left=px(left)
-  if(settings){
-   target.style.maxHeight=Math.max(140,r.top-20)+'px'
-   target.style.top=px(Math.max(6,r.top-target.offsetHeight-10))
-   return
-  }
   if(target===prefs){
    const box=pad.getBoundingClientRect()
    const above=left<box.right&&left+w>box.left&&box.top-r.top>240
@@ -83,7 +77,7 @@ export function panels($,hide,travel,section,garage){
  }
  function open(button){
   selection++
-  if(button&&innerWidth<620&&tools.classList.contains("wide"))wide.click()
+  if(button&&(innerWidth<620||button===$('#drone')&&innerWidth<1340)&&tools.classList.contains("wide"))wide.click()
   current=button
   for(const [b,menu] of menus){
    const show=b===button
@@ -133,6 +127,7 @@ export function panels($,hide,travel,section,garage){
   wide.setAttribute('aria-label',t(expanded?'Свернуть меню':'Развернуть меню'))
   wide.setAttribute('aria-expanded',String(expanded))
  }
+ wide.click()
  document.addEventListener('pointerdown',e=>{
   // iPhone Mirroring sends a mouse press at (-1,-1) before the real touch.
   if(e.pointerType==='mouse'&&e.clientX<0&&e.clientY<0)return
