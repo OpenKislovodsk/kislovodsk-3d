@@ -1695,3 +1695,58 @@ body:has(#carRadio:not([hidden]) #stationList:not([hidden])) #labVisit{visibilit
 #jetLever .pitchGuide b{display:inline-block;width:38px}
 @media(max-height:575px){#jetLever .pitchGuide{right:calc(100% + 6px);top:0}}
 @media(max-width:620px){#jetLever .pitchGuide{font-size:10px;padding:4px 6px}}
+
+/* Regional explorer */
+#cityLoad{display:flex;align-items:center;padding-left:clamp(16px,5vw,110px);box-sizing:border-box}
+#cityLoad .keyGuide{max-height:96dvh;overflow:auto;background:linear-gradient(145deg,#fffefaad,#f7faf891);backdrop-filter:blur(19px) saturate(130%)}
+.mapDrawer,#tourPlayer,#infoPins .infoPin{
+ background:var(--glass);backdrop-filter:blur(24px) saturate(130%);-webkit-backdrop-filter:blur(24px) saturate(130%);
+ border:1px solid var(--edge);color:var(--ink);box-shadow:var(--shadow)
+}
+body:not(.night) :is(.mapDrawer,#tourPlayer,#infoPins .infoPin){--pane-top:#fffef9c9;--pane-bottom:#f8f6f194;--ink:#212a28;--muted:#35403c}
+body.night :is(.mapDrawer,#tourPlayer,#infoPins .infoPin){--pane-top:#262e29ce;--pane-bottom:#171c1ba8}
+#infoPins .infoPin.cluster{width:37px;height:37px;font:700 14px system-ui;outline:3px solid #d1b57982}
+.mapDrawer{right:auto;left:76px;width:min(404px,calc(100vw - 90px));max-height:calc(100dvh - 34px);border-radius:22px}
+.mapDrawer>div{scrollbar-width:thin}
+.mapDrawer header strong{font-size:20px;letter-spacing:-.03em}
+.mapDrawer input[type=search]{background:var(--inside);border-color:var(--edge)}
+.mapDrawer :is(button,input),#tourPlayer button{border:1px solid var(--line);border-radius:12px}
+.mapDrawer button:has(svg),#tourPlayer button:has(svg){display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.mapDrawer svg,#tourPlayer svg{width:19px;height:19px;flex-shrink:0}
+.mapDrawer .guideResults button{background:transparent;padding:11px 9px;border-width:0 0 1px;border-radius:0}
+.mapDrawer .guideResults button:hover{background:var(--inside);border-radius:10px}
+.mapDrawer .guideActions{margin:0 0 14px}
+#tourEditor .importTrack{width:100%}
+#tourEditor .trackHint{display:none;margin:8px 0}
+#tourEditor .importTrack:is(:hover,:focus-visible)+.trackHint{display:block}
+#tourEditor h2{margin-top:16px}
+#tourEditor .tourStops{margin-bottom:12px}
+.tourGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#tourEditor .tourGrid button{display:flex;align-items:stretch;flex-direction:column;text-align:left;padding:6px;gap:4px;overflow:hidden}
+.tourGrid button span{width:100%;aspect-ratio:1;background:url('./tour-views.jpg') 0 0/200% 500%;border-radius:9px}
+.tourGrid button :is(strong,small){padding:0 4px}
+.tourGrid button strong{font-size:16px;margin-top:3px}
+.tourGrid button small{font-weight:500;line-height:1.35}
+.tourGrid button small:last-child{padding-top:4px;margin-top:auto;font-weight:700}
+#tourEditor .tourGrid button:hover{background:var(--inside);border-color:var(--gold);color:var(--ink)}
+#tourPlayer{width:fit-content;max-width:calc(100vw - 32px);border-radius:20px;padding:12px 16px}
+#tourPlayer button{width:auto;padding:7px 10px;white-space:nowrap;min-width:34px}
+#tourPlayer .rates{background:var(--surface);border-radius:12px;padding:2px;gap:0;flex-wrap:nowrap}
+#tourPlayer .rates button{background:transparent;color:inherit;font:600 13px system-ui;padding:4px 8px;min-height:32px;border:none}
+#tourPlayer .rates button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+body:has(#tourPlayer:not([hidden])) :is(#cameraPad,#tags,#infoPins){display:none!important}
+#tourTrace{position:fixed;inset:0;pointer-events:none;z-index:4;overflow:hidden}
+#tourTrace svg{width:100%;height:100%;fill:none;stroke:#182f36;stroke-width:6;stroke-linejoin:round;stroke-linecap:round}
+#tourTrace polyline+polyline{stroke:#ffd184;stroke-width:3}
+#tourTrace span{position:absolute;transform:translate(var(--shift),-120%);max-width:42vw;border-radius:12px;padding:7px 10px;background:#153533d9;color:white;font:600 13px system-ui;backdrop-filter:blur(10px)}
+#tourTrace span+span{background:#834123de;transform:translate(var(--shift),20%)}
+#tourTrace b{position:absolute;top:-7px;left:-7px;width:10px;height:10px;background:#2087f0;border:2px solid white;box-shadow:0 1px 5px #0008;border-radius:50%}
+@media(max-width:720px){
+ #cityLoad{justify-content:center;padding:0}
+ .mapDrawer{left:10px;width:calc(100vw - 20px);max-height:calc(100dvh - 100px)}
+ #tourPlayer{bottom:12px;width:calc(100vw - 24px);padding:8px}
+ #tourPlayer>div{flex-wrap:wrap}
+ #tourPlayer .rates{order:8;flex-basis:100%}
+ #tourPlayer .rates button{flex:1}
+ #tourPlayer button{padding:5px}
+}
