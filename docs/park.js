@@ -3,6 +3,7 @@
 // https://kispark.ru/routes/terrenkur-1/
 // https://dslov.ru/geo/229/g229_1.htm
 import {terrenkurPathMatches} from './terrenkur.js?v=11'
+import {bashkirName,gymGround} from './bashkir-route.js?v=1'
 
 const {abs,min,max,floor,ceil,hypot}=Math
 function contains(poly,x,z){
@@ -32,9 +33,10 @@ function isParkPath(poly,name,a){
 export function addParkPaths(add,paths,woods){
  const boundary=parkBoundary(woods),trails=[]
  const {byPath}=terrenkurPathMatches(paths)
+ if(paths.some(([,name])=>name===bashkirName))add(gymGround,ochre)
  for(const [width,name,line] of paths){
   const w=max(1.9,width)
-  if(isParkPath(boundary,name,line))trails.push([line,w,byPath.has(line)])
+  if(name===bashkirName||isParkPath(boundary,name,line))trails.push([line,w,byPath.has(line)])
   else add(line,'#f4e3ba',w)
  }
  // Paint by band so junctions have a continuous worn centre, with no
