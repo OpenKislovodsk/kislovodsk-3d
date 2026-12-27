@@ -1,3 +1,4 @@
+import {atvLaunch} from './atv-launch.js?v=2742'
 import {balloon} from './balloon.js?v=1'
 import {paraglider} from './paraglider.js?v=4'
 import {scenic} from './gorge-flight.js?v=2'
@@ -111,7 +112,8 @@ export function excursion(scene,garage,timeCar){
  let id,model,sky,dash,goal=1,zoom=1,last,phase,turn,slope,previous,initialNear
  let parked,trip=0,reverse=false
  let viewHeight,viewYaw,viewSlope,boom,boomLift,settling=false
- let savedView
+ const axle=new T.Vector3(),pivot=new T.Vector3(),flat=new T.Quaternion()
+ let launch,savedView
  function stop(cam){
   if(!id)return
   flares?.clear()
@@ -186,7 +188,7 @@ export function excursion(scene,garage,timeCar){
    const minimum=0
    goal=clamp(goal+clamp(delta*.0018,-.52,.52),minimum,id==='niva'?1.65:scenic(id)?1.8:3.8)
   },
-  view(cam,key,p,yaw,gaze,ground,blocked,attitude,speed,steer,time,kph,horse,lift=0,hoof){
+  view(cam,key,p,yaw,gaze,ground,blocked,attitude,speed,steer,time,kph,horse,lift=0,hoof,gas){
    if(key==='delorean'){
     if(id!==key){stop(cam);id=key;initialNear=cam.near}
     const car=timeCar()
@@ -219,6 +221,7 @@ export function excursion(scene,garage,timeCar){
      scene.add(m.body)
     }
     model=cache.get(modelKey);last=time;goal=zoom=id==='quad'?0:1;phase=turn=slope=trip=0;reverse=false
+    launch=id==='atv'?atvLaunch():null
     dash?.reset()
     if(savedView){
      const state=savedView
@@ -303,12 +306,29 @@ export function excursion(scene,garage,timeCar){
     }
     const roll=clamp(Math.atan(cross),-.4,.4)
     const angle=clamp(Math.atan(grade),-.45,.45)
+    launch.step(dt,travel,turn,angle,gas)
+    settling=launch.active
     body.position.y=center
     body.rotation.set(angle,yaw,roll,'YXZ')
     for(const w of wheels){
      const local=w.s*.49*sin(roll)*cos(angle)+(w.front?.68:-.68)*sin(angle)
      w.fork.position.y=clamp((w.level+.35-center-local)/(cos(roll)*cos(angle)),.22,.48)
     }
+    // Keep the rear axle fixed in world space, including on cross slopes.
+    const lift=launch.angle,load=launch.compression
+    flat.copy(body.quaternion)
+    let rearHeight=0
+    for(const w of wheels)if(!w.front)rearHeight+=w.fork.position.y/2
+    axle.set(0,rearHeight,.68)
+    pivot.copy(axle).applyQuaternion(flat)
+    body.rotateX(lift-Math.atan2(load,1.36))
+    body.position.add(pivot).sub(axle.applyQuaternion(body.quaternion))
+    for(const w of wheels)if(w.front)w.fork.position.y+=load
+    body.userData.rider.rotation.x=-lift*.45-load
+    // The soft contact shadow belongs to the road, not the tilted frame.
+    model.shadow.position.set(p.x,center+.044,p.z)
+    model.shadow.position.sub(body.position).applyQuaternion(flat.copy(body.quaternion).invert())
+    model.shadow.rotation.x=-Math.PI/2-lift+Math.atan2(load,1.36)
    }
    if(id==='gunn')model.animate(dt,turn,phase,displayPitch,travel,kph,lift,hoof)
    else model.animate(dt,turn,phase,displayPitch,travel,speed,horse?.mount??p.gear,motion)
@@ -319,7 +339,7 @@ export function excursion(scene,garage,timeCar){
    cam.clearViewOffset()
    cam.near=air?.32:pet?.055:.14;cam.fov=driver?cabinFov:68;cam.updateProjectionMatrix()
    const az=(vehicle?viewYaw:yaw)+gaze.yaw,external=smooth(zoom,0,.94)
-   const offset=riding?.23-slope:atv?.255-slope:tour?(driver?.42:.29):vehicle?(driver?0:.14)-viewSlope:air&&driver?0:.24*external
+   const offset=riding?.23-slope:atv?.255-slope-launch.angle*.54*seatBlend:tour?(driver?.42:.29):vehicle?(driver?0:.14)-viewSlope:air&&driver?0:.24*external
    let elevation=clamp(offset+(jet?0:orbit*1.3)-gaze.pitch,-1.42,1.55)
    const follow=vehicle?Math.max(7.6,vehicle.length*1.42+2.2):pet?.follow??distance[id]
    const radius=follow*zoom*max(1,1.13/cam.aspect)
