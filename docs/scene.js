@@ -472,18 +472,18 @@ import {minutkaApproach} from './minutka.js?v=1'
 import {railElevation,platformGround,isStationQuery} from './rail-corridor.js?v=4'
 import {railwayScenery,railwayTraffic,terminusPlatformOffset,stationPlatformWalks} from './railway.js?v=10'
 import {updateBoulevard,boulevardClear} from './boulevard.js?v=351'
-import {garage,cars,preview} from './garage.js?v=270'
-import {mapSession} from './map-session.js?v=270'
+import {garage,cars,preview} from './garage.js?v=2721'
+import {mapSession} from './map-session.js?v=2721'
 import {driverLights} from './driver-lights.js?v=6'
 let roadLights
-import {excursion} from './excursion.js?v=270'
+import {excursion} from './excursion.js?v=2721'
 import {pawGround} from './paw-ground.js?v=521'
 import {animals} from './wildlife.js?v=270'
-import {traveller} from './travellers.js?v=270'
+import {traveller} from './travellers.js?v=2721'
 import {garageId,garageFront,timeCar} from './dmc-flight.js?v=271'
 import {timeDrive,roadLimit,airLimit,contact as carContact} from './dmc-motion.js?v=270'
 let dmc,tripView,carPicker,horse,openHorse,removeTrail,horseLanding
-import {goldenEagle} from './eagle.js?v=270'
+import {goldenEagle} from './eagle.js?v=2721'
 import {walk,roadStart} from './walk.js?v=389'
 import {groundWalls,buildingParts} from './ground-walls.js?v=572'
 import {handlebars} from './handlebars.js?v=202'
@@ -495,7 +495,7 @@ import {panels,sightList} from './panels.js?v=375'
 import {clearance,terrainSurface} from './clearance.js?v=521'
 import {riverBarrier,riverPalette} from './riverbanks.js?v=2'
 import {alignParkCrossings,alignKislovodskayaBridgePaths,buildBridges,postOfficeJunction,paintPostOffice} from './bridges.js?v=26'
-import {narsana,registerNarsana,paddock,railHeight} from './narsana.js?v=270'
+import {narsana,registerNarsana,paddock,railHeight} from './narsana.js?v=2721'
 let riverDecks
 // Vehicle tyres repeatedly sample the same 20/40 m grid vertices. Keep the
 // surveyed elevations at full precision, interpolating the exact face as before.
@@ -661,7 +661,7 @@ function renderStreet(){
  treeView(eagleActive&&on.trees&&!gl.shadowMap.needsUpdate?cam:null)
  overviewCache.draw(dist>=1100&&dist<=6500&&!flying&&!groundMode&&!flight&&!glide&&!lightingChange&&!demo&&!touchDevice)
  tripView.renderCabin(gl,cam,measuredKph,night)
- if(rider&&groundMode!=='niva'&&tripView?.first)bars.draw(gl,performance.now(),cam.aspect,night,demo||keyboard?.moving?rider.steer:0,measuredKph,gaze)
+ if(twoWheelers[groundMode]&&tripView?.first)bars.draw(gl,performance.now(),cam.aspect,night,demo||keyboard?.moving?rider.steer:0,measuredKph,gaze)
 }
 import {walkingAccess} from './walking-access.js?v=3'
 let footAccess,obstacles,walkers,nearCars,updateBoulevardPair,fountainAmbience,horn,passerbySpeech
@@ -742,7 +742,7 @@ import {maraTerrain,buildMara} from './mara-terrain.js?v=10'
 import {maraRoads,maraWater} from './mara.js?v=7'
 import {maraTrees} from './mara-data.js?v=3'
 import {bermamytLine} from './bermamyt-road.js?v=1'
-import {horseRide,horseTrails,drawTrail,horsePanel,gaits} from './horse.js?v=270'
+import {horseRide,horseTrails,drawTrail,horsePanel,gaits} from './horse.js?v=2721'
 import {mountainHerds} from './herds.js?v=4'
 import {mountainOverview,distantObjects} from './mountain-view.js?v=1'
 import {airportLine} from './airport-data.js?v=1'
@@ -768,7 +768,7 @@ import {honeyElevation,westTerrain,accessTerrain,honeyDetail,honeyGroundPaint,ho
 import {honeyFalls,honeyComplex,honeyDecks,registerHoney} from './honeyWaterfalls.js?v=1'
 let honeyData,westHeight,westernGround,honeyDetailGround,honeyWaters,northGround
 import {loadModels} from './model-library.js?v=14'
-import {citySound} from './sound.js?v=270'
+import {citySound} from './sound.js?v=2721'
 import {carRadio} from './car-radio.js?v=6'
 import {driveNavigator} from './drive-navigator.js?v=10'
 import {miniMap} from './minimap.js?v=86'
@@ -3168,6 +3168,7 @@ function frame(t){
  else if(tripView.animating)camera()
  if(flying||modes?.ground){
   measuredKph=approach?approach.speed*3.6:sampleSpeed(t,carTrip?{x:X,z:Z}:eagleActive?cruise:tripView.position??cam.position,rider?bridgeGround:height)
+  if(groundMode==='atv')tripView.updateSpeed(measuredKph)
   if(!radar){
    // Road 841 is the unnamed approach to the mountain route in the city data.
    const jilyRoute=[jilyRoad[0],jilyRoad[1],[...d.r[841][2],...jilyRoad[2].slice(2)]]
@@ -4713,7 +4714,7 @@ function signalButton(mode){
  const b=$('#flightGuide [data-key=KeyC]')
  b.style.display=mode!=='horse'&&animals[mode]||mode==='woodpecker'?'none':''
  lampIcon??=b.querySelector('svg').innerHTML
- const key=mode==='gunn'?'horse':mode==='delorean'||mode==='niva'||mode==='moto'?'horn':mode
+ const key=mode==='gunn'?'horse':mode==='delorean'||mode==='niva'||mode==='moto'||mode==='atv'?'horn':mode
  const spec=signals[key]
  b.dataset.signal=key||''
  b.querySelector('svg').innerHTML=spec?'<path d="'+spec[1]+'" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/>':lampIcon
@@ -4721,7 +4722,7 @@ function signalButton(mode){
 }
 function signal(){
  if(dmc?.active)sound.signal('horn',.95)
- else if(groundMode==='niva'||groundMode==='moto')sound.signal('horn',groundMode==='moto'?1.25:1)
+ else if(groundMode==='niva'||groundMode==='moto'||groundMode==='atv')sound.signal('horn',groundMode==='moto'?1.25:groundMode==='atv'?.88:1)
  else if(groundMode==='bike')sound.signal('bell')
  else if(groundMode==='horse'||groundMode==='gunn')sound.signal('whinny')
  else if(eagleActive){if(birdKey!=='woodpecker')sound.signal('eagle')}
@@ -4872,14 +4873,15 @@ function tripChoices(){
  }
  lever.onpointerup=()=>cv.focus({preventScroll:true})
 }
-const trips={...Object.fromEntries(Object.entries(animals).map(([id,a])=>[id,[a.step,a.eye]])),horse:[5,2.48],gunn:[gaits[0].kph,animals.horse.eye],walk:[6,1.65],bike:[10,1.65],moto:[50,1.7],niva:[20,1.31]}
+const roadRides={...twoWheelers,atv:{length:2.32,width:1.34,height:1.87}}
+const trips={...Object.fromEntries(Object.entries(animals).map(([id,a])=>[id,[a.step,a.eye]])),horse:[5,2.48],gunn:[gaits[0].kph,animals.horse.eye],walk:[6,1.65],bike:[10,1.65],moto:[50,1.7],atv:[30,1.64],niva:[20,1.31]}
 function changeDriverView(){
  if(groundMode==='horse'&&horse.stage!=='ride')return
- if(groundMode!=='horse'&&groundMode!=='gunn'&&!carTrip&&!(flying&&(airMode==='drone'||airMode==='plane'||scenic(airMode))))return
+ if(groundMode!=='horse'&&groundMode!=='gunn'&&groundMode!=='atv'&&!carTrip&&!(flying&&(airMode==='drone'||airMode==='plane'||scenic(airMode))))return
  tripView.toggleDriver()
  const button=$('#driverView')
  button.setAttribute('aria-pressed',String(tripView.driver))
- button.querySelector('span').textContent=t(tripView.driver?'Снаружи':airMode==='balloon'?'Из корзины':groundMode==='horse'||groundMode==='gunn'||airMode==='paraglider'?'От первого лица':'Кабина')
+ button.querySelector('span').textContent=t(tripView.driver?'Снаружи':airMode==='balloon'?'Из корзины':groundMode==='horse'||groundMode==='gunn'||groundMode==='atv'||airMode==='paraglider'?'От первого лица':'Кабина')
  resetGaze();cv.focus({preventScroll:true});refresh()
 }
 function startHorse(route,coat,saved){
@@ -4951,7 +4953,7 @@ function groundPanel(id){
  highlightTrip(id||'map')
  if(!id)rider=null
  if(id)$('#tip').hidden=true
- if(rider&&id!=='niva'){bars??=handlebars();bars.select(id)}
+ if(twoWheelers[id]){bars??=handlebars();bars.select(id)}
  cam.near=id ? .16 : .65;cam.updateProjectionMatrix()
  $('#flightGuide [data-key=KeyA]').setAttribute('aria-label',rider||ridingHorse?'A · '+t('Поворот влево'):'A · '+t('Влево'))
  $('#flightGuide [data-key=KeyD]').setAttribute('aria-label',rider||ridingHorse?'D · '+t('Поворот вправо'):'D · '+t('Вправо'))
@@ -4970,8 +4972,8 @@ function groundPanel(id){
  speed.dispatchEvent(new Event('input',{bubbles:true}))
  $('#cameraPad').classList.toggle('guided',active)
  $('#cameraPad').classList.toggle('onGround',active)
- setDriverButton(carTrip||ridingHorse||id==='gunn')
- if(ridingHorse||id==='gunn')$('#driverView span').textContent=t('От первого лица')
+ setDriverButton(carTrip||ridingHorse||id==='gunn'||id==='atv')
+ if(ridingHorse||id==='gunn'||id==='atv')$('#driverView span').textContent=t('От первого лица')
  droneButton.setAttribute('aria-pressed',String(active))
  droneButton.setAttribute('aria-label',carTrip?t(carPicker.car.label):active?document.querySelector('[data-trip="'+id+'"]').firstChild.textContent.trim():t('Передвижение'))
  resetSpeed();refresh()
@@ -5081,7 +5083,7 @@ async function travel(id,landing,resume=false){
   carTrip=id==='niva'
   // Restoring the exact position skips the normal spawn collision search.
   prepareWalls()
-  const vehicle=carTrip?carPicker.car:twoWheelers[id]
+  const vehicle=carTrip?carPicker.car:roadRides[id]
   rider=vehicle?{...vehicle,steer:0}:null
   if(id==='gunn'){chosen=-1;$('#card').hidden=true;resetGaze()}
   if(modes.select(id==='gunn'?'gunn':'ground'))groundPanel(id)

@@ -248,7 +248,7 @@ export function citySound($){
     voices.get('radio').src.stop()
     voices.delete('radio')
    }
-   const signal=mode==='delorean'||mode==='niva'||mode==='moto'?'horn':mode==='bike'?'bell':(mode==='horse'||mode==='gunn')?'whinny':mode==='eagle'?'eagle':null
+   const signal=mode==='delorean'||mode==='niva'||mode==='moto'||mode==='atv'?'horn':mode==='bike'?'bell':(mode==='horse'||mode==='gunn')?'whinny':mode==='eagle'?'eagle':null
    if(pending?.id!==signal)pending=null
    if(pending)fire()
    if(signal==='whinny'&&level('master')&&level('whinny'))sample('whinny')
@@ -268,7 +268,7 @@ export function citySound($){
    play('wind',air*min(1,.08+.65*travel+.18*unit(alt/300)+(dive ? .42:0)),.72+.57*travel+(dive ? .28:0))
    play('rotor',mode==='quad' ? .33:mode==='drone' ? .84:0,mode==='quad'?2.1+.44*travel:.94+.15*travel)
    play('jet',mode==='plane' ? (approach?.stage==='parked'?.25:.72+.28*unit(speed/900)):0,.77+.55*unit(speed/1050))
-   play('moto',mode==='moto' ? .47+.51*travel:0,.72+.78*travel)
+   play('moto',mode==='moto'||mode==='atv' ? .47+.51*travel:0,(mode==='atv'?.59:.72)+.78*travel)
    play('bike',mode==='bike'?unit(speed/6):0,.7+.7*unit(speed/30))
    play('steps',mode==='walk'?unit(speed/2):0,.77+.9*unit(speed/15))
    const ready=mode==='eagle'&&level('eagle')&&sample('eagle')
