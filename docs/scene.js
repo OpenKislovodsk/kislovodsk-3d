@@ -33,7 +33,8 @@ import {addAtlasBuildings,addGastello} from './atlasBuildings.js?v=4'
 import {indexStreetLabels,layoutStreetLabels} from './street-labels.js?v=1'
 import {copyView} from './share.js?v=120'
 import {guideLayer} from './guide-layer.js?v=2732'
-import {jeepTours} from './jeep-tours.js?v=2751'
+import {glass} from './glass.js?v=2761'
+import {jeepTours} from './jeep-tours.js?v=2761'
 import {prepareForest,forestRoad,forestLamp,paintForestRoad} from './forestRoad.js?v=1'
 import {forestSlope} from './forestSlope.js?v=1'
 import {pyatRoad} from './pyatRoad.js?v=2'
@@ -492,7 +493,7 @@ import {touchDrive} from './touch-drive.js?v=274'
 import {movement,keyboardNavigation} from './movement.js?v=274'
 import {enterFlight,top} from './flight-control.js?v=5'
 import {drone,MACH,groundSpeed,margin,cloudBand,flightStart} from './drone.js?v=521'
-import {panels,sightList} from './panels.js?v=2751'
+import {panels,sightList} from './panels.js?v=2761'
 import {clearance,terrainSurface} from './clearance.js?v=521'
 import {riverBarrier,riverPalette} from './riverbanks.js?v=2'
 import {alignParkCrossings,alignKislovodskayaBridgePaths,buildBridges,postOfficeJunction,paintPostOffice} from './bridges.js?v=26'
@@ -661,6 +662,7 @@ function renderStreet(){
  treeView(eagleActive&&on.trees&&!gl.shadowMap.needsUpdate?cam:null)
  overviewCache.draw(dist>=1100&&dist<=6500&&!flying&&!groundMode&&!flight&&!glide&&!lightingChange&&!demo&&!touchDevice)
  tripView.renderCabin(gl,cam,measuredKph,night)
+ tours?.render(gl,cam,night)
  if(groundMode==='bike'&&tripView?.first)bars.draw(gl,performance.now(),cam.aspect,night,demo||keyboard?.moving?rider.steer:0,measuredKph,gaze)
 }
 import {walkingAccess} from './walking-access.js?v=3'
@@ -2502,6 +2504,7 @@ function camera(){
  else if(groundMode==='walk'&&resortScene?.lifts.near(X,Z,16))tripView.stop(cam)
  else if(trip)tripView.view(cam,trip,groundMode?cam.position:cruise,yaw,gaze,rider?drivingGround:groundMode==='gunn'?horseGround:groundMode!=='horse'&&animals[groundMode]?animalFloor:groundMode==='walk'?walkingGround:obstacles.ground,groundMode==='gunn'?horseBlocked:streetBlocked.camera,attitude,measuredKph,rider?(demo||keyboard?.moving||carControls?.moving?rider.steer:0):null,performance.now(),pilot.kph,trip==='horse'?horse:null,modes?.lift,sound.hoof,(groundMode==='atv'||groundMode==='moto')&&!!(keyboard?.accelerating||carControls?.accelerating))
  else tripView.stop(cam)
+ if(tours?.following)tours.view(cam,yaw,pitch,dist)
  if(carTrip&&!tripView.driver&&innerWidth>680&&(!document.body.classList.contains('touchDriving')||innerHeight<=540)){
   // Keep the rear bumper above the instruments while looking down the road.
   const lift=innerHeight<=540?.18:.12
@@ -2590,10 +2593,20 @@ function resize(){
  if(embedded&&flight?.intro&&flight.start===null)cam.clearViewOffset()
  gl.setSize(innerWidth,innerHeight,false);refresh()
 }
-const loader=$('#cityLoad'),colorLayer=$('#cityColor')
+const loader=$('#cityLoad'),counter=$('#loadCount')
 function progress(percent){
  loader.style.setProperty('--loaded',percent+'%')
- colorLayer.style.clipPath='inset('+(100-percent)+'% 0 0)'
+ loader.style.setProperty('--tone',percent/100)
+ counter.setAttribute('aria-valuenow',percent)
+ const digits=String(percent).padStart(3,' ')
+ Array.from(counter.children).forEach((el,i)=>{
+  if(el.dataset.digit===digits[i])return
+  const old=el.dataset.digit??(i?'0':' ')
+  el.dataset.digit=digits[i]
+  const strip=document.createElement('span')
+  strip.textContent=old+'\n'+digits[i]
+  el.replaceChildren(strip)
+ })
 }
 const paintStep=percent=>{
  progress(percent)
@@ -3616,7 +3629,9 @@ function menu(){
    flight=cruise=settling=null
    chosen=-1
    $('#card').hidden=true
-   yaw=heading-.72;pitch=.36;dist=12
+   wake();stopGyro()
+   if($('#tools').classList.contains('wide'))$('#wide').click()
+   yaw=heading-.72;pitch=.36;dist=14
   }
   // Follow the position only. The viewer controls the bearing on switchbacks.
   X=x;Z=z
@@ -4568,7 +4583,10 @@ function wheelMotion(e){
  if(!delta)return
  finishLayerTransition();flight=null
  const previous=glide?.wheel?glide.log:0
- const log=Math.log(clamp(dist*Math.exp(delta+(previous*delta>0?previous:0)),minMapDistance,zoomLimit())/dist)
+ let destination=clamp(dist*Math.exp(delta+(previous*delta>0?previous:0)),minMapDistance,zoomLimit())
+ // A small wheel step must not leave the camera inside a half-visible dashboard.
+ if(tours?.following&&destination<5.8)destination=delta<0?minMapDistance:5.8
+ const log=Math.log(destination/dist)
  let anchor=null
  const px=e.clientX,py=e.clientY
  if(log<0&&dist<=100&&!tours?.following){
@@ -4593,6 +4611,7 @@ function gestureHistory(){
  function release(t){
   const first=samples[0],last=samples.at(-1)
   samples.length=0
+  if(tours?.following)return
   if(!last||first===last||t-last.t>=90)return
   // A deliberate hold before release brakes the fling. Bound very fast flicks.
   const k=108/max(24,t-first.t)*clamp((90-t+last.t)/65,0,1)
@@ -4607,6 +4626,7 @@ function gestureHistory(){
 }
 function zoom(f){finishLayerTransition();flight=null;dist=clamp(dist*f,minMapDistance,zoomLimit());refresh()}
 function pan(dx,dy){
+ if(tours?.following)return orbit(-dx*.006,dy*.005)
  finishLayerTransition()
  flight=null;let u=dx*armLength(dist)*.828/innerHeight,v=dy*armLength(dist)*.828/innerHeight/max(.33,sin(pitch))
  X-=u*cos(yaw)+v*sin(yaw);Z-=v*cos(yaw)-u*sin(yaw);bound()
@@ -4819,6 +4839,26 @@ import {paraglider} from './paraglider.js?v=4'
 function tripChoices(){
  $('#drone').addEventListener('click',()=>{if(tours.visible)tours.dismiss();if(reference.visible)reference.dismiss()})
  const menu=$('#travel')
+ const groups=[...menu.querySelectorAll('details')]
+ const notes=[
+  ['Вперёд','Тормоз','Пешком A/D — шаг в сторону. На транспорте — поворот руля.','C — сигнал или звонок. L — фары автомобиля и мотоцикла.'],
+  ['Вперёд','Назад','Вороной конь — Z/X меняют аллюр. Пробел — прыжок.','C — ржание. Мышь — осмотреться.'],
+  ['Вверх','Вниз','Орёл — клавиша движения оживляет скульптуру. W или R — взлёт.','F — пике. C — крик орла.'],
+  ['Вперёд','Назад','Су-27 — S поднимает нос, W опускает. Z/X — тяга.','Вертолёт и дрон — R/F меняют высоту, Q/E — курс. C — прожектор вертолёта.']
+ ]
+ function keys(group){
+  const i=groups.indexOf(group),[w,s,a,b]=notes[i]
+  menu.querySelector('.keyLegend').innerHTML=[['W ↑',w],['S ↓',s],['A ←','Влево'],['D →','Вправо'],['Z X',i===1?'Аллюр':'Скорость'],['T','Снимок'],...(i>=2?[['R F','Высота']]:[]),...(i===3?[['Q E','Курс']]:[])].map(([key,title])=>'<span><b>'+key+'</b>'+title+'</span>').join('')
+  menu.querySelector('.keyNotes').innerHTML='<p>'+a+'</p><p>'+b+'</p><p>Колесо мыши — приближение и смена вида.</p>'
+  for(const key of menu.querySelectorAll('kbd'))key.classList.toggle('inactive',i<2&&'QERF'.includes(key.textContent[0])||i===2&&'QE'.includes(key.textContent[0]))
+ }
+ for(const group of groups)group.ontoggle=()=>{
+  if(group.open){
+   for(const other of groups)if(other!==group)other.open=false
+   keys(group)
+  }
+ }
+ keys(groups[0])
  const queue=[...menu.querySelectorAll('.rides [data-trip]')]
  function paintNext(){
   if(menu.hidden||!queue.length)return
@@ -6377,6 +6417,7 @@ async function start(){
  await paintStep(91)
  const saved=embedded||!resumeEnabled||location.hash?null:session.read()
  menu();hide(true);resize()
+ if(!embedded)glass()
  if(!embedded)interact()
  restore(true,saved)
  // Draw a stationary first frame before the cover leaves, even on a cached visit.
@@ -6407,6 +6448,7 @@ async function start(){
   window.addEventListener('keydown',()=>{restoredFlight=false},{capture:true})
  }
  await paintStep(100)
+ await new Promise(resolve=>setTimeout(resolve,360))
  loader.classList.add('complete')
  setTimeout(()=>loader.remove(),500)
  if(touchDevice)setTimeout(startup.finish,25000)
