@@ -218,6 +218,7 @@ export function keyboardNavigation({$,cv,modes,attitude,refresh,mapPan,eagleWait
   roll(){last=performance.now();velocity[1]=1;roll=1.35},
   get running(){return running},
   get moving(){return last!==null&&(!plane()||keys.size>0||velocity.some(v=>abs(v)>.001))},
+  get accelerating(){return keys.has('KeyW')||keys.has('ArrowUp')},
   get braking(){return keys.has('KeyS')||keys.has('ArrowDown')},
   get diveHeld(){return keys.has('KeyF')&&!keys.has('KeyR')&&!keys.has('PageUp')}
  }

@@ -477,7 +477,7 @@ import {garage,cars,preview} from './garage.js?v=2721'
 import {mapSession} from './map-session.js?v=2721'
 import {driverLights} from './driver-lights.js?v=6'
 let roadLights
-import {excursion} from './excursion.js?v=2732'
+import {excursion} from './excursion.js?v=2742'
 import {pawGround} from './paw-ground.js?v=521'
 import {animals} from './wildlife.js?v=270'
 import {traveller} from './travellers.js?v=2721'
@@ -488,8 +488,8 @@ import {goldenEagle} from './eagle.js?v=2721'
 import {walk,roadStart} from './walk.js?v=389'
 import {groundWalls,buildingParts} from './ground-walls.js?v=572'
 import {handlebars} from './handlebars.js?v=202'
-import {touchDrive} from './touch-drive.js?v=6'
-import {movement,keyboardNavigation} from './movement.js?v=270'
+import {touchDrive} from './touch-drive.js?v=274'
+import {movement,keyboardNavigation} from './movement.js?v=274'
 import {enterFlight,top} from './flight-control.js?v=5'
 import {drone,MACH,groundSpeed,margin,cloudBand,flightStart} from './drone.js?v=521'
 import {panels,sightList} from './panels.js?v=375'
@@ -2534,7 +2534,7 @@ function camera(){
  const trip=modes?.riding?null:groundMode||(flying&&!eagleActive&&cruise&&!flight?airMode:null)
  if(lifts?.ride)lifts.view(cam,yaw,pitch)
  else if(groundMode==='walk'&&resortScene?.lifts.near(X,Z,16))tripView.stop(cam)
- else if(trip)tripView.view(cam,trip,groundMode?cam.position:cruise,yaw,gaze,rider?drivingGround:groundMode==='gunn'?horseGround:groundMode!=='horse'&&animals[groundMode]?animalFloor:groundMode==='walk'?walkingGround:obstacles.ground,groundMode==='gunn'?horseBlocked:streetBlocked.camera,attitude,measuredKph,rider?(demo||keyboard?.moving||carControls?.moving?rider.steer:0):null,performance.now(),pilot.kph,trip==='horse'?horse:null,modes?.lift,sound.hoof)
+ else if(trip)tripView.view(cam,trip,groundMode?cam.position:cruise,yaw,gaze,rider?drivingGround:groundMode==='gunn'?horseGround:groundMode!=='horse'&&animals[groundMode]?animalFloor:groundMode==='walk'?walkingGround:obstacles.ground,groundMode==='gunn'?horseBlocked:streetBlocked.camera,attitude,measuredKph,rider?(demo||keyboard?.moving||carControls?.moving?rider.steer:0):null,performance.now(),pilot.kph,trip==='horse'?horse:null,modes?.lift,sound.hoof,groundMode==='atv'&&!!(keyboard?.accelerating||carControls?.accelerating))
  else tripView.stop(cam)
  if(carTrip&&!tripView.driver&&innerWidth>680&&(!document.body.classList.contains('touchDriving')||innerHeight<=540)){
   // Keep the rear bumper above the instruments while looking down the road.
