@@ -5,7 +5,7 @@
 <link rel="icon" href="favicon-96.png?v=275" type="image/png" sizes="96x96">
 <link rel="icon" href="elbrus.svg?v=275" type="image/svg+xml" sizes="any">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=275" sizes="180x180">
-<link rel="stylesheet" href="style.css?v=12"><link rel="stylesheet" href="scene.css?v=2761">
+<link rel="stylesheet" href="style.css?v=12"><link rel="stylesheet" href="scene.css?v=277">
 <body>
 
 <canvas tabindex="0" aria-label="Карта Кисловодска. Самолёт летит вперёд автоматически, S или ↓ поднимает нос, W или ↑ опускает, A и D меняют курс. На квадрокоптере и вертолёте стрелки или WASD задают движение, R и F или Page Up и Page Down меняют высоту, Q и E меняют курс."></canvas>
@@ -17,7 +17,7 @@
   <text x="0" y="146" textLength="1200" lengthAdjust="spacingAndGlyphs" fill="url(#sunrise)">КИСЛОВОДСК</text>
  </svg>
  <div class="loadFoot">
-  <div class="loadMeta"><small>v2.7.6 · 28.12.2026</small><span id="loadCount" role="progressbar" aria-label="Загрузка" aria-valuenow="0"><i></i><i>0</i><i>0</i>%</span></div>
+  <div class="loadMeta"><small>v2.7.7 · 28.12.2026</small><span id="loadCount" role="progressbar" aria-label="Загрузка" aria-valuenow="0"><i></i><i>0</i><i>0</i>%</span></div>
   <div class="loadSteps">СНИМКИ · РЕЛЬЕФ · КАРТА · ЗДАНИЯ · ДОРОГИ · МОДЕЛИ · ТЕКСТУРЫ · ОСВЕЩЕНИЕ · ПЕРВЫЙ КАДР</div>
  </div>
  <div id="status" role="status" hidden></div>
@@ -304,32 +304,6 @@
   <button type="submit" data-go data-text="go"></button>
  </form>
 </section>
-<dialog id="horseBriefing" aria-labelledby="horseTitle">
- <form>
-  <header><strong id="horseTitle">Конная прогулка</strong><button type="button" data-close aria-label="Закрыть">×</button></header>
-  <label>Маршрут<select name="trail"></select></label>
-  <label>Масть<select name="coat">
-   <option value="0">Гнедая</option><option value="1">Вороная</option><option value="2">Серая</option>
-  </select></label>
-  <h3>Перед посадкой</h3>
-  <ol data-free hidden>
-   <li>Начните с шага. W — вперёд, S — назад. A и D поворачивают коня.</li>
-   <li>Меняйте аллюр клавишами Z и X. Шаг — 6 км/ч, рысь — 18 км/ч, галоп — 30 км/ч.</li>
-   <li>Держитесь подальше от стен и воды. Для завершения прогулки вернитесь к карте.</li>
-  </ol>
-  <ol data-trails>
-   <li>Дождитесь окончания посадки. Начните с шага. Вперёд — W, остановка — S.</li>
-   <li>Держитесь тропы. A и D смещают лошадь влево и вправо. Z и X меняют аллюр.</li>
-   <li>Перед разворотом или спешиванием остановитесь. На экране есть кнопки для обоих действий.</li>
-  </ol>
-  <label class="confirmation"><input type="checkbox" name="confirm" required>Инструктаж пройден</label>
-  <button type="submit" disabled>Сесть в седло</button>
- </form>
-</dialog>
-<section id="horseStatus" hidden>
- <strong></strong><output></output>
- <div><button type="button" data-auto>По тропе</button><button type="button" data-turn>Развернуться</button><button type="button" data-exit>Спешиться</button></div>
-</section>
 <section id="scenicBar" hidden>
  <div><small>Берёзовское ущелье</small><strong></strong></div>
  <button type="button" aria-pressed="true">Вдоль реки</button>
@@ -363,18 +337,17 @@
  </details>
  <details name="mobility"><summary>Животные</summary>
  <div class="rides">
- <button data-trip="gunn">Вороной конь</button>
- <button data-trip="horse">Горные прогулки верхом</button>
+ <button data-trip="gunn">Конь</button>
  <button data-trip="dog">Собака</button>
  <button data-trip="cat">Кошка</button>
- <button data-trip="squirrel">Рыжая белка</button>
+ <button data-trip="squirrel">Белка</button>
  </div>
  </details>
  <details name="mobility"><summary>Птицы</summary>
  <div class="rides">
- <button data-trip="eagle">Орёл <small>Лермонтовская площадка</small></button>
- <button data-trip="redEagle">Орёл <small>Красные камни</small></button>
- <button data-trip="woodpecker">Пёстрый дятел</button>
+ <button data-trip="eagle">Орёл</button>
+ <button data-trip="redEagle">Беркут</button>
+ <button data-trip="woodpecker">Дятел</button>
  </div></details>
  <details name="mobility"><summary>Авиация</summary>
  <div class="rides">
@@ -488,7 +461,7 @@
   </details>
  </div>
  <div class="helpContact"><a target="_blank" rel="noopener noreferrer" href="https://github.com/OpenKislovodsk/kislovodsk-3d">Проект на GitHub</a></div>
-</dialog><script src="icons.js?v=270"></script><script type="module" src="scene.js?v=2761"></script></body></html>
+</dialog><script src="icons.js?v=270"></script><script type="module" src="scene.js?v=277"></script></body></html>
 
 
 

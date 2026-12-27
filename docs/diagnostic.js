@@ -22,7 +22,7 @@ export function diagnostic(toggle,panel,read){
  // the route editor, flight messages and movable menus can all resize.
  const controls=document.querySelectorAll(
   'nav > div,aside,#travel,#preferences,#airNav,#airRadio,#driveNav,#carRadio,#placeGuide,#tourEditor,#tourPlayer,'+
-  '#airportDrive,#airArrivals,#resortLinks,#scenicBar,#horseStatus,#rideNotice,'+
+  '#airportDrive,#airArrivals,#resortLinks,#scenicBar,#rideNotice,'+
   '#walkWarning,#fps,#bar,#card,#tip,#carCluster,#touchDrive button,#cameraPad .instrument,#miniNavigation'
  )
  function place(){
