@@ -5,7 +5,7 @@ import {classicSanatoriumFacade} from './classicSanatoria.js?v=2'
 import {villaSanatoriumFacade} from './villaSanatoria.js?v=1'
 import {hillSanatoriumFacade} from './hillSanatoria.js?v=1'
 import {centralResortFacade} from './centralResorts.js?v=5'
-import {parkSanatoriumFacade} from './parkSanatoria.js?v=4'
+import {parkSanatoriumFacade} from './parkSanatoria.js?v=5'
 import {resortFacade} from './resort-campus.js?v=4'
 const {cos,sin,PI,min,max,hypot,floor,round,abs}=Math
 const white='#fff9ec',rail='#595751',glass='#648699',gold='#e3b354'

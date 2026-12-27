@@ -3,6 +3,9 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {drone,flightStart,margin,MACH,cloudBand} from '../docs/drone.js'
 import {mist} from '../docs/excursion.js'
+import {Group} from '../docs/three.module.min.js'
+import {studio} from '../docs/studio.js'
+import {elbrusLife} from '../docs/elbrus-life.js'
 import {elbrusTerrain} from '../docs/elbrus.js'
 import {inElbrus,summit,onSummit,registerElbrus} from '../docs/elbrus-places.js'
 import {clampMap,inMap} from '../docs/jily.js'
@@ -60,4 +63,20 @@ test('Both aircraft cross the former Jily-Su boundary and fly past Elbrus withou
    assert.ok(inMap(cruise.x,cruise.z))
   }
  }
+})
+
+test('The Azau shuttle stays hidden until its first local route update',()=>{
+ const group=new Group()
+ const update=elbrusLife(group,studio(null,{part(){},sign(){}}),()=>1450,()=>{})
+ const bus=group.getObjectByName('Шаттл · Азау')
+ const on={cars:true,lights:true}
+ update(1,{x:-205,z:-78},on,false,'summer',1,0,false)
+ assert.equal(bus.visible,false)
+ assert.equal(bus.children[0].visible,false)
+ update(2,{x:-19200,z:70600},on,false,'summer',1,0,true)
+ assert.ok(bus.visible&&bus.children[0].visible)
+ assert.ok(bus.position.x< -17000&&bus.position.z>69000)
+ assert.equal(bus.position.y,1450.24)
+ update(3,{x:-19200,z:70600},{cars:false},false,'summer',1,0,true)
+ assert.equal(bus.visible,false)
 })

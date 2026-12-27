@@ -34,6 +34,27 @@ export function roofscape(pts,tris,id,kind,floors,emit){
  function end(a,b,c,h){
   emit(a,0);emit(b,0);emit(c,h)
  }
+ // Колос. Коньки идут от середины торцевых стен вдоль корпусов.
+ // В большом корпусе скаты продолжаются за поворотом внутреннего двора.
+ if(id===7967||id===7968){
+  const rise=id===7967?3.45:3.91
+  const start=mid(pts[0],pts[1])
+  const bend=mid(pts[2],pts[n-1])
+  end(pts[0],pts[1],start,rise)
+  slope(pts[1],pts[2],bend,start,rise)
+  slope(pts[n-1],pts[0],start,bend,rise)
+  if(id===7967)end(pts[2],pts[3],bend,rise)
+  else{
+   const turn=mid(pts[3],pts[7]),finish=mid(pts[5],pts[6])
+   slope(pts[2],pts[3],turn,bend,rise)
+   slope(pts[7],pts[8],bend,turn,rise)
+   slope(pts[3],pts[4],finish,turn,rise)
+   end(pts[4],pts[5],finish,rise)
+   slope(pts[6],pts[7],turn,finish,rise)
+   end(pts[5],pts[6],finish,rise)
+  }
+  return 'gable'
+ }
  // Block roofs keep their flat deck. A shallow raised coping and a
  // stairwell on the widest interior triangle break up the silhouette.
  const flat=id===4275||floors>=5||kind==='apart'&&floors>=4

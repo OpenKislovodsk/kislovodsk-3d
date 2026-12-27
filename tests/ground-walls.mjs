@@ -7,6 +7,19 @@ import {walk} from '../docs/walk.js'
 
 const data=name=>JSON.parse(readFileSync(new URL('../docs/'+name+'.json',import.meta.url)))
 const city=groundWalls(data('city').b)
+test('Luch: the road and pavement pass under the wing, both sides remain solid',()=>{
+ const car=groundWalls(data('city').b,[],undefined,1.35)
+ const [x,z,u,v]=data('map').r[1828][2]
+ const len=Math.hypot(u-x,v-z)
+ for(let i=0;i<=100;i++){
+  const t=i/100
+  const point=d=>[x+(u-x)*t+(v-z)*d/len,z+(v-z)*t-(u-x)*d/len]
+  assert.ok(!car(...point(0)))
+  assert.ok(!city(...point(-2.48)))
+  assert.ok(car(...point(-2.48)))
+  if(i>10&&i<90)for(const side of [-1,1])assert.ok(city(...point(side*4)))
+ }
+})
 test('Open passages on Koltsova and lane 1777, solid facades and the western survey',()=>{
  const [x,z,u,v]=data('map').r[1777][2]
  for(let i=0;i<=100;i++){

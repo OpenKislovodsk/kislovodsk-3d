@@ -4,6 +4,13 @@ const {cos,sin,hypot,PI}=Math
 const cream='#f1dbb5',stone='#b19571',iron='#343b3e'
 export function paintMarks(c,roads){
  c.save()
+ // Мощение огибает угловой вход, террасу и ступени со стороны галереи.
+ c.fillStyle='#c8ab90'
+ c.beginPath()
+ c.moveTo(-204,-83)
+ for(const [x,z] of [[-206,-77],[-202,-62],[-201,-54],[-204,-45],[-193,-44],[-188,-64],[-195,-76],[-198,-82]])c.lineTo(x,z)
+ c.closePath()
+ c.fill()
  // Lay the diamonds in one world coordinate system through all bends.
  c.beginPath()
  const path=roads[2961][2].slice(0,2).concat(roads[159][2])

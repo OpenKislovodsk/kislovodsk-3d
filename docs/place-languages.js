@@ -257,6 +257,7 @@ addLabels(`
 Универмаг|Department Store|百货商店|Büyük Mağaza
 ТЦ «Мир»|Mir Shopping Centre|米尔购物中心|Mir Alışveriş Merkezi
 Сити-Центр|City Centre Mall|市中心购物中心|City Centre Alışveriş Merkezi
+Гастроном «Центральный»|Tsentralny Grocery Store|中央食品店|Tsentralny Market
 Центральный рынок|Central Market|中央市场|Merkez Pazarı
 Шахматный домик|Chess House|国际象棋小屋|Satranç Evi
 Кисловодская ярмарка|Kislovodsk Fair|基斯洛沃茨克集市|Kislovodsk Panayırı

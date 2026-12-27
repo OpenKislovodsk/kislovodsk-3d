@@ -20,7 +20,7 @@ import {streams as khasautStreams,houses as khasautHouses} from './khasaut-data.
 import {registerResortFeatures} from './resort-features.js?v=6'
 import {registerElbrus,drawElbrus,inElbrus} from './elbrus-places.js?v=4'
 import {khasautRoad,khasautStreets,gumRoad,clampMap,road,plateauRoad,plateauPaths,registerJily,honeyRoad} from './jily.js?v=35'
-import {translatePlace} from './place-languages.js?v=25'
+import {translatePlace} from './place-languages.js?v=26'
 import {houseLabel,localityAt,streetGroups,withLocality,gpsSearch} from './locality.js?v=5'
 import {houseIndex,loadHouseAddresses} from './house-addresses.js?v=7'
 import {prepareBoulevard} from './boulevard-buildings.js?v=1'

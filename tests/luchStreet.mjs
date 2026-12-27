@@ -16,6 +16,8 @@ function lotHeight(x,z){
 }
 prepareLuch(map)
 const {r,p}=map
+assert.deepEqual(p[1184][2].slice(-2),p[1186][2].slice(0,2))
+assert.deepEqual(p[1186][2].slice(-2),p[1185][2].slice(0,2))
 const original=structuredClone(map),bays=luchBays(r)
 assert.equal(bays.length,5)
 const zebras=JSON.parse(read('scene.js').toString().match(/const zebraSites=(.*)/)[1])

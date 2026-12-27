@@ -67,20 +67,6 @@ function awning(p,x,y,w,color,striped=false){
  }
 }
 
-function gable(p,y,w,d,rise,color){
- const length=hypot(w/2,rise),angle=atan2(rise,w/2)
- for(const side of [-1,1]){
-  p.box(side*w/4,y+rise/2,-d/2,length+.45,.19,d+.72,color,0,-side*angle)
-  p.box(side*w/4,y+rise/2-.1,.36,length+.45,.15,.12,ivory,0,-side*angle)
- }
- p.box(0,y+rise+.065,-d/2,.19,.15,d+.76,color)
- // Fill the triangular ends between the eaves.
- for(let i=0;i<18;i++){
-  const h=rise/18
-  p.box(0,y+(i+.5)*h,-d/2,w*(1-(i+.5)/18),h+.015,d,color)
- }
-}
-
 function shop(p,w,title,color){
  const span=(w-2.5)/2
  for(const s of [-1,1]){
@@ -315,13 +301,10 @@ export function boulevardFacade(art,id,row,base,top,height){
    }
   }
  }
- if(id===7967){
-  const p=art.place(-480,base,154.5,-1.144)
-  gable(p,h,14,36,3.45,'#795343')
- }
  if(id===7968){
-  const p=art.place(-482.5,base,118.5,-1.18)
-  gable(p,h,18,56,3.91,'#80564a')
+  // Фронтон над входом стоит на торцевой стене, на оси конька.
+  const [x,z,u,v]=ring
+  const p=art.place((x+u)/2,base,(z+v)/2,atan2(z-v,x-u))
   p.box(0,h+1.25,.12,7.63,2.51,.28,'#eed3c4')
   pane(p,0,h+1.17,3.57,1.67,white)
   p.sign(0,h-.57,.29,3.35,.75,'КОЛОС',burgundy,ivory,true)
