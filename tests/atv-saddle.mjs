@@ -64,3 +64,16 @@ test('Wheel selects the rider view and restores the external camera for each rid
   view.stop(cam)
  }
 })
+
+test('Enduro has a steering fork, spinning hubs, rider and dashboard',()=>{
+ const {body,animate}=traveller('moto')
+ const {wheels,rider,readout}=body.userData
+ assert.equal(wheels.length,2)
+ assert.ok(rider&&readout)
+ const {triangles,meshes}=details(body)
+ assert.ok(triangles>=110000&&triangles<150000&&meshes<=13)
+ animate(.05,.4,1,0,.35,25)
+ assert.ok(wheels[0].fork.rotation.y>.1)
+ assert.equal(wheels[1].fork.rotation.y,0)
+ for(const w of wheels)assert.equal(w.hub.rotation.x,-1)
+})

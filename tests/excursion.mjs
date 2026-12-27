@@ -20,7 +20,7 @@ test('All seven animated bodies stay finite, with a bounded number of draw calls
     }
    })
   }
-  assert.ok(calls>1&&calls<=10,id)
+  assert.ok(calls>1&&calls<=(id==='moto'?13:10),id)
  }
 })
 test('The Su-27 keeps its proportions and moves the paired control surfaces',()=>{

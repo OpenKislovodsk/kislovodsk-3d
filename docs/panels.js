@@ -81,18 +81,8 @@ export function panels($,hide,travel,section,garage){
   target.style.top=px(clamp(r.top,6,innerHeight-target.offsetHeight-6))
   if(target===aside)window.dispatchEvent(new Event('panelmove'))
  }
- function cars(show){
-  $('#tripList').hidden=show
-  $('#garage').hidden=!show
-  $('#travel').classList.toggle('choosing',show)
-  $('#travel').scrollTop=0
-  if(!show)selection++
-  align()
- }
- $('#chooseCar').onclick=()=>{cars(true);$('#garageBack').focus({preventScroll:true})}
- $('#garageBack').onclick=()=>{cars(false);$('#chooseCar').focus()}
  function open(button){
-  if(!$('#garage').hidden)cars(false)
+  selection++
   if(button&&innerWidth<620&&tools.classList.contains("wide"))wide.click()
   current=button
   for(const [b,menu] of menus){
@@ -111,11 +101,8 @@ export function panels($,hide,travel,section,garage){
  $('#info').addEventListener("click",()=>open(null))
  for(const [b,menu] of menus){
   b.onclick=()=>{
-   if(menu===$('#travel')&&b.getAttribute('aria-pressed')==='true'&&$('#chooseCar').getAttribute('aria-pressed')!=='true'){
-    open(null);travel('map');return
-   }
    open(current===b?null:b)
-   if(current===$('#drone')&&$('#chooseCar').getAttribute('aria-pressed')==='true')cars(true)
+   if(current===$('#drone'))$('#travel').scrollTop=0
    if(current===$('#sights')){
     const search=aside.querySelector('input[type=search]')
     search.focus({preventScroll:true})
@@ -130,9 +117,9 @@ export function panels($,hide,travel,section,garage){
  $('#travel').onclick=async e=>{
   const car=e.target.closest('[data-car]')
   if(car){
-   if(car.getAttribute('aria-pressed')==='true'){open(null);return}
+   if(car.getAttribute('aria-pressed')==='true'){open(null);travel('map');return}
    const request=++selection
-   if(await garage.choose(car.dataset.car)&&request===selection&&!$('#garage').hidden){
+   if(await garage.choose(car.dataset.car)&&request===selection&&!$('#travel').hidden){
     open(null);travel('niva')
    }
    return
@@ -155,7 +142,6 @@ export function panels($,hide,travel,section,garage){
  window.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&current&&!$('dialog[open]')&&!e.target.matches('input[type=search]')){
    e.stopImmediatePropagation()
-   if(!$('#garage').hidden){$('#garageBack').click();return}
    const b=current;open(null);b.focus()
   }
  },true)
