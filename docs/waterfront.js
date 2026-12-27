@@ -75,15 +75,6 @@ export function waterfront(scene,studio,lake){
  for(let a of lake.paths)walkway(a)
  const along=lake.shore.slice(32).filter(([x,z])=>z<-1242&&x>-2227)
  walkway([[-2102,-1471],[-2114,-1452],[-2125,-1416],...along,[-2224,-1247],[-2306,-1241]])
- walkway([[-2300,-1724],[-2273,-1729],[-2256,-1730],[-2224,-1713],[-2187,-1691],[-2159,-1676],[-2127,-1656],[-2100,-1638],[-2078,-1620],[-2048,-1586],[-2018,-1542]],3.8)
- walkway([[-2018,-1542],[-2048,-1517],[-2087,-1487],[-2102,-1471]])
- studio.level('trees',2100)
- for(let i=0;i<36;i++){
-  let t=p.frame(-2338+5*sin(i*3),0,-1667+10*i)
-  t.cyl(0,2.19,0,.51,4.89,'#8e7456')
-  t.part('hedge',0,6.4,0,6.25,8+2*sin(22*i),6.21,i%2?'#709545':'#93ad56')
-  t.part('hedge',4,1.36,0,3.61,2.33,4.57,'#748e47')
- }
  // Beach along the long western bank, shade structures, loungers, rescue tower.
  let beach=p.frame(-2313,0,-1495,.037)
  studio.level('land',3000)

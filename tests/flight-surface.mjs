@@ -17,7 +17,9 @@ test('Park terrain keeps the same triangles as the 20 m near grid and meets the 
   area+=twice/2
  }
  assert.equal(area,16000**2)
- for(const [x,z,step] of [[711,278,20],[1832,693,20],[3901,2133,20],[-800,77,40],[5082,35,40]]){
+ for(const [x,z,step] of [[711,278,20],[1832,693,20],[3901,2133,20],[-800,77,40],[5082,35,40],
+  [1971,-1468,20],[2118,-1321,20],[1680,-1521,40],[2169,-1321,40],
+  [-2351,-1526,20],[-2459,-1464,20],[-2170,-1490,20],[-1920,-1581,40],[-2542,-1381,40]]){
   const ray=new T.Raycaster(new T.Vector3(x,100,z),new T.Vector3(0,-1,0))
   const hit=ray.intersectObject(mesh)[0]
   assert.ok(Math.abs(hit.point.y-terrainSurface(y,x,z,step))<1e-5)
