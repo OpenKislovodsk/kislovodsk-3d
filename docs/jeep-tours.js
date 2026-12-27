@@ -1,5 +1,6 @@
 import {icon,views} from './tour-ui.js?v=2732'
-import {traveller} from './travellers.js?v=2721'
+import {cars,loadVehicle} from './garage.js?v=2751'
+import {Group} from './three.module.min.js'
 import * as T from './three.module.min.js'
 import {copyView} from './share.js?v=120'
 import {local} from './guide-layer.js?v=2732'
@@ -64,7 +65,6 @@ export function jeepTours({scene,fit,ground,atlas,displayName,height,focus,refre
  const panel=document.querySelector('#tourEditor')
  const [header,body]=panel.children
  const [title,close]=header.children
- title.textContent=heading
  close.setAttribute('aria-label',t('Закрыть'))
  const player=document.querySelector('#tourPlayer')
  const [summary,slider,buttons]=player.children
@@ -78,6 +78,7 @@ export function jeepTours({scene,fit,ground,atlas,displayName,height,focus,refre
  const name=s=>s.name?displayName(s.name):km(s.distance)
  const available=presets.map(id=>itinerary(id)).filter(r=>r.stops.every(s=>atlas.keys.has(s.code)))
  const routes=new Map(available.map(r=>[r.id,r]))
+ title.textContent=heading+' ('+available.length+')'
  route=available[0]
  const routeName=r=>r.id==='gpx'?custom:name(r.stops.at(-1))
  button.hidden=!available.length
@@ -196,7 +197,16 @@ export function jeepTours({scene,fit,ground,atlas,displayName,height,focus,refre
   checked=new Set(value.indices)
   if(route.id==='gpx')customRoute=route
   trace=routeLine(value,height,name)
-  if(!jeep){jeep=traveller('niva');scene.add(jeep.body)}
+  if(!jeep){
+   const body=new Group()
+   jeep={body,animate(){}}
+   scene.add(body)
+   loadVehicle(cars.find(c=>c.key==='UAZ-452')).then(model=>{
+    body.add(model.body)
+    jeep.animate=model.animate
+    refresh()
+   }).catch(error=>{console.warn('УАЗ-452',error)})
+  }
   jeep.body.visible=true
   initial=true
   playing=true
@@ -217,6 +227,11 @@ export function jeepTours({scene,fit,ground,atlas,displayName,height,focus,refre
   body.replaceChildren()
   const catalog=document.createElement('div')
   catalog.className='tourGrid'
+  catalog.addEventListener('wheel',event=>{
+   if(event.deltaX||event.ctrlKey||catalog.scrollWidth<=catalog.clientWidth)return
+   event.preventDefault()
+   catalog.scrollLeft+=event.deltaY*(event.deltaMode===1?32:1)
+  },{passive:false})
   for(const r of routes.values()){
    const i=presets.indexOf(r.id)
    const card=action('',()=>{

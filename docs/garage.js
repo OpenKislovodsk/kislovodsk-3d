@@ -1,10 +1,10 @@
-import {t,speedLimit} from './language.js?v=521'
+import {t} from './language.js?v=521'
 import {installOptics} from './vehicle-optics.js?v=4'
 import {driverPlates} from './vehicle-details.js?v=381'
 import * as T from './three.module.min.js'
 import {readAsset} from './asset-store.js?v=20'
 import {carGeometry} from './vehicles.js?v=384'
-import {traveller} from './travellers.js?v=2721'
+import {traveller} from './travellers.js?v=2751'
 import {animateVehicleWheels,bindVehicleWheels} from './vehicle-wheels.js?v=370'
 import {articulateIkarus,bindIkarusWheels,paintIkarus} from './ikarus.js?v=2'
 import {cars} from './garage-cars.js?v=3'
@@ -124,6 +124,20 @@ export function preview(gl,model,canvas){
  ctx.putImageData(image,0,0)
 }
 
+export async function loadVehicle(car){
+  let bytes
+  try{
+   if(car.detail&&typeof DecompressionStream!=='undefined'){
+    const response=await fetch(new URL('./cars/'+car.detail.file+'?v=2',import.meta.url))
+    if(!response.ok)throw Error(response.status)
+    const stream=response.body.pipeThrough(new DecompressionStream('gzip'))
+    bytes=await new Response(stream).arrayBuffer()
+   }
+  }catch(error){console.warn(car.label,error)}
+  if(!bytes)bytes=await readAsset(new URL('./cars/'+car.file+'.glb?v='+car.version,import.meta.url))
+  return drivingModel(car,bytes)
+}
+
 export function garage($){
  const grid=$('#carGrid'),models=new Map()
  let selected=cars[0]
@@ -132,7 +146,7 @@ export function garage($){
   image.width=360;image.height=180;image.alt=''
   image.src=new URL('./cars/previews/'+car.key+'.webp?v=2',import.meta.url)
   const name=document.createElement('span'),info=document.createElement('small')
-  name.textContent=t(car.label);info.textContent=speedLimit(car.limit)
+  name.textContent=t(car.label);info.textContent=''
   b.append(image,name,info);b.type='button'
   b.dataset.car=car.key;b.setAttribute('aria-pressed','false')
   grid.append(b)
@@ -141,14 +155,7 @@ export function garage($){
    b.dataset.loading='true';b.disabled=true
    info.textContent=t('Загрузка…')
    try{
-    let bytes
-    if(car.detail&&typeof DecompressionStream!=='undefined'){
-     const response=await fetch(new URL('./cars/'+car.detail.file+'?v=2',import.meta.url))
-     if(!response.ok)throw Error(response.status)
-     const stream=response.body.pipeThrough(new DecompressionStream('gzip'))
-     bytes=await new Response(stream).arrayBuffer()
-    }else bytes=await readAsset(new URL('./cars/'+car.file+'.glb?v='+car.version,import.meta.url))
-    models.set(car,drivingModel(car,bytes));info.textContent=speedLimit(car.limit)
+    models.set(car,await loadVehicle(car));info.textContent=''
    }catch(error){
     info.textContent=t('Загрузить ещё раз');console.warn(car.label,error)
    }finally{delete b.dataset.loading;b.disabled=false}
@@ -168,8 +175,6 @@ export function garage($){
   get model(){return models.get(selected)},
   choose(key){return this.select(cars.find(car=>car.key===key))},
   mark(active){
-   $('#chooseCar').setAttribute('aria-pressed',String(active))
-   $('#carLabel').textContent=t(active?selected.label:'Автомобиль')
    buttons.forEach(({b},i)=>b.setAttribute('aria-pressed',String(active&&cars[i]===selected)))
   }
  }

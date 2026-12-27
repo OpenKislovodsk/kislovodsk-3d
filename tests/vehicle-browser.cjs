@@ -71,7 +71,6 @@ async function exercise(page){
  assert.equal(cars.length,10)
  for(const key of cars){
   await click('#drone')
-  if(!await page.locator('#garage').isVisible())await click('#chooseCar')
   await click('[data-car="'+key+'"]')
   await page.waitForFunction(key=>{
    const s=vehicleProbe()
@@ -102,7 +101,6 @@ async function exercise(page){
   console.log(key,'steering, wheels, lights, braking and cabin passed')
  }
  await click('#drone')
- await click('#garageBack')
  await click('[data-trip=moto]')
  await page.waitForFunction(()=>vehicleProbe().plate&&vehicleProbe().bike)
  await page.keyboard.press('l')

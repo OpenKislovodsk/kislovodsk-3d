@@ -33,7 +33,7 @@ import {addAtlasBuildings,addGastello} from './atlasBuildings.js?v=4'
 import {indexStreetLabels,layoutStreetLabels} from './street-labels.js?v=1'
 import {copyView} from './share.js?v=120'
 import {guideLayer} from './guide-layer.js?v=2732'
-import {jeepTours} from './jeep-tours.js?v=2732'
+import {jeepTours} from './jeep-tours.js?v=2751'
 import {prepareForest,forestRoad,forestLamp,paintForestRoad} from './forestRoad.js?v=1'
 import {forestSlope} from './forestSlope.js?v=1'
 import {pyatRoad} from './pyatRoad.js?v=2'
@@ -473,14 +473,14 @@ import {minutkaApproach} from './minutka.js?v=1'
 import {railElevation,platformGround,isStationQuery} from './rail-corridor.js?v=4'
 import {railwayScenery,railwayTraffic,terminusPlatformOffset,stationPlatformWalks} from './railway.js?v=10'
 import {updateBoulevard,boulevardClear} from './boulevard.js?v=351'
-import {garage,cars,preview} from './garage.js?v=2721'
+import {garage,cars,preview} from './garage.js?v=2751'
 import {mapSession} from './map-session.js?v=2721'
 import {driverLights} from './driver-lights.js?v=6'
 let roadLights
-import {excursion} from './excursion.js?v=2742'
+import {excursion} from './excursion.js?v=2751'
 import {pawGround} from './paw-ground.js?v=521'
 import {animals} from './wildlife.js?v=270'
-import {traveller} from './travellers.js?v=2721'
+import {traveller} from './travellers.js?v=2751'
 import {garageId,garageFront,timeCar} from './dmc-flight.js?v=271'
 import {timeDrive,roadLimit,airLimit,contact as carContact} from './dmc-motion.js?v=270'
 let dmc,tripView,carPicker,horse,openHorse,removeTrail,horseLanding
@@ -492,7 +492,7 @@ import {touchDrive} from './touch-drive.js?v=274'
 import {movement,keyboardNavigation} from './movement.js?v=274'
 import {enterFlight,top} from './flight-control.js?v=5'
 import {drone,MACH,groundSpeed,margin,cloudBand,flightStart} from './drone.js?v=521'
-import {panels,sightList} from './panels.js?v=375'
+import {panels,sightList} from './panels.js?v=2751'
 import {clearance,terrainSurface} from './clearance.js?v=521'
 import {riverBarrier,riverPalette} from './riverbanks.js?v=2'
 import {alignParkCrossings,alignKislovodskayaBridgePaths,buildBridges,postOfficeJunction,paintPostOffice} from './bridges.js?v=26'
@@ -655,14 +655,13 @@ function renderStreet(){
  if(webgl.isContextLost())return
  // Cap only the 3D buffer on large displays. Keep labels and controls native.
  const native=min(devicePixelRatio,recovering?1:touchDevice?1.25:1.6)
- const ratio=(flying||groundMode)&&$('#adaptiveTrip').checked?
-  min(native,max(.70,Math.sqrt(2150000/(innerWidth*innerHeight)))):native
+ const ratio=native
  if(gl.getPixelRatio()!==ratio)gl.setPixelRatio(ratio)
  cullLand?.(cam)
  treeView(eagleActive&&on.trees&&!gl.shadowMap.needsUpdate?cam:null)
  overviewCache.draw(dist>=1100&&dist<=6500&&!flying&&!groundMode&&!flight&&!glide&&!lightingChange&&!demo&&!touchDevice)
  tripView.renderCabin(gl,cam,measuredKph,night)
- if(twoWheelers[groundMode]&&tripView?.first)bars.draw(gl,performance.now(),cam.aspect,night,demo||keyboard?.moving?rider.steer:0,measuredKph,gaze)
+ if(groundMode==='bike'&&tripView?.first)bars.draw(gl,performance.now(),cam.aspect,night,demo||keyboard?.moving?rider.steer:0,measuredKph,gaze)
 }
 import {walkingAccess} from './walking-access.js?v=3'
 let footAccess,obstacles,walkers,nearCars,updateBoulevardPair,fountainAmbience,horn,passerbySpeech
@@ -806,12 +805,8 @@ let city,d,roofs,dem,places,scene,cam,gl,sun,ambient,ground,cover,near,facade,bl
 const touchDevice=navigator.maxTouchPoints>0&&(/iPad|iPhone|MacIntel|Macintosh|Android/.test(navigator.userAgent+' '+navigator.platform)||matchMedia('(pointer:coarse)').matches)
 const startup=mobileStartup(touchDevice)
 const recovering=startup.attempt>0
-const session=mapSession(),resumeChoice=$('#resumeTrip')
-try{resumeChoice.checked=localStorage.getItem('openkislovodsk.resume')==='yes'}catch{}
-resumeChoice.onchange=()=>{
- try{localStorage.setItem('openkislovodsk.resume',resumeChoice.checked?'yes':'no')}catch{}
- if(resumeChoice.checked)savePosition(true)
-}
+const session=mapSession()
+const resumeEnabled=false
 let checkpointReady=false,restoredFlight=false,resumeLanding
 const miniStreet=$('#miniStreet')
 const vector=new V(),tmp=new T.Object3D(),ray=new T.Raycaster(),clock=$('#hour'),aside=$('aside')
@@ -1040,37 +1035,8 @@ const roadTags={"81":[0,null,0,1],"597":[0,null,0,1],"598":[0,null,0,1],"771":[0
 const zebraSites=[[1019,1488.88235,6.4,0.23109,0],[-1305,-1272.89655,6.4,-0.42142,0],[282.32,-1699,6,-1.598,0],[289,-1766.11,3.5,0.838,0],[-545,-1567,5.5,0.73544,0],[-598,-1295,5.5,1.767,0],[635,-902.67,5.5,0.32175,1],[1282,-737.17,5.5,-0.1651,0],[334,-818.24,5.5,0.593,1],[272.33,-913,5.5,1.654,0],[-1116,825.59,6,-0.723,0],[954,-32,5.5,0.2675,1],[-313.5,114.25,6.4,1.06,0],[-406,-418,9.6,1.713,0],[-969,-1206,6.5,0.5633,0],[-243,-334,6.5,3.1088,0],[1494,1652,6.4,-0.187,0],[2019,1601,6.4,0.0831,0],[716,-4529,16,1.7682,0],[-260,-333,6.5,3.1016,0],[730,-645,6.4,-0.7646,0],[-678,212,6,1.3832,0],[1000,-3063,5.5,-2.1421,0],[95,206,3.5,3.009,0],[-301,750,6,0.264,0],[1527,1645,6.4,-0.2268,0],[300,-1800,6.4,-0.4434,0],[-441,492,5.5,0.7266,0],[980,-119,8.1,1.8063,0],[-334,656,6,0.5533,0],[-3437,-4883,5.5,-1.1374,0],[148,-102,3.2,-2.9997,0],[-702,550,6,1.3826,0],[20,-743,6,-1.1802,0],[36,-714,6.4,0.1974,0],[198,-1148,6,-1.1071,0],[216,-1155,5.5,0.3029,0],[-184,-619,6,-0.5499,0],[346,-635,5.5,-1.344,0],[343,-646,6.4,0.2221,0],[-359,64,6.4,0.8124,0],[597,-128,5.5,-2.9148,0],[602,-223,5.5,-2.8633,0],[-430,-309,5.5,3.0585,0],[-940,-1190,6,0.3547,0],[-341,-1191,6.5,1.7819,0],[-182,-1161,12.8,-1.1659,0],[-173,-1183,12.8,-1.2298,0],[-953,-1181,6.5,-1.2315,0],[-822,-1302,6,-1.3423,0],[892,-2068,6,0.1329,0],[141,-2363,12.8,-1.3227,0],[1290,-1646,5.5,0.4636,0],[1304,-1656,6.4,2.0825,0],[83,-2139,12.8,-1.3102,0],[315,-546,5.5,-3.0419,0],[418,-642,5.5,-1.4289,0],[717,-645,5.5,0.6857,0],[-49,-1639,12.8,-1.3258,0],[-786,-1446,5.5,-1.2627,0],[1030,-1246,5.5,0.0384,0],[949,-1465,5.5,2.5213,0],[4239,88,6.4,0.661,0],[56,-3591,6.5,-2.5873,0],[-189,763,6.4,0.0907,0],[-204,762,6.4,0.086,0],[-198,772,6.4,-1.4653,0],[-285,677,3.5,-0.852,0],[923,-2962,6.5,-0.7999,0],[-710,540,5.5,0.2537,0],[-1674,-507,5.5,0.4366,0],[-1698,-428,5.5,-1.2194,0],[-1718,-128,5.5,0.0435,0],[-421,-300,6.4,1.5708,0],[-350,-340,3.5,1.5273,0],[-407,-330,9.6,3.1416,0],[-409,-820,6,-1.3258,0],[-413,-853,6.5,1.6857,0],[-562,-834,5.5,2.7271,0],[-587,-865,6.4,0.49,0],[-857,-997,6.4,0.2783,0],[-763,-969,6.4,0.4939,0],[-302,1038,6.4,1.7258,0],[-248,-1010,12.8,-1.1501,0],[-190,-1173,6.5,-2.9341,0],[-142,-1330,3.5,0.2615,0],[-127,-1390,3.5,-2.8799,0],[24,-1952,3.5,3.094,0],[219,-2697,5.5,-2.9617,0],[230,-2707,12.8,-1.3068,0],[235,-2694,6,-3.0585,0],[225,-2685,12.8,-1.3182,0],[320,-3084,5.5,-0.1419,0],[342,-3096,6.4,0.0624,0],[327,-3075,12.8,-1.3068,0],[336,-3107,12.8,-1.3258,0],[401,-3391,5.5,-0.5543,0],[404,-3406,5.5,0.9273,0],[459,-3618,6.5,0.3488,0],[465,-3638,6.5,-3.0962,0],[476,-3645,12.8,-1.3204,0],[513,-3786,12.8,-1.3156,0],[596,-4140,3.5,0.2838,0],[604,-4168,3.5,3.0648,0],[621,-4233,5.5,-2.8501,0],[938,-4108,5.5,-0.588,0],[937,-4096,6.5,-2.3127,0],[925,-4099,5.5,2.583,0],[926,-4112,6.5,-2.0899,0],[923,-4110,6.5,0.7419,0],[633,-4243,12.8,-1.2925,0],[696,-4412,5.5,-0.4939,0],[653,-4355,3.5,0.343,0],[-332,-726,7,-1.4322,0],[-338,-727,7,1.7212,0],[196,-106,5.5,-1.0563,1],[374,-48,6.4,-3.0342,1],[-1655,8,6.4,-1.7467,0],[-1708,-283,5.5,-0.1942,0],[-1580,-643,5.5,0.8903,1],[-1566,-644,5.5,-0.6909,0],[-1108,-973,5.5,-0.5476,0],[-1264,-1653,6.4,-0.4993,0],[-1179,-1676,6.4,0.4311,1],[-752,-1129,6,0.3267,0],[-655,-1096,6,0.3274,0],[-644,-1100,5.5,1.7682,0],[-640,-1090,6,0.316,0],[-649,-1086,5.5,-1.1071,0],[-393,-1011,6,0.3029,0],[-389,-981,6.5,1.7834,0],[-351,-1204,6,-2.8447,0],[-336,-1213,6,1.7682,0],[-330,-1199,6.5,-2.9442,0],[-258,-1615,5.5,0.2268,0],[-287,-1505,6,1.7484,0],[-278,-1619,5.5,0.1853,0],[-671,-2437,3.2,0.7497,0],[-265,-1622,6,1.7608,0],[-230,-1802,6,1.7682,0],[-402,-2054,6,0.2663,0],[-799,-1441,6.4,-2.8578,0],[-805,-1338,6,-2.8786,0],[-803,-1376,5.5,-1.3346,0],[-753,-1795,5.5,0.7584,0],[-672,-1931,5.5,-2.8753,0],[-763,-1792,5.5,-1.0883,0],[-765,-1805,5.5,0.7454,0],[-1010,-2002,5.5,-2.0344,0],[-685,-1924,5.5,-1.0475,0],[-457,-1885,5.5,1.8124,0],[-594,-1280,6,-2.8292,0],[-612,-1285,6,-2.8776,0],[574,-134,6.5,-2.8776,0],[590,-143,6.4,-1.2925,0],[584,-124,5.5,-1.249,0],[610,-211,6.4,-1.249,0],[667,-580,6.4,0.245,0],[296,-1008,5.5,-2.8357,0],[318,-1120,5.5,0.2992,0],[314,-1138,5.5,1.8417,0],[206,-1172,6.4,1.8546,0],[376,-1332,5.5,0.302,0],[308,-1109,5.5,1.7274,0],[360,-1337,5.5,-2.8387,0],[272,-1364,5.5,-2.8362,0],[279,-1425,6,-1.3135,0],[330,-2134,3.5,0.1974,0],[347,-2158,3.5,-1.3886,0],[387,-2160,6,0.2247,0],[797,-692,5.5,-2.4559,0],[842,-834,5.5,-2.705,0],[893,-916,6.4,-1.1577,0],[913,-928,5.5,0.3218,0],[884,-937,5.5,0.2709,0],[905,-942,6.4,-1.1568,0],[932,-1042,5.5,0.3588,0],[951,-1050,6.4,-1.212,0],[-1291,-1632,6.5,1.3854,1],[-1415,-1915,5.5,2.6012,0],[-1338,-2393,6.5,2.2988,0],[-1154,-2385,5.5,0.7198,0],[-1082,-2340,5.5,-0.7157,0],[-819,-2577,3.2,0.7266,0],[-806,-2565,3.2,0.7532,0],[-819,-2566,5.5,-0.661,0],[-809,-2575,5.5,-0.7086,0],[-739,-2649,3.2,0.7635,0],[-726,-2646,5.5,-0.7023,0],[-685,418,5.5,0.2094,0],[-672,277,5.5,-3.0343,0],[-607,333,5.5,1.9456,0],[-654,-51,5.5,0,0],[-663,-36,6,1.3258,0],[-687,-50,5.5,-2.9499,0],[-962,-656,5.5,2.9873,0],[-458,-579,6,-1.349,0],[-649,-319,5.5,-2.7543,0],[-643,-310,6,-1.0265,0],[-919,-664,5.5,2.2731,0],[-961,-684,6,0.9273,0],[-724,-356,6,1.2793,0],[-680,-78,6,-1.98,0],[-495,580,5.5,2.2368,0],[401,-46,3.5,-2.6779,0],[289,-479,5.5,-0.4324,0],[307,-428,5.5,2.2655,0],[381,-363,5.5,-2.2997,0],[468,-249,5.5,2.2318,0],[615,-225,6.4,-1.2692,0],[-1707,-150,5.5,-1.6775,0],[1040,-1256,6.4,0.6823,0],[1034,-1226,6.4,-1.0122,0],[1068,-1245,5.5,-3.0309,0],[1155,-1379,5.5,0.5191,0],[1143,-1385,5.5,0.5191,0],[1423,-2013,6,0.0918,0],[1435,-1999,6.5,1.7455,0],[1016,-2365,5.5,-1.0304,0],[1414,-2104,6.5,0.6005,0],[1423,-2112,5.5,-1.4114,0],[1954,-1875,6,0.3347,0],[1025,-2381,5.5,-1.1071,0],[1013,-2379,6.5,0.5468,0],[1093,-2326,6.5,0.6037,0],[627,-2629,6.5,0.6311,0],[616,-2633,6,2.3562,0],[1014,-3039,5.5,-2.191,0],[882,-2919,6.5,-0.8207,0],[996,-3040,6.5,-0.814,0],[1014,-3060,6.5,-0.8491,0],[1194,-3333,6.5,-1.0714,0],[1209,-3515,5.5,-0.7854,0],[1229,-3537,5.5,-0.7854,0],[1141,-3666,5.5,-0.6023,0],[1112,-3780,6.5,-1.7846,0],[1123,-3748,6.5,-1.9656,0],[1077,-3932,6.5,-2.0344,0],[1065,-3934,5.5,-0.6107,0],[1078,-3945,5.5,-0.7266,0],[1066,-3946,6.5,-2.2475,0],[1225,-3510,6.5,-1.9543,0],[1164,-3682,5.5,-0.5713,0],[1214,-3537,6.5,-1.9928,0],[1158,-3665,6.5,-1.9769,0],[1147,-3691,6.5,-1.9724,0],[1124,-3767,5.5,-0.6107,0],[324,-2180,6,1.6952,0],[655,-1012,5.5,0.3163,0],[607,-1148,5.5,0.3145,0],[684,-1669,6.4,0.4939,0],[948,-1435,6.4,1.0931,0],[268,-3600,6.5,2.8706,0],[-732,-3029,6,1.0122,0],[-945,-2849,3.2,0.8442,0],[-1249,-2492,6.5,2.2957,0],[-671,-3099,6.5,2.4062,0],[-743,-3048,6,1.0769,0],[-731,-3046,6.5,2.415,0],[-957,-2861,3.2,0.7854,0],[-1032,-2781,6.5,2.4117,0],[-1045,-2765,6.5,2.0019,0],[-958,-920,6,1.8004,0],[795,1210,5.5,-2.986,0],[1696,-1081,5.5,2.0969,0],[-425,-2012,5.5,1.826,0],[5079,-7921,6.4,-0.9166,0],[-432,-841,6.4,0.1171,0],[-3712,-5035,6.4,-0.0973,0],[-3093,-4791,6.4,0.4729,0],[-3490,-4999,6.4,0.4461,0],[-464,-1861,5.5,1.8355,0],[-2406,-4500,6.4,0.2747,0],[-510,584,6,0.5124,0],[-242,-3597,3.5,-2.1539,0],[137,-3965,3.5,0.7854,0],[91,-3922,3.5,0.5619,0],[108,-3938,3.5,1.759,0],[-1432,-1918,6.5,0.9995,0],[-6163,-5257,3.2,-2.9051,0],[-6165,-5248,3.2,0.225,0],[-401,533,6,1.4601,0],[-122,-1358,12.8,-1.3102,0],[2753,-5905,6.4,-0.5562,1],[2746,-5915,6.4,2.5608,1],[-466,-3317,6.5,2.2934,0],[-409,-3376,6.5,2.3562,0],[-492,599,6,0.7598,0],[403,-3367,12.8,-1.3087,0],[-958,-2849,6.5,2.3946,0],[280,-3794,5.5,-0.7328,0],[608,-204,6.4,-1.2649,0],[432,-305,5.5,-2.2764,0],[405,-336,5.5,-2.2873,0],[470,-262,5.5,-2.2655,0],[325,-427,5.5,-2.2993,0],[146,-96,3.2,0,0],[651,-510,6.4,-1.4601,0],[1153,-1389,6.4,2.075,0],[427,-4919,6.4,-0.04,0],[130,-4881,6.4,-0.3321,0],[-545,-3228,6.5,2.3259,0],[4879,934,6.4,1.4638,0],[31.29,-780,6,-1.3146,0],[74.61,-944,6,-1.315,0],[994,-211.91,5.5,0.2663,1],[-696,189,6,1.946,0],[-756,394,6,1.787,0],[-407.66,478,6,1.477,0],[-752,-749.7,5.5,2.744,0],[-913,-674,5.5,2.285,0],[570,1847.28,6.4,0.74376,0],[-427.18,1077,5.5,1.63688,1],[-384,1288.5,5.5,0.46365,0],[-1556,1103.27,5.5,-0.67086,1]]
 zebraSites.push([-258.6,-583,14.2,-.035,0],...engelsCrossings,schoolZebra,[-1589,312,5.5,0,0],[-1983,1683,5.5,-.852,0])
 const qualityFactors={low:.375,medium:.625,high:1}
-let quality='high',viewRange=1
-try{
- const prefs=JSON.parse(localStorage.getItem('plaza.city.graphics')||'{}')
- if(Object.hasOwn(qualityFactors,prefs.quality))quality=prefs.quality
- if(Number.isFinite(prefs.range))viewRange=clamp(prefs.range,.25,1)
-}catch{}
-if(recovering)quality='medium'
+const quality=recovering?'medium':'high',viewRange=1
 const mapSize=size=>round(size*qualityFactors[quality])
-function graphicsSettings(){
- const adaptive=$('#adaptiveTrip')
- try{adaptive.checked=localStorage.getItem('kislovodsk.adaptive')!=='off'}catch{}
- adaptive.onchange=()=>{
-  try{localStorage.setItem('kislovodsk.adaptive',adaptive.checked?'on':'off')}catch{}
-  refresh()
- }
- const select=$('#quality'),range=$('#viewRange'),value=$('#viewValue')
- select.value=quality;range.value=round(viewRange*100);value.textContent=range.value+'%'
- function save(){
-  try{localStorage.setItem('plaza.city.graphics',JSON.stringify({quality,range:viewRange}))}catch{}
-  refresh(true)
- }
- select.onchange=()=>{
-  quality=select.value
-  baseX=Infinity
-  save()
- }
- range.oninput=()=>{
-  viewRange=range.valueAsNumber/100;value.textContent=range.value+'%';px=Infinity
-  save()
- }
-}
 import {roadPainter} from './road-paint.js?v=573'
 let streetsByPath=new Map(),detailMaps
 // Two camera-centred texture levels share the relief, lighting and snow shader.
@@ -2534,7 +2500,7 @@ function camera(){
  const trip=modes?.riding?null:groundMode||(flying&&!eagleActive&&cruise&&!flight?airMode:null)
  if(lifts?.ride)lifts.view(cam,yaw,pitch)
  else if(groundMode==='walk'&&resortScene?.lifts.near(X,Z,16))tripView.stop(cam)
- else if(trip)tripView.view(cam,trip,groundMode?cam.position:cruise,yaw,gaze,rider?drivingGround:groundMode==='gunn'?horseGround:groundMode!=='horse'&&animals[groundMode]?animalFloor:groundMode==='walk'?walkingGround:obstacles.ground,groundMode==='gunn'?horseBlocked:streetBlocked.camera,attitude,measuredKph,rider?(demo||keyboard?.moving||carControls?.moving?rider.steer:0):null,performance.now(),pilot.kph,trip==='horse'?horse:null,modes?.lift,sound.hoof,groundMode==='atv'&&!!(keyboard?.accelerating||carControls?.accelerating))
+ else if(trip)tripView.view(cam,trip,groundMode?cam.position:cruise,yaw,gaze,rider?drivingGround:groundMode==='gunn'?horseGround:groundMode!=='horse'&&animals[groundMode]?animalFloor:groundMode==='walk'?walkingGround:obstacles.ground,groundMode==='gunn'?horseBlocked:streetBlocked.camera,attitude,measuredKph,rider?(demo||keyboard?.moving||carControls?.moving?rider.steer:0):null,performance.now(),pilot.kph,trip==='horse'?horse:null,modes?.lift,sound.hoof,(groundMode==='atv'||groundMode==='moto')&&!!(keyboard?.accelerating||carControls?.accelerating))
  else tripView.stop(cam)
  if(carTrip&&!tripView.driver&&innerWidth>680&&(!document.body.classList.contains('touchDriving')||innerHeight<=540)){
   // Keep the rear bumper above the instruments while looking down the road.
@@ -3170,7 +3136,7 @@ function frame(t){
  else if(tripView.animating)camera()
  if(flying||modes?.ground){
   measuredKph=approach?approach.speed*3.6:sampleSpeed(t,carTrip?{x:X,z:Z}:eagleActive?cruise:tripView.position??cam.position,rider?bridgeGround:height)
-  if(groundMode==='atv')tripView.updateSpeed(measuredKph)
+  if(groundMode==='atv'||groundMode==='moto')tripView.updateSpeed(measuredKph)
   if(!radar){
    // Road 841 is the unnamed approach to the mountain route in the city data.
    const jilyRoute=[jilyRoad[0],jilyRoad[1],[...d.r[841][2],...jilyRoad[2].slice(2)]]
@@ -3566,7 +3532,7 @@ function pilotSettings(){
  update()
 }
 function menu(){
- pilotSettings();graphicsSettings()
+ pilotSettings()
  sound=citySound($)
  movableMenu()
  let root,groups=[]
@@ -3590,12 +3556,13 @@ function menu(){
  // Keep URL flag order independent of the visual order.
  groups[0].prepend($('#real').parentElement)
  const options=document.createElement('label')
- options.innerHTML='При приближении <select id="nearRadius" aria-label="Подписи при приближении"><option value="0">Выкл.</option><option value="100">100 м</option><option value="150">150 м</option><option value="200">200 м</option></select>'
+ options.className='toggle'
+ options.innerHTML='<i style="--ink:#57bfa6"></i>При приближении<input id="nearRadius" type="checkbox" role="switch">'
  groups[1].prepend(options)
  const radius=options.lastChild
- radius.value=nearRadius
+ radius.checked=!!nearRadius
  radius.onchange=()=>{
-  nearRadius=Number(radius.value);proximity=null
+  nearRadius=radius.checked?150:0;proximity=null
   try{localStorage.setItem('kislovodsk.nearby',nearRadius)}catch{}
   refresh()
  }
@@ -3612,10 +3579,10 @@ function menu(){
  }
 
  const prefs=$('#preferences')
- prefs.append($('#clock'),$('#traffic'),$('#graphics'),groups[0],groups[2],$('#sound'),$('#pilot'),$('#layers'))
+ prefs.append($('#clock'),$('#traffic'),groups[0],groups[2],$('#sound'),$('#pilot'),$('#layers'))
  function section(id){
   $('#clock').hidden=$('#traffic').hidden=id!=='time'
-  $('#graphics').hidden=groups[0].hidden=groups[2].hidden=id!=='city'
+  groups[0].hidden=groups[2].hidden=id!=='city'
   $('#sound').hidden=$('#pilot').hidden=id!=='pilot'
   groups[1].hidden=$('#parkRoutes').hidden=id!=='tags'
   prefs.scrollTop=0
@@ -3633,7 +3600,7 @@ function menu(){
   fly(x,z,r,0,1.5707)
   if(flight){flight.fit=true;flight.duration=1150;flight.arc=0}
  }
- let course=0,offset=0
+
  reference=guideLayer({fit:(points)=>{tours.reset();fit(points)},atlas,places,displayName,height,choose,focus,refresh,closeMenus:()=>{
   tours?.dismiss()
   closeMenus()
@@ -3649,13 +3616,9 @@ function menu(){
    flight=cruise=settling=null
    chosen=-1
    $('#card').hidden=true
-   yaw=course=heading;offset=0;pitch=.36;dist=12
-  }else{
-   offset=yaw-course
-   const diff=heading-course
-   course+=Math.atan2(sin(diff),cos(diff))*(dt?1-Math.exp(-dt*5):1)
-   yaw=course+offset
+   yaw=heading-.72;pitch=.36;dist=12
   }
+  // Follow the position only. The viewer controls the bearing on switchbacks.
   X=x;Z=z
   refresh()
  }})
@@ -3974,7 +3937,7 @@ function snapshot(){
 }
 let savedAt=0
 function savePosition(force=false){
- if(!resumeChoice.checked||!checkpointReady||embedded||flight?.intro||demo||dmc?.active&&!dmc.ready||webgl?.isContextLost()&&!force)return
+ if(!resumeEnabled||!checkpointReady||embedded||flight?.intro||demo||dmc?.active&&!dmc.ready||webgl?.isContextLost()&&!force)return
  const now=performance.now()
  if(!force&&now-savedAt<2000)return
  savedAt=now
@@ -4152,7 +4115,7 @@ import {nearby} from './nearby.js?v=206'
 let proximity,nearRadius=150
 try{
  const saved=Number(localStorage.getItem('kislovodsk.nearby')??150)
- if([0,100,150,200].includes(saved))nearRadius=saved
+ if(saved===0)nearRadius=0
 }catch{}
 let tagIndex,tagTime,following=false
 let streetIndex
@@ -4851,26 +4814,28 @@ function birdFor(id){
  if(!birdModels.has(id))birdModels.set(id,goldenEagle(scene,id==='redEagle'?art.redPerch:art.eaglePerch,id))
  return birdModels.get(id)
 }
+import {balloon} from './balloon.js?v=1'
+import {paraglider} from './paraglider.js?v=4'
 function tripChoices(){
- for(const section of document.querySelectorAll('#tripList details')){
-  section.addEventListener('toggle',()=>{
-   if(!section.open)return
-   for(const button of section.querySelectorAll('[data-trip]')){
-    if(["paraglider","balloon","deloreanPlaza"].includes(button.dataset.trip))continue
-    if(button.querySelector('canvas'))continue
-    const id=button.dataset.trip,canvas=document.createElement('canvas')
-    canvas.width=264;canvas.height=159;canvas.setAttribute('aria-hidden','true')
-    if(id==='eagle'||id==='redEagle')birdFor(id).portrait(m=>preview(gl,m,canvas))
-    else if(id==='delorean')dmc.preview(m=>preview(gl,m,canvas))
-    else{
-     const model=traveller(id==='gunn'?'horse':id)
-     preview(gl,model,canvas)
-     model.body.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}})
-    }
-    button.append(canvas)
-   }
-  })
+ $('#drone').addEventListener('click',()=>{if(tours.visible)tours.dismiss();if(reference.visible)reference.dismiss()})
+ const menu=$('#travel')
+ const queue=[...menu.querySelectorAll('.rides [data-trip]')]
+ function paintNext(){
+  if(menu.hidden||!queue.length)return
+  const button=queue.shift()
+  requestAnimationFrame(paintNext)
+  const id=button.dataset.trip,canvas=document.createElement('canvas')
+  canvas.width=264;canvas.height=132;canvas.setAttribute('aria-hidden','true')
+  if(id==='eagle'||id==='redEagle')birdFor(id).portrait(m=>preview(gl,m,canvas))
+  else if(id==='delorean')dmc.preview(m=>preview(gl,m,canvas))
+  else{
+   const model=id==='balloon'?balloon():id==='paraglider'?paraglider():traveller(id==='gunn'?'horse':id)
+   preview(gl,model,canvas)
+   model.body.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}})
+  }
+  button.append(canvas)
  }
+ new MutationObserver(()=>{if(!menu.hidden)requestAnimationFrame(paintNext)}).observe(menu,{attributes:true,attributeFilter:['hidden']})
  const lever=$('#jetPower')
  lever.oninput=()=>{
   if(!flying||airMode!=='plane')return
@@ -4885,7 +4850,7 @@ const roadRides={...twoWheelers,atv:{length:2.32,width:1.34,height:1.87}}
 const trips={...Object.fromEntries(Object.entries(animals).map(([id,a])=>[id,[a.step,a.eye]])),horse:[5,2.48],gunn:[gaits[0].kph,animals.horse.eye],walk:[6,1.65],bike:[10,1.65],moto:[50,1.7],atv:[30,1.64],niva:[20,1.31]}
 function changeDriverView(){
  if(groundMode==='horse'&&horse.stage!=='ride')return
- if(groundMode!=='horse'&&groundMode!=='gunn'&&groundMode!=='atv'&&!carTrip&&!(flying&&(airMode==='drone'||airMode==='plane'||scenic(airMode))))return
+ if(groundMode!=='horse'&&groundMode!=='gunn'&&groundMode!=='atv'&&groundMode!=='moto'&&!carTrip&&!(flying&&(airMode==='drone'||airMode==='plane'||scenic(airMode))))return
  tripView.toggleDriver()
  const button=$('#driverView')
  button.setAttribute('aria-pressed',String(tripView.driver))
@@ -4960,7 +4925,7 @@ function groundPanel(id){
  sound.selectHorn(carTrip?carPicker.car.horn:undefined)
  highlightTrip(id||'map')
  if(!id)rider=null
- if(twoWheelers[id]){bars??=handlebars();bars.select(id)}
+ if(id==='bike'){bars??=handlebars();bars.select(id)}
  cam.near=id ? .16 : .65;cam.updateProjectionMatrix()
  $('#flightGuide [data-key=KeyA]').setAttribute('aria-label',rider||ridingHorse?'A · '+t('Поворот влево'):'A · '+t('Влево'))
  $('#flightGuide [data-key=KeyD]').setAttribute('aria-label',rider||ridingHorse?'D · '+t('Поворот вправо'):'D · '+t('Вправо'))
@@ -4979,8 +4944,8 @@ function groundPanel(id){
  speed.dispatchEvent(new Event('input',{bubbles:true}))
  $('#cameraPad').classList.toggle('guided',active)
  $('#cameraPad').classList.toggle('onGround',active)
- setDriverButton(carTrip||ridingHorse||id==='gunn'||id==='atv')
- if(ridingHorse||id==='gunn'||id==='atv')$('#driverView span').textContent=t('От первого лица')
+ setDriverButton(carTrip||ridingHorse||id==='gunn'||id==='atv'||id==='moto')
+ if(ridingHorse||id==='gunn'||id==='atv'||id==='moto')$('#driverView span').textContent=t('От первого лица')
  droneButton.setAttribute('aria-pressed',String(active))
  droneButton.setAttribute('aria-label',carTrip?t(carPicker.car.label):active?document.querySelector('[data-trip="'+id+'"]').firstChild.textContent.trim():t('Передвижение'))
  resetSpeed();refresh()
@@ -5508,7 +5473,7 @@ function interact(){
 function openFlat(){
  savePosition(true)
  startup.finish()
- const saved=embedded||!resumeChoice.checked||location.hash?null:session.read()
+ const saved=embedded||!resumeEnabled||location.hash?null:session.read()
  const view=scene?flight?.to??[X,Z,dist]:saved?.view
  const hash=view?'#'+[round(view[0]),round(view[1]),clamp(530/view[2],.065,5),1,-1].join(','):location.hash
  location.replace('flat.html'+hash)
@@ -6410,7 +6375,7 @@ async function start(){
  await paintStep(62)
  await setup()
  await paintStep(91)
- const saved=embedded||!resumeChoice.checked||location.hash?null:session.read()
+ const saved=embedded||!resumeEnabled||location.hash?null:session.read()
  menu();hide(true);resize()
  if(!embedded)interact()
  restore(true,saved)
