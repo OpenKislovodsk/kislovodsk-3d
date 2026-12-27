@@ -289,7 +289,27 @@ export function excursion(scene,garage,timeCar){
    }
    body.rotation.set(p.landingPitch??(walk?0:(quad||tour?0:slope)-orbit*1.3-(air?attitude.nose:0)),yaw,bank,'YXZ')
    if(riding)body.userData.sleeves.visible=zoom<=.21&&(!horse||horse.mount>.95)
-   if(atv)body.userData.rider.visible=zoom>.24
+   if(atv){
+    body.userData.rider.visible=zoom>.24
+    // Resolve contact at the actual four hub positions, including cross slopes.
+    let center=0,grade=0,cross=0
+    const wheels=body.userData.wheels
+    for(const w of wheels){
+     const x=w.s*.49,z=w.front?-.68:.68
+     w.level=ground(p.x+x*cos(yaw)+z*sin(yaw),p.z-x*sin(yaw)+z*cos(yaw))
+     center+=w.level/4
+     grade+=w.level*(w.front?1:-1)/2.72
+     cross+=w.level*w.s/1.96
+    }
+    const roll=clamp(Math.atan(cross),-.4,.4)
+    const angle=clamp(Math.atan(grade),-.45,.45)
+    body.position.y=center
+    body.rotation.set(angle,yaw,roll,'YXZ')
+    for(const w of wheels){
+     const local=w.s*.49*sin(roll)*cos(angle)+(w.front?.68:-.68)*sin(angle)
+     w.fork.position.y=clamp((w.level+.35-center-local)/(cos(roll)*cos(angle)),.22,.48)
+    }
+   }
    if(id==='gunn')model.animate(dt,turn,phase,displayPitch,travel,kph,lift,hoof)
    else model.animate(dt,turn,phase,displayPitch,travel,speed,horse?.mount??p.gear,motion)
    const seatBlend=1-smooth(zoom,.1,.56)

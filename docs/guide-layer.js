@@ -1,3 +1,4 @@
+import {icon} from './tour-ui.js?v=2732'
 import * as T from './three.module.min.js'
 import {language,t} from './language.js?v=12'
 import {guideData} from './guide-data.js?v=2'
@@ -15,7 +16,7 @@ const key='kislovodsk.guide'
 const byText=(a,b)=>a.localeCompare(b,language)
 const match=text=>text.toLowerCase().replaceAll('ё','е')
 
-export function guideLayer({atlas,places,displayName,height,choose,focus,refresh,closeMenus}){
+export function guideLayer({fit,atlas,places,displayName,height,choose,focus,refresh,closeMenus}){
  const button=document.querySelector('#guideButton')
  const panel=document.querySelector('#placeGuide')
  const [header,body]=panel.children
@@ -34,21 +35,22 @@ export function guideLayer({atlas,places,displayName,height,choose,focus,refresh
    nearbyStops.set(prefix+id,neighbors)
   }
  }
- const saved=new Set()
- let enabled=false,current=null
+ const saved=new Set(),usedIds=new Set()
+ let filtered=null,enabled=false,current=null
  try{
-  enabled=localStorage.getItem(key)==='on'
+  enabled=localStorage.getItem(key+'.pins')==='on'
   const values=JSON.parse(localStorage.getItem(key+'.saved')||'[]')
   if(Array.isArray(values))for(const code of values)if(records.some(r=>keyFor(r)===code))saved.add(code)
  }catch{}
  button.setAttribute('aria-label',label)
+ button.title=local('Справочник · описания, сохранённые места и метки','Guide · articles, saved places and markers','指南 · 简介、收藏和标记','Rehber · açıklamalar, kayıtlar ve işaretler')
  close.setAttribute('aria-label',t('Закрыть'))
  function show(value){
   enabled=value
   button.setAttribute('aria-pressed',String(enabled))
   markers.hidden=!enabled
-  if(!value)dismiss()
-  try{localStorage.setItem(key,value?'on':'off')}catch{}
+  if(!value)filtered=null
+  try{localStorage.setItem(key+'.pins',value?'on':'off')}catch{}
   refresh()
  }
  function dismiss(){
@@ -120,6 +122,7 @@ export function guideLayer({atlas,places,displayName,height,choose,focus,refresh
   function syncSaved(){
    save.setAttribute('aria-pressed',String(saved.has(keyFor(r))))
    save.textContent=saved.has(keyFor(r))?local('Сохранено','Saved','已收藏','Kaydedildi'):local('Сохранить','Save','收藏','Kaydet')
+   icon(save,'save',save.textContent,true)
   }
   syncSaved()
   const share=action(local('Поделиться','Share','分享','Paylaş'),()=>{
@@ -128,7 +131,7 @@ export function guideLayer({atlas,places,displayName,height,choose,focus,refresh
    url.hash='guide='+encodeURIComponent(keyFor(r))
    copyView(share,url)
   })
-  actions.append(action(local('К месту','Go there','前往','Konuma git'),()=>choose(r.i)),save,share)
+  actions.append(icon(action(local('К месту','Go there','前往','Konuma git'),()=>choose(r.i)),'pin',undefined,true),save,icon(share,'copy'))
   body.append(actions,action(local('Все места','All places','全部地点','Tüm yerler'),list))
   body.scrollTop=0
   if(go)choose(r.i)
@@ -143,12 +146,20 @@ export function guideLayer({atlas,places,displayName,height,choose,focus,refresh
   input.setAttribute('aria-label',input.placeholder)
   const results=document.createElement('div')
   results.className='guideResults'
-  const toggle=action(local('Метки на карте','Map markers','地图标记','Harita işaretleri'),()=>{
-   show(!enabled)
-   panel.hidden=false
-   toggle.setAttribute('aria-pressed',String(enabled))
+  const toggle=action('',()=>{
+   if(enabled){show(false);syncToggle();return}
+   filtered=matches
+   show(true)
+   syncToggle()
+   dismiss()
+   zoomGroup(filtered)
   })
-  toggle.setAttribute('aria-pressed',String(enabled))
+  let matches=[]
+  function syncToggle(){
+   toggle.disabled=!matches.length&&!enabled
+   toggle.setAttribute('aria-pressed',String(enabled))
+   icon(toggle,'pin',enabled?local('Скрыть метки','Hide markers','隐藏标记','İşaretleri gizle'):local('Метки на карте','Map markers','地图标记','Harita işaretleri')+' · '+matches.length,true)
+  }
   let limit=60
   const ordered=records.slice().sort((a,b)=>Number(saved.has(keyFor(b)))-Number(saved.has(keyFor(a)))||
    Number(!!info(b))-Number(!!info(a))||byText(name(a),name(b)))
@@ -156,8 +167,9 @@ export function guideLayer({atlas,places,displayName,height,choose,focus,refresh
    const query=match(input.value.trim())
    results.replaceChildren()
    let count=0
-   for(const r of ordered){
-    if(query&&!match(name(r)+' '+places[r.i][0]+' '+(r.alias||'')).includes(query))continue
+   matches=ordered.filter(r=>!query||match(name(r)+' '+places[r.i][0]+' '+(r.alias||'')).includes(query))
+   syncToggle()
+   for(const r of matches){
     const row=action((saved.has(keyFor(r))?'★ ':'')+name(r),()=>card(r,true))
     results.append(row)
     if(++count===limit){
@@ -170,62 +182,71 @@ export function guideLayer({atlas,places,displayName,height,choose,focus,refresh
    }
    if(!count)results.textContent=local('Нет совпадений','No matches','没有匹配结果','Eşleşme yok')
   }
-  input.oninput=()=>{limit=60;renderList()}
+  input.oninput=()=>{if(enabled)show(false);limit=60;renderList()}
   const filters=document.createElement('div')
   filters.className='guideActions'
   filters.append(toggle)
-  body.replaceChildren(filters,input,results)
-  input.oninput()
+  const note=document.createElement('small')
+  note.textContent=local('Здесь собраны описания мест и остановки туров. Для быстрого перехода к достопримечательностям нажмите звезду.','Explore places and tour stops. Use the star for quick access to sights.','查看地点和站点介绍。按星号快速前往景点。','Yerler ve duraklar. Hızlı erişim için yıldıza basın.')
+  body.replaceChildren(filters,input,note,results)
+  renderList()
   body.scrollTop=0
  }
  button.onclick=()=>{
   closeMenus()
-  if(!panel.hidden){show(false);return}
-  show(true)
+  if(!panel.hidden){dismiss();return}
   list()
  }
  close.onclick=dismiss
+ function zoomGroup(group){
+  fit(group.map(r=>[r.x,r.z]))
+ }
  function draw(cam,x,z,dist,selected,blocked){
+  usedIds.clear()
   if(!enabled)return
   const width=innerWidth,h=innerHeight,items=[]
   if(!blocked){
-   const reach=Math.min(120000,Math.max(480,dist*2.8))
-   for(const r of records){
-    const d=Math.hypot(r.x-x,r.z-z)
-    if(d>reach||dist>9000&&!info(r)&&!r.peakRadius)continue
-    const y=height(r.x,r.z)+Math.max(4,r.top||0)
-    vector.set(r.x,y,r.z).project(cam)
-    if(vector.z<0||vector.z>=1)continue
+   for(const r of filtered??records){
+    vector.set(r.x,height(r.x,r.z)+Math.max(4,r.top||0),r.z).project(cam)
+    // The globe extends beyond the 3D terrain far plane. Keep DOM pins there.
+    if(vector.z<0||dist>650000||vector.z>1&&dist<60000)continue
     const u=(1+vector.x)*width/2,v=(1-vector.y)*h/2
-    if(u<75||u>width-55||v<80||v>h-100)continue
-    const score=d-(r.i===selected?1e6:0)-(info(r)?reach:0)
-    items.push({r,u,v,score})
+    if(u<66||u>width-26||v<42||v>h-46)continue
+    usedIds.add(r.i)
+    items.push({r,u,v})
    }
   }
-  items.sort((a,b)=>a.score-b.score)
   const used=[]
   for(const item of items){
-   const peak=item.r.peakRadius&&dist>900
-   if(used.some(a=>Math.abs(a.u-item.u)<(a.peak||peak?155:54)&&Math.abs(a.v-item.v)<48))continue
-   item.peak=peak
-   let pin=pins[used.length]
+   const group=used.find(g=>Math.abs(g.u-item.u)<46&&Math.abs(g.v-item.v)<42)
+   if(group){group.members.push(item.r);continue}
+   item.members=[item.r];used.push(item)
+  }
+  for(const [index,item] of used.entries()){
+   let pin=pins[index]
    if(!pin){
-    pin=action('i',()=>card(pin.record))
+    pin=action('',()=>{
+     const group=pin.group
+     if(group.length===1)return card(group[0])
+     if(pin.closeUp){
+      closeMenus();panel.hidden=false;heading.textContent=label
+      body.replaceChildren(...group.map(r=>action(name(r),()=>card(r,true))))
+     }else zoomGroup(group)
+    })
     pin.className='infoPin'
     markers.append(pin)
     pins.push(pin)
    }
-   if(pin.record!==item.r){
-    pin.record=item.r
-    pin.title=name(item.r)
-    pin.setAttribute('aria-label',title+' · '+pin.title)
-   }
-   pin.textContent=peak?'i  '+pin.title:'i'
-   pin.classList.toggle('peak',!!peak)
+   pin.group=item.members
+   pin.closeUp=dist<3000
+   const cluster=item.members.length>1
+   const text=cluster?String(item.members.length):'i'
+   if(pin.textContent!==text)pin.textContent=text
+   pin.title=item.members.slice(0,4).map(name).join(' · ')+(item.members.length>4?' …':'')
+   pin.setAttribute('aria-label',text+' · '+pin.title)
+   pin.classList.toggle('cluster',cluster)
    pin.hidden=false
    pin.style.transform='translate('+Math.round(item.u)+'px,'+Math.round(item.v)+'px) translate(-50%,-50%)'
-   used.push(item)
-   if(used.length===24)break
   }
   for(let i=used.length;i<pins.length;i++)pins[i].hidden=true
  }
@@ -233,8 +254,7 @@ export function guideLayer({atlas,places,displayName,height,choose,focus,refresh
  return {draw,dismiss,open(code){
   const r=records.find(item=>keyFor(item)===code)
   if(!r)return false
-  show(true)
   card(r,true)
   return true
- },details(code){card(atlas.keys.get(code))},get visible(){return !panel.hidden},get current(){return current?keyFor(current):null}}
+ },details(code){card(atlas.keys.get(code))},hasPin(i){return enabled&&usedIds.has(i)},get visible(){return !panel.hidden},get current(){return current?keyFor(current):null}}
 }

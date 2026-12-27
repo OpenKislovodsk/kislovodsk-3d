@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
 <title>Кисловодск · Объёмная карта города</title>
-<link rel="stylesheet" href="style.css?v=12"><link rel="stylesheet" href="scene.css?v=270">
+<link rel="stylesheet" href="style.css?v=12"><link rel="stylesheet" href="scene.css?v=2732">
 <body>
 
 <canvas tabindex="0" aria-label="Карта Кисловодска. Самолёт летит вперёд автоматически, S или ↓ поднимает нос, W или ↑ опускает, A и D меняют курс. На квадрокоптере и вертолёте стрелки или WASD задают движение, R и F или Page Up и Page Down меняют высоту, Q и E меняют курс."></canvas>
@@ -9,7 +9,7 @@
  <img src="kislovodsk-august.jpg" fetchpriority="high" alt="">
  <div id="cityColor"><img src="kislovodsk-august.jpg" alt=""></div>
  <section class="keyGuide" aria-labelledby="keyTitle">
-  <div class="keyHead"><strong id="keyTitle">Управление</strong><span>Кисловодск 3D<small>v2.7.2 · <time datetime="2026-12-27">27.12.2026</time></small></span></div>
+  <div class="keyHead"><strong id="keyTitle">Управление</strong><span>Кисловодск 3D<small>v2.7.3 · <time datetime="2026-12-27">27.12.2026</time></small></span></div>
   <div class="keyRows">
    <div><kbd>Q<i>↶</i></kbd><kbd>W<b>↑</b></kbd><kbd>E<i>↷</i></kbd><kbd>R<i>↑</i></kbd><kbd>T</kbd></div>
    <div><kbd>A<b>←</b></kbd><kbd>S<b>↓</b></kbd><kbd>D<b>→</b></kbd><kbd>F<i>↓</i></kbd></div>
@@ -394,7 +394,6 @@
  <button data-trip="quad">Квадрокоптер <small>до 200 км/ч</small></button>
  <button data-trip="drone">Вертолёт Ка-62 <small>до 300 км/ч</small></button>
  <button data-trip="delorean">DeLorean DMC-12 <small>200 км/ч на земле · 1000 в воздухе</small></button>
- <button data-trip="deloreanPlaza">К входу на крыше Plaza SPA</button>
  <button data-trip="plane">Самолёт Су-27 <small>до 1 235 км/ч</small></button>
  </details>
  <button data-trip="map">Вернуться к карте</button>
@@ -415,7 +414,7 @@
  <input id="jetPower" type="range" min="5" max="1235" step="5" value="100" aria-label="Тяга Су-27" orient="vertical">
  <output id="jetSetting" for="jetPower">100</output><small>км/ч</small>
  <span class="pitchGuide"><span><b>S / ↓</b> Нос вверх</span><span><b>W / ↑</b> Нос вниз</span></span></label>
-<span id="fps" hidden></span><div id="bar"></div><div id="tip">Левая кнопка — вращение и наклон · Правая — сдвиг · Колесо — масштаб</div><div id="card" hidden></div>
+<span id="fps" hidden></span><div id="bar"></div><div id="card" hidden></div>
 <div id="resortLinks" hidden>
  <button type="button" data-stop="dombay-8">Дорога на Домбай</button>
  <button type="button" data-stop="arkhyz-9">Дорога на Архыз</button>
@@ -497,7 +496,7 @@
   </details>
  </div>
  <div class="helpContact"><a target="_blank" rel="noopener noreferrer" href="https://github.com/OpenKislovodsk/kislovodsk-3d">Проект на GitHub</a></div>
-</dialog><script src="icons.js?v=270"></script><script type="module" src="scene.js?v=2721"></script></body></html>
+</dialog><script src="icons.js?v=270"></script><script type="module" src="scene.js?v=2732"></script></body></html>
 
 
 

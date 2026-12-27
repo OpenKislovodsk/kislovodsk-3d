@@ -1,7 +1,8 @@
+import {icon,views} from './tour-ui.js?v=2732'
+import {traveller} from './travellers.js?v=2721'
 import * as T from './three.module.min.js'
-import {roadMesh} from './jilyTerrain.js?v=32'
 import {copyView} from './share.js?v=120'
-import {local} from './guide-layer.js?v=2'
+import {local} from './guide-layer.js?v=2732'
 import {itinerary,presets,selection,tourLink,readTour,position} from './jeep-routes.js?v=1'
 import {parseTrack} from './tour-track.js?v=1'
 import {language,t} from './language.js?v=11'
@@ -21,38 +22,43 @@ function action(label,fn){
  el.onclick=fn
  return el
 }
-function routeLine(scene,tour,height){
- const {route,start,end}=tour,coords=[]
- const sample=(s,level)=>{
-  const [x,z]=position(route,s)
-  const ground=height(x,z)+880
-  coords.push([x,z,Math.max(ground,level??ground)+1.2])
+// Draw in screen space so the complete track stays legible at regional scales.
+function routeLine(tour,height,name){
+ const {route,stops}=tour,first=stops[0],last=stops.at(-1)
+ const points=route.points.slice(first.index,last.index+1)
+ const layer=document.createElement('div')
+ layer.id='tourTrace'
+ layer.innerHTML='<svg><polyline/><polyline/></svg><span></span><span></span><b></b>'
+ document.body.append(layer)
+ const [svg,start,end,dot]=layer.children
+ start.textContent=local('Старт','Start','起点','Başlangıç')+' · '+name(first)
+ end.textContent=local('Финиш','Finish','终点','Bitiş')+' · '+name(last)
+ const vector=new T.Vector3()
+ const samples=points.filter((p,i)=>i%Math.ceil(points.length/900)===0||i===points.length-1)
+ const project=(cam,x,z,y)=>{
+  vector.set(x,y,z).project(cam)
+  return [Math.round((1+vector.x)*innerWidth/2),Math.round((1-vector.y)*innerHeight/2)]
  }
- sample(start,route.points[tour.stops[0].index][2])
- for(let i=0;i<route.points.length;i++){
-  const s=route.lengths[i]
-  if(s<=start||s>=end)continue
-  const from=Math.max(start,route.lengths[i-1])
-  for(let d=from+35;d<s;d+=35)sample(d)
-  sample(s,route.points[i][2])
- }
- const tail=Math.max(start,route.lengths[tour.stops.at(-1).index-1])
- for(let d=tail+35;d<end;d+=35)sample(d)
- sample(end,route.points[tour.stops.at(-1).index][2])
- const line=roadMesh(coords,[[-2,.02],[-1.35,.03],[1.35,.03],[2,.02]],
-  ['#182d39','#ffc455','#ffc455','#182d39'],Number.MAX_SAFE_INTEGER)
- line.material.dispose()
- line.material=new T.MeshBasicMaterial({vertexColors:true,fog:false,side:T.DoubleSide})
- line.renderOrder=8
- scene.add(line)
- return ()=>{
-  scene.remove(line)
-  line.geometry.dispose()
-  line.material.dispose()
- }
+ let previous=''
+ return {points,remove:()=>layer.remove(),draw(cam,car,show){
+  layer.hidden=!show
+  if(!show)return
+  const key=[...cam.matrixWorld.elements,...cam.projectionMatrix.elements,innerWidth,innerHeight].join(',')
+  if(previous!==key){
+   previous=key
+   const line=samples.map(([x,z,h])=>project(cam,x,z,h==null?height(x,z):h-880))
+   for(const p of svg.children)p.setAttribute('points',line.join(' '))
+   for(const [el,[x,y]] of [[start,line[0]],[end,line.at(-1)]]){
+    el.style.left=x+'px';el.style.top=y+'px'
+    el.style.setProperty('--shift',Math.max(8-x,Math.min(-el.offsetWidth/2,innerWidth-x-el.offsetWidth-8))+'px')
+   }
+  }
+  const [x,y]=project(cam,car.x,car.z,car.y)
+  dot.style.transform='translate('+x+'px,'+y+'px)'
+ }}
 }
 
-export function jeepTours({scene,atlas,displayName,height,focus,refresh,move,closeMenus,details}){
+export function jeepTours({scene,fit,ground,atlas,displayName,height,focus,refresh,move,closeMenus,details}){
  const button=document.querySelector('#toursButton')
  button.setAttribute('aria-label',heading)
  const panel=document.querySelector('#tourEditor')
@@ -66,7 +72,8 @@ export function jeepTours({scene,atlas,displayName,height,focus,refresh,move,clo
  info.setAttribute('aria-label',local('Об остановке','About this stop','站点介绍','Durak bilgileri'))
  const status=document.createElement('span')
  summary.append(status,info)
- let tour=null,dispose=null,playing=false,progress=0,link=''
+ let overview=false,trace,jeep,rate=1,initial=false
+ let tour=null,playing=false,progress=0,link=''
  let route,checked=new Set(),customRoute=null
  const name=s=>s.name?displayName(s.name):km(s.distance)
  const available=presets.map(id=>itinerary(id)).filter(r=>r.stops.every(s=>atlas.keys.has(s.code)))
@@ -87,14 +94,39 @@ export function jeepTours({scene,atlas,displayName,height,focus,refresh,move,clo
  const prev=action('←',()=>jump(-1)),next=action('→',()=>jump(1))
  prev.setAttribute('aria-label',local('Предыдущая остановка','Previous stop','上一站','Önceki durak'))
  next.setAttribute('aria-label',local('Следующая остановка','Next stop','下一站','Sonraki durak'))
- const edit=action(local('Маршрут','Route','路线','Rota'),open)
+ const edit=action(local('Маршрут','Route','路线','Rota'),()=>{
+  overview=!overview
+  if(overview)fit(trace.points,player.offsetHeight+36)
+  else move(jeep.body.position.x,jeep.body.position.z,jeep.body.rotation.y,true)
+  updateMap()
+ })
+ const speeds=document.createElement('div')
+ speeds.className='rates'
+ for(const n of [1,4,16,64]){
+  const b=action(n+'×',()=>{
+   rate=n
+   for(const item of speeds.children)item.setAttribute('aria-pressed',String(item===b))
+   focus()
+  })
+  b.setAttribute('aria-pressed',String(rate===n))
+  b.title=local('Скорость просмотра','Playback speed','播放速度','Oynatma hızı')+' · '+n+'×'
+  speeds.append(b)
+ }
+ function updateMap(){
+  icon(edit,overview?'car':'map',overview?local('К машине','Follow','跟随','Araca dön'):local('Маршрут','Route','路线','Rota'),true)
+  refresh()
+ }
  const exit=action('×',reset)
  exit.setAttribute('aria-label',t('Закрыть'))
- buttons.append(prev,play,next,edit,share,exit)
+ icon(prev,'back',prev.getAttribute('aria-label'))
+ icon(next,'next',next.getAttribute('aria-label'))
+ icon(share,'copy',local('Скопировать ссылку','Copy link','复制链接','Bağlantıyı kopyala'))
+ icon(exit,'close',t('Закрыть'))
+ buttons.append(prev,play,next,speeds,edit,share,exit)
  slider.setAttribute('aria-label',local('Положение на маршруте','Route position','路线位置','Rotadaki konum'))
  slider.oninput=()=>{pause();seek(Number(slider.value))}
  function updatePlay(){
-  play.textContent=playing?local('Пауза','Pause','暂停','Duraklat'):local('Смотреть','Play','播放','İzle')
+  icon(play,playing?'pause':'play',playing?local('Пауза','Pause','暂停','Duraklat'):local('Смотреть','Play','播放','İzle'))
  }
  function pause(){
   if(!playing)return
@@ -104,8 +136,10 @@ export function jeepTours({scene,atlas,displayName,height,focus,refresh,move,clo
  function reset(){
   pause()
   updatePlay()
-  dispose?.()
-  dispose=null
+  trace?.remove()
+  trace=null
+  overview=false
+  if(jeep)jeep.body.visible=false
   tour=null
   link=''
   player.hidden=panel.hidden=true
@@ -119,17 +153,28 @@ export function jeepTours({scene,atlas,displayName,height,focus,refresh,move,clo
   url.hash='tour='+tourLink(value)
   copyView(target,url)
  }
- function seek(s){
+ function seek(s,dt=0){
+  const travel=s-progress
   progress=Math.max(tour.start,Math.min(s,tour.end))
   const {route,stops}=tour
-  const [x,z]=position(route,progress)
-  const [u,v]=position(route,Math.min(tour.end,progress+65))
-  const [a,b]=position(route,Math.max(tour.start,progress-35))
+  let [x,z]=position(route,progress)
+  const [u,v]=position(route,Math.min(tour.end,progress+1.6))
+  const [a,b]=position(route,Math.max(tour.start,progress-1.6))
   const yaw=Math.atan2(a-u,b-v)
-  move(x,z,yaw)
+  const lane=['gum','mara','dombay','teberda','arkhyz','jily'].includes(route.id)?1.35:0
+  x+=lane*Math.cos(yaw);z-=lane*Math.sin(yaw)
+  const slope=Math.atan2(ground(x-Math.sin(yaw),z-Math.cos(yaw))-ground(x+Math.sin(yaw),z+Math.cos(yaw)),2)
+  const car=jeep.body
+  car.position.set(x,ground(x,z)+.04,z)
+  car.rotation.set(slope,yaw,0,'YXZ')
+  jeep.animate(dt,0,0,slope,dt?travel:0)
+  if(!overview)move(x,z,yaw,initial,dt)
+  else refresh()
+  initial=false
   slider.value=progress
   const stop=stops.find(s=>s.distance>=progress-.1)??stops.at(-1)
-  status.textContent=name(stop)+' · '+km(progress-tour.start)+' / '+km(tour.end-tour.start)
+  const message=name(stop)+' · '+km(progress-tour.start)+' / '+km(tour.end-tour.start)
+  if(status.textContent!==message)status.textContent=message
   info.hidden=!stop.code||Math.abs(stop.distance-progress)>1
   if(!info.hidden)info.dataset.code=stop.code
   prev.disabled=progress<=tour.start
@@ -150,7 +195,13 @@ export function jeepTours({scene,atlas,displayName,height,focus,refresh,move,clo
   route=value.route
   checked=new Set(value.indices)
   if(route.id==='gpx')customRoute=route
-  dispose=routeLine(scene,value,height)
+  trace=routeLine(value,height,name)
+  if(!jeep){jeep=traveller('niva');scene.add(jeep.body)}
+  jeep.body.visible=true
+  initial=true
+  playing=true
+  updateMap()
+  updatePlay()
   slider.min=value.start
   slider.max=value.end
   player.hidden=false
@@ -161,23 +212,39 @@ export function jeepTours({scene,atlas,displayName,height,focus,refresh,move,clo
  function draft(){
   return selection(route,[...checked].sort((a,b)=>a-b))
  }
- function populate(){
+ function populate(detail=false){
+  body.scrollTop=0
   body.replaceChildren()
-  const select=document.createElement('select')
-  select.setAttribute('aria-label',heading)
-  for(const r of available)select.add(new Option(routeName(r),r.id))
-  if(customRoute)select.add(new Option(custom,'gpx'))
-  select.value=route.id
-  select.onchange=()=>{
-   route=select.value==='gpx'?customRoute:routes.get(select.value)
-   checked=new Set(route.stops.map((_,i)=>i))
-   populate()
+  const catalog=document.createElement('div')
+  catalog.className='tourGrid'
+  for(const r of routes.values()){
+   const i=presets.indexOf(r.id)
+   const card=action('',()=>{
+    route=r
+    checked=new Set(r.stops.map((_,j)=>j))
+    populate(true)
+   })
+   const photo=document.createElement('span')
+   photo.style.backgroundPosition=(i%2*100)+'% '+(Math.floor(i/2)*25)+'%'
+   const title=document.createElement('strong'),note=document.createElement('small')
+   title.textContent=language==='ru'?views[i][0]:routeName(r)
+   note.textContent=language==='ru'?views[i][1]:name(r.stops[0])+' → '+routeName(r)
+   const distance=document.createElement('small')
+   distance.textContent=km(r.length)
+   card.append(photo,title,note,distance)
+   catalog.append(card)
   }
   const upload=document.createElement('input')
   upload.type='file'
   upload.accept='.gpx,application/gpx+xml'
   upload.hidden=true
   const uploadButton=action(local('Загрузить GPX','Import GPX','导入 GPX','GPX yükle'),()=>upload.click())
+  const help=local('Выберите файл .gpx до 4 МБ с записью пути в пределах карты. Трек откроется для просмотра и выбора остановок. Файл останется на устройстве. Ссылка для обмена содержит координаты.','Choose a local .gpx file up to 4 MB to preview a track on the map. A shared link includes its coordinates.','选择不超过4 MB的本地GPX文件预览轨迹。分享链接包含坐标。','4 MB’a kadar yerel GPX dosyasını seçin. Paylaşım bağlantısı koordinatları içerir.')
+  icon(uploadButton,'upload',uploadButton.textContent,true)
+  uploadButton.title=help
+  uploadButton.className='importTrack'
+  const hint=document.createElement('small')
+  hint.textContent=help;hint.className='trackHint'
   const status=document.createElement('output')
   status.setAttribute('role','status')
   upload.onchange=async()=>{
@@ -189,12 +256,22 @@ export function jeepTours({scene,atlas,displayName,height,focus,refresh,move,clo
     if(!points)throw Error()
     customRoute=route=itinerary('gpx',points)
     checked=new Set(route.stops.map((_,i)=>i))
-    populate()
+    populate(true)
    }catch{status.textContent=invalid}
   }
+  if(!detail){
+   body.append(upload,uploadButton,hint,status)
+   if(customRoute)body.append(action(custom,()=>{route=customRoute;checked=new Set(route.stops.map((_,i)=>i));populate(true)}))
+   body.append(catalog)
+   return
+  }
+  const back=action('',()=>populate())
+  icon(back,'back',heading,true)
+  const h=document.createElement('h2')
+  h.textContent=route.id==='gpx'?custom:language==='ru'?views[presets.indexOf(route.id)][0]:routeName(route)
   const track=document.createElement('div')
   track.className='tourStops'
-  const view=action(local('Открыть маршрут','Open route','打开路线','Rotayı aç'),()=>start(draft()))
+  const view=action(local('Начать поездку','Start drive','打开路线','Rotayı aç'),()=>start(draft()))
   const copy=action(local('Скопировать ссылку','Copy link','复制链接','Bağlantıyı kopyala'),()=>shareRoute(copy,draft()))
   function sync(){
    const value=draft()
@@ -218,11 +295,11 @@ export function jeepTours({scene,atlas,displayName,height,focus,refresh,move,clo
   }
   const actions=document.createElement('div')
   actions.className='guideActions'
-  actions.append(view,copy)
+  actions.append(icon(view,'play',view.textContent,true),icon(copy,'copy'))
   const note=document.createElement('small')
   note.textContent=local('Обзор по карте. Уточните доступность дороги у организатора.',
    'Map preview. Confirm access with the operator.','地图预览。请向组织者确认道路是否开放。','Harita önizlemesi. Yol durumunu tur düzenleyicisine sorun.')
-  body.append(select,upload,uploadButton,status,track,actions,note)
+  body.append(back,h,status,actions,track,note)
   sync()
  }
  function open(){
@@ -252,6 +329,8 @@ export function jeepTours({scene,atlas,displayName,height,focus,refresh,move,clo
   return true
  }
  return {reset,pause,dismiss,resume,
+  draw(cam){trace?.draw(cam,jeep.body.position,overview)},
+  get following(){return !!tour&&!overview},
   snapshot:()=>tour?{link,progress}:null,
   openLink(value){
   if(resume({link:value}))return true
@@ -261,7 +340,7 @@ export function jeepTours({scene,atlas,displayName,height,focus,refresh,move,clo
   return false
  },frame(dt){
   if(!playing||document.hidden)return
-  const speed=Math.max(65,Math.min(580,(tour.end-tour.start)/105))
-  seek(progress+speed*dt)
+  const speed=rate*50/3.6
+  seek(progress+speed*dt,dt)
  },get playing(){return playing},get visible(){return !panel.hidden},get active(){return !!tour},link:()=>link}
 }
