@@ -72,13 +72,13 @@ export function roseBirch(art,height,r,p,b,trees=[]){
   const f=art.place(x,height(x,z),z,PI*2*rng()),h=10.6+rng()*5.22
   const bark=pine?'#8d5238':birch?'#dfdcd0':'#5a5040'
   art.level('trees',860)
-  f.cyl(0,.38*h-.32,0,birch?.29:.387,.76*h+.67,bark)
+  f.trunk(0,.38*h-.32,0,birch?.29:.387,.76*h+.67,bark)
   if(pine)f.cyl(0,.16*h,0,.409,.32*h,'#66432e')
   const foliage=pine?['#385838','#426344']:birch?['#598144','#699044']:['#3c6438','#508039']
   for(let k=0;k<4;k++){
    const a=k*2.4,y=h*(pine?.69+k*.059:.54+k*.115),d=2.16-k*.28
    const u=d*cos(a),v=d*sin(a)
-   f.rod(0,y-1.87,0,u,y,v,.105,bark)
+   f.branch(0,y-1.87,0,u,y,v,.105,bark)
    f.part('stone',u,y+.82,v,3.97,pine?2.61:4.66,3.69,foliage[k%2],a)
   }
   f.part('hedge',0,h,0,3.84,3.52,3.81,foliage[1])

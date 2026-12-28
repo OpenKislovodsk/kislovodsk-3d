@@ -1,4 +1,4 @@
-import {relief} from './ranges.js?v=487'
+import {relief} from './ranges.js?v=579'
 import * as T from './three.module.min.js'
 import {buildValley} from './narzan-valley.js?v=1'
 import {buildObservatory} from './observatory.js?v=1'
@@ -113,6 +113,45 @@ export function roadMesh(points,offsets,colors,shift=gravel,continuous=false,joi
  mesh.name='Дорога на Джилы-Су'
  return mesh
 }
+// The two Monks have different profiles. Keep the weathered ledges
+// continuous around the pillars and sink the bottom ring into the slope.
+function limestone(seed){
+ const points=[],colors=[],sides=12
+ const profile=[[-.42,.98],[-.08,1],[.12,.94],[.18,1.03],[.24,.99],[.29,.84],
+  [.42,.79],[.46,.93],[.52,.87],[.56,.68],[.67,.62],[.71,.75],[.78,.71],[.84,.53],[.91,.51],[.98,.38]]
+ // The smaller pillar has a long, eroded neck and a projecting cap.
+ if(seed===1)profile.splice(6,10,[.39,.74],[.46,.77],[.52,.67],[.64,.57],[.76,.45],
+  [.81,.5],[.85,.64],[.9,.62],[.94,.56],[.98,.31])
+ if(seed===2)profile.splice(5,11,[.31,.95],[.34,.81],[.5,.82],[.54,.95],[.65,.89],
+  [.73,.81],[.77,.78],[.8,.86],[.89,.78],[.94,.65],[.98,.57])
+ const rings=profile.map(([y,r],j)=>Array.from({length:sides},(_,k)=>{
+  const a=2*Math.PI*k/sides+seed*.38
+  const shape=r*(.47+.056*Math.sin(3*a+seed)+.032*Math.cos(5*a+j*.55))
+  const height=y+.022*Math.sin(a*2+seed)+.014*Math.sin(a*3-j*.46)+.038*Math.sin(a+seed+j*.32)
+  return [shape*Math.cos(a)+.09*Math.sin(y*3+seed),height,shape*Math.sin(a)*.82+.06*y]
+ }))
+ function face(a,b,c,shade){
+  points.push(...a,...b,...c)
+  for(let i=0;i<3;i++)colors.push(shade,shade,shade)
+ }
+ for(let i=0;i<sides;i++){
+  const k=(i+1)%sides
+  for(let j=1;j<rings.length;j++){
+   const lower=rings[j-1],upper=rings[j]
+   const shade=(profile[j][1]>profile[j-1][1]?.83:1.03)+.09*Math.sin(i*4+j*2+seed)
+   face(lower[i],upper[i],upper[k],shade)
+   face(lower[i],upper[k],lower[k],shade)
+  }
+  face(rings.at(-1)[i],[.09*Math.sin(3+seed),1,.06],rings.at(-1)[k],1.1)
+  face(rings[0][k],[0,-.42,0],rings[0][i],.6)
+ }
+ const geometry=new T.BufferGeometry()
+ geometry.setAttribute('position',new T.Float32BufferAttribute(points,3))
+ geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+ geometry.computeVertexNormals()
+ return geometry
+}
+
 function buildPlateau(road,art,terrain){
  // The unpaved track widens at the ridge, with a grassy strip between the two ruts.
  const sections=[[-4,-.48],[-3,.08],[-2.2,.13],[-1.65,.08],[-1.15,.1],[-.5,.2],[.5,.2],[1.15,.1],[1.65,.08],[2.2,.13],[3,.08],[4,-.48]]
@@ -159,12 +198,12 @@ function buildPlateau(road,art,terrain){
  deck.box(0,1.08,3.74,3.2,.13,.15,wood)
  deck.box(0,.6,3.74,3.1,.07,.1,wood)
  // Wind-eroded rock shoulders at the two viewpoints.
- for(const [x,z,w,h] of [[-23097,20858,8,18],[-23087,20853,6,15],[-22606,21447,13,9]]){
-  const f=art.place(x,terrain.surface(x,z),z)
-  for(let j=0;j<5;j++){
-   const width=w*(1-j*.1)
-   f.part('stone',j*.29,h*(j*.17-.06),0,width,h*.38,width*.85,j%2?'#8f8071':'#9c8c7d',j*.36)
-  }
+ const formations=[[-23097,20858,8,18],[-23087,20853,6,15],[-22606,21447,13,9]]
+ for(const [i,[x,z,w,h]] of formations.entries()){
+  const name='outcropPlateau'+i
+  art.geometry(name,limestone(i))
+  const f=art.place(x,terrain.surface(x,z,true),z,i*.73)
+  f.part(name,0,0,0,w,h,w,i===2?'#938779':'#9e9180')
  }
 }
 export function buildHighlands(scene,art,terrain,road841,height,hasGum,guardrails){

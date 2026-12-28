@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs'
 import * as T from '../docs/three.module.min.js'
 import {ranges} from '../docs/ranges.js'
 import {seasonMaterials} from '../docs/atmosphere.js'
-import {landscape} from '../docs/landscape.js'
+import {landscape,landform} from '../docs/landscape.js'
 import {westTerrain,accessTerrain,honeyDetail} from '../docs/honeyTerrain.js'
 
 const data=new Uint8Array(readFileSync(new URL('../docs/ridges.bin',import.meta.url))).buffer
@@ -53,5 +53,40 @@ test('All western ground materials share one satellite image and retain seasonal
   assert.match(shader.vertexShader,/groundPos=.*modelMatrix/)
   assert.match(shader.fragmentShader,/texture2D\(regionMap/)
   assert.match(shader.fragmentShader,/if\(snow>0\.\)/)
+  assert.equal(shader.uniforms.grassDetail.value.colorSpace,T.SRGBColorSpace)
+  assert.equal(shader.uniforms.grassNormal.value.colorSpace,T.NoColorSpace)
+  assert.match(shader.fragmentShader,/texture2D\(forestFloor,earthUV\)/)
+  if(tile===hills){
+   assert.equal(tile.receiveShadow,true)
+   assert.match(shader.vertexShader,/slopeShape=landform/)
+   assert.equal(shader.uniforms.cliffColor,shared.cliffColor)
+   assert.equal(shader.uniforms.cliffColor.value.colorSpace,T.SRGBColorSpace)
+   assert.equal(shader.uniforms.cliffNormal.value.colorSpace,T.NoColorSpace)
+   assert.match(shader.fragmentShader,/mountainSurface\(surface\*relief/)
+   assert.match(shader.fragmentShader,/texture2D\(cliffColor,q\.zy\)/)
+   assert.match(shader.fragmentShader,/texture2D\(cliffColor,q\.xy\)/)
+  }else assert.equal(shader.uniforms.cliffColor,undefined)
  }
+})
+
+test('Survey slopes retain their heights while hollows receive more shelter than ridges',()=>{
+ const sample=height=>{
+  const g=new T.PlaneGeometry(20,20,2,2).rotateX(-Math.PI/2)
+  const p=g.attributes.position
+  for(let i=0;i<p.count;i++)p.setY(i,height(p.getX(i),p.getZ(i)))
+  g.computeVertexNormals()
+  const before=p.array.slice()
+  landform(g)
+  const shape=g.attributes.landform
+  assert.deepEqual(p.array,before)
+  assert.equal(shape.count,p.count)
+  assert.equal(shape.array.byteLength,p.count*2)
+  return [shape.getX(4),shape.getY(4)]
+ }
+ const flat=sample((x,z)=>.4*x+.2*z)
+ const hollow=sample((x,z)=>.6*Math.hypot(x,z))
+ const ridge=sample((x,z)=>-.6*Math.hypot(x,z))
+ assert.ok(Math.abs(flat[0]-.5)<.01)
+ assert.ok(hollow[0]>flat[0]&&flat[0]>ridge[0])
+ assert.ok(hollow[1]>flat[1]&&flat[1]>ridge[1])
 })

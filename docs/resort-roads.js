@@ -48,14 +48,17 @@ export const resortRoads=[
  ...resortStreets.map(([name,width,line])=>[width,name,axis(line)])
 ]
 export const resortRivers=resortWater.map(([name,width,line])=>[name,width,axis(line)])
+export function resortOutline([x,z,w,d,a]){
+ const c=Math.cos(a),s=Math.sin(a)
+ return [[-w,-d],[w,-d],[w,d],[-w,d]].flatMap(([u,v])=>[x+(u*c-v*s)/2,z+(u*s+v*c)/2])
+}
 export function addResortPlan(map){
  map.r.push(...resortRoads)
  map.w.push(...resortRivers.map(([name,,line])=>[name,line]))
  map.lake.push(...resortLakes.map(([, ,line])=>axis(line)))
- for(const [x,z,w,d,a,h] of resortHouses){
-  const c=Math.cos(a),s=Math.sin(a)
-  const outline=[[-w,-d],[w,-d],[w,d],[-w,d]].flatMap(([u,v])=>[x+(u*c-v*s)/2,z+(u*s+v*c)/2])
-  map.b.push(['private',h,Math.max(1,Math.round(h/3.1)),'osm','',outline])
+ for(const house of resortHouses){
+  const h=house[5]
+  map.b.push(['private',h,Math.max(1,Math.round(h/3.1)),'osm','',resortOutline(house)])
  }
 }
 export const resortRoutes=[

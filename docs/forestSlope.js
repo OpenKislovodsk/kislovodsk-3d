@@ -54,13 +54,9 @@ export function forestSlope(art,height,r,p,b,trees){
   }
   const low=kind===1,h=low?8.4+2.5*random():11+5.8*random()
   const width=low?4.4+random():5.3+1.45*random()
-  const bark=random()<.4?'#796951':'#594936'
-  q.cyl(0,h*.31-.36,0,low?.31:.39+random()*.21,h*.62+.84,bark)
-  for(const s of [-1,1]){
-   q.rod(0,h*.31,0,s*1.31,h*.6,s*.5,.18,bark)
-   q.part('hedge',s*1.24,h*.64,s*.45,width*.78,h*.49,width*.83,s<0?green:'#456533')
-  }
-  q.part('stone',0,h*.85,0,width*.85,h*.45,width*.88,green)
+  const species=random()<.4?'ash':'beech'
+  const radius=low?width*.53:width*.57
+  art.tree(q,species,h,radius,floor(x+z))
  }
  art.level('trees',840)
  // Signed offsets follow the direction of travel towards the pond.

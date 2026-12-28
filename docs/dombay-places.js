@@ -1,3 +1,4 @@
+import * as T from './three.module.min.js'
 import {resortHouses,resortLakes} from './resort-data.js?v=4'
 
 const {hypot,atan2,cos,sin,PI}=Math
@@ -83,30 +84,51 @@ function lakefront(art){
  art.identify(null)
 }
 
+// The two end walls meet the roof planes along the whole pitch. The
+// sides and bottom of this volume are hidden by the roof and the walls.
+function lodgeGables(){
+ const geometry=new T.BufferGeometry()
+ geometry.setAttribute('position',new T.Float32BufferAttribute([
+  -.5,0,-.5, -.5,0,.5, -.5,1,0,
+   .5,0,.5,  .5,0,-.5, .5,1,0
+ ],3))
+ geometry.setIndex([0,1,2,3,4,5])
+ geometry.computeVertexNormals()
+ return geometry
+}
+
 // Keep the surveyed footprint and storey count; give the resort streets
 // separate window bays, balconies and roof profiles at pedestrian scale.
 function lodge(art,height,[x,z,w,d,angle,h]){
- const f=art.place(x,height(x,z),z,angle)
+ const ground=height(x,z),f=art.place(x,ground,z,angle)
  const floors=Math.max(1,Math.round(h/3.1)),id=Math.floor(Math.abs(x+z))
  const wall=['#dfcdb2','#e4ded1','#b79479','#c0b39d'][id%4]
  const roof=['#364950','#98533b','#5a6565'][id%3]
- const base=Math.max(2,Math.min(12,Math.max(w,d)*.15))
+ const slope=Math.min(2.8,d*.23)
+ let base=2
+ for(const u of [-w/2,0,w/2])for(const v of [-d/2,d/2]){
+  const [a,,b]=f.world(u,0,v)
+  const level=height(a,b)
+  if(Number.isFinite(level))base=Math.max(base,ground-level+.35)
+ }
  f.box(0,(h-base)/2,0,w,h+base,d,wall)
  f.box(0,.4,0,w+.16,1.6,d+.16,stone)
+ f.part('lodgeGables',0,h,0,w,slope,d,wall)
  for(const side of [-1,1]){
-  const slope=Math.min(2.8,d*.23)
   f.box(0,h+slope/2,side*d/4,w+.9,.21,hypot(d/2,slope)+.68,roof,0,0,0,side*atan2(2*slope,d))
-  f.box(0,h+slope/2,side*d*.125,w-.08,slope,d*.25,wall)
   for(const [length,depth,rot] of [[w,d,0],[d,w,PI/2]]){
    const face=f.frame(0,0,0,rot)
    const bays=Math.max(1,Math.round(length/3.45))
    const step=length/bays
    for(let j=0;j<floors;j++){
     const y=1.55+j*3.1
-    face.box(0,j*3.1+.24,side*depth/2,length+.1,.23,.19,timber)
+    if(!j&&!rot&&side===1){
+     for(const s of [-1,1])face.box(s*(length+1.8)/4,.24,depth/2,(length-1.8)/2,.23,.19,timber)
+    }else face.box(0,j*3.1+.24,side*depth/2,length+.1,.23,.19,timber)
     for(let k=0;k<bays;k++){
      const u=step*(k+.5)-length/2
      const width=Math.min(2,step*.62)
+     if(!j&&!rot&&side===1&&Math.abs(u)<width/2+.93)continue
      face.box(u,y,side*(depth/2+.08),width,1.74,.18,glass,0,0,(j+k+id)%4!==0?-2:0)
      face.box(u,y,side*(depth/2+.2),.08,1.75,.08,'#ddd9c4')
      if(!j||rot||k%3===2)continue
@@ -116,18 +138,11 @@ function lodge(art,height,[x,z,w,d,angle,h]){
    }
   }
  }
- for(const side of [-1,1]){
-  const slope=Math.min(2.8,d*.23)
-  const end=f.frame(side*w/2,h,0,PI/2)
-  end.box(0,slope/2,0,d*.5,slope,.16,wall)
-  for(const k of [-1,1])end.box(k*d*.375,slope/4,0,d*.25,slope/2,.16,wall)
- }
- f.box(0,h+Math.min(2.8,d*.23),0,w+.94,.16,.28,roof)
+ f.box(0,h+slope,0,w+.94,.16,.28,roof)
  f.box(0,1.18,d/2+.13,1.7,2.36,.24,timber)
  f.box(0,2.55,d/2+.6,2.6,.17,1.38,roof)
  if(floors>=2){
   for(const side of [-1,1]){
-   const slope=Math.min(2.8,d*.23)
    f.box(0,h-.08,side*(d*.5+.24),w+.64,.08,.1,'#ffda88',0,0,2)
    for(const u of [-w*.5,w*.5]){
     f.rod(u,h+.08,side*(d*.5+.08),u,h+slope+.08,0,.09,'#ffebbc',2)
@@ -175,6 +190,7 @@ function futuro(art,height){
 }
 
 export function resortPlaces(art,height,stations){
+ art.geometry('lodgeGables',lodgeGables())
  futuro(art,height)
  lakefront(art)
  art.level('private',1850)

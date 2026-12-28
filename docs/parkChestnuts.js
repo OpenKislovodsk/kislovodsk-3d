@@ -32,11 +32,11 @@ export function parkChestnuts(art,height,r,p,b,trees=[]){
   const bark='#514536',green=['#425f31','#4b6d37','#55763a','#345631']
   art.level('trees',860)
   const y=7.7+random()*1.6
-  f.cyl(0,y*.42-.35,0,.66,y*.84+.73,bark)
+  f.trunk(0,y*.42-.35,0,.66,y*.84+.73,bark)
   for(let j=0;j<6;j++){
    const a=j*2.4,u=cos(a),v=sin(a),l=2.3+random()*.54,h=y+j*.47
-   f.rod(0,h*.48,0,u*l*.66,h-1.55,v*l*.66,.29,bark)
-   f.rod(u*l*.66,h-1.55,v*l*.66,u*l,h,v*l,.17,bark)
+   f.branch(0,h*.48,0,u*l*.66,h-1.55,v*l*.66,.29,bark)
+   f.branch(u*l*.66,h-1.55,v*l*.66,u*l,h,v*l,.17,bark)
    f.part('stone',u*l,h,v*l,6.3,6.1,5.76,green[j%4],a)
   }
   f.part('stone',0,y+3.15,0,7,5.74,6.8,green[2])
@@ -55,12 +55,12 @@ export function parkChestnuts(art,height,r,p,b,trees=[]){
  function woodland(f,pine){
   const y=11.5+random()*4.5,bark=pine?'#845335':'#e3dfce'
   art.level('trees',860)
-  f.cyl(0,y*.4-.36,0,pine?.39:.28,y*.8+.76,bark)
+  f.trunk(0,y*.4-.36,0,pine?.39:.28,y*.8+.76,bark)
   if(pine)f.cyl(0,y*.15,0,.413,y*.325,'#594433')
   for(let i=0;i<5;i++){
    const a=i*2.4,l=2.2-i*.31,h=y*(pine?.67+.07*i:.51+.11*i)
    const x=cos(a)*l,z=sin(a)*l
-   f.rod(0,h-1.55,0,x,h,z,.112,bark)
+   f.branch(0,h-1.55,0,x,h,z,.112,bark)
    f.part('stone',x,h+.63,z,pine?4.2:3.61,pine?2.83:5.6,3.53,
     pine?(i%2?'#365839':'#446540'):(i%2?'#64863e':'#55793b'),a)
   }

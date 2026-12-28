@@ -1125,7 +1125,7 @@ function surbVardan(studio,height){
 import {narzan,smallCascade,cranes} from './heritage.js?v=4'
 import {flowerCalendar,lermontovGrotto,lermontovEagle} from './lower-park-landmarks.js?v=352'
 import {middlePark} from './middle-park.js?v=4'
-import {boulevard} from './boulevard.js?v=351'
+import {boulevard} from './boulevard.js?v=356'
 import {staircase} from './staircase.js?v=1'
 import {restoreModel} from './model-library.js?v=13'
 import {krugozor} from './krugozor.js?v=6'
@@ -1314,7 +1314,7 @@ export function landmarks(studio,atlas,height,scene,models=new Map()){
     // Olkhovskaya Street and the rendered edge of the Olkhovka.
     const treeClear=i!==129||(k<0?j>-9&&j!==-6&&j!==-5:j>-7&&(j<-5||j>-3))
     const shrubClear=i!==129||(k<0?j>-8&&(j<-6||j>-4):treeClear)
-    if(treeClear)a.part('spire',0,5,0,i===26?6:3.53,i===26?18:11,3.7,leaf)
+    if(treeClear)studio.conifer(a,(i===26?13.9:10.4)+.55*sin(j*2.3+k),i+j*2+k)
     if(i!==90&&shrubClear)a.part('hedge',-k*2,.68,0,2.23,1.47,3.6,j%2?'#b94c5b':'#de9d42')
    }
   }else if(i===132){

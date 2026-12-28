@@ -1,7 +1,53 @@
 import * as T from './three.module.min.js'
+import {reliefNoise} from './relief-noise.js?v=206'
+import {rockMaterial} from './crags.js?v=15'
+import {canopyGeometry,canopyMaterial,treeVariation} from './canopy.js?v=503'
+import {gardenCrown,gardenMaterial} from './garden-crowns.js?v=7'
+import {architectureMaterial} from './architecture-material.js?v=5'
 import {cityParts} from './tiles.js?v=521'
 import {PackedValues} from './packed-values.js?v=1'
 const {cos,sin,PI,floor,hypot,max,min}=Math
+// Keep both ends on the original attachment points. The lower rings form
+// buttress roots, while the middle rings bend around the axis of the tree.
+function woodGeometry(branch){
+ const rings=branch?[0,.5,1]:[0,.07,.15,.47,.76,1]
+ const sides=branch?6:10
+ const g=new T.CylinderGeometry(.5,.5,1,sides,rings.length-1,true)
+ const pos=g.attributes.position,uv=g.attributes.uv
+ for(let i=0;i<pos.count;i++){
+  const t=rings[Math.round(uv.getY(i)*(rings.length-1))]
+  const angle=uv.getX(i)*2*PI
+  const root=branch?0:max(0,1-t/.16)
+  const bend=sin(t*PI)
+  const taper=branch?1.12-.48*t:1.04-.28*t
+  const width=taper+.065*sin(3*angle+4*t)+root*(.36+.22*cos(5*angle))
+  const x=pos.getX(i)*width+.14*bend
+  const z=pos.getZ(i)*width-.08*sin(t*2*PI)
+  pos.setXYZ(i,x,t-.5-root*.012,z)
+  uv.setY(i,t)
+ }
+ g.computeVertexNormals()
+ return g
+}
+
+function barkMaterial(){
+ const material=new T.MeshLambertMaterial()
+ material.onBeforeCompile=shader=>{
+  shader.uniforms.barkGrain={value:reliefNoise()}
+  shader.vertexShader='varying vec2 barkUV;\n'+shader.vertexShader.replace('#include <uv_vertex>',`
+   #include <uv_vertex>
+   barkUV=uv+vec2(instanceMatrix[3].x,instanceMatrix[3].z)*.03;
+  `)
+  shader.fragmentShader='varying vec2 barkUV; uniform sampler2D barkGrain;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+   #include <color_fragment>
+   float ridges=texture2D(barkGrain,barkUV*vec2(2.,.38)).r;
+   float cracks=texture2D(barkGrain,barkUV*vec2(5.,1.4)).r;
+   diffuseColor.rgb*=.62+.52*ridges+.24*cracks;
+  `)
+ }
+ return material
+}
+
 // Small architectural parts are batched by neighbourhood, material and level of detail.
 export function studio(scene,record,compact=false){
  const geometries={ringRoof:new T.CylinderGeometry(.18,.5,1,16),mansard:new T.CylinderGeometry(.33,.5,1,4).rotateY(PI/4).scale(1.414,1,1.414),box:new T.BoxGeometry(),cyl:new T.CylinderGeometry(.5,.5,1,16),spire:new T.ConeGeometry(.5,1,12),pyr:new T.ConeGeometry(.5,1,4).rotateY(PI/4).scale(1.414,1,1.414),orb:new T.SphereGeometry(.5,12,8),stone:new T.DodecahedronGeometry(.5,0),hedge:new T.IcosahedronGeometry(.5,0),cup:new T.CylinderGeometry(.5,.32,1,16)}
@@ -12,8 +58,17 @@ export function studio(scene,record,compact=false){
  function level(key,distance=1550){layer=key;far=distance}
  function insert(geo,matrix,col,lit,detail){
    const px=matrix[12],pz=matrix[14],size=far<=900?465:1180
+   if((geo==='trunk'||geo==='branch')&&!geometries[geo]){
+    geometries[geo]=woodGeometry(geo==='branch')
+    materials.set(geo,barkMaterial())
+   }
    if(record)return record.part(geo,geometries[geo],matrix,col,layer,far,lit,detail?.name)
    if(lit&&indoorLayers.has(layer)&&litIndex++%5)lit+=10
+   const c=new T.Color(col)
+   // Older streets use green dodecahedra for entire crowns. Keep the
+   // placement and size, and leave actual stonework and flowers alone.
+   if(geo==='stone'&&matrix[5]>2&&c.g>c.r*1.24&&c.g>c.b*1.36)geo='foliage'
+   if(geo==='hedge'&&matrix[5]>1.55&&matrix[0]**2+matrix[2]**2>2.25)geo='crown'
    let key=[geo,layer,lit,far,floor(px/size),floor(pz/size)].join('/')
    const finishPart=detail&&!lit&&(geo==='box'||geo==='orb')?detail:null
    if(finishPart)key+='/'+finishPart.name
@@ -24,7 +79,6 @@ export function studio(scene,record,compact=false){
     bucket.labels[bucket.matrices.length/16]=label
    }
    bucket.matrices.push(...matrix)
-   const c=new T.Color(col)
    if(compact)bucket.rgb.push(Math.round(c.r*255),Math.round(c.g*255),Math.round(c.b*255))
    else bucket.rgb.push(c.r,c.g,c.b)
  }
@@ -38,6 +92,14 @@ export function studio(scene,record,compact=false){
    insert(geo,tmp.matrix.elements,col,lit,detail)
   }
   const box=(...v)=>part('box',...v),cyl=(u,v,w,d,h,c,glow=0)=>part('cyl',u,v,w,d,h,d,c,0,0,glow)
+  function trunk(u,v,w,d,h,c){
+   part('trunk',u,v,w,d,h,d,c)
+  }
+  function branch(x1,y1,z1,x2,y2,z2,w,c){
+   const dx=x2-x1,dy=y2-y1,dz=z2-z1
+   part('branch',(x1+x2)/2,(y1+y2)/2,(z1+z2)/2,w,hypot(dx,dy,dz)+.015,w,c,
+    Math.atan2(dz,dx),-Math.atan2(hypot(dx,dz),dy))
+  }
   function rod(x1,y1,z1,x2,y2,z2,w,c,glow=0){
    let dx=x2-x1,dy=y2-y1,dz=z2-z1
    box((x1+x2)/2,(y1+y2)/2,(z1+z2)/2,hypot(dx,dy,dz)+.015,w,w,c,Math.atan2(dz,dx),Math.atan2(dy,hypot(dx,dz)),glow)
@@ -60,15 +122,54 @@ export function studio(scene,record,compact=false){
    const [x,top,z]=world(u,v,w)
    seats.push({x,z,top,yaw:-a})
   }
-  return {part,box,cyl,rod,frame,world,sign,seat}
+  return {part,box,cyl,rod,trunk,branch,frame,world,sign,seat}
+ }
+ // Reuse the forest geometry for the individually placed boulevard trees.
+ function conifer(p,height,seed,detail=false){
+  const kind=seed%3?'spruce':'fir'
+  const radius=height*((detail?.21:.24)+.035*sin(seed))
+  tree(p,kind,height,radius,seed,detail)
+ }
+ // Planted rows keep the surveyed foot position and the available
+ // crown width. Reuse a single mesh per species across street modules.
+ function tree(p,kind,height,radius,seed=0,detail=false){
+  const near=detail&&!compact
+  const key=near?kind+'Near':kind
+  geometries[key]??=canopyGeometry(kind,near)
+  const [x,,z]=p.world(0,0,0)
+  const variation=treeVariation(x,z,seed)
+  const aspect=((variation>>>16)&255)/255-.5
+  const lean=(variation>>>24)/255-.5
+  const width=radius*(1+.16*aspect),depth=radius*(1-.16*aspect)
+  const tint=seed%3===0?0xe3ebd6:0xffffff
+  p.part(key,0,0,0,width,height,depth,tint,seed*2.4,0,0,lean*.086)
+ }
+ function avenueTree(p,seed){
+  tree(p,seed%3?'ash':'beech',5.2+.32*sin(seed),2.14,seed,true)
+ }
+ function setWinter(winter){
+  for(const kind of ['ash','beech','birch','ashNear','beechNear','birchNear']){
+   const g=geometries[kind]
+   if(g)g.setDrawRange(0,winter?g.userData.woodCount:g.attributes.position.count)
+  }
  }
  const groups=[]
  function finish(){
   for(let {geo,layer,far,lit,finishPart,matrices,rgb,labels} of batches.values()){
    // Separate building windows from lamps even if they use the same tint.
    const indoor=indoorLayers.has(layer)
-   const key=indoor?-lit:lit
-   if(!materials.has(key))materials.set(key,new T.MeshLambertMaterial({color:0xffffff}))
+   const tree=!!geometries[geo]?.attributes.leafUV
+   const key=tree||geo==='trunk'||geo==='branch'||geo.startsWith('outcrop')||geo==='crown'||geo==='foliage'||geo==='hillsideFir'?geo:indoor&&!lit?'walls':indoor?-lit:lit
+   if((key==='crown'||key==='foliage')&&!geometries[key]){
+    geometries[key]=gardenCrown(key==='foliage'?1:2)
+    materials.set(key,gardenMaterial())
+   }
+   if(tree&&!materials.has(key))materials.set(key,canopyMaterial())
+   if(geo.startsWith('outcrop')&&!materials.has(key))materials.set(key,rockMaterial())
+   if(!materials.has(key)){
+    const surface=new T.MeshLambertMaterial({color:0xffffff,vertexColors:!!geometries[geo].attributes.color})
+    materials.set(key,key==='walls'?architectureMaterial(surface):surface)
+   }
    let surface=materials.get(key)
    if(finishPart){surface=surface.clone();finishPart(surface,geo)}
    const m=new T.InstancedMesh(geometries[geo],surface,matrices.length/16)
@@ -81,7 +182,7 @@ export function studio(scene,record,compact=false){
    }
    if(geo==='box'&&indoorLayers.has(layer))m.userData.buildingParts=true
    if(labels)m.userData.labels=labels
-   m.castShadow=far>900&&layer!=='water'&&!lit;m.receiveShadow=true;m.computeBoundingSphere()
+   m.castShadow=(far>900||layer==='trees')&&layer!=='water'&&!lit;m.receiveShadow=true;m.computeBoundingSphere()
    const parts=cityParts(m)
    for(const part of parts){part.userData.staticCity=true;part.matrixAutoUpdate=false;scene.add(part)}
    groups.push({parts,layer,far,bounds:m.boundingSphere})
@@ -90,7 +191,7 @@ export function studio(scene,record,compact=false){
  }
  function update(x,z,d,on,night,buildingLight,late,range=1){
   const show={other:on.houses&&on.other,redEagle:on.redEagle!==false,bronzeEagle:on.bronzeEagle!==false,land:true,water:true,trees:on.trees,lamps:on.lights,apart:on.houses&&on.apart,private:on.houses&&on.private,spa:on.houses&&on.spa,hotel:on.houses&&on.hotel,public:on.houses&&on.public}
-  for(let [key,m] of materials)if(key){
+  for(let [key,m] of materials)if(typeof key==='number'&&key){
    const warm=Math.abs(key)%10===2
    m.emissive.set(warm?'#ffcd70':'#ffe6b4')
    m.emissiveIntensity=(key<0?buildingLight:night)*(key<-10?1-late:1)*(warm?1.5:.85)
@@ -111,7 +212,10 @@ export function studio(scene,record,compact=false){
    m.material.needsUpdate=true
   }
  }
- return {place,level,finish,update,insert,seats,identify(name){label=name},
-  geometry(name,shape){geometries[name]=shape}
+ return {place,level,conifer,tree,avenueTree,setWinter,finish,update,insert,seats,identify(name){label=name},
+  geometry(name,shape,material){
+   geometries[name]=shape
+   if(material)materials.set(name,material)
+  }
  }
 }

@@ -113,9 +113,10 @@ export function seasonMaterials(scene,surfaces,hills,complex,carGroup,near,regio
  scene.traverse(m=>{
   if(!m.isMesh||!m.material.isMeshLambertMaterial||m.parent===carGroup||visited.has(m.material))return
   const mat=m.material,terrain=surfaces.includes(m),far=m===hills||regional.includes(m),plaza=m.parent===complex.house
+  const canopy=mat.userData.crown===true||!!m.geometry.attributes.leafUV
   visited.add(mat)
   const before=mat.onBeforeCompile,prior=mat.customProgramCacheKey()
-  mat.customProgramCacheKey=()=>prior+'season'+[terrain,far,plaza,m===near].join(',')
+  mat.customProgramCacheKey=()=>prior+'season'+[terrain,far,plaza,m===near,canopy].join(',')
   mat.onBeforeCompile=(s,r)=>{
    before.call(mat,s,r)
    s.uniforms.natural=natural
@@ -176,9 +177,29 @@ export function seasonMaterials(scene,surfaces,hills,complex,carGroup,near,regio
      vec3 frost=vec3(.82,.89,.96)*(reflectedLight.indirectDiffuse+reflectedLight.directDiffuse)/max(tone,vec3(.00001));
      `:`
      float mask=max(smoothstep(.32,.85,up),foliage*clamp(.42+up,.0,1.));
+     ${canopy?`
+     // A crown is porous. Keep shaded needles and bare twigs visible.
+     float needle=smoothstep(.01,.085,tone.g-tone.r);
+     float drift=sin(dot(groundPos.xz,vec2(1.84,.92))+groundPos.y*.64)*.12;
+     mask*=clamp(.12+needle*(.54+drift),.07,.74);
+     `:''}
      vec3 frost=vec3(.81,.9,1.)*reflectedLight.indirectDiffuse/max(tone,vec3(.03));
      frost+=vec3(.93,.95,1.)*reflectedLight.directDiffuse/max(tone,vec3(.03));
      `}
+     ${terrain||far?`
+     // In shade the snow still has wind-packed ridges and a granular crust.
+     // Fade the smallest details first to avoid shimmer in motion.
+     vec2 driftUV=groundPos.xz+groundPos.y*vec2(.19,-.36);
+     float wind=sin(dot(driftUV,vec2(.71,.29))+sin(driftUV.y*.63));
+     float drift=sin(dot(driftUV,vec2(.46,-.83))+wind)*.5+.5;
+     vec3 crystal=fract(vec3(floor(driftUV*8.).xyx)*vec3(.1031,.103,.0973));
+     crystal+=dot(crystal,crystal.yzx+33.33);
+     float flakes=fract((crystal.x+crystal.y)*crystal.z)-.5;
+     float snowRange=length(vViewPosition);
+     float crust=(1.-smoothstep(7.,33.,snowRange))*.14*flakes;
+     float relief=(1.-smoothstep(38.,185.,snowRange))*(.1*(drift-.5)+.045*wind);
+     frost*=1.+(crust+relief)*natural;
+     `:''}
      outgoingLight=mix(outgoingLight,frost,snow*clamp(mask,0.,.925));
     }
     ${plaza?`

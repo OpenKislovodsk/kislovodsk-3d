@@ -1,7 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {Group,Vector3} from '../docs/three.module.min.js'
+import {Group,Vector3,ShaderLib} from '../docs/three.module.min.js'
+import {slopeLife} from '../docs/slope-life.js'
+import {roadAt} from '../docs/jily.js?v=35'
+import {resortPlantBlocked} from '../docs/resort-life.js'
+import {resortPlaces} from '../docs/dombay-places.js'
+import {studio} from '../docs/studio.js'
 import {resortTerrain} from '../docs/resort-terrain.js'
 import {elbrusTerrain} from '../docs/elbrus.js'
 import {runs} from '../docs/elbrus-life.js'
@@ -54,3 +59,174 @@ for(const [name,height,sites] of [
   assert.equal(visible().length,0)
  })
 }
+
+test('The shared planting clearance excludes rotated houses and river banks in Dombay',()=>{
+ assert.equal(resortPlantBlocked(-87797.2,67764.8),true)
+ assert.equal(resortPlantBlocked(-87635.5,67604.3),true)
+ assert.equal(resortPlantBlocked(-87502,68002),true)
+ assert.equal(resortPlantBlocked(-87961,67480),true)
+ assert.equal(resortPlantBlocked(-87961,67440),false)
+})
+
+test('Slope trees keep one rooted instance per site and snow clears in spring',()=>{
+ const root=new Group(),update=slopeLife(root,ground,false)
+ const cam={position:new Vector3(-87961,757,67480)}
+ update(cam,'summer',true)
+ const trees=root.children[0],{position,normal,color}=trees.geometry.attributes
+ assert.ok(trees.count>0&&trees.count<=19**2)
+ assert.ok(trees.geometry.index.count>100*3)
+ const summer=color.array.slice()
+ const matrices=trees.instanceMatrix.array.slice(0,16*trees.count)
+ for(let i=0;i<matrices.length;i+=16){
+  const [x,y,z]=matrices.slice(i+12,i+15)
+  assert.ok(Math.abs(ground(x,z)-y)<.05)
+  assert.equal(resortPlantBlocked(x,z),false)
+ }
+ update(cam,'winter',true)
+ assert.deepEqual(trees.instanceMatrix.array.slice(0,matrices.length),matrices)
+ let dusted=0
+ for(let i=0;i<color.count;i++){
+  if(normal.getY(i)>.3&&position.getY(i)>=.28){
+   assert.ok(color.getX(i)>summer[3*i])
+   dusted++
+  }else assert.equal(color.getX(i),summer[3*i])
+ }
+ assert.ok(dusted>0)
+ update(cam,'spring',true)
+ assert.deepEqual(color.array,summer)
+ update(cam,'spring',false)
+ assert.ok(root.children.every(mesh=>!mesh.visible))
+})
+
+test('Mountain undergrowth follows the terrain, clears roads and returns after winter',()=>{
+ const root=new Group(),update=slopeLife(root,ground,false)
+ const cam={position:new Vector3(-87961,757,67480)}
+ update(cam,'summer',true,5)
+ const [,shrubs,flowers,grass]=root.children
+ assert.ok(shrubs.geometry.attributes.uv&&shrubs.material.map)
+ const petals=flowers.geometry.attributes.position
+ assert.ok(petals.getY(1)<0&&petals.getY(3)>.8)
+ assert.equal(flowers.geometry.index.count,42)
+ assert.ok(flowers.geometry.attributes.color.getY(1)>flowers.geometry.attributes.color.getX(1))
+ assert.ok(grass.count>100&&grass.count<=grass.instanceMatrix.count)
+ const mask=grass.material.map.image
+ for(let i=0;i<mask.width;i++)assert.equal(mask.data[i*4+3],0)
+ assert.ok(mask.data.some((v,i)=>i%4===3&&v>225))
+ const shader={uniforms:{},vertexShader:'#include <begin_vertex>',fragmentShader:'#include <normal_fragment_begin>'}
+ grass.material.onBeforeCompile(shader)
+ assert.match(shader.fragmentShader,/normal\*faceDirection/)
+ assert.equal(shader.uniforms.meadowTime.value,5)
+ for(const mesh of [shrubs,flowers,grass]){
+  assert.ok(mesh.visible)
+  const data=mesh.instanceMatrix.array
+  for(let i=0;i<mesh.count;i++){
+   const [x,y,z]=data.subarray(16*i+12,16*i+15)
+   assert.ok(Math.abs(y-ground(x,z))<.05)
+   assert.equal(resortPlantBlocked(x,z),false)
+   assert.equal(roadAt(x,z,7.9,true),undefined)
+  }
+ }
+ const patches=grass.instanceMatrix.array.slice(0,grass.count*16)
+ const summer=grass.instanceColor.array.slice(0,grass.count*3)
+ update(cam,'winter',true)
+ assert.ok(!grass.visible&&!flowers.visible&&shrubs.visible)
+ update(cam,'fall',true)
+ assert.ok(grass.visible&&!flowers.visible)
+ assert.notDeepEqual(grass.instanceColor.array.slice(0,grass.count*3),summer)
+ update(cam,'spring',true)
+ assert.ok(grass.visible&&flowers.visible)
+ update(cam,'summer',true,8)
+ assert.deepEqual(grass.instanceMatrix.array.slice(0,grass.count*16),patches)
+ assert.deepEqual(grass.instanceColor.array.slice(0,grass.count*3),summer)
+ assert.equal(shader.uniforms.meadowTime.value,8)
+ cam.position.y+=200
+ update(cam,'summer',true)
+ assert.ok(!grass.visible&&shrubs.visible)
+ cam.position.y-=200
+ update(cam,'summer',true)
+ assert.ok(grass.visible)
+ update(cam,'summer',false)
+ assert.ok(root.children.every(mesh=>!mesh.visible))
+})
+
+test('Meadow and shrub cutouts keep translucent margins and light both sides',()=>{
+ const root=new Group()
+ slopeLife(root,ground,false)
+ const [,shrubs,,grass]=root.children
+ for(const mesh of [shrubs,grass]){
+  const {data,width,height}=mesh.material.map.image
+  assert.equal(width,256)
+  assert.equal(height,256)
+  let edges=0,greens=0
+  for(let i=0;i<data.length;i+=4){
+   if(data[i+3]>0&&data[i+3]<255)edges++
+   if(data[i+3]===255&&data[i+1]>data[i+2])greens++
+  }
+  assert.ok(edges>100&&greens>100)
+  const shader={...ShaderLib.lambert,uniforms:{}}
+  mesh.material.onBeforeCompile(shader)
+  assert.match(shader.fragmentShader,/skyward/)
+  assert.match(shader.fragmentShader,/reflectedLight.indirectDiffuse/)
+ }
+ const {position,uv}=grass.geometry.attributes
+ assert.ok(uv.array.some(v=>v>.4&&v<.5))
+ assert.ok(position.getY(0)<0)
+ assert.ok(position.getY(2)>0&&position.getY(4)>position.getY(2))
+ assert.equal(grass.geometry.index.count,36)
+})
+
+test('Meadow clumps fill the foreground, follow the slope and stay within both budgets',()=>{
+ const x=-87802,z=67529
+ for(const mobile of [true,false]){
+  const root=new Group(),update=slopeLife(root,ground,mobile)
+  const cam={position:new Vector3(x,ground(x,z)+2,z)}
+  update(cam,'summer',true)
+  const [,shrubs,,grass]=root.children
+  const {tuftReach}=grass.geometry.attributes
+  assert.equal(grass.instanceMatrix.count,mobile?1150:3400)
+  assert.ok(grass.count<=grass.instanceMatrix.count)
+  assert.ok(shrubs.count<=shrubs.instanceMatrix.count)
+  const matrix=grass.instanceMatrix.array
+  const bands=new Set()
+  let foreground=0,tilted=0
+  for(let i=0;i<grass.count;i++){
+   const j=i*16
+   const [u,v,w]=matrix.subarray(j+12,j+15)
+   const distance=Math.hypot(u-x,w-z)
+   if(distance<12)foreground++
+   if(Math.abs(matrix[j+1])+Math.abs(matrix[j+9])>.01)tilted++
+   bands.add(tuftReach.getX(i))
+   assert.ok(Math.abs(v-ground(u,w))<.05)
+   assert.ok(!resortPlantBlocked(u,w)&&!roadAt(u,w,7.9,true))
+  }
+  assert.equal(bands.size,3)
+  assert.ok(foreground>55&&tilted>0)
+  const near=matrix.slice(0,grass.count*16)
+  cam.position.x+=24
+  update(cam,'summer',true)
+  cam.position.x=x
+  update(cam,'summer',true)
+  assert.deepEqual(matrix.slice(0,grass.count*16),near)
+ }
+})
+
+test('Lodge gables cover the roof pitch and face outwards on both ends',()=>{
+ const root=new Group()
+ const gables=[]
+ const art=studio(root,{sign(){},part(name,geometry,matrix){
+  if(name==='lodgeGables')gables.push({geometry,matrix:matrix.slice()})
+ }})
+ resortPlaces(art,ground,[])
+ assert.ok(gables.length>0)
+ const {geometry}=gables[0]
+ const {position,normal}=geometry.attributes
+ assert.equal(geometry.index.count,6)
+ for(let i=0;i<position.count;i++){
+  assert.equal(normal.getX(i),Math.sign(position.getX(i)))
+  assert.equal(position.getY(i),1-2*Math.abs(position.getZ(i)))
+ }
+ for(const {matrix} of gables){
+  const depth=Math.hypot(matrix[8],matrix[10])
+  assert.ok(Math.abs(matrix[5]-Math.min(2.8,depth*.23))<.001)
+ }
+})

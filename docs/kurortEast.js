@@ -86,8 +86,7 @@ function oldHouse(art,height){
  art.level('trees',660)
  for(const v of [-415,-374]){
   const tree=art.place(-234,terrainSurface(height,-234,v),v)
-  tree.cyl(0,2.1,0,.38,4.25,'#674e34')
-  for(let k=0;k<11;k++)tree.part('spire',0,4+k*.81,0,7.1-k*.57,5.1-k*.28,7.1-k*.57,k%2?'#35594c':'#34544b')
+  art.conifer(tree,13.25,v+416,true)
  }
  art.level('public',1300)
 }
