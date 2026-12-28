@@ -119,18 +119,42 @@ function pane(p,x,y,z,w,h,frame,tint,mullions){
  for(let i=1;i<mullions;i++)p.box(x+w*(i/mullions-.5),y,z+.14,.065,h,.062,frame)
  p.box(x,y+h*.26,z+.14,w,.055,.06,frame)
 }
-function entrance(p,x,width,number){
+function entrance(p,x,width,number,ground){
  p.box(x,1.21,.21,1.64,2.48,.4,dark)
  p.box(x,1.44,.45,1.28,1.65,.12,glass[1])
  p.box(x,1.25,.54,.09,2.29,.08,stone)
  p.box(x,2.66,.79,width,.18,1.76,'#7d7971')
  p.sign(x+1.06,2.05,.3,1,.52,number,white,'#304760',true)
- for(let i=0;i<3;i++)p.box(x,.17-i*.1,.45+i*.38,width,.34,.4,stone)
+ if(!ground){
+  for(let i=0;i<3;i++)p.box(x,.17-i*.1,.45+i*.38,width,.34,.4,stone)
+  return
+ }
+ // Each landing starts at the same floor level. Find the first tread
+ // that reaches the slope, rather than extending a fixed flight into air.
+ const landing=.32,depth=.29,span=2.18
+ p.box(x,landing-.14,.63,span,.28,1.28,stone)
+ let count=0
+ for(let i=1;i<=24;i++){
+  const z=1.26+(i-.5)*depth,y=landing-i*.16
+  const [u,base,v]=p.world(x,0,z)
+  if(y<=ground(u,v)-base)break
+  p.box(x,y-.14,z,span,.28,depth+.01,stone)
+  p.box(x,y-.025,z,span+.02,.05,depth+.025,'#c7c5bd')
+  count=i
+ }
+ if(count<3)return
+ for(const side of [-1,1]){
+  const u=x+side*(span/2-.08)
+  p.rod(u,landing+.92,.13,u,landing+.92,1.26,.052,dark)
+  p.rod(u,landing+.92,1.26,u,landing+.92-count*.16,1.26+count*depth,.052,dark)
+  for(let i=0;i<=count;i++)p.box(u,landing+.46-i*.16,1.26+i*depth,.037,.96,.037,dark)
+  p.box(u,landing+.46,.2,.037,.96,.037,dark)
+ }
 }
 // Параметры подъездов на Победы 18, 20 и 22. Привязка к длинной грани
 // двора и равный шаг между лестничными клетками рассчитаны по контуру.
 const pobedyEntrances={1799:4,1800:1,1801:6}
-export function addressFront(art,id,row,base,top){
+export function addressFront(art,id,row,base,top,ground){
  const {floors,balcony,edges,repeat,roof}=addressStyles.get(id)
  const ring=row[5],h=top-base,step=h/floors,faces=new Set()
  const tower=id===2487,star=id===3171,panels=id===2787||id===2788||id===2459
@@ -147,6 +171,16 @@ export function addressFront(art,id,row,base,top){
   p.box(0,h+.17,0,length+.15,.37,.35,roof)
   p.box(0,h-.16,.05,length+.1,.16,.32,white)
   p.box(0,.14,.06,length,1.21,.18,star?'#66504b':'#978e83')
+  if(id===127&&ground){
+   // Extend the visible plinth between ground and the first floor.
+   const segments=Math.ceil(length/2)
+   for(let i=0;i<segments;i++){
+    const t=length/segments,x=(i+.5)*t-length/2
+    const [u,y,v]=p.world(x,0,.07)
+    const drop=y-ground(u,v)+.22
+    if(drop>0)p.box(x,-drop/2,.06,t+.012,drop,.18,'#978e83')
+   }
+  }
   if(star||tower)p.box(0,step*.53,.08,length,step-.3,.2,star?'#946a58':'#754838')
   if(length<2.4)continue
   const bays=Math.max(1,Math.round(length/(star?3.24:3.55))),pitch=length/bays
@@ -228,7 +262,7 @@ export function addressFront(art,id,row,base,top){
    if(loggia||stair)p.box(u,h/2,.06,pitch-.06,h,.11,stair?'#aca9a3':accent)
    if(loft)p.box(u-pitch/2,(h+step*2)/2,.17,.48,h-step*2,.38,balcony)
    if(star)p.box(u-pitch/2,h/2,.12,.13,h,.26,'#977065')
-   if(stair)entrance(p,u,pitch,row[4].split(' ').at(-1))
+   if(stair)entrance(p,u,pitch,row[4].split(' ').at(-1),id===127?ground:null)
    for(let k=0;k<floors;k++){
     const y=k*step,color=glass[(c*3+k+edge)%4]
     if(k===0&&stair)continue

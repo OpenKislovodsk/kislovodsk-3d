@@ -1,5 +1,9 @@
 import {minutkaName,minutkaCenter,minutkaAlias} from './minutka.js?v=1'
 import {churches} from './churches.js?v=5'
+import {bashkirName,gymSite,kozlikha} from './bashkir-route.js?v=1'
+import {lakeScience,lakeWorkout,lakeParking} from './old-lake-plan.js?v=4'
+import {upperLakeEntry,lakeRopePark} from './old-lake-rim.js?v=1'
+import {zipStart,zipEnd} from './old-lake-zipline.js?v=2'
 import {resortViews} from './resortViews.js?v=1'
 import {groceryName,museumSquareName} from './mira-quarter.js?v=2'
 import {ikarusLabel,ikarusView} from './ikarus.js?v=2'
@@ -207,6 +211,17 @@ export function register(city,places){
  Object.assign(circus,{r:107,a:-1.81,p:.34,alias:'Кисловодский государственный цирк имени Г. М. Трахтенберга'})
  locate('pineSteps','400 ступеней · Сосновая горка',161,800,'sight',206,.36,'Лестница гора Сосновая',2,1.2)
  locate('pineView','Смотровая площадка · Сосновая горка',291,857,'sight',54,-.9,'Гора Сосновая',5,.38)
+ locate('bashkirCircle',bashkirName,...gymSite,'sight',31,1.22,'Беговая трасса Котовского спортплощадка',1.8,.28,
+  places.findIndex(([name])=>name==='Башкирский Круг'))
+ locate('kozlikha','Вид с Козлихи',...kozlikha,'sight',19,2.14,'Козлиха Козья гора Башкирский круг',1,.15)
+ locate('lakeScience','Научная площадка · Старое озеро',...lakeScience,'sight',31,1.58,'Морской бой Крестики-нолики',2,.35)
+ locate('lakeWorkout','Воркаут · Старое озеро',...lakeWorkout,'sight',35,-.67,'Спортплощадка Старое озеро турники',2,.34)
+ locate('lakeParking','Парковка у центральной аллеи · Старое озеро',...lakeParking,'pin',77,-1.23,'Прямая улица подъезд парковка Старое озеро',0,.75)
+ locate('lakeUpperGate','Верхний вход · Старое озеро',...upperLakeEntry,'sight',44,.43,'Арка вход со стороны Комсомольского парка',4,.24)
+ locate('lakeRopes','Верёвочный парк Harizma',...lakeRopePark,'sight',78,.68,'Старое озеро верёвочный городок Харизма',6,.55,
+  places.findIndex(([name])=>name==='Верёвочный парк Harizma'))
+ locate('lakeZipTop','Зиплайн Harizma · верхняя станция',...zipStart,'sight',48,-.95,'Старое озеро Гастелло старт подъём',4,.58)
+ locate('lakeZipBottom','Зиплайн Harizma · станция у дамбы',...zipEnd,'sight',61,2.18,'Старое озеро Харизма финиш',4,.72)
  locate('teaHouse','Чайный домик',405,671,'food',42,.785,'Сосновая горка кафе',8,.46)
  locate('cityhall','Администрация города Кисловодска',-211,-1376,'sight',110,1.31,'мэрия администрация Кисловодска',20)
  locate('upper','Верхняя олимпийская база',3409,340,'sight',765,-.78,'Олимпийский комплекс Юг Спорт Вершина 1240',22,.8)

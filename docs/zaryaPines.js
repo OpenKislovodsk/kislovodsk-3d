@@ -49,33 +49,11 @@ export function zaryaPines(art,height,r,p,b,trees){
    q.part('hedge',0,.72,0,2.88,2.1,2.75,rand()<.5?'#59732f':'#426330')
    return
   }
-  if(spruce){
-   const h=14+rand()*5
-   q.cyl(0,h*.41-.3,0,.5,h*.82+.7,'#634d3a')
-   for(let i=0;i<8;i++){
-    const d=5.1-i*.515
-    q.part('spire',0,h*(.18+i*.096),0,d,h*.296,d,i%2?'#42675e':'#386160',i)
-   }
-  }else if(kind==='pine'){
-   const h=15+rand()*7
-   q.cyl(0,h*.42-.35,0,.38+rand()*.15,h*.84+.75,'#a0633f')
-   q.cyl(0,h*.167-.32,0,.56,h*.334+.73,'#6a4a35')
-   for(const s of [-1,1]){
-    q.rod(0,h*.59,0,s*1.61,h*.8,s*.55,.23,'#956142')
-    q.part('hedge',s*1.64,h*(.76+rand()*.09),s*.55,4.54,4.2,5.88,s<0?'#395b37':'#456734')
-   }
-   q.part('stone',0,h*.917,0,5.38,4.57,5.94,'#587444')
-  }else{
-   const h=kind==='low'?9.6+rand()*1.6:10.6+rand()*4.3,birch=kind==='birch'
-   const bark=birch?'#d8d4bc':'#69543f'
-   q.cyl(0,h*.33-.28,0,birch?.31:.47,h*.66+.65,bark)
-   if(birch)for(let i=0;i<4;i++)q.cyl(0,.7+i*1.19+rand()*.4,0,.325,.12,'#635e50')
-   for(const s of [-1,1]){
-    q.rod(0,h*.28,0,s*1.29,h*.62,0,.2,bark)
-    q.part('hedge',s*1.38,h*.65,0,5.12,h*.54,5.81,s>0?'#537332':'#496828')
-   }
-   q.part('stone',0,h*.84,0,5.67,h*.5,5.8,birch?'#799b49':'#61873f')
-  }
+  const pine=kind==='pine',birch=kind==='birch'
+  const h=spruce?14+rand()*5:pine?15+rand()*7:kind==='low'?9.6+rand()*1.6:10.6+rand()*4.3
+  const species=spruce?'spruce':pine?'pine':birch?'birch':Math.floor(x+z)%2?'beech':'ash'
+  const radius=spruce?2.55:pine?3.15:2.85
+  art.tree(q,species,h,radius,Math.floor(x+z))
  }
  art.level('trees',880)
  for(let x=1535;x<1582;x+=6.2)plant(x,1655-(x-1535)*.205,'spruce')

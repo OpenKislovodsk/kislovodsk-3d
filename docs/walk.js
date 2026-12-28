@@ -161,12 +161,22 @@ export function walk({camera,blocked,ride=()=>null,startCar,blockedOnFoot=blocke
     return true
    }
    // Search outward from the map focus, including when it lies inside a building.
+   const freeRide=ride()?.offRoad
+   const rearX=Math.sin(view.yaw),rearZ=Math.cos(view.yaw)
    for(let r=0;r<=250;r++){
     const count=Math.max(1,Math.ceil(2*Math.PI*r))
     for(let i=0;i<count;i++){
      const angle=i*2*Math.PI/count
      const X=view.X+r*Math.sin(angle),Z=view.Z+r*Math.cos(angle)
      if(inMap(X,Z)&&!blockedOnFoot(X,Z,terrain(X,Z))){
+      // Leave space behind the rider for the chase camera and ahead for takeoff.
+      if(freeRide){
+       let clear=true
+       for(let d=-2;d<=6;d++){
+        if(blocked.camera?.(X+rearX*d,Z+rearZ*d)){clear=false;break}
+       }
+       if(!clear)continue
+      }
       feet=terrain(X,Z)
       camera.write({...view,X,Z,pitch:0,dist:60})
       return true

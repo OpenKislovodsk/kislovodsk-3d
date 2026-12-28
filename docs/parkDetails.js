@@ -330,15 +330,13 @@ export function parkPlantings(art,height){
   for(const x of [-265.8,-256.2]){
    const z=frogZ+side*17
    const tree=art.place(x,height(x,z),z)
-   tree.cyl(0,1.27,0,.19,2.6,'#745438')
-   tree.part('orb',0,3.04,0,2.3,2.38,2.24,'#456b33')
-   for(let j=0;j<7;j++)tree.part('hedge',.72*cos(j),3.3,.67*sin(j),1.23,1.19,1.24,'#527b38')
+   art.tree(tree,'beech',4.4,1.48,Math.floor(x+z),true)
   }
   for(let j=0;j<5;j++){
    const x=-256+j*.88,z=frogZ+side*6.14
    const p=art.place(x,height(x,z),z)
-   p.part('hedge',0,.32,0,.92,.78,1.04,j%2?'#617c3d':'#517236')
-   for(let i=0;i<5;i++)p.part('orb',.3*sin(i),.69,.35*cos(i),.26,.19,.28,petals[(j+i)%4])
+   p.part('parkShrub',0,.32,0,.92,.78,1.04,j%2?'#617c3d':'#517236')
+   for(let i=0;i<5;i++)p.part('shrubFlower',.27*sin(i),.62,.29*cos(i),.21,.19,.22,petals[(j+i)%4],i,.32)
   }
  }
 }

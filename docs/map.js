@@ -13,6 +13,8 @@ import {observatoryRoads,observatoryBuildings} from './observatory-data.js?v=1'
 import {viewpointTrack} from './shadzhatmaz.js?v=1'
 import {gumStreams} from './gum-water.js?v=1'
 import {gorgeMap,registerGorges} from './gorges.js?v=6'
+import {makeLakeCircuit,prepareLakeWater,lakeRunName} from './old-lake-rim.js?v=1'
+import {oldLakeRun} from './old-lake-plan.js?v=4'
 import {castleWater} from './castleGorge.js?v=2'
 import {birchChannel} from './birchWalk.js?v=2'
 import {yanChannel} from './yanovsky.js?v=2'
@@ -28,7 +30,7 @@ import {t,language,distance} from './language.js?v=12'
 import {northPins} from './industrial.js?v=5'
 import {prepareDistrict,districtPins} from './district-fronts.js?v=9'
 import {sedloDuplicates} from './sedlogorskaya.js?v=2'
-import {prepareAddresses} from './address-buildings.js?v=11'
+import {prepareAddresses} from './address-buildings.js?v=12'
 import {registerChurches} from './churches.js?v=5'
 import {loadBuildingCoverage,applyBuildingCoverage} from './building-coverage.js?v=1'
 import {addFlatBlocks} from './city-corrections.js?v=207'
@@ -339,7 +341,8 @@ function draw(){
  function stroke(o,color,width){c.strokeStyle=color;c.lineWidth=width;c.stroke(o.path)}
  c.fillStyle='#7dc6d8';for(let o of local('lake'))c.fill(o.path)
  for(let o of local('w'))stroke(o,'#77c3d6',Math.max(2/S,8))
- for(let o of paths)if(S>.16||/ущелье|Медовые водопады/i.test(o.name))stroke(o,'#fffae7',Math.max(1/S,o.v))
+ for(let o of paths)if(S>.16||o.name===lakeRunName||/ущелье|Медовые водопады/i.test(o.name))
+  stroke(o,o.name===lakeRunName?'#ad5854':'#fffae7',Math.max(1/S,o.v))
  for(let o of local('t')){stroke(o,'#989c94',4);c.setLineDash([6,6]);stroke(o,'#fffced',2);c.setLineDash([])}
  for(let o of roads)stroke(o,'#d4cdb9',o.v*1.35+2/S)
  for(let o of roads)stroke(o,'#fffffb',o.v*1.35+0.6/S)
@@ -437,6 +440,8 @@ Promise.all([...base,loadBuildingCoverage(),loadHouseAddresses()]).then(([raw,p,
  yanChannel(raw)
  castleWater(raw)
  gorgeMap(raw,honey)
+ prepareLakeWater(raw)
+ raw.p.push(makeLakeCircuit(oldLakeRun[2],raw.p[2934][2]))
  raw.w.push(...honey.rivers.map(line=>['Аликоновка',line.flat()]),...gumStreams.map(([name,,line])=>[name,line]))
  addRailPlan(raw)
  raw.r.push(...roadLabels)

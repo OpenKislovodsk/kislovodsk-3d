@@ -69,10 +69,10 @@ export function pikStreet(art,height,r,p,b,lamps=[]){
   for(let n=start;n<end;n+=4.84+.8*cos(n)){
    const f=place(id,n,d+.57*sin(n)),birch=d>0&&n>425&&n<579&&cos(n)>.1
    const h=8.13+1.76*sin(n),bark=birch?'#e2ded0':'#635240'
-   f.cyl(0,2.6,0,.34,6.48,bark)
+   f.trunk(0,2.6,0,.34,6.48,bark)
    if(birch)for(let k=0;k<8;k++)f.box(.14*cos(k),k*.59+.32,-.124,.16,.09,.114,'#524c45')
    for(const j of [-1,0,1]){
-    f.rod(0,3.23,0,1.41*j,h*.78,sin(n+j),.14,bark)
+    f.branch(0,3.23,0,1.41*j,h*.78,sin(n+j),.14,bark)
     f.part('stone',1.41*j,h-.83*j*j,sin(n+j),5.2,6.94,6.42,j===0?'#608647':birch?'#6e9137':'#476b35',n+j)
    }
    if(d>0||n>516)f.part('hedge',0,.64,0,5.8,2.48+cos(n),3.1,'#577739',n)

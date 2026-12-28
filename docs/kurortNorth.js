@@ -115,16 +115,12 @@ export function kurortNorth(art,height){
  for(const s of [-1,1]){
   for(const n of [465,489,512,536,560])bench(at(n,12.55*s,s>0?PI:0))
   for(const n of [461,481,509,522,544,558])lamp(at(n,12.5*s))
+  art.level('trees',720)
   for(const n of trunks){
    const p=at(n,12.98*s)
-   p.cyl(0,1.5,0,.26,3.2,'#624d37')
-   for(let j=0;j<6;j++){
-    const a=j*PI/3,x=cos(a)*.81,z=sin(a)*.81
-    p.rod(0,1.87,0,x,3,z,.084,'#624d37')
-    p.part('hedge',x,3.52+.2*sin(n+j),z,2.28,2.85,2.19,j%2?'#547a2d':'#628a38')
-   }
-   p.part('hedge',0,4.45,0,2.63,1.97,2.65,'#74993f')
+   art.avenueTree(p,n+s)
   }
+  art.level('land',630)
  }
  art.level('land',480)
  for(const [a,b] of beds){

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import * as T from '../docs/three.module.min.js'
 import {plaza} from '../docs/plaza.js'
+import {beds,parterreRadius} from '../docs/parterre.js'
 import {clearance} from '../docs/clearance.js'
 import {timeCar} from '../docs/dmc-flight.js'
 
@@ -47,6 +48,23 @@ for(let i=0;i<70;i++){
  assert.ok(Math.abs(pavingAt(x,40.3)-y)<.17,'foot height within one riser')
  lastY=y
 }
+const trees=scene.children[0].children.find(group=>group.children.some(m=>m.geometry?.attributes.leafUV))
+assert.ok(trees.children.some(m=>m.geometry?.userData.woodCount&&m.geometry.attributes.leafUV))
+assert.ok(trees.children.some(m=>m.material?.userData.crown))
+const turf=scene.getObjectByName('Газоны Плаза')
+assert.ok(turf.count>1000)
+const lawns=[[51,31,16,13],[78,27,8,23],[46,6.3,25,8],[77,5,11,5]]
+const grassPoint=new T.Vector3(),triangles=beds(parterreRadius)
+for(let i=0;i<turf.count;i++){
+ grassPoint.fromArray(turf.instanceMatrix.array,i*16+12)
+ assert.ok(lawns.some(([x,z,w,d])=>Math.abs(grassPoint.x-x)<w/2-.4&&Math.abs(grassPoint.z-z)<d/2-.4))
+ assert.ok(triangles.every(tri=>tri.some(p=>
+  ((grassPoint.x-51)*p.x+(grassPoint.z-31)*p.y)/parterreRadius+parterreRadius/2<=-.55)))
+ assert.ok(Math.abs(grassPoint.y-.53)<.01)
+ const world=resort.site.localToWorld(grassPoint)
+ assert.ok(resort.courtyardAt(world.x,world.z))
+}
+assert.equal(resort.courtyardAt(245,671),false)
 const ring=new T.Mesh(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute([],3)))
 const terrain=clearance(scene,[],resort,ring,()=>12)
 function at(u,w){
@@ -134,8 +152,6 @@ checkWalks({p:map.p.filter(a=>a[1].includes('Верхняя "Двушка"')),r:
 checkWalks({p:[],r:map.r.filter(a=>a[1]==='проспект Дзержинского')},[550,85,51],[586,12,-131])
 console.log('Entrance, park trail and city walkers, motion, visibility and altitude passed')
 
-import {beds} from '../docs/parterre.js'
-const triangles=beds(5.12)
 assert.equal(triangles.length,2)
 const vertices=triangles.flat()
 assert.equal(vertices.length,6)

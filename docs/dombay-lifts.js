@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js'
-import {resortLifts} from './resort-data.js?v=4'
+import {resortLifts,resortWater} from './resort-data.js?v=4'
 
 const {hypot,atan2,cos,sin,min,max,abs,PI}=Math
 const levels=[1590,2277,3008,3200]
@@ -50,9 +50,25 @@ export function offset(origin,along,side){
  return {x:origin.x+c*along-s*side,z:origin.z+s*along+c*side}
 }
 
-// The high ridge has triangles hundreds of metres wide. Split long edges
-// near the terminals before building the height lookup. Neighbours share
-// the same midpoint, so the refined patch has no cracks at the boundary.
+// The 25 m survey has bed samples at the bends, but a ridge can cut
+// across the water between them. Refine the affected reach on the same
+// shared edges as the lift platforms. Distances are measured to segments.
+const [,width,riverLine]=resortWater.find(([name])=>name==='Домбай-Ульген')
+const channel=riverLine.filter(([x,z])=>x> -87580&&x< -87430&&z>67850&&z<68130)
+const bankWidth=width/2
+function bedDistance(x,z){
+ if(abs(x+87502)>=120||abs(z-68002)>=180)return Infinity
+ let distance=Infinity
+ for(let i=1;i<channel.length;i++){
+  const [a,b]=channel[i-1],[u,v]=channel[i],dx=u-a,dz=v-b
+  const t=clamp(((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz))
+  distance=min(distance,hypot(x-a-t*dx,z-b-t*dz))
+ }
+ return distance
+}
+
+// Split long edges near the terminals and the channel before the height
+// lookup is built. Neighbours share each midpoint to keep the mesh closed.
 export function refineDombay(geometry){
  const stations=resortLifts.flatMap(([,,points])=>[points[0],points.at(-1)].map(([x,z])=>({x,z})))
  const pos=Array.from(geometry.attributes.position.array)
@@ -67,7 +83,8 @@ export function refineDombay(geometry){
    const x=(pos[3*a]+pos[3*b]+pos[3*c])/3,z=(pos[3*a+2]+pos[3*b+2]+pos[3*c+2])/3
    if((abs(x+85800)>3400||abs(z-67650)>850)&&!stations.some(a=>abs(x-a.x)<380&&abs(z-a.z)<380))continue
    const width=max(...[a,b,c].map(j=>hypot(pos[3*j]-x,pos[3*j+2]-z)))
-   if(width<5||!stations.some(s=>hypot(x-s.x,z-s.z)<width+95))continue
+   const river=width>6.5&&bedDistance(x,z)<width+.5
+   if(!river&&(width<5||!stations.some(s=>hypot(x-s.x,z-s.z)<width+95)))continue
    for(const [u,v] of [[a,b],[b,c],[c,a]]){
     const k=key(u,v)
     if(edges.has(k))continue
@@ -110,6 +127,16 @@ export function gradeDombay(terrain){
  for(let i=0;i<p.count;i++){
   const x=p.getX(i),z=p.getZ(i)
   if(x< -88500||x> -82700||abs(z-67650)>850)continue
+  const distance=bedDistance(x,z)
+  if(distance<16){
+   // This reach has a constant surveyed water level. Keep the bed below
+   // the ribbon and blend the banks back into the original valley sides.
+   const level=channel[0][2]-880
+   const bank=level-.35+max(0,distance-bankWidth)*1.2
+   const blend=smooth(clamp((distance-4)/12))
+   const y=p.getY(i)
+   p.setY(i,T.MathUtils.lerp(min(y,bank),y,blend))
+  }
   let sum=0,weights=0
   for(const s of stations){
    const d=hypot(x-s.x,z-s.z)

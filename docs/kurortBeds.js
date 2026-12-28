@@ -1,4 +1,4 @@
-import {bench,lamp,paintAlleys} from './kurortNorth.js?v=5'
+import {bench,lamp,paintAlleys} from './kurortNorth.js?v=6'
 import {terrainSurface} from './clearance.js?v=115'
 // Ось продолжает верхнюю аллею. n растёт на север, w — на восток от оси.
 const {PI,cos,sin,abs,hypot,atan2}=Math
@@ -91,13 +91,7 @@ export function kurortBeds(art,height){
  for(const s of [-1,1])for(const n of trunks){
   if(occupied(s,n))continue
   const p=at(n,13*s)
-  p.cyl(0,1.51,0,.29,3.13,'#624931')
-  for(let i=0;i<6;i++){
-   const x=.92*cos(i*PI/3),z=.92*sin(i*PI/3)
-   p.rod(0,1.94,0,x,3.13,z,.11,'#624931')
-   p.part('hedge',x,3.63+.18*cos(n+i),z,2.46,2.9,2.42,i%2?'#577936':'#628a38')
-  }
-  p.part('hedge',0,4.47,0,3.01,2.31,3,'#74993f')
+  art.avenueTree(p,n+s)
  }
  art.level('land',630)
  for(const s of [-1,1]){

@@ -211,21 +211,9 @@ export function upperKut(art,height,r){
  play.box(0,.38,1.12,.72,.06,1.23,'#bc9d53',0,0,0,.43)
  art.level('trees',860)
  function tree(x,z,size,kind,i){
-  const f=at(x,z),bark='#65523e'
-  f.cyl(0,size*.23,0,size*.038,size*.46,bark)
-  if(kind==='fir'){
-   for(let j=0;j<5;j++){
-    const w=size*(.57-j*.087)
-    f.part('spire',.11*cos(i+j),size*(.34+j*.135),.12*sin(i+j),w,size*.43,w,j%2?'#385c47':'#476953',i+j*.17)
-   }
-  }else if(kind==='thuja'){
-   f.part('hedge',0,size*.52,0,size*.3,size,size*.31,'#526e43',i)
-   f.part('spire',0,size*.84,0,size*.21,size*.43,size*.21,'#5c7848')
-  }else for(let j=0;j<4;j++){
-   const a=i+j*2.4,dx=cos(a)*size*.15,dz=sin(a)*size*.15
-   f.rod(0,size*.26,0,dx,size*(.61+j*.035),dz,.09,bark)
-   f.part('hedge',dx,size*(.65+j*.057),dz,size*.54,size*.43,size*.51,j%2?'#617a41':'#4d693a',a)
-  }
+  const species=kind==='leaf'?(i%2?'ash':'beech'):kind
+  const radius=size*(kind==='thuja'?.15:kind==='fir'?.25:.34)
+  art.tree(at(x,z),species,size,radius,i)
  }
  for(const [i,[x,z,h,k]] of [
   [-1645,26,9,'leaf'],[-1640,35,8,'leaf'],[-1643,10,7.1,'leaf'],[-1637,-4,7.8,'leaf'],

@@ -149,6 +149,53 @@ export function relief(scene,cutouts=[]){
    float baseWeight=highland*(1.-rock);
    vec3 meadow=vec3(.17,.22,.095)*(.76+.45*face);
    surface=mix(surface,meadow,.44*baseWeight*day);
+   // Near the camera the large-scale haze must not flatten the rock beds.
+   float closeSlope=1.-smoothstep(550.,2400.,depth);
+   if(closeSlope>.01){
+    float fracture=texture2D(strata,slopeUV/175.).r-.5;
+    float chip=texture2D(strata,slopeUV/43.).r-.5;
+    float beds=groundPos.y*.21+dot(groundPos.xz,vec2(.038,-.024))+fracture*1.7;
+    float joints=1.-smoothstep(.03,.24,abs(fract(beds)-.5));
+    float exposed=smoothstep(.055,.29,1.-abs(norm.y))*(1.-cap);
+    float shading=.58*fracture+.41*chip-.24*exposed*joints*(1.-smoothstep(.15,.55,fwidth(beds)));
+    surface*=1.+closeSlope*mix(.32,1.,day)*shading;
+    surface=mix(surface,surface*vec3(1.12,1.03,.92),exposed*closeSlope*day);
+    // Let high, steep faces show through the snow. The projected bands
+    // follow the rock face on both sides of the ridge, even in a top view.
+    float alpineFace=highland*smoothstep(1300.,1850.,groundPos.y);
+    if(alpineFace>.01){
+     vec2 plane=vec2(dot(groundPos.xz,vec2(.78,.63)),groundPos.y);
+     float fold=texture2D(strata,plane/870.).r-.5;
+     float seam=texture2D(strata,(plane+vec2(60.,33.)*fold)/156.).r-.5;
+     float erosion=texture2D(strata,(slopeUV+plane.y*vec2(.37,-.18))/295.).r-.5;
+     float exposedFace=smoothstep(.045,.28,1.-abs(norm.y)+.24*fold+.16*erosion);
+     float ridge=smoothstep(.18,.47,abs(seam+.31*fold));
+     float ledge=1.-smoothstep(.08,.36,abs(fract(plane.y/29.+fold*1.6+seam*.55)-.5));
+     float contrast=.8+.68*fold+.45*erosion+.31*seam-.16*ridge-.12*ledge;
+     vec3 bedrock=vec3(.30,.29,.28)*clamp(contrast,.45,1.34)*(.67+.52*face);
+     float bare=exposedFace*(1.-.36*cap);
+     surface=mix(surface,bedrock,alpineFace*closeSlope*day*bare*.83);
+     surface*=1.+alpineFace*closeSlope*(.5*erosion+.22*seam)*(.35+.65*day);
+     // Exposed strata continue between the protruding rock meshes. Use
+     // a world-space projection so the joints cross tile borders intact.
+     float nearFace=1.-smoothstep(220.,920.,depth);
+     if(nearFace>.01){
+      vec2 faceUV=vec2(dot(groundPos.xz,vec2(.63,-.78)),groundPos.y);
+      float chips=texture2D(strata,faceUV/53.).r-.5;
+      float drift=texture2D(strata,slopeUV/210.).r-.5;
+      float stratum=groundPos.y*.17+dot(groundPos.xz,vec2(.026,-.018))+drift*1.5+chips*.32;
+      float joint=1.-smoothstep(.02,.16,abs(fract(stratum)-.5));
+      float detail=1.-smoothstep(.12,.52,fwidth(stratum));
+      float slopeWeight=smoothstep(.12,.42,1.-abs(norm.y));
+      float uncovered=smoothstep(-.1,.35,drift+.48*chips+.19*erosion+(.5-cap)*.18);
+      float shade=clamp(.78+.58*chips+.45*drift-.24*joint*detail,.38,1.14);
+      float weight=nearFace*alpineFace*slopeWeight;
+      vec3 layer=vec3(.39,.38,.36)*shade*(.64+.5*face);
+      surface=mix(surface,layer,weight*uncovered*day*.88);
+      surface*=1.+weight*(.55*chips+.34*drift-.18*joint*detail)*(.35+.65*day);
+     }
+    }
+   }
    mist=mix(mist*(1.-cap*.74),1.,smoothstep(78600.,92500.,depth));
    // Blend in linear colour, then taper the city fog in output colour space.
    float farBlend=smoothstep(0.,3000.,surveyDistance(groundPos.xz));

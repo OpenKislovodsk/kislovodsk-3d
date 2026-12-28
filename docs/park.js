@@ -3,6 +3,7 @@
 // https://kispark.ru/routes/terrenkur-1/
 // https://dslov.ru/geo/229/g229_1.htm
 import {terrenkurPathMatches} from './terrenkur.js?v=11'
+import {bashkirName,gymGround} from './bashkir-route.js?v=1'
 
 const {abs,min,max,floor,ceil,hypot}=Math
 function contains(poly,x,z){
@@ -32,9 +33,10 @@ function isParkPath(poly,name,a){
 export function addParkPaths(add,paths,woods){
  const boundary=parkBoundary(woods),trails=[]
  const {byPath}=terrenkurPathMatches(paths)
+ if(paths.some(([,name])=>name===bashkirName))add(gymGround,ochre)
  for(const [width,name,line] of paths){
   const w=max(1.9,width)
-  if(isParkPath(boundary,name,line))trails.push([line,w,byPath.has(line)])
+  if(name===bashkirName||isParkPath(boundary,name,line))trails.push([line,w,byPath.has(line)])
   else add(line,'#f4e3ba',w)
  }
  // Paint by band so junctions have a continuous worn centre, with no
@@ -173,26 +175,26 @@ export function parkShrubs(art,city,height){
    const x=a[i]+Math.sin(phi)*d,z=a[i+1]+Math.cos(phi)*d
    const p=art.place(x,height(x,z),z,phi)
    const h=(k===0?1.42:.76)*(.8+sample()*.62)
-   p.part('hedge',0,h*.4,0,1.17+sample()*.72,h,1.21+sample()*.45,color)
+   p.part('parkShrub',0,h*.4,0,1.17+sample()*.72,h,1.21+sample()*.45,color)
    if(sample()<.19){
-    for(const side of [-1,1])p.part('hedge',side*.29,h*.79,.29,.19,.16,.21,k?'#f2dec4':'#de9677')
+    for(const side of [-1,1])p.part('shrubFlower',side*.21,h*.71,.18,.14,.16,.15,k?'#f2dec4':'#de9677',phi,side*.6)
    }
    count++
   }
-  if(a[i]<1200&&grass()<.32)tufts.push([a[i],a[i+1],angle])
+  if(a[i]<1200&&grass()<.58)tufts.push([a[i],a[i+1],angle])
  }
  // Use the same protected planting pockets. Keep the grass close to the
  // ground and draw it only at walking distance, in small irregular groups.
- art.level('trees',120)
+ art.level('trees',46)
  for(const [x,z,angle] of tufts){
-  for(let i=0;i<4;i++){
-   const phi=angle+1.76+grass()*2.8,d=1.45+grass()*.78
+  for(let i=0;i<9;i++){
+   const phi=angle+1.76+grass()*2.8,d=1.45+grass()*1.36
    const u=x+Math.sin(phi)*d,v=z+Math.cos(phi)*d
    const p=art.place(u,height(u,v),v,phi)
-   const h=.12+grass()*.21
-   for(const side of [-1,0,1]){
-    p.box(.059*side,h*.37,0,.042,h,.039,side?'#6d843b':'#83954c',0,-side*.35)
-   }
+   const h=.16+grass()*.21
+   // Reuse the hillside blades at lawn scale within the tree's clear pocket.
+   const width=.36+h*.42
+   p.part('parkGrass',0,0,0,width,h,width,i%2?'#97b153':'#88a446')
   }
  }
  return count
