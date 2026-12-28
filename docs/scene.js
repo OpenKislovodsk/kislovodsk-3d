@@ -493,7 +493,7 @@ import {touchDrive} from './touch-drive.js?v=274'
 import {movement,keyboardNavigation} from './movement.js?v=274'
 import {enterFlight,top} from './flight-control.js?v=5'
 import {drone,MACH,groundSpeed,margin,cloudBand,flightStart} from './drone.js?v=521'
-import {panels,sightList} from './panels.js?v=2761'
+import {panels,sightList} from './panels.js?v=279'
 import {clearance,terrainSurface} from './clearance.js?v=521'
 import {riverBarrier,riverPalette} from './riverbanks.js?v=2'
 import {alignParkCrossings,alignKislovodskayaBridgePaths,buildBridges,postOfficeJunction,paintPostOffice} from './bridges.js?v=26'
@@ -3443,8 +3443,6 @@ function clearSight(){
 }
 function movableMenu(){
  const handle=aside.querySelector('header')
- handle.title=t('Перетащите панель за заголовок')
- let drag
  const panel=$('#content'),pad=$('#cameraPad'),bar=$('#bar')
  function available(x){
   const limit=pad.getBoundingClientRect(),ruler=bar.getBoundingClientRect()
@@ -3460,32 +3458,11 @@ function movableMenu(){
   panel.style.maxHeight=room+'px'
   panel.style.setProperty('--listSpace',max(76,room-125)+'px')
  }
- function position(x,y){
-  aside.style.left=round(clamp(x,6,max(6,innerWidth-aside.offsetWidth-74)))+'px'
-  const bottom=available(aside.offsetLeft)
-  aside.style.top=round(clamp(y,6,max(6,bottom-max(aside.offsetHeight,180))))+'px'
-  constrain()
-  refresh()
- }
- handle.onpointerdown=e=>{
-  if(e.button!==0||!e.isPrimary||e.target.closest('button'))return
-  const r=aside.getBoundingClientRect()
-  drag={id:e.pointerId,x:e.clientX-r.left,y:e.clientY-r.top}
-  handle.setPointerCapture(e.pointerId)
- }
- handle.onpointermove=e=>{
-  if(drag?.id===e.pointerId)position(e.clientX-drag.x,e.clientY-drag.y)
- }
- handle.onlostpointercapture=()=>{drag=null}
- function fit(){
-  if(aside.style.left)position(aside.offsetLeft,aside.offsetTop)
-  else constrain()
- }
- fit()
+ constrain()
  const observer=new ResizeObserver(constrain)
  observer.observe(pad);observer.observe(bar);observer.observe(handle)
  window.addEventListener('panelmove',constrain)
- window.addEventListener('resize',fit)
+ window.addEventListener('resize',constrain)
  $('#resetSight').onclick=clearSight
 }
 const speedText=k=>distance(k,'км/ч')
@@ -3593,10 +3570,10 @@ function menu(){
   prefs.scrollTop=0
  }
  $('#favorites').hidden=false
- panels($,hide,travel,section,carPicker)
+ const closePanels=panels($,hide,travel,section,carPicker)
  const focus=()=>cv.focus({preventScroll:true})
  const closeMenus=()=>{
-  $('#fold').click()
+  if(innerWidth<760)closePanels()
   if(mobile.matches&&$('#tools').classList.contains('wide'))$('#wide').click()
  }
  const fit=(points,bottom=0)=>{
@@ -3606,15 +3583,11 @@ function menu(){
   if(flight){flight.fit=true;flight.duration=1150;flight.arc=0}
  }
 
- reference=guideLayer({fit:(points)=>{tours.reset();fit(points)},atlas,places,displayName,height,choose,focus,refresh,closeMenus:()=>{
-  tours?.dismiss()
-  closeMenus()
- }})
- tours=jeepTours({fit,ground:bridgeGround,scene,atlas,displayName,height,focus,refresh,details:code=>reference.details(code),closeMenus:()=>{
-  reference.dismiss()
-  closeMenus()
- },move(x,z,heading,first,dt){
+ reference=guideLayer({fit:(points)=>{tours.reset();fit(points)},atlas,places,displayName,height,choose,focus,refresh,closeMenus})
+ tours=jeepTours({fit,ground:bridgeGround,scene,atlas,displayName,height,focus,refresh,details:code=>reference.details(code),closeMenus,move(x,z,heading,first,dt){
   if(first){
+   closePanels()
+   reference.dismiss()
    if(flying)guide(false)
    leaveGround()
    stopMotion()
@@ -3819,7 +3792,7 @@ function menu(){
   next?.focus()
  }
  $('#info').onclick=async()=>{
-  $('#mapHelp').showModal()
+  if(!$('#mapHelp').open)return
   const link=$('#surveyLink')
   try{
    const {samples,totals,progressRecords,format}=await import('./survey.js?v=7')
@@ -4825,7 +4798,6 @@ function birdFor(id){
 import {balloon} from './balloon.js?v=1'
 import {paraglider} from './paraglider.js?v=4'
 function tripChoices(){
- $('#drone').addEventListener('click',()=>{if(tours.visible)tours.dismiss();if(reference.visible)reference.dismiss()})
  const menu=$('#travel')
  const groups=[...menu.querySelectorAll('details')]
  const notes=[
