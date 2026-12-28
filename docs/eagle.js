@@ -8,7 +8,7 @@ const v=(...p)=>new V(...p)
 
 // Four vanes share an atlas. Flight feathers have broken bars and worn tips,
 // while shorter coverts and the golden hackles have finer, tapered markings.
-function plumage(random){
+function plumage(random,golden){
  const c=document.createElement('canvas'),g=c.getContext('2d')
  c.width=1024;c.height=768
  for(let tile=0;tile<4;tile++){
@@ -37,6 +37,12 @@ function plumage(random){
   for(let i=0;i<2;i++){
    g.fillStyle=i?'#fff5cd9c':'#392515be'
    g.beginPath();g.moveTo(121+i*5,0);g.lineTo(128,744);g.lineTo(130+i*3,0);g.fill()
+  }
+  if(golden&&tile<2){
+   // Diffuse bars and a continuous dark subterminal band on flight feathers.
+   const band=g.createLinearGradient(0,0,0,768)
+   for(const [x,color] of [[0,'#1b141000'],[.47,'#251d194d'],[.55,'#251d1900'],[.67,'#251d1966'],[.74,'#251d1900'],[.86,'#171313af'],[.96,'#171313b8'],[1,'#17131322']])band.addColorStop(x,color)
+   g.fillStyle=band;g.fillRect(0,0,256,768)
   }
   // Narrow barb separations along the trailing edges.
   g.globalCompositeOperation='destination-out'
@@ -118,25 +124,29 @@ export function wingNormals(geometry){
 }
 
 // Shoulder, elbow and wrist bend in sequence. Folded vanes lie along the flanks.
-function wing(parent,sign,material,random){
+function wing(parent,sign,material,random,golden){
  const root=group(parent,sign*.066,.042,-.13)
  root.scale.x=sign
  const {feather,finish}=batch(root,material,random)
- const ends=[[.79,-.054],[.92,-.074],[1.026,-.036],[1.079,.057],[1.09,.171],[1.058,.279],[1.008,.366],[.931,.42],[.862,.444],[.792,.45]]
+ // Broad secondaries and separated outer fingers of an adult golden eagle.
+ const coverts=golden?['#59463a','#47342a','#382821','#50392a','#3e2d24']:['#684f40','#745843','#7b5c43','#69503b','#5b4431']
+ const ends=golden?
+  [[.819,-.046],[.978,-.072],[1.086,-.023],[1.13,.089],[1.125,.212],[1.081,.323],[1.015,.414],[.943,.457],[.862,.464],[.792,.469]]:
+  [[.79,-.054],[.92,-.074],[1.026,-.036],[1.079,.057],[1.09,.171],[1.058,.279],[1.008,.366],[.931,.42],[.862,.444],[.792,.45]]
  ends.forEach(([x,z],i)=>{
   const a=v(.53-i*.006,.004,.023+i*.012),b=v(x+random()*.008,-.023+.026*cos(i*.61),z)
-  feather(a,b,v(a.z-z,0,x-a.x).normalize(),.057,i<7?'#4c433f':'#766658',.022,-.032,true)
+  feather(a,b,v(a.z-z,0,x-a.x).normalize(),.057,golden?(i<7?'#342d2a':'#746761'):i<7?'#4c433f':'#766658',.022,-.032,true)
  })
  for(let i=0;i<18;i++){
   const t=i/17,x=.018+.521*t
-  feather(v(x,.009,.048),v(x+.034+.167*t,-.021,.37+.093*sin(PI*t)+.043*t+random()*.014),v(1,0,-.32),.043,'#887565',.028,.013)
+  feather(v(x,.009,.048),v(x+.034+.167*t,-.021,(golden?.417:.37)+.093*sin(PI*t)+.043*t+random()*.014),v(1,0,-.32),.043,golden?'#897d72':'#887565',.028,.013)
  }
  for(let row=0;row<5;row++){
   const n=19+row*2
   for(let i=0;i<n;i++){
    const t=i/(n-1),x=.646*t,lead=.038*sin(PI*t)-.057*t-.023*sin(2*PI*t)
    const y=.024+row*.008+.022*sin(PI*t)+random()*.002
-   feather(v(x*.96,y,lead),v(x+.026+t*(.15-.021*row),y-.013,lead+(.318-row*.049+random()*.033)*(1-.28*t)),v(1,0,-.26),.032-row*.001,['#684f40','#745843','#7b5c43','#69503b','#5b4431'][row],.014)
+   feather(v(x*.96,y,lead),v(x+.026+t*(.15-.021*row),y-.013,lead+(.318-row*.049+random()*.033)*(1-.28*t)),v(1,0,-.26),.032-row*.001,coverts[row],.014)
   }
  }
  const m=finish(),attr=m.geometry.attributes.position,rest=attr.array.slice()
@@ -153,12 +163,13 @@ function wing(parent,sign,material,random){
   const stroke=phase+.21*cos(phase)
   const recovery=smooth(cos(stroke),-.55,.85)
   const gust=.036*sin(2.07*t+sign*.49)+.017*sin(3.43*t+sign)
-  const lift=.12+gust+sign*bank*.14+climb*.12
+  const soar=golden?spread*(1-beat):0
+  const lift=.12+.098*soar+gust+sign*bank*.14+climb*.12
   for(let j=0;j<=spanSteps;j++){
    const x=j*step,wrist=smooth(x,.38,.77),tip=smooth(x,.64,1.08)
    const delay=x*.57+wrist*.49+tip*.41
    const flex=sin(stroke-delay)
-   const angle=lift-.18*smooth(x,.16,.53)+.22*wrist+.07*tip+
+   const angle=lift-(.18-.08*soar)*smooth(x,.16,.53)+(.22-.16*soar)*wrist+.07*tip+
     beat*((.64+.23*wrist)*flex-.43*wrist*recovery+.18*tip*sin(stroke-1.6))
    const sweep=beat*recovery*(.16+.5*wrist)+.035*bank*sign
    twist[j]=beat*(.21+.53*wrist)*cos(stroke-delay)+.045*tip*sin(t*4.4+sign)
@@ -189,8 +200,8 @@ function wing(parent,sign,material,random){
   wingNormals(m.geometry)
  }
 }
-function anatomy(parent,random){
- const feathers=plumage(random)
+function anatomy(parent,random,golden){
+ const feathers=plumage(random,golden)
  const sphere=new T.SphereGeometry(1,28,18)
  function oval(g,x,y,z,w,h,d,color){
   const m=mesh(g,sphere,new T.MeshStandardMaterial({color,roughness:.79}),x,y,z)
@@ -210,7 +221,7 @@ function anatomy(parent,random){
  }
  const body=group(parent),torso=group(body)
  // Narrow the breast and mantle independently of the wing span and head.
- torso.scale.set(.81,.84,1)
+ torso.scale.set(golden?.88:.81,golden?.89:.84,1)
  oval(torso,0,0,0,.124,.136,.312,0x382418)
  oval(torso,0,.025,-.199,.092,.096,.141,0x56391e)
  const neck=group(body,0,.053,-.245)
@@ -249,29 +260,34 @@ function anatomy(parent,random){
      const radius=rad*sin(t)*(1+.009*random())
      return v(radius*sin(a),radius*cos(a),-depth*cos(t)).add(center)
     }
-    const tint=gold?(cos(a)>.1?'#da9d56':'#916031'):r<4?'#94623c':r<8?'#775238':'#594135'
+    const tint=golden?
+     (gold?(cos(a)>.12&&r>4?'#d2964e':'#553620'):r<4?'#65432b':r<8?'#493124':'#35261e'):
+     gold?(cos(a)>.1?'#da9d56':'#916031'):r<4?'#94623c':r<8?'#775238':'#594135'
     feather(point(theta),point(theta+.245+random()*.095),v(cos(a),-sin(a),0),rad*5/count,tint,.0004,0,true)
    }
   }
   finish()
  }
  mantle(torso,v(0,0,0),.144,.333,17,43,false)
+ // Lance-shaped hackles catch the light on the nape, the throat stays dark.
+ const hackles=golden?['#f5bc63','#e8a74e','#c07d35','#965927','#734422']:['#dca460','#c18948','#a67340','#875934','#745039']
  const ruff=batch(torso,feathers,random)
  for(let row=0;row<5;row++)for(let i=0;i<64;i++){
   const a=2*PI*(i+row*.5+random()*.35)/64,depth=.283-.021*row+random()*.013
   const point=(r,y,z)=>v(r*sin(a),y+r*cos(a),-z)
-  ruff.feather(point(.081+row*.009,.046-row*.009,depth),point(.123+row*.006,.026-row*.006,depth-.079-random()*.057),v(cos(a),-sin(a),0),.010,['#dca460','#c18948','#a67340','#875934','#745039'][row],.003,0,true)
+  ruff.feather(point(.081+row*.009,.046-row*.009,depth),point(.123+row*.006,.026-row*.006,depth-(golden?.108:.079)-random()*.057),v(cos(a),-sin(a),0),.010,golden&&cos(a)<.08?'#422d20':hackles[row],.003,0,true)
  }
  ruff.finish()
  mantle(neck,v(0,.019,-.041),.084,.106,16,49,true)
  const tail=group(body,0,.008,.176)
+ if(golden)tail.scale.z=1.19
  const fan=batch(tail,feathers,random)
  for(let j=0;j<12;j++){
   const f=(j-5.5)/5.5
-  fan.feather(v(f*.044,.006,0),v(f*.146,-.012-.024*f*f,.375-.069*f*f),v(1,0,-.32*f),.034,'#59493d',.014)
+  fan.feather(v(f*.044,.006,0),v(f*.146,-.012-.024*f*f,.375-.069*f*f),v(1,0,-.32*f),.034,golden?'#756961':'#59493d',.014)
  }
  fan.finish()
- const wings=[-1,1].map(s=>wing(body,s,feathers,random))
+ const wings=[-1,1].map(s=>wing(body,s,feathers,random,golden))
  return (t,age,bank,beat,phase,climb,dive,arrival=0)=>{
   const spread=max(arrival,smooth(age,.15,.74)),jump=smooth(age,.5,1.22),tuck=smooth(age,.84,1.76)
   const crouch=sin(PI*smooth(age,0,.68)),push=sin(PI*smooth(age,.48,1.12))
@@ -343,12 +359,13 @@ export function diveControl(){
 }
 
 export function goldenEagle(scene,[startX,perchY,startZ],kind='eagle'){
- let seed=814
+ const golden=kind==='redEagle'
+ let seed=golden?1873:814
  const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
  const world=group(scene),bird=group(world)
  const small=kind==='woodpecker',model=small?traveller(kind):null
  if(model)bird.add(model.body)
- const animate=model?.animate??anatomy(bird,random)
+ const animate=model?.animate??anatomy(bird,random,golden)
  const finish=new Map()
  bird.traverse(o=>{
   const m=o.material
@@ -394,9 +411,21 @@ export function goldenEagle(scene,[startX,perchY,startZ],kind='eagle'){
    return /^(Key[WASDQERFV]|Arrow(Up|Down|Left|Right)|Page(Up|Down))$/.test(code)&&start()
   },
   portrait(draw){
-   statuePose()
-   bird.position.set(0,0,0);bird.rotation.set(0,0,0)
-   try{draw({body:bird})}finally{world.add(bird)}
+   const position=bird.position.clone(),rotation=bird.rotation.clone(),amount=metal
+   animate(0,2,0,.24,2.1,0,0)
+   patina(0)
+   bird.position.set(0,0,0);bird.rotation.set(golden?-.51:-.24,golden?-.94:-.68,0,'YXZ')
+   try{draw({body:bird})}finally{
+    world.add(bird)
+    bird.position.copy(position);bird.rotation.copy(rotation)
+    if(world.visible){
+     if(age<0)statuePose()
+     else{
+      patina(amount)
+      animate(elapsed,age,bank,beat,phase,climb,smooth(dive.fold,0,1))
+     }
+    }
+   }
   },
   get arriving(){return progress<1},
   get statue(){return age<0&&waking===null},
@@ -424,6 +453,7 @@ export function goldenEagle(scene,[startX,perchY,startZ],kind='eagle'){
     Math.abs(data.climb)>2||data.cameraDistance<.45||data.cameraDistance>3.8||
     data.zoomTarget<.45||data.zoomTarget>3.8||data.beat<0||data.beat>1||!dive.resume(data.dive))return false
    ;({age,elapsed,phase,bank,pace,heading,climb,cameraDistance,zoomTarget,beat}=data)
+   if(!small)patina(age<0?1:0)
    last=0
    clear()
    if(c){
@@ -488,12 +518,12 @@ export function goldenEagle(scene,[startX,perchY,startZ],kind='eagle'){
    look+=((tour?.look??0)*fly-look)*ease
    tilt+=((tour?tour.tilt-.315:0)*fly-tilt)*ease
    // Alternate brief flapping bouts and long glides. Start on a raised wing.
-   const bout=sin(age*.94+.62*sin(age*.41))
-   const effort=max(1-smooth(age,1.8,3.4),smooth(bout,.42,.89)*.78,max(0,lift)*fly)
+   const bout=sin(age*(golden?.59:.94)+.62*sin(age*.41))
+   const effort=max(1-smooth(age,1.8,3.4),smooth(bout,golden?.76:.42,.89)*.78,max(0,lift)*fly)
    beat+=(spread*effort*(1-smooth(dive.fold,0,.4))-beat)*(1-exp(-dt*(effort>beat?7:4)))
    // Reach overhead, drive down from the shoulders, then accelerate the beat.
    if(age<.71)phase=PI*(.15+.56*smooth(age,.12,.71))
-   else phase+=dt*(6.9+smooth(age,.71,2)*(2.7+beat*2.2)+sin(age*2.5)*.4)
+   else phase+=dt*(golden?.79:1)*(6.9+smooth(age,.71,2)*(2.7+beat*2.2)+sin(age*2.5)*.4)
    bird.position.set(x,c.y+.038*beat*sin(phase)+.014*jump*sin(elapsed*2),z)
    bird.rotation.set(0,heading,bank,'YXZ')
    animate(elapsed,age,bank,beat*(1+.24*spread*(1-smooth(age,1.3,2.3))),phase,climb,smooth(dive.fold,0,1))

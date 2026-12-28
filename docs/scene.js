@@ -485,7 +485,7 @@ import {traveller} from './travellers.js?v=277'
 import {garageId,garageFront,timeCar} from './dmc-flight.js?v=271'
 import {timeDrive,roadLimit,airLimit,contact as carContact} from './dmc-motion.js?v=270'
 let dmc,tripView,carPicker
-import {goldenEagle} from './eagle.js?v=2721'
+import {goldenEagle} from './eagle.js?v=278'
 import {walk,roadStart} from './walk.js?v=389'
 import {groundWalls,buildingParts} from './ground-walls.js?v=572'
 import {handlebars} from './handlebars.js?v=202'
