@@ -2569,6 +2569,7 @@ function camera(){
  mode.querySelector('svg').style.transform='rotate('+yaw+'rad)'
  const next=flat?'3D':'2D'
  if(mode.lastElementChild.textContent!==next||!mode.title){
+  mode.setAttribute('aria-label',next)
   mode.lastElementChild.textContent=next
   mode.title=t(flat?'Вернуть наклон карты':'Север вверх · вид сверху')
  }
