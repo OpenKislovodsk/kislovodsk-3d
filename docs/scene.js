@@ -2589,41 +2589,51 @@ function resize(){
  gl.setSize(innerWidth,innerHeight,false);refresh()
 }
 const loader=$('#cityLoad'),counter=$('#loadCount')
-const neon=loader.querySelector('.neon')
-Array.from(neon.children).forEach((letter,i)=>letter.style.setProperty('--neon-start',i*10))
+const letters=Array.from(loader.querySelectorAll('.neon tspan'))
+const colorLayer=loader.querySelector('#cityColor')
 const reducedLoadMotion=matchMedia('(prefers-reduced-motion: reduce)').matches
-// Continuous reels keep turning on the compositor while the city mesh is built.
+// Each reel carries into the next digit over the last percent of its cycle.
 const reels=Array.from(counter.children,(slot,i)=>{
  const unit=10**(2-i),strip=document.createElement('span')
  strip.textContent=Array.from({length:100/unit+1},(_,n)=>!n&&i<2?' ':n%10).join('\n')
  slot.replaceChildren(strip)
  return {strip,unit}
 })
-const colorFrame=n=>({clipPath:'inset('+(100-n)+'% 0 0)'})
-let targetLoad=0,startLoad=0,roll,colorReveal
+// Drive every visible indicator from the same fractional percentage.
+function showProgress(value){
+ for(const {strip,unit} of reels){
+  const row=Math.floor(value/unit)+Math.max(0,value%unit-unit+1)
+  strip.style.transform='translateY('+(-row)+'em)'
+ }
+ letters.forEach((letter,i)=>{
+  letter.style.opacity=Math.max(0,Math.min(1,value/10-i))
+ })
+ counter.setAttribute('aria-valuenow',Math.floor(value))
+ loader.style.setProperty('--loaded',value+'%')
+ colorLayer.style.clipPath='inset('+(100-value)+'% 0 0)'
+}
+let targetLoad=0,shownLoad=0,lastTick=0,loadingFrame=false
+let finishLoad
+const loadComplete=new Promise(resolve=>{finishLoad=resolve})
+function advanceLoad(now){
+ // Limit catch-up after a long mesh build so no letter flashes past.
+ const dt=Math.max(0,Math.min(50,now-lastTick))/1000
+ lastTick=now
+ const gap=targetLoad-shownLoad
+ const speed=Math.min(40,12+gap*.85)
+ shownLoad=reducedLoadMotion?targetLoad:Math.min(targetLoad,shownLoad+speed*dt)
+ showProgress(shownLoad)
+ loadingFrame=shownLoad<targetLoad
+ if(loadingFrame)requestAnimationFrame(advanceLoad)
+ else if(shownLoad===100)finishLoad()
+}
 function progress(percent){
  if(percent<=targetLoad)return
- const fraction=roll?.effect.getComputedTiming().progress??1
- startLoad+=(targetLoad-startLoad)*fraction
- targetLoad=percent
- const duration=reducedLoadMotion?0:Math.min(percent===100?340:1800,180+65*(percent-startLoad))
- loader.style.setProperty('--loaded',percent+'%')
- colorReveal?.cancel()
- colorReveal=$('#cityColor').animate([colorFrame(startLoad),colorFrame(percent)],{duration,fill:'forwards'})
- counter.setAttribute('aria-valuenow',percent)
- // Higher digits only move during the carry (9 → 10, 99 → 100).
- for(const reel of reels){
-  const {strip,unit}=reel,frames=[]
-  for(let n=startLoad;n<=percent;n=Math.floor(n)+1){
-   const row=Math.floor(n/unit)+Math.max(0,n%unit-unit+1)
-   frames.push({offset:(n-startLoad)/(percent-startLoad),transform:'translateY('+(-row)+'em)'})
-  }
-  reel.motion?.cancel()
-  roll=reel.motion=strip.animate(frames,{duration,fill:'forwards'})
- }
- // CSS retargets from the current brightness, independent of the digit reels.
- neon.style.setProperty('--neon-duration',duration+'ms')
- neon.style.setProperty('--neon-progress',percent)
+ targetLoad=Math.min(100,percent)
+ if(loadingFrame)return
+ lastTick=performance.now()
+ loadingFrame=true
+ requestAnimationFrame(advanceLoad)
 }
 const paintStep=percent=>{
  progress(percent)
@@ -6301,7 +6311,7 @@ async function start(){
  }
  await paintStep(100)
  // Hold the fully lit sign only after the last letter and the reels settle.
- await Promise.all([roll.finished,colorReveal.finished,...neon.getAnimations().map(a=>a.finished)])
+ await loadComplete
  await new Promise(resolve=>setTimeout(resolve,1000))
  loader.classList.add('complete')
  loader.addEventListener('transitionend',event=>{
