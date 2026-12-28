@@ -650,11 +650,29 @@ nav #cameraPad.guided:not(.tripFolded){
 }
 #sound{padding:0 4px 9px;border-bottom:1px solid var(--line);margin-bottom:5px}
 #sound summary{cursor:pointer;font-size:14px;font-weight:600;padding:6px 0}
-#sound .mixRow{display:grid;grid-template-columns:1fr 44px;align-items:center;margin-bottom:4px}
-#sound label.toggle{grid-column:1/-1;display:flex;justify-content:space-between;padding:0;gap:6px}
+#preferences:has(#sound:not([hidden])){width:min(366px,calc(100vw - 72px))}
+#sound .mixRow{
+ display:grid;grid-template-columns:minmax(0,1fr) clamp(65px,21vw,88px) 36px 33px;
+ align-items:center;gap:7px;min-height:clamp(24px,calc((100dvh - 525px)/16),33px)
+}
+#sound label.toggle{display:contents;font-size:13px;overflow-wrap:anywhere}
+#sound .toggle input{grid-area:1/4}
+#sound .mixRow:hover{background:var(--surface);border-radius:7px}
+#sound .mixRow:has(input[type=checkbox]:not(:checked)) :is(output,input[type=range]){opacity:.55}
+@media(max-width:425px){
+ #sound .mixRow{grid-template-columns:minmax(0,1fr) 22% 32px 33px;gap:4px}
+ #sound label.toggle{font-size:12px}
+}
+@media(max-height:919px) and (min-width:760px){
+ #preferences:has(#sound details[open]):has(#sound:not([hidden])){width:min(700px,calc(100vw - 90px))}
+ #sound details[open] #soundChannels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:22px}
+ #sound .mixRow{min-height:clamp(24px,calc((100dvh - 495px)/8),34px)}
+ #sound #masterSound .mixRow{grid-template-columns:1fr 88px 36px 33px}
+ #preferences:has(#sound details[open]) #pilot .toggle{height:27px;min-height:27px}
+ #preferences:has(#sound details[open]) #pilot .languageChoice{margin-bottom:3px}
+}
 #sound input[type=range]{width:100%;min-width:0;margin:0;height:20px}
 #sound output{font-size:12px;font-variant-numeric:tabular-nums;text-align:right}
-#sound .mixRow:has(input:not(:checked)) :is(output,input[type=range]){opacity:.55}
 #sound #masterSound label{font-weight:600}
 #soundNote{display:block;font-size:12px}
 

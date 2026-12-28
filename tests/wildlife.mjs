@@ -43,6 +43,7 @@ test('Both metal eagles wait for a fresh command, wake on the perch and circle o
  const brush=new Proxy({createLinearGradient:()=>({addColorStop(){}})},{get:(o,k)=>o[k]??(()=>{})})
  globalThis.document={createElement:()=>({getContext:()=>brush})}
  ctx.after(()=>delete globalThis.document)
+ const flights=[]
  for(const id of ['eagle','redEagle']){
   const camera=new T.PerspectiveCamera(),scene=new T.Scene()
   camera.position.set(80,140,600)
@@ -78,7 +79,13 @@ test('Both metal eagles wait for a fresh command, wake on the perch and circle o
   assert.ok(bird.airborne&&c.y>still.y)
   for(let i=0;i<130;i++)tick(true)
   const start={...c}
-  for(let i=0;i<525;i++)tick(true)
+  const {phase}=bird.snapshot()
+  let gliding=0
+  for(let i=0;i<525;i++){
+   tick(true)
+   if(bird.snapshot().beat<.1)gliding++
+  }
+  flights.push({gliding,stroke:bird.snapshot().phase-phase})
   assert.ok(Math.hypot(start.x-c.x,start.z-c.z)<15)
   for(let i=0;i<50;i++)tick()
   const yaw=tick()
@@ -87,4 +94,6 @@ test('Both metal eagles wait for a fresh command, wake on the perch and circle o
   bird.exit()
   assert.equal(scene.children[0].visible,false)
  }
+ assert.ok(flights[1].gliding>flights[0].gliding)
+ assert.ok(flights[1].stroke<flights[0].stroke)
 })
