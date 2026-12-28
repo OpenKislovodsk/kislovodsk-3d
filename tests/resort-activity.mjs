@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {Group,Vector3,ShaderLib} from '../docs/three.module.min.js'
 import {slopeLife} from '../docs/slope-life.js'
+import {bladeGeometry,bladeMaterial} from '../docs/grass-blades.js'
 import {roadAt} from '../docs/jily.js?v=35'
 import {resortPlantBlocked} from '../docs/resort-life.js'
 import {resortPlaces} from '../docs/dombay-places.js'
@@ -173,6 +174,113 @@ test('Meadow and shrub cutouts keep translucent margins and light both sides',()
  assert.ok(position.getY(0)<0)
  assert.ok(position.getY(2)>0&&position.getY(4)>position.getY(2))
  assert.equal(grass.geometry.index.count,36)
+})
+
+test('Each grass blade has a buried root, a folded centre and a separate tip',()=>{
+ const shape=bladeGeometry(12)
+ const {position,normal,color}=shape.attributes
+ assert.equal(shape.index.count,12*10*3)
+ assert.equal(color.count,position.count)
+ for(let i=0;i<position.count;i+=10){
+  assert.ok(position.getY(i)<0&&position.getY(i+9)>.2)
+  const middle=new Vector3().fromBufferAttribute(position,i+4)
+  const edge=new Vector3().fromBufferAttribute(position,i+3).lerp(new Vector3().fromBufferAttribute(position,i+5),.5)
+  assert.ok(middle.distanceTo(edge)>.001)
+  assert.ok(normal.getX(i+3)!==normal.getX(i+5))
+  assert.ok(color.getY(i+9)>color.getY(i))
+ }
+ const shader={...ShaderLib.lambert,uniforms:{}}
+ const material=bladeMaterial({value:0},46)
+ material.onBeforeCompile(shader)
+ assert.equal(material.vertexColors,true)
+ assert.equal(shader.uniforms.bladeReach.value,46)
+ assert.match(shader.vertexShader,/distance\(root,cameraPosition\)/)
+ assert.match(shader.vertexShader,/transformed.y\*=fade/)
+})
+
+test('Near blades match the meadow on both sides of a camera cell and clear in winter',()=>{
+ const x=-87802,z=67529
+ for(const mobile of [true,false]){
+  const root=new Group(),update=slopeLife(root,ground,mobile)
+  const cam={position:new Vector3(x,ground(x,z)+2,z)}
+  update(cam,'summer',true,7)
+  const [,,,grass,blades]=root.children
+  const shaders=[grass,blades].map(mesh=>{
+   const shader={...ShaderLib.lambert,uniforms:{}}
+   mesh.material.onBeforeCompile(shader)
+   return shader
+  })
+  const range=shaders[0].uniforms.bladeReach
+  assert.equal(range,shaders[1].uniforms.bladeReach)
+  assert.equal(shaders[0].uniforms.meadowTime,shaders[1].uniforms.meadowTime)
+  for(const shader of shaders)assert.match(shader.vertexShader,/smoothstep\(\.52\*bladeReach,bladeReach,range\)/)
+  for(const offset of [0,3,6,9]){
+   cam.position.x=x+offset
+   update(cam,'summer',true,7)
+   assert.ok(blades.visible&&blades.count>0&&blades.count<=(mobile?110:240))
+   assert.ok(range.value>0&&range.value<=(mobile?11:17))
+   const detailed=new Set()
+   for(let i=0;i<blades.count;i++){
+    const m=blades.instanceMatrix.array.subarray(16*i,16*i+16)
+    detailed.add(m.join(','))
+   }
+   for(let i=0;i<grass.count;i++){
+    const m=grass.instanceMatrix.array.subarray(16*i,16*i+16)
+    if(cam.position.distanceTo(new Vector3().fromArray(m,12))<range.value)assert.ok(detailed.has(m.join(',')))
+   }
+  }
+  update(cam,'winter',true)
+  assert.ok(!blades.visible)
+  update(cam,'summer',true)
+  assert.ok(blades.visible)
+  cam.position.y+=50
+  update(cam,'summer',true)
+  assert.ok(!blades.visible)
+ }
+})
+
+test('Low grass stays rooted and keeps its colour when the camera crosses a cell',()=>{
+ for(const mobile of [true,false]){
+  const root=new Group(),update=slopeLife(root,ground,mobile)
+  const x=-87802,z=67529,cam={position:new Vector3(x,ground(x,z)+2,z)}
+  update(cam,'summer',true)
+  const lawn=root.getObjectByName('Низкая трава')
+  assert.ok(lawn.visible&&lawn.count>100)
+  assert.ok(lawn.count*lawn.geometry.index.count/3<=(mobile?32760:147000))
+  assert.ok(lawn.geometry.attributes.position.count/5>=(mobile?42:70))
+  const colours=lawn.instanceColor.array
+  let leafy=0
+  for(let i=0;i<lawn.count;i++)if(colours[3*i+1]>1.5*colours[3*i])leafy++
+  assert.ok(leafy>lawn.count*.75)
+  const plants=()=>{
+   const entries=new Map()
+   for(let i=0;i<lawn.count;i++){
+    const m=lawn.instanceMatrix.array.subarray(i*16,i*16+16)
+    const [u,h,v]=m.subarray(12,15)
+    assert.ok(Math.abs(h-ground(u,v))<.05)
+    assert.ok(!roadAt(u,v,8,true)&&!resortPlantBlocked(u,v))
+    entries.set(m.join(','),lawn.instanceColor.array.slice(3*i,3*i+3))
+   }
+   return entries
+  }
+  const first=plants()
+  cam.position.x+=1
+  update(cam,'summer',true)
+  const second=plants()
+  let shared=0
+  for(const [key,color] of first)if(second.has(key)){
+   assert.deepEqual(second.get(key),color)
+   shared++
+  }
+  assert.ok(shared>first.size*.75)
+  update(cam,'winter',true)
+  assert.ok(!lawn.visible)
+  update(cam,'fall',true)
+  assert.ok(lawn.visible)
+  cam.position.y+=20
+  update(cam,'fall',true)
+  assert.ok(!lawn.visible)
+ }
 })
 
 test('Meadow clumps fill the foreground, follow the slope and stay within both budgets',()=>{

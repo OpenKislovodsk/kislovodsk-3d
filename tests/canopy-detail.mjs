@@ -18,13 +18,13 @@ test('Twig faces share the leaf pattern on both sides and stay outside winter wo
     assert.equal(leafUV.getX(front),leafUV.getX(back))
     assert.equal(leafUV.getY(front),leafUV.getY(back))
     assert.ok(leafUV.getY(front)>0&&leafUV.getY(front)<1)
-    assert.ok(leafUV.getY(front)>.5===['pine','fir','spruce'].includes(kind))
+    assert.ok(leafUV.getY(front)>.5===['pine','fir','spruce','thuja'].includes(kind))
     assert.ok(new T.Vector3().fromBufferAttribute(position,front).equals(new T.Vector3().fromBufferAttribute(position,back)))
    }
    sheets++
    i+=3
   }
-  if(kind!=='thuja')assert.ok(sheets>0)
+  assert.ok(sheets>0)
  }
 })
 
@@ -215,7 +215,8 @@ test('Bent boughs share their entire middle ring at each change of direction',()
    detailed?10*(5+4+4*(4+3)):kind==='pine'?6*6:10*6
   const leaders=kind==='pine'&&detailed?2*6:0
   const scars=kind==='birch'&&detailed?76:0
-  assert.equal([...edges.values()].filter(count=>count===1).length,trunk+boughs+leaders+scars,kind)
+  const forks=detailed&&['birch','ash','beech'].includes(kind)?40*6:0
+  assert.equal([...edges.values()].filter(count=>count===1).length,trunk+boughs+leaders+scars+forks,kind)
   assert.ok([...edges.values()].every(count=>count<=2),kind)
  }
 })
@@ -325,6 +326,28 @@ test('Deciduous trees retain the same principal limbs and leaf detail across bot
   for(const tip of simplified.leaves)assert.ok(branches.leaves.has(tip),kind)
   assert.ok(near.attributes.position.count/3<=(kind==='birch'?3444:3332),kind)
   assert.ok(medium.attributes.position.count/3<=258,kind)
+ }
+})
+
+test('Close deciduous shoots have folded leaves attached to the winter skeleton',()=>{
+ for(const kind of ['birch','beech','ash']){
+  const near=canopyGeometry(kind,true)
+  const {position,leafUV}=near.attributes
+  const wood=near.userData.woodCount
+  const p=i=>new T.Vector3().fromBufferAttribute(position,i)
+  const attached=Array.from({length:wood},(_,i)=>p(i))
+  let count=0
+  for(let i=wood;i<position.count;i+=6){
+   assert.ok(leafUV.getY(i)>0,kind)
+   if(leafUV.getX(i)!==.015625||leafUV.getY(i)!==.0703125||leafUV.getY(i+1)<=.1)continue
+   const root=p(i)
+   assert.ok(attached.some(v=>v.distanceToSquared(root)<.002**2),kind)
+   // The two sides meet along a raised central vein.
+   const mid=p(i+2),edge=p(i+1).lerp(p(i+14),.5)
+   assert.ok(mid.distanceTo(edge)>.005,kind)
+   count++
+  }
+  assert.equal(count,80,kind)
  }
 })
 

@@ -56,6 +56,8 @@ test('All western ground materials share one satellite image and retain seasonal
   assert.equal(shader.uniforms.grassDetail.value.colorSpace,T.SRGBColorSpace)
   assert.equal(shader.uniforms.grassNormal.value.colorSpace,T.NoColorSpace)
   assert.match(shader.fragmentShader,/texture2D\(forestFloor,earthUV\)/)
+  assert.match(shader.fragmentShader,/textureGrad\(turfMap,meadowUV,dx\/630\.,dy\/630\.\)/)
+  assert.match(shader.fragmentShader,/textureGrad\(stoneMap,screeUV,turn\*dx\/1060\.,turn\*dy\/1060\.\)/)
   if(tile===hills){
    assert.equal(tile.receiveShadow,true)
    assert.match(shader.vertexShader,/slopeShape=landform/)
@@ -63,9 +65,17 @@ test('All western ground materials share one satellite image and retain seasonal
    assert.equal(shader.uniforms.cliffColor.value.colorSpace,T.SRGBColorSpace)
    assert.equal(shader.uniforms.cliffNormal.value.colorSpace,T.NoColorSpace)
    assert.match(shader.fragmentShader,/mountainSurface\(surface\*relief/)
+   // Both subjects of the survey blend gain texture before haze is added.
+   assert.match(shader.fragmentShader,/localSurface\*=distant;\s*mist=mix/)
+   assert.match(shader.fragmentShader,/surface\*=mix\(1\.,distant,.36\+\.64\*day\)/)
+   assert.match(shader.fragmentShader,/float fade=1\.-smoothstep\(780\.,2400\.,rangeM\)/)
+   assert.match(shader.fragmentShader,/float coverage=smoothstep\(780\.,2400\.,rangeM\)/)
    assert.match(shader.fragmentShader,/texture2D\(cliffColor,q\.zy\)/)
    assert.match(shader.fragmentShader,/texture2D\(cliffColor,q\.xy\)/)
-  }else assert.equal(shader.uniforms.cliffColor,undefined)
+  }else{
+   assert.equal(shader.uniforms.cliffColor,undefined)
+   assert.match(shader.fragmentShader,/vegetationWeight=green\*\(1\.-stream\)\*\(1\.-max\(bank,path\)\*gorge\)/)
+  }
  }
 })
 

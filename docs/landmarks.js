@@ -1,7 +1,7 @@
 import {upperSport,upperCableStation,stationGrade} from './upper-sport.js?v=1'
 import {churches} from './churches.js?v=5'
 import {landau} from './landau.js?v=1'
-import {cathedralSDF} from './plaza.js?v=286'
+import {cathedralSDF} from './plaza.js?v=289'
 const {abs,min,max,floor,cos,sin,PI,hypot,atan2}=Math
 const plaster='#fff9e9',stone='#dec094',slate='#637983',bronze='#645142',metal='#5c6765',water='#59c3cf',gold='#e6b959',leaf='#367345'
 function col(o,x,z,h,r=.35,c=plaster){
@@ -90,7 +90,7 @@ function roses(studio,at){
 import {lakeMig} from './lakeMig.js?v=2'
 import {saintNicholas} from './saint-nicholas.js?v=1'
 import {colonnadeLenin} from './colonnadeLenin.js?v=4'
-import {parkColonnade,chessHouse} from './parkDetails.js?v=2'
+import {parkColonnade,chessHouse} from './parkDetails.js?v=3'
 function main(studio,at,height,atlas){
  studio.level('public',3100)
  district(studio,at,atlas)
@@ -1122,10 +1122,10 @@ function surbVardan(studio,height){
  }
 }
 
-import {narzan,smallCascade,cranes} from './heritage.js?v=4'
+import {narzan,smallCascade,cranes} from './heritage.js?v=5'
 import {flowerCalendar,lermontovGrotto,lermontovEagle} from './lower-park-landmarks.js?v=352'
 import {middlePark} from './middle-park.js?v=4'
-import {boulevard} from './boulevard.js?v=356'
+import {boulevard} from './boulevard.js?v=359'
 import {staircase} from './staircase.js?v=1'
 import {restoreModel} from './model-library.js?v=13'
 import {krugozor} from './krugozor.js?v=6'

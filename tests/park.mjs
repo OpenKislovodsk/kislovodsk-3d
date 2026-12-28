@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import {Group} from '../docs/three.module.min.js'
 import {readFileSync} from 'node:fs'
 import {addParkPaths,parkPaint,plantPark,parkShrubs} from '../docs/park.js'
 import {studio} from '../docs/studio.js'
@@ -51,7 +52,47 @@ for(let i=initial;i<city.trees.length;i+=2){
  }
 }
 assert.ok(near>300)
-const art=studio(null,{part(geo,g,m){assert.ok(g&&m.every(Number.isFinite))}})
+let grass=0
+const art=studio(null,{part(geo,g,m,col,layer,far){
+ assert.ok(g&&m.every(Number.isFinite))
+ if(geo==='parkGrass'){
+  grass++
+  assert.equal(layer,'trees')
+  assert.equal(far,46)
+  assert.ok(g.attributes.color&&g.attributes.position.count>100)
+  assert.equal(m[13],0)
+ }
+}})
 const shrubs=parkShrubs(art,city,()=>0)
 assert.ok(shrubs>5000)
+assert.ok(grass>0)
+const scene=new Group(),garden=studio(scene)
+garden.level('trees',46)
+garden.place(0,0,0).part('parkGrass',0,0,0,.36,.2,.36,'#6d843b')
+garden.finish()
+const blades=scene.children[0]
+assert.equal(blades.material.vertexColors,true)
+assert.equal(blades.castShadow,false)
+garden.setWinter(true)
+assert.equal(blades.geometry.drawRange.count,0)
+garden.setWinter(false)
+assert.ok(blades.geometry.drawRange.count>0)
+const shrubScene=new Group(),shrubArt=studio(shrubScene)
+shrubArt.level('trees',366)
+shrubArt.place(0,0,0).part('parkShrub',0,.4,0,1,1,1,'#567437')
+shrubArt.finish()
+const shrub=shrubScene.children[0]
+const select=d=>shrubArt.update(0,0,d,{trees:true},0,0,0)
+select(8)
+const close=shrub.geometry
+select(64)
+const medium=shrub.geometry
+select(124)
+const far=shrub.geometry
+assert.ok(close.attributes.position.count>medium.attributes.position.count)
+assert.ok(medium.attributes.position.count>far.attributes.position.count)
+shrubArt.setWinter(true)
+for(const geo of [close,medium,far])assert.equal(geo.drawRange.count,geo.userData.woodCount)
+shrubArt.setWinter(false)
+for(const geo of [close,medium,far])assert.equal(geo.drawRange.count,Infinity)
 console.log({paths:count,trees,shrubs,near})

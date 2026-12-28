@@ -2,6 +2,7 @@ import * as T from './three.module.min.js'
 
 // Dimensions in local metres. Both equilateral beds share a centre and a
 // central planting. Alternating vertices belong to different triangles.
+export const parterreRadius=5.12
 export function beds(radius){
  const points=Array.from({length:6},(_,i)=>new T.Vector2(
   radius*Math.sin(i*Math.PI/3),-radius*Math.cos(i*Math.PI/3)))
@@ -34,7 +35,7 @@ export function parterre(garden,lamps){
  }
  // Two overlapping planting beds, each with its own clipped evergreen edge.
  // The small vertical offset avoids coplanar surfaces in the central hexagon.
- const radius=5.12
+ const radius=parterreRadius
  const frame=new T.BoxGeometry(),foliage=leaves.clone()
  const stems=new T.CylinderGeometry(.5,.5,1,4)
  const paths=beds(radius)

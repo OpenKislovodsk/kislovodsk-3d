@@ -244,7 +244,7 @@ export function lowerParkDetails(art,height){
    const q=i*1.63,u=x+q*cos(a)+.66*sin(i*2.1),v=z+q*sin(a)+.5*cos(i*3.1)
    if(walks.some(([line,w])=>nearest(u,v,line)<w/2+2.1))continue
    const f=at(u,v,a),h=.34+.49*(.5+.5*sin(i*2.3+x))
-   f.part('hedge',0,h*.44,0,1.25+.55*cos(i*1.7),h,1.1,colors[i%4],sin(i))
+   f.part('parkShrub',0,h*.4,0,1.25+.55*cos(i*1.7),h,1.1,colors[i%4],sin(i))
   }
  }
  art.level('land')

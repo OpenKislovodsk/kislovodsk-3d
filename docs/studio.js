@@ -1,8 +1,10 @@
 import * as T from './three.module.min.js'
+import {bladeGeometry,bladeMaterial} from './grass-blades.js?v=2'
 import {reliefNoise} from './relief-noise.js?v=206'
+import {applyBark} from './bark.js?v=1'
 import {rockMaterial} from './crags.js?v=15'
-import {canopyGeometry,canopyMaterial,treeVariation} from './canopy.js?v=503'
-import {gardenCrown,gardenMaterial} from './garden-crowns.js?v=7'
+import {canopyGeometry,canopyMaterial,treeVariation} from './canopy.js?v=504'
+import {gardenCrown,gardenMaterial,parkShrub} from './garden-crowns.js?v=8'
 import {architectureMaterial} from './architecture-material.js?v=5'
 import {cityParts} from './tiles.js?v=521'
 import {PackedValues} from './packed-values.js?v=1'
@@ -30,6 +32,26 @@ function woodGeometry(branch){
  return g
 }
 
+// Five pointed petals and a raised centre instead of a solid flower ball.
+function shrubFlower(){
+ const pos=[],rgb=[]
+ for(let i=0;i<5;i++){
+  const a=i*2*PI/5,x=cos(a),z=sin(a)
+  const tip=[x*.46,.09,z*.46],left=[x*.29-z*.23,.02,z*.29+x*.23]
+  const right=[x*.29+z*.23,.02,z*.29-x*.23]
+  const mid=[x*.19,-.08,z*.19],centre=[0,.16,0]
+  pos.push(0,0,0,...left,...mid,...mid,...left,...tip,...mid,...tip,...right,...mid,...right,0,0,0)
+  pos.push(...centre,.087*x,0,.087*z,.087*cos(a+2*PI/5),0,.087*sin(a+2*PI/5))
+  for(let n=0;n<12;n++)rgb.push(1,.97,.9)
+  for(let n=0;n<3;n++)rgb.push(1,.52,.08)
+ }
+ const g=new T.BufferGeometry()
+ g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+ g.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
+ g.computeVertexNormals()
+ return g
+}
+
 function barkMaterial(){
  const material=new T.MeshLambertMaterial()
  material.onBeforeCompile=shader=>{
@@ -44,6 +66,7 @@ function barkMaterial(){
    float cracks=texture2D(barkGrain,barkUV*vec2(5.,1.4)).r;
    diffuseColor.rgb*=.62+.52*ridges+.24*cracks;
   `)
+  applyBark(shader)
  }
  return material
 }
@@ -57,10 +80,24 @@ export function studio(scene,record,compact=false){
  let layer='land',far=1550
  function level(key,distance=1550){layer=key;far=distance}
  function insert(geo,matrix,col,lit,detail){
-   const px=matrix[12],pz=matrix[14],size=far<=900?465:1180
+   const px=matrix[12],pz=matrix[14],size=geo==='parkShrub'?36:far<=900?465:1180
+   if(geo==='shrubFlower'&&!geometries[geo]){
+    geometries[geo]=shrubFlower()
+    materials.set(geo,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}))
+   }
+   if(geo==='parkShrub'&&!geometries[geo]){
+    geometries.parkShrub=parkShrub(1)
+    geometries.shrubMiddle=parkShrub(3)
+    if(!compact)geometries.shrubNear=parkShrub(4)
+    materials.set(geo,gardenMaterial(true))
+   }
    if((geo==='trunk'||geo==='branch')&&!geometries[geo]){
     geometries[geo]=woodGeometry(geo==='branch')
     materials.set(geo,barkMaterial())
+   }
+   if(geo==='parkGrass'&&!geometries[geo]){
+    geometries[geo]=bladeGeometry(compact?8:12)
+    materials.set(geo,bladeMaterial({value:0},46))
    }
    if(record)return record.part(geo,geometries[geo],matrix,col,layer,far,lit,detail?.name)
    if(lit&&indoorLayers.has(layer)&&litIndex++%5)lit+=10
@@ -148,6 +185,12 @@ export function studio(scene,record,compact=false){
   tree(p,seed%3?'ash':'beech',5.2+.32*sin(seed),2.14,seed,true)
  }
  function setWinter(winter){
+  geometries.parkGrass?.setDrawRange(0,winter?0:Infinity)
+  geometries.shrubFlower?.setDrawRange(0,winter?0:Infinity)
+  for(const name of ['parkShrub','shrubMiddle','shrubNear']){
+   const geo=geometries[name]
+   if(geo)geo.setDrawRange(0,winter?geo.userData.woodCount:Infinity)
+  }
   for(const kind of ['ash','beech','birch','ashNear','beechNear','birchNear']){
    const g=geometries[kind]
    if(g)g.setDrawRange(0,winter?g.userData.woodCount:g.attributes.position.count)
@@ -159,12 +202,12 @@ export function studio(scene,record,compact=false){
    // Separate building windows from lamps even if they use the same tint.
    const indoor=indoorLayers.has(layer)
    const tree=!!geometries[geo]?.attributes.leafUV
-   const key=tree||geo==='trunk'||geo==='branch'||geo.startsWith('outcrop')||geo==='crown'||geo==='foliage'||geo==='hillsideFir'?geo:indoor&&!lit?'walls':indoor?-lit:lit
+   const key=tree||geo==='shrubFlower'||geo==='parkShrub'||geo==='parkGrass'||geo==='trunk'||geo==='branch'||geo.startsWith('outcrop')||geo==='crown'||geo==='foliage'||geo==='hillsideFir'?geo:indoor&&!lit?'walls':indoor?-lit:lit
    if((key==='crown'||key==='foliage')&&!geometries[key]){
     geometries[key]=gardenCrown(key==='foliage'?1:2)
     materials.set(key,gardenMaterial())
    }
-   if(tree&&!materials.has(key))materials.set(key,canopyMaterial())
+   if(tree&&!materials.has(key))materials.set(key,canopyMaterial(geo.startsWith('pine')))
    if(geo.startsWith('outcrop')&&!materials.has(key))materials.set(key,rockMaterial())
    if(!materials.has(key)){
     const surface=new T.MeshLambertMaterial({color:0xffffff,vertexColors:!!geometries[geo].attributes.color})
@@ -182,10 +225,10 @@ export function studio(scene,record,compact=false){
    }
    if(geo==='box'&&indoorLayers.has(layer))m.userData.buildingParts=true
    if(labels)m.userData.labels=labels
-   m.castShadow=(far>900||layer==='trees')&&layer!=='water'&&!lit;m.receiveShadow=true;m.computeBoundingSphere()
+   m.castShadow=geo!=='parkGrass'&&geo!=='shrubFlower'&&geo!=='parkShrub'&&(far>900||layer==='trees')&&layer!=='water'&&!lit;m.receiveShadow=true;m.computeBoundingSphere()
    const parts=cityParts(m)
    for(const part of parts){part.userData.staticCity=true;part.matrixAutoUpdate=false;scene.add(part)}
-   groups.push({parts,layer,far,bounds:m.boundingSphere})
+   groups.push({parts,layer,far,bounds:m.boundingSphere,shrub:geo==='parkShrub'})
   }
   batches.clear()
  }
@@ -196,9 +239,17 @@ export function studio(scene,record,compact=false){
    m.emissive.set(warm?'#ffcd70':'#ffe6b4')
    m.emissiveIntensity=(key<0?buildingLight:night)*(key<-10?1-late:1)*(warm?1.5:.85)
   }
-  for(let {parts,layer,far,bounds} of groups){
+  for(let {parts,layer,far,bounds,shrub} of groups){
    let {center:c,radius:r}=bounds
    const visible=show[layer]&&d<far*2.7&&hypot(x-c.x,z-c.z)<r+min(far,330+d*1.12)*range
+   if(shrub&&visible){
+    // Each shrub group covers one 36 m square. Keep the same rooted
+    // placements across levels and choose geometry once per group.
+    const distance=hypot(x-c.x,z-c.z,d)
+    const geometry=distance<45&&!compact?geometries.shrubNear:
+     distance<(compact?36:92)?geometries.shrubMiddle:geometries.parkShrub
+    for(const m of parts)m.geometry=geometry
+   }
    for(const m of parts)m.visible=visible
   }
   for(const {m,layer,draw} of signs){

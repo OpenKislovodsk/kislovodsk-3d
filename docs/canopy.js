@@ -1,4 +1,5 @@
 import {reliefNoise} from './relief-noise.js?v=206'
+import {applyBark} from './bark.js?v=1'
 import {foliage,crownMesh,winterCrown} from './foliage.js?v=210'
 // Species mix follows the national park's published flora. These are
 // illustrative communities, not individual tree identifications.
@@ -125,9 +126,34 @@ export function canopyGeometry(kind,detailed){
    const left=[a[0]+dx,a[1]+rise,a[2]+dz]
    const right=[a[0]-dx,a[1]-rise,a[2]-dz]
    const shade=tint*(.8+.23*abs(cos(roll)))
-   face(left,right,b,base,shade,[0,.51,0,.99,1,.75])
-   face(b,right,left,base,shade*.92,[1,.75,0,.99,0,.51])
+   // The broadleaf atlas reserves its lower edge for individual leaves.
+   const lower=deciduous(kind)?.125:.51,upper=deciduous(kind)?.49:.99,middle=.5*(lower+upper)
+   face(left,right,b,base,shade,[0,lower,0,upper,1,middle])
+   face(b,right,left,base,shade*.92,[1,middle,0,upper,0,lower])
   }
+ }
+ // A folded leaf ends in a point, with a raised midrib and two
+ // differently tilted halves. Pair the faces to keep the veins aligned
+ // when looking up through the crown.
+ function leaflet(start,angle,drop,roll,tint,scale){
+  const dx=cos(angle),dz=sin(angle)
+  const length=scale*(kind==='ash'?.061:kind==='birch'?.044:.062)
+  const width=length*(kind==='ash'?.22:.36)
+  const place=(t,w,h)=>[start[0]+length*t*dx-w*dz,start[1]+drop*t+h,start[2]+length*t*dz+w*dx]
+  const mid=place(.49,0,.004)
+  const left=place(.46,-width,-.005-roll)
+  const right=place(.54,width,-.005+roll)
+  const tip=place(1,0,-.002)
+  const rootUV=[.015625,.0703125],midUV=[.109375,.0703125]
+  const topUV=[.109375,.1171875],bottomUV=[.109375,.0234375],tipUV=[.203125,.0703125]
+  function fold(a,b,c,u,v,w,shade){
+   face(a,b,c,base,shade,[...u,...v,...w])
+   face(c,b,a,base,shade*.93,[...w,...v,...u])
+  }
+  fold(start,left,mid,rootUV,topUV,midUV,tint)
+  fold(left,tip,mid,topUV,tipUV,midUV,tint*1.12)
+  fold(start,mid,right,rootUV,midUV,bottomUV,tint*.93)
+  fold(mid,tip,right,midUV,tipUV,bottomUV,tint*1.06)
  }
  function cluster(x,y,z,r,h,color,count,rows){
   const from=pos.length
@@ -234,14 +260,31 @@ export function canopyGeometry(kind,detailed){
   cluster(0,.949,0,.108,.059,1.1,5,3)
  }else if(kind==='thuja'){
   stem(origin,[0,.12,0],rootRadius,.076,detailed?12:6,wood,true,6)
-  stem([0,.12,0],[0,.55,0],.076,.018)
-  cluster(0,.476,0,.87,.451,.82,9,6)
-  const count=detailed?13:6
-  for(let i=0;i<count;i++){
-   const a=i*2.4,r=.65-i*.44/count
-   cluster(r*cos(a),.32+i*.41/count,r*sin(a),detailed?.39:.46,.26+.06*random(),.77+.39*random(),detailed?7:4,detailed?5:3)
+  stem([0,.12,0],[0,1,0],.076,.008)
+  // Upright, overlapping sprays leave gaps between the vertical leaders.
+  // Keep the central trunk visible where the hedge is thin at ground level.
+  const tiers=detailed?11:5,fan=detailed?9:6
+  for(let i=0;i<tiers;i++){
+   const f=i/tiers,y=.145+.74*f
+   const radius=1.04*pow(1-f,.63)
+   for(let j=0;j<fan;j++){
+    const a=tau*j/fan+i*2.4
+    const r=radius*(.88+.12*cos(i*2.1+j*3.7))
+    const start=[.12*r*cos(a),y,.12*r*sin(a)]
+    const tip=[r*cos(a),Math.min(.995,y+.16+.055*sin(j*2.2+i)),r*sin(a)]
+    const light=.82+.26*f+.14*sin(a*3.+i)
+    spray(start,tip,r*(detailed?.34:.49),.125,light,.32*sin(i+j),detailed?3:2)
+    if(detailed){
+     const branch=[.62*tip[0],y+.059,.62*tip[2]]
+     stem(start,branch,.021,.006,3)
+     shoot(...branch,a+.34*sin(j),.058,light,true,r*.91)
+    }
+   }
   }
-  cluster(0,.75,0,.44,.25,1.23,6,4)
+  for(let i=0;i<5;i++){
+   const angle=i*2.4
+   spray([0,.79,0],[.26*cos(angle),.98,.26*sin(angle)],.18,.065,1.15,angle,3)
+  }
  }else{
   const pine=kind==='pine',birch=kind==='birch'
   const trunk=y=>{
@@ -367,13 +410,17 @@ export function canopyGeometry(kind,detailed){
      const u=x+reach*cos(t),v=y+(random()-.45)*(birch?.14:.16),w=z+reach*sin(t)
      const end=[u+.095*cos(t),v+(birch?-.14:ash?.082:.053),w+.095*sin(t)]
      bough(start,[u,v,w],end,.012,.004,.001,4,3)
-     twigs.push({t,point:[u,v,w],end})
+     // A second fork grows out of the bend and carries its own foliage.
+     // Alternate sides so the offshoots do not form parallel spokes.
+     const side=j%2?1:-1
+     const turn=t+side*(.79+.26*sin(a+j*1.6))
+     const fork=[u+.13*cos(turn),v+(birch?-.072:.047+.015*side),w+.13*sin(turn)]
+     stem([u,v,w],fork,.0038,.001,3)
+     twigs.push({t,point:[u,v,w],end,fork,turn})
     }
    }
    woodCount=pos.length/3
    for(const {a,tip,joint,twigs,light} of limbs){
-    // A small inner tuft shades the branch junction. The outer canopy
-    // is open to the sky, made of intersecting, alpha-cut leaf sprays.
     const [x,y,z]=tip
     // The outer shoot is shared. Only its smaller offshoots disappear
     // at distance, so the outline stays anchored to the same tips.
@@ -381,17 +428,21 @@ export function canopyGeometry(kind,detailed){
     const drop=birch?(upper?-.044:-.11):upper?.042:.065
     shoot(x,y,z,a,drop,light*1.2,false,upper?1.27:1.55)
     if(!detailed)continue
-    cluster(x,y,z,.22,.122,light*.86,4,3)
-    for(const {t,point,end} of twigs){
-     const [u,v,w]=point
-     const [ex,ey,ez]=end
+    // Let light pass through the branch junction. A pair of tilted fans
+    // takes the place of the opaque ball of foliage at each branch tip.
+    for(const side of [-1,1]){
+     const angle=a+side*.95
+     const outer=[x+.235*cos(angle),y+side*.074,z+.235*sin(angle)]
+     spray(joint,outer,.18,.11,light*.83,angle,3)
+    }
+    for(const {t,point,end,fork,turn} of twigs){
      const drop=birch?-.104:ash?.048:.021
-     shoot(u,v,w,t,drop,light*1.13,false,.76)
-     shoot(u,v,w,t+1.17,drop+.033,light*.96,false,.83)
-     shoot(u,v,w,t-1.22,drop-.027,light*1.03,false,.76)
-     shoot(ex,ey,ez,t,drop*.45,light*1.16,false,.67)
-     shoot(ex,ey,ez,t+1.49,drop*.57,light*.94,false,.61)
-     shoot(ex,ey,ez,t-1.38,drop*.61,light*1.02,false,.62)
+     const side=turn>t?1:-1
+     shoot(...point,t-side*1.14,drop+.018,light*.92,false,.83)
+     shoot(...fork,turn,drop*.66,light*1.04,false,.78)
+     shoot(...end,t,drop*.45,light*1.16,false,.72)
+     leaflet(end,t-side*.67,drop*.23,side*.008,light*1.12,1.1)
+     leaflet(fork,turn+side*.86,drop*.31,-side*.006,light*.96,.89)
     }
     shoot(...joint,a+.9,.074,light*.81,false,.95)
     shoot(...joint,a-.9,.018,light*.95,false,.96)
@@ -491,6 +542,24 @@ function leaves(){
    }
   }
   g.restore()
+ }
+ // The lower left margin of the broadleaf atlas is outside the twig
+ // silhouettes. Use it for a single leaf rather than a whole branch.
+ const single=g.createLinearGradient(0,113,0,125)
+ single.addColorStop(0,'#dadada')
+ single.addColorStop(.46,'#b8b8b8')
+ single.addColorStop(.52,'#888888')
+ single.addColorStop(1,'#a5a5a5')
+ g.fillStyle=single
+ g.beginPath();g.moveTo(2,119)
+ g.bezierCurveTo(9,109,20,112,26,119)
+ g.bezierCurveTo(19,126,8,129,2,119)
+ g.fill()
+ g.strokeStyle='#e8e8e8';g.lineWidth=.55
+ g.beginPath();g.moveTo(2,119);g.lineTo(25,119);g.stroke()
+ for(let i=0;i<4;i++)for(const side of [-1,1]){
+  const x=6+4*i
+  g.beginPath();g.moveTo(x,119);g.lineTo(x+3,119+side*(5-.4*i));g.stroke()
  }
  leafTexture=new T.CanvasTexture(canvas)
  return leafTexture
@@ -614,6 +683,7 @@ export function canopyMaterial(pine=false){
     #endif
    }
    #include <opaque_fragment>`)
+  applyBark(s,true)
  }
  return material
 }

@@ -472,6 +472,17 @@ export function buildElbrus(scene,art,terrain,refresh){
    float snowline=smoothstep(1950.,3200.,slopePos.y);
    outgoingLight+=diffuseColor.rgb*mix(.7,.12,snowline);
    outgoingLight+=vec3(.018,.026,.015)*(1.-snowline);
+   // The broad ice flow remains visible after the close ripples fade.
+   // Mipmaps filter the finer grains on the far side of the mountain.
+   float distant=smoothstep(600.,3100.,distanceM)*(1.-smoothstep(17000.,37000.,distanceM));
+   if(distant>.001){
+    vec2 flow=vec2(dot(p,vec2(.82,-.57)),dot(p,vec2(.57,.82)));
+    float drift=texture2D(glacier,(flow+vec2(84.,-110.)*seam)/1850.).r-.5;
+    float cracks=texture2D(glacier,(flow+vec2(140.,36.)*drift)/vec2(270.,670.)).r-.5;
+    float relief=.27*drift+.19*cracks+.12*(seam-.5);
+    outgoingLight*=1.+distant*relief*mix(.74,1.,snowline);
+    outgoingLight*=1.-.16*crevice*ice*distant;
+   }
    #include <opaque_fragment>`)
  }
  // Use 20 m detail across the caldera and the upper glacier, with wider

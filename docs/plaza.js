@@ -1,4 +1,9 @@
-import {parterre} from './parterre.js?v=1'
+import {canopyGeometry,canopyMaterial} from './canopy.js?v=504'
+import {parkShrub,gardenMaterial} from './garden-crowns.js?v=8'
+import {parterre,beds as flowerBeds,parterreRadius} from './parterre.js?v=2'
+import {bladeMaterial} from './grass-blades.js?v=2'
+import {lawnGeometry} from './city-grass.js?v=1'
+import {reliefNoise} from './relief-noise.js?v=206'
 import * as T from './three.module.min.js'
 // Match the cut in both terrain meshes to the courtyard foundation.
 const court={left:36,right:59.45,front:39.2,back:44.35}
@@ -12,7 +17,7 @@ export function courtyardCut(xz){
  }`
 }
 // Local metres. Origin at the north-west corner, street along X.
-export function plaza(scene){
+export function plaza(scene,compact=false){
  const site=new T.Group(),house=new T.Group(),garden=new T.Group(),trees=new T.Group(),lamps=new T.Group()
  site.position.set(994,12,-92);site.rotation.y=angle;scene.add(site);site.add(house,garden,trees,lamps)
  // Small reliefs share one pass per material and disappear beyond street scale.
@@ -24,21 +29,23 @@ export function plaza(scene){
   const distance2=(x-1037)**2+(y-24)**2+(z+48)**2
   close.visible=distance2<360**2
   flowerView(distance2,evening,snow)
+  lawn.visible=distance2<88**2&&snow<.5
+  if(lawn.visible)lawnClock.value=time
   jets.visible=snow<.5
   spray.visible=distance2<180**2&&jets.visible
   if(spray.visible)animateSpray(time)
  }
  const cream='#fff8e9',white='#ffffff',terra='#c27a5c',slate='#63707a',glass='#7098ae',steel='#50595e',stone='#decdbb'
  const cube=new T.BoxGeometry(),cylinder=new T.CylinderGeometry(.5,.5,1,24),ball=new T.SphereGeometry(.5,10,7),cone=new T.ConeGeometry(.5,1,10)
- const paving=cube.clone(),shell=cube.clone(),pane=cube.clone()
+ const paving=cube.clone(),shell=cube.clone(),pane=cube.clone(),turf=cube.clone()
  const batches=new Map(),lits=[],obj=new T.Object3D()
  let parent=house
  let litIndex=0
- function add(geo,x,y,z,w,h,d,color,lit=0,rz=0){
+ function add(geo,x,y,z,w,h,d,color,lit=0,rz=0,ry=0){
   if(parent===house&&lit===1&&litIndex++%5)lit=4
   let key=parent.id+'-'+geo.id+'-'+lit
   if(!batches.has(key))batches.set(key,{geo,parent,lit,parts:[]})
-  obj.position.set(x,y,z);obj.scale.set(w,h,d);obj.rotation.set(0,0,rz);obj.updateMatrix()
+  obj.position.set(x,y,z);obj.scale.set(w,h,d);obj.rotation.set(0,ry,rz);obj.updateMatrix()
   batches.get(key).parts.push([obj.matrix.clone(),new T.Color(color)])
  }
  const box=(...v)=>add(cube,...v),round=(x,y,z,w,h,c,l)=>add(cylinder,x,y,z,w,h,w,c,l)
@@ -615,9 +622,13 @@ export function plaza(scene){
  }
  parent=garden
  // Front lawn, main parterre and the two beds across the drive.
- for(const [x,z,w,d] of [[51,31,16,13],[78,27,8,23],[46,6.3,25,8],[77,5,11,5]]){
+ const beds=[[51,31,16,13],[78,27,8,23],[46,6.3,25,8],[77,5,11,5]]
+ const lawnClock={value:0}
+ const lawn=plazaLawn(beds,lawnClock,compact)
+ garden.add(lawn)
+ for(const [x,z,w,d] of beds){
   box(x,.24,z,w+.36,.4,d+.36,stone)
-  box(x,.45,z,w,.16,d,'#86a448')
+  add(turf,x,.45,z,w,.16,d,'#658735')
   for(const edge of [-1,1]){
    box(x+edge*(w/2+.06),.48,z,.14,.14,d+.26,cream)
    box(x,.48,z+edge*(d/2+.06),w,.14,.14,cream)
@@ -729,27 +740,33 @@ export function plaza(scene){
   box(x,.27,-4.41,w-.27,.12,2.12,'#719141')
  }
  parent=trees
- for(let x of [5,14,22,32,41,50,59,75,84,93,102]){
-  let h=3+Math.sin(x)*.5
-  round(x,h*.48,-4.3,.24,h,'#684d33')
-  for(let j=0;j<4;j++)add(ball,x+Math.cos(j*2.36)*.89,h+.36+j*.42,-4.3+Math.sin(j*2.36)*.75,2.72,3.02,2.61,['#688c41','#78974a','#7f9b51','#99ad59'][j])
+ // Plant the same species as the bordering park, in the site's local
+ // coordinates. Keep the roots on the raised beds, even on the street side.
+ const woody=new Map()
+ const shrub=parkShrub(compact?1:3)
+ const broad=canopyGeometry('ash',true),evergreen=canopyGeometry('fir',!compact)
+ const leafMaterial=canopyMaterial()
+ woody.set(shrub,gardenMaterial(true))
+ woody.set(broad,leafMaterial)
+ woody.set(evergreen,leafMaterial)
+ function plant(geo,x,y,z,radius,h,colour,depth=radius){
+  add(geo,x,y,z,radius,h,depth,colour,0,0,x*3.12+z*2.4)
  }
- for(let x=1;x<104;x+=1.36)if(x<60||x>73)add(ball,x,.61,-4.64,1.45,.95,1.28,'#567437')
+ for(const x of [5,14,22,32,41,50,59,75,84,93,102]){
+  const h=5+.53*Math.sin(x)
+  plant(broad,x,.33,-4.3,1.82,h,'#e5ecd4')
+ }
+ for(let x=1;x<104;x+=1.36)if(x<60||x>73)plant(shrub,x,.75,-4.64,1.52,1.09,'#567437',1.27)
  // Spreading junipers soften the four corners, leaving all six tips visible.
  for(const x of [44.6,57.4])for(const z of [25.96,36.04]){
-  for(let n=0;n<13;n++){
-   const a=n*2.4,r=.32+n*.092
-   add(ball,x+r*Math.cos(a),.97-.21*r,z+r*.66*Math.sin(a),1.27,.74,1.14,
-    ['#345533','#4a6a31','#63823b'][n%3])
+  for(let n=0;n<6;n++){
+   const a=n*2.4,r=.28+n*.13
+   plant(shrub,x+r*Math.cos(a),.77,z+r*.66*Math.sin(a),1.55,.61,
+    ['#345533','#4a6a31','#63823b'][n%3],1.16)
   }
  }
  function fir(x,z,h){
-  round(x,h*.32,z,.089*h,h*.65,'#63442c')
-  for(let i=0;i<6;i++){
-   const width=h*(.45-i*.046)
-   add(cone,x,.44+h*(.32+i*.101),z,width,h*.39,width,
-    ['#244939','#305940','#426b43','#527c48','#618a49','#799a54'][i])
-  }
+  plant(evergreen,x,.52,z,h*.214,h,'#e1edce')
  }
  for(let i=0;i<9;i++)fir(35.55+i*2.61,6.4,6.1+.37*Math.cos(i*3.8))
  for(let i=0;i<11;i++)fir(78.9,16.7+i*2,4.05+.3*Math.sin(i))
@@ -757,15 +774,11 @@ export function plaza(scene){
  for(const [x,z,h] of [[77,9,7],[76,11,6],[77,40,8],[119,59,12],[113,58,10]])fir(x,z,h)
  for(const x of [34,58,75.6])for(let n=0;n<6;n++){
   const z=x>70?17+3.65*n:3.4+n*1.17
-  add(ball,x,.89,z,1.69,.94,1.68,'#476137')
-  for(let k=0;k<6;k++)add(ball,x+.48*Math.cos(k),1.29+.096*Math.sin(n+k),z+.48*Math.sin(k),.34,.31,.35,k%2?'#f6f7df':'#d4dfa8')
+  plant(shrub,x,.91,z,1.69,.94,'#476137',1.68)
+  for(let k=0;k<6;k++)add(ball,x+.42*Math.cos(k),1.21+.08*Math.sin(n+k),z+.42*Math.sin(k),.16,.13,.15,k%2?'#f6f7df':'#d4dfa8')
  }
- for(let [x,z,r] of [[15,-1,4],[26,1,3],[81,2,4],[100,-1,3.8],[5,-1,4],[115,9,4],[112,10,3],[30,-1,3.2]]){
-  round(x,3.6,z,.49,8,'#64503d')
-  for(let j=0;j<9;j++){
-   let ang=j*2.39
-   add(ball,x+Math.cos(ang)*r*.58,6+r*(j%3)*.4,z+Math.sin(ang)*r*.58,r*1.48,r*1.38,r*1.42,['#548143','#658f42','#7c9f49'][j%3])
-  }
+ for(const [x,z,r] of [[15,-1,4],[26,1,3],[81,2,4],[100,-1,3.8],[5,-1,4],[115,9,4],[112,10,3],[30,-1,3.2]]){
+  plant(broad,x,0,z,r,9.4+r*.52,'#e7f2d5')
  }
  parent=lamps
  let canvas=document.createElement('canvas');canvas.width=canvas.height=96
@@ -813,11 +826,12 @@ export function plaza(scene){
   }
  }
  for(let {geo,parent,lit,parts} of batches.values()){
-  let mat=new T.MeshLambertMaterial(),m=new T.InstancedMesh(geo,mat,parts.length)
+  let mat=woody.get(geo)??new T.MeshLambertMaterial(),m=new T.InstancedMesh(geo,mat,parts.length)
   if(geo===shell||geo===tunnel)mat.side=T.DoubleSide
   if(geo===paving)courtyard(mat)
+  if(geo===turf)lawnSurface(mat)
   if(geo===shell||geo===pane)facadeSDF(mat,geo===shell?'wall':'pane')
-  m.castShadow=parent!==close;m.receiveShadow=true
+  m.castShadow=parent!==close&&!woody.has(geo);m.receiveShadow=true
   parts.forEach(([matrix,col],i)=>{m.setMatrixAt(i,matrix);m.setColorAt(i,col)})
   if(lit)lits.push([mat,lit,parent===house])
   parent.add(m)
@@ -847,13 +861,72 @@ export function plaza(scene){
   const low=Math.min(...heights),high=Math.max(...heights)
   return high-low<.12?high:null
  }
- return {house,site,courtGround,walls,detailView,entrance,roofLanding,roofApproach,roofSurface,update(on,night,buildingLight,late,winter=0){
+ // The courtyard is elevated and has its own surfaces. Exclude it from
+ // the street planting that follows the terrain below it.
+ const courtyardPoint=new T.Vector3()
+ function courtyardAt(x,z){
+  if(x<970||x>1110||z< -110||z>18)return false
+  site.worldToLocal(courtyardPoint.set(x,0,z))
+  return courtyardPoint.x>17&&courtyardPoint.x<87&&courtyardPoint.z> -4&&courtyardPoint.z<69
+ }
+ return {house,site,courtGround,walls,detailView,entrance,roofLanding,roofApproach,roofSurface,courtyardAt,update(on,night,buildingLight,late,winter=0){
+  if((snow>=.5)!==(winter>=.5))broad.setDrawRange(0,winter>=.5?broad.userData.woodCount:Infinity)
   snow=winter
   evening=night
   dark.value=night
   halo.opacity=.83*night;house.visible=on.houses&&on.spa;trees.visible=on.trees;lamps.visible=on.lights
   for(let [mat,lit,building] of lits){mat.emissive.set(lit===3?'#ffe9b2':'#ffd78b');mat.emissiveIntensity=(building?buildingLight:night)*(lit===2?2:lit===4?1.24*(1-late):lit===1?1.24:.58)}
  }}
+}
+function lawnSurface(material){
+ material.onBeforeCompile=shader=>{
+  shader.uniforms.sward={value:reliefNoise()}
+  shader.vertexShader='varying vec2 lawnPosition;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+   #include <begin_vertex>
+   lawnPosition=(instanceMatrix*vec4(position,1.)).xz;
+  `)
+  shader.fragmentShader='varying vec2 lawnPosition; uniform sampler2D sward;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+   #include <color_fragment>
+   float mowing=texture2D(sward,lawnPosition/12.).r-.5;
+   float fleck=texture2D(sward,lawnPosition/2.6).r-.5;
+   float grain=texture2D(sward,(lawnPosition+vec2(.08,.13)*fleck)/.78).r-.5;
+   diffuseColor.rgb*=1.+.44*mowing+.49*fleck+.53*grain;
+  `)
+ }
+}
+// Raised beds use their own local height. Keep the parterre and kerbs clear.
+function plazaLawn(beds,clock,compact){
+ const step=compact?.65:.49,plants=[]
+ const pose=new T.Object3D()
+ const triangles=flowerBeds(parterreRadius)
+ const palette=['#78a83a','#88b646','#759e35','#95bb50']
+ for(const [x,z,w,d] of beds){
+  const cols=Math.floor(w/step),rows=Math.floor(d/step)
+  for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){
+   const seed=i*137+j*293+x*7
+   const u=x+(i+.5-cols/2)*step+.05*Math.sin(seed)
+   const v=z+(j+.5-rows/2)*step+.05*Math.cos(seed)
+   if(Math.abs(u-x)>w/2-.42||Math.abs(v-z)>d/2-.42)continue
+   // Offset each of the six sides outwards by the maximum leaf spread.
+   if(x===51&&triangles.some(tri=>tri.every(p=>
+    ((u-x)*p.x+(v-z)*p.y)/parterreRadius+parterreRadius/2>-.55)))continue
+   pose.position.set(u,.531,v)
+   pose.rotation.y=seed*2.4
+   const size=step*(1.02+.11*Math.sin(seed*3.7))
+   pose.scale.set(size,.24+.07*Math.sin(seed*1.9),size)
+   pose.updateMatrix()
+   plants.push([pose.matrix.clone(),palette[seed%palette.length]])
+  }
+ }
+ const mesh=new T.InstancedMesh(lawnGeometry(compact?24:48),bladeMaterial(clock,52),plants.length)
+ mesh.name='Газоны Плаза'
+ mesh.receiveShadow=true
+ const tint=new T.Color()
+ plants.forEach(([matrix,colour],i)=>{
+  mesh.setMatrixAt(i,matrix)
+  mesh.setColorAt(i,tint.set(colour))
+ })
+ return mesh
 }
 // SDF coordinates in metres, measured on the instanced architecture.
 const style={value:[1,.85,.77,.65]}, dark={value:0}

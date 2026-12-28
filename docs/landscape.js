@@ -62,6 +62,17 @@ const groundCover=`
   // uniform colour of the pasture between individual shoots.
   float flecks=texture2D(landGrain,field/5.4).r-.5;
   surface*=clamp(1.+.56*patchiness+.62*moss+.52*flecks,.54,1.48);
+  // A second scale of low grass bridges the spaces between the shoots.
+  // Use the existing normal map as a mask for sunlit tips and darker roots.
+  float lowCover=cover*(1.-smoothstep(12.,48.,distanceToEye));
+  vec3 fineGrass=texture2D(grassNormal,uv*2.6+vec2(.13,.19)*flecks).rgb;
+  float tips=clamp(dot(fineGrass.xy-.5,vec2(.9,.6)),-.32,.32);
+  surface*=1.+lowCover*(tips*.54+.17*flecks);
+  // Fresh sward is greener in hollows and paler on warm, dry ridges.
+  // Suppress this tint on exposed soil, autumn grass and snow.
+  float fresh=cover*(1.-fall)*(1.-snow);
+  vec3 verdure=mix(vec3(.92,1.12,.76),vec3(.71,1.24,.79),moisture);
+  surface*=mix(vec3(1.),verdure,fresh);
   #if NUM_DIR_LIGHTS > 0
    vec3 sunDir=inverseTransformDirection(directionalLights[0].direction,viewMatrix);
    vec2 tilt=texture2D(grassNormal,uv).xy*2.-1.;
@@ -73,6 +84,39 @@ const groundCover=`
  }
 `
 
+// Use the same projected terrain on either side of a survey boundary.
+// Fine rock beds have a 21 m period. At flight altitude their repeats
+// turn into stripes, so hand them off to a much wider footprint. Keep
+// the UVs fixed in world space while the two scales crossfade.
+const distantTerrain=`
+ float distantTerrain(vec3 p,vec3 n,float rangeM){
+  vec2 field=p.xz+vec2(.38,-.26)*p.y;
+  vec2 dx=dFdx(field),dy=dFdy(field);
+  float coverage=smoothstep(780.,2400.,rangeM);
+  if(coverage<=0.||natural<.5||detailReady<1.)return 1.;
+  mat2 turn=mat2(.83,.56,-.56,.83);
+  float wash=textureGrad(landGrain,field/6200.,dx/6200.,dy/6200.).r-.5;
+  // Use the unwarped footprint for mip selection. At grazing angles
+  // a ridge should lose the subpixel detail before it starts to shimmer.
+  vec2 meadowUV=(field+vec2(180.,-140.)*wash)/630.;
+  vec2 screeUV=(turn*field+vec2(-230.,90.)*wash)/1060.;
+  vec3 turf=textureGrad(turfMap,meadowUV,dx/630.,dy/630.).rgb;
+  vec3 rubble=textureGrad(stoneMap,screeUV,turn*dx/1060.,turn*dy/1060.).rgb;
+  // Measure contrast around the average albedo of each texture. A shaded
+  // slope stays shaded and the colour of the vegetation survives autumn.
+  float pasture=dot(turf,vec3(.27,.58,.15))-.12;
+  float grit=dot(rubble,vec3(.27,.58,.15))-.067;
+  float rock=smoothstep(.07,.34,1.-abs(n.y)+.12*wash);
+  rock=max(rock,smoothstep(1240.,1980.,p.y+170.*wash));
+  float grain=mix(pasture*5.6,grit*8.2,rock);
+  float alpine=max(snow,smoothstep(1990.,2750.,p.y));
+  float strength=mix(1.,.46,alpine);
+  float remote=smoothstep(9800.,32000.,rangeM);
+  float contrast=mix(grain+.42*wash,.78*wash,remote);
+  return 1.+coverage*strength*clamp(contrast,-.34,.42);
+ }
+`
+
 // The same rock material as Sulak Canyon. Project it on both vertical
 // faces and the ground plane so the texture does not stretch up a cliff.
 const mountainSurface=`
@@ -81,9 +125,9 @@ const mountainSurface=`
  uniform float cliffReady;
  ${cliffProjection}
  vec3 mountainSurface(vec3 base,vec3 light,vec3 n,float rangeM){
-  if(rangeM>3400.||natural<.5||cliffReady<1.||detailReady<1.)return base;
+  if(rangeM>=2400.||natural<.5||cliffReady<1.||detailReady<1.)return base;
   vec3 p=groundPos;
-  float fade=1.-smoothstep(1000.,3400.,rangeM);
+  float fade=1.-smoothstep(780.,2400.,rangeM);
   float nearWeight=1.-smoothstep(60.,420.,rangeM);
   vec2 xy=p.xz+p.y*vec2(.41,-.34);
   float broad=texture2D(landGrain,xy/1080.).r-.5;
@@ -98,10 +142,12 @@ const mountainSurface=`
   float hollow=slopeShape.x*2.-1.;
   float shade=slopeShape.y;
   float moisture=clamp(.45-.26*n.z+.46*broad+.39*variation+.22*grain+.33*hollow+.21*shade,0.,1.);
-  vec3 meadow=mix(vec3(.285,.226,.102),vec3(.095,.187,.057),moisture);
-  meadow=mix(meadow,vec3(.044,.112,.039),smoothstep(.61,.92,moisture+.21*grain));
+  vec3 meadow=mix(vec3(.205,.226,.077),vec3(.071,.222,.054),moisture);
+  meadow=mix(meadow,vec3(.038,.15,.037),smoothstep(.61,.92,moisture+.21*grain));
   float lightness=clamp(.55+3.4*dot(grass,vec3(.24,.69,.07)),.48,1.47);
   meadow*=lightness*mix(.81,1.16,smoothstep(-.32,.33,broad+.55*variation));
+  float sward=smoothstep(.09,.73,moisture+.32*grain+.24*variation);
+  meadow*=mix(vec3(.94,1.,.96),vec3(.81,1.13,.87),sward);
   meadow*=mix(vec3(1.),vec3(.84,1.25,1.08),spring);
   meadow=mix(meadow,vec3(.292,.152,.043)*lightness,fall*.76);
   vec3 face;
@@ -184,13 +230,13 @@ export function landscape(surfaces,hills,refresh,compact=false,airport,elbrusMap
   const key=mat.customProgramCacheKey()
   const summit=!!elbrusMap&&mat.map===elbrusMap
   const local=!mountain&&obj!==airport&&!summit
-  mat.customProgramCacheKey=()=>key+'landscape116'+[mountain,local,summit]
+  mat.customProgramCacheKey=()=>key+'landscape117'+[mountain,local,summit]
   mat.onBeforeCompile=(s,renderer)=>{
    before.call(mat,s,renderer)
    Object.assign(s.uniforms,shared,fine)
    if(mountain||local){
     Object.assign(s.uniforms,ground)
-    s.fragmentShader=s.fragmentShader.replace('void main() {',groundCover+'\nvoid main() {')
+    s.fragmentShader=s.fragmentShader.replace('void main() {',groundCover+distantTerrain+'\nvoid main() {')
    }
    if(mountain){
     s.vertexShader='attribute vec2 landform; varying vec2 slopeShape;\n'+s.vertexShader.replace(
@@ -204,10 +250,16 @@ export function landscape(surfaces,hills,refresh,compact=false,airport,elbrusMap
      s.fragmentShader=s.fragmentShader.replace('mist=mix(mist*(1.-cap*.74)',`
       vec3 naturalSlope=mountainSurface(surface*relief,${light},norm,depth);
       surface=naturalSlope/max(relief,.01);
+      float distant=distantTerrain(groundPos,norm,depth);
+      surface*=mix(1.,distant,.36+.64*day);
+      localSurface*=distant;
       mist=mix(mist*(1.-cap*.74)`)
     }else{
      s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`
-      outgoingLight=mountainSurface(outgoingLight,${light},inverseTransformDirection(normal,viewMatrix),length(vViewPosition));
+      vec3 slopeNormal=inverseTransformDirection(normal,viewMatrix);
+      float slopeDistance=length(vViewPosition);
+      outgoingLight=mountainSurface(outgoingLight,${light},slopeNormal,slopeDistance);
+      outgoingLight*=distantTerrain(groundPos,slopeNormal,slopeDistance);
       #include <opaque_fragment>`)
     }
    }
@@ -286,6 +338,12 @@ export function landscape(surfaces,hills,refresh,compact=false,airport,elbrusMap
      ${obj===hills?'lit/=mix(vec3(.68,.77,.71),vec3(1.),smoothstep(0.,3800.,surveyDistance(groundPos.xz)));':''}
      vec3 mapped=sat*clamp(lit,vec3(.04),vec3(2.2))*1.36;
      outgoingLight=mix(outgoingLight,mapped,regionReady*inSurvey*weight);
+     ${local?`
+     // Keep water, clearings and the painted roads free of slope grain.
+     float vegetationWeight=green*(1.-stream)*(1.-max(bank,path)*gorge);
+     float distant=distantTerrain(groundPos,grad,rangeM);
+     outgoingLight*=mix(1.,distant,vegetationWeight);
+     `:''}
      // Fine mottling for the local foothills between the road map and outer DEM.
      if(rangeM>900.){
       vec2 ridgeUV=groundPos.xz+groundPos.y*vec2(.55,-.37);

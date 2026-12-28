@@ -46,30 +46,16 @@ export function parkChestnuts(art,height,r,p,b,trees=[]){
    const a=j*2.4
    for(const s of [-1,0,1]){
     const t=a+s*.26,l=s?5.19:5.55,x=cos(t)*l,z=sin(t)*l,h=y+j*.47+random()*.63
-    f.part('hedge',x,h,z,1.26,1.52,1.25,green[j%3],t)
+    f.part('parkShrub',x,h,z,1.26,1.52,1.25,green[j%3],t)
     f.part('hedge',x,h+.78,z,.25,.36,.22,'#efacac')
     f.part('spire',x,h+1,z,.235,.42,.23,'#ffe0d4')
    }
   }
  }
  function woodland(f,pine){
-  const y=11.5+random()*4.5,bark=pine?'#845335':'#e3dfce'
+  const y=11.5+random()*4.5
   art.level('trees',860)
-  f.trunk(0,y*.4-.36,0,pine?.39:.28,y*.8+.76,bark)
-  if(pine)f.cyl(0,y*.15,0,.413,y*.325,'#594433')
-  for(let i=0;i<5;i++){
-   const a=i*2.4,l=2.2-i*.31,h=y*(pine?.67+.07*i:.51+.11*i)
-   const x=cos(a)*l,z=sin(a)*l
-   f.branch(0,h-1.55,0,x,h,z,.112,bark)
-   f.part('stone',x,h+.63,z,pine?4.2:3.61,pine?2.83:5.6,3.53,
-    pine?(i%2?'#365839':'#446540'):(i%2?'#64863e':'#55793b'),a)
-  }
-  if(pine)return
-  art.level('trees',180)
-  for(let k=0;k<14;k++){
-   const t=random()*2*PI
-   f.box(.137*cos(t),k*.44+random()*.3,.137*sin(t),.022,.057+random()*.061,.14,'#54483c',t)
-  }
+  art.tree(f,pine?'pine':'birch',y,pine?3.16:3.45,occupied.length,true)
  }
  function grow(z,offset,kind){
   for(const move of [0,1.4,-1.4,2.8,-2.8]){
@@ -96,12 +82,12 @@ export function parkChestnuts(art,height,r,p,b,trees=[]){
   if(!free(x,z,1.57,1.33))return
   const f=art.place(x,height(x,z),z,random()*PI),h=1.65+random()*.41
   art.level('trees',550)
-  f.part('hedge',0,h*.31,0,2.18,h,2.37,random()<.5?'#477036':'#557d39')
+  f.part('parkShrub',0,h*.4,0,2.18,h,2.37,random()<.5?'#477036':'#557d39')
   if(!flowers)return
   art.level('trees',180)
   for(let i=0;i<9;i++){
    const t=i*2.4,l=.43+i*.067
-   f.part('hedge',l*cos(t),h*(.76-i*.044),l*sin(t),.173,.142,.159,i%2?'#ece7ce':'#fffbea')
+   f.part('shrubFlower',l*cos(t),h*(.76-i*.044),l*sin(t),.173,.142,.159,i%2?'#ece7ce':'#fffbea',t,.39)
   }
  }
  for(let z=836;z<909;z+=1.81)bush(east(z)+10.67,z,false)

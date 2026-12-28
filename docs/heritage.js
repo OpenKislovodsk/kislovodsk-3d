@@ -1,4 +1,4 @@
-import {frogCourt} from './parkDetails.js?v=2'
+import {frogCourt} from './parkDetails.js?v=3'
 // Dimensions in local metres. The details are interpretations of the sites.
 const {sin,cos,PI}=Math
 const ivory='#f8ead0',iron='#293a40',water='#70bccc',brass='#d6ab62',stone='#bd9383'

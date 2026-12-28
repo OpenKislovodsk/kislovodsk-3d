@@ -2,7 +2,8 @@ import * as T from './three.module.min.js'
 import {inHighlands,inGum,roadAt} from './jily.js?v=35'
 import {inElbrus} from './elbrus-places.js?v=4'
 import {hillsideFir,hillsideFirMaterial,resortPlantBlocked} from './resort-life.js?v=13'
-import {gardenCrown,gardenMaterial} from './garden-crowns.js?v=7'
+import {gardenCrown,gardenMaterial} from './garden-crowns.js?v=8'
+import {bladeGeometry,bladeMaterial,bladeFade,bladeWind} from './grass-blades.js?v=2'
 
 // A single mask of bent, tapered blades serves all three crossing sprays.
 // Vary the direction and brightness within the clump, including its base.
@@ -75,12 +76,13 @@ function grassSprays(){
  return geometry
 }
 
-function meadow(capacity,reach,clock){
+function meadow(capacity,reach,clock,bladeReach){
  const material=new T.MeshLambertMaterial({map:grassMask(),side:T.DoubleSide,alphaTest:.23})
  material.onBeforeCompile=shader=>{
   shader.uniforms.meadowTime=clock
   shader.uniforms.meadowReach={value:reach}
-  shader.vertexShader='varying float bladeCoverage,bladeHeight; uniform float meadowTime,meadowReach; attribute float tuftReach;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+  shader.uniforms.bladeReach=bladeReach
+  shader.vertexShader='varying float bladeCoverage,bladeHeight; uniform float meadowTime,meadowReach,bladeReach; attribute float tuftReach;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
    #include <begin_vertex>
    vec3 root=instanceMatrix[3].xyz;
    float farEdge=min(tuftReach,meadowReach);
@@ -89,13 +91,12 @@ function meadow(capacity,reach,clock){
    // At steep viewing angles the thin cards project as straight lines.
    // Let the textured ground take over before the blades become subpixel.
    float aerial=smoothstep(.35,.78,abs(cameraPosition.y-root.y)/max(range,.01));
-   bladeCoverage=fade*(1.-aerial*smoothstep(25.,77.,range));
+   float spray=1.-(${bladeFade});
+   bladeCoverage=fade*(1.-aerial*smoothstep(25.,77.,range))*spray;
    float tip=max(position.y,0.);
    bladeHeight=tip;
-   float phase=meadowTime*1.55+root.x*.18+root.z*.13;
-   float breeze=sin(phase)+.32*sin(2.63*phase+position.z*2.5);
-   transformed.xz+=vec2(.048,.026)*breeze*tip*tip*fade;
-   transformed.y*=fade;
+   ${bladeWind}
+   transformed.y*=fade*(.45+.55*spray);
    // Shrink the blade width as the grass fades into the ground.
    transformed.xz*=sqrt(fade)*(1.-.29*aerial);
   `)
@@ -124,6 +125,47 @@ function meadow(capacity,reach,clock){
  mesh.name='Горные луга'
  mesh.receiveShadow=true
  return mesh
+}
+
+function tiltGrass(mesh,dx,dz){
+ const m=mesh.instanceMatrix.array,offset=(mesh.count-1)*16
+ m[offset+1]=dx*m[offset]+dz*m[offset+2]
+ m[offset+9]=dx*m[offset+8]+dz*m[offset+10]
+}
+
+// Short shoots fill the gaps between the larger clumps. One bent strip per
+// shoot keeps this layer inexpensive even when the camera is at ground level.
+function lowGrass(count){
+ const positions=[],colours=[],indices=[]
+ // Small rosettes share a root area but fan out at different heights.
+ // Offset the centres and change the spread so no grid is visible from above.
+ const groupSize=7,groups=Math.ceil(count/groupSize)
+ for(let i=0;i<count;i++){
+  const group=Math.floor(i/groupSize),member=i%groupSize
+  const angle=group*2.399963+.35*Math.sin(group*5.24)
+  const direction=angle+member*2.4+.32*Math.sin(i*2.63)
+  const dx=Math.cos(direction),dz=Math.sin(direction)
+  const radius=.5*Math.sqrt((group+.5)/groups)
+  const root=.036+.045*(.5+.5*Math.sin(i*1.17))
+  const x=Math.cos(angle)*radius+root*dx,z=Math.sin(angle)*radius+root*dz
+  const height=.118+.156*(.5+.5*Math.cos(i*3.1))
+  const width=.011+.009*(.5+.5*Math.sin(i*1.13))
+  const lean=.069+.058*Math.sin(i*2.13)
+  const index=positions.length/3
+  const midX=x+dx*lean*.32,midZ=z+dz*lean*.32
+  positions.push(x-width*dz,-.025,z+width*dx,x+width*dz,-.025,z-width*dx,
+   midX-.65*width*dz,height*.54,midZ+.65*width*dx,
+   midX+.65*width*dz,height*.54,midZ-.65*width*dx,x+dx*lean,height,z+dz*lean)
+  indices.push(index,index+1,index+2,index+1,index+3,index+2,index+2,index+3,index+4)
+  const tint=.86+.14*Math.cos(i*4.3)
+  for(const light of [.48,.52,.91,.94,1.34])colours.push(tint*light*.86,tint*light,tint*light*.76)
+ }
+ const geometry=new T.BufferGeometry()
+ geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3))
+ geometry.setAttribute('color',new T.Float32BufferAttribute(colours,3))
+ geometry.setIndex(indices)
+ geometry.computeVertexNormals()
+ return geometry
 }
 
 function wildflower(){
@@ -193,9 +235,18 @@ export function slopeLife(scene,height,mobile,treeNearby){
  const flowers=new T.InstancedMesh(wildflower(),new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),capacity*4)
  flowers.name='Горные цветы'
  const clock={value:0},reach=mobile?94:154
- const grass=meadow(mobile?1150:3400,reach,clock)
+ const maxReach=mobile?11:17,bladeReach={value:maxReach}
+ const grass=meadow(mobile?1150:3400,reach,clock,bladeReach)
+ const blades=new T.InstancedMesh(bladeGeometry(mobile?24:36),bladeMaterial(clock,bladeReach),mobile?110:240)
+ blades.name='Горные травинки'
+ blades.receiveShadow=true
+ const lawnReach=mobile?8:12
+ const lawnStep=mobile?1:.88
+ const lawn=new T.InstancedMesh(lowGrass(mobile?42:70),bladeMaterial(clock,lawnReach),mobile?260:700)
+ lawn.name='Низкая трава'
+ lawn.receiveShadow=true
  const layers=[trees,shrubs,flowers]
- for(const mesh of [...layers,grass]){
+ for(const mesh of [...layers,grass,blades,lawn]){
   mesh.frustumCulled=false
   mesh.visible=false
   mesh.count=0
@@ -224,15 +275,14 @@ export function slopeLife(scene,height,mobile,treeNearby){
  const close=mobile?19:29,mid=mobile?36:58
  const tuftReach=grass.geometry.attributes.tuftReach
  const shade=new T.Color(),dry=new T.Color(),green=new T.Color()
+ const bushGreen=new T.Color(),bushDry=new T.Color()
  function plantGrass(x,y,z,size,angle,distance,dx,dz){
   if(grass.count>=grass.instanceMatrix.count)return
   tuftReach.setX(grass.count,distance)
-  put(grass,x,y,z,1.52*size,.67*size,shade,angle)
+  put(grass,x,y,z,1.65*size,.74*size,shade,angle)
   // Align both axes of the clump with the ground tangent. On the uphill
   // side this keeps the blades visible, while the downhill roots stay buried.
-  const m=grass.instanceMatrix.array,offset=16*(grass.count-1)
-  m[offset+1]=dx*m[offset]+dz*m[offset+2]
-  m[offset+9]=dx*m[offset+8]+dz*m[offset+10]
+  tiltGrass(grass,dx,dz)
  }
  const extent=Math.ceil(range/step)
  // The visible window moves in 12 m increments. Reuse the overlapping
@@ -254,20 +304,95 @@ export function slopeLife(scene,height,mobile,treeNearby){
   const size=.78+.19*Math.sin(seed*3.2)+.25*moisture
   return {seed,u,v,h,size,moisture,dx,dz}
  }
+ // Keep the same plant positions when the camera crosses a cell boundary.
+ // Only the newly exposed strip needs terrain and obstacle queries.
+ let lawnKey='',lawnCells=new Map()
+ function growLawn(x,z,season,altitude){
+  const visible=season!=='winter'&&altitude<lawnReach
+  lawn.visible=visible&&lawn.count>0
+  if(!visible)return
+  const i=Math.round(x/lawnStep),j=Math.round(z/lawnStep)
+  const key=i+','+j+season
+  if(key===lawnKey)return
+  lawnKey=key
+  lawn.count=0
+  const cells=new Map(),limit=lawnReach+1,extent=Math.ceil(limit/lawnStep)
+  for(let a=i-extent;a<=i+extent;a++)for(let b=j-extent;b<=j+extent;b++){
+   if((a-i)**2+(b-j)**2>(limit/lawnStep)**2)continue
+   const cell=a*65536+b
+   let plant=lawnCells.get(cell)
+   if(plant===undefined){
+    const seed=Math.imul(a,7717)^Math.imul(b,491)
+    const u=(a+.24*Math.sin(seed*1.31))*lawnStep,v=(b+.24*Math.cos(seed*1.72))*lawnStep
+    const patch=.54*Math.sin(u*.41+Math.cos(v*.16))+.46*Math.cos(v*.32-u*.26)
+    plant=null
+    if(patch>-.82&&!blocked(u,v)){
+     const h=height(u,v)
+     if(Number.isFinite(h)&&h<1520){
+      const dx=2*(height(u+.5,v)-h),dz=2*(height(u,v+.5)-h)
+      if(Math.hypot(dx,dz)<.58)plant={u,v,h,dx,dz,seed,patch}
+     }
+    }
+   }
+   cells.set(cell,plant)
+   if(!plant)continue
+   const {u,v,h,dx,dz,seed,patch}=plant
+   const damp=T.MathUtils.clamp(.71+.29*patch-.26*dz-.35*T.MathUtils.smoothstep(h,900,1520),0,1)
+   const width=lawnStep*(1.09+.18*Math.sin(seed))
+   shade.copy(green).lerp(dry,(1-damp)**2).multiplyScalar(.87+.28*damp)
+   const growth=.87+.45*damp+.2*Math.sin(seed*1.2)
+   put(lawn,u,h,v,width,growth,shade,seed*2.4)
+   tiltGrass(lawn,dx,dz)
+  }
+  lawnCells=cells
+  update(lawn)
+ }
  let meadowKey=''
+ // Keep the detailed ring centred on the camera even between the 12 m
+ // meadow updates. Copy the original clumps, including slope and tint,
+ // so that neither the roots nor the wind jump when switching levels.
+ let bladeKey=''
+ const matrix=new T.Matrix4()
+ function growBlades(x,y,z){
+  const i=Math.round(x/4),j=Math.round(y/4),k=Math.round(z/4)
+  const key=i+','+j+','+k
+  if(key===bladeKey)return
+  bladeKey=key
+  const near=[],m=grass.instanceMatrix.array
+  for(let n=0;n<grass.count;n++){
+   const offset=n*16
+   const distance=(m[offset+12]-i*4)**2+(m[offset+13]-j*4)**2+(m[offset+14]-k*4)**2
+   if(distance<(maxReach+4)**2)near.push({n,distance})
+  }
+  near.sort((a,b)=>a.distance-b.distance)
+  blades.count=Math.min(near.length,blades.instanceMatrix.count)
+  // If the budget fills, finish the fade before the first omitted root.
+  // The eye can move at most sqrt(3)*2 m within its current 4 m cell.
+  const omitted=near[blades.count]
+  bladeReach.value=omitted?Math.min(maxReach,Math.sqrt(omitted.distance)-4):maxReach
+  for(let n=0;n<blades.count;n++){
+   const source=near[n].n
+   grass.getMatrixAt(source,matrix)
+   grass.getColorAt(source,tint)
+   blades.setMatrixAt(n,matrix)
+   blades.setColorAt(n,tint)
+  }
+  update(blades)
+ }
  function growGrass(x,y,z,season,altitude){
   const visible=season!=='winter'&&altitude<reach
   grass.visible=visible&&grass.count>0
+  blades.visible=visible&&blades.count>0
   if(!visible)return
   const i=Math.round(x/12),j=Math.round(z/12),k=Math.round(y/12)
   const key=i+','+j+','+k+season
-  if(key===meadowKey)return
+  if(key===meadowKey)return growBlades(x,y,z)
   meadowKey=key
   grass.count=0
   const active=new Map()
   const spring=season==='spring',fall=season==='fall'
-  green.set(fall?'#867538':spring?'#75a739':'#66853b')
-  dry.set(fall?'#c3a05d':spring?'#a9b865':'#b09c55')
+  green.set(fall?'#907a37':spring?'#86bc37':'#589c32')
+  dry.set(fall?'#c3a05d':spring?'#a9b865':'#a9a34d')
   const first=Math.floor(i*12/step),second=Math.floor(j*12/step)
   const nearby=[]
   for(let a=first-extent;a<=first+extent;a++){
@@ -279,7 +404,7 @@ export function slopeLife(scene,height,mobile,treeNearby){
     const {seed,u,v,h,size,moisture,dx,dz}=item
     const distance=(u-i*12)**2+(v-j*12)**2+(h-k*12)**2
     if(distance>range*range)continue
-    shade.copy(green).lerp(dry,1-moisture)
+    shade.copy(green).lerp(dry,(1-moisture)**2)
     plantGrass(u,h,v,size,seed*2.4,reach,dx,dz)
     if(distance<(mid+13)**2)nearby.push({item,distance})
    }
@@ -289,17 +414,17 @@ export function slopeLife(scene,height,mobile,treeNearby){
   nearby.sort((a,b)=>a.distance-b.distance)
   for(const {item,distance} of nearby){
    const {u,v,h,seed,size,moisture,dx,dz}=item
-   const count=distance<(close+13)**2?8+Math.floor(6*moisture):2
+   const count=distance<(close+13)**2?16+Math.floor(11*moisture):3
    for(let n=0;n<count;n++){
     const angle=seed*2.4+n*2.4
-    const radius=.87+.76*Math.sqrt(n)
+    const radius=.76+.66*Math.sqrt(n)
     const px=u+radius*Math.cos(angle),pz=v+radius*Math.sin(angle)
     if(blocked(px,pz))continue
     const level=height(px,pz)
     if(!Number.isFinite(level)||level>1520||Math.abs(level-h)>.69*radius)continue
-    const growth=.75+.18*Math.sin(seed+n*7.3)
-    shade.copy(green).lerp(dry,1-moisture)
-    shade.multiplyScalar(.85+.17*Math.cos(n*3.7+seed))
+    const growth=.86+.2*Math.sin(seed+n*7.3)
+    shade.copy(green).lerp(dry,(1-moisture)**2)
+    shade.multiplyScalar(.92+.16*Math.cos(n*3.7+seed))
     plantGrass(px,level,pz,size*growth,angle+.36,n<2?mid:close,dx,dz)
    }
   }
@@ -308,6 +433,8 @@ export function slopeLife(scene,height,mobile,treeNearby){
   tuftReach.addUpdateRange(0,grass.count)
   tuftReach.needsUpdate=true
   update(grass)
+  bladeKey=''
+  growBlades(x,y,z)
  }
  let last=''
  return (cam,season,enabled,time=0)=>{
@@ -317,17 +444,20 @@ export function slopeLife(scene,height,mobile,treeNearby){
   const visible=altitude<1150
   for(const mesh of layers)mesh.visible=visible&&mesh.count>0
   grass.visible=false
+  blades.visible=false
+  lawn.visible=false
   if(!visible)return
   clock.value=time
   growGrass(x,y,z,season,altitude)
+  growLawn(x,z,season,altitude)
   const i=Math.round(x/75),j=Math.round(z/75)
   const key=i+','+j+season
   if(key===last)return
   last=key
   for(const mesh of layers)mesh.count=0
   const winter=season==='winter',fall=season==='fall'
-  green.set(winter?'#788879':fall?'#a87035':season==='spring'?'#56803c':'#4b702f')
-  dry.set(winter?'#788879':fall?'#cc963c':'#8e8346')
+  bushGreen.set(winter?'#788879':fall?'#a87035':season==='spring'?'#56803c':'#4b702f')
+  bushDry.set(winter?'#788879':fall?'#cc963c':'#8e8346')
   setSnow(winter)
   for(let a=i-side/2+.5;a<i+side/2;a++){
    for(let b=j-side/2+.5;b<j+side/2;b++){
@@ -347,7 +477,7 @@ export function slopeLife(scene,height,mobile,treeNearby){
      // A taller inner bush and two lower, spreading neighbours form a
      // thicket. Stagger their directions instead of lining up three copies.
      const drySlope=T.MathUtils.clamp((h-730)/760+dz*.1,0,1)
-     const color=shade.copy(green).lerp(dry,drySlope)
+     const color=shade.copy(bushGreen).lerp(bushDry,drySlope)
      const angle=seed*2.4,spread=3*size
      put(shrubs,u,h,v,spread,spread*(.8+.14*Math.sin(seed)),color,angle,spread*.83)
      for(const side of [-1,1]){
@@ -357,7 +487,7 @@ export function slopeLife(scene,height,mobile,treeNearby){
       const level=height(px,pz)
       if(Math.abs(level-h)<1.5&&!blocked(px,pz)){
        const scale=spread*(.58+.18*Math.sin(seed+side))
-       color.copy(green).lerp(dry,drySlope).multiplyScalar(.89+.14*Math.sin(seed+side))
+       color.copy(bushGreen).lerp(bushDry,drySlope).multiplyScalar(.89+.14*Math.sin(seed+side))
        put(shrubs,px,level,pz,scale,scale*.82,color,direction,scale*.86)
       }
      }
