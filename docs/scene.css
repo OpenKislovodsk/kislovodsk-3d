@@ -341,10 +341,11 @@ aside #content{overscroll-behavior:contain}
 
 #mapHelp[open]{
  position:fixed;inset:auto;margin:0;z-index:7;box-sizing:border-box;
- display:flex;flex-direction:column;overflow:hidden;padding:0;width:min(516px,94vw);
+ display:flex;flex-direction:column;overflow:hidden;padding:0;width:min(60vw,calc(100vw - 80px));
  max-width:94vw;max-height:calc(100dvh - 32px);border:1px solid var(--edge);
  border-radius:20px;font-size:15px;line-height:1.48;text-align:left
 }
+@media(max-width:900px){#mapHelp[open]{width:calc(100vw - 80px)}}
 #mapHelp .helpHead,#mapHelp .helpContact{display:flex;align-items:center;flex:none;padding:10px 22px}
 #mapHelp .helpHead{justify-content:space-between;padding-right:12px;border-bottom:1px solid var(--line)}
 #mapHelp h2{font-size:22px;letter-spacing:-.4px;font-weight:600}
@@ -546,6 +547,16 @@ nav #tools.wide button:after{
  backdrop-filter:none;color:inherit;font:500 14px "Segoe UI",sans-serif
 }
 nav #tools #mode:after{content:attr(aria-label)}
+#tools.wide #mode span,#tools:not(.wide) #mode svg{display:none}
+#tools #mode span{font-weight:700}
+#tools #placeTools[hidden]{display:none}
+#placeTools{flex:none;background:var(--inside);border-block:1px solid var(--line)}
+#tools.wide #placeTools button{padding-left:9px}
+#tools.wide #placeTools button:after{font-size:13px}
+#tools.wide #placesMenu i{position:absolute;right:17px;width:7px;height:7px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:rotate(45deg);margin-top:-3px}
+#tools.wide #placesMenu[aria-expanded=true] i{transform:rotate(225deg);margin-top:4px}
+nav #tools :is(#placesMenu,#info)[aria-expanded=true]{background:var(--hover);font-weight:700}
+#tools #timeMenu:before{content:"";position:absolute;inset:0 14% auto;height:1px;background:var(--line)}
 nav #tools #wide[aria-expanded=true] svg{transform:scaleX(-1)}
 nav #tools :is([data-pref],#sights,#drone)[aria-expanded=true]{background:var(--gold);color:#241f16}
 #travel{
@@ -1772,22 +1783,22 @@ nav #tools.wide{max-height:calc(100dvh - 28px);overflow-y:auto;scrollbar-width:t
 }
 body #scenicBar small{color:inherit;opacity:.84}
 body #scenicBar button[aria-pressed=true]{background:#a2ede3ab}
-body :is(#tools,#cameraPad,#preferences,#travel,#tourEditor,#tourPlayer,#placeGuide,#scenicBar,#airNav,#driveNav,#airRadio,#carRadio,aside){
+body :is(#tools,#cameraPad,#preferences,#travel,#tourEditor,#tourPlayer,#placeGuide,#mapHelp,#scenicBar,#airNav,#driveNav,#airRadio,#carRadio,aside){
  --tint:linear-gradient(145deg,#ffffffe0,#edf5f596 37%,#fffdfa90);
  background:var(--tint);color:#142326;border:1px solid #ffffffc9;
  box-shadow:inset 1px 1px 1px #fff9,inset -1px -1px 2px #ffffff80,inset 0 0 6px #fff5,0 6px 24px #102e422b;
  -webkit-backdrop-filter:blur(7px) saturate(135%);backdrop-filter:blur(7px) saturate(135%);
 }
 @supports (backdrop-filter:url(#glass)){
- body :is(#tools,#cameraPad,#preferences,#travel,#tourEditor,#tourPlayer,#placeGuide,#scenicBar,#airNav,#driveNav,#airRadio,#carRadio,aside){
+ body :is(#tools,#cameraPad,#preferences,#travel,#tourEditor,#tourPlayer,#placeGuide,#mapHelp,#scenicBar,#airNav,#driveNav,#airRadio,#carRadio,aside){
   backdrop-filter:var(--lens,blur(1px)) blur(3px) saturate(135%)
  }
 }
-body.night :is(#tools,#cameraPad,#preferences,#travel,#tourEditor,#tourPlayer,#placeGuide,#scenicBar,#airNav,#driveNav,#airRadio,#carRadio,aside){
+body.night :is(#tools,#cameraPad,#preferences,#travel,#tourEditor,#tourPlayer,#placeGuide,#mapHelp,#scenicBar,#airNav,#driveNav,#airRadio,#carRadio,aside){
  --tint:linear-gradient(150deg,#1b3746cc,#1c2633a8);color:#fff;border-color:#fff6
 }
 @media(prefers-reduced-transparency:reduce){
- body :is(#tools,#cameraPad,#preferences,#travel,#tourEditor,#tourPlayer,#placeGuide,#scenicBar,#airNav,#driveNav,#airRadio,#carRadio,aside){background:var(--paper);backdrop-filter:none;color:var(--ink)}
+ body :is(#tools,#cameraPad,#preferences,#travel,#tourEditor,#tourPlayer,#placeGuide,#mapHelp,#scenicBar,#airNav,#driveNav,#airRadio,#carRadio,aside){background:var(--paper);backdrop-filter:none;color:var(--ink)}
 }
 
 @media(min-width:1050px){

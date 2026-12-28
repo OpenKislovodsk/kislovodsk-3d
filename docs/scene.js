@@ -3,7 +3,7 @@ import {scenic,scenicModes,gorgeFlight} from './gorge-flight.js?v=2'
 import {carCluster} from './car-cluster.js?v=270'
 import {instruments} from './instruments.js?v=270'
 import {diagnostic} from './diagnostic.js?v=277'
-import {t,language,distance} from './language.js?v=521'
+import {t,language,distance} from './language.js?v=280'
 import {translatePlace} from './place-languages.js?v=26'
 import {houseLabel,houseLocality,localityAt,streetAt,streetGroups,withLocality,locationLabel,gpsSearch} from './locality.js?v=5'
 import {mobileStartup,recoverGraphics} from './graphics-recovery.js?v=3'
@@ -33,7 +33,7 @@ import {addAtlasBuildings,addGastello} from './atlasBuildings.js?v=4'
 import {indexStreetLabels,layoutStreetLabels} from './street-labels.js?v=1'
 import {copyView} from './share.js?v=120'
 import {guideLayer} from './guide-layer.js?v=2732'
-import {glass} from './glass.js?v=2761'
+import {glass} from './glass.js?v=280'
 import {jeepTours} from './jeep-tours.js?v=2761'
 import {prepareForest,forestRoad,forestLamp,paintForestRoad} from './forestRoad.js?v=1'
 import {forestSlope} from './forestSlope.js?v=1'
@@ -493,7 +493,7 @@ import {touchDrive} from './touch-drive.js?v=274'
 import {movement,keyboardNavigation} from './movement.js?v=274'
 import {enterFlight,top} from './flight-control.js?v=5'
 import {drone,MACH,groundSpeed,margin,cloudBand,flightStart} from './drone.js?v=521'
-import {panels,sightList} from './panels.js?v=279'
+import {panels,sightList} from './panels.js?v=280'
 import {clearance,terrainSurface} from './clearance.js?v=521'
 import {riverBarrier,riverPalette} from './riverbanks.js?v=2'
 import {alignParkCrossings,alignKislovodskayaBridgePaths,buildBridges,postOfficeJunction,paintPostOffice} from './bridges.js?v=26'
@@ -2416,9 +2416,7 @@ function camera(){
  let fov=45+(15+20*T.MathUtils.smoothstep(innerHeight/innerWidth,1.05,1.85))*plazaLens
  // The Plaza lens normally depends on the focus. During yaw, the focus
  // circles the pilot, so keep the lens fixed until returning to map mode.
- if(flight?.fromSpace)fov=T.MathUtils.lerp(flight.fov,60+20*T.MathUtils.smoothstep(innerHeight/innerWidth,1.05,1.85),T.MathUtils.smoothstep(flight.progress,.71,1))
- else if(flight?.approach)fov+=6*flight.approach.swell
- else if(flight?.home)fov=T.MathUtils.lerp(flight.fov,fov,flight.progress)
+ if(flight?.approach)fov+=6*flight.approach.swell
  else if(cruise?.turnFov!=null)fov=cruise.turnFov
  else if(settling?.fov!=null)fov=T.MathUtils.lerp(settling.fov,fov,T.MathUtils.smoothstep(performance.now()-settling.start,0,850))
  if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}
@@ -2426,7 +2424,7 @@ function camera(){
  // would change the viewing angle and eventually reveal the globe.
  const mountain=mountainLimit()
  if(mountain)dist=min(dist,mountain)
- const close=!flying&&!modes?.ground&&!flight?.intro&&!flight?.pose?1-T.MathUtils.smoothstep(dist,6,42):0
+ const close=!flying&&!modes?.ground&&!flight?.intro?1-T.MathUtils.smoothstep(dist,6,42):0
  const shiftX=mobile.matches?0:-153*(1-close)
  const radius=(mountain||flight?.intro?dist:armLength(dist))*Math.tan(PI/8)/Math.tan(fov*PI/360)
  if(mountain||tours?.following||pitch>1.57&&dist>2400)cam.clearViewOffset()
@@ -2443,9 +2441,9 @@ function camera(){
  let h=focusHeight(),s=radius*cos(pitch)
  if(tours?.following)h=bridgeGround(X,Z)+1.15
  else if(close)h=T.MathUtils.lerp(h,obstacles.ground(X,Z)+streetFocus,close)
- const pose=flight?.pose,rise=radius*sin(pitch)+(mountain||flight?.intro?0:zoomLift(dist))
- const cx=pose?.x??cruise?.x??(X+s*sin(yaw)),cz=pose?.z??cruise?.z??(Z+s*cos(yaw))
- const protect=cruise||flight?.home||flight?.approach||(!modes?.ground&&$('#cameraPad').classList.contains('guided'))
+ const rise=radius*sin(pitch)+(mountain||flight?.intro?0:zoomLift(dist))
+ const cx=cruise?.x??(X+s*sin(yaw)),cz=cruise?.z??(Z+s*cos(yaw))
+ const protect=cruise||flight?.approach||(!modes?.ground&&$('#cameraPad').classList.contains('guided'))
  const floorY=eagleActive||dmc?.active&&(!dmc.ready||dmc.routePhase||cruise.contact)?cruise.y:
   protect?obstacles.swept(tripView.position?.x??cam.position.x,tripView.position?.z??cam.position.z,cx,cz,on.trees):
   modes?.ground?height(cx,cz)+8:obstacles.orbitFloor(cx,cz,close,on.houses)
@@ -2455,12 +2453,6 @@ function camera(){
   if(c.y<=floorY&&sin(c.pathPitch)<0)c.pathPitch=round(c.pathPitch/PI)*PI
   c.y=max(c.y,floorY)
   h=c.y-rise
- }else if(pose){
-  h=T.MathUtils.lerp(pose.y-rise,h,T.MathUtils.smoothstep(flight.progress,.87,1))
- }else if(flight?.home){
-  const {offset,progress}=flight
-  // Logarithmic return from orbit, linear near the destination.
-  h+=Math.sign(offset)*3000*Math.expm1(Math.log1p(abs(offset)/3000)*(1-progress))
  }else if(settling){
   const t=clamp((performance.now()-settling.start)/850,0,1)
   h+=settling.offset*(1-t*t*(3-2*t))
@@ -2470,8 +2462,7 @@ function camera(){
  cam.position.set(cx,mountain&&inElbrus(X,Z)?mountainEye(height,X,Z,cx,cz,h,orbitY):orbitY,cz)
  // Centre the globe gently as the horizon leaves the flight view.
  const orbit=T.MathUtils.smoothstep(cam.position.y,22000,1700000)
- if(pose)cam.rotation.set(-pose.angle,yaw,0,'YXZ')
- else cam.lookAt(X,h-orbit*max(0,cam.position.y),Z)
+ cam.lookAt(X,h-orbit*max(0,cam.position.y),Z)
  if(flying&&!flight&&!demo){
   // Head movement changes the view only. Keep the globe's automatic pitch.
   const depression=cruise?Math.atan2(rise+orbit*max(0,cam.position.y),s):Math.asin(clamp(-cam.getWorldDirection(vector).y,-1,1))
@@ -2523,7 +2514,7 @@ function camera(){
  cam.updateMatrixWorld()
  airNav(cam,flying&&airport&&(airMode==='plane'||airMode==='drone')?cruise:null,yaw,airMode==='plane',approach)
  showFences(cam.position,on,obstacles.ground,viewRange)
- updateEarth(night,!flight?.intro,flight?.fromSpace?flight.progress:0,flying)
+ updateEarth(night,!flight?.intro,0,flying)
  ringCliff.visible=hypot(X+2111,Z+4613)<dist+2600*viewRange
  if(searchLight.visible){
   searchLight.intensity=clamp(dist*dist*3.1,1500,44000)
@@ -2574,14 +2565,13 @@ function camera(){
   sun.position.sub(sun.target.position);sun.target.position.set(X,h,Z);sun.position.add(sun.target.position)
   Object.assign(sc,{left:-r,right:r,top:r,bottom:-r,near:1,far:4200});sc.updateProjectionMatrix();needsShadow=true
  }
- $('#north svg').style.transform='rotate('+yaw+'rad)'
- const north=$('#north'),aligned=pitch>1.55&&abs(sin(yaw/2))<.001
- if(north.getAttribute('aria-pressed')!==String(aligned)){
-  north.setAttribute('aria-pressed',String(aligned))
-  north.setAttribute('aria-label',t(aligned?'Вернуть наклон карты':'Север вверх · вид сверху'))
+ const mode=$('#mode'),flat=pitch>1.55
+ mode.querySelector('svg').style.transform='rotate('+yaw+'rad)'
+ const next=flat?'3D':'2D'
+ if(mode.lastElementChild.textContent!==next||!mode.title){
+  mode.lastElementChild.textContent=next
+  mode.title=t(flat?'Вернуть наклон карты':'Север вверх · вид сверху')
  }
- const mode=pitch>1.55?'3D':'2D'
- if($('#mode').textContent!==mode)$('#mode').textContent=mode
  let scale=max(dist,cam.position.y-880)*.828/innerHeight,num=[.1,.2,.5,1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,20000,50000,100000,200000,500000,1000000,2000000,5000000,10000000].find(n=>n/scale>50)||10000000
  const rulerText=num>2000?distance(num/1000,'км'):distance(num,'м')
  if($('#bar').textContent!==rulerText)$('#bar').textContent=rulerText;$('#bar').style.width=num/scale+'px'
@@ -3286,51 +3276,9 @@ function fly(x,z,r,a=yaw,p=pitch){
  if(range<.001&&abs(r-dist)<.001&&abs(da)<.00001&&abs(pitch-p)<.00001){yaw=a;flight=null}
  refresh()
 }
-// Timed camera knots: seconds, east, south, log elevation ASL, yaw, depression, focus distance.
-function arrival(f){
- const [x,z,d,a,p]=plazaView()
- const lens=45+15+20*T.MathUtils.smoothstep(innerHeight/innerWidth,1.05,1.85)
- const r=d*Math.tan(PI/8)/Math.tan(lens*PI/360)
- const initial=-3.21+Math.atan2(sin(yaw+3.21),cos(yaw+3.21))
- const at=(t,u,v,agl,az,el,reach)=>[t,u,v,Math.log(880+height(u,v)+agl),az,el,reach]
- return [
-  [0,cam.position.x,cam.position.z,Math.log(880+cam.position.y),initial,f.startAngle,armLength(dist)],
-  at(7.5,720,-4670,2100,-3.21,.68,1500),
-  at(9.55,204,-1550,680,-2.98,.49,740),
-  at(11.25,172,-348,250,-2.61,.39,385),
-  at(13.1,728,-163,101,-2.76,.34,216),
-  at(15,x+r*cos(p)*sin(a),z+r*cos(p)*cos(a),42,a,p,d)
- ]
-}
-function approachCity(f,q){
- const path=f.path,t=q*f.duration/1000
- let i=0
- while(t>path[i+1][0])i++
- const a=path[i],b=path[i+1],dt=b[0]-a[0],u=(t-a[0])/dt
- // Harmonic tangents preserve monotone descent and ease through the bends.
- const [x,z,logY,az,angle,d]=a.slice(1).map((v,k)=>{
-  const slope=j=>(path[j+1][k+1]-path[j][k+1])/(path[j+1][0]-path[j][0])
-  function tangent(j){
-   if(!j)return k===2?slope(0):0
-   if(j===path.length-1)return 0
-   const l=slope(j-1),r=slope(j)
-   return l*r>0?2*l*r/(l+r):0
-  }
-  return v+(b[k+1]-v)*u*u*(3-2*u)+dt*u*(1-u)*((1-u)*tangent(i)-u*tangent(i+1))
- })
- f.progress=q
- f.pose={x,z,y:Math.exp(logY)-880,angle}
- yaw=az;dist=d;pitch=T.MathUtils.lerp(f.from[4],angle,T.MathUtils.smoothstep(t,0,7.5))
- const end=T.MathUtils.smoothstep(t,12.6,15)
- X=T.MathUtils.lerp(x-d*cos(pitch)*sin(yaw),f.to[0],end)
- Z=T.MathUtils.lerp(z-d*cos(pitch)*cos(yaw),f.to[1],end)
- if(q===1){[X,Z,dist,yaw,pitch]=plazaView();flight=null}
- bound()
-}
 function flyFrame(t){
  if(flight.intro){approachFrame(flight,t);return}
  let f=flight,q=clamp((t-f.start)/f.duration,0,1),p=q*q*(3-2*q)
- if(f.fromSpace){approachCity(f,q);return}
  if(f.approach){
   const step=approachStep(f.from,f.to,q)
   ;[X,Z,dist,yaw,pitch]=step.view
@@ -3339,7 +3287,6 @@ function flyFrame(t){
   bound()
   return
  }
- if(f.home)f.progress=p=q*q*q*(10+q*(-15+6*q))
  if(f.bus?.active){
   f.to[0]=f.bus.pose.x
   f.to[1]=f.bus.pose.z
@@ -3810,28 +3757,12 @@ function menu(){
  })
  clock.oninput=()=>{time=+clock.value/60;changeLighting(true,true)}
  document.querySelectorAll('[data-hour]').forEach(el=>el.onclick=()=>{if(time!==+el.dataset.hour){time=+el.dataset.hour;changeLighting()}})
- $('#home').onclick=()=>{
- if(eagleActive||dmc?.active)guide(false)
- leaveGround()
-  const offset=cam.position.y-focusHeight()-zoomLift(dist)-armLength(dist)*Math.tan(PI/8)/Math.tan(cam.fov*PI/360)*sin(pitch)
-  const fov=cam.fov
-  keyboard?.stop()
-  choose(6)
-  settling=null
-  if(!flight){
-   const pose=[X,Z,dist,yaw,pitch]
-   flight={from:pose,to:pose,targetYaw:yaw,arc:0,local:true}
-  }
-  const fromSpace=cam.position.y+880>=18000
-  const startAngle=Math.asin(clamp(-cam.getWorldDirection(vector).y,-1,1))
-  Object.assign(flight,{start:performance.now(),duration:fromSpace?15000:3000,home:true,fromSpace,startAngle,offset,fov,progress:0})
-  if(fromSpace)flight.path=arrival(flight)
+ $('#mode').onclick=()=>{
+  leaveGround()
+  if(flying)guide(false)
+  const flat=pitch>1.55
+  fly(X,Z,dist,flat?yaw:0,flat?.68:PI/2-.0001)
  }
- $('#north').onclick=()=>{
-  if(modes.ground){yaw=0;refresh();return}
-  fly(X,Z,dist,0,pitch>1.55&&abs(sin(yaw/2))<.001?.55:1.5707)
- }
- $('#mode').onclick=()=>{leaveGround();if(flying)guide(false);fly(X,Z,dist,yaw,pitch>1.55?.68:PI/2-.0001)}
  const zoomTo=f=>fly(X,Z,clamp((flight?.local?flight.to[2]:dist)*f,minMapDistance,maxZoom))
  $('#plus').onclick=()=>zoomTo(.7);$('#minus').onclick=()=>zoomTo(1.43)
  $('#photo').onclick=()=>{
