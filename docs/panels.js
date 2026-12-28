@@ -190,7 +190,19 @@ export function panels($,hide,travel,section,garage){
  function closeMenus(){
   for(const p of active.keys())hideMenu(p)
  }
- $('#info').addEventListener('click',()=>{if(help.open)help.close();else help.show();align()})
+ const places=$('#placesMenu'),group=$('#placeTools'),info=$('#info')
+ places.setAttribute('aria-label',({en:'Places',zh:'地点',tr:'Yerler'})[document.documentElement.lang]||'Места')
+ places.onclick=()=>{
+  group.hidden=!group.hidden
+  places.setAttribute('aria-expanded',String(!group.hidden))
+ }
+ info.addEventListener('click',()=>{
+  if(help.open)help.close()
+  else help.show()
+  info.setAttribute('aria-expanded',String(help.open))
+  align()
+ })
+ help.addEventListener('close',()=>info.setAttribute('aria-expanded',String(help.open)))
  for(const [button,panel] of menus){
   button.onclick=()=>{
    if(active.get(panel)===button){hideMenu(panel);return}

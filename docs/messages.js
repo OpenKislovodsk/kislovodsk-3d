@@ -1272,18 +1272,18 @@ export const messages=new Map([
   "Sound the horn in a car or on a motorcycle, ring the bicycle bell, call as the eagle or release flares in the Su-27. At sunset and at night, the quadcopter and helicopter can shine a searchlight in the direction you are looking.",
   "汽车和摩托车鸣笛，自行车响铃，鹰发出叫声，苏-27 释放红外干扰弹。日落时和夜间，四旋翼无人机和直升机可沿视线方向开启探照灯。",
   "Otomobilde ve motosiklette korna çalın, bisiklette zili çalın, kartal olarak ses çıkarın veya Su-27'de ısı fişekleri bırakın. Gün batımında ve gece drone ve helikopterde projektör baktığınız yönü aydınlatır."]],
- ["Нажмите на лупу слева, чтобы открыть поиск и список достопримечательностей. Перетащите панель за заголовок.",[
-  "Select the magnifying glass on the left to search and browse attractions. Drag the panel by its heading.",
-  "轻点左侧的放大镜搜索或浏览景点。拖动标题栏可移动面板。",
-  "Arama yapmak ve gezilecek yerleri görmek için soldaki büyütece dokunun. Paneli başlığından sürükleyin."]],
+ ["Откройте «Места» и выберите «Достопримечательности» для поиска или «Справочник» для описаний. Перетащите панель за заголовок.",[
+  "Open Places to search Attractions or browse the guide. Drag the panel by its heading.",
+  "在“地点”中搜索景点或查看指南。拖动标题栏可移动面板。",
+  "Yerler menüsünden gezilecek yerleri arayın veya rehberi açın. Paneli başlığından sürükleyin."]],
  ["Введите название, улицу или номер из списка. Выберите место для перелёта. Очистите поиск, чтобы вернуться к списку. Прокручивайте список колесом мыши или листайте стрелками внизу. Кнопка «Сбросить» снимает выделение.",[
   "Enter a place name, street or list number. Select a place to fly there. Clear the search to return to the list. Scroll with the mouse wheel or use the arrows below. Clear selection removes the highlight.",
   "输入地名、街道或列表编号。选择地点即可飞往该处。清空搜索可返回列表。滚动鼠标滚轮或点击下方箭头翻页。点击“取消选择”可移除高亮。",
   "Yer adı, sokak veya liste numarası girin. Uçmak için bir yer seçin. Listeye dönmek için aramayı temizleyin. Fare tekerleğiyle kaydırın veya alttaki okları kullanın. Seçimi kaldır düğmesi vurguyu kaldırır."]],
- ["Нажмите значок метки под лупой слева и включите нужные категории. Выберите один или несколько терренкуров. Цвета на дорожках совпадают с отметками у переключателей. Нажмите на метку для перехода к месту, на здание — чтобы увидеть название.",[
-  "Select the pin below the magnifying glass and enable the categories you need. Choose one or more walking trails. Each trail matches the colour beside its switch. Tap a marker to visit a place or a building to see its name.",
-  "轻点放大镜下方的定位图标，开启所需类别。选择一条或多条健走路线。路线颜色与开关旁的标记一致。轻点标记前往该处，轻点建筑查看名称。",
-  "Büyütecin altındaki konum simgesine dokunup istediğiniz kategorileri açın. Bir veya daha fazla yürüyüş yolu seçin. Yolların renkleri anahtarların yanındaki işaretlerle eşleşir. Bir yere gitmek için işaretine, adını görmek için binaya dokunun."]],
+ ["Откройте «Места» → «Метки» и включите нужные категории. Выберите один или несколько терренкуров. Цвета на дорожках совпадают с отметками у переключателей. Нажмите на метку для перехода к месту, на здание — чтобы увидеть название.",[
+  "Open Places → Labels and enable the categories you need. Choose one or more walking trails. Each trail matches the colour beside its switch. Tap a marker to visit a place or a building to see its name.",
+  "在“地点”中选择标记，开启所需类别。选择一条或多条健走路线。路线颜色与开关旁的标记一致。轻点标记前往该处，轻点建筑查看名称。",
+  "Yerler menüsünden etiketleri seçip istediğiniz kategorileri açın. Bir veya daha fazla yürüyüş yolu seçin. Yolların renkleri anahtarların yanındaki işaretlerle eşleşir. Bir yere gitmek için işaretine, adını görmek için binaya dokunun."]],
  ["В разделе «Время» выберите время суток, сезон и плотность движения. При 0% машины исчезнут. В разделе «Город» можно менять цвета, видимость слоёв, качество текстур и дальность обзора. В полёте справа внизу показана частота кадров (FPS). Сравнивайте её во время движения.",[
   "Under Time, set the time of day, season and traffic density. At 0% cars disappear. Under City, adjust colours, layers, texture quality and viewing distance. During flight the frame rate (FPS) appears in the lower right.",
   "在“时间”中设置时段、季节和车流密度。设为 0% 时车辆消失。在“城市”中调整颜色、图层、纹理质量和可视距离。飞行时右下方显示帧率（FPS）。",
