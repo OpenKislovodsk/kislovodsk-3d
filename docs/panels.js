@@ -71,13 +71,14 @@ export function windowSlot(width,height,w,h,occupied,saved){
  }
 }
 
-export function panels($,hide,travel,section,garage){
+export function panels($,hide,travel,section,garage,showRides){
  const tools=$('#tools'),pad=$('#cameraPad'),wide=$('#wide'),aside=$('aside')
  // Долгое нажатие на пульте должно оставаться командой движения.
  for(const type of ['contextmenu','selectstart','dragstart'])
   pad.addEventListener(type,event=>event.preventDefault(),{capture:true})
  const prefs=$('#preferences')
- const menus=new Map([[$('#drone'),$('#travel')],[$('#sights'),aside]])
+ const menus=new Map([[$('#sights'),aside]])
+ for(const b of tools.querySelectorAll('[data-rides]'))menus.set(b,$('#travel'))
  for(const b of document.querySelectorAll('nav [data-pref]'))menus.set(b,prefs)
  const px=n=>Math.round(n)+'px'
  const help=$('#mapHelp'),guide=$('#placeGuide'),editor=$('#tourEditor'),rides=$('#travel')
@@ -190,12 +191,19 @@ export function panels($,hide,travel,section,garage){
  function closeMenus(){
   for(const p of active.keys())hideMenu(p)
  }
- const places=$('#placesMenu'),group=$('#placeTools'),info=$('#info')
+ const places=$('#placesMenu'),info=$('#info')
  places.setAttribute('aria-label',({en:'Places',zh:'地点',tr:'Yerler'})[document.documentElement.lang]||'Места')
- places.onclick=()=>{
-  group.hidden=!group.hidden
-  places.setAttribute('aria-expanded',String(!group.hidden))
+ const toggles=tools.querySelectorAll('.menuToggle')
+ for(const toggle of toggles)toggle.onclick=()=>{
+  const opening=toggle.getAttribute('aria-expanded')!=='true'
+  for(const button of toggles){
+   const expanded=button===toggle&&opening
+   button.setAttribute('aria-expanded',String(expanded))
+   document.getElementById(button.getAttribute('aria-controls')).hidden=!expanded
+  }
+  align()
  }
+ $('#toursButton').addEventListener('click',()=>hideMenu(rides))
  info.addEventListener('click',()=>{
   if(help.open)help.close()
   else help.show()
@@ -206,7 +214,12 @@ export function panels($,hide,travel,section,garage){
  for(const [button,panel] of menus){
   button.onclick=()=>{
    if(active.get(panel)===button){hideMenu(panel);return}
-   if((innerWidth<620||panel===rides&&innerWidth<1340)&&tools.classList.contains('wide'))wide.click()
+   if(innerWidth<620&&tools.classList.contains('wide'))wide.click()
+   if(panel===rides){
+    if(!editor.hidden)closeWindow(editor)
+    selection++
+    showRides(button.dataset.rides)
+   }
    active.get(panel)?.setAttribute('aria-expanded','false')
    active.set(panel,button)
    button.setAttribute('aria-expanded','true')
@@ -230,18 +243,23 @@ export function panels($,hide,travel,section,garage){
  for(const p of [...windows,player])observer.observe(p)
  $('#fold').onclick=()=>hideMenu(aside)
  let selection=0
+ function selectRide(id){
+  closeMenus()
+  if(!$('#travelTools').hidden)$('#drone').click()
+  travel(id)
+ }
  $('#travel').onclick=async e=>{
   const car=e.target.closest('[data-car]')
   if(car){
-   if(car.getAttribute('aria-pressed')==='true'){closeMenus();travel('map');return}
+   if(car.getAttribute('aria-pressed')==='true'){selectRide('map');return}
    const request=++selection
    if(await garage.choose(car.dataset.car)&&request===selection&&!$('#travel').hidden){
-    closeMenus();travel('niva')
+    selectRide('niva')
    }
    return
   }
   const choice=e.target.closest('[data-trip]')
-  if(choice){closeMenus();travel(choice.dataset.trip)}
+  if(choice)selectRide(choice.dataset.trip)
  }
  wide.setAttribute('aria-expanded','false')
  wide.onclick=()=>{

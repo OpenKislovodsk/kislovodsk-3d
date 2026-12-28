@@ -400,7 +400,7 @@ aside #content{overscroll-behavior:contain}
  #controls #pages{margin-block:2px}
 }
 
-nav #drone[aria-pressed=true]{background:var(--gold);color:#241f16}
+nav #drone.inMotion{background:var(--gold);color:#241f16}
 #flightGuide,nav #cameraPad.guided>button{display:none}
 nav #cameraPad.guided{display:block;color:var(--ink)}
 
@@ -505,7 +505,6 @@ nav #cameraPad{padding-top:16px}
 .grip:before{content:"";width:20px;height:4px;border-radius:4px;background:currentColor;opacity:.38}
 #cameraPad .grip{position:absolute;inset:0 0 auto}
 #cameraPad .grip:before{width:32px}
-#settings[aria-expanded=true]{background:var(--gold);color:#241f16}
 #preferences{
  position:fixed;z-index:6;box-sizing:border-box;width:min(324px,calc(100vw - 80px));max-height:calc(100dvh - 16px);
  padding:10px 14px;border:1px solid var(--edge);border-radius:20px;box-shadow:var(--shadow);
@@ -549,16 +548,16 @@ nav #tools.wide button:after{
 nav #tools #mode:after{content:attr(aria-label)}
 #tools.wide #mode span,#tools:not(.wide) #mode svg{display:none}
 #tools #mode span{font-weight:700}
-#tools #placeTools[hidden]{display:none}
-#placeTools{flex:none;background:var(--inside);border-block:1px solid var(--line)}
-#tools.wide #placeTools button{padding-left:9px}
-#tools.wide #placeTools button:after{font-size:13px}
-#tools.wide #placesMenu i{position:absolute;right:17px;width:7px;height:7px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:rotate(45deg);margin-top:-3px}
-#tools.wide #placesMenu[aria-expanded=true] i{transform:rotate(225deg);margin-top:4px}
-nav #tools :is(#placesMenu,#info)[aria-expanded=true]{background:var(--hover);font-weight:700}
-#tools #timeMenu:before{content:"";position:absolute;inset:0 14% auto;height:1px;background:var(--line)}
+#tools .toolGroup[hidden]{display:none}
+.toolGroup{flex:none;background:var(--inside);border-block:1px solid var(--line)}
+#tools.wide .toolGroup button{padding-left:9px}
+#tools.wide .toolGroup button:after{font-size:13px}
+#tools.wide .menuToggle i{position:absolute;right:17px;width:7px;height:7px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:rotate(45deg);margin-top:-3px}
+#tools.wide .menuToggle[aria-expanded=true] i{transform:rotate(225deg);margin-top:4px}
+nav #tools :is(.menuToggle,#info)[aria-expanded=true]{background:var(--hover);font-weight:700}
+
 nav #tools #wide[aria-expanded=true] svg{transform:scaleX(-1)}
-nav #tools :is([data-pref],#sights,#drone)[aria-expanded=true]{background:var(--gold);color:#241f16}
+nav #tools :is([data-pref],#sights,[data-rides])[aria-expanded=true]{background:var(--gold);color:#241f16}
 #travel{
  position:fixed;z-index:7;width:min(295px,calc(100vw - 76px));padding:14px;
  border:1px solid var(--edge);border-radius:18px;background:var(--glass);color:var(--ink);
@@ -1747,20 +1746,20 @@ nav #tools #demo{border-radius:0}
 nav #mapActions:has(#speedDisplay[hidden]){display:none}
 nav #tools.wide{max-height:calc(100dvh - 28px);overflow-y:auto;scrollbar-width:thin}
 #travel{width:min(1080px,calc(100vw - 80px))}
-#travel details{border:1px solid var(--edge);background:var(--inside);border-radius:15px;margin-bottom:7px}
-#travel summary{list-style:none;padding:11px 15px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font:650 16px/1.2 system-ui}
-#travel summary::-webkit-details-marker{display:none}
-#travel summary:after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 3px 3px 0}
-#travel details[open] summary:after{transform:rotate(225deg);margin:4px 3px 0 0}
+@media(min-width:620px){body:has(#tools.wide) #travel{width:min(1080px,calc(100vw - 308px))}}
+@media(max-width:1110px){body:has(#tools.wide) #travel:not([hidden]){grid-template-columns:100%}}
+body.touchDriving nav #tools:not(.wide) .toolGroup:not(#travelTools){display:none}
+#tripList>section{border:1px solid var(--edge);background:var(--inside);border-radius:15px;margin-bottom:7px}
+#tripList h3{margin:0;padding:11px 15px;font-size:16px}
 #travel .rides{padding:0 9px 10px;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
 #travel .rides button{padding:4px 3px 8px;line-height:1.15}
 #travel .rides :is(canvas,img){object-fit:contain;max-height:clamp(44px,9vh,86px)}
 #travel .keyGuide{position:static}
 #travel kbd.inactive{opacity:.42}
 #travel [data-trip=map]{margin:0}
-@media(min-width:960px){#travel details:first-child .rides{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(min-width:960px){#travel #groundRides .rides{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(max-height:760px){
- #travel summary{padding:8px 12px}
+ #tripList h3{padding:8px 12px}
  #travel .rides button{font-size:13px}
  #travel .keyGuide{padding:10px}
  #travel .keyNotes p{font-size:12px}

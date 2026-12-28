@@ -493,7 +493,7 @@ import {touchDrive} from './touch-drive.js?v=274'
 import {movement,keyboardNavigation} from './movement.js?v=274'
 import {enterFlight,top} from './flight-control.js?v=5'
 import {drone,MACH,groundSpeed,margin,cloudBand,flightStart} from './drone.js?v=521'
-import {panels,sightList} from './panels.js?v=280'
+import {panels,sightList} from './panels.js?v=2841'
 import {clearance,terrainSurface} from './clearance.js?v=521'
 import {riverBarrier,riverPalette} from './riverbanks.js?v=2'
 import {alignParkCrossings,alignKislovodskayaBridgePaths,buildBridges,postOfficeJunction,paintPostOffice} from './bridges.js?v=26'
@@ -3545,7 +3545,7 @@ function menu(){
   prefs.scrollTop=0
  }
  $('#favorites').hidden=false
- const closePanels=panels($,hide,travel,section,carPicker)
+ const closePanels=panels($,hide,travel,section,carPicker,tripChoices())
  const focus=()=>cv.focus({preventScroll:true})
  const closeMenus=()=>{
   if(innerWidth<760)closePanels()
@@ -3577,7 +3577,6 @@ function menu(){
   X=x;Z=z
   refresh()
  }})
- tripChoices()
  $('#flow').oninput=e=>{flow=Number(e.target.value)/100;$('#amount').textContent=e.target.value+'%';populate()}
 
  const input=$('input[type=search]'),results=$('#results')
@@ -4743,8 +4742,8 @@ function guide(active){
  syncMeter()
  resetSpeed()
  $('#cameraPad').classList.toggle('guided',active);refresh()
- droneButton.setAttribute('aria-pressed',String(active))
- droneButton.setAttribute('aria-label',t(active?(touring?scenicModes[airMode].name:airMode==='delorean'?'DeLorean DMC-12':airMode==='plane'?'Самолёт':airMode==='quad'?'Квадрокоптер':'Вертолёт Ка-62'):'Передвижение'))
+ droneButton.classList.toggle('inMotion',active)
+ droneButton.setAttribute('title',t(active?(touring?scenicModes[airMode].name:airMode==='delorean'?'DeLorean DMC-12':airMode==='plane'?'Самолёт':airMode==='quad'?'Квадрокоптер':'Вертолёт Ка-62'):'Передвижение'))
  if(!active){keyboard?.stop();beam(false)}
  window.dispatchEvent(new Event("resize"))
 }
@@ -4758,7 +4757,7 @@ import {balloon} from './balloon.js?v=1'
 import {paraglider} from './paraglider.js?v=4'
 function tripChoices(){
  const menu=$('#travel')
- const groups=[...menu.querySelectorAll('details')]
+ const groups=[...menu.querySelectorAll('#tripList>section')]
  const notes=[
   ['Вперёд','Тормоз','Пешком A/D — шаг в сторону. На транспорте — поворот руля.','C — сигнал или звонок. L — фары автомобиля и мотоцикла.'],
   ['Вперёд','Назад','Конь — Z/X меняют аллюр. Пробел — прыжок.','C — ржание. Мышь — осмотреться.'],
@@ -4771,13 +4770,6 @@ function tripChoices(){
   menu.querySelector('.keyNotes').innerHTML='<p>'+a+'</p><p>'+b+'</p><p>Колесо мыши — приближение и смена вида.</p>'
   for(const key of menu.querySelectorAll('kbd'))key.classList.toggle('inactive',i<2&&'QERF'.includes(key.textContent[0])||i===2&&'QE'.includes(key.textContent[0]))
  }
- for(const group of groups)group.ontoggle=()=>{
-  if(group.open){
-   for(const other of groups)if(other!==group)other.open=false
-   keys(group)
-  }
- }
- keys(groups[0])
  const queue=[...menu.querySelectorAll('.rides [data-trip]')]
  function paintNext(){
   if(menu.hidden||!queue.length)return
@@ -4804,6 +4796,10 @@ function tripChoices(){
   speed.dispatchEvent(new Event('input',{bubbles:true}))
  }
  lever.onpointerup=()=>cv.focus({preventScroll:true})
+ return id=>{
+  for(const group of groups)group.hidden=group.id!==id
+  keys(document.getElementById(id))
+ }
 }
 const roadRides={...twoWheelers,atv:{length:2.32,width:1.34,height:1.87}}
 const trips={...Object.fromEntries(Object.entries(animals).filter(([id])=>id!=='horse').map(([id,a])=>[id,[a.step,a.eye]])),gunn:[gaits[0].kph,animals.horse.eye],walk:[6,1.65],bike:[10,1.65],moto:[50,1.7],atv:[30,1.64],niva:[20,1.31]}
@@ -4858,8 +4854,8 @@ function groundPanel(id){
  $('#cameraPad').classList.toggle('onGround',active)
  setDriverButton(carTrip||id==='gunn'||id==='atv'||id==='moto')
  if(id==='gunn'||id==='atv'||id==='moto')$('#driverView span').textContent=t('От первого лица')
- droneButton.setAttribute('aria-pressed',String(active))
- droneButton.setAttribute('aria-label',carTrip?t(carPicker.car.label):active?document.querySelector('[data-trip="'+id+'"]').firstChild.textContent.trim():t('Передвижение'))
+ droneButton.classList.toggle('inMotion',active)
+ droneButton.setAttribute('title',carTrip?t(carPicker.car.label):active?document.querySelector('[data-trip="'+id+'"]').firstChild.textContent.trim():t('Передвижение'))
  resetSpeed();refresh()
  window.dispatchEvent(new Event('resize'))
 }
@@ -4937,7 +4933,7 @@ async function travel(id,landing,resume=false){
    cruise=eagle.enter(original,launchPoint)
    if(launchPoint)signalButton(id)
    dist=85;pitch=.21;chosen=-1;$('#card').hidden=true
-   droneButton.setAttribute('aria-label',launchPoint?'Дятел':id==='redEagle'?'Беркут':'Орёл')
+   droneButton.setAttribute('title',launchPoint?'Дятел':id==='redEagle'?'Беркут':'Орёл')
    $('#flightGuide [data-key=KeyW]').setAttribute('aria-label','W · Взлёт и набор высоты')
    $('#flightGuide [data-key=KeyS]').setAttribute('aria-label','S · Снижение')
    $('#flightGuide [data-key=KeyF]').setAttribute('aria-label','F · '+t('Удерживайте для пикирования'))

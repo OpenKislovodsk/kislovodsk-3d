@@ -13,6 +13,10 @@ async function exercise(page){
   if(msg.type()==='error'||msg.text().includes('Модель автомобиля'))errors.push(msg.text())
  })
  const click=selector=>page.locator(selector).first().click({timeout:8000})
+ async function openRides(id){
+  if(await page.locator('#travelTools').isHidden())await click('#drone')
+  await click('[data-rides="'+id+'"]')
+ }
  const go=position=>page.goto(base+'#v3,'+position+',-1,1111110000000111111,100,0',{waitUntil:'domcontentloaded'})
  // Observe the live rendering state, leaving the actual input handlers intact.
  await page.route('**/scene.js?*',async route=>{
@@ -35,7 +39,7 @@ async function exercise(page){
  await go('-252,-300,100,0,.5,780')
  await page.waitForSelector('body.ready',{state:'attached',timeout:55000})
  await page.waitForSelector('#cityLoad',{state:'detached'})
- await click('#drone')
+ await openRides('airRides')
  await click('[data-trip=quad]')
  await page.waitForFunction(()=>Number.isFinite(vehicleProbe().x))
  for(const key of ['ArrowLeft','ArrowRight','KeyA','KeyD']){
@@ -64,13 +68,14 @@ async function exercise(page){
   assert.ok(frames.every((s,i)=>!i||sign*(s.x-frames[i-1].x)>=-.001),key)
  }
  console.log('Quad: four lateral inputs, level horizon, no reverse drift')
- await click('#drone')
+ await openRides('airRides')
+ await click('[data-trip=map]')
  await go('965,-46,60,0,0,1380')
  await page.waitForTimeout(1500)
  const cars=await page.locator('[data-car]').evaluateAll(nodes=>nodes.map(n=>n.dataset.car))
  assert.equal(cars.length,10)
  for(const key of cars){
-  await click('#drone')
+  await openRides('groundRides')
   await click('[data-car="'+key+'"]')
   await page.waitForFunction(key=>{
    const s=vehicleProbe()
@@ -100,7 +105,7 @@ async function exercise(page){
   await page.waitForFunction(()=>!document.body.classList.contains('inCabin'))
   console.log(key,'steering, wheels, lights, braking and cabin passed')
  }
- await click('#drone')
+ await openRides('groundRides')
  await click('[data-trip=moto]')
  await page.waitForFunction(()=>vehicleProbe().plate&&vehicleProbe().bike)
  await page.keyboard.press('l')

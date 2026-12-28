@@ -5,7 +5,7 @@ import {validSession} from '../docs/map-session.js'
 
 test('Animal and bird cards offer one free ride and two distinct eagle launches',()=>{
  const html=readFileSync(new URL('../docs/index.html',import.meta.url),'utf8')
- const cards=html.slice(html.indexOf('<summary>Животные'),html.indexOf('<summary>Авиация'))
+ const cards=html.slice(html.indexOf('<section id="animalRides"'),html.indexOf('<section id="airRides"'))
  assert.deepEqual([...cards.matchAll(/data-trip="([^"]+)">(.+?)<\/button>/g)].map(m=>m.slice(1)),[
   ['gunn','Конь'],['dog','Собака'],['cat','Кошка'],['squirrel','Белка'],
   ['eagle','Орёл'],['redEagle','Беркут'],['woodpecker','Дятел']

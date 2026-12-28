@@ -5,7 +5,7 @@
 <link rel="icon" href="favicon-96.png?v=275" type="image/png" sizes="96x96">
 <link rel="icon" href="elbrus.svg?v=275" type="image/svg+xml" sizes="any">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=275" sizes="180x180">
-<link rel="stylesheet" href="style.css?v=12"><link rel="stylesheet" href="scene.css?v=282">
+<link rel="stylesheet" href="style.css?v=12"><link rel="stylesheet" href="scene.css?v=2841">
 <body>
 
 <canvas tabindex="0" aria-label="Карта Кисловодска. Самолёт летит вперёд автоматически, S или ↓ поднимает нос, W или ↑ опускает, A и D меняют курс. На квадрокоптере и вертолёте стрелки или WASD задают движение, R и F или Page Up и Page Down меняют высоту, Q и E меняют курс."></canvas>
@@ -17,7 +17,7 @@
   <text class="neon" y="146" textLength="1200" lengthAdjust="spacingAndGlyphs" aria-hidden="true"><tspan>К</tspan><tspan>И</tspan><tspan>С</tspan><tspan>Л</tspan><tspan>О</tspan><tspan>В</tspan><tspan>О</tspan><tspan>Д</tspan><tspan>С</tspan><tspan>К</tspan></text>
  </svg>
  <div class="loadFoot">
-  <div class="loadMeta"><small>v2.8.3 · 28.12.2026</small><span id="loadCount" role="progressbar" aria-label="Загрузка" aria-valuenow="0"><i></i><i></i><i>0</i>%</span></div>
+  <div class="loadMeta"><small>v2.8.4 · 28.12.2026</small><span id="loadCount" role="progressbar" aria-label="Загрузка" aria-valuenow="0"><i></i><i></i><i>0</i>%</span></div>
   <div class="loadSteps">СНИМКИ · РЕЛЬЕФ · КАРТА · ЗДАНИЯ · ДОРОГИ · МОДЕЛИ · ТЕКСТУРЫ · ОСВЕЩЕНИЕ · ПЕРВЫЙ КАДР</div>
  </div>
  <div id="status" role="status" hidden></div>
@@ -92,19 +92,25 @@
   <div class="grip" title="Перетащить панель"></div>
 <button id="wide" aria-label="Развернуть меню"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 12h8M4 19h16m-4-10 3 3-3 3"/></svg></button>
   <button id="share" data-icon="share" aria-label="Поделиться картой"></button>
+  <button id="drone" class="menuToggle" aria-expanded="false" aria-controls="travelTools" aria-label="Передвижение"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+   <path d="M6 4h15m-7.5 0v4M2 7v5l7 1m-7-3 7 1m3 5-1 3m7-3 1 3M8 19h12l2-1"/>
+   <path d="M9 12a4 4 0 0 1 4-4h3c3 0 6 4 6 6 0 1.4-1.6 2-4 2h-5a4 4 0 0 1-4-4Zm7-4v5h5"/>
+  </svg><i aria-hidden="true"></i></button>
+  <div id="travelTools" class="toolGroup" role="group" aria-labelledby="drone" hidden>
+  <button data-icon="auto" data-rides="groundRides" aria-expanded="false" aria-controls="travel" aria-label="Наземный транспорт"></button>
+  <button data-icon="paw" data-rides="animalRides" aria-expanded="false" aria-controls="travel" aria-label="Животные"></button>
+  <button data-icon="bird" data-rides="birdRides" aria-expanded="false" aria-controls="travel" aria-label="Птицы"></button>
+  <button data-icon="plane" data-rides="airRides" aria-expanded="false" aria-controls="travel" aria-label="Авиация"></button>
   <button id="toursButton" aria-label="Джип-туры" aria-controls="tourEditor" aria-expanded="false">
    <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     <path d="m2 13 4-8h6l4 7h4l2 3v3h-2M2 13v5h2m5 0h6M3 12h13M9 5v7M17 6h4v4"/>
     <circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="18" r="2.5"/>
    </svg>
   </button>
-  <button id="drone" aria-pressed="false" aria-label="Передвижение"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-   <path d="M6 4h15m-7.5 0v4M2 7v5l7 1m-7-3 7 1m3 5-1 3m7-3 1 3M8 19h12l2-1"/>
-   <path d="M9 12a4 4 0 0 1 4-4h3c3 0 6 4 6 6 0 1.4-1.6 2-4 2h-5a4 4 0 0 1-4-4Zm7-4v5h5"/>
-  </svg></button>
+  </div>
   <button id="mode" aria-label="2D"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 5 15 12 12 19 9 12Z"/><path fill="currentColor" d="M12 5 15 12H9Z"/></svg><span aria-hidden="true">2D</span></button>
-  <button id="placesMenu" data-icon="mapFold" aria-expanded="false" aria-controls="placeTools" aria-label="Места"><i aria-hidden="true"></i></button>
-  <div id="placeTools" role="group" aria-labelledby="placesMenu" hidden>
+  <button id="placesMenu" class="menuToggle" data-icon="mapFold" aria-expanded="false" aria-controls="placeTools" aria-label="Места"><i aria-hidden="true"></i></button>
+  <div id="placeTools" class="toolGroup" role="group" aria-labelledby="placesMenu" hidden>
 <button id="sights" aria-expanded="false" aria-label="Достопримечательности"><!-- @license lucide-static v1.94.0 - ISC -->
 <svg aria-hidden="true"
   class="lucide lucide-star"
@@ -124,8 +130,6 @@
   <button id="guideButton" data-icon="book" aria-label="Справочник" aria-controls="placeGuide" aria-pressed="false"></button>
   <button id="tagsMenu" data-icon="pin" data-pref="tags" aria-controls="preferences" aria-expanded="false" aria-label="Метки"></button>
   </div>
-  <button id="timeMenu" data-icon="clock" data-pref="time" aria-controls="preferences" aria-expanded="false" aria-label="Время"></button>
-  <button id="cityMenu" data-icon="buildings" data-pref="city" aria-controls="preferences" aria-expanded="false" aria-label="Город"></button>
   <button id="gyro" hidden aria-label="Гироскоп" aria-pressed="false"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><path d="M10.4 21.9a10 10 0 0 0 9.94-15.42M13.5 2.1a10 10 0 0 0-9.84 15.42"/></svg></button>
 
 <button id="photo" aria-label="Сделать снимок" aria-keyshortcuts="T" title="Сделать снимок (T)"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5h4L9 4h6l2 2.5h4a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7.5a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4"/></svg></button>
@@ -146,8 +150,13 @@
   <polygon points="10 8 16 12 10 16 10 8" />
   <path class="pause" d="M10 15V9m4 6V9" />
 </svg></button>
+  <button id="settings" data-icon="sliders" class="menuToggle" aria-expanded="false" aria-controls="settingTools" aria-label="Настройки"><i aria-hidden="true"></i></button>
+  <div id="settingTools" class="toolGroup" role="group" aria-labelledby="settings" hidden>
+  <button id="timeMenu" data-icon="clock" data-pref="time" aria-controls="preferences" aria-expanded="false" aria-label="Время"></button>
+  <button id="cityMenu" data-icon="buildings" data-pref="city" aria-controls="preferences" aria-expanded="false" aria-label="Город"></button>
+  <button id="pilotMenu" data-icon="audio" data-pref="pilot" aria-controls="preferences" aria-expanded="false" aria-label="Звук и управление"></button>
   <button id="info" data-icon="info" aria-label="О проекте" aria-haspopup="dialog" aria-controls="mapHelp" aria-expanded="false"></button>
-  <button id="settings" data-icon="sliders" data-pref="pilot" aria-controls="preferences" aria-expanded="false" aria-label="Настройки"></button>
+  </div>
  </div>
  <div id="cameraPad" role="group" aria-label="Управление камерой">
   <div class="grip"></div>
@@ -327,29 +336,29 @@
 <section id="travel" aria-label="Передвижение" hidden>
  <div class="grip windowGrip"></div>
  <div id="tripList">
- <details name="mobility" open><summary>Наземный транспорт</summary>
+ <section id="groundRides" hidden><h3>Наземный транспорт</h3>
  <div class="rides">
  <button data-trip="walk">Пешком</button>
  <button data-trip="bike">Велосипед · горный</button>
  <button data-trip="atv">Квадроцикл · 4×4</button>
  <button data-trip="moto">Мотоцикл · Эндуро 250</button>
  <div id="carGrid"></div></div>
- </details>
- <details name="mobility"><summary>Животные</summary>
+ </section>
+ <section id="animalRides" hidden><h3>Животные</h3>
  <div class="rides">
  <button data-trip="gunn">Конь</button>
  <button data-trip="dog">Собака</button>
  <button data-trip="cat">Кошка</button>
  <button data-trip="squirrel">Белка</button>
  </div>
- </details>
- <details name="mobility"><summary>Птицы</summary>
+ </section>
+ <section id="birdRides" hidden><h3>Птицы</h3>
  <div class="rides">
  <button data-trip="eagle">Орёл</button>
  <button data-trip="redEagle">Беркут</button>
  <button data-trip="woodpecker">Дятел</button>
- </div></details>
- <details name="mobility"><summary>Авиация</summary>
+ </div></section>
+ <section id="airRides" hidden><h3>Авиация</h3>
  <div class="rides">
  <button data-trip="paraglider">Параплан</button>
  <button data-trip="balloon">Воздушный шар</button>
@@ -359,7 +368,7 @@
  <button data-trip="delorean">DeLorean DMC-12</button>
  <button data-trip="plane">Самолёт Су-27</button>
  </div>
- </details>
+ </section>
  <button data-trip="map">Вернуться к карте</button>
  </div>
  <section class="keyGuide" aria-labelledby="keyTitle">
@@ -461,7 +470,7 @@
   </details>
  </div>
  <div class="helpContact"><a target="_blank" rel="noopener noreferrer" href="https://github.com/OpenKislovodsk/kislovodsk-3d">Проект на GitHub</a></div>
-</dialog><script src="icons.js?v=280"></script><script type="module" src="scene.js?v=283"></script></body></html>
+</dialog><script src="icons.js?v=284"></script><script type="module" src="scene.js?v=2841"></script></body></html>
 
 
 
