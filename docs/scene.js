@@ -2584,18 +2584,43 @@ function resize(){
  gl.setSize(innerWidth,innerHeight,false);refresh()
 }
 const loader=$('#cityLoad'),counter=$('#loadCount')
+const letters=loader.querySelectorAll('.neon tspan')
+const reducedLoadMotion=matchMedia('(prefers-reduced-motion: reduce)').matches
+// Continuous reels keep turning on the compositor while the city mesh is built.
+const reels=Array.from(counter.children,(slot,i)=>{
+ const unit=10**(2-i),strip=document.createElement('span')
+ strip.textContent=Array.from({length:100/unit+1},(_,n)=>!n&&i<2?' ':n%10).join('\n')
+ slot.replaceChildren(strip)
+ return {strip,unit}
+})
+let targetLoad=0,startLoad=0,roll
 function progress(percent){
+ if(percent<=targetLoad)return
+ const fraction=roll?.effect.getComputedTiming().progress??1
+ startLoad+=(targetLoad-startLoad)*fraction
+ targetLoad=percent
+ const duration=reducedLoadMotion?0:Math.min(percent===100?340:1800,180+65*(percent-startLoad))
  loader.style.setProperty('--loaded',percent+'%')
  loader.style.setProperty('--tone',percent/100)
  counter.setAttribute('aria-valuenow',percent)
- const digits=String(percent).padStart(3,' ')
- Array.from(counter.children).forEach((el,i)=>{
-  if(el.dataset.digit===digits[i])return
-  const old=el.dataset.digit??(i?'0':' ')
-  el.dataset.digit=digits[i]
-  const strip=document.createElement('span')
-  strip.textContent=old+'\n'+digits[i]
-  el.replaceChildren(strip)
+ // Higher digits only move during the carry (9 → 10, 99 → 100).
+ for(const reel of reels){
+  const {strip,unit}=reel,frames=[]
+  for(let n=startLoad;n<=percent;n=Math.floor(n)+1){
+   const row=Math.floor(n/unit)+Math.max(0,n%unit-unit+1)
+   frames.push({offset:(n-startLoad)/(percent-startLoad),transform:'translateY('+(-row)+'em)'})
+  }
+  reel.motion?.cancel()
+  roll=reel.motion=strip.animate(frames,{duration,fill:'forwards'})
+ }
+ letters.forEach((letter,i)=>{
+  const at=i*10
+  if(at>=percent||at+10<=startLoad)return
+  const level=n=>Math.min(1,Math.max(0,(n-at)/10))
+  const timing=n=>duration*Math.max(0,Math.min(1,(n-startLoad)/(percent-startLoad)))
+  letter.getAnimations().forEach(a=>a.cancel())
+  letter.animate([{opacity:level(startLoad)},{opacity:level(percent)}],
+   {delay:timing(at),duration:timing(at+10)-timing(at),fill:'both'})
  })
 }
 const paintStep=percent=>{
