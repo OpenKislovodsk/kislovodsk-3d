@@ -340,6 +340,7 @@ aside #content{overscroll-behavior:contain}
 
 
 #mapHelp[open]{
+ position:fixed;inset:auto;margin:0;z-index:7;box-sizing:border-box;
  display:flex;flex-direction:column;overflow:hidden;padding:0;width:min(516px,94vw);
  max-width:94vw;max-height:calc(100dvh - 32px);border:1px solid var(--edge);
  border-radius:20px;font-size:15px;line-height:1.48;text-align:left
@@ -1643,7 +1644,7 @@ body:has(#carRadio:not([hidden]) #stationList:not([hidden])) #labVisit{visibilit
 body:not(.night) :is(.mapDrawer,#tourPlayer,#infoPins .infoPin){--pane-top:#fffef9c9;--pane-bottom:#f8f6f194;--ink:#212a28;--muted:#35403c}
 body.night :is(.mapDrawer,#tourPlayer,#infoPins .infoPin){--pane-top:#262e29ce;--pane-bottom:#171c1ba8}
 #infoPins .infoPin.cluster{width:37px;height:37px;font:700 14px system-ui;outline:3px solid #d1b57982}
-.mapDrawer{right:auto;left:76px;width:min(404px,calc(100vw - 90px));max-height:calc(100dvh - 34px);border-radius:22px}
+.mapDrawer{right:auto;width:min(404px,calc(100vw - 90px));max-height:calc(100dvh - 34px);border-radius:22px}
 .mapDrawer>div{scrollbar-width:thin}
 .mapDrawer header strong{font-size:20px;letter-spacing:-.03em}
 .mapDrawer input[type=search]{background:var(--inside);border-color:var(--edge)}
@@ -1755,8 +1756,8 @@ nav #tools.wide{max-height:calc(100dvh - 28px);overflow-y:auto;scrollbar-width:t
 }
 @media(max-width:840px){#travel .rides{grid-template-columns:repeat(auto-fit,minmax(min(110px,44%),1fr))}}
 @media(min-width:760px){
- #tourEditor{left:76px;width:min(1240px,calc(100vw - 96px),max(800px,148dvh))}
- body:has(#tools.wide) #tourEditor{left:288px;width:min(1240px,calc(100vw - 308px),max(800px,148dvh))}
+ #tourEditor{width:min(1240px,calc(100vw - 96px),max(800px,148dvh))}
+ body:has(#tools.wide) #tourEditor{width:min(1240px,calc(100vw - 308px),max(800px,148dvh))}
  #tourEditor>div{padding:10px 12px}
  .tourGrid{grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
  #tourEditor .tourGrid button{min-width:0;padding:5px;gap:2px;border-radius:15px}
@@ -1767,7 +1768,7 @@ nav #tools.wide{max-height:calc(100dvh - 28px);overflow-y:auto;scrollbar-width:t
  #tourEditor output:empty{display:none}
 }
 @media(min-width:760px) and (max-width:1100px){
- body:has(#tools.wide) #tourEditor{left:10px;width:calc(100vw - 20px)}
+ body:has(#tools.wide) #tourEditor{width:calc(100vw - 96px)}
 }
 body #scenicBar small{color:inherit;opacity:.84}
 body #scenicBar button[aria-pressed=true]{background:#a2ede3ab}
@@ -1798,3 +1799,10 @@ body.night :is(#tools,#cameraPad,#preferences,#travel,#tourEditor,#tourPlayer,#p
 }
 #tourPlayer .rates button[aria-pressed=true]{transition:none}
 .loadSteps{font-size:min(1.74vw,32px);letter-spacing:.015em}
+
+.windowHandle{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.windowHandle:active{cursor:grabbing}
+body .movingWindow,#mapHelp.movingWindow{z-index:12}
+#travel .windowGrip{position:absolute;inset:0 0 auto;height:14px}
+#travel .windowGrip:before{width:34px}
+#prefTitle{position:sticky;top:0;z-index:1}

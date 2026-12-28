@@ -49,6 +49,28 @@ export function sightList(rows,pages){
  new ResizeObserver(update).observe(rows)
 }
 
+// Prefer a free slot beside the menu. User-placed windows keep their position
+// as long as it still fits after a resize or another window opens.
+export function windowSlot(width,height,w,h,occupied,saved){
+ const gap=10,edge=6
+ const xs=occupied.flatMap(r=>[Math.ceil(r.right+gap),Math.floor(r.left-gap-w)])
+ const ys=[occupied[0].top,edge,...occupied.flatMap(r=>[Math.ceil(r.bottom+gap),Math.floor(r.top-gap-h)])]
+ function fit(x,y){
+  const left=clamp(Math.round(x),edge,width-edge-w),top=clamp(Math.round(y),edge,height-edge-h)
+  const right=left+w,bottom=top+h
+  if(occupied.every(r=>right+gap<=r.left||left>=r.right+gap||bottom+gap<=r.top||top>=r.bottom+gap))
+   return {left,top}
+ }
+ if(saved){
+  const position=fit(saved.left,saved.top)
+  if(position)return position
+ }
+ for(const y of ys)for(const x of [...xs,edge,width-edge-w]){
+  const position=fit(x,y)
+  if(position)return position
+ }
+}
+
 export function panels($,hide,travel,section,garage){
  const tools=$('#tools'),pad=$('#cameraPad'),wide=$('#wide'),aside=$('aside')
  // Долгое нажатие на пульте должно оставаться командой движения.
@@ -58,46 +80,134 @@ export function panels($,hide,travel,section,garage){
  const menus=new Map([[$('#drone'),$('#travel')],[$('#sights'),aside]])
  for(const b of document.querySelectorAll('nav [data-pref]'))menus.set(b,prefs)
  const px=n=>Math.round(n)+'px'
- let current
- function align(){
-  const target=menus.get(current)
-  if(!target)return
-  const r=tools.getBoundingClientRect(),w=target.offsetWidth
-  const x=r.left>=w+16?r.left-w-10:r.right+10
-  const left=clamp(x,6,innerWidth-w-6)
-  target.style.left=px(left)
-  if(target===prefs){
-   const box=pad.getBoundingClientRect()
-   const above=left<box.right&&left+w>box.left&&box.top-r.top>240
-   const limit=above?px(box.top-r.top-10):''
-   if(prefs.style.maxHeight!==limit)prefs.style.maxHeight=limit
-  }
-  target.style.top=px(clamp(r.top,6,innerHeight-target.offsetHeight-6))
-  if(target===aside)window.dispatchEvent(new Event('panelmove'))
+ const help=$('#mapHelp'),guide=$('#placeGuide'),editor=$('#tourEditor'),rides=$('#travel')
+ const windows=[prefs,aside,rides,guide,editor,help]
+ const manual=new Map()
+ const active=new Map()
+ let order=[],dragging
+ function place(panel,left,top){
+  panel.style.left=px(left)
+  panel.style.top=px(top)
+  if(panel===aside)window.dispatchEvent(new Event('panelmove'))
  }
- function open(button){
-  selection++
-  if(button&&(innerWidth<620||button===$('#drone')&&innerWidth<1340)&&tools.classList.contains("wide"))wide.click()
-  current=button
-  for(const [b,menu] of menus){
-   const show=b===button
-   b.setAttribute('aria-expanded',String(show))
-   if(menu===aside)hide(!show)
-   else if(menu!==prefs)menu.hidden=!show
+ function closeWindow(panel){
+  if(panel===help)help.close()
+  else if(panel===guide||panel===editor)panel.querySelector('header button').click()
+  else hideMenu(panel)
+ }
+ function align(){
+  if(dragging)return
+  const saved=manual.get(player)
+  if(saved&&player.offsetWidth)place(player,clamp(saved.left,6,innerWidth-player.offsetWidth-6),clamp(saved.top,6,innerHeight-player.offsetHeight-6))
+  const visible=windows.filter(p=>p.offsetWidth)
+  order=order.filter(p=>visible.includes(p))
+  for(const p of visible)if(!order.includes(p))order.push(p)
+  if(!order.length)return
+  const r=tools.getBoundingClientRect()
+  const space=Math.floor(Math.max(r.left,innerWidth-r.right)-17)
+  const occupied=[r]
+  const padBox=pad.getBoundingClientRect()
+  for(const p of order){
+   const w=p.offsetWidth,h=p.offsetHeight
+   const saved=manual.get(p)
+   const find=boxes=>windowSlot(innerWidth,innerHeight,w,h,boxes,saved)
+   let slot=(!saved&&padBox.width&&find([...occupied,padBox]))||find(occupied)
+   if(!slot&&occupied.length>1){
+    // Retry without manual gaps before dropping the oldest window.
+    const packed=[r]
+    for(const panel of order){
+     const width=panel.offsetWidth,height=panel.offsetHeight
+     const next=windowSlot(innerWidth,innerHeight,width,height,packed)
+     if(!next){closeWindow(order[0]);return}
+     packed.push({...next,right:next.left+width,bottom:next.top+height})
+    }
+    order.forEach((panel,i)=>place(panel,packed[i+1].left,packed[i+1].top))
+    return
+   }
+   if(!slot){
+    if(tools.classList.contains('wide')&&innerWidth<w+tools.offsetWidth+36){
+     wide.click()
+     return
+    }
+    // A centred menu can leave two gaps smaller than a large drawer.
+    if(space<Math.min(w,310)&&r.left>7&&innerWidth-r.right>7){
+     // Dock to the nearer edge only when neither side has usable space.
+     tools.style.left=px(r.left<innerWidth-r.right?6:innerWidth-r.width-6)
+     tools.style.right='auto'
+     return align()
+    }
+    p.style.maxWidth=px(Math.max(1,space))
+    slot=windowSlot(innerWidth,innerHeight,p.offsetWidth,p.offsetHeight,occupied,manual.get(p))
+    if(!slot)return
+   }
+   place(p,slot.left,slot.top)
+   occupied.push(p.getBoundingClientRect())
   }
-  prefs.hidden=menus.get(button)!==prefs
-  if(!prefs.hidden){
-   $('#prefTitle').textContent=button.getAttribute('aria-label')
-   section(button.dataset.pref)
-  }
+ }
+ function restoreWidths(){
+  for(const p of windows)p.style.maxWidth=''
   align()
  }
- $('#info').addEventListener("click",()=>open(null))
- for(const [b,menu] of menus){
-  b.onclick=()=>{
-   open(current===b?null:b)
-   if(current===$('#drone'))$('#travel').scrollTop=0
-   if(current===$('#sights')){
+ const player=$('#tourPlayer')
+ for(const p of [...windows,player]){
+  const grip=p===player?p.querySelector('output'):p.querySelector('header,.helpHead,#prefTitle,.windowGrip')
+  grip.title=t('Перетащите панель за заголовок')
+  grip.classList.add('windowHandle')
+  grip.onpointerdown=e=>{
+   if(e.button!==0||!e.isPrimary||e.target.closest('button,input,select,a'))return
+   const r=p.getBoundingClientRect()
+   dragging={panel:p,id:e.pointerId,x:e.clientX-r.left,y:e.clientY-r.top}
+   grip.setPointerCapture(e.pointerId)
+   p.classList.add('movingWindow')
+  }
+  grip.onpointermove=e=>{
+   if(dragging?.id!==e.pointerId||dragging.panel!==p)return
+   const left=clamp(e.clientX-dragging.x,6,innerWidth-p.offsetWidth-6)
+   const top=clamp(e.clientY-dragging.y,6,innerHeight-p.offsetHeight-6)
+   if(p===player){
+    p.style.transform='none'
+    p.style.right=p.style.bottom='auto'
+   }
+   manual.set(p,{left,top})
+   place(p,left,top)
+  }
+  grip.onlostpointercapture=()=>{
+   dragging=null
+   p.classList.remove('movingWindow')
+   align()
+  }
+ }
+ window.addEventListener('resize',restoreWidths)
+ tools.addEventListener('transitionend',e=>{if(e.target===tools&&e.propertyName==='width')restoreWidths()})
+ function hideMenu(panel){
+  if(panel===rides)selection++
+  active.get(panel)?.setAttribute('aria-expanded','false')
+  active.delete(panel)
+  if(panel===aside)hide(true)
+  else panel.hidden=true
+  order=order.filter(p=>p!==panel)
+ }
+ function closeMenus(){
+  for(const p of active.keys())hideMenu(p)
+ }
+ $('#info').addEventListener('click',()=>{if(help.open)help.close();else help.show();align()})
+ for(const [button,panel] of menus){
+  button.onclick=()=>{
+   if(active.get(panel)===button){hideMenu(panel);return}
+   if((innerWidth<620||panel===rides&&innerWidth<1340)&&tools.classList.contains('wide'))wide.click()
+   active.get(panel)?.setAttribute('aria-expanded','false')
+   active.set(panel,button)
+   button.setAttribute('aria-expanded','true')
+   order=order.filter(p=>p!==panel)
+   if(panel===aside)hide(false)
+   else panel.hidden=false
+   if(panel===prefs){
+    $('#prefTitle').textContent=button.getAttribute('aria-label')
+    section(button.dataset.pref)
+   }
+   if(panel===rides)panel.scrollTop=0
+   align()
+   if(panel===aside){
     const search=aside.querySelector('input[type=search]')
     search.focus({preventScroll:true})
     search.select()
@@ -105,21 +215,21 @@ export function panels($,hide,travel,section,garage){
   }
  }
  const observer=new ResizeObserver(align)
- observer.observe(prefs);observer.observe($('#travel'))
- $('#fold').onclick=()=>open(null)
+ for(const p of [...windows,player])observer.observe(p)
+ $('#fold').onclick=()=>hideMenu(aside)
  let selection=0
  $('#travel').onclick=async e=>{
   const car=e.target.closest('[data-car]')
   if(car){
-   if(car.getAttribute('aria-pressed')==='true'){open(null);travel('map');return}
+   if(car.getAttribute('aria-pressed')==='true'){closeMenus();travel('map');return}
    const request=++selection
    if(await garage.choose(car.dataset.car)&&request===selection&&!$('#travel').hidden){
-    open(null);travel('niva')
+    closeMenus();travel('niva')
    }
    return
   }
   const choice=e.target.closest('[data-trip]')
-  if(choice){open(null);travel(choice.dataset.trip)}
+  if(choice){closeMenus();travel(choice.dataset.trip)}
  }
  wide.setAttribute('aria-expanded','false')
  wide.onclick=()=>{
@@ -131,13 +241,17 @@ export function panels($,hide,travel,section,garage){
  document.addEventListener('pointerdown',e=>{
   // iPhone Mirroring sends a mouse press at (-1,-1) before the real touch.
   if(e.pointerType==='mouse'&&e.clientX<0&&e.clientY<0)return
-  if(current&&!menus.get(current).contains(e.target)&&!tools.contains(e.target)&&!$('#mapActions').contains(e.target)&&
-     (menus.get(current)!==aside||innerWidth<720))open(null)
+  if(player.contains(e.target)||windows.some(p=>p.contains(e.target))||tools.contains(e.target)||$('#mapActions').contains(e.target))return
+  for(const p of active.keys())if(p!==aside||innerWidth<720)hideMenu(p)
  },true)
  window.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&current&&!$('dialog[open]')&&!e.target.matches('input[type=search]')){
+  if(e.key==='Escape'&&order.length&&!e.target.matches('input[type=search]')){
    e.stopImmediatePropagation()
-   const b=current;open(null);b.focus()
+   const panel=order.find(p=>p.contains(e.target))??order.at(-1)
+   const button=active.get(panel)
+   closeWindow(panel)
+   button?.focus()
+   return
   }
  },true)
  const fold=$('#padFold')
@@ -174,7 +288,7 @@ export function panels($,hide,travel,section,garage){
    grip.setPointerCapture(e.pointerId)
   }
   grip.onpointermove=e=>{if(drag)move(e.clientX-drag.x,e.clientY-drag.y)}
-  grip.onlostpointercapture=()=>{drag=null}
+  grip.onlostpointercapture=()=>{drag=null;if(panel===tools)restoreWidths()}
   const fit=()=>{
    const r=panel.getBoundingClientRect()
    if(panel.style.left)move(r.left,r.top)
@@ -183,4 +297,5 @@ export function panels($,hide,travel,section,garage){
   window.addEventListener('resize',fit)
   new ResizeObserver(fit).observe(panel)
  }
+ return closeMenus
 }
