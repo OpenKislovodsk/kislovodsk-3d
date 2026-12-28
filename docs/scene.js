@@ -2593,7 +2593,8 @@ const reels=Array.from(counter.children,(slot,i)=>{
  slot.replaceChildren(strip)
  return {strip,unit}
 })
-let targetLoad=0,startLoad=0,roll
+const colorFrame=n=>({clipPath:'inset('+(100-n)+'% 0 0)'})
+let targetLoad=0,startLoad=0,roll,colorReveal
 function progress(percent){
  if(percent<=targetLoad)return
  const fraction=roll?.effect.getComputedTiming().progress??1
@@ -2601,7 +2602,8 @@ function progress(percent){
  targetLoad=percent
  const duration=reducedLoadMotion?0:Math.min(percent===100?340:1800,180+65*(percent-startLoad))
  loader.style.setProperty('--loaded',percent+'%')
- loader.style.setProperty('--tone',percent/100)
+ colorReveal?.cancel()
+ colorReveal=$('#cityColor').animate([colorFrame(startLoad),colorFrame(percent)],{duration,fill:'forwards'})
  counter.setAttribute('aria-valuenow',percent)
  // Higher digits only move during the carry (9 → 10, 99 → 100).
  for(const reel of reels){
@@ -6302,9 +6304,13 @@ async function start(){
   window.addEventListener('keydown',()=>{restoredFlight=false},{capture:true})
  }
  await paintStep(100)
- await new Promise(resolve=>setTimeout(resolve,360))
+ // Hold the fully lit sign only after the last letter and the reels settle.
+ await Promise.all([roll.finished,colorReveal.finished,...letters[letters.length-1].getAnimations().map(a=>a.finished)])
+ await new Promise(resolve=>setTimeout(resolve,1000))
  loader.classList.add('complete')
- setTimeout(()=>loader.remove(),500)
+ loader.addEventListener('transitionend',event=>{
+  if(event.target===loader&&event.propertyName==='opacity')loader.remove()
+ })
  if(touchDevice)setTimeout(startup.finish,25000)
  if(!embedded){running=true;frameId=requestAnimationFrame(frame)}
  if(!embedded)return
