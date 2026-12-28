@@ -1,9 +1,20 @@
 import {parterre} from './parterre.js?v=1'
 import * as T from './three.module.min.js'
+// Match the cut in both terrain meshes to the courtyard foundation.
+const court={left:36,right:59.45,front:39.2,back:44.35}
+const angle=-.262,cs=Math.cos(angle),sn=Math.sin(angle)
+export function courtyardCut(xz){
+ const {left,right,front,back}=court
+ return `{
+  vec2 p=${xz}-vec2(994.,-92.);
+  vec2 q=mat2(${cs},${sn},${-sn},${cs})*p;
+  if(all(lessThan(abs(q-vec2(${(left+right)/2},${(front+back)/2})),vec2(${(right-left)/2},${(back-front)/2}))))discard;
+ }`
+}
 // Local metres. Origin at the north-west corner, street along X.
 export function plaza(scene){
  const site=new T.Group(),house=new T.Group(),garden=new T.Group(),trees=new T.Group(),lamps=new T.Group()
- site.position.set(994,12,-92);site.rotation.y=-.262;scene.add(site);site.add(house,garden,trees,lamps)
+ site.position.set(994,12,-92);site.rotation.y=angle;scene.add(site);site.add(house,garden,trees,lamps)
  // Small reliefs share one pass per material and disappear beyond street scale.
  const close=new T.Group()
  house.add(close)
@@ -453,13 +464,95 @@ export function plaza(scene){
  for(const z of [49.3,66])for(const y of [6.53,6.77,7])box(52,y,z,62,.03,.04,steel)
  parent=house
  add(paving,66,.24,18,6.9,.15,39,'#c4b8ac')
- // Play area beside the entrance canopy. The open end faces the gallery steps.
- const blue='#369acf',yellow='#ffda21',red='#ed4334'
- box(55.45,.16,41.55,10,.18,4.7,'#e1ccbd')
- for(const side of [-1,1]){
-  box(55.45,.25,41.55+side*2.31,10,.18,.1,stone)
+ // Lower gallery walk and play court. Local +X points towards the canopy.
+ const {left,right,front,back}=court
+ const upper=.155,rise=.16,lower=upper-12*rise
+ const stairStart=40,stairBack=41.25,rail='#303b3c'
+ const walls=[]
+ function barrier(x1,z1,x2,z2){
+  const outline=[]
+  for(const [x,z] of [[x1,z1],[x2,z1],[x2,z2],[x1,z2],[x1,z1]]){
+   const p=site.localToWorld(new T.Vector3(x,0,z))
+   outline.push(p.x,p.z)
+  }
+  walls.push(outline)
  }
- box(60.4,.25,41.55,.1,.18,4.55,stone)
+ parent=garden
+ function slab(x1,x2,z1,z2,y,h,c){
+  add(paving,(x1+x2)/2,y-h/2,(z1+z2)/2,x2-x1,h,z2-z1,c)
+ }
+ // Split both layers of the existing paving around the same opening.
+ for(const [x1,x2,z1,z2,y,h,c] of [[19.5,84.5,-2,66,.08,5.38,'#d9d2c4'],[32,72,8.5,43.5,upper,.11,'#ebdfce']]){
+  slab(x1,x2,z1,front,y,h,c)
+  slab(x1,left,front,z2,y,h,c)
+  slab(right,x2,front,z2,y,h,c)
+  if(z2>back)slab(left,right,back,z2,y,h,c)
+ }
+ slab(left,right,front,back,lower,.25,'#eadcca')
+ slab(left,stairStart,front,stairBack,upper,upper-lower,stone)
+ // Stone retaining walls, pale coping and the lower gallery storefront.
+ function parapet(x1,x2,z1,z2){
+  slab(x1,x2,z1,z2,upper+.37,upper-lower+.4,stone)
+  box((x1+x2)/2,upper+.41,(z1+z2)/2,x2-x1+.05,.08,z2-z1+.05,cream)
+  barrier(x1,z1,x2,z2)
+ }
+ parapet(stairStart,right,front,front+.18)
+ parapet(right-.18,right,front+.18,back)
+ parapet(left,left+.18,stairBack,back)
+ parapet(left+.18,stairStart,stairBack-.18,stairBack)
+ barrier(left,back-.08,right,back)
+ slab(left,right,back-.08,back,upper,upper-lower+.04,stone)
+ for(let i=0;i<8;i++){
+  const x=left+.88+1.32*i
+  box(x,lower+.91,back-.1,1.28,1.78,.06,'#484448')
+  box(x,lower+1.52,back-.14,1.3,.05,.04,bronze)
+ }
+ // Three short flights with two level landings. Shared profile for feet and rails.
+ const profile=[[stairStart,upper]]
+ for(let i=1;i<=12;i++){
+  const [x,y]=profile.at(-1),end=x+.38
+  if(i<12)slab(x,end,front+.18,stairBack,y-rise,y-rise-lower,cream)
+  box(x+.025,y-rise+.008,40.31,.05,.016,1.86,'#bfac94')
+  profile.push([end,y-rise])
+  if(i%4===0&&i<12){
+   slab(end,end+1.02,front+.18,stairBack,y-rise,y-rise-lower,stone)
+   profile.push([end+1.02,y-rise])
+  }
+ }
+ const railZ=stairBack-.07
+ barrier(stairStart,railZ-.065,profile.at(-1)[0],railZ+.065)
+ for(let i=0;i<profile.length;i++){
+  const [x,y]=profile[i]
+  if(i%5===0||i%5===4||i%5===2)round(x,y+.39,railZ,.067,1.14,rail)
+  if(!i)continue
+  const [u,v]=profile[i-1]
+  for(const h of [.46,.71,.96])box((u+x)/2,(y+v)/2+h,railZ,Math.hypot(x-u,y-v)+.025,.052,.055,rail,0,Math.atan2(y-v,x-u))
+  box((u+x)/2,(y+v)/2-.09,railZ,Math.hypot(x-u,y-v)+.015,.26,.16,stone,0,Math.atan2(y-v,x-u))
+ }
+ function courtGround(x,z){
+  // Fast reject outside the rotated courtyard before local projection.
+  if(x<1015||x>1044||z< -47||z> -32)return
+  const dx=x-site.position.x,dz=z-site.position.z
+  const u=cs*dx-sn*dz,v=sn*dx+cs*dz
+  if(u<left||u>right||v<front||v>back)return
+  if(v<stairBack){
+   if(u<=stairStart)return site.position.y+upper
+   for(let i=1;i<profile.length;i++){
+    const [end,y]=profile[i]
+    if(u>end)continue
+    const [start,h]=profile[i-1]
+    return site.position.y+h+(y-h)*(u-start)/(end-start)
+   }
+  }
+  return site.position.y+lower+(u>=50.45&&v<=43.9?.035:0)
+ }
+ const play=new T.Group()
+ play.position.y=lower+.035-.25
+ house.add(play)
+ parent=play
+ const blue='#369acf',yellow='#ffda21',red='#ed4334'
+ box(54.95,.16,41.55,9,.18,4.7,'#e1ccbd')
+ box(54.95,.28,43.86,9,.11,.08,stone)
  // Tower, bridge and climbing frame.
  const tx=57.13,tz=42.47
  box(tx,1.53,tz,1.24,.14,1.24,yellow)
@@ -508,6 +601,7 @@ export function plaza(scene){
  for(const side of [-1,1])box(tx+side*.47,1.98,41.96,.14,.8,.08,blue)
  box(tx+1.4,.35,40.01,.64,.08,.68,yellow)
  for(const side of [-1,1])box(tx+1.4,.44,40.01+side*.33,.64,.22,.07,yellow)
+ parent=house
  // Eastern annex with barrel roof
  wall(114,34,20,6.8,39,cream)
  box(124.11,3.45,34,.35,5.3,36,'#519fb0',3)
@@ -520,9 +614,6 @@ export function plaza(scene){
   for(const z of [14.65,53.35])box(114+20*t,6.35+(y-6.35)*.5,z,1.12,y-6.35,.18,glass)
  }
  parent=garden
- add(paving,52,-2.61,32,65,5.38,68,'#d9d2c4')
- add(paving,52,.1,26,40,.11,35,'#ebdfce')
- add(paving,53,.1,43.95,15,.11,.9,'#ebdfce')
  // Front lawn, main parterre and the two beds across the drive.
  for(const [x,z,w,d] of [[51,31,16,13],[78,27,8,23],[46,6.3,25,8],[77,5,11,5]]){
   box(x,.24,z,w+.36,.4,d+.36,stone)
@@ -756,7 +847,7 @@ export function plaza(scene){
   const low=Math.min(...heights),high=Math.max(...heights)
   return high-low<.12?high:null
  }
- return {house,site,detailView,entrance,roofLanding,roofApproach,roofSurface,update(on,night,buildingLight,late,winter=0){
+ return {house,site,courtGround,walls,detailView,entrance,roofLanding,roofApproach,roofSurface,update(on,night,buildingLight,late,winter=0){
   snow=winter
   evening=night
   dark.value=night

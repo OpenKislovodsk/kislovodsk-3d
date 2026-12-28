@@ -21,6 +21,32 @@ resort.site.traverse(mesh=>{
  }
 })
 assert.equal(tunnels.length,1,'playground tunnel by the entrance')
+// Check the visible surface as well as the walking profile, in rotated site coordinates.
+resort.site.updateMatrixWorld(true)
+const point=(x,z)=>resort.site.localToWorld(new T.Vector3(x,0,z))
+const floorAt=(x,z)=>{
+ const p=point(x,z)
+ return resort.courtGround(p.x,p.z)
+}
+const down=new T.Vector3(0,-1,0)
+function pavingAt(x,z){
+ const p=point(x,z)
+ p.y+=1.2
+ return new T.Raycaster(p,down).intersectObject(resort.site,true)
+  .find(hit=>hit.object.material.blending!==T.AdditiveBlending).point.y
+}
+const topStep=floorAt(39.8,40.3),bottomStep=floorAt(47,40.3)
+assert.ok(Math.abs(topStep-bottomStep-1.92)<1e-5)
+assert.equal(floorAt(51,31),undefined,'the lawn must stay outside the cut')
+assert.ok(Math.abs(pavingAt(52,42)-floorAt(52,42))<.001,'no slab over the playground')
+assert.ok(Math.abs(pavingAt(48,42)-bottomStep)<.001,'clear lower passage')
+let lastY=topStep
+for(let i=0;i<70;i++){
+ const x=39.9+i*.1,y=floorAt(x,40.3)
+ assert.ok(y<=lastY+1e-6&&lastY-y<.05,'continuous descent')
+ assert.ok(Math.abs(pavingAt(x,40.3)-y)<.17,'foot height within one riser')
+ lastY=y
+}
 const ring=new T.Mesh(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute([],3)))
 const terrain=clearance(scene,[],resort,ring,()=>12)
 function at(u,w){

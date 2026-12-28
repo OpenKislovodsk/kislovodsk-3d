@@ -518,6 +518,8 @@ function carShoulder(x,z){
  return shoulderAt(x,z)
 }
 function drivingGround(x,z){
+ const yard=complex?.courtGround(x,z)
+ if(yard!=null)return yard
  const shoulder=carShoulder(x,z)
  return shoulder==null?bridgeGround(x,z):max(shoulder,height(x,z))
 }
@@ -567,7 +569,7 @@ import {trafficRoutes,demand} from './traffic.js?v=572'
 let streetWalls,rider,bars,carWalls,vehicleAt,carTrip=false
 function prepareWalls(){
  if(streetWalls&&(!carTrip||carWalls))return
- const shells=buildingParts(scene,complex.house,obstacles.ground)
+ const shells=buildingParts(scene,complex.house,obstacles.ground).concat(complex.walls)
  streetWalls??=groundWalls(city.b,shells,museumGatePassage,.28,carShoulder)
  if(carTrip)carWalls??=groundWalls(city.b,shells,museumGatePassage,1.35,carShoulder)
 }
@@ -595,7 +597,7 @@ function streetBlocked(x,z,heading=yaw){
 }
 // The DeLorean can also land off the mountain roads. Keep solid outlines and map limits.
 function ensureCarWalls(){
- carWalls??=groundWalls(city.b,buildingParts(scene,complex.house,obstacles.ground),museumGatePassage,1.35,
+ carWalls??=groundWalls(city.b,buildingParts(scene,complex.house,obstacles.ground).concat(complex.walls),museumGatePassage,1.35,
   (x,z)=>dmc?.active?0:carShoulder(x,z))
 }
 function dmcBlocked(x,z,heading){
@@ -704,7 +706,7 @@ import {parkSanatoriumGrade,prepareParkSanatoria} from './parkSanatoria.js?v=5'
 import {dress} from './architecture.js?v=38'
 import {ranges,lakeBed,borgustan} from './ranges.js?v=521'
 import {waterfront} from './waterfront.js?v=38'
-import {landmarks,sportsGrade,tennisGrade,sites} from './landmarks.js?v=2851'
+import {landmarks,sportsGrade,tennisGrade,sites} from './landmarks.js?v=286'
 import {approachView,approachStep} from './map-approach.js?v=2'
 import {stationHands,cityClocks} from './moscow-clock.js?v=134'
 import {pineWalks,middleParkClear,prepareMiddlePark,pineGrade} from './middle-park.js?v=521'
@@ -776,7 +778,7 @@ import {driveNavigator} from './drive-navigator.js?v=10'
 import {miniMap} from './minimap.js?v=277'
 let sound,groundMode,radar,updateClocks,relays,atlas,art,lake,waters,glassJet,parkJets,resortJets,ridgeData,mountains
 import * as T from './three.module.min.js'
-import {plaza} from './plaza.js?v=2851'
+import {plaza,courtyardCut} from './plaza.js?v=286'
 let complex,roadRoutes=[],navigatorRoads=[],directions,radio,debug,meters,cluster
 const displayName=name=>{
  const value=translatePlace(t(name),language)
@@ -1052,6 +1054,7 @@ function roadDetail(mat){
  mat.onBeforeCompile=s=>{
   s.uniforms.patchCenter={value:near.position}
   let decl='uniform vec3 patchCenter;\n',body='#include <map_fragment>\nvec2 streetXZ=(vMapUv-.5)*vec2(3200.,-3200.)+patchCenter.xz;\n'
+  body+=courtyardCut('streetXZ')
   if(gum)body+='if(streetXZ.x< -12000.)discard;\n'
   // The moving street grid sits 5 cm above the terrain. Leave a narrow
   // overlap at the fine waterfall grid so its lower edge never shows sky.
@@ -1149,7 +1152,8 @@ function terrain(){
    }
    #include <opaque_fragment>`)
   s.fragmentShader='uniform float patchActive; uniform vec3 localCenter;\n'+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
-  if(patchActive>.5 && all(lessThan(abs((vMapUv-0.5)*vec2(16000.,-16000.)-vec2(0.,1000.)-localCenter.xz),vec2(1594.)))) discard;`)
+  if(patchActive>.5 && all(lessThan(abs((vMapUv-0.5)*vec2(16000.,-16000.)-vec2(0.,1000.)-localCenter.xz),vec2(1594.)))) discard;
+  ${courtyardCut('(vMapUv-.5)*vec2(16000.,-16000.)-vec2(0.,1000.)')}`)
  }
 }
 function updateNear(preparing=false){
@@ -2997,7 +3001,7 @@ async function setup(){
  const valleyRiver=riverBarrier([[valleyWater[0],valleyWater[2],1.34]])
  const inValley=(x,z)=>x> -3900&&x< -1350&&z>22360&&z<23900
  const aulWater=riverBarrier(khasautStreams.filter(([name])=>name).map(([name,w,axis])=>[name,axis,w/6]))
- obstacles.ground=(x,z)=>(resortScene?resortScene.lifts.platform(x,z)??shoreLevel(x,z):undefined)??(airport&&inAirport(x,z)?platformGround(x,z)??airportGround(x,z,airport):undefined)??(z>6250&&highlands?(inValley(x,z)?roadAt(x,z,2.2,true)?.y:undefined)??bridgeGround(x,z):northDeck.at(x,z)?.y??(x< -6050?roadAt(x,z)?.y:null)??baseGround(x,z))
+ obstacles.ground=(x,z)=>complex.courtGround(x,z)??(resortScene?resortScene.lifts.platform(x,z)??shoreLevel(x,z):undefined)??(airport&&inAirport(x,z)?platformGround(x,z)??airportGround(x,z,airport):undefined)??(z>6250&&highlands?(inValley(x,z)?roadAt(x,z,2.2,true)?.y:undefined)??bridgeGround(x,z):northDeck.at(x,z)?.y??(x< -6050?roadAt(x,z)?.y:null)??baseGround(x,z))
  obstacles.blocked=(x,z,driving=false)=>{
   if(highlands&&!driving){
    if(hypot(x-fallPoint[0],z-fallPoint[1])<155)return !roadAt(x,z,2.8,true)
