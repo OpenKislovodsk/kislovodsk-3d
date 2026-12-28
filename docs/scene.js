@@ -497,7 +497,7 @@ import {garageId,garageFront,timeCar} from './dmc-flight.js?v=271'
 import {timeDrive,roadLimit,airLimit,contact as carContact} from './dmc-motion.js?v=270'
 let dmc,tripView,carPicker
 import {goldenEagle} from './eagle.js?v=278'
-import {walk,roadStart} from './walk.js?v=389'
+import {walk,roadStart} from './walk.js?v=390'
 import {groundWalls,buildingParts} from './ground-walls.js?v=572'
 import {handlebars} from './handlebars.js?v=202'
 import {touchDrive} from './touch-drive.js?v=274'
@@ -603,6 +603,7 @@ function horseSurface(x,z,surface){
 }
 function streetBlocked(x,z,heading=yaw){
  prepareWalls()
+ if(rider?.offRoad)return footAccess(x,z,true)
  if(!carTrip)return streetWalls(x,z)||mirrorWaterAt(x,z)||(obstacles.blocked(x,z,!!rider)&&!museumGatePassage(x,z))
  return streetBlocked.turnBlocked(x,z,heading)
 }
@@ -621,7 +622,7 @@ function dmcBlocked(x,z,heading){
 }
 // Sample the full vehicle along its heading, especially the ends of the articulated bus.
 // Road shoulders limit the car, not its trailing camera.
-streetBlocked.camera=(x,z)=>!inGum(x,z)&&(labBlocked(x,z)||streetWalls?.(x,z)||false)
+streetBlocked.camera=(x,z)=>rider?.offRoad?(streetWalls?.footprint(x,z)||!!labBlocked(x,z)):!inGum(x,z)&&(labBlocked(x,z)||streetWalls?.(x,z)||false)
 function driverPose(x,z,heading,vehicle){
  const pose=vehicleFootprint(x,z,heading,vehicle)
  pose.y=drivingGround(x,z)
@@ -655,7 +656,7 @@ streetBlocked.turnBlocked=(x,z,heading)=>{
  return false
 }
 streetBlocked.slide=(x,z,dx,dz,heading)=>{
- if(!carTrip){
+ if(!carTrip&&!rider?.offRoad){
   const [u,v]=streetWalls.slide(x,z,dx,dz)
   return streetBlocked.turnBlocked(x+u,z+v,heading)?[0,0]:[u,v]
  }
@@ -3189,7 +3190,7 @@ async function setup(){
  const rivers=riverBarrier(streams.map(([name,width,axis])=>[name,axis,width/riverPalette(name)[1][1]]))
  const access=walkingAccess([...seasonalRoads,...(highlands?observatoryRoads:[])],zebraSites,
   [...d.lake.filter((_,i)=>i!==51),...(resortScene?.lakes??[])])
- footAccess=(x,z)=>{
+ footAccess=(x,z,offRoad=false)=>{
   prepareWalls()
   if(!inMap(x,z)||streetWalls.footprint(x,z)||mirrorWaterAt(x,z)||parkWalkable(x,z)===false)return true
   const deck=northDeck.at(x,z)
@@ -3200,6 +3201,14 @@ async function setup(){
   if(passage!==undefined)return !passage
   if(resortScene&&resortWalk(x,z)&&!access.road(x,z))return false
   if(access.water(x,z)||waterBarrier(x,z)||rivers(x,z))return true
+  // Share physical barriers with walking, but allow crossing roads anywhere.
+  if(offRoad){
+   if(electronicsNarzanBlocked(x,z)||(x-261)**2+(z+718)**2<16)return true
+   if(highlands&&labBlocked(x,z))return true
+   if(highlands&&inValley(x,z)&&valleyRiver(x,z)&&!roadAt(x,z,2.25,true))return true
+   if(highlands&&x> -17300&&x< -15900&&z>21200&&z<21980&&aulWater(x,z)&&!roadAt(x,z,3.9,true))return true
+   return false
+  }
   if(airport&&inAirport(x,z)&&airportAt(x,z,.1))return !access.crossing(x,z)
   return access.blocked(x,z)
  }
@@ -5113,7 +5122,7 @@ async function travel(id,landing,resume=false){
   // Restoring the exact position skips the normal spawn collision search.
   prepareWalls()
   const vehicle=carTrip?carPicker.car:roadRides[id]
-  rider=vehicle?{...vehicle,steer:0}:null
+  rider=vehicle?{...vehicle,steer:0,offRoad:Object.hasOwn(roadRides,id)}:null
   if(id==='gunn'){chosen=-1;$('#card').hidden=true;resetGaze()}
   if(modes.select(id==='gunn'?'gunn':'ground'))groundPanel(id)
   else {carTrip=false;rider=null;alert(t('Нет свободного места. Выберите другую точку карты.'));return}
@@ -5441,6 +5450,7 @@ function interact(){
   blocked:streetBlocked,ride:()=>rider,
   terrain:obstacles.ground,buildings:city.b,roads:d.r,paths:d.p,vehicleTop,vehicleAt,
   blockedOnFoot(x,z,feet,from){
+   if(rider?.offRoad)return streetBlocked.turnBlocked(x,z,yaw)
    if(resortScene&&resortScene.lifts.platform(x,z)!=null)return false
    if(highlands&&!rider&&labBlocked(x,z))return true
    if(inElbrus(x,z)&&!inHighlands(x,z))return !elbrus||!onSummit(x,z)
@@ -5454,6 +5464,8 @@ function interact(){
   pilot,attitude,quad:()=>airMode==='quad',surface:height,floor:flightFloor,
   startCar(view){
    airportDeck=undefined
+   // Search at the map focus without snapping to a lane or restoring a road guide.
+   if(rider?.offRoad)return resumeLanding?{...resumeLanding,guide:null}:undefined
    if(resumeLanding){
     if(!rider&&footAccess(view.X,view.Z))return undefined
     if(rider&&resumeLanding.road&&!resumeLanding.guide){
