@@ -704,7 +704,7 @@ import {parkSanatoriumGrade,prepareParkSanatoria} from './parkSanatoria.js?v=5'
 import {dress} from './architecture.js?v=38'
 import {ranges,lakeBed,borgustan} from './ranges.js?v=521'
 import {waterfront} from './waterfront.js?v=38'
-import {landmarks,sportsGrade,tennisGrade,sites} from './landmarks.js?v=523'
+import {landmarks,sportsGrade,tennisGrade,sites} from './landmarks.js?v=2851'
 import {approachView,approachStep} from './map-approach.js?v=2'
 import {stationHands,cityClocks} from './moscow-clock.js?v=134'
 import {pineWalks,middleParkClear,prepareMiddlePark,pineGrade} from './middle-park.js?v=521'
@@ -776,7 +776,7 @@ import {driveNavigator} from './drive-navigator.js?v=10'
 import {miniMap} from './minimap.js?v=277'
 let sound,groundMode,radar,updateClocks,relays,atlas,art,lake,waters,glassJet,parkJets,resortJets,ridgeData,mountains
 import * as T from './three.module.min.js'
-import {plaza} from './plaza.js?v=270'
+import {plaza} from './plaza.js?v=2851'
 let complex,roadRoutes=[],navigatorRoads=[],directions,radio,debug,meters,cluster
 const displayName=name=>{
  const value=translatePlace(t(name),language)

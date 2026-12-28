@@ -11,6 +11,16 @@ const paint={fillText(){},fillRect(){},scale(){},arc(){},beginPath(){},fill(){},
 globalThis.document={createElement:()=>({getContext:()=>paint})}
 const scene=new T.Scene()
 const resort=plaza(scene)
+// The play tunnel must stay between the front lawn and the gallery.
+const tunnels=[]
+resort.site.traverse(mesh=>{
+ if(mesh.geometry?.isTubeGeometry||mesh.geometry?.type==='TubeGeometry'){
+  mesh.geometry.computeBoundingBox()
+  const b=mesh.geometry.boundingBox
+  if(b.min.x>50&&b.max.x<60.5&&b.min.z>39&&b.max.z<44)tunnels.push(b)
+ }
+})
+assert.equal(tunnels.length,1,'playground tunnel by the entrance')
 const ring=new T.Mesh(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute([],3)))
 const terrain=clearance(scene,[],resort,ring,()=>12)
 function at(u,w){
