@@ -1729,14 +1729,7 @@ body:has(#tourPlayer:not([hidden])) :is(#cameraPad,#tags,#infoPins){display:none
  font:1000 168px Arial,sans-serif;letter-spacing:-.03em;fill:none;stroke:#808080;stroke-width:1px;stroke-linejoin:round}
 .loadTitle text,.loadTitle tspan{vector-effect:non-scaling-stroke}
 .loadTitle .neon{stroke:#ceffe1;filter:drop-shadow(0 0 1px #effff5) drop-shadow(0 0 4px #21f590) drop-shadow(0 0 10px #00bd68)}
-/* One increasing value drives the whole sign, including interrupted transitions. */
-@property --neon-progress{
- syntax:"<number>";
- inherits:true;
- initial-value:0;
-}
-.loadTitle .neon{transition:--neon-progress var(--neon-duration,0ms) linear}
-.loadTitle tspan{opacity:clamp(0,calc((var(--neon-progress,0) - var(--neon-start,0)) / 10),1)}
+.loadTitle tspan{opacity:0}
 .loadFoot{position:absolute;z-index:1;bottom:5vh;left:4vw;right:4vw;color:white}
 .loadMeta{display:flex;align-items:end;justify-content:space-between;margin-bottom:12px}
 .loadMeta small{opacity:.82;font:600 12px system-ui}
