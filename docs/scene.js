@@ -2589,7 +2589,8 @@ function resize(){
  gl.setSize(innerWidth,innerHeight,false);refresh()
 }
 const loader=$('#cityLoad'),counter=$('#loadCount')
-const letters=loader.querySelectorAll('.neon tspan')
+const neon=loader.querySelector('.neon')
+Array.from(neon.children).forEach((letter,i)=>letter.style.setProperty('--neon-start',i*10))
 const reducedLoadMotion=matchMedia('(prefers-reduced-motion: reduce)').matches
 // Continuous reels keep turning on the compositor while the city mesh is built.
 const reels=Array.from(counter.children,(slot,i)=>{
@@ -2620,15 +2621,9 @@ function progress(percent){
   reel.motion?.cancel()
   roll=reel.motion=strip.animate(frames,{duration,fill:'forwards'})
  }
- letters.forEach((letter,i)=>{
-  const at=i*10
-  if(at>=percent||at+10<=startLoad)return
-  const level=n=>Math.min(1,Math.max(0,(n-at)/10))
-  const timing=n=>duration*Math.max(0,Math.min(1,(n-startLoad)/(percent-startLoad)))
-  letter.getAnimations().forEach(a=>a.cancel())
-  letter.animate([{opacity:level(startLoad)},{opacity:level(percent)}],
-   {delay:timing(at),duration:timing(at+10)-timing(at),fill:'both'})
- })
+ // CSS retargets from the current brightness, independent of the digit reels.
+ neon.style.setProperty('--neon-duration',duration+'ms')
+ neon.style.setProperty('--neon-progress',percent)
 }
 const paintStep=percent=>{
  progress(percent)
@@ -6306,7 +6301,7 @@ async function start(){
  }
  await paintStep(100)
  // Hold the fully lit sign only after the last letter and the reels settle.
- await Promise.all([roll.finished,colorReveal.finished,...letters[letters.length-1].getAnimations().map(a=>a.finished)])
+ await Promise.all([roll.finished,colorReveal.finished,...neon.getAnimations().map(a=>a.finished)])
  await new Promise(resolve=>setTimeout(resolve,1000))
  loader.classList.add('complete')
  loader.addEventListener('transitionend',event=>{
