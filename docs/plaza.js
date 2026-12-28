@@ -305,7 +305,7 @@ export function plaza(scene){
   box(x-side*3,28.2,63.4,12.3,.3,4.85,'#c7b9ac')
   box(x,24.87,29,.72,.54,40,'#b1aaa0')
   for(let j=0;j<(side<0?2:4);j++)box(x+3,25.1,22+j*6,1.25,1.1,1.75,'#dfdcd6')
-  // A is on the pool side. Only A carries the rooftop sign.
+  // A is on the playground side. Only A carries the rooftop sign.
   if(side<0){
    add(pane,x-10.4,13.4,11.8,1.28,26.8,3.4,glass,3)
    for(let j=0;j<8;j++){
@@ -453,19 +453,61 @@ export function plaza(scene){
  for(const z of [49.3,66])for(const y of [6.53,6.77,7])box(52,y,z,62,.03,.04,steel)
  parent=house
  add(paving,66,.24,18,6.9,.15,39,'#c4b8ac')
- box(53,.33,41.55,15,.36,4.7,white)
- box(53,.54,41.55,14.4,.12,4.2,'#75bbc8')
- // Narrow reflecting pool against the gallery: coping, mosaic and pool ladder.
+ // Play area beside the entrance canopy. The open end faces the gallery steps.
+ const blue='#369acf',yellow='#ffda21',red='#ed4334'
+ box(55.45,.16,41.55,10,.18,4.7,'#e1ccbd')
  for(const side of [-1,1]){
-  box(53,.63,41.55+side*2.22,15,.14,.24,stone)
-  box(53+side*7.35,.63,41.55,.28,.14,4.23,stone)
-  for(let i=0;i<35;i++)box(46+i*.41,.612,41.55+side*2.027,.39,.05,.114,i%2?'#378895':'#56a6b2')
-  for(const x of [46.38,47.08]){
-   round(x,1.01,41.55+side*1.99,.051,.94,steel)
-   round(x,1.08,41.55+side*2.53,.051,.75,steel)
-   box(x,1.47,41.55+side*2.26,.055,.054,.58,steel)
-  }
+  box(55.45,.25,41.55+side*2.31,10,.18,.1,stone)
  }
+ box(60.4,.25,41.55,.1,.18,4.55,stone)
+ // Tower, bridge and climbing frame.
+ const tx=57.13,tz=42.47
+ box(tx,1.53,tz,1.24,.14,1.24,yellow)
+ add(cone,tx,3.52,tz,1.92,.65,1.92,red)
+ round(tx,3.85,tz,.11,.08,red)
+ for(const side of [-1,1]){
+  const z=tz+side*.56
+  for(const x of [tx-.56,tx+.56])round(x,1.73,z,.095,2.98,blue)
+  for(const x of [tx-2.4,tx-1.4]){
+   round(x,1.45,z,.085,2.4,blue)
+   add(ball,x,2.65,z,.105,.105,.105,yellow)
+  }
+  box(tx-1.48,1.47,z,1.91,.12,.09,blue)
+  for(const h of [1.87,2.19,2.51])box(tx-1.48,h,z,1.89,.054,.054,blue)
+  const x=tx-1.9+side*.5
+  round(x,1.02,39.95,.085,1.54,blue)
+  for(const h of [.94,1.39])rotated(x,h+.5,40.93,2.21,.067,.067,blue,-Math.PI/2,.47)
+  rotated(x,.9,40.93,2.34,.08,.08,blue,-Math.PI/2,.54)
+ }
+ for(let i=0;i<10;i++)box(tx-2.31+i*.18,1.55,tz,.17,.1,1.06,yellow)
+ for(let i=0;i<7;i++)box(tx-1.9,.34+i*.18,39.96+i*.3,1,.065,.09,yellow)
+ for(let i=0;i<3;i++)box(tx,1.87+i*.31,tz+.56,1.12,.055,.055,blue)
+ // An open slide with raised edges and a level run-out.
+ const slide=[[.53,1.55],[.79,1.51],[1.03,1.36],[1.85,.55],[2.1,.4],[2.5,.36]]
+ for(let i=1;i<slide.length;i++){
+  const [x,y]=slide[i-1],[u,v]=slide[i]
+  for(const side of [-1,0,1])box(tx+(x+u)/2,(y+v)/2+(side?.095:0),tz+side*.35,
+   Math.hypot(u-x,v-y)+.045,side?.26:.08,side?.06:.7,yellow,0,Math.atan2(v-y,u-x))
+ }
+ // Curved tunnel with blue joint rings and a short open exit.
+ const path=new T.CatmullRomCurve3([
+  [tx,1.96,41.98],[tx,1.86,41.54],[tx,1.42,40.95],
+  [tx+.2,1.01,40.4],[tx+.69,.78,40.03],[tx+1.13,.75,40.01]
+ ].map(p=>new T.Vector3(...p)))
+ const tunnel=new T.TubeGeometry(path,36,.38,24,false)
+ const collar=new T.TorusGeometry(.38,.035,6,24)
+ const axis=new T.Vector3(0,0,1),rotation=new T.Quaternion()
+ for(const t of [.04,.38,.72,1]){
+  rotation.setFromUnitVectors(axis,path.getTangentAt(t))
+  const ring=collar.clone().applyQuaternion(rotation)
+  const p=path.getPointAt(t)
+  add(ring,p.x,p.y,p.z,1,1,1,blue)
+ }
+ add(tunnel,0,0,0,1,1,1,yellow)
+ box(tx,2.46,41.96,1.1,.18,.08,blue)
+ for(const side of [-1,1])box(tx+side*.47,1.98,41.96,.14,.8,.08,blue)
+ box(tx+1.4,.35,40.01,.64,.08,.68,yellow)
+ for(const side of [-1,1])box(tx+1.4,.44,40.01+side*.33,.64,.22,.07,yellow)
  // Eastern annex with barrel roof
  wall(114,34,20,6.8,39,cream)
  box(124.11,3.45,34,.35,5.3,36,'#519fb0',3)
@@ -480,6 +522,7 @@ export function plaza(scene){
  parent=garden
  add(paving,52,-2.61,32,65,5.38,68,'#d9d2c4')
  add(paving,52,.1,26,40,.11,35,'#ebdfce')
+ add(paving,53,.1,43.95,15,.11,.9,'#ebdfce')
  // Front lawn, main parterre and the two beds across the drive.
  for(const [x,z,w,d] of [[51,31,16,13],[78,27,8,23],[46,6.3,25,8],[77,5,11,5]]){
   box(x,.24,z,w+.36,.4,d+.36,stone)
@@ -680,7 +723,7 @@ export function plaza(scene){
  }
  for(let {geo,parent,lit,parts} of batches.values()){
   let mat=new T.MeshLambertMaterial(),m=new T.InstancedMesh(geo,mat,parts.length)
-  if(geo===shell)mat.side=T.DoubleSide
+  if(geo===shell||geo===tunnel)mat.side=T.DoubleSide
   if(geo===paving)courtyard(mat)
   if(geo===shell||geo===pane)facadeSDF(mat,geo===shell?'wall':'pane')
   m.castShadow=parent!==close;m.receiveShadow=true
