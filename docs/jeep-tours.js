@@ -1,5 +1,5 @@
 import {icon,views} from './tour-ui.js?v=2732'
-import {cars,loadVehicle} from './garage.js?v=2751'
+import {cars,loadVehicle} from './garage.js?v=2100'
 import {roadPose,tourCamera} from './tour-camera.js?v=2761'
 import * as T from './three.module.min.js'
 import {copyView} from './share.js?v=120'

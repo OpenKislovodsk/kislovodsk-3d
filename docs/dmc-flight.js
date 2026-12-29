@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js'
-import {delorean} from './delorean.js?v=522'
+import {delorean} from './delorean.js?v=2100'
 
 const {sin,cos,hypot,PI}=Math,{smoothstep:smooth,lerp,clamp}=T.MathUtils
 export const garageId=4298
@@ -169,6 +169,7 @@ export function timeCar(scene,home,ground,wallHeight=()=>-Infinity){
    cam.updateProjectionMatrix()
    // Cross the engine and seat in one step so the camera never rests inside a panel.
    const inside=this.inside?1:0
+   model.driver(-attitude.bank,inside)
    if(inside)model.readout(speed,p.y-(p.contact?.y??ground(p.x,p.z)))
    const az=yaw+gaze.yaw+2.42*(1-chase)*(1-inside)
    const down=clamp(.24-gaze.pitch+.29*sin(chase*PI),-1.42,1.42)

@@ -459,3 +459,7 @@
 ## Версия 2.7.0
 
 Включены доработки карты, транспорта и маршрутов из [форка Максима](https://github.com/mxmsmnv/kislovodsk-3d/commit/5d04d2a) и [работа Анатолия](https://github.com/Toni8865/kislovodsk-3d/commit/9ed7b9ce44c19e5d3e97e0ca511c1aece89a2ab7) над моделью крыши Plaza SPA и полётом DeLorean. Управление и интерфейс адаптированы для OpenKislovodsk.
+
+## Версия 2.10.0
+
+Модели и анимации созданы программно по предоставленным изображениям. Для уточнения силуэта и деталей использованы [чертежи Peugeot 406](https://findblueprints.com/catalog/cars/peugeot/peugeot-406-sedan-1995), [Grave Digger](https://shop.monsterjam.com/products/1-24-grave-digger-series-23), [история Eagle](https://wiki.cwaboard.co.uk/wiki/Eagle), [миниатюра крылатого зверя](https://www.wetanz.com/us/artists/bawal-saggi/fell-beast-miniature-figure), [материалы Image Engine](https://image-engine.com/case-studies/game-of-thrones-season-7/) и [фотографии Vespa GTS](https://www.vespa.com/nz_EN/models/gts/gts-super-150-4s4v-2025/). Интерьеры, скрытые части и окраска интерпретированы авторами моделей. Звуки драконов синтезируются в браузере.

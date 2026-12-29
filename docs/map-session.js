@@ -3,7 +3,7 @@
 const key='kislovodsk.resume.v1'
 const maxAge=30*24*60*60
 const limit=3750
-const modes=new Set(['map','walk','niva','bike','moto','atv','dog','cat','squirrel','delorean','gunn','drone','quad','plane','eagle','balloon','paraglider'])
+const modes=new Set(['map','taxi406','monster','razor','vespa','fell','ember','walk','niva','bike','moto','atv','dog','cat','squirrel','delorean','gunn','drone','quad','plane','eagle','balloon','paraglider'])
 const validNumber=(v,min,max)=>Number.isFinite(v)&&v>=min&&v<=max
 
 export function validSession(data,now=Date.now()){

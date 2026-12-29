@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {gunzipSync} from 'node:zlib'
 import {cars,drivingModel} from '../docs/garage.js'
-import {Box3,Vector3} from '../docs/three.module.min.js'
+import {Box3,Vector3,Raycaster} from '../docs/three.module.min.js'
 
 test('Garage models have working wheels, correct dimensions and usable speed limits',()=>{
  assert.equal(new Set(cars.map(c=>c.key)).size,10)
@@ -13,6 +13,11 @@ test('Garage models have working wheels, correct dimensions and usable speed lim
   const source=readFileSync(new URL('../docs/cars/'+(car.detail?.file??car.file+'.glb'),import.meta.url))
   const b=car.detail?gunzipSync(source):source
   const model=drivingModel(car,b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength))
+  model.body.updateMatrixWorld(true)
+  const {x,y,z}=model.body.getObjectByName('Водитель').position
+  const side=new Raycaster(new Vector3(x-3,y,z+.05),new Vector3(1,0,0))
+  const hit=side.intersectObject(model.body).find(h=>!h.object.material.transparent)
+  assert.equal(hit?.object.name,'Голова',car.key)
   const size=new Box3().setFromObject(model.body).getSize(new Vector3())
   assert.ok(Math.abs(size.z-car.length)<.25,car.label)
   assert.ok(car.eye>0&&car.eye<car.height)

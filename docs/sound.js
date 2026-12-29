@@ -1,10 +1,12 @@
+import {breathBuffer} from './dragon-voice.js?v=2100'
+import {customRoad} from './special-rides.js?v=2100'
 import {airRadio} from './air-radio.js?v=2'
 import {t} from './language.js?v=3'
 const {min,max,hypot,sin,cos}=Math
 const unit=v=>max(0,min(1,v))
 const channels=[
  ['master','Звук',45],['radio','Радио',35],['dispatch','Переговоры',60],['cars','Машины',55],['horn','Клаксон',65],['bell','Велосипедный звонок',60],['wind','Ветер',42],
- ['eagle','Крик орла',45],['rotor','Винты вертолёта',48],['jet','Двигатель самолёта',45],
+ ['eagle','Крик орла',45],['dragons','Драконы',56],['rotor','Винты вертолёта',48],['jet','Двигатель самолёта',45],
  ['moto','Мотоцикл',48],['bike','Велосипед',50],['steps','Шаги',60],['hooves','Стук копыт',65],['whinny','Ржание коня',65],['birds','Птицы в парке',24]
 ]
 
@@ -226,6 +228,22 @@ export function citySound($){
    }
    horn=file
   },
+  dragon(mode){
+   unlock()
+   if(!ctx||!shown||document.hidden||!level('master')||!level('dragons')||voices.has('dragons'))return
+   if(!buffers.has(mode))buffers.set(mode,breathBuffer(ctx,mode==='fell'))
+   const src=ctx.createBufferSource(),gain=ctx.createGain()
+   src.buffer=buffers.get(mode)
+   gain.gain.value=level('dragons')
+   src.connect(gain).connect(output)
+   const voice={src,gain}
+   voices.set('dragons',voice)
+   src.onended=()=>{
+    if(voices.get('dragons')===voice)voices.delete('dragons')
+    src.disconnect();gain.disconnect()
+   }
+   src.start()
+  },
   signal(id,rate=1){
    unlock()
    if(!ctx||!shown||document.hidden||!level('master')||!level(id))return
@@ -248,7 +266,8 @@ export function citySound($){
     voices.get('radio').src.stop()
     voices.delete('radio')
    }
-   const signal=mode==='delorean'||mode==='niva'||mode==='moto'||mode==='atv'?'horn':mode==='bike'?'bell':(mode==='horse'||mode==='gunn')?'whinny':mode==='eagle'?'eagle':null
+   if(mode!=='fell'&&mode!=='ember'&&voices.has('dragons')){voices.get('dragons').src.stop();voices.delete('dragons')}
+   const signal=customRoad[mode]||mode==='delorean'||mode==='niva'||mode==='moto'||mode==='atv'?'horn':mode==='bike'?'bell':(mode==='horse'||mode==='gunn')?'whinny':mode==='eagle'?'eagle':null
    if(pending?.id!==signal)pending=null
    if(pending)fire()
    if(signal==='whinny'&&level('master')&&level('whinny'))sample('whinny')
@@ -268,7 +287,7 @@ export function citySound($){
    play('wind',air*min(1,.08+.65*travel+.18*unit(alt/300)+(dive ? .42:0)),.72+.57*travel+(dive ? .28:0))
    play('rotor',mode==='quad' ? .33:mode==='drone' ? .84:0,mode==='quad'?2.1+.44*travel:.94+.15*travel)
    play('jet',mode==='plane' ? (approach?.stage==='parked'?.25:.72+.28*unit(speed/900)):0,.77+.55*unit(speed/1050))
-   play('moto',mode==='moto'||mode==='atv' ? .47+.51*travel:0,(mode==='atv'?.59:.72)+.78*travel)
+   play('moto',customRoad[mode]||mode==='moto'||mode==='atv' ? .47+.51*travel:0,(mode==='monster'?.35:mode==='vespa'?.93:mode==='atv'?.59:.72)+.78*travel)
    play('bike',mode==='bike'?unit(speed/6):0,.7+.7*unit(speed/30))
    play('steps',mode==='walk'?unit(speed/2):0,.77+.9*unit(speed/15))
    const ready=mode==='eagle'&&level('eagle')&&sample('eagle')
