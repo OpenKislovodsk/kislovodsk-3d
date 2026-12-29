@@ -79,6 +79,11 @@ export function clearance(scene,blocks,plaza,ring,height,decks,viaducts=[],honey
   return Math.max(height(x,z)+8,surface(x,z,20)+2.6,surface(x,z,40)+2.6,(roofs.get(k)?.[o]??-Infinity)+2.5,trees?(crowns.get(k)?.[o]??-Infinity)+2.5:-Infinity)
  }
  return {
+  // Actual obstacle tops, without the safety margins used by aircraft.
+  support(x,z,trees=false){
+   const i=Math.floor(x/2),j=Math.floor(z/2),k=key(i,j),o=offset(i,j)
+   return Math.max(roofs.get(k)?.[o]??-Infinity,trees?crowns.get(k)?.[o]??-Infinity:-Infinity)
+  },
   reset:()=>crowns.clear(),
   crown(x,z,r,y){stamp(crowns,x-r,z-r,x+r,z+r,y)},
   ground,

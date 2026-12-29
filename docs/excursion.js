@@ -1,10 +1,11 @@
+import {customRoad,isDragon,isSpecial,getRide,specialView} from './special-rides.js?v=2100'
 import {atvLaunch} from './atv-launch.js?v=2742'
 import {balloon} from './balloon.js?v=1'
 import {paraglider} from './paraglider.js?v=4'
 import {scenic} from './gorge-flight.js?v=2'
 import {vehicleSurface} from './walkTraffic.js?v=369'
 import * as T from './three.module.min.js'
-import {driverCabin} from './cabins.js?v=375'
+import {driverCabin} from './cabins.js?v=2100'
 import {readAsset} from './asset-store.js?v=20'
 import {carGeometry} from './vehicles.js?v=384'
 import {yardAssets} from './yard-assets.js?v=3'
@@ -151,7 +152,7 @@ export function excursion(scene,garage,timeCar){
    drawCabin??=driverCabin()
    cabin.speed=speed;drawCabin(gl,cam,cabin,night,scene)
   },
-  get animating(){return id&&(id==='gunn'||id==='delorean'||id==='walk'||id==='quad'||id==='drone'||id==='plane'||zoom!==goal||settling||Math.abs(turn)>.001)},
+  get animating(){return id&&(isSpecial(id)||id==='gunn'||id==='delorean'||id==='walk'||id==='quad'||id==='drone'||id==='plane'||zoom!==goal||settling||Math.abs(turn)>.001)},
   get first(){return !!id&&id!=='delorean'&&(driver||!model.body.visible)},
   get position(){return previous},
   get dashboard(){return {trip,reverse,slope,steering:turn}},
@@ -159,11 +160,11 @@ export function excursion(scene,garage,timeCar){
   snapshot(){return {driver,zoom:goal,fov:cabinFov,trip,reverse}},
   resume(data){savedView=data},
   get inCabin(){return !!cabin||id==='delorean'&&timeCar().inside},
-  toggleDriver(){if((id==='atv'||id==='moto')||id==='niva'||id==='drone'||id==='plane'||id==='gunn'||scenic(id)){driver=!driver;zoom=goal=driver?0:1}},
+  toggleDriver(){if(isSpecial(id)||(id==='atv'||id==='moto')||id==='niva'||id==='drone'||id==='plane'||id==='gunn'||scenic(id)){driver=!driver;zoom=goal=driver?0:1}},
   wheel(delta){
    if(id==='delorean')return timeCar().wheel(delta)
    if(driver&&delta<=0){cabinFov=clamp(cabinFov+delta*.025,54,82);return}
-   if((id==='atv'||id==='moto')||id==='niva'||id==='plane'||id==='drone'||id==='gunn'||scenic(id)){
+   if(isSpecial(id)||(id==='atv'||id==='moto')||id==='niva'||id==='plane'||id==='drone'||id==='gunn'||scenic(id)){
     const next=clamp(goal+clamp(delta*.0018,-.52,.52),0,id==='niva'?1.65:3.8)
     driver=driver?delta<=0:next<.45||goal===.56&&delta<0
     goal=driver?0:max(.56,next)
@@ -172,7 +173,7 @@ export function excursion(scene,garage,timeCar){
    const minimum=0
    goal=clamp(goal+clamp(delta*.0018,-.52,.52),minimum,id==='niva'?1.65:scenic(id)?1.8:3.8)
   },
-  view(cam,key,p,yaw,gaze,ground,blocked,attitude,speed,steer,time,kph,lift=0,hoof,gas){
+  view(cam,key,p,yaw,gaze,ground,blocked,attitude,speed,steer,time,kph,lift=0,hoof,gas,night=0){
    if(key==='delorean'){
     if(id!==key){stop(cam);id=key;initialNear=cam.near}
     const car=timeCar()
@@ -184,18 +185,18 @@ export function excursion(scene,garage,timeCar){
     return
    }
    const pet=animals[key==='gunn'?'horse':key]
-   const vehicle=key==='niva'?garage?.car:null
+   const vehicle=key==='niva'?garage?.car:customRoad[key]
    const modelKey=vehicle?.key??key
    if(id!==key){
     stop(cam);id=key;initialNear=cam.near
     if(!cache.has(modelKey)){
-     const m=vehicle?garage.model:
+     const m=isSpecial(id)?getRide(id):vehicle?garage.model:
       id==='balloon'?balloon():id==='paraglider'?paraglider():traveller(id==='gunn'?'horse':id)
      cache.set(modelKey,m)
     }
     const m=cache.get(modelKey)
     if(!m.body.parent){
-     if(id!=='plane'&&id!=='drone'&&id!=='quad'&&!scenic(id)){
+     if(!isDragon(id)&&id!=='plane'&&id!=='drone'&&id!=='quad'&&!scenic(id)){
       const [c,map]=canvas(64,64),g=c.createRadialGradient(32,32,1,32,32,32)
       g.addColorStop(0,'#101420aa');g.addColorStop(1,'#10142000')
       c.fillStyle=g;c.fillRect(0,0,64,64)
@@ -237,6 +238,10 @@ export function excursion(scene,garage,timeCar){
    phase+=travel*(walk?4.4:1.44)
    zoom+=(goal-zoom)*blend
    if(Math.abs(zoom-goal)<.001)zoom=goal
+   if(isSpecial(id)){
+    specialView(model,id,cam,p,yaw,gaze,ground,blocked,{time,dt,zoom,first:driver,turn,travel,fov:cabinFov,night})
+    return
+   }
    const body=model.body
    const support=vehicle&&vehicleSurface(ground,p.x,p.z,-sin(yaw),-cos(yaw),vehicle.length,vehicle.width)
    const base=support?.y??(air?p.y:ground(p.x,p.z)+(id==='gunn'?lift:0))

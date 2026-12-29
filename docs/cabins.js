@@ -15,7 +15,7 @@ function surface(w,h,scale=1){
  return {c,map}
 }
 function assembly(spec){
- const root=new T.Group(),materials=new Map(),layers=[]
+ const grips=[],root=new T.Group(),materials=new Map(),layers=[]
  function material(color){
   if(!materials.has(color))materials.set(color,new T.MeshLambertMaterial({color}))
   return materials.get(color)
@@ -159,6 +159,32 @@ function assembly(spec){
     sphere(control,d*(r-10),22,0,24,66,21,rubber)
     box(column,d*(r-41),25,-54,18,80,12,'#666b6e').rotation.z=d*.18
    }
+  }
+  // Bind the palms to the rotating rim, with elbows anchored toward the seat.
+  const flesh='#d59a73',sleeve='#275673'
+  for(const d of [-1,1]){
+   const palm=new T.Group()
+   palm.position.set(d*r*.935,r*.354,0)
+   palm.rotation.z=d*.36
+   control.add(palm)
+   sphere(palm,0,0,rimWidth+10,46,61,24,flesh)
+   for(let i=0;i<4;i++){
+    const y=38-i*23
+    rod(palm,[d*13,y,rimWidth+20],[d*(rimWidth+21),y,0],11,flesh)
+    rod(palm,[d*(rimWidth+21),y,0],[d*9,y,-rimWidth-6],10,flesh)
+   }
+   rod(palm,[-d*21,-6,rimWidth+26],[-d*34,42,rimWidth+4],17,flesh)
+   const arm=rod(column,[0,0,0],[0,1,0],44,sleeve)
+   const wrist=new T.Vector3(),elbow=new T.Vector3(d*(r+96),-204,306)
+   const up=new T.Vector3(0,1,0)
+   arm.frustumCulled=false
+   grips.push(()=>{
+    wrist.copy(palm.position).applyQuaternion(control.quaternion).add(control.position)
+    wrist.z+=48
+    arm.position.copy(elbow).lerp(wrist,.5)
+    wrist.sub(elbow);arm.scale.y=wrist.length()+12
+    arm.quaternion.setFromUnitVectors(up,wrist.normalize())
+   })
   }
   // Stalks stay on the column as the rim rotates.
   if(bus){
@@ -467,7 +493,7 @@ function assembly(spec){
   }
  }
  return {
-  root,control,layers,materials,instruments,reflect,surround,
+  root,control,layers,materials,instruments,reflect,surround,grips,
   dispose(){
    root.traverse(o=>o.geometry?.dispose())
    for(const m of layers){if(!m.map.isRenderTargetTexture)m.map.dispose();m.dispose()}
@@ -502,6 +528,7 @@ export function driverCabin(){
   root.position.y=35*(1-scale)
   if(flight)control.rotation.set(-state.slope,0,turn*-.24)
   else control.rotation.z=turn*(key==='Ikarus-280'?1.55:1.04)
+  for(const move of model.grips)move()
   const sample=[Math.round(state.speed),state.reverse]
   if(key==='GAZ-24')sample.push(Math.floor((state.trip??0)/100),Math.floor(Date.now()/60000))
   if(flight||interiors[key].style==='bmw')sample.push(Math.round(state.yaw*57.3))

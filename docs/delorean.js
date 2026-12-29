@@ -1,3 +1,4 @@
+import {seatedDriver} from './driver.js?v=2100'
 import * as T from './three.module.min.js'
 import {axles,halfTrack,radius} from './dmc-motion.js?v=270'
 
@@ -549,9 +550,11 @@ export function delorean(){
   c.fillStyle='#232426';c.fillRect(0,0,512,70);c.fillStyle='#dee1e2';c.font='bold 58px Arial';c.fillText('D E  L O R E A N',256,32)
  })
  b.finish();d.finish();g.finish()
+ const driver=seatedDriver(body,-.38,1.052,.245,steering)
  const glow=flux.finish()
  function pose(open,k,t,bank=0,spin=0,twist=0){
   steering.rotation.z=-bank*5
+  driver(-bank)
   for(const door of doors)door(open)
   for(const wheel of wheels)wheel(k,t,spin,-bank,twist)
   if(shade)shade.visible=k<.01
@@ -559,5 +562,5 @@ export function delorean(){
   light.color.setScalar(.68+.28*sin(t*9))
  }
  pose(0,0,0)
- return {body,pose,readout}
+ return {body,pose,readout,driver}
 }

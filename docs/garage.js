@@ -1,3 +1,4 @@
+import {garageDriver,seatedDriver} from './driver.js?v=2100'
 import {t} from './language.js?v=521'
 import {installOptics} from './vehicle-optics.js?v=4'
 import {driverPlates} from './vehicle-details.js?v=381'
@@ -14,6 +15,7 @@ export {cars}
 export function drivingModel(car,bytes){
  if(car.key==='niva'&&!bytes){
   const model=traveller('niva')
+  seatedDriver(model.body,-.37,1.3,0)
   driverPlates(model.body,car)
   return model
  }
@@ -77,8 +79,10 @@ export function drivingModel(car,bytes){
  const bend=bus?attribute('rearAngle'):null
  if(bus)articulateIkarus(paint)
  const signals=installOptics(mesh,spec)
+ const driver=garageDriver(car,body,geometry,spec[1])
  let path=0,angle=0
  return {body,paint,signals,animate(dt,turn,phase,slope,travel){
+  driver(turn)
   path+=travel;spin?.(path)
   steer?.(turn*.39)
   if(bend){
