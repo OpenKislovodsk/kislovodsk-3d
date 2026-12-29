@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {Scene,Mesh,PlaneGeometry,Raycaster,Vector3} from '../docs/three.module.min.js'
+import {shadeBreath,fireReflection} from '../docs/surface-detail.js'
+import {ShaderLib,Scene,Mesh,PlaneGeometry,Raycaster,Vector3} from '../docs/three.module.min.js'
 import {engineSpeed} from '../docs/accelerator.js'
 import {gateStart,gateRoad} from '../docs/gate-road.js'
 import {cars} from '../docs/garage-cars.js'
@@ -137,6 +138,26 @@ test('playable geometry exceeds ten times the previous triangle count for all si
    assert.ok(Number.isFinite(g.boundingSphere.radius),id)
   })
   assert.ok(count>=before*10,id+' '+count)
+  if(id==='ember'){
+   const {fire}=model,shader={uniforms:{},fragmentShader:ShaderLib.lambert.fragmentShader}
+   fireReflection(shader)
+   assert.match(shader.fragmentShader,/fireGlow\.xyz/)
+   assert.ok(fire.visible)
+   model.body.traverse(o=>assert.ok(!o.isLight))
+   const batches=fire.children.map(o=>[o.geometry,o.material])
+   assert.equal(batches.length,3)
+   fire.getObjectByName('Smoke').onAfterRender()
+   for(const action of [0,1,0,1,0]){
+    model.update({action,time:.25})
+    shadeBreath(fire)
+    assert.equal(fire.visible,!!action)
+    assert.equal(shader.uniforms.fireGlow.value.w>0,!!action)
+    fire.children.forEach((o,i)=>{
+     assert.equal(o.geometry,batches[i][0])
+     assert.equal(o.material,batches[i][1])
+    })
+   }
+  }
   if(id==='monster'){
    const part=name=>model.body.getObjectByName(name)
    const leaf=part('leaf springs').geometry.attributes.position

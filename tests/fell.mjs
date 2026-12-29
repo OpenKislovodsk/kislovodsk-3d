@@ -37,6 +37,14 @@ test('standalone indexed geometry and beast budget, excluding rider and reins',(
  console.log({beast:count,total,standing:size.toArray(),eye})
 })
 
+test('On a small roof both feet come forward and stay planted',()=>{
+ update({gait:{narrow:true}})
+ for(const s of [-1,1]){
+  const box=bounds(part('Foot '+s)),p=box.getCenter(new T.Vector3())
+  assert.ok(Math.abs(box.min.y)<1e-5&&Math.abs(p.x)<.81&&Math.abs(p.z)<.23)
+ }
+})
+
 test('ground contact, takeoff, staggered stroke and banking',()=>{
  for(let i=0;i<=20;i++){
   const air=i/20

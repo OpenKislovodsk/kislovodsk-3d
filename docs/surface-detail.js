@@ -71,6 +71,31 @@ function skyline(){
  return sky
 }
 
+// A single uniform drives warm reflected light on the muzzle, the road
+// and nearby buildings. No shadow passes or scene-wide shader variants.
+const fireGlow={value:new T.Vector4(0,0,0,0)},muzzle=new T.Vector3()
+export function shadeBreath(fire){
+ const strength=fire?.userData.glow??0
+ if(!strength){fireGlow.value.w=0;return}
+ fire.localToWorld(muzzle.set(0,0,-1.24))
+ fireGlow.value.set(muzzle.x,muzzle.y,muzzle.z,strength)
+}
+export function fireReflection(shader){
+ shader.uniforms.fireGlow=fireGlow
+ shader.fragmentShader='uniform vec4 fireGlow;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+  if(fireGlow.w>0.){
+   vec3 toward=(viewMatrix*vec4(fireGlow.xyz,1.)).xyz+vViewPosition;
+   float r2=max(.05,dot(toward,toward));
+   if(r2<100.){
+    float falloff=1.-r2*r2*.0001;
+    float facing=max(0.,dot(normal,toward)*inversesqrt(r2));
+    outgoingLight+=diffuseColor.rgb*vec3(1.,.165,.008)*(.3183*fireGlow.w*facing*falloff*falloff/(.42+pow(r2,.825)));
+   }
+  }
+  #include <opaque_fragment>
+ `)
+}
+
 export function finishRide(model,dragon){
  const paints=new Set()
  model.body.traverse(o=>{
@@ -84,9 +109,10 @@ export function finishRide(model,dragon){
   m.userData.ambient=glass?1.48:dragon?.36:m.metalness>.45?1.26:coat?.73:.45
   m.envMapIntensity=m.userData.ambient
   const previous=m.onBeforeCompile,priorKey=m.customProgramCacheKey()
-  m.customProgramCacheKey=()=>priorKey+'-finish-'+dragon+'-'+glass+'-'+coat
+  m.customProgramCacheKey=()=>priorKey+'-finish-'+dragon+'-'+glass+'-'+coat+'-'+!!model.fire
   m.onBeforeCompile=function(shader,gl){
    previous.call(this,shader,gl)
+   if(model.fire)fireReflection(shader)
    shader.uniforms.surfaceTile={value:aggregate()}
    shader.vertexShader='varying vec3 modelPoint;\n'+shader.vertexShader.replace('#include <begin_vertex>',
     '#include <begin_vertex>\nmodelPoint=position;')
@@ -135,6 +161,7 @@ export function shadeRoad(pose,lift,sun){
  offset.set((base.x-dir.x)*k,(base.z-dir.z)*k)
 }
 export function roadFinish(shader){
+ fireReflection(shader)
  shader.uniforms.driverPose={value:footprint}
  shader.uniforms.driverExtent={value:extent}
  shader.uniforms.lightOffset={value:offset}

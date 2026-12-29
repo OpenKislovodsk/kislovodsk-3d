@@ -224,6 +224,7 @@ export function studio(scene,record,compact=false){
     m.instanceColor=new T.InstancedBufferAttribute(new Float32Array(rgb),3)
    }
    if(geo==='box'&&indoorLayers.has(layer))m.userData.buildingParts=true
+   if(key==='walls')m.userData.roofParts=true
    if(labels)m.userData.labels=labels
    m.castShadow=geo!=='parkGrass'&&geo!=='shrubFlower'&&geo!=='parkShrub'&&(far>900||layer==='trees')&&layer!=='water'&&!lit;m.receiveShadow=true;m.computeBoundingSphere()
    const parts=cityParts(m)

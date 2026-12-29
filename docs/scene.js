@@ -1,6 +1,6 @@
-import {customRoad,isDragon,isSpecial,loadSpecial,thumbnail,disposeRide,releaseOthers} from './special-rides.js?v=21117'
-import {dragonPilot} from './dragon-flight.js?v=21112'
-import {dragonSites} from './dragon-sites.js?v=21112'
+import {customRoad,isDragon,isSpecial,getRide,loadSpecial,thumbnail,disposeRide,releaseOthers} from './special-rides.js?v=21119'
+import {dragonPilot} from './dragon-flight.js?v=21119'
+import {dragonSites} from './dragon-sites.js?v=21119'
 let dragon,perches
 import {frameBounds} from './tour-ui.js?v=2732'
 import {scenic,scenicModes,gorgeFlight} from './gorge-flight.js?v=2'
@@ -493,7 +493,7 @@ import {garage,cars,preview} from './garage.js?v=2100'
 import {mapSession} from './map-session.js?v=2100'
 import {driverLights} from './driver-lights.js?v=6'
 let roadLights
-import {excursion} from './excursion.js?v=21117'
+import {excursion} from './excursion.js?v=21119'
 import {pawGround} from './paw-ground.js?v=521'
 import {animals} from './wildlife.js?v=270'
 import {traveller} from './travellers.js?v=277'
@@ -717,7 +717,7 @@ import {mayrveda,mayrvedaGrade,prepareMayrveda} from './mayrveda.js?v=2'
 import {kurortEast,paintKurortEast} from './kurortEast.js?v=4'
 import {prepareKavkazHotel,kavkazHotel,kavkazGrade} from './kavkazHotel.js?v=2'
 import {krugozorGrade,paintKrugozor,krugozorClear} from './krugozor.js?v=6'
-import {studio} from './studio.js?v=554'
+import {studio} from './studio.js?v=21119'
 import {architectureMaterial,cityDaylight} from './architecture-material.js?v=5'
 import {cottage} from './cottage.js?v=113'
 import {pobedy124} from './pobedy124.js?v=1'
@@ -800,7 +800,7 @@ import {honeyElevation,westTerrain,accessTerrain,honeyDetail,honeyGroundPaint,ho
 import {honeyFalls,honeyComplex,honeyDecks,registerHoney} from './honeyWaterfalls.js?v=1'
 let honeyData,westHeight,westernGround,honeyDetailGround,honeyWaters,northGround
 import {loadModels} from './model-library.js?v=14'
-import {citySound} from './sound.js?v=21117'
+import {citySound} from './sound.js?v=21119'
 import {carRadio} from './car-radio.js?v=6'
 import {driveNavigator} from './drive-navigator.js?v=10'
 import {miniMap} from './minimap.js?v=277'
@@ -1076,7 +1076,7 @@ let streetsByPath=new Map(),detailMaps
 // Two camera-centred texture levels share the relief, lighting and snow shader.
 import {roadStream} from './road-stream.js?v=581'
 let streamRoad
-import {roadFinish,shadeRoad} from './surface-detail.js?v=21117'
+import {roadFinish,shadeRoad,shadeBreath,fireReflection} from './surface-detail.js?v=21119'
 function roadDetail(mat){
  const levels=(touchDevice?[3200,384,112]:[384,112]).map((span,i)=>({
   span,size:touchDevice?(span===3200&&!recovering?2048:1024):mobile.matches?1024:i?2048:1536,
@@ -1546,6 +1546,12 @@ function buildings(){
  roofTrim=roofDetails(scene,touchDevice)
  const roofTone=roofPalette(city.b,roofs)
  facade=windows()
+ const decorate=facade.onBeforeCompile,key=facade.customProgramCacheKey()
+ facade.customProgramCacheKey=()=>key+'-fire'
+ facade.onBeforeCompile=function(shader,renderer){
+  decorate.call(this,shader,renderer)
+  fireReflection(shader)
+ }
  const groups=new Map()
  for(let id=0;id<city.b.length;id++){
   let [k,h,f,src,title,a]=city.b[id],pts=[]
@@ -3221,7 +3227,8 @@ async function setup(){
  const rivers=riverBarrier(streams.map(([name,width,axis])=>[name,axis,width/riverPalette(name)[1][1]]))
  const access=walkingAccess([...seasonalRoads,...(highlands?observatoryRoads:[])],zebraSites,
   [...d.lake.filter((_,i)=>i!==51),...(resortScene?.lakes??[])])
- perches=dragonSites(obstacles,blocks,complex,(x,z)=>mirrorWaterAt(x,z)||access.water(x,z)||waterBarrier(x,z)||rivers(x,z),()=>on.trees,(x,z)=>sportsGrade(x,z,null))
+ perches=dragonSites(obstacles,blocks,complex,(x,z)=>mirrorWaterAt(x,z)||access.water(x,z)||waterBarrier(x,z)||rivers(x,z),()=>on.trees,(x,z)=>sportsGrade(x,z,null),
+  scene.children.filter(m=>m.isInstancedMesh&&(m.userData.roofParts||m.userData.buildingParts||m.material.name==='Surb Vardan')))
  footAccess=(x,z,offRoad=false)=>{
   prepareWalls()
   if(!inMap(x,z)||streetWalls.footprint(x,z)||mirrorWaterAt(x,z)||parkWalkable(x,z)===false)return true
@@ -3451,6 +3458,7 @@ function frame(t){
   driver={...driverPose(cruise.x,cruise.z,yaw,{length:4.3,width:1.98}),id:dmc}
  }
  shadeRoad(driver,rider?.lift??0,sun)
+ shadeBreath(flying&&airMode==='ember'?getRide(airMode)?.fire:null)
  walkers.update(t*.001,cam,time,winter,player,player??{x:X,z:Z},driver,sound.impact)
  passerbySpeech?.update(t*.001,sound.audible&&!rider?player:null,walkers.speaker(t*.001))
  fountainAmbience?.update(cam.position,yaw,winter)
@@ -5007,7 +5015,7 @@ function tripChoices(){
   ['Вперёд','Тормоз','В машине удерживайте W или ↑ для разгона. Отпустите газ для движения накатом. S или ↓ — тормоз, затем задний ход. A/D — руль.','C — сигнал или звонок. L — фары автомобиля и мотоцикла.'],
   ['Вперёд','Назад','Конь — Z/X меняют аллюр. Пробел — прыжок.','C — ржание. Мышь — осмотреться.'],
   ['Вверх','Вниз','Орёл — клавиша движения оживляет скульптуру. W или R — взлёт.','F — пике. C — крик орла.'],
-  ['Вперёд','Назад','Су-27 — S поднимает нос, W опускает. Z/X — тяга.','Вертолёт и дрон — R/F меняют высоту, Q/E — курс. C — прожектор вертолёта.</p><p>Драконы — W/S шагать вперёд и назад, A/D поворачивать. R — взлёт. В полёте отпустите W и S, затем удерживайте F для посадки на землю или крышу. C — крик Назгула или огонь Дрогона.']
+  ['Вперёд','Назад','Су-27 — S поднимает нос, W опускает. Z/X — тяга.','Вертолёт и дрон — R/F меняют высоту, Q/E — курс. C — прожектор вертолёта.</p><p>Драконы — W/S шагать вперёд и назад, A/D поворачивать. R — взлёт. Над крышей удерживайте F. Дракон сам затормозит и подберёт место для лап. Для посадки на землю отпустите W и S и удерживайте F. C — крик Назгула или огонь Дрогона.']
  ]
  function keys(group){
   const i=groups.indexOf(group),[w,s,a,b]=notes[i]
@@ -5172,6 +5180,7 @@ async function travel(id,landing,resume=false){
   guide(true)
   if(isDragon(id)){
    modes.select('dragon')
+   sound.prepareDragon(id)
    if(byGate){
     const dragonSize={width:4.5,length:14}
     const start=gateStart(d.r,dragonSize,(x,z,a)=>perches.site(x,z,a)==null||

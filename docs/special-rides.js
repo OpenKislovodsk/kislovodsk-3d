@@ -1,4 +1,4 @@
-import {finishRide} from './surface-detail.js?v=21117'
+import {finishRide} from './surface-detail.js?v=21119'
 import {truckPath} from './truck-chassis.js?v=21117'
 import * as T from './three.module.min.js'
 
@@ -15,8 +15,8 @@ const loaders={
  monster:()=>import('./monster.js?v=21117'),
  razor:()=>import('./razor.js?v=21117'),
  vespa:()=>import('./vespa.js?v=21117'),
- fell:()=>import('./fell.js?v=21117'),
- ember:()=>import('./ember.js?v=21117')
+ fell:()=>import('./fell.js?v=21119'),
+ ember:()=>import('./ember.js?v=21119')
 }
 const pending=new Map(),ready=new Map()
 export function getRide(id){return ready.get(id)}
@@ -61,7 +61,8 @@ export function specialView(model,id,cam,p,yaw,gaze,ground,blocked,view){
  let pitch=0,roll=0,base=p.y
  if(flying){
   pitch=clamp(Math.atan2(p.climb,18+Math.abs(speed))*.65,-.44,.44)*p.air
-  roll=p.bank
+  pitch+=(p.restPitch??0)*(1-p.air)
+  roll=p.bank+(p.restRoll??0)*(1-p.air)
  }else if(id==='monster'){
   base=ground(p.x,p.z)
  }else{

@@ -19,12 +19,19 @@ export function landingSite(x,z,yaw,level){
 }
 
 export function dragonPilot(surface,ceiling,site){
- let action=0,launch=0
+ let action=0,launch=0,approach=null,descending=false
+ function footing(p){
+  const pad=site.pose?.(p.x,p.z,p.yaw)
+  p.restPitch=pad?.pitch??0;p.restRoll=pad?.roll??0
+  p.gait.narrow=!!pad?.narrow
+ }
  function settle(p,y){
   p.y=y;p.grounded=true;p.bank=p.velocity=p.climb=p.pivot=0;launch=0
+  approach=null;footing(p)
  }
  function start(p,restoring=false){
-  action=launch=0
+  action=launch=0;approach=null;descending=false
+  p.restPitch=p.restRoll=0
   p.bank=p.velocity=p.climb=p.action=p.show=p.pivot=0
   p.gait={phase:0,weight:0,turn:0}
   const pad=site(p.x,p.z,p.yaw)
@@ -59,16 +66,21 @@ export function dragonPilot(surface,ceiling,site){
    p.x=x;p.y=y;p.z=z;p.yaw=yaw
    p.gait.phase+=(distance||abs(angle)*1.6)/n/strideLength
   }
+  footing(p)
  }
  function takeoff(p){
   if(!p.grounded)return
-  p.grounded=false;p.pivot=0;launch=1.35
+  p.grounded=false;p.pivot=0;launch=1.35;approach=null;descending=false
  }
  function move(p,input,kph){
   const {dt,forward=0,lift=0,turn=0,right=0}=input
   if(!dt)return
+  descending=(input.target?.[2]??lift/dt)<-.02
+  if(!descending)approach=null
+  if(approach)return
   const steer=clamp((turn-right)/dt,-1,1)
   if(p.grounded){
+   if(descending){p.velocity=p.pivot=0;return}
    if(lift<=0){
     // Keyboard and touch already supply a smoothed displacement per frame.
     const pace=min(3.6,kph/3.6)
@@ -84,6 +96,19 @@ export function dragonPilot(surface,ceiling,site){
   const requested=clamp(forward/dt,-.35,1)*speed
   p.velocity+=(requested-p.velocity)*-Math.expm1(-dt*4)
   p.climb+=(clamp(lift/dt,-1,1)*min(21,speed*.62+5)-p.climb)*-Math.expm1(-dt*5)
+ }
+ // Hold F over a roof to brake, line up the feet, then settle on the
+ // actual roof. The coarse obstacle grid may include a much taller ridge.
+ function land(p,dt){
+  const dx=approach.x-p.x,dz=approach.z-p.z,r=Math.hypot(dx,dz)
+  const step=min(1,dt*4.8/max(r,.001)),base=approach.y
+  p.x+=dx*step;p.z+=dz*step
+  p.velocity=0;p.bank*=Math.exp(-dt*6)
+  const y=p.y-dt*clamp((p.y-base)*5,2.4,12)
+  const target=max(base,min(p.y,base+(1-step)*r*.45))
+  const next=max(y,target)
+  p.climb=(next-p.y)/dt;p.y=next
+  if(step===1&&next<=base+.02)settle(p,base)
  }
  function tick(p,dt,moving){
   action=max(0,action-dt)
@@ -102,12 +127,20 @@ export function dragonPilot(surface,ceiling,site){
   }
   p.gait.weight=0
   if(!moving){
+   approach=null;descending=false
    p.velocity*=Math.exp(-dt*6);p.climb*=Math.exp(-dt*7);p.bank*=Math.exp(-dt*4)
   }
   const launching=launch>0
   launch=max(0,launch-dt)
   const travel=p.velocity*dt*(launching?1-launch/1.35:1)
   let y=min(top,p.y+dt*(launching?max(7,p.climb):p.climb))
+  if(dt>0&&!launching&&descending&&site.approach){
+   if(!approach&&y<=surface(p.x,p.z)+7){
+    const pad=site.approach(p.x,p.z,p.yaw)
+    if(pad&&pad.y<=p.y+.55)approach=pad
+   }
+   if(approach){land(p,dt);return}
+  }
   const n=max(1,ceil(abs(travel)/.72))
   for(let i=0;i<n;i++){
    const x=p.x-sin(p.yaw)*travel/n,z=p.z-cos(p.yaw)*travel/n
@@ -118,7 +151,7 @@ export function dragonPilot(surface,ceiling,site){
    p.x=x;p.z=z
    if(!launching&&p.climb<-.02&&y<=floor+1.12&&abs(p.velocity)<4){
     const pad=site(x,z,p.yaw)
-    if(pad!=null&&pad<=p.y+1){settle(p,pad);return}
+    if(pad!=null&&pad<=p.y+1&&pad>=y-1.2){settle(p,pad);return}
    }
    y=max(y,min(floor+(launching?0:1.05),p.y+dt*6))
   }

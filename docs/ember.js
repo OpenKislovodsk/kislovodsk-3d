@@ -267,12 +267,20 @@ function legs(parent,s){
  // for the arc vertically so the planted heel stays on the ground.
  const reach=Math.hypot(toes.position.y,toes.position.z)
  const rest=Math.asin(toes.position.z/reach)
- return (a,step)=>{
+ hip.rotation.order='ZXY'
+ return (a,step,fold)=>{
   const swing=rest-Math.asin((toes.position.z+step.z)/reach)
   hip.rotation.x=-a+swing
+  // Bring the feet under the pelvis on a narrow roof. Counter-rotate
+  // the claws and compensate the change in vertical reach.
+  const tuck=.425*fold
+  hip.rotation.z=-s*tuck
+  hip.position.z=1.06-.39*fold
+  toes.rotation.z=s*tuck
   toes.rotation.x=a*.94-swing
   hip.position.y=1.956323+.12*sin(PI*a)+.34*step.lift+
-   toes.position.y*(1-cos(swing))+toes.position.z*sin(swing)
+   toes.position.y*(1-cos(swing))+toes.position.z*sin(swing)+
+   .936*sin(tuck)+toes.position.y*(1-cos(tuck))
  }
 }
 
@@ -481,8 +489,9 @@ function rider(parent){
 // along the jet, hot cinders separate from the rising layer of smoke.
 function breath(head){
  const fx=group(head,'Fire breath',0,-.226,-1.92)
- const light=new T.PointLight(0xff6a14,0,10,1.65)
- light.position.z=-1.24;fx.add(light)
+ // A visible PointLight changes NUM_POINT_LIGHTS in every lit city
+ // material. Keep the scene light list constant for the entire breath.
+ let primed=density===1
  const clock={value:0},power={value:0}
  for(const [kind,count] of [[0,94],[1,87],[2,34]]){
   const g=new T.InstancedBufferGeometry().copy(new T.PlaneGeometry())
@@ -497,6 +506,9 @@ function breath(head){
     varying vec2 st;
     varying float age,phase;
     void main(){
+     // The first inactive draw uploads the batches and links their
+     // programs without rasterising any fragments.
+     if(power<=.001){gl_Position=vec4(2.,2.,2.,1.);return;}
      phase=seed*635.7;
      float f=fract(seed+clock*(1.71+.28*sin(phase)));
      float r=.11+f*f*1.18;
@@ -516,7 +528,8 @@ function breath(head){
       p.z-=1.4;
      #endif
      vec4 mv=modelViewMatrix*vec4(p,1.);
-     mv.xy+=position.xy*size*(.35+.65*power);
+     // Bound overlapping transparent quads if the camera gets very close.
+     mv.xy+=position.xy*min(size*(.35+.65*power),max(0.,-mv.z)*.36);
      gl_Position=projectionMatrix*mv;
      st=uv*2.-1.;
     }`,
@@ -544,10 +557,11 @@ function breath(head){
   const p=new T.Mesh(g,m)
   p.name=['Flame','Sparks','Smoke'][kind];p.frustumCulled=false
   p.renderOrder=kind===2?1:2;fx.add(p)
+  if(kind===2)p.onAfterRender=()=>{primed=true}
  }
  return (t,f,night)=>{
-  fx.visible=f>.001;clock.value=t;power.value=f
-  light.intensity=f*(37+21*night)*(1+.16*sin(47*t)+.09*sin(73*t))
+  fx.visible=!primed||f>.001;clock.value=t;power.value=f
+  fx.userData.glow=f*(37+21*night)*(1+.16*sin(47*t)+.09*sin(73*t))
  }
 }
 
@@ -575,9 +589,9 @@ export function ember(detailed=false){
   flame(t,f,night)
   wings.forEach((move,i)=>{
    move(t,a,beat,bank,steps[1-i])
-   hips[i](a*(.79+.051*sin(t*4.6+i*.67)),steps[i])
+   hips[i](a*(.79+.051*sin(t*4.6+i*.67)),steps[i],gait?.narrow?1-a:0)
   })
  }
  update()
- return {body,update,eye:[0,4.18,-2.65]}
+ return {body,update,eye:[0,4.18,-2.65],fire:head.getObjectByName('Fire breath')}
 }

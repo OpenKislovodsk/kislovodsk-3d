@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from '../docs/three.module.min.js'
+import {readFileSync} from 'node:fs'
+import {roofscape} from '../docs/roofscape.js'
 import {clearance} from '../docs/clearance.js'
 import {dragonPilot} from '../docs/dragon-flight.js'
 import {dragonSites} from '../docs/dragon-sites.js'
@@ -62,6 +64,80 @@ test('Vertical takeoff, action, landing and wing fold work on a roof and on the 
   fly(1,30)
   assert.ok(!p.grounded&&p.y>base+2)
  }
+})
+
+test('F brakes even with W, corrects the final metre near an eave and can be cancelled',()=>{
+ const {pilot,site}=town()
+ const p=pilot.start({x:9.7,z:3,yaw:0,y:18},true)
+ const dt=1/30
+ function step(lift){
+  pilot.move(p,{dt,forward:dt,lift:lift*dt},120)
+  pilot.tick(p,dt,true)
+ }
+ assert.equal(site.approach(10.1,0,0),null)
+ p.velocity=22
+ step(-1)
+ assert.ok(p.x<9.7&&p.x>9.4&&p.y>17&&!p.grounded)
+ for(let i=0;i<30;i++)step(-1)
+ assert.ok(p.grounded&&p.velocity===0&&p.x<=8.8&&p.y===12)
+ pilot.start(Object.assign(p,{x:9.7,z:3,y:18}),true)
+ step(-1)
+ for(let i=0;i<30;i++)step(1)
+ assert.ok(!p.grounded&&p.y>18)
+})
+
+test('Pitched roofs use the actual slope beneath the dragon, including rotated architectural batches',()=>{
+ for(const detailed of [false,true]){
+  const g=new T.BoxGeometry(28,.4,20),m=new T.MeshLambertMaterial()
+  const slab=detailed?new T.InstancedMesh(g,m,1):new T.Mesh(g,m)
+  const matrix=new T.Matrix4().makeRotationZ(.55).setPosition(0,12,0)
+  if(detailed)slab.setMatrixAt(0,matrix)
+  else slab.applyMatrix4(matrix)
+  slab.position.z=5
+  slab.updateMatrixWorld(true)
+  const {site,surface}=dragonSites({ground:()=>0,support:()=>22},detailed?[]:[slab],{},()=>false,()=>false,null,detailed?[slab]:[])
+  const pilot=dragonPilot(surface,surface,site)
+  const p=pilot.start({x:0,z:5,yaw:0,y:26},true)
+  for(let i=0;i<80;i++){
+   const prev=p.y
+   pilot.move(p,{dt:.05,lift:-.05},90)
+   pilot.tick(p,.05,true)
+   assert.ok(p.y<=prev&&prev-p.y<1)
+  }
+  assert.ok(p.grounded&&Math.abs(p.y-12-.2/Math.cos(.55))<.01)
+  assert.ok(Math.abs(p.restRoll-.55)<.001)
+ }
+})
+
+test('Every city footprint admits a landing on its generated roof in isolation',()=>{
+ // Exercise the real roof generator without neighbouring trees, custom
+ // replacements or terrain. The resort and scaled batches are tested separately.
+ const {b}=JSON.parse(readFileSync(new URL('../docs/city.json',import.meta.url)))
+ const mesh=new T.Mesh(),empty=()=>false,missed=[]
+ let checked=0
+ for(const [id,[kind,h,floors,,,coords]] of b.entries()){
+  const pts=[]
+  for(let i=0;i<coords.length-2;i+=2)pts.push(new T.Vector2(coords[i],coords[i+1]))
+  if(!h||pts.length<3||!T.ShapeUtils.area(pts))continue
+  const tris=T.ShapeUtils.triangulateShape(pts,[]),positions=[]
+  roofscape(pts,tris,id,kind,floors,(p,rise)=>positions.push(p.x,h+rise,p.y))
+  mesh.geometry=new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(positions,3))
+  const {site}=dragonSites({ground:()=>0,support:()=>h+8},[mesh],{},empty,empty)
+  const center=new T.Box2().setFromPoints(pts).getCenter(new T.Vector2())
+  let pad=site.approach(center.x,center.y,0)
+  if(!pad)for(const tri of tris){
+   const v=new T.Vector2()
+   for(const i of tri)v.add(pts[i])
+   v.divideScalar(3)
+   pad=site.approach(v.x,v.y,0)??site.approach(v.x,v.y,1)
+   if(pad)break
+  }
+  checked++
+  if(!pad||!(pad.y>0))missed.push(id)
+ }
+ assert.ok(checked>17000)
+ assert.deepEqual(missed,[])
+ console.log('Generated roofs checked',checked)
 })
 
 test('Scream and flame are distinct, bounded signals with a soft tail',()=>{

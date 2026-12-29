@@ -1,4 +1,4 @@
-import {customRoad,isDragon,isSpecial,getRide,specialView} from './special-rides.js?v=21117'
+import {customRoad,isDragon,isSpecial,getRide,specialView} from './special-rides.js?v=21119'
 import {atvLaunch} from './atv-launch.js?v=2742'
 import {balloon} from './balloon.js?v=1'
 import {paraglider} from './paraglider.js?v=4'

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import * as T from '../docs/three.module.min.js'
 import {plaza} from '../docs/plaza.js'
 import {beds,parterreRadius} from '../docs/parterre.js'
+import {dragonSites} from '../docs/dragon-sites.js'
 import {clearance} from '../docs/clearance.js'
 import {timeCar} from '../docs/dmc-flight.js'
 
@@ -84,6 +85,9 @@ for(const wing of [10,94]){
 assert.equal(at(52,-35),20)
 assert.ok(at(52,23)<29,'camera lifted above a clear courtyard')
 const roofPad=resort.roofApproach
+const perches=dragonSites(terrain,[],resort,()=>false,()=>false)
+const pad=perches.site.approach(roofPad.x,roofPad.z,roofPad.yaw)
+assert.ok(pad&&Math.abs(pad.y-roofPad.y)<.01)
 assert.ok(Math.abs(resort.roofSurface(roofPad.x,roofPad.z,roofPad.yaw)-roofPad.y)<.01)
 const car=timeCar(scene,{x:0,y:12,z:0,yaw:0},()=>12)
 const flight=car.enter(new T.PerspectiveCamera(),roofPad,terrain.swept)

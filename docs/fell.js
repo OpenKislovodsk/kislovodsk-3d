@@ -399,7 +399,8 @@ function leg(parent,s,mat){
   for(let i=1;i<=3;i++)toes.ball(edge,x*.21*i,-.039*i+.006,z*.202*i,.092-i*.008,.062,.083)
  }
  for(const [g,b] of [[hip,thigh],[knee,shin],[ankle,shank],[foot,toes]])finish(g,'Leg '+s,b,mat)
- return (t,a,{z,lift})=>{
+ return (t,a,{z,lift},fold)=>{
+  hip.position.z=1.08-.79*fold
   hip.rotation.x=-.94*a-z/2.31+.084*a*sin(t*3+s)
   knee.rotation.x=.43*a-.28*lift
   ankle.rotation.x=-.64*a+.28*lift
@@ -519,7 +520,7 @@ export function fell(detailed=false){
   const bob=.095*(steps[0].lift+steps[1].lift)
   const offset=spine(time,a,turn,cry,bob)
   const skullPose=head(offset,time,turn,cry)
-  legs.forEach((pose,i)=>pose(time,a,steps[i]))
+  legs.forEach((pose,i)=>pose(time,a,steps[i],gait?.narrow?1-a:0))
   pilot(time,first,a,turn,skullPose,bob)
  }
  update()
