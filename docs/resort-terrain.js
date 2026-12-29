@@ -1,6 +1,6 @@
 import {roundRibbon} from './road-bends.js?v=1'
 import * as T from './three.module.min.js'
-import {relief} from './ranges.js?v=579'
+import {relief} from './ranges.js?v=2110'
 import {mountainTerrain,roadMesh} from './jilyTerrain.js?v=580'
 import {river,bridge} from './mara-terrain.js?v=10'
 import {dombayLine,dombayBridges,arkhyzLine,arkhyzBridges,resortWater,resortLakes,resortStreets,resortLifts} from './resort-data.js?v=4'

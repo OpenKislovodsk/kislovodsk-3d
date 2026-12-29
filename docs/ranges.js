@@ -4,7 +4,12 @@ import {reliefNoise} from './relief-noise.js?v=206'
 import * as T from './three.module.min.js'
 // Add a row or column at each survey boundary. A cell can then end
 // exactly on that boundary instead of straddling it by up to 620 m.
-function axisSamples(axis,edges){
+function axisSamples(axis,edges,divisions){
+ // Only refine the coarse outer DEM. Preserve every measured sample.
+ for(let i=1;i<axis.length;i++){
+  const span=axis[i]-axis[i-1]
+  if(span>=500)for(let k=1;k<divisions;k++)edges.push(axis[i-1]+span*k/divisions)
+ }
  const samples=Array.from(new Set([...axis,...edges.filter(x=>x>axis[0]&&x<axis.at(-1))])).sort((a,b)=>a-b)
  let i=0
  return samples.map(value=>{
@@ -25,8 +30,8 @@ export function ranges(scene,data,height,highlands=false,gum=false,airport=false
   ...(resorts?[[-136000,-5200,-56000,75600]]:[]),
   ...(elbrus?[[west,54000,east,south]]:[])
  ]
- const xs=axisSamples(x,surveys.flatMap(([l,,r])=>[l,r]))
- const zs=axisSamples(z,surveys.flatMap(([,t,,b])=>[t,b]))
+ const xs=axisSamples(x,surveys.flatMap(([l,,r])=>[l,r]),2)
+ const zs=axisSamples(z,surveys.flatMap(([,t,,b])=>[t,b]),4)
  const size=xs.length
  const geom=new T.BufferGeometry(),pts=[],idx=[],shade=[],ref=new T.Color()
  for(let j=0;j<zs.length;j++)for(let i=0;i<size;i++){
@@ -40,6 +45,15 @@ export function ranges(scene,data,height,highlands=false,gum=false,airport=false
   let y=T.MathUtils.lerp(a,b,zs[j].f)-880-Math.max(0,r-9000)**2/14000000
   const gap=surveys.reduce((d,[l,t,r,b])=>Math.min(d,Math.max(l-u,t-v,u-r,v-b)),Infinity)
   if(gap===0)y=height(u,v)
+  // Sub-grid relief follows the local height range and tapers at survey seams.
+  const fx=xs[i].f,fz=zs[j].f
+  if(gap>0&&y>430&&(fx>0&&fx<1||fz>0&&fz<1)){
+   const ridge=1-Math.abs(Math.sin(u*.0071+v*.0032+1.6*Math.sin(v*.005-u*.002)))
+   const fold=Math.sin(v*.014-u*.006+ridge*2)
+   const span=Math.max(h[at],h[at+1],h[at+nx],h[at+nx+1])-Math.min(h[at],h[at+1],h[at+nx],h[at+nx+1])
+   const weight=Math.max(4*fx*(1-fx),4*fz*(1-fz))*T.MathUtils.smoothstep(gap,0,2400)
+   y+=weight*Math.min(54,span*.16)*(.96*(ridge-.35)+.46*fold)*T.MathUtils.smoothstep(y,430,1150)
+  }
   pts.push(u,y,v)
   const rough=Math.sin(i*12.23+j*39.13)*.5+.5, snow=y+rough*185
   ref.set('#aaba88').lerp(new T.Color('#7f935f'),T.MathUtils.smoothstep(edge,170,4900)).lerp(new T.Color('#716d64'),T.MathUtils.clamp((y-840)/1080,0,1))
@@ -196,6 +210,17 @@ export function relief(scene,cutouts=[]){
      }
     }
    }
+   float vista=smoothstep(5200.,16500.,depth)*day;
+   if(vista>0.){
+    vec2 cliff=groundPos.xz+groundPos.y*vec2(.32,-.75);
+    float ribs=texture2D(strata,cliff/1420.+bands*.17).r-.5;
+    float gullies=texture2D(strata,cliff/465.+ribs*.13).r-.5;
+    float strataLight=clamp(1.+.68*norm.x+.29*norm.z+.56*ribs+.43*gullies,.49,1.49);
+    float snowline=smoothstep(2230.,2650.,groundPos.y+335.*norm.y+510.*ribs+280.*gullies-460.*abs(norm.x));
+    surface=mix(surface,mix(stone,ice,snowline),vista*.64*smoothstep(1650.,2370.,groundPos.y));
+    surface*=mix(1.,strataLight,vista);
+    mist*=1.-.49*vista;
+   }
    mist=mix(mist*(1.-cap*.74),1.,smoothstep(78600.,92500.,depth));
    // Blend in linear colour, then taper the city fog in output colour space.
    float farBlend=smoothstep(0.,3000.,surveyDistance(groundPos.xz));
@@ -204,7 +229,7 @@ export function relief(scene,cutouts=[]){
    #include <fog_fragment>
    // Fade back to the common fog at the survey horizon so adjacent relief
    // meshes do not show their outlines against the sky.
-   float skyline=1.-smoothstep(fogFar*.54,fogFar,depth);
+   float skyline=1.-smoothstep(fogFar*.76,fogFar,depth);
    gl_FragColor.rgb=mix(gl_FragColor.rgb,distantSurface,farBlend*skyline);`)
  }
  return mat
