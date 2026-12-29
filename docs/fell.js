@@ -1,3 +1,4 @@
+import {footstep} from './dragon-gait.js?v=21112'
 // Procedural adaptation of the supplied rider reference. Local metres, forward -Z.
 import * as T from './three.module.min.js'
 const {sin,cos,PI:pi,abs,max,min,sqrt}=Math, tau=2*pi
@@ -237,11 +238,11 @@ function waves(obj){
  const g=obj.geometry,p=g.attributes.position,n=g.attributes.normal
  const rest=p.array.slice(),norm=n.array.slice(),dx=new Float32Array(1502),dy=dx.slice()
  g.boundingSphere=new T.Sphere(V(0,2.5,1),9)
- return (time,air,turn,cry)=>{
+ return (time,air,turn,cry,bob)=>{
   for(let j=0;j<dx.length;j++){
    const z=j*.01-6.4,neck=smooth((-z-1.83)/4.2),tail=max(0,(z-.6)/7.75)
    dx[j]=neck*(.095*sin(time*1.6+z*.75)+turn*.73)+tail*(sin(time*2.3-z*.84)*(.37+.64*air)-turn*1.23)
-   dy[j]=neck*(.14*sin(time*2+z)+cry*.86-.46*air)+tail*(.45*sin(time*2.83-z*1.13)-.71*(1-air))
+   dy[j]=bob*(1-tail)+neck*(.14*sin(time*2+z)+cry*.86-.46*air)+tail*(.45*sin(time*2.83-z*1.13)-.71*(1-air))
   }
   for(let i=0;i<rest.length;i+=3){
    const f=(rest[i+2]+6.4)*100,j=Math.floor(f)
@@ -307,7 +308,7 @@ function leg(parent,s,mat){
  const hip=group(parent,'Hip '+s,s*.627,2.52,1.08)
  const knee=group(hip,'Knee',s*.18,-.935,-.502)
  const ankle=group(knee,'Hock',0,-.506,1.043)
- const foot=group(ankle,'Foot',0,-.869,-.275)
+ const foot=group(ankle,'Foot '+s,0,-.869,-.275)
  const thigh=batch(),shin=batch(),shank=batch(),toes=batch()
  thigh.tube(hide,[[0,0,0],[s*.161,-.49,-.26],knee.position.toArray()],t=>.209+.199*sin(pi*(t+.14)),25,24)
  thigh.ball(hide,0,-.12,0,.362,.49,.5)
@@ -327,10 +328,8 @@ function leg(parent,s,mat){
   for(let i=1;i<=3;i++)toes.ball(edge,x*.21*i,-.039*i+.006,z*.202*i,.092-i*.008,.062,.083)
  }
  for(const [g,b] of [[hip,thigh],[knee,shin],[ankle,shank],[foot,toes]])finish(g,'Leg '+s,b,mat)
- return (t,a,speed)=>{
-  const phase=t*6.4+s*pi/2,step=min(1,abs(speed)*.4)*(1-a)
-  const stride=step*sin(phase),lift=step*max(0,cos(phase))
-  hip.rotation.x=-.94*a-.31*stride+.084*a*sin(t*3+s)
+ return (t,a,{z,lift})=>{
+  hip.rotation.x=-.94*a-z/2.31+.084*a*sin(t*3+s)
   knee.rotation.x=.43*a-.28*lift
   ankle.rotation.x=-.64*a+.28*lift
   // Solve the vertical chain against the lowest talon in stance.
@@ -403,7 +402,8 @@ function rider(parent,mat){
  })
  const g=finish(seat,'Cloak',cape,mat).geometry,p=g.attributes.position,rest=p.array.slice()
  g.boundingSphere=new T.Sphere(V(0,.61,1),2.6)
- return (time,first,air,turn,head)=>{
+ return (time,first,air,turn,head,bob)=>{
+  seat.position.y=3.54+bob
   cowl.visible=!first
   cowl.rotation.y=-turn*.18
   for(let i=0;i<rest.length;i+=3){
@@ -415,7 +415,7 @@ function rider(parent,mat){
   g.computeVertexNormals()
   g.boundingBox=null
   for(const {g,p,rest,s} of reins){
-   const delta=V(s*.378,-.025,-.278).applyQuaternion(head.quaternion).add(head.position).sub(V(s*.382,2.491,-6.37))
+   const delta=V(s*.378,-.025,-.278).applyQuaternion(head.quaternion).add(head.position).sub(V(s*.382,2.491+bob,-6.37))
    for(let i=0;i<rest.length;i+=3){
     const t=smooth((-rest[i+2]-2.49)/3.88)
     p.array[i]=rest[i]+delta.x*t
@@ -434,16 +434,18 @@ export function fell(){
  const legs=sides.map(s=>leg(beast,s,mat)),pilot=rider(body,mat)
  for(const child of body.children)child.position.z-=.18
  const eye=[0,4.57,-2.4]
- function update({time=0,speed=0,air=0,action=0,bank=0,steer=0,first=false}={}){
+ function update({time=0,speed=0,air=0,action=0,bank=0,steer=0,first=false,gait}={}){
   const a=smooth(air),cry=smooth(action),turn=clamp(.5+.5*steer+.25*bank)*2-1
   const glide=smooth((sin(.84*time-.9)+.32)*1.78)*smooth(abs(speed)/13)*a
   const phase=time*4.06+.21*sin(time*1.42)
   const beat=(1-.94*glide)*sin(phase)+.062*glide
   flap(a,beat*a*a+.68*(1-a),bank,(1-.94*glide)*a*a*(sin(phase-.61)-sin(phase)))
-  const offset=spine(time,a,turn,cry)
+  const steps=sides.map(s=>footstep(gait,s))
+  const bob=.095*(steps[0].lift+steps[1].lift)
+  const offset=spine(time,a,turn,cry,bob)
   const skullPose=head(offset,time,turn,cry)
-  for(const pose of legs)pose(time,a,speed)
-  pilot(time,first,a,turn,skullPose)
+  legs.forEach((pose,i)=>pose(time,a,steps[i]))
+  pilot(time,first,a,turn,skullPose,bob)
  }
  update()
  return {body,update,eye}

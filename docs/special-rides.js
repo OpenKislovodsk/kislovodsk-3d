@@ -13,8 +13,8 @@ const loaders={
  monster:()=>import('./monster.js?v=2100'),
  razor:()=>import('./razor.js?v=2100'),
  vespa:()=>import('./vespa.js?v=2100'),
- fell:()=>import('./fell.js?v=2100'),
- ember:()=>import('./ember.js?v=2100')
+ fell:()=>import('./fell.js?v=21112'),
+ ember:()=>import('./ember.js?v=21112')
 }
 const pending=new Map(),ready=new Map()
 export function getRide(id){return ready.get(id)}
@@ -51,7 +51,7 @@ export function specialView(model,id,cam,p,yaw,gaze,ground,blocked,view){
  body.visible=true
  body.position.set(p.x,base,p.z)
  body.rotation.set(pitch,yaw,roll,'YXZ')
- model.update({time:time*.001,dt,speed,steer:turn,first,night,air:flying?p.air:0,action:flying?p.action:0,bank:roll})
+ model.update({time:time*.001,dt,speed,steer:turn,first,night,gait:p.gait,air:flying?p.air:0,action:flying?p.action:0,bank:roll})
  cam.clearViewOffset()
  cam.near=first?.032:flying?.32:.12
  cam.fov=first?(flying?fov:fov+14):64

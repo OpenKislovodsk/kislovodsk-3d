@@ -75,3 +75,13 @@ test('cry, first person, steering and absolute pose reset',()=>{
  assert.equal(part('Jaw').rotation.x,jaw)
  assert.equal(tail.getX(414*112),x)
 })
+
+test('The mount alternates its planted foot and reverses the gait when backing up',()=>{
+ for(const phase of [.25,-.25]){
+  update({gait:{phase,weight:1,turn:0}})
+  const lifted=phase>0?-1:1
+  assert.ok(span()<5)
+  assert.ok(bounds(part('Foot '+lifted)).min.y>.25)
+  assert.ok(Math.abs(bounds(part('Foot '+(-lifted))).min.y)<1e-5)
+ }
+})

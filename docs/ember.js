@@ -1,3 +1,4 @@
+import {footstep} from './dragon-gait.js?v=21112'
 import * as T from './three.module.min.js'
 
 // Metres, facing -Z. All geometry and shading generated here, no texture loads.
@@ -166,11 +167,11 @@ function trunk(parent,random){
  g.setAttribute('skinIndex',new T.Uint16BufferAttribute(I,4))
  g.setAttribute('skinWeight',new T.Float32BufferAttribute(W,4))
  mesh.bind(new T.Skeleton(bones));mesh.frustumCulled=false
- return {root:bones[0],move(t,a,turn,fire){
+ return {root:bones[0],move(t,a,turn,fire,bob){
   bones.forEach((bone,i)=>{
    const z=start+i*delta,neck=smooth((-z-2.7)/3.5),tail=smooth((z-1.6)/7)
    bone.position.x=neck*(.18*sin(t*1.6+z*.55)-turn*.65)*(1-fire)+tail*(.96*sin(t*2.35-z*.92)+turn*1.48)
-   bone.position.y=spine(z)[0]+neck*(.13*sin(t*2+z*.71)+.24*fire-.24*a)+tail*(.14*sin(t*2.7-z*.96)+a*(1.45+.53*sin(t*2-z*.9)))
+   bone.position.y=spine(z)[0]+bob*(1-tail)+neck*(.13*sin(t*2+z*.71)+.24*fire-.24*a)+tail*(.14*sin(t*2.7-z*.96)+a*(1.45+.53*sin(t*2-z*.9)))
    bone.rotation.y=tail*(-.68*cos(t*2.35-z*.92)+.24*turn)
   })
  }}
@@ -240,7 +241,7 @@ function legs(parent,s){
  horn(hide,[v(0,0,0),v(s*.31,-.34,-.31),knee],f=>.32+.25*sin(PI*(f+.14)),24,18)
  ball(slate,knee.x,knee.y,knee.z,.303,.31,.334)
  horn(hide,[knee,v(s*.68,-1.21,-.19),heel],f=>.32-.16*f,18,14)
- horn(hide,[heel,v(s*.926,-1.66,.15),v(s*.95,-1.802,-.12)],f=>.129+.048*f,16,10)
+ horn(hide,[heel,v(s*.926,-1.66,.15),v(s*.95,-1.79,-.12)],f=>.129+.016*sin(PI*f),16,10)
  for(let j=0;j<10;j++){
   const f=j/10
   horn(slate,[v(s*(.45+.363*f),-.19-.75*f,-.2-.41*f),v(s*(.63+.29*f),-.29-.75*f,.038-.41*f),v(s*(.68+.21*f),-.31-.75*f,.19-.3*f)],.084,8,6,bronze)
@@ -253,16 +254,22 @@ function legs(parent,s){
   digits.horn(coal,[v(x,-1.824,z+.08),v(x,-1.793,z-.046),v(x+j*.052,-1.939,z-.253)],.086,11,9,ivory)
   for(let i=0;i<4;i++)digits.ball(bronze,x,-1.717-i*.014,z+.26-.083*i,.094,.041,.052,10,6)
  }
- horn(hide,[heel,v(s*.99,-1.56,.53),v(s*1.03,-1.76,.55)],.099,10,7,ivory)
+ horn(hide,[heel,v(s*.99,-1.56,.53),v(s*1.03,-1.65,.55)],.099,10,7,ivory)
  b.build(hip,'Thigh and hock')
  const toes=digits.build(hip,'Talons and flexors')
  toes.position.set(s*.936,-1.792,-.161)
  toes.geometry.translate(-toes.position.x,-toes.position.y,-toes.position.z)
  toes.position.y-=.016323
- return a=>{
-  hip.rotation.x=-a
-  toes.rotation.x=a*.94
-  hip.position.y=1.956323+.12*sin(PI*a)
+ // Rotate the haunch to the desired toe position, then compensate
+ // for the arc vertically so the planted heel stays on the ground.
+ const reach=Math.hypot(toes.position.y,toes.position.z)
+ const rest=Math.asin(toes.position.z/reach)
+ return (a,step)=>{
+  const swing=rest-Math.asin((toes.position.z+step.z)/reach)
+  hip.rotation.x=-a+swing
+  toes.rotation.x=a*.94-swing
+  hip.position.y=1.956323+.12*sin(PI*a)+.34*step.lift+
+   toes.position.y*(1-cos(swing))+toes.position.z*sin(swing)
  }
 }
 
@@ -361,7 +368,7 @@ function wing(parent,s,random){
  const geo=membrane.geometry,P=geo.attributes.position
  geo.setAttribute('fanUV',new T.Float32BufferAttribute(vascular,2))
  P.setUsage(T.DynamicDrawUsage)
- return (t,a,beat,roll)=>{
+ return (t,a,beat,roll,step)=>{
   const extend=smooth(a*1.34),wave=beat*extend,tilt=s*roll*extend
   function pose(p,x,y,z,X,Y,Z,delay){
    p.set(mix(x,X,extend),mix(y,Y,extend)+wave*delay+tilt*X*.38,mix(z,Z,extend))
@@ -369,6 +376,9 @@ function wing(parent,s,random){
   shoulder.set(.79,2.44,-1.02);flank.set(.98,1.98,.12);rump.set(.49,1.58,2.44)
   pose(elbow,1.48,3.83,.77,2.98,2.95,.06,.88)
   pose(wrist,1.94,.188,-2.36,5.15,3.29,-2.24,2.17)
+  // The folded wing walks on its wrist opposite the hind leg.
+  wrist.z+=step.z;wrist.y+=.32*step.lift
+  elbow.z+=step.z*.48;elbow.y+=.16*step.lift
   const lag=extend*.48*sin(t*4.6-.99)
   pose(tip,2.29,4.23,3.66,11.38,2.89+lag,-.36,4.64)
   pose(second,2.12,3.16,4.81,10.02,2.52+lag,2.95,4.26)
@@ -456,7 +466,8 @@ function rider(parent){
    if(m===cape)m.geometry.computeVertexNormals()
   }
  })
- return (t,a,first,turn)=>{
+ return (t,a,first,turn,bob)=>{
+  mount.position.y=3.396+bob
   hairMesh.visible=!first
   motion[0](t,a,turn)
   if(!first)motion[1](t,a,turn)
@@ -544,18 +555,20 @@ export function ember(){
  const axial=trunk(body,random),{head,jaw}=skull(axial.root,random)
  const wings=sides.map(s=>wing(body,s,random)),hips=sides.map(s=>legs(body,s))
  const ride=rider(body),flame=breath(head)
- function update({time:t=0,speed=0,steer=0,first=false,night=0,air=0,action=0,bank=0}={}){
+ function update({time:t=0,speed=0,steer=0,first=false,night=0,air=0,action=0,bank=0,gait}={}){
   const a=clamp(air),f=clamp(action),turn=T.MathUtils.clamp(steer+bank*.6,-1,1)
   const glide=smooth((abs(speed)-8)/15)*smooth((a-.83)/.17)*smooth(.65+.82*sin(t*.71))
   const beat=(1-glide)*(.91*sin(t*4.6)+.09*sin(t*9.2))+.07*glide*sin(t*2.2)
-  axial.move(t,a,turn,f)
+  const steps=sides.map(s=>footstep(gait,s))
+  const bob=.075*(steps[0].lift+steps[1].lift)
+  axial.move(t,a,turn,f,bob)
   head.rotation.set(.041*sin(t*1.56)-.047*f,-turn*.29*(1-f)+.045*sin(t*1.13),-.09*turn)
   jaw.rotation.x=-.028-.034*(1+sin(t*2.52))-.59*f
-  ride(t,a,first,turn)
+  ride(t,a,first,turn,bob)
   flame(t,f,night)
   wings.forEach((move,i)=>{
-   move(t,a,beat,bank)
-   hips[i](a*(.79+.051*sin(t*4.6+i*.67)))
+   move(t,a,beat,bank,steps[1-i])
+   hips[i](a*(.79+.051*sin(t*4.6+i*.67)),steps[i])
   })
  }
  update()

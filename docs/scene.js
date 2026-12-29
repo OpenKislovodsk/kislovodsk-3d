@@ -1,6 +1,6 @@
-import {customRoad,isDragon,isSpecial,loadSpecial} from './special-rides.js?v=2100'
-import {dragonPilot} from './dragon-flight.js?v=2100'
-import {dragonSites} from './dragon-sites.js?v=2100'
+import {customRoad,isDragon,isSpecial,loadSpecial} from './special-rides.js?v=21112'
+import {dragonPilot} from './dragon-flight.js?v=21112'
+import {dragonSites} from './dragon-sites.js?v=21112'
 let dragon,perches
 import {frameBounds} from './tour-ui.js?v=2732'
 import {scenic,scenicModes,gorgeFlight} from './gorge-flight.js?v=2'
@@ -493,7 +493,7 @@ import {garage,cars,preview} from './garage.js?v=2100'
 import {mapSession} from './map-session.js?v=2100'
 import {driverLights} from './driver-lights.js?v=6'
 let roadLights
-import {excursion} from './excursion.js?v=2100'
+import {excursion} from './excursion.js?v=21112'
 import {pawGround} from './paw-ground.js?v=521'
 import {animals} from './wildlife.js?v=270'
 import {traveller} from './travellers.js?v=277'
@@ -799,7 +799,7 @@ import {honeyElevation,westTerrain,accessTerrain,honeyDetail,honeyGroundPaint,ho
 import {honeyFalls,honeyComplex,honeyDecks,registerHoney} from './honeyWaterfalls.js?v=1'
 let honeyData,westHeight,westernGround,honeyDetailGround,honeyWaters,northGround
 import {loadModels} from './model-library.js?v=14'
-import {citySound} from './sound.js?v=2100'
+import {citySound} from './sound.js?v=21112'
 import {carRadio} from './car-radio.js?v=6'
 import {driveNavigator} from './drive-navigator.js?v=10'
 import {miniMap} from './minimap.js?v=277'
@@ -3222,7 +3222,7 @@ async function setup(){
  const rivers=riverBarrier(streams.map(([name,width,axis])=>[name,axis,width/riverPalette(name)[1][1]]))
  const access=walkingAccess([...seasonalRoads,...(highlands?observatoryRoads:[])],zebraSites,
   [...d.lake.filter((_,i)=>i!==51),...(resortScene?.lakes??[])])
- perches=dragonSites(obstacles,blocks,complex,(x,z)=>mirrorWaterAt(x,z)||access.water(x,z)||waterBarrier(x,z)||rivers(x,z),()=>on.trees)
+ perches=dragonSites(obstacles,blocks,complex,(x,z)=>mirrorWaterAt(x,z)||access.water(x,z)||waterBarrier(x,z)||rivers(x,z),()=>on.trees,(x,z)=>sportsGrade(x,z,null))
  footAccess=(x,z,offRoad=false)=>{
   prepareWalls()
   if(!inMap(x,z)||streetWalls.footprint(x,z)||mirrorWaterAt(x,z)||parkWalkable(x,z)===false)return true
@@ -4986,7 +4986,7 @@ function tripChoices(){
   ['Вперёд','Тормоз','Пешком A/D — шаг в сторону. На транспорте — поворот руля.','C — сигнал или звонок. L — фары автомобиля и мотоцикла.'],
   ['Вперёд','Назад','Конь — Z/X меняют аллюр. Пробел — прыжок.','C — ржание. Мышь — осмотреться.'],
   ['Вверх','Вниз','Орёл — клавиша движения оживляет скульптуру. W или R — взлёт.','F — пике. C — крик орла.'],
-  ['Вперёд','Назад','Су-27 — S поднимает нос, W опускает. Z/X — тяга.','Вертолёт и дрон — R/F меняют высоту, Q/E — курс. C — прожектор вертолёта.</p><p>Драконы — R взлететь, W лететь, A/D поворачивать. Отпустите W и удерживайте F для посадки на землю или крышу. C — крик Назгула или огонь Дрогона.']
+  ['Вперёд','Назад','Су-27 — S поднимает нос, W опускает. Z/X — тяга.','Вертолёт и дрон — R/F меняют высоту, Q/E — курс. C — прожектор вертолёта.</p><p>Драконы — W/S шагать вперёд и назад, A/D поворачивать. R — взлёт. В полёте отпустите W и S, затем удерживайте F для посадки на землю или крышу. C — крик Назгула или огонь Дрогона.']
  ]
  function keys(group){
   const i=groups.indexOf(group),[w,s,a,b]=notes[i]
@@ -5305,6 +5305,7 @@ function startDemo(){
   if(flying)holdAltitude()
   if(flying&&scenic(airMode))return
   if(eagleActive){eagle.launch('KeyW')}
+  if(flying&&isDragon(airMode))dragon.takeoff(cruise)
   demo={auto:modes.ground?groundTour(streetBlocked):eagleActive?eagleTour(atlas):airTour(atlas.keys),last:activityAt}
  }else{
   releaseAltitude()

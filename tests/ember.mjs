@@ -89,3 +89,19 @@ test('first-person view keeps reins and dragon, fire follows the skull',()=>{
  assert.ok(!fire.visible&&light.intensity===0&&find('Rider head and braids').visible)
  assert.ok(find('Jaw').rotation.x>-.1)
 })
+
+test('Drogon walks on diagonal pairs with wings folded and no submerged claws',()=>{
+ for(let i=0;i<16;i++){
+  const phase=i/16
+  pose({gait:{phase,weight:1,turn:0}})
+  const box=bounds(body)
+  assert.ok(Math.abs(box.min.y)<1e-5&&box.max.x-box.min.x<5)
+  if(i===4||i===12){
+   const hind=body.getObjectsByProperty('name','Talons and flexors')
+   const front=body.getObjectsByProperty('name','Carpal hooks')
+   const lifted=i===4?0:1
+   assert.ok(bounds(hind[lifted]).min.y>.3&&bounds(front[1-lifted]).min.y>.3)
+   assert.ok(bounds(hind[1-lifted]).min.y<.001&&bounds(front[lifted]).min.y<.001)
+  }
+ }
+})
