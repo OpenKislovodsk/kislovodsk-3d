@@ -32,6 +32,7 @@ function batch(){
   }
  }
  function ball(c,x,y,z,w,h,d,segments=16,rows=10,tilt=0){
+  segments=cuts(segments);rows=cuts(rows)
   let a=[point(v(x,y,z-d),c)]
   for(let j=1;j<rows;j++){
    const u=PI*j/rows,b=[]
@@ -45,6 +46,7 @@ function batch(){
  }
  // Tapered, curved tubes with transported frames and optional worn tips.
  function horn(c,path,r,n=10,steps=8,tip=c,flat=1){
+  n=cuts(n);steps=cuts(steps)
   const curve=new T.CatmullRomCurve3(path),base=new T.Color(c),end=new T.Color(tip)
   let a,X
   for(let j=0;j<=steps;j++){
@@ -100,10 +102,11 @@ function trunk(parent,random){
   return v((w+r)*cos(t),y+(h+r)*sin(t),z)
  }
  let prev
- for(let j=0;j<=170;j++){
-  const z=mix(-6.25,8.42,j/170),ring=[]
-  for(let i=0;i<(j===170?1:64);i++){
-   const t=i*tau/64
+ const sections=cuts(170),slices=cuts(64)
+ for(let j=0;j<=sections;j++){
+  const z=mix(-6.25,8.42,j/sections),ring=[]
+  for(let i=0;i<(j===sections?1:slices);i++){
+   const t=i*tau/slices
    ring.push(point(surface(z,t),sin(t)<-.65?0x56493f:coal,.82+.18*random()))
   }
   if(prev)strip(prev,ring)
@@ -112,7 +115,7 @@ function trunk(parent,random){
  // Staggered keeled osteoderms. The perimeter beds into the skin,
  // an off-centre ridge and posterior point catch grazing light.
  for(let j=0,z=-6.17;z<8.29;j++){
-  const [,w,h]=spine(z),step=.064+.108*w,n=max(8,2*Math.round(PI*w/step)),da=tau/n
+  const [,w,h]=spine(z),step=(.064+.108*w)/(density>1?2.45:1),n=max(8,2*Math.round(PI*w/step)),da=tau/n
   for(let i=0;i<n;i++){
    const t=(i+.5*(j%2))*da,s=sin(t),k=.65+random()*.62
    const c=s<-.66?0x746052:s>.7?0x40393a:random()<.23?slate:hide
@@ -319,7 +322,7 @@ function wing(parent,s,random){
   return index
  }
  function panel(a,b,c,scallop,left){
-  const grid=[],N=28
+  const grid=[],N=cuts(28)
   for(let i=0;i<=N;i++){
    const row=[],f=i/N
    for(let j=0;j<=i;j++){
@@ -548,7 +551,11 @@ function breath(head){
  }
 }
 
-export function ember(){
+// Only the selected ride uses the fine tessellation. Thumbnails keep the base mesh.
+let density=1
+const cuts=n=>Math.ceil(n*density)
+export function ember(detailed=false){
+ density=detailed?3.45:1
  const body=group(null,'Ember')
  let seed=29841
  const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)

@@ -35,21 +35,22 @@ function batch(parent,material,name){
   add(new T.BoxGeometry(w,h,d),c,x,y,z,rot(...angles))
  }
  function oval(c,x,y,z,w,h,d,a=0,b=0,r=0,k=24){
-  add(new T.SphereGeometry(1,k,k/2).scale(w,h,d),c,x,y,z,rot(a,b,r))
+  add(new T.SphereGeometry(1,cuts(k),cuts(k/2)).scale(w,h,d),c,x,y,z,rot(a,b,r))
  }
  function ring(c,x,y,z,r,t,angle=0,k=64,m=10){
-  add(new T.TorusGeometry(r,t,m,k),c,x,y,z,rot(0,angle))
+  add(new T.TorusGeometry(r,t,cuts(m),cuts(k)),c,x,y,z,rot(0,angle))
  }
  function rod(c,r,A,B,r2=r,k=12,open=false){
   const u=new V(...A),v=new V(...B),d=v.clone().sub(u),mid=v.add(u).multiplyScalar(.5)
-  const g=new T.CylinderGeometry(r2,r,d.length(),k,1,open)
+  const g=new T.CylinderGeometry(r2,r,d.length(),cuts(k),1,open)
   add(g,c,...mid.toArray(),new T.Quaternion().setFromUnitVectors(new V(0,1,0),d.normalize()))
  }
  function line(c,r,path,steps=24,k=8){
   const curve=new T.CatmullRomCurve3(path.map(a=>new V(...a)))
-  add(new T.TubeGeometry(curve,steps,r,k),c)
+  add(new T.TubeGeometry(curve,cuts(steps),r,cuts(k)),c)
  }
  function surface(c,nu,nv,fn){
+  nu=cuts(nu);nv=cuts(nv)
   const a=[],indices=[]
   for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){
    const h=a.length/3
@@ -300,7 +301,7 @@ function crest(b,m,d){
  shape.lineTo(1.284,1.192)
  shape.quadraticCurveTo(.046,1.491,-.546,1.159)
  shape.lineTo(-1.036,.72);shape.closePath()
- const blade=new T.ExtrudeGeometry(shape,{depth:.038,bevelThickness:.012,bevelSize:.011,bevelSegments:3,curveSegments:12})
+ const blade=new T.ExtrudeGeometry(shape,{depth:.038,bevelThickness:.012,bevelSize:.011,bevelSegments:cuts(3),curveSegments:cuts(12)})
  m.add(blade,v=>{
   if(abs(v.x)<.018)return ivory
   const patina=.5+.24*sin(v.z*53+v.y*67)+.21*cos(v.y*103-v.z*71)
@@ -340,7 +341,7 @@ function wheels(body,metal,matte){
    path.push([R-.004,h-gap+.002],[R-.0009,h-gap+.005],[R-.0009,h+gap-.005],[R-.004,h+gap-.002])
   }
   path.push([.362,half-.019],[.349,half-.006],[.325,half+.003],[.291,half],[.272,half-.009])
-  t.add(new T.LatheGeometry(path.map(a=>new T.Vector2(...a)),96),rubber,0,0,0,new T.Quaternion().setFromAxisAngle(new V(0,0,1),p/2))
+  t.add(new T.LatheGeometry(path.map(a=>new T.Vector2(...a)),cuts(96)),rubber,0,0,0,new T.Quaternion().setFromAxisAngle(new V(0,0,1),p/2))
   for(let i=0;i<64;i++){
    const a=p*i/32
    for(const side of sides)t.surface(0x262832,4,2,(u,v)=>polar(a+.052*u+.021*v,R-.004*u**8,side*(.003+(half-.025)*u)))
@@ -542,7 +543,11 @@ function driver(body,wheel,matte){
  }
 }
 
-export function razor(){
+// Only the selected ride uses the fine tessellation. Thumbnails keep the base mesh.
+let density=1
+const cuts=n=>Math.ceil(n*density)
+export function razor(detailed=false){
+ density=detailed?3.6:1
  const root=new T.Group()
  root.name='Razor'
  // Balance splitter and exhaust overhang around the local origin.

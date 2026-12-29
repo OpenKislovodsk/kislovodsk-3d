@@ -12,6 +12,7 @@ function group(parent,name,x=0,y=0,z=0){
 
 // Indexed grids with wrapped seams. Reverse the winding for inside skins.
 function grid(n,m,point,wrap=false,flip=false,caps=false){
+ n=cuts(n);m=cuts(m)
  const p=[],indices=[],w=wrap?n:n+1
  function face(a,b,c){if(flip)indices.push(a,c,b);else indices.push(a,b,c)}
  for(let j=0;j<=m;j++){
@@ -50,18 +51,18 @@ function batch(root,material){
   for(const i of g.index.array)idx.push(i+base)
  }
  function oval(c,x,y,z,a,b,d,rx=0,ry=0,rz=0,n=24){
-  add(new T.SphereGeometry(1,n,n/2).scale(a,b,d),c,x,y,z,rx,ry,rz)
+  add(new T.SphereGeometry(1,cuts(n),cuts(n/2)).scale(a,b,d),c,x,y,z,rx,ry,rz)
  }
  function box(c,x,y,z,a,b,d,...rot){add(new T.BoxGeometry(a,b,d),c,x,y,z,...rot)}
  function disc(c,x,y,z,r,h,rx=0,rz=0,n=40){
-  add(new T.CylinderGeometry(r,r,h,n),c,x,y,z,rx,0,rz)
+  add(new T.CylinderGeometry(r,r,h,cuts(n)),c,x,y,z,rx,0,rz)
  }
  function ring(c,x,y,z,r,t,rx=0,ry=0,n=56){
-  add(new T.TorusGeometry(r,t,10,n),c,x,y,z,rx,ry)
+  add(new T.TorusGeometry(r,t,cuts(10),cuts(n)),c,x,y,z,rx,ry)
  }
  function tube(c,r,pts,N=24,sides=10){
   const path=pts.map(a=>new V(...a)),line=path.length===2
-  add(new T.TubeGeometry(line?new T.LineCurve3(...path):new T.CatmullRomCurve3(path),line?1:N,r,sides),c)
+  add(new T.TubeGeometry(line?new T.LineCurve3(...path):new T.CatmullRomCurve3(path),line?1:cuts(N),r,cuts(sides)),c)
  }
  // Sections [station, centre, half width, half height, lateral offset].
  function loft(c,rows,vertical=false,power=.83,n=48,m=40){
@@ -446,7 +447,11 @@ function rider(frame,bars,mat){
  }
 }
 
-export function vespa(){
+// Only the selected ride uses the fine tessellation. Thumbnails keep the base mesh.
+let density=1
+const cuts=n=>Math.ceil(n*density)
+export function vespa(detailed=false){
+ density=detailed?3.35:1
  const body=new T.Group(),frame=group(body,'lean',0,0,-.01431)
  const material=(metalness,roughness,emissive=0)=>new T.MeshStandardMaterial({vertexColors:true,metalness,roughness,emissive})
  const mat={

@@ -1,5 +1,6 @@
+import {impactCry} from './impact.js?v=21117'
 import {breathBuffer} from './dragon-voice.js?v=2100'
-import {customRoad} from './special-rides.js?v=21112'
+import {customRoad} from './special-rides.js?v=21117'
 import {airRadio} from './air-radio.js?v=2'
 import {t} from './language.js?v=3'
 const {min,max,hypot,sin,cos}=Math
@@ -183,6 +184,7 @@ export function citySound($){
  }
  return {
   visibility,hoof,
+  impact(){if(shown&&level('master'))impactCry(ctx,output,level('cars'))},
   get audible(){return level('master')>0},
   bindRadioVolume(input,output){
    radioVolume=value=>{

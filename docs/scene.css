@@ -582,6 +582,9 @@ nav #tools #gyro[hidden]{display:none}
 #cameraPad.onGround #flightGuide :is([data-signal=horn],[data-signal=bike],[data-signal=horse]){display:flex;grid-area:4/2}
 #cameraPad.onGround #flightGuide #headlights:not([hidden]){display:flex;grid-area:4/3}
 #cameraPad #flightGuide #headlights[aria-pressed=true],body.touchDriving #touchDrive [data-headlights][aria-pressed=true]{background:var(--gold);color:#241f16}
+#cameraPad.pedals #flightGuide :is([data-key=KeyZ],[data-key=KeyX],#throttle){display:none}
+#cameraPad.pedals.onGround #flightGuide [data-key=KeyC]{grid-area:3/2}
+#cameraPad.pedals.onGround #flightGuide #headlights:not([hidden]){grid-area:3/3}
 #cameraPad.onGround #flightGuide [data-key=KeyZ]{grid-area:3/1}
 #cameraPad.onGround #flightGuide [data-key=KeyX]{grid-area:3/3}
 @media(max-height:582px){
