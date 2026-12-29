@@ -669,6 +669,8 @@ streetBlocked.slide=(x,z,dx,dz,heading)=>{
 import {joinSurveys,sealJoins} from './terrain-joins.js?v=2'
 import {terrainTiles,joinRoads} from './tiles.js?v=521'
 import {panorama} from './panorama.js?v=521'
+import {wireframe} from './wireframe.js?v=2110'
+let showGrid=false,drawGrid
 let cullLand,overviewCache
 function renderStreet(){
  if(webgl.isContextLost())return
@@ -679,6 +681,11 @@ function renderStreet(){
  updateCrags?.(cam,season)
  cullLand?.(cam)
  treeView(eagleActive&&on.trees&&!gl.shadowMap.needsUpdate?cam:null)
+ if(showGrid){
+  drawGrid??=wireframe()
+  drawGrid(gl,scene,cam)
+  return
+ }
  overviewCache.draw(dist>=1100&&dist<=6500&&!flying&&!groundMode&&!flight&&!glide&&!lightingChange&&!demo&&!touchDevice)
  tripView.renderCabin(gl,cam,measuredKph,night)
  tours?.render(gl,cam,night)
@@ -723,7 +730,7 @@ import {prepareCentralResorts,centralResortGrade} from './centralResorts.js?v=5'
 import {prepareHillSanatoria,hillSanatoriumGrade} from './hillSanatoria.js?v=1'
 import {parkSanatoriumGrade,prepareParkSanatoria} from './parkSanatoria.js?v=5'
 import {dress} from './architecture.js?v=38'
-import {ranges,lakeBed,borgustan} from './ranges.js?v=579'
+import {ranges,lakeBed,borgustan} from './ranges.js?v=2110'
 import {waterfront} from './waterfront.js?v=39'
 import {landmarks,sportsGrade,tennisGrade,sites} from './landmarks.js?v=533'
 import {approachView,approachStep} from './map-approach.js?v=2'
@@ -756,7 +763,7 @@ import {airNavigation} from './air-nav.js?v=1'
 import {airportFlights} from './kmv-flights.js?v=8'
 import {airportAt,inAirport,airportLot,airportGround,roadLabels,terminalSquare,expoLot} from './airport.js?v=7'
 import {registerResortFeatures} from './resort-features.js?v=6'
-import {resortTerrain,buildResorts} from './resort-terrain.js?v=34'
+import {resortTerrain,buildResorts} from './resort-terrain.js?v=2110'
 import {resortWalk,shoreLevel} from './dombay-places.js?v=6'
 import {liftPanel} from './dombay-panel.js?v=5'
 import {resortRoads,resortRivers} from './resort-roads.js?v=5'
@@ -770,7 +777,7 @@ import {horseRide,gaits} from './horse.js?v=277'
 import {mountainHerds} from './herds.js?v=4'
 import {mountainOverview,distantObjects} from './mountain-view.js?v=1'
 import {airportLine} from './airport-data.js?v=1'
-import {gumTerrain,buildGum,village} from './gum.js?v=15'
+import {gumTerrain,buildGum,village} from './gum.js?v=2110'
 import {bankTrees as gumTrees,gumStreams} from './gum-water.js?v=1'
 import {khasautRoad,khasautStreets,gumRoad,inGum,road as jilyRoad,plateauRoad,honeyRoad,honeyGrade,mountainRoutes,registerJily,inHighlands,inMap,clampMap,roadAt,roadGrade,startMountainDrive} from './jily.js?v=35'
 import {labRoad,labBlocked,labName,labWalk} from './labyrinth.js?v=1'
@@ -779,12 +786,12 @@ import {buildKarakaya} from './karakaya-terrain.js?v=1'
 import {fallTrail,fallStreams,fallPoint} from './karakaya.js?v=1'
 import {labyrinthVisit,trailSigns,atTrailhead} from './labyrinth-visit.js?v=1'
 import {buildLabyrinth} from './labyrinth-terrain.js?v=2'
-import {roadMesh} from './jilyTerrain.js?v=580'
+import {roadMesh} from './jilyTerrain.js?v=2110'
 import {parkRoads,trail} from './narzan-valley-data.js?v=1'
 import {valleyWater,valleySounds,trailName,valleyForest} from './narzan-valley.js?v=1'
 import {observatoryRoads} from './observatory-data.js?v=1'
 import {viewpointGround} from './shadzhatmaz.js?v=1'
-import {buildHighlands,mountainTerrain} from './jilyTerrain.js?v=580'
+import {buildHighlands,mountainTerrain} from './jilyTerrain.js?v=2110'
 let elbrus,elbrusScene
 let reference,tours,lifts,kmvObjects,kmvTraffic,kmvRoads,flights,airRoads,airCars,highlands,alpine,gum,pass,mara,maraScene,resorts,resortScene,airport,airportScene,airportTrip,herds
 import {buildHoneyRoad} from './honeyRoad.js?v=8'
@@ -2656,7 +2663,7 @@ function camera(){
  scene.fog.near=dist*.96+120;scene.fog.far=dist*1.65+(on.real?20200:24300)*viewRange*viewRange
  // At grazing angles keep the local survey from whitening before the foothills.
  const panorama=(1-T.MathUtils.smoothstep(pitch,.29,.55))*T.MathUtils.smoothstep(cam.position.y,40,265)
- scene.fog.far=max(scene.fog.far,panorama*41000*viewRange)
+ scene.fog.far=max(scene.fog.far,panorama*79500*viewRange)
  if(cam.position.y>600){
   const high=T.MathUtils.smoothstep(cam.position.y,600,2300)
   scene.fog.near=max(scene.fog.near,high*5200)
@@ -5339,10 +5346,16 @@ function playbackControls(){
  for(const event of ['pointerup','pointercancel'])window.addEventListener(event,()=>{held=false;revealControls()},true)
  window.addEventListener('blur',()=>{held=false;wake()})
  window.addEventListener('keydown',e=>{
-  if(e.code==='KeyT'&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&
+  if((e.code==='KeyT'||e.code==='KeyI')&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&
      !e.isComposing&&!e.defaultPrevented&&!e.target.isContentEditable&&
      !e.target.closest?.('input,textarea,select,dialog,[role="textbox"],[role="slider"]')&&!$('dialog[open]')){
-   if(!e.repeat&&controlsReady)$('#photo').click()
+   if(!e.repeat&&controlsReady){
+    if(e.code==='KeyI'){
+     showGrid=!showGrid
+     overviewCache.reset()
+     refresh()
+    }else $('#photo').click()
+   }
    return
   }
   if(e.target===demoButton&&(e.key==='Enter'||e.key===' ')){
