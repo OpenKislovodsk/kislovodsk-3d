@@ -471,7 +471,8 @@ import {squareGrade,squareDeck,intersection,roundedFront} from './liebknecht.js?
 import {mallGrade,mallBays,mallStreet,adjustMallLights} from './city-centre.js?v=1'
 import {hotelFront} from './bristol.js?v=1'
 import {bridgeGrove,pobedyStreet,hotelBays,hotelGrade} from './pobedy.js?v=11'
-import {stationStreet,forecourtHeight} from './vokzalnaya.js?v=3'
+import {stationStreet,forecourtHeight,stationBed} from './vokzalnaya.js?v=21121'
+import {stationPaving,squareFloor} from './station-square.js?v=21121'
 import {addParkPaths,parkPaint,plantPark,parkShrubs} from './park.js?v=523'
 import {bashkirGrade,bashkirPath,bashkirPines,bashkirTreeClear,gymSite} from './bashkir-route.js?v=1'
 import {bashkirFitness,bashkirRunners} from './bashkir-circle.js?v=1'
@@ -487,7 +488,7 @@ import {glassStream,mirrorWaterAt,mirrorPondOutline} from './glass-stream.js?v=5
 import {parkRoutes} from './terrenkur.js?v=355'
 import {minutkaApproach} from './minutka.js?v=1'
 import {railElevation,platformGround,isStationQuery} from './rail-corridor.js?v=4'
-import {railwayScenery,railwayTraffic,terminusPlatformOffset,stationPlatformWalks} from './railway.js?v=10'
+import {railwayScenery,railwayTraffic,terminusPlatformOffset,stationPlatformWalks,platformFloor} from './railway.js?v=21121'
 import {updateBoulevard,boulevardClear} from './boulevard.js?v=359'
 import {garage,cars,preview} from './garage.js?v=2100'
 import {mapSession} from './map-session.js?v=2100'
@@ -501,8 +502,8 @@ import {garageId,garageFront,timeCar} from './dmc-flight.js?v=2100'
 import {timeDrive,roadLimit,airLimit,contact as carContact} from './dmc-motion.js?v=21117'
 let dmc,tripView,carPicker
 import {goldenEagle} from './eagle.js?v=278'
-import {gateStart,gateRoad} from './gate-road.js?v=21117'
-let gateLane
+import {gateStart,gateRoad} from './gate-road.js?v=21121'
+let gateLane,stationDeck
 import {walk,roadStart} from './walk.js?v=21117'
 import {groundWalls,buildingParts} from './ground-walls.js?v=572'
 import {handlebars} from './handlebars.js?v=202'
@@ -733,7 +734,7 @@ import {parkSanatoriumGrade,prepareParkSanatoria} from './parkSanatoria.js?v=5'
 import {dress} from './architecture.js?v=38'
 import {ranges,lakeBed,borgustan} from './ranges.js?v=2110'
 import {waterfront} from './waterfront.js?v=39'
-import {landmarks,sportsGrade,tennisGrade,sites} from './landmarks.js?v=533'
+import {landmarks,sportsGrade,tennisGrade,sites} from './landmarks.js?v=21121'
 import {approachView,approachStep} from './map-approach.js?v=2'
 import {stationHands,cityClocks} from './moscow-clock.js?v=134'
 import {pineWalks,middleParkClear,prepareMiddlePark,pineGrade} from './middle-park.js?v=521'
@@ -799,7 +800,7 @@ import {buildHoneyRoad} from './honeyRoad.js?v=8'
 import {honeyElevation,westTerrain,accessTerrain,honeyDetail,honeyGroundPaint,honeyBays} from './honeyTerrain.js?v=6'
 import {honeyFalls,honeyComplex,honeyDecks,registerHoney} from './honeyWaterfalls.js?v=1'
 let honeyData,westHeight,westernGround,honeyDetailGround,honeyWaters,northGround
-import {loadModels} from './model-library.js?v=14'
+import {loadModels} from './model-library.js?v=21121'
 import {citySound} from './sound.js?v=21119'
 import {carRadio} from './car-radio.js?v=6'
 import {driveNavigator} from './drive-navigator.js?v=10'
@@ -970,7 +971,10 @@ function grade(x,z){
  }
  return 0
 }
-function railY(x,z){return (airport&&z< -7000?railElevation(x,z):undefined)??(height(x,z)+grade(x,z)+.46)}
+function railY(x,z){
+ if(z>=-635&&z<=-145&&x>=-102&&x<=88)return stationBed(z)+.46
+ return (airport&&z< -7000?railElevation(x,z):undefined)??(height(x,z)+grade(x,z)+.46)
+}
 function trackwork(){
  const steel='#646a6e',stone='#928b81',edge='#c3c4bc'
  for(const [id,line] of d.t.entries()){
@@ -1018,7 +1022,12 @@ function trackwork(){
     const offset=terminusPlatformOffset(id,b)
     if(offset){
      part(offset,.04,3.36,1.14,'#b8b2a7')
-     for(let q of [-1,1])part(offset+q*1.39,.63,.17,.04,'#ffe273')
+     for(const q of [-1,1]){
+      part(offset+q*1.39,.63,.17,.04,'#edc157')
+      part(offset+q*1.606,.626,.144,.035,'#ede5d7')
+      part(offset+q*1.679,.413,.023,.163,'#857c73')
+     }
+     p.box(offset,.618,0,2.57,.013,.024,'#897f76')
     }
    }
    art.level('land',285)
@@ -1157,7 +1166,7 @@ function terrain(){
  ground=new T.Mesh(geo,mat);ground.receiveShadow=true;scene.add(ground)
  near=new T.Mesh(new T.PlaneGeometry(3200,3200,160,160).rotateX(-PI/2),new T.MeshLambertMaterial())
  near.receiveShadow=true;scene.add(near)
- gateLane=gateRoad(near,roadVertex)
+ gateLane=gateRoad(near,roadVertex,(x,z)=>stationPaving(x,z,height))
  westernGround=westTerrain(scene,height,paint,near)
  northGround=accessTerrain(scene,height,near)
  honeyDetailGround=honeyDetail(scene,height,paint)
@@ -1928,6 +1937,17 @@ function grow(X,Z){
  obstacles.reset();plants.forEach(m=>m.count=0)
  details?.beginTrees()
  const a=city.trees,outer=max(520,clamp(dist*2.7,1000,4600)*viewRange)**2
+ // The wooded bank behind the long east wing, above the platform roof.
+ if(hypot(X-88,Z+226)<Math.sqrt(outer)+80){
+  for(let j=0;j<13;j++)for(let row=0;row<3;row++){
+   const seed=728+j*53+row*23
+   const z=-182-j*7.7-row*2.4+sin(seed)*1.6,x=96+.31*(z+160)+row*8+cos(seed)*1.9
+   const r=(x-X)**2+(z-Z)**2
+   if(r>outer)continue
+   const range=elevation+(dist>560?r:min(r,(x-ex)**2+(z-ez)**2))
+   canopy.draw(put,obstacles,x,gateLane.ground(x,z),z,seed%8?'ash':'pine',seed,11+(seed%13)*.52,range,on.real)
+  }
+ }
  if(hypot(X-gymSite[0],Z-gymSite[1])<Math.sqrt(outer)+320){
   for(const [x,z,h,seed] of bashkirPines){
    const r=(x-X)**2+(z-Z)**2
@@ -2071,7 +2091,7 @@ function grow(X,Z){
   const kind=mountain&&s%5!==0?(s%3?'spruce':'fir'):local?.kind??speciesAt(x,z,s)
   const h=local?.height??6+(s%31)*.32
   const range=elevation+(dist>560?r:min(r,(x-ex)**2+(z-ez)**2))
-  const y=mountain?height(x,z):gorgeRocks.userData.treeGround(x,z,terrainSurface(roadVertex,x,z,20)+.05)
+  const y=mountain?height(x,z):gorgeRocks.userData.treeGround(x,z,x<160&&x>=-60&&z>=-300&&z< -60?gateLane.ground(x,z):terrainSurface(roadVertex,x,z,20)+.05)
   if(y===undefined)continue
   canopy.draw(put,obstacles,x,y,z,kind,s,h,range,on.real)
   details?.tree(x,y,z,h,kind,s,range)
@@ -2119,7 +2139,8 @@ function traffic(){
  // The gallery walk has its own lanterns.
  lampSites=lampSites.filter(([x,z])=>!(z> -40&&z<16&&abs(x+208)<6||z>=16&&z<202&&abs(x+218-.88*z)<10))
  lampSites=lampSites.filter(lamp=>!woodLamp(lamp,d.r[483][2]))
- lampSites.unshift(...city.lamps)
+ // The large stair has its own pair of stone lanterns. Move the single post off the treads.
+ lampSites.unshift(...city.lamps.map(p=>p[0]===53&&p[1]===-141?[50,-146]:p))
  // Keep the paved square and the surveyed parking shoulders clear of generated lamps.
  lampSites=lampSites.filter(([x,z])=>!(
   z> -705&&z< -580&&x> -356-Math.max(0,z+661)*.39&&x< -310||
@@ -2893,6 +2914,7 @@ async function setup(){
  art.identify(null)
  d.p.push(minutkaApproach)
  railwayScenery(art,d.t,height,railY)
+ stationDeck=platformFloor(d.t,railY)
  stationStreet(art,height)
  pobedyStreet(art,height,d.r[10])
  shopFront(art,height)
@@ -3181,7 +3203,7 @@ async function setup(){
  const valleyRiver=riverBarrier([[valleyWater[0],valleyWater[2],1.34]])
  const inValley=(x,z)=>x> -3900&&x< -1350&&z>22360&&z<23900
  const aulWater=riverBarrier(khasautStreams.filter(([name])=>name).map(([name,w,axis])=>[name,axis,w/6]))
- obstacles.ground=(x,z)=>complex.courtGround(x,z)??(resortScene?resortScene.lifts.platform(x,z)??shoreLevel(x,z):undefined)??(airport&&inAirport(x,z)?platformGround(x,z)??airportGround(x,z,airport):undefined)??(z>6250&&highlands?(inValley(x,z)?roadAt(x,z,2.2,true)?.y:undefined)??bridgeGround(x,z):northDeck.at(x,z)?.y??(x< -6050?roadAt(x,z)?.y:null)??gateLane.ground(x,z)??baseGround(x,z))
+ obstacles.ground=(x,z)=>complex.courtGround(x,z)??(resortScene?resortScene.lifts.platform(x,z)??shoreLevel(x,z):undefined)??(airport&&inAirport(x,z)?platformGround(x,z)??airportGround(x,z,airport):undefined)??(z>6250&&highlands?(inValley(x,z)?roadAt(x,z,2.2,true)?.y:undefined)??bridgeGround(x,z):northDeck.at(x,z)?.y??(x< -6050?roadAt(x,z)?.y:null)??squareFloor(x,z)??stationDeck(x,z)??gateLane.ground(x,z)??baseGround(x,z))
  obstacles.blocked=(x,z,driving=false)=>{
   if(highlands&&!driving){
    if(hypot(x-fallPoint[0],z-fallPoint[1])<155)return !roadAt(x,z,2.8,true)
@@ -3202,6 +3224,7 @@ async function setup(){
   if(highlands&&!driving&&x> -17300&&x< -15900&&z>21200&&z<21980){
    return !roadAt(x,z,3.9,true)&&aulWater(x,z)
   }
+  if(!driving&&(squareFloor(x,z)!=null||stationDeck(x,z)!=null))return false
   if(driving&&carShoulder(x,z)!=null)return false
   if(airport&&inAirport(x,z))return !airportLot(x,z)&&!expoLot(x,z)&&!airportAt(x,z,driving ? .25 : 2.1)&&(driving||!terminalSquare(x,z)&&platformGround(x,z)==null)
   if(inGum(x,z)&&gum||inHighlands(x,z)&&highlands)return !roadAt(x,z,driving?3.9:5.5,!driving)

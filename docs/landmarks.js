@@ -735,9 +735,9 @@ function kursaal(studio,height){
 }
 import {pumpRooms} from './pumpRooms.js?v=3'
 import {medicMemorial} from './medicMemorial.js?v=2'
-import {stationPlaza} from './railway.js?v=10'
+import {stationPlaza} from './railway.js?v=21121'
 function station16(studio,height){
- const wall='#e9d8c8',trim='#fff1cd',roof='#647079',window='#30414c',iron='#b08556'
+ const wall='#dcb69c',trim='#f3dfb8',roof='#7e7870',window='#483c37',iron='#96663d'
  studio.level('public',1850)
  const o=studio.place(12,height(12,-210),-210,1.269)
  // Forecourt, access paving and four lanterns terminate at the station clock.
@@ -778,7 +778,26 @@ function station16(studio,height){
  }
  front.sign(0,10.05,.87,8.35,1.15,'КИСЛОВОДСКЪ','#6e4733',trim)
  const end=o.frame(39,0,3.55,-PI/2)
- for(let x of [-5,0,5])arched(end,x,1,.15,3.67,7.8,trim,window)
+ for(let x of [-5,0,5]){
+  arched(end,x,1,.15,3.67,7.8,trim,window)
+  for(const dx of [-1.12,-.57,.57,1.12])end.box(x+dx,4,.34,.069,5.88,.066,'#996749')
+  for(const y of [2.67,5.26,6.94])end.box(x,y,.34,3.58,.096,.11,'#aa7958')
+  for(let i=-4;i<=4;i++)end.box(x+i*.46,9.3,.28,.24,i?.36:.71,.54,trim)
+ }
+ // Brick pediment and the small round window over the platform entrance.
+ for(let i=-15;i<=15;i++){
+  const h=2.42*(1-abs(i)/16)
+  end.box(.49*i,10+h/2,-.18,.51,h+.24,.88,wall)
+ }
+ for(const s of [-1,1]){
+  end.rod(0,12.58,.37,s*8,10.05,.37,.31,trim)
+  end.box(s*2.5,5.18,.25,.47,9.72,.47,trim)
+  end.box(s*2.5,8.52,.41,.83,.47,.71,trim)
+ }
+ end.part('cyl',0,10.86,.43,1.24,.32,1.24,trim,0,0,0,PI/2)
+ end.part('cyl',0,10.86,.618,.92,.11,.92,'#79614d',0,0,0,PI/2)
+ end.box(0,10.86,.711,.074,.94,.06,trim)
+ end.box(0,10.86,.711,.94,.074,.06,trim)
  for(let s of [-1,1]){
   let tower=o.frame(34,0,3.5+s*7)
   tower.box(0,5.61,0,5.1,11.24,4.55,wall)
@@ -799,15 +818,25 @@ function station16(studio,height){
  stationPlaza(studio,height)
  // Copper-coloured lattice braces, lights and standing seams above the main platform.
  studio.level('public',1050)
- for(let i=-13;i<6;i++){
-  const q=o.frame(i*7.5,0,-11)
+ for(let i=-13;i<=7;i++){
+  const q=o.frame(i*7.5,0,-10.18)
   const [x,,z]=q.world(0,0,0),dy=height(x,z)-height(12,-210)
-  const p=q.frame(0,dy,0)
-  p.box(0,.15,0,7.53,1.56,12,'#bfb5a7')
-  p.box(0,.953,-5.26,7.52,.045,.24,'#f2cd56')
-  p.box(0,.958,-5.85,7.52,.05,.29,plaster)
+  const p=q.frame(0,dy+.14,0)
+  p.box(0,.15,0,7.53,1.56,10.57,'#b9b1a6',0,.0086)
+  p.box(0,.949,-4.53,7.52,.028,.19,'#f2cd56',0,.0086)
+  p.box(0,.952,-5.12,7.52,.03,.29,plaster,0,.0086)
   p.cyl(0,3.71,0,.21,5.94,iron)
   p.cyl(0,1.46,0,.42,1.1,slate)
+  for(const h of [1.94,2.04,5.55,5.79,6.12])p.cyl(0,h,0,.34,.095,'#cfab70')
+  for(let j=0;j<5;j++)p.box(j*1.5-3,.935,0,.019,.012,9.92,'#91877d',0,.0086)
+  for(const side of [-1,1]){
+   p.box(0,6.33,side*5.09,7.53,.145,.22,trim)
+   for(let j=0;j<8;j++){
+    const x=-3.75+j*.9375
+    p.rod(x,6.11,side*4.86,x+.9375,6.49,side*4.86,.06,iron)
+    p.rod(x,6.49,side*4.86,x+.9375,6.11,side*4.86,.06,iron)
+   }
+  }
   for(let s of [-1,1]){
    p.rod(0,4.6,0,0,6.43,4.95*s,.155,iron)
    p.rod(0,4.97,0,3.66*s,6.45,0,.145,iron)
@@ -1127,7 +1156,7 @@ import {flowerCalendar,lermontovGrotto,lermontovEagle} from './lower-park-landma
 import {middlePark} from './middle-park.js?v=4'
 import {boulevard} from './boulevard.js?v=359'
 import {staircase} from './staircase.js?v=1'
-import {restoreModel} from './model-library.js?v=13'
+import {restoreModel} from './model-library.js?v=21121'
 import {krugozor} from './krugozor.js?v=6'
 import {citySites,cityCodes,stadiumDetails} from './civic.js?v=4'
 export const sites=[
