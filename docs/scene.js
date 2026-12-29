@@ -2735,19 +2735,14 @@ const loader=$('#cityLoad'),counter=$('#loadCount')
 const letters=Array.from(loader.querySelectorAll('.neon tspan'))
 const colorLayer=loader.querySelector('#cityColor')
 const reducedLoadMotion=matchMedia('(prefers-reduced-motion: reduce)').matches
-// Each reel carries into the next digit over the last percent of its cycle.
+// Each row is a whole digit. Only the compositor moves between rows.
 const reels=Array.from(counter.children,(slot,i)=>{
  const unit=10**(2-i),strip=document.createElement('span')
  strip.textContent=Array.from({length:100/unit+1},(_,n)=>!n&&i<2?' ':n%10).join('\n')
  slot.replaceChildren(strip)
  return {strip,unit}
 })
-// Drive every visible indicator from the same fractional percentage.
 function showProgress(value){
- for(const {strip,unit} of reels){
-  const row=Math.floor(value/unit)+Math.max(0,value%unit-unit+1)
-  strip.style.transform='translateY('+(-row)+'em)'
- }
  letters.forEach((letter,i)=>{
   letter.style.opacity=Math.max(0,Math.min(1,value/10-i))
  })
@@ -2755,28 +2750,54 @@ function showProgress(value){
  loader.style.setProperty('--loaded',value+'%')
  colorLayer.style.clipPath='inset('+(100-value)+'% 0 0)'
 }
-let targetLoad=0,shownLoad=0,lastTick=0,loadingFrame=false
+let targetLoad=0,shownLoad=0,rolling=false
 let finishLoad
 const loadComplete=new Promise(resolve=>{finishLoad=resolve})
-function advanceLoad(now){
- // Limit catch-up after a long mesh build so no letter flashes past.
- const dt=Math.max(0,Math.min(50,now-lastTick))/1000
- lastTick=now
- const gap=targetLoad-shownLoad
- const speed=Math.min(40,12+gap*.85)
- shownLoad=reducedLoadMotion?targetLoad:Math.min(targetLoad,shownLoad+speed*dt)
- showProgress(shownLoad)
- loadingFrame=shownLoad<targetLoad
- if(loadingFrame)requestAnimationFrame(advanceLoad)
- else if(shownLoad===100)finishLoad()
+function runReel({strip,unit},start,end,duration){
+ const position=n=>'translateY('+(-Math.floor(n/unit))+'em)'
+ strip.style.transform=position(end)
+ if(!duration||position(start)===position(end))return
+ const frames=[{transform:position(start),offset:0}]
+ // Schedule all known digits in advance. Even when a mesh build blocks
+ // JS, the compositor can finish each move and hold the final whole row.
+ for(let n=start+1;n<=end;n++){
+  if(n%unit)continue
+  frames.push({transform:position(n-1),offset:(n-start-.8)/(end-start),easing:'cubic-bezier(.33,0,.24,1)'})
+  frames.push({transform:position(n),offset:(n-start)/(end-start)})
+ }
+ if(end%unit)frames.push({transform:position(end),offset:1})
+ return strip.animate(frames,{duration})
+}
+async function advanceLoad(){
+ rolling=true
+ while(shownLoad<targetLoad){
+  const start=shownLoad,end=targetLoad
+  const duration=reducedLoadMotion?0:(end-start)*86
+  const moves=reels.map(reel=>runReel(reel,start,end,duration))
+  if(duration){
+   const units=moves[2]
+   // Sample the reel clock for the photo and sign, never the reverse.
+   let frame
+   function paint(){
+    const fraction=Math.min(1,units.currentTime/duration)
+    showProgress(start+(end-start)*fraction)
+    frame=requestAnimationFrame(paint)
+   }
+   frame=requestAnimationFrame(paint)
+   await Promise.all(moves.map(move=>move?.finished))
+   cancelAnimationFrame(frame)
+  }
+  shownLoad=end
+  showProgress(end)
+ }
+ rolling=false
+ if(shownLoad===100)finishLoad()
 }
 function progress(percent){
- if(percent<=targetLoad)return
- targetLoad=Math.min(100,percent)
- if(loadingFrame)return
- lastTick=performance.now()
- loadingFrame=true
- requestAnimationFrame(advanceLoad)
+ const next=Math.min(100,Math.floor(percent))
+ if(next<=targetLoad)return
+ targetLoad=next
+ if(!rolling)advanceLoad()
 }
 const paintStep=percent=>{
  progress(percent)

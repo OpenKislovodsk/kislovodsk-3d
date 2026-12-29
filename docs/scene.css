@@ -1725,7 +1725,8 @@ body:has(#tourPlayer:not([hidden])) :is(#cameraPad,#tags,#infoPins){display:none
 /* Photo and outline lettering share the measured loading progress. */
 #cityLoad{padding:0;justify-content:center;isolation:isolate}
 #cityLoad:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 62%,#091925b8);pointer-events:none}
-#cityLoad .loadTitle{position:relative;width:94%;height:auto;overflow:visible;
+/* The SVG viewBox starts at the ink, excluding the font side bearings. */
+#cityLoad .loadTitle{position:absolute;top:4vw;left:4vw;width:92vw;height:auto;overflow:visible;
  font:1000 168px Arial,sans-serif;letter-spacing:-.03em;fill:none;stroke:#808080;stroke-width:1px;stroke-linejoin:round}
 .loadTitle text,.loadTitle tspan{vector-effect:non-scaling-stroke}
 .loadTitle .neon{stroke:#ceffe1;filter:drop-shadow(0 0 1px #effff5) drop-shadow(0 0 4px #21f590) drop-shadow(0 0 10px #00bd68)}
