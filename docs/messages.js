@@ -1321,10 +1321,10 @@ export const messages=new Map([
   "Realistic colours adjust the terrain by season. Roof colours for 2,625 original buildings and some new ones are estimated from a 10 m Sentinel-2 image dated 22 October 2025. Other buildings use a local palette. Plaza roofs are based on photographs. In schematic mode, roof colours indicate building type.",
   "“真实色彩”模式按季节调整地形颜色。原地图的 2,625 个屋顶和部分新增建筑的颜色参考 2025 年 10 月 22 日拍摄的 10 米分辨率 Sentinel-2 影像。其他建筑采用当地配色，普拉扎的屋顶参考照片建模。示意模式下，屋顶颜色表示建筑类型。",
   "Gerçek renkler modunda arazi mevsime göre renklendirilir. Orijinal haritadaki 2.625 çatının ve bazı yeni binaların renkleri 22 Ekim 2025 tarihli, 10 m çözünürlüklü Sentinel-2 görüntüsünden tahmin edildi. Diğer binalarda bölgesel renkler kullanıldı. Plaza'nın çatıları fotoğraflardan modellendi. Şematik modda çatı rengi bina türünü gösterir."]],
- ["Направление теней зависит от координат города и выбранного времени. Для лета расчёт выполнен на 15 июля, для зимы — на 15 января. Облака, положение Луны, трафик, озеленение, освещение и цвета улиц и фасадов условны.",[
-  "Shadow direction depends on the city's coordinates and the selected time. Summer uses 15 July and winter uses 15 January. Clouds, Moon position, traffic, vegetation, lighting and street and façade colours are illustrative.",
-  "阴影方向取决于城市坐标和所选时间。夏季以 7 月 15 日为基准，冬季以 1 月 15 日为基准。云层、月亮位置、交通、植被、照明和街道及立面颜色仅作示意。",
-  "Gölge yönü şehrin koordinatlarına ve seçilen saate bağlıdır. Yaz için 15 Temmuz, kış için 15 Ocak esas alınır. Bulutlar, Ay'ın konumu, trafik, bitki örtüsü, aydınlatma ve sokak ve cephe renkleri temsili olarak gösterilir."]],
+ ["Нажмите [ или ] (Х или Ъ), чтобы перевести время на час назад или вперёд. Положение Солнца и Луны, фаза Луны и направление теней рассчитаны для Кисловодска на 15 января, апреля, июля или октября текущего года. Луна видна, когда она над горизонтом. Облака, трафик, озеленение и цвета улиц и фасадов условны.",[
+  "Press [ to go back one hour or ] to go forward one hour. The Sun, Moon, lunar phase and shadows are calculated for Kislovodsk on 15 January, April, July or October of the current year. The Moon is visible above the horizon. Clouds, traffic, vegetation and street and façade colours are illustrative.",
+  "按 [ 将时间调早一小时，按 ] 调晚一小时。太阳和月亮的位置、月相和阴影方向以当年 1 月、4 月、7 月或 10 月 15 日的基斯洛沃茨克为准。月亮升到地平线上方时可见。云层、交通、植被、街道和建筑外墙颜色仅作示意。",
+  "Saati bir saat geri almak için [ tuşuna, ileri almak için ] tuşuna basın. Güneş ve Ay’ın konumları, Ay’ın evresi ve gölge yönleri Kislovodsk için bu yılın 15 Ocak, 15 Nisan, 15 Temmuz veya 15 Ekim tarihlerine göre hesaplanır. Ay ufkun üzerindeyken görünür. Bulutlar, trafik, bitki örtüsü, sokak ve cephe renkleri temsilidir."]],
  ["Перетаскивайте карту мышью или пальцем. Масштаб меняется колёсиком или двумя пальцами. Север вверху.",[
   "Drag with a mouse or finger. Zoom with the wheel or pinch with two fingers. North is up.",
   "用鼠标或手指拖动地图。使用滚轮或双指捏合缩放。上方为北。",

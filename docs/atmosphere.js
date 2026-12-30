@@ -90,11 +90,24 @@ export function atmosphere(scene){
     vec2 st=d.xz/(.39+h)*102.;
     float star=smoothstep(.987,1.,hash(floor(st)))*(1.-smoothstep(.012,.19,length(fract(st)-.5)));
     float md=distance(d,moonDir);
-    float glowMoon=.32*exp(-md*18.)+.31*exp(-md*53.);
     float disc=1.-smoothstep(.0175,.0195,md);
-    float marks=field(vec2(dot(d,normalize(cross(moonDir,vec3(0,1,0)))),d.y)*164.);
-    vec3 lunar=vec3(.65,.801,1.)*glowMoon+vec3(.76,.77,.71)*(.47+.57*marks)*disc;
-    sky+=(1.-daylight)*(1.-twilight)*(lunar*(1.-.49*cloud)+star*.87*(1.-cloud));
+    float dark=(1.-daylight)*(1.-twilight);
+    sky+=dark*star*.87*(1.-cloud)*(1.-disc);
+    // The projected sun vector sets the tilt of the terminator, including
+    // above the daytime horizon. Below it there is no lunar disc or halo.
+    if(moonDir.y>-.0195){
+     float fraction=.5-.5*dot(sunDir,moonDir);
+     float halo=(.32*exp(-md*18.)+.31*exp(-md*53.))*fraction*dark;
+     vec3 lunar=vec3(.65,.801,1.)*halo;
+     if(disc>0.){
+      vec3 offset=(d-moonDir*dot(d,moonDir))/.0185;
+      vec3 normal=offset-moonDir*sqrt(max(0.,1.-dot(offset,offset)));
+      float sunlight=smoothstep(-.032,.08,dot(normal,sunDir));
+      float marks=field(vec2(dot(d,normalize(cross(moonDir,vec3(0,1,0)))),d.y)*164.);
+      lunar+=vec3(.82,.85,.86)*(.53+.56*marks)*disc*(sunlight+.036*dark);
+     }
+     sky+=lunar*(1.-.84*cloud)*(1.-.67*daylight)*smoothstep(-.0195,.008,moonDir.y)*smoothstep(-.012,.003,d.y);
+    }
     sky+=(hash(gl_FragCoord.xy)-.5)/255.;
     gl_FragColor=vec4(sky,1.);
    }`

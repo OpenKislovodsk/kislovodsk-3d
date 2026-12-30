@@ -4,7 +4,7 @@ import * as T from './three.module.min.js'
 // Ray coordinates are east, up, south. Work in Earth radii to avoid far-plane clipping.
 export function horizon(scene,camera,refresh,imagery,defer=false){
  const spin=new T.Quaternion(),view=new T.Quaternion(),matrix=new T.Matrix4()
- const uniforms={solar:{value:new T.Vector3()},wind:{value:0},globe:{value:new T.Matrix3()},...imagery,inv:{value:camera.projectionMatrixInverse},basis:{value:camera.matrixWorld},sunlight:{value:1}}
+ const uniforms={solar:{value:new T.Vector3()},moonDir:{value:new T.Vector3()},wind:{value:0},globe:{value:new T.Matrix3()},...imagery,inv:{value:camera.projectionMatrixInverse},basis:{value:camera.matrixWorld},sunlight:{value:1}}
  // Seed once, so the sky and both cloud layers remain stable between frames.
  let seed=34197
  const bytes=new Uint8Array(256*256)
@@ -46,7 +46,7 @@ export function horizon(scene,camera,refresh,imagery,defer=false){
    uniform float regionReady;
    uniform float sunlight,wind;
    uniform mat3 globe;
-   uniform vec3 solar;
+   uniform vec3 solar,moonDir;
    varying vec3 direction;
    uniform sampler2D noiseMap;
    // Fixed celestial coordinates keep stars in place during turns.
@@ -87,16 +87,18 @@ export function horizon(scene,camera,refresh,imagery,defer=false){
     sky+=stars(p,91.,.29,pixel)*(.31+milky*.7);
     sky+=stars(p+3.,36.,.17,pixel)*1.25;
     sky+=stars(p-5.,17.,.12,pixel*1.52)*2.;
-    // A small distant waxing moon, shaded across the terminator.
-    vec3 moon=normalize(vec3(.424,-1.,.21));
-    vec3 right=normalize(cross(moon,vec3(0.,0.,1.)));
+    // Globe rotation puts the viewer's ray into the same frame as the city sky.
+    ray=globe*ray;
+    sky+=vec3(1.,.92,.76)*smoothstep(.99965,.99999,dot(ray,solar));
+    vec3 moon=moonDir;
+    vec3 right=normalize(cross(moon,vec3(0.,1.,0.)));
     vec2 uv=vec2(dot(ray,right),dot(ray,cross(right,moon)))/.016;
     float r=length(uv);
     if(dot(ray,moon)>.99){
-     sky+=vec3(.017,.026,.043)*exp(-r*.85);
+     sky+=vec3(.017,.026,.043)*exp(-r*.85)*(.5-.5*dot(moon,solar));
      if(r<1.12){
-      vec3 normal=vec3(uv,sqrt(max(0.,1.-r*r)));
-      float moonSun=max(0.,dot(normal,normalize(vec3(.73,.38,.54))));
+      vec3 normal=uv.x*right+uv.y*cross(right,moon)-moon*sqrt(max(0.,1.-r*r));
+      float moonSun=max(0.,dot(normal,solar));
       float maria=smoothstep(.35,.68,field48(uv*3.4+11.));
       vec3 lunar=vec3(.94,.955,1.)*(.032+moonSun*(.93-.4*maria));
       sky=mix(sky,lunar,1.-smoothstep(.935,1.04,r));
@@ -216,9 +218,10 @@ export function horizon(scene,camera,refresh,imagery,defer=false){
  const turn=new T.Quaternion(),coastAxis=new T.Vector3()
  let rate=0,last=0
  update.brake=()=>{rate=0}
- update.tick=(t,solar,night)=>{
+ update.tick=(t,solar,moon,night)=>{
   uniforms.wind.value=t*.001
   uniforms.solar.value.copy(solar).normalize()
+  uniforms.moonDir.value.copy(moon).normalize()
   uniforms.sunlight.value=1-.86*night
   if(!rate||t<=last)return
   const dt=(t-last)*.001,decay=Math.exp(-dt/1.16)
