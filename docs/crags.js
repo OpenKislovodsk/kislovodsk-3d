@@ -1,6 +1,6 @@
 import * as T from './three.module.min.js'
 import {reliefNoise} from './relief-noise.js?v=206'
-import {roadAt} from './jily.js?v=35'
+import {roadAt} from './jily.js?v=37'
 
 const {cos,sin,hypot,floor,fround,PI}=Math
 const {smoothstep}=T.MathUtils
@@ -179,7 +179,7 @@ const cliffDetail=`
 export function rockMaterial(coverage,imagery){
  const material=new T.MeshLambertMaterial({vertexColors:true})
  // Static outcrops and the camera-relative beds need distinct shader programs.
- material.customProgramCacheKey=()=>imagery?'textured-beds':coverage?'moving-beds':'fixed-rock'
+ material.customProgramCacheKey=()=>imagery?(coverage?'textured-beds':'textured-rock'):coverage?'moving-beds':'fixed-rock'
  material.onBeforeCompile=shader=>{
   shader.uniforms.rockNoise=imagery?.landGrain??{value:reliefNoise()}
   if(imagery){
@@ -224,13 +224,14 @@ export function rockMaterial(coverage,imagery){
    ${imagery?`
    if(cliffReady>=1.&&detailReady>=1.){
     vec3 faceNormal=inverseTransformDirection(normal,viewMatrix);
-    vec3 projection=normalize(mix(bedNormal,faceNormal,.17+.33*upper));
+    vec3 projection=${coverage?'normalize(mix(bedNormal,faceNormal,.17+.33*upper))':'faceNormal'};
     vec3 rock=bedSurface(rockPoint,projection,length(vViewPosition));
     // Preserve the occlusion painted into the creases of each profile.
     // The cool, bright instance tint denotes exposed patches of snow.
-    float snowCover=smoothstep(.34,.7,diffuseColor.b);
+    float snowCover=${coverage?'smoothstep(.34,.7,diffuseColor.b)':'0.'};
     vec3 incident=(reflectedLight.indirectDiffuse+reflectedLight.directDiffuse)/max(diffuseColor.rgb,vec3(.032));
     vec3 stoneLight=rock*incident*clamp(.52+2.*diffuseColor.g,.64,1.13);
+    ${coverage?'':'stoneLight*=vec3(1.34,1.23,1.12)*clamp(.7+diffuseColor.g,.74,1.15);'}
     outgoingLight=mix(outgoingLight,stoneLight,(1.-snowCover)*.92);
    }
    `:''}

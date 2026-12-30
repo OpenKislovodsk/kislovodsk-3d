@@ -54,7 +54,9 @@ export function controlFlight(c,dx,dz,yaw,dt,climb,plane,surface,floor,steering=
  const distance=hypot(dx,dz)
  if(!distance){c.avoid=0;return yaw}
  const heading=atan2(-dx,-dz),range=max(55,distance/dt*(plane?3.2:2.8))
- const clearance=plane?42:25
+ // Near the ground a fixed margin would report every direction as blocked and
+ // keep turning the helicopter. Look for terrain rising towards it instead.
+ const clearance=plane?42:clamp(c.y-surface(c.x,c.z)-4,6,25)
  const straight=passage(c,heading,range,clearance,surface)
  let correction=0
  if(straight<range){
@@ -81,7 +83,13 @@ export function controlFlight(c,dx,dz,yaw,dt,climb,plane,surface,floor,steering=
  const steps=Math.ceil(distance/3)
  for(let i=0;i<steps;i++){
   const x=c.x+u*distance/steps,z=c.z+v*distance/steps
-  if(support(floor,x,z,plane)>c.y)break
+  const need=support(floor,x,z,plane)
+  if(need>c.y){
+   // A helicopter held against a roof or a tree climbs over it. Without this
+   // it hangs still at rooftop height until the pilot finds the climb key.
+   if(!plane&&climb>=0)c.y=min(top,need,c.y+14*dt)
+   if(need>c.y)break
+  }
   c.x=x;c.z=z
  }
  return yaw+correction

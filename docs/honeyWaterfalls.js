@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js'
-import {channelDistance} from './honeyTerrain.js?v=1'
+import {channelDistance} from './honeyTerrain.js?v=21200'
 
 // The larger falls are located by surveyed points. The two minor drops on
 // the same channels are placed approximately using photographs of each reach.

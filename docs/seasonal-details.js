@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js'
-import {kit,traveller} from './travellers.js?v=270'
+import {kit,traveller} from './travellers.js?v=2129'
 
 const {abs,cos,sin,hypot,PI,floor}=Math
 const random=n=>{const x=sin(n*12.9898+78.233)*43758.5453;return x-floor(x)}

@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js'
-import {terrainSurface} from './clearance.js?v=116'
+import {terrainSurface} from './clearance.js?v=2125'
 
 const {PI,atan2,cos,sin,hypot,max,min,round}=Math
 const white='#f9f7ed',cream='#f4e6ce',gold='#b28c4e',iron='#393739'
@@ -108,10 +108,10 @@ function narzanEntrance(f,height){
  const r=4.86,n=14,d=depth+4
  for(let i=0;i<n;i++){
   const a=PI*(i+.5)/n,u=r*cos(a),y=4.86+r*sin(a)
-  f.box(u,y,d/2,r*PI/n+.03,.065,d,'#88b4c3',0,a+PI/2)
   f.box(r*cos(a-PI/(2*n)),4.86+r*sin(a-PI/(2*n)),d/2,.14,.15,d,gold,0,a+PI/2)
   for(let j=0;j<=10;j++)f.box(u,y,d*j/10,r*PI/n+.1,.16,.13,gold,0,a+PI/2)
  }
+ peacock(f,d)
  const heart=f.frame(-7,landing+.12,depth+2)
  for(const side of [-1,1]){
   heart.part('orb',side*.48,1.79,0,1.2,1.17,.37,'#c72832')
@@ -119,6 +119,55 @@ function narzanEntrance(f,height){
  }
  heart.box(0,.34,0,.16,.84,.16,iron)
  clock(f,16.8)
+}
+
+// The open fan before the porch: horseshoe ribs shrink towards the doors.
+const fan={span:1.32*PI,n:18,rings:9}
+const fanPoint=(depth,i,k)=>{
+ const a=PI/2-fan.span/2+i*fan.span/fan.n,r=6.3-k*.17
+ return [r*cos(a),6.7+r*sin(a)-k*.06,depth+1.1-k*1.15]
+}
+// Стёкла между рёбрами веера и свода. Отдельная прозрачная сетка, рёбра остаются в общей отрисовке.
+export function canopyGlass(f,depth){
+ const points=[]
+ const pane=(a,b,c,d)=>{for(const p of [a,b,c,a,c,d])points.push(...f.world(...p))}
+ for(let k=0;k<fan.rings-1;k++)for(let i=0;i<fan.n;i++)
+  pane(fanPoint(depth,i,k),fanPoint(depth,i+1,k),fanPoint(depth,i+1,k+1),fanPoint(depth,i,k+1))
+ // Свод продолжает веер до витража над дверями.
+ const end=depth+1.1-(fan.rings-1)*1.15,n=14,r=4.92
+ const arc=(i,z)=>[r*cos(PI*i/n),4.86+r*sin(PI*i/n),z]
+ for(let j=0;j<8;j++)for(let i=0;i<n;i++){
+  const a=.3+(end-.3)*j/8,b=.3+(end-.3)*(j+1)/8
+  pane(arc(i,a),arc(i+1,a),arc(i+1,b),arc(i,b))
+ }
+ return new Float32Array(points)
+}
+let canopy=null
+function peacock(f,depth){
+ const {n,rings}=fan,at=(i,k)=>fanPoint(depth,i,k)
+ canopy=[f,depth]
+ for(let k=0;k<rings;k++)for(let i=0;i<n;i++){
+  f.rod(...at(i,k),...at(i+1,k),k?.13:.32,k?gold:'#cdbb8c')
+  if(k<rings-1)f.rod(...at(i,k),...at(i,k+1),.11,'#c8b27a')
+ }
+ for(let k=0;k<rings-1;k++)f.rod(...at(n,k),...at(n,k+1),.11,'#c8b27a')
+ for(const s of [-1,1]){
+  f.rod(s*4.9,-.9,depth+1.1,s*4.9,3.1,depth+1.1,.34,'#cdbb8c')
+  f.rod(s*5.2,2.9,depth+1.1,-s*5.2,5.6,depth-6,.1,gold)
+ }
+ f.rod(-5.3,3.2,depth+1.1,5.3,3.2,depth+1.1,.2,'#cdbb8c')
+ f.cyl(0,4.9,depth-3,.5,.5,'#fff3cf')
+}
+// Blue glazed attic with a raking roof line; the peak stands at the front.
+function prow(f,l,y,peak){
+ const n=round(l/1.7),w=l/n
+ for(let i=0;i<n;i++){
+  const t=(i+.5)/n,k=peak>0?t:1-t,h=.5+k*3.3,x=(t-.5)*l
+  f.box(x,y+h/2,-.5,w+.01,h,1,i%2?'#4f7f98':'#5f90a8',0,0,1)
+  f.box(x-w/2,y+h/2,.03,.07,h,.09,'#8a7d55')
+  for(let j=1;j<h/1.1;j++)f.box(x,y+j*1.1,.03,w,.06,.08,'#8a7d55')
+  f.part('box',x,y+h+.05,-.5,w*1.05,.1,1.3,'#3b4348',0,(peak>0?1:-1)*atan2(3.3,l))
+ }
 }
 
 function narzan(art,b,base,height){
@@ -132,7 +181,19 @@ function narzan(art,b,base,height){
   const wing=i===20||i===22
   if(wing){
    glazing(f,0,18.6,.09,l,2.8,round(l/1.6),2,gold)
+   // The end closer to the fountain carries the peak.
+   const [,,za]=f.world(-l/2,0,0),[,,zb]=f.world(l/2,0,0)
+   prow(f,l,20.3,zb>za?1:-1)
+   for(let i=0;i<round(l/1.4);i++)f.part('box',(i+.5)*1.4-l/2,16.2,1.5,.1,.12,2.6,white,0,0,0,.5)
    f.box(0,17.08,.23,l,.26,.5,white)
+  }
+  if(i===19||i===23){
+   // Penthouse glazing returns across half of the end wall.
+   const inner=i===19?-1:1,span=l*.55
+   f.box(inner*(l-span)/2,22.1,-.6,span,3.6,1,'#5788a0',0,0,1)
+   for(let k=0;k<=6;k++)f.box(inner*(l-span)/2+(k/6-.5)*span,22.1,-.05,.08,3.6,.1,'#8a7d55')
+   f.box(inner*(l-span)/2,24,-.6,span+.5,.14,1.7,'#3b4348')
+   f.box(0,1.9,.3,l,2.3,.5,'#c9a67c')
   }
   const n=max(1,round(l/3.8)),w=l/n
   for(let j=0;j<n;j++){
@@ -433,7 +494,22 @@ export function electronicsNarzanWater(scene,height,art){
  const stream=new T.Points(g,new T.PointsMaterial({color:0xe3ffff,size:.14,transparent:true,opacity:.86,depthWrite:false}))
  stream.position.set(x,y+1,z)
  scene.add(stream)
+ // Фасад строится позже фонтана, поэтому стекло появляется, как только известен вход.
+ let glazed=false
+ const glaze=()=>{
+  if(glazed||!canopy)return
+  glazed=true
+  const shell=new T.BufferGeometry()
+  shell.setAttribute('position',new T.BufferAttribute(canopyGlass(...canopy),3))
+  shell.computeVertexNormals()
+  const pane=new T.Mesh(shell,new T.MeshPhongMaterial({color:0x8fc3d8,specular:0xffffff,shininess:90,
+   transparent:true,opacity:.48,side:T.DoubleSide,depthWrite:false}))
+  pane.name='Остекление «Целебного Нарзана»'
+  scene.add(pane)
+ }
+ glaze()
  return (t,winter)=>{
+  glaze()
   stream.visible=!winter
   if(winter)return
   let i=0

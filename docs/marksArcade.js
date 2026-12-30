@@ -84,27 +84,41 @@ function canopy(p,w){
   p.part('orb',x,2.84,1.51,w/5-.035,.44,.1,cloth)
  }
 }
-function crest(p,w,corner){
- const span=w*.45
- p.box(0,5.37,.04,w,.95,.24,oxide)
- p.box(0,5.94,.04,w+.12,.19,.51,plaster)
- for(const side of [-1,1]){
-  const u=side*span
-  p.rod(u,5.98,.1,0,6.51,.1,.2,plaster)
-  p.rod(u,6.09,.1,0,6.62,.1,.12,copper)
-  for(let i=0;i<5;i++){
-   const x=side*(.44+i*.19)
-   p.part('orb',x,5.4+i*.027,.23,.32,.17,.12,plaster,0,side*.52)
-   p.part('orb',x,5.34-i*.02,.22,.3,.17,.12,plaster,0,-side*.45)
-  }
- }
- p.part('cyl',0,5.45,.18,.84,.14,.84,plaster,0,0,0,PI/2)
- p.part('cyl',0,5.45,.26,.62,.04,.62,oxide,0,0,0,PI/2)
+// Белый лепной цветок с листьями по сторонам.
+function rosette(p,y,r){
  for(let i=0;i<8;i++){
   const a=i*PI/4
-  p.part('orb',.15*cos(a),5.45+.15*sin(a),.31,.25,.1,.09,plaster,0,a)
+  p.part('orb',r*.62*cos(a),y+r*.62*sin(a),.3,r*.9,r*.36,.14,plaster,0,a)
  }
- if(corner)p.sign(0,4.43,.24,w-.86,.55,'ЦЕНТРАЛЬНЫЙ','#462821',plaster,true)
+ p.part('orb',0,y,.36,r*.55,r*.55,.16,'#fffaf0')
+ for(const s of [-1,1])for(let i=0;i<4;i++){
+  p.part('orb',s*r*(1.35+i*.42),y-r*.35+i*.02,.27,r*.62,r*.24,.12,plaster,0,s*(.5-i*.25))
+  if(i<3)p.part('orb',s*r*(1.25+i*.4),y+r*.12-i*.08,.27,r*.5,r*.2,.12,plaster,0,-s*.5)
+ }
+}
+// Аттик над углом и крайними окнами. На углу он выше, с плечами и полукругом.
+function crest(p,w,corner){
+ const h=corner?2.35:1.75,y=5
+ p.box(0,y+h/2,-.05,w,h,.42,oxide)
+ for(const s of [-1,1]){
+  p.box(s*(w/2-.17),y+h/2,.08,.34,h,.42,plaster)
+  p.box(s*(w/2-.17),y+h+.14,.08,.56,.26,.62,plaster)
+  p.box(s*(w/2-.17),y+h+.3,.08,.46,.1,.52,copper)
+  p.rod(s*(w/2-.34),y+h-.12,.16,s*w*.2,y+h+.42,.16,.2,plaster)
+ }
+ const r=w*.2
+ for(let j=0;j<5;j++)p.box(0,y+h-.05+j*.13,-.05,2*r*Math.sqrt(1-(j/5)**2)+.1,.14,.4,oxide)
+ for(let j=0;j<8;j++){
+  const a=PI*j/8,b=a+PI/8
+  p.rod(r*cos(a),y+h+.42+.42*sin(a),.16,r*cos(b),y+h+.42+.42*sin(b),.16,.2,plaster)
+  p.rod(r*cos(a),y+h+.53+.42*sin(a),.12,r*cos(b),y+h+.53+.42*sin(b),.12,.1,copper)
+ }
+ p.box(0,y+.12,.2,w-.1,.16,.3,plaster)
+ rosette(p,y+h*.56,corner?.66:.46)
+ if(corner){
+  p.box(0,4.45,.2,w-.3,.86,.14,plaster)
+  p.sign(0,4.43,.29,w-.5,.62,'ЦЕНТРАЛЬНЫЙ','#4a3029',plaster,true)
+ }
 }
 function central(art,height){
  art.identify(grocery)
@@ -123,14 +137,20 @@ function central(art,height){
   art.level('public',880)
   for(let i=0;i<count;i++){
    const p=face.frame((i+.5-count/2)*w,0,0),entry=i===door,gate=i===arch
-   const width=w-.85
-   p.box(0,1.78,.045,width,2.93,.12,entry?'#45342a':'#44332b')
-   p.box(0,1.77,.12,width-.23,2.79,.06,entry?'#302720':'#3d4d4f',0,0,entry?0:1)
+   const width=entry||gate?w-.85:Math.min(w-.85,w*.5),low=entry||gate?0:.62
+   p.box(0,1.78+low/2,.045,width,2.93-low,.12,entry?'#45342a':'#44332b')
+   p.box(0,1.77+low/2,.12,width-.23,2.79-low,.06,entry?'#302720':'#3d4d4f',0,0,entry?0:1)
+   if(!entry&&!gate){
+    // Кремовые шторы за стеклом, белая рама и красный цоколь.
+    for(const s of [-1,1])p.box(s*width*.36,1.95,.16,width*.16,2.2,.03,'#e6d4ab',0,0,1)
+    p.box(0,.38,.1,width+.5,.72,.12,oxide)
+    for(const s of [-1,1])p.box(s*(width/2+.3),1.9,.1,.24,3,.16,'#b7462f')
+   }else if(entry)for(let j=0;j<16;j++)p.box(0,.5+j*.17,.16,width-.3,.03,.05,'#5b4a3a')
    for(const k of [-1,1]){
     const x=k*width/2
-    p.box(x,1.81,.15,.16,3.03,.19,plaster)
-    p.box(x*.55,1.81,.17,.052,2.78,.1,'#725742')
-    for(let j=0;j<5;j++)p.box(k*(w/2-.2),1.32+j*.49,.14,.4,.29,.24,plaster)
+    p.box(x,1.81+low/2,.15,.16,3.03-low,.19,plaster)
+    p.box(x*.42,1.81+low/2,.17,.052,2.78-low,.1,'#725742')
+    for(let j=0;j<6;j++)p.box(k*(w/2-.24),.95+j*.47,.14,.48,.24,.26,plaster)
     p.box(k*(w/2-.2),5.3,0,.36,.66,.42,plaster)
     p.box(k*(w/2-.2),5.65,0,.52,.16,.55,copper)
    }
@@ -139,7 +159,7 @@ function central(art,height){
     p.box(0,1.62,.19,.075,2.77,.09,'#664634')
     for(const s of [-1,1])p.box(s*.14,1.36,.25,.05,.51,.09,'#ccad71')
    }else{
-    p.box(0,.34,.19,width+.24,.14,.38,plaster)
+    p.box(0,.8,.19,width+.34,.14,.38,plaster)
     p.box(0,2.66,.2,width,.075,.08,'#765332')
    }
    if(gate){
@@ -149,7 +169,8 @@ function central(art,height){
     }
     for(const k of [-1,0,1])p.cyl(k*.63,5.46,.21,.22,.91,plaster)
     for(const k of [-1,1])p.rod(k*1.25,5.9,.24,0,6.36,.24,.15,plaster)
-   }else canopy(p,width+.14)
+   }else canopy(p,width+.5)
+   if(entry)canopy(p,width+.3)
    if(entry||count===1)crest(p,w,entry)
    if(i===0&&count===3||i===count-1&&count===6)crest(p,w,false)
    if(!entry&&!gate&&count>1)for(const k of [-1,1])p.cyl(k*(w/2-.62),4.4,.14,.25,.09,plaster)

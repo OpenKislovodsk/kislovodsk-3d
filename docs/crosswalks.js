@@ -1,11 +1,13 @@
 import {entrySurface} from './podkumok.js?v=2'
+import {flattenBuckets} from './sparse-grid.js?v=2125'
 const {abs,sin,cos,hypot,min,max,floor,ceil,atan2,PI}=Math
 const tile=32,key=(i,j)=>i*2048+j
 
 // Index road surfaces once. Ordinary walking routes are split at the curb,
 // including the places where a side street interrupts a pavement.
 export function carriageway(map,margin=.6,minWidth=3.5){
- const grid=new Map()
+ // Six numbers for each road segment. The buckets hold segment numbers.
+ const grid=new Map(),data=[]
  // The links north of Chapaeva are two halves of a single road.
  // A sidewalk inferred on their inside edges would follow the double line.
  const entry=map.r[191]?.[2]
@@ -16,7 +18,8 @@ export function carriageway(map,margin=.6,minWidth=3.5){
    const x=line[j-2],z=line[j-1],dx=line[j]-x,dz=line[j+1]-z
    const l2=dx*dx+dz*dz,r=width/2+margin
    if(!l2)continue
-   const item={x,z,dx,dz,l2,r2:r*r}
+   const item=data.length
+   data.push(x,z,dx,dz,l2,r*r)
    for(let u=floor((min(x,x+dx)-r)/tile);u<=floor((max(x,x+dx)+r)/tile);u++)
     for(let v=floor((min(z,z+dz)-r)/tile);v<=floor((max(z,z+dz)+r)/tile);v++){
      const k=key(u,v)
@@ -25,12 +28,15 @@ export function carriageway(map,margin=.6,minWidth=3.5){
     }
   }
  }
+ const segments=new Float64Array(data)
+ const flat=flattenBuckets(grid)
  return (u,v)=>{
-  const list=grid.get(key(floor(u/tile),floor(v/tile)))
-  if(!list)return false
-  for(const a of list){
-   const t=max(0,min(1,((u-a.x)*a.dx+(v-a.z)*a.dz)/a.l2))
-   if((u-a.x-t*a.dx)**2+(v-a.z-t*a.dz)**2<a.r2)return true
+  const bucket=grid.get(key(floor(u/tile),floor(v/tile)))
+  if(bucket===undefined)return false
+  for(let i=flat.starts[bucket];i<flat.starts[bucket+1];i++){
+   const a=flat.items[i],x=segments[a],z=segments[a+1],dx=segments[a+2],dz=segments[a+3]
+   const t=max(0,min(1,((u-x)*dx+(v-z)*dz)/segments[a+4]))
+   if((u-x-t*dx)**2+(v-z-t*dz)**2<segments[a+5])return true
   }
   return false
  }

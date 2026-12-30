@@ -1,4 +1,4 @@
-import {meetsVehicle,vehicleContact,carTop} from './walkTraffic.js?v=371'
+import {meetsVehicle,vehicleContact,carTop} from './walkTraffic.js?v=2129'
 import {base,track,radius} from './truck-chassis.js?v=21117'
 const {abs,min,max,hypot,sin,cos,atan2,exp}=Math
 const clamp=(v,a,b)=>max(a,min(v,b))

@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js'
-import {terrainSurface} from './clearance.js?v=366'
+import {terrainSurface} from './clearance.js?v=2125'
 
 // MiG-15 on the hill above the lake. Local +Z points toward the nose.
 // The support proportions are estimated from the December 2024 photographs.

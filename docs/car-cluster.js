@@ -1,5 +1,5 @@
 import {t,distance} from './language.js?v=11'
-import {datum} from './flight-control.js?v=4'
+import {datum} from './flight-control.js?v=2113'
 
 const start=Math.PI*.76, sweep=Math.PI*1.48
 const angle=(n,max)=>start+sweep*Math.max(0,Math.min(1,n/max))

@@ -97,3 +97,91 @@ test('Both metal eagles wait for a fresh command, wake on the perch and circle o
  assert.ok(flights[1].gliding>flights[0].gliding)
  assert.ok(flights[1].stroke<flights[0].stroke)
 })
+
+test('Small animal meshes have finite vertex data, grounded paws and bounded draw counts',()=>{
+ for(const id of ['dog','cat','squirrel','woodpecker']){
+  const {body}=traveller(id)
+  let meshes=0,triangles=0
+  body.traverse(o=>{
+   if(!o.isMesh)return
+   meshes++
+   const {position,normal,color}=o.geometry.attributes
+   triangles+=position.count/3
+   for(const attr of [position,normal,color]){
+    assert.equal(attr.count,position.count,id)
+    assert.ok(attr.array.every(Number.isFinite),id)
+   }
+  })
+  assert.ok(meshes<=20&&triangles<=25000,id)
+  if(id!=='woodpecker'){
+   const bounds=new T.Box3().setFromObject(body,true)
+   assert.ok(Math.abs(bounds.min.y)<.005,id)
+  }
+ }
+})
+
+test('Woodpecker wing tips flex symmetrically and steer independently of the tail',()=>{
+ const {body,animate}=traveller('woodpecker')
+ const wings=body.children.filter(o=>o.children.some(c=>c.isGroup))
+ assert.equal(wings.length,2)
+ const tips=wings.map(o=>o.children.find(c=>c.isGroup))
+ animate(.23,3,0,1,0,0)
+ assert.ok(Math.abs(tips[0].rotation.z)>.01)
+ assert.equal(tips[0].rotation.z,-tips[1].rotation.z)
+ const flex=tips[0].rotation.z
+ animate(.31,3,.4,1,0,.2)
+ assert.notEqual(tips[0].rotation.z,flex)
+ assert.ok(Math.abs(body.rotation.x-.2)<=.13)
+})
+
+test('Paws and horseshoes plant on the ground without sliding during steady strides',()=>{
+ for(const [id,kph] of [['dog',10],['cat',8],['squirrel',6],['horse',6],['horse',18],['horse',30]]){
+  const {body,animate}=traveller(id),feet=[],horse=id==='horse'
+  body.traverse(o=>{if(o.name==='hoof'||o.name.endsWith('paw'))feet.push(o)})
+  assert.equal(feet.length,4)
+  const dt=1/120,travel=kph/3.6*dt
+  const last=new Map(),planted=new Set()
+  for(let i=0;i<360;i++){
+   animate(dt,0,0,0,travel,kph)
+   body.position.z-=travel
+   if(i<120)continue
+   body.updateMatrixWorld()
+   for(const foot of feet){
+    const v=new T.Vector3(0,horse?-.106:-.037,0).applyMatrix4(foot.matrixWorld)
+    assert.ok(v.y>=-.00001,id)
+    if(v.y>1e-10){last.delete(foot);continue}
+    if(last.has(foot)){
+     assert.ok(Math.abs(last.get(foot)-v.z)<.0001,[id,kph,i,v.y,last.get(foot)-v.z].join(' '))
+     planted.add(foot)
+    }
+    last.set(foot,v.z)
+   }
+  }
+  assert.equal(planted.size,4,id)
+ }
+})
+
+test('Woodpecker folds its wings between bursts then rises into the next arc',()=>{
+ const {body,animate}=traveller('woodpecker')
+ const span=t=>{
+  animate(t,4,0,.5,0,0)
+  return new T.Box3().setFromObject(body,true).getSize(new T.Vector3()).x
+ }
+ assert.ok(span(.7)<span(.215)*.55)
+ assert.ok(span(.215+.86)>.36)
+})
+
+test('Every squirrel tail lock follows the extended pose in a bound',()=>{
+ const {body,animate}=traveller('squirrel')
+ let tail
+ body.traverse(o=>{if(o.morphTargetInfluences)tail=o})
+ for(const attr of ['position','normal']){
+  const target=tail.geometry.morphAttributes[attr][0]
+  assert.equal(target.count,tail.geometry.attributes[attr].count)
+  assert.ok(target.array.every(Number.isFinite))
+ }
+ for(let i=0;i<60;i++)animate(1/60,0,0,0,1.66/60)
+ assert.ok(tail.morphTargetInfluences[0]>.65)
+ for(let i=0;i<60;i++)animate(1/60,0,0,0,0)
+ assert.ok(tail.morphTargetInfluences[0]<.001)
+})

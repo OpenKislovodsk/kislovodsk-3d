@@ -1,7 +1,7 @@
 // Первомайский проспект, 8а. Вогнутая колоннада и терраса.
 // Панорама 2025 года со стороны парковки.
 // https://yandex.com/maps/11062/kislovodsk/?l=stv%2Csta&panorama%5Bpoint%5D=42.714711%2C43.902167&panorama%5Bdirection%5D=138%2C6&panorama%5Bfull%5D=true
-import {terrainSurface} from './clearance.js?v=116'
+import {terrainSurface} from './clearance.js?v=2125'
 const {PI,sin,cos}=Math
 const ivory='#f2f2ea',cream='#d2d8d6',mosaic='#8ba4ad',trim='#606568'
 const glass='#293d48',roof='#858b8c',stone='#90847a',gold='#bc9131'

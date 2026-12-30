@@ -3,7 +3,7 @@
 // https://domophoto.ru/building/400072/
 // https://domophoto.ru/building/400075/
 // https://domophoto.ru/photo/344519/
-import {terrainSurface} from "./clearance.js?v=116"
+import {terrainSurface} from "./clearance.js?v=2125"
 
 export const pobedy157Style={
  11545:{wall:'#d7d7d2',roof:'#777a78',flat:true,floors:9},

@@ -6,7 +6,7 @@ import {parkLane} from './parkLane.js?v=2'
 import {fitnessLane} from './dvushka.js?v=1'
 import {parkClimbLane} from './parkClimb.js?v=1'
 import {valleyLane} from './valleyLane.js?v=2'
-import {sanLane} from './sanTrail.js?v=1'
+import {sanLane} from './sanTrail.js?v=21130'
 
 const base='https://kispark.ru'
 const numbers={'1':'1','2':'2','2a':'2А','2b':'2Б','3':'3'}

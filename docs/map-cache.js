@@ -2,7 +2,7 @@
 // resources from this map's own directory are eligible for offline use.
 const scope=new URL(self.registration.scope)
 const prefix='kislovodsk-map:'+scope.pathname+':'
-const version=prefix+'21123'
+const version=prefix+'21200'
 const extensions=/\.(?:js|css|woff2|webp|png|jpg|svg|ico|json|bin|bin\.gz|glb|glb\.gz|mp3)$/
 const feeds=/^(?:survey-|district-review)/
 function eligible(url){
@@ -18,9 +18,8 @@ self.addEventListener('activate',event=>{
   await self.clients.claim()
  })())
 })
-async function store(cache,request,response){
- if(response.status!==200||response.redirected||/no-store/i.test(response.headers.get('cache-control')||''))return
- await cache.put(request,response)
+function storable(response){
+ return response.status===200&&!response.redirected&&!/no-store/i.test(response.headers.get('cache-control')||'')
 }
 self.addEventListener('fetch',event=>{
  const req=event.request,url=new URL(req.url)
@@ -36,8 +35,8 @@ self.addEventListener('fetch',event=>{
   }
   try{
    const result=await fetch(req)
-   if(cache&&result.ok){
-    writing=store(cache,req,result.clone()).catch(()=>{})
+   if(cache&&storable(result)){
+    writing=cache.put(req,result.clone()).catch(()=>{})
    }
    return result
   }catch(error){
@@ -63,7 +62,9 @@ self.addEventListener('message',event=>{
    if(typeof url!=='string'||!eligible(new URL(url,scope))||await cache.match(url))continue
    try{
     const response=await fetch(url,{cache:'force-cache'})
-    await store(cache,url,response)
+    // A discarded multi-megabyte terrain body can block the next vehicle request.
+    if(storable(response))await cache.put(url,response)
+    else await response.body?.cancel()
    }catch{}
   }
  })())

@@ -1,5 +1,6 @@
-import {inHoneyDetail,honeyDetailStep} from './honeyTerrain.js?v=1'
+import {inHoneyDetail,honeyDetailStep} from './honeyTerrain.js?v=21200'
 import * as T from './three.module.min.js'
+import {sparseGrid} from './sparse-grid.js?v=2125'
 
 // The drawn meshes use triangular faces. On a saddle their surface can
 // rise above the bilinear DEM sample, especially on the coarse outer grid.
@@ -13,7 +14,7 @@ export function terrainSurface(height,x,z,step=20){
 // Sparse 2 m grid of conservative roof and canopy elevations. Tiles are
 // allocated only where geometry exists, not for the entire landscape.
 export function clearance(scene,blocks,plaza,ring,height,decks,viaducts=[],honey,river){
- const roofs=new Map(),crowns=new Map()
+ const roofs=sparseGrid(),crowns=sparseGrid()
  const key=(i,j)=>(i>>5)*65536+(j>>5)
  const offset=(i,j)=>(i&31)+32*(j&31)
  function stamp(map,x,z,r,b,y,footprint){
@@ -21,20 +22,21 @@ export function clearance(scene,blocks,plaza,ring,height,decks,viaducts=[],honey
   for(let i=Math.floor((x-1)/2);i<=(r+1)/2;i++)
    for(let j=Math.floor((z-1)/2);j<=(b+1)/2;j++){
     if(footprint&&!footprint(i*2+1,j*2+1))continue
-    const k=key(i,j),o=offset(i,j)
-    let grid=map.get(k)
-    if(!grid){grid=new Float32Array(1024).fill(-Infinity);map.set(k,grid)}
-    if(grid[o]<y)grid[o]=y
+    map.raise(key(i,j),offset(i,j),y)
    }
  }
  scene.updateMatrixWorld(true)
  const box=new T.Box3(),m=new T.Matrix4(),v=new T.Vector3()
+ let scratch=new Float32Array(16384)
  function instances(obj,resort=false){
   if(!obj.isInstancedMesh)return
   const g=obj.geometry
   if(!g.boundingBox)g.computeBoundingBox()
+  const {peek}=obj.instanceMatrix
+  if(peek&&scratch.length<obj.instanceMatrix.count*16)scratch=new Float32Array(obj.instanceMatrix.count*16)
+  const matrices=peek?peek(scratch.subarray(0,obj.instanceMatrix.count*16)):obj.instanceMatrix.array
   for(let i=0;i<obj.count;i++){
-   obj.getMatrixAt(i,m);m.premultiply(obj.matrixWorld)
+   m.fromArray(matrices,i*16);m.premultiply(obj.matrixWorld)
    box.copy(g.boundingBox).applyMatrix4(m)
    // Long rotated wings used to block large empty triangles of courtyard.
    // Intersect each candidate cell (plus one metre) with the two local axes.
@@ -72,17 +74,20 @@ export function clearance(scene,blocks,plaza,ring,height,decks,viaducts=[],honey
    stamp(roofs,box.min.x,box.min.z,box.max.x,box.max.z,box.max.y)
   }
  })
+ // The city, the roads and the mountain valleys together touch about 80 000
+ // tiles, most of them with a few occupied cells.
+ roofs.pack()
  const surface=(x,z,step)=>terrainSurface(height,x,z,step)
  const ground=(x,z)=>honey?.at(x,z)?.y??decks?.deck(x,z)??surface(x,z,inHoneyDetail(x,z)?honeyDetailStep:20)+.05
  function floorAt(x,z,trees){
   const i=Math.floor(x/2),j=Math.floor(z/2),k=key(i,j),o=offset(i,j)
-  return Math.max(height(x,z)+8,surface(x,z,20)+2.6,surface(x,z,40)+2.6,(roofs.get(k)?.[o]??-Infinity)+2.5,trees?(crowns.get(k)?.[o]??-Infinity)+2.5:-Infinity)
+  return Math.max(height(x,z)+8,surface(x,z,20)+2.6,surface(x,z,40)+2.6,(roofs.get(k,o)??-Infinity)+2.5,trees?(crowns.get(k,o)??-Infinity)+2.5:-Infinity)
  }
  return {
   // Actual obstacle tops, without the safety margins used by aircraft.
   support(x,z,trees=false){
    const i=Math.floor(x/2),j=Math.floor(z/2),k=key(i,j),o=offset(i,j)
-   return Math.max(roofs.get(k)?.[o]??-Infinity,trees?crowns.get(k)?.[o]??-Infinity:-Infinity)
+   return Math.max(roofs.get(k,o)??-Infinity,trees?crowns.get(k,o)??-Infinity:-Infinity)
   },
   reset:()=>crowns.clear(),
   crown(x,z,r,y){stamp(crowns,x-r,z-r,x+r,z+r,y)},
@@ -104,7 +109,7 @@ export function clearance(scene,blocks,plaza,ring,height,decks,viaducts=[],honey
    // carriageway must not close the lane below it.
    if(onRoad)return false
    const i=Math.floor(x/2),j=Math.floor(z/2)
-   return (roofs.get(key(i,j))?.[offset(i,j)]??-Infinity)>surface(x,z,20)+.45
+   return (roofs.get(key(i,j),offset(i,j))??-Infinity)>surface(x,z,20)+.45
   },
   // Map orbit, zoom and restored views can approach a facade from any
   // direction. Blend roof clearance in before the near plane reaches it.
@@ -117,7 +122,7 @@ export function clearance(scene,blocks,plaza,ring,height,decks,viaducts=[],honey
    const ramp=9-6*close
    let y=base
    for(let i=u-5;i<=u+5;i++)for(let j=v-5;j<=v+5;j++){
-    const roof=roofs.get(key(i,j))?.[offset(i,j)]
+    const roof=roofs.get(key(i,j),offset(i,j))
     if(!(roof+margin>y))continue
     const dx=Math.max(0,Math.abs(x-2*i-1)-1),dz=Math.max(0,Math.abs(z-2*j-1)-1)
     const blend=1-T.MathUtils.smoothstep(Math.hypot(dx,dz),1,ramp)

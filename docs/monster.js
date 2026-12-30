@@ -4,7 +4,7 @@ import * as T from './three.module.min.js'
 const {sin,cos,PI:pi,abs}=Math, tau=2*pi, sides=[-1,1], V=T.Vector3
 const lime=0x44f329,green=0x12bc46,ink=0x10111b,steel=0x78838e,
  chrome=0xdde5ee,iron=0x333642,violet=0x8225cb,red=0xff252a
-import {suspension,track,base,radius} from './truck-chassis.js?v=21117'
+import {suspension,track,base,radius} from './truck-chassis.js?v=21130'
 function group(parent,name,x=0,y=0,z=0){
  const g=new T.Group()
  g.name=name

@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js'
-import {lakeLeisure} from './lake-leisure.js?v=1'
+import {lakeLeisure} from './lake-leisure.js?v=2129'
 const {sin,cos,hypot,PI,ceil,min,max}=Math
 export function waterfront(scene,studio,lake){
  const level=-79.55,wood='#d0a47b',rail='#f2d8af',trim='#5c4836'

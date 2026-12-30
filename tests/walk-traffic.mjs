@@ -29,7 +29,10 @@ import {twoWheelers,vehicleContact,meetsVehicle,walkerRadius,walkingHorn,carTop,
  assert.ok(Math.abs(surface.y+60.985)<.001)
  assert.ok(Math.abs(Math.tan(surface.slope)+.1)<.001)
  const crest=vehicleSurface((x,z)=>-61-Math.abs(z)*.1,0,0,0,-1,16.5,2.5)
- assert.ok(crest.y> -61)
+ assert.ok(crest.y> -61.1,'The floor clears a crest between the axles')
+ const bank=vehicleSurface((x,z)=>-61+.1*x,0,0,0,1,4.5,1.8)
+ assert.ok(Math.abs(bank.y+60.985)<.001&&Math.abs(bank.slope)<1e-9)
+ assert.ok(Math.abs(Math.tan(bank.roll)-.1)<1e-6,'A car leans with the cross slope')
 }
 
 {

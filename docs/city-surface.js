@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js'
-import {terrainSurface} from './clearance.js?v=521'
+import {terrainSurface} from './clearance.js?v=2125'
 
 // Use the original survey spacing for the national park and Bashkir loop
 // even outside the moving street texture. Patch borders lie on the 40 m grid.

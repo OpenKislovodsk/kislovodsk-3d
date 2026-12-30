@@ -1,5 +1,5 @@
-import {drone} from './drone.js?v=521'
-import {top} from './flight-control.js?v=5'
+import {drone} from './drone.js?v=2113'
+import {top} from './flight-control.js?v=2113'
 import {MathUtils} from './three.module.min.js'
 
 const {min,max,sin,cos,abs,atan2,hypot,ceil}=Math

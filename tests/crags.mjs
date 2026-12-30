@@ -5,7 +5,7 @@ import {Scene,PerspectiveCamera,Matrix4,Vector3,ShaderLib,Texture,TextureLoader}
 import {crags,outcrop,rockMaterial,cliffProjection} from '../docs/crags.js'
 import {mountainTerrain} from '../docs/jilyTerrain.js'
 import {resortTerrain} from '../docs/resort-terrain.js'
-import {roadAt,indexRoad} from '../docs/jily.js?v=35'
+import {roadAt,indexRoad} from '../docs/jily.js?v=37'
 import {bermamytLine} from '../docs/bermamyt-road.js'
 
 test('The broken profiles are distinct, repeatable and closed along every seam',()=>{

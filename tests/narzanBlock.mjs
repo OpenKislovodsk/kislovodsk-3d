@@ -49,6 +49,6 @@ const art=studio(null,{
 })
 narzanBlock(art,height)
 galleryCourt(art,height)
-for(const label of ['НАРЗАНЪ','ГРАНД-ОТЕЛЬ','Весна','МУЗЕЙ ВОСКОВЫХ ФИГУР','ВЫСТАВОЧНЫЙ ЗАЛ'])assert.ok(signs.includes(label))
+for(const label of ['НАРЗАНЪ','ТОРГОВАЯ ГАЛЕРЕЯ','Весна','МУЗЕЙ ВОСКОВЫХ ФИГУР','ВЫСТАВОЧНЫЙ ЗАЛ'])assert.ok(signs.includes(label))
 assert.equal(signs.filter(s=>['ОБЩИЙ','СУЛЬФАТНЫЙ','ДОЛОМИТНЫЙ'].includes(s)).length,6)
 console.log('Narzan block:',parts,'parts, six taps, clear approaches and original links')

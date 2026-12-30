@@ -1,4 +1,4 @@
-import {inMap} from './jily.js?v=35'
+import {inMap} from './jily.js?v=37'
 
 const maxXML=4*1024*1024
 const maxPoints=50000

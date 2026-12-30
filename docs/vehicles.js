@@ -1,15 +1,16 @@
-import {crumpleShader} from './vehicle-impact.js?v=21123'
-import {readAsset} from './asset-store.js?v=20'
-import {paintIkarus,articulateIkarus,bindIkarusWheels} from './ikarus.js?v=2'
+import {crumpleShader} from './vehicle-impact.js?v=21200'
+import {readAsset} from './asset-store.js?v=2129'
+import {paintIkarus,articulateIkarus,bindIkarusWheels} from './ikarus.js?v=2129'
 import * as T from './three.module.min.js'
-import {serviceBody,services,sedan} from './serviceVehicles.js?v=5'
+import {farFleet} from './vehicle-far.js?v=2129'
+import {serviceBody,services,sedan} from './serviceVehicles.js?v=2129'
 import {detailKamazCab} from './kamaz-cab.js?v=1'
 import {chineseCars,exoticFamily,isChineseCar,yardAssets,yardModels} from './yard-assets.js?v=3'
-import {showcaseNearby,showcaseRadius} from './bus-yard.js?v=351'
-import {installOptics,lensFor} from './vehicle-optics.js?v=4'
-import {cars,garageByKey} from './garage-cars.js?v=3'
-import {tintGlazing,vehicleDetails,vehicleTrim,plateMounts} from './vehicle-details.js?v=381'
-import {animateVehicleWheels,bindVehicleWheels} from './vehicle-wheels.js?v=370'
+import {showcaseNearby,showcaseRadius} from './bus-yard.js?v=2125'
+import {installOptics,lensFor} from './vehicle-optics.js?v=2113'
+import {cars,garageByKey} from './garage-cars.js?v=2129'
+import {markGlazing,tintGlazing,vehicleDetails,vehicleTrim,plateMounts} from './vehicle-details.js?v=2129'
+import {animateVehicleWheels,bindVehicleWheels} from './vehicle-wheels.js?v=2112'
 
 // The traffic GLBs use a single indexed primitive with baked vertex colours.
 // The separate library includes other formats which never enter this loader.
@@ -112,7 +113,10 @@ export function lampPositions(geometry,[name,length,height,width]){
  return result
 }
 
+// Street bodies built by tools/build-traffic-cars.mjs.
+const rebuilt=new Set(['Lada-Priora','Volga-3110','VAZ-2101','Lada-Niva','GAZelle-Next','delivery'])
 const authoredRims=new Set([
+ 'Volga-3110','VAZ-2101','Lada-Niva','minibus','delivery',
  'GAZ-24','GAZ-66','niva',
  'Lada-Priora','Lamborghini_HURACAN_2021_196187b593','GMC_SIERRA_2020_c276c8a322',
  'Ford_BRONCO_2021_858c4407ac','Chevrolet_MALIBU_2022_55aa80115e','Buick_REGAL_2018_f1543a3060',
@@ -136,8 +140,8 @@ export function carLabel(id){
 export function vehicles(parent,mobile,prepareFade){
  const retiring=[],cache=new Map(),pending=new Map(),failed=new Map(),requested=new Map()
  const failureDelay=[1400,5200,15000]
- const budget=mobile?10:24,radius=mobile?76:125
- const details=vehicleDetails(parent)
+ const budget=mobile?10:24,radius=mobile?58:90
+ const details=vehicleDetails(parent),far=farFleet(parent,prepareFade,mobile?48:96)
  const clip=new T.Frustum(),matrix=new T.Matrix4(),bounds=new T.Sphere(new T.Vector3(),3.4)
  const scale=new T.Vector3(),rotation=new T.Euler(0,0,0,'YXZ')
  let list,frame=0,hits=0,keepShowcase=false
@@ -185,7 +189,7 @@ export function vehicles(parent,mobile,prepareFade){
   if(!r.ok)throw Error(path)
   return r
  }
- const ready=get('fleet.json?v=7').then(r=>r.json()).then(data=>{list=data})
+ const ready=get('fleet.json?v=8').then(r=>r.json()).then(data=>{list=data})
   .catch(error=>console.warn('Упрощённые машины',error))
  async function load(model,showcase){
   const [name]=model
@@ -193,14 +197,13 @@ export function vehicles(parent,mobile,prepareFade){
   try{
    const asset=yardAssets[name],spec=asset?null:Object.values(services).find(a=>a[0]===name)
    const garageCar=garageByKey.get(name)
-   const file=garageCar?.file??(asset?'yard/'+asset[1]:spec?sedan:name)
+   const file=garageCar?.file??(asset?'yard/'+asset[1]:name==='taxi'?sedan:name)
    let base=null
-   if(!spec||name==='taxi'||name==='minibus'){
-    try{base=carGeometry(await readAsset(new URL('./cars/'+file+'.glb?v='+(garageCar?.version??12),import.meta.url)))}
-    catch(error){if(name!=='minibus')throw error}
-   }
+   try{base=carGeometry(await readAsset(new URL('./cars/'+file+'.glb?v='+(rebuilt.has(file)?13:garageCar?.version??12),import.meta.url)))}
+   catch(error){if(name!=='minibus'&&name!=='delivery')throw error}
    const geometry=spec?serviceBody(spec,base):name==='KamAZ-54901'?detailKamazCab(base,model[1]):base
    if(name==='Ikarus-280')paintIkarus(geometry)
+   markGlazing(geometry,model)
    const roadCar=isChineseCar(name)
    const surface={vertexColors:true,side:T.DoubleSide}
    const material=roadCar
@@ -251,7 +254,7 @@ export function vehicles(parent,mobile,prepareFade){
   finally{pending.delete(name)}
  }
  function begin(camera){
-  details?.begin()
+  details?.begin();far.begin()
   for(const old of retiring){
    parent.remove(old)
    old.geometry.dispose();old.material.dispose();old.dispose()
@@ -277,24 +280,30 @@ export function vehicles(parent,mobile,prepareFade){
   bounds.radius=length*.55+3
   return clip.intersectsSphere(bounds)
  }
- function draw(car,eye,x,y,z,yaw,slope,alpha,night=0){
+ // The light body stands in for a distant car and for one still loading.
+ function drawFar(model,x,y,z,yaw,slope,roll,alpha,vertical){
+  matrix.makeRotationFromEuler(rotation.set(-slope,yaw,roll,'YXZ')).scale(scale.set(model[1],model[1]*vertical,model[1]))
+  matrix.setPosition(x,y,z)
+  return far.draw(model,matrix,alpha)
+ }
+ function draw(car,eye,x,y,z,yaw,slope,alpha,night=0,lean=0){
   if(!list)return
   const model=modelOf(car)
   const [name,length,height]=model
   bounds.center.set(x,y+height/2,z)
   bounds.radius=Math.max(3.4,length*.55)
   const dist=bounds.center.distanceToSquared(eye)
-  if(dist>350*350||!clip.intersectsSphere(bounds))return
+  if(!clip.intersectsSphere(bounds))return
   const damaged=car.dent!==undefined
-  const roll=car.parked||damaged?car.roll||0:0
+  const roll=car.parked||damaged?car.roll||0:lean
   function registerPick(mesh,index){
    const slot=picks[hits++]??={}
    slot.x=x;slot.y=y;slot.z=z;slot.yaw=yaw;slot.slope=slope;slot.roll=roll
    slot.model=model;slot.rental=car.rental;slot.parked=!!car.parked;slot.mesh=mesh;slot.index=index
   }
-  if(alpha>.2&&!car.inspection&&!damaged)registerPick()
+  if(alpha>.2&&!car.inspection&&!damaged&&dist<350*350)registerPick()
   const modelRadius=car.showcase?showcaseRadius:radius
-  if(dist>modelRadius*modelRadius||(failed.get(name)?.retryAt??0)>Date.now())return
+  if(dist>modelRadius*modelRadius||(failed.get(name)?.retryAt??0)>Date.now())return drawFar(model,x,y,z,yaw,slope,roll,alpha,damaged?car.scale:1)
   // Give priority to the three service silhouettes and moving traffic.
   const closeInspection=car.inspection&&dist<18*18
   const priority=car.tour||car.pose?.ridden?-1:dist*(closeInspection?.018:car.inspection?(yardAssets[name]?.04:.26):car.parked?1.8:(car.bus||car.taxi||car.truck) ? .1 : 1)
@@ -307,11 +316,11 @@ export function vehicles(parent,mobile,prepareFade){
   if(!mesh||mesh.count>=mesh.instanceMatrix.count){
    if(!damaged&&details&&dist<65*65&&!yardAssets[name]){
     const length=car.inspection?model[1]:car.parked?4.38:car.length
-    details.draw(car,x,y,z,yaw,slope,{wheels:[],end:[[-1,.56,-length/2-.018],[1,.56,length/2+.018]]},eye,alpha,name)
+    details.draw(car,x,y,z,yaw,slope,{wheels:[],end:[[-1,.56,-length/2-.018],[1,.56,length/2+.018]]},eye,alpha,name,roll)
    }
-   return
+   return drawFar(model,x,y,z,yaw,slope,roll,alpha,damaged?car.scale:1)
   }
-  if(!damaged&&mesh.userData.trim)details.draw(car,x,y,z,yaw,slope,mesh.userData.trim,eye,alpha,name)
+  if(!damaged&&mesh.userData.trim)details.draw(car,x,y,z,yaw,slope,mesh.userData.trim,eye,alpha,name,roll)
   const damage=mesh.geometry.attributes.carDamage
   if(damaged)damage.setXYZW(mesh.count,car.crush,car.dent,car.xHit,car.zHit)
   else damage.setXYZW(mesh.count,0,0,0,0)
@@ -329,7 +338,7 @@ export function vehicles(parent,mobile,prepareFade){
   return model
  }
  function finish(){
-  details?.finish()
+  details?.finish();far.finish()
   const ranked=[...requested].sort(([,a],[,b])=>a.priority-b.priority)
   const showcase=new Set(ranked.filter(([,request])=>request.showcase).map(([name])=>name))
   if(keepShowcase){
@@ -372,7 +381,7 @@ export function vehicles(parent,mobile,prepareFade){
   const models=[...list.local,...list.city,...list.rare,...Object.values(services),...yardModels,...cars.map(car=>car.spec)]
   return [...new Map(models.map(spec=>[spec[0],spec])).values()]
  }
- return {begin,draw,visible,finish,ready,pick,parkedFootprint,inspectionModels,
+ return {begin,draw,visible,tone:car=>far.tone(modelOf(car)?.[0]),finish,ready,pick,parkedFootprint,inspectionModels,
   bodyHeight:car=>modelOf(car)?.[2]??(car.bus?2.72:car.truck?3.04:1.66)}
 }
 

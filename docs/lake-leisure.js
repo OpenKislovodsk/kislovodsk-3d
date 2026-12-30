@@ -1,6 +1,6 @@
 import * as T from './three.module.min.js'
 import {lakeCinema} from './lake-cinema.js?v=1'
-import {lakePeople} from './lake-people.js?v=1'
+import {lakePeople} from './lake-people.js?v=2129'
 
 const {sin,cos,PI,atan2,hypot}=Math
 const white=0xfffcf2,steel=0x57616b,dark=0x263847

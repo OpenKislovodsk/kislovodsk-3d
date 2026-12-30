@@ -1,5 +1,7 @@
 import * as T from './three.module.min.js'
-import {kit} from './travellers.js?v=270'
+import {kit} from './travellers.js?v=2129'
+import {figure} from './person.js?v=1'
+import {sculpt} from './sculpt.js?v=2721'
 
 const gold=0xffbc24,orange=0xe85520,navy=0x163347,white=0xf8f5e8
 const charcoal=0x232b32,metal=0xb4c7cf,red=0xc93624
@@ -71,6 +73,7 @@ function canopy({root,add}){
 }
 
 function rig({root,add,rod,oval,box,joint}){
+ const {loft,tube}=sculpt({add})
  const brakes=[]
  const up=new T.Vector3(0,1,0)
  function line(a,b,color,radius=.006){
@@ -94,9 +97,10 @@ function rig({root,add,rod,oval,box,joint}){
   }
   const elbow=[side*.39,.19,.036]
   const arm=joint(root,...elbow)
-  rod(root,0x197187,[side*.18,.426,-.026],elbow,.079,.065)
-  rod(arm,0x20778a,[0,0,0],[side*.046,.31,-.12],.065,.048)
-  oval(arm,charcoal,side*.046,.327,-.12,.064,.071,.059)
+  loft(root,0x197187,[[side*.15,.44,-.05,.05,.055],[side*.2,.415,-.03,.06,.066],[side*.3,.3,.006,.053,.058],[...elbow,.047,.05]],18,4)
+  loft(arm,0x20778a,[[0,-.02,.006,.035,.035],[side*.002,.012,-.004,.048,.05],[side*.017,.11,-.043,.046,.049],[side*.042,.27,-.106,.034,.037]],18,4)
+  loft(arm,charcoal,[[side*.041,.255,-.1,.038,.041],[side*.045,.3,-.115,.034,.036],[side*.046,.335,-.12,.041,.032],[side*.046,.365,-.12,.036,.028],[side*.046,.38,-.12,.015,.014]],16,4)
+  for(let i=0;i<4;i++)tube(arm,charcoal,[[side*.046+.03-i*.02,.36,-.105],[side*.046+.03-i*.02,.378,-.135],[side*.046+.03-i*.02,.355,-.158],[side*.046+.03-i*.02,.332,-.15]],.0095,8,6)
   rod(arm,red,[side*.046,.3,-.12],[side*.046,.39,-.12],.018)
   const anchor=[side*.36,1.16,.135],fork=[side*1.56,3.27,.65]
   line(anchor,fork,red,.008)
@@ -112,27 +116,39 @@ export function paraglider(){
  const k=kit(),{root,paint,rod,oval,box}=k
  canopy(k)
  const brakes=rig(k)
- // Harness with back protector, rescue handle and a padded seat.
- oval(root,navy,0,.084,.116,.29,.45,.232)
- oval(root,charcoal,0,-.08,-.02,.293,.18,.316)
- oval(root,0x197187,0,.245,-.071,.216,.324,.144)
- box(root,0x242d38,0,-.094,-.072,.466,.12,.507)
- box(root,gold,0,.211,.337,.292,.055,.018)
+ const {add}=k,{head,neck,loft,tube,bead}=figure(k),suit=0x24394c
+ // Footwear is modelled around x=0 and moved to each side.
+ const boot=(s,...args)=>figure({...k,add:(o,g,c,x,y,z,q)=>add(o,g,c,x+s*.15,y,z,q),rod:(o,c,a,b,r)=>rod(o,c,[a[0]+s*.15,a[1],a[2]],[b[0]+s*.15,b[1],b[2]],r)}).shoe(root,...args)
+ // Pod harness: airbag, side wall, padded seat, reserve and buckled straps.
+ loft(root,navy,[[0,.56,.13,.13,.06],[0,.45,.2,.2,.13],[0,.24,.25,.235,.2],[0,.04,.21,.25,.23],[0,-.13,.08,.245,.17],[0,-.2,-.06,.2,.08]],32,6)
+ loft(root,charcoal,[[0,-.16,.2,.14,.02],[0,-.13,.08,.23,.06],[0,-.115,-.12,.23,.055],[0,-.1,-.3,.2,.045],[0,-.09,-.36,.12,.015]],26,5)
+ tube(root,gold,[[-.225,.3,.3],[-.13,.33,.43],[0,.335,.455],[.13,.33,.43],[.225,.3,.3]],.0095,30,6)
+ tube(root,orange,[[-.24,.05,.26],[-.13,.06,.42],[0,.065,.445],[.13,.06,.42],[.24,.05,.26]],.0095,30,6)
+ loft(root,0x197187,[[0,-.03,.02,.16,.125],[0,.08,.0,.17,.125],[0,.2,-.03,.166,.118],[0,.34,-.055,.19,.12],[0,.43,-.06,.176,.1],[0,.485,-.068,.092,.076],[0,.525,-.075,.075,.07]],30,5)
+ rod(root,0x0f3f4c,[0,.06,-.124],[0,.47,-.142],.005)
  for(const s of [-1,1]){
-  rod(root,charcoal,[s*.132,.474,-.108],[s*.16,.117,-.207],.035)
-  rod(root,charcoal,[s*.16,.117,-.207],[s*.258,.109,-.056],.033)
-  rod(root,navy,[s*.109,.004,-.13],[s*.14,-.171,-.52],.094,.086)
-  rod(root,navy,[s*.14,-.171,-.52],[s*.149,-.57,-.71],.08,.05)
-  oval(root,charcoal,s*.149,-.608,-.782,.085,.084,.17)
-  box(root,0x111b24,s*.149,-.676,-.782,.152,.032,.232)
-  box(root,metal,s*.134,.19,-.214,.066,.043,.02)
+  // Shoulder and chest webbing runs over the jacket into the carabiners.
+  tube(root,charcoal,[[s*.12,.47,.03],[s*.125,.5,-.06],[s*.115,.4,-.172],[s*.13,.24,-.158],[s*.2,.12,-.1]],.0185,20,6)
+  tube(root,charcoal,[[s*.13,.26,-.16],[s*.07,.245,-.176],[0,.24,-.178]],.014,8,6)
+  box(root,metal,s*.05,.243,-.186,.05,.034,.014)
+  tube(root,charcoal,[[s*.262,.13,-.045],[s*.25,.02,-.02],[s*.22,-.09,.0]],.02,10,6)
+  add(root,new T.TorusGeometry(.031,.0085,8,24).scale(.8,1.25,1).rotateY(PI/2),metal,s*.262,.15,-.045)
+  // Seated legs: thigh, knee pad, shin and a boot turned slightly down.
+  loft(root,suit,[[s*.1,-.01,-.02,.09,.1],[s*.112,-.03,-.16,.092,.1],[s*.128,-.07,-.34,.08,.086],[s*.14,-.115,-.5,.066,.07],[s*.142,-.165,-.555,.058,.06]],22,5)
+  loft(root,suit,[[s*.14,-.12,-.545,.045,.045],[s*.142,-.175,-.56,.062,.064],[s*.145,-.3,-.6,.06,.066],[s*.148,-.44,-.665,.048,.053],[s*.15,-.56,-.715,.048,.055]],20,5)
+  bead(root,charcoal,s*.141,-.135,-.592,.045,.055,.03)
+  loft(root,charcoal,[[s*.149,-.49,-.685,.055,.062],[s*.15,-.55,-.71,.052,.06],[s*.15,-.6,-.722,.048,.06]],18,3)
+  boot(s,-.622,-.752,{colour:0x3a332d,sole:0x111417,lace:0xc95b2b})
  }
- rod(root,red,[.237,.146,.225],[.237,.252,.226],.025)
- rod(root,navy,[0,.461,-.081],[0,.584,-.11],.088)
- oval(root,charcoal,0,.667,-.11,.132,.151,.15)
- oval(root,white,0,.732,-.104,.147,.149,.166)
- oval(root,0x20384c,0,.681,-.21,.14,.076,.079)
- for(const s of [-1,1])oval(root,orange,s*.134,.711,-.093,.023,.064,.07)
+ rod(root,red,[.237,.146,.225],[.237,.252,.226],.017);tube(root,red,[[.237,.25,.2],[.237,.285,.215],[.237,.285,.24],[.237,.25,.25]],.009,10,6)
+ neck(root,[0,.5,-.07],[0,.59,-.092]);head(root,0,.665,-.11,{glasses:true})
+ // Full-cut helmet with an open face, trim line and chin strap.
+ loft(root,white,[[0,.63,-.06,.09,.07],[0,.67,-.066,.1,.092],[0,.715,-.092,.103,.126],[0,.765,-.096,.093,.114],[0,.8,-.094,.06,.076],[0,.813,-.093,.014,.018]],30,5)
+ for(const s of [-1,1]){
+  loft(root,white,[[s*.088,.7,-.09,.02,.06],[s*.092,.65,-.09,.018,.046],[s*.083,.605,-.1,.013,.026]],14,4)
+  tube(root,orange,[[s*.05,.755,-.2],[s*.095,.745,-.13],[s*.1,.735,-.05],[s*.06,.73,.022]],.0065,16,6)
+  rod(root,charcoal,[s*.08,.612,-.105],[s*.02,.54,-.15],.0055)
+ }
  const body=k.finish()
  const down=new T.Vector3(0,-1,0),direction=new T.Vector3()
  function animate(dt,turn,phase){

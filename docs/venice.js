@@ -1,4 +1,4 @@
-import {kurortWest} from './kurortWest.js?v=2'
+import {kurortWest} from './kurortWest.js?v=2125'
 // North end of Kurortny Boulevard. Dimensions approximate the street views.
 // All facades face local +Z. The rear wings follow the mapped courtyard.
 const cream='#eee2cb',trim='#c7b49d',glass='#344757',wood='#53352b',roof='#83594b'
@@ -14,8 +14,9 @@ function side(p,count,spacing){
  for(let i=0;i<count;i++)for(const y of [2.2,6.35]){
   const x=(i-(count-1)/2)*spacing
   p.box(x,y,.035,1.65,2.4,.12,cream)
-  p.box(x,y,.11,1.37,2.1,.05,glass,0,0,1)
-  p.box(x,y,.16,.065,2.1,.07,cream)
+  p.box(x,y,.12,1.37,2.1,.16,'#4b6374',0,0,1)
+  p.box(x,y,.21,.075,2.1,.1,cream)
+  p.box(x,y+.45,.21,1.37,.075,.1,cream)
   p.box(x,y-1.15,.14,1.8,.19,.3,trim)
  }
 }
@@ -48,7 +49,7 @@ function shops(p,w,count,label){
  }
  p.box(0,3.76,.39,w,.62,.33,wood)
  p.box(0,3.36,.9,w,.16,1.87,'#533e35',0,0,0,.14)
- p.sign(0,3.77,.568,Math.min(w-.3,5.5),.58,label,cream,wood,true)
+ if(label)p.sign(0,3.77,.568,Math.min(w-.3,5.5),.58,label,cream,wood,true)
  for(const x of [-w/2+.2,w/2-.2]){
   p.cyl(x,1.5,1.64,.13,3.5,cream)
   p.box(x,.15,1.64,.34,.72,.34,wood)
@@ -100,7 +101,7 @@ function sofia(art,height){
   for(let i=-3;i<=3;i++)p.box(x+i*.31,10.78,.18,.036,.3,.05,iron)
  }
  for(const x of [-6.4,6.4]){
-  const side=p.frame(x,0,-10.74,Math.sign(x)*half)
+  const side=p.frame(x,0,-10.74,-Math.sign(x)*half)
   for(let j=-2;j<=2;j++)for(let y of [2.12,5.77]){
    side.box(4*j,y,1.4,1.81,2.61,.21,light)
    side.box(4*j,y,1.52,1.57,2.33,.11,glass)
@@ -136,12 +137,14 @@ export function venice(art,height){
  const east=art.place(-243.5,height(-243,-537),-537,half-.061)
  mass(east,16,16,7.35,'#f2dfc2','#654741')
  side(east.frame(0,0,-16,Math.PI),4,3.7)
- for(const s of [-1,1])side(east.frame(s*8,0,-8,s*half),4,3.65)
+ for(const s of [-1,1])side(east.frame(s*8,0,-8,-s*half),4,3.65)
  for(let i=-2;i<=2;i++)arched(east,i*3.04,.94,.91,4.67)
  for(let i=-1;i<=1;i++)east.part('box',i*4,8.61,-1.12,1.82,.08,1.38,'#7891a0',0,0,0,.76)
  // No. 5 already has the catalogue facade. Add the roof name and rail.
  art.identify('Старый дворик')
  const yard=art.place(-243,height(-243,-512),-512,half)
+ // Ground-floor shopfronts open straight onto the promenade.
+ shops(yard.frame(0,0,.12),14.4,5)
  yard.box(0,7.49,.32,11,.96,.13,wood)
  yard.sign(0,7.5,.39,10.95,.92,'СТАРЫЙ ДВОРИК','#ffdc84',wood,true)
  for(let i=-7;i<=7;i++)yard.box(i,7.15,.25,.063,1.08,.065,wood)
@@ -154,12 +157,12 @@ export function venice(art,height){
  for(let i=-4;i<=4;i++)cafe.box(i,6.5,.28,.075,4.92,.075,trim)
  for(let i=0;i<=4;i++)cafe.box(0,4.05+1.21*i,.27,8.09,.067,.08,trim)
  for(const side of [-1,1]){
-  const q=cafe.frame(side*4,0,-3,side*half)
+  const q=cafe.frame(side*4,0,-3,-side*half)
   q.box(0,6.5,.1,6,4.88,.21,glass)
   for(let i=-3;i<=3;i++)q.box(i,6.5,.22,.075,4.92,.075,trim)
   for(let i=0;i<=4;i++)q.box(0,4.05+1.21*i,.22,6,.067,.08,trim)
  }
  shops(cafe,7.91,4,'КОФЕЙНЫЙ ДОМ')
- for(const s of [-1,1])side(cafe.frame(s*4,0,-13.5,s*half),4,3.13)
+ for(const s of [-1,1])side(cafe.frame(s*4,0,-13.5,-s*half),4,3.13)
  art.identify(null)
 }

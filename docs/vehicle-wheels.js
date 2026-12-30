@@ -116,6 +116,15 @@ export function twoWheelRig(geometry,motor,root,paint){
   for(const [i,{y,z,r}] of wheels.entries()){
    if(g.y0<y-r-.015||g.y1>y+r+.016||g.z0<z-r-.015||g.z1>z+r+.015)continue
    if(g.x0<-.126||g.x1>.126)continue
+   // Fork legs, stays, calipers and the derailleur sit to one side of
+   // the wheel, away from its axle. Spokes taper back to the centre.
+   const off=Math.hypot((g.y0+g.y1)/2-y,(g.z0+g.z1)/2-z)
+   const beside=g.x0*g.x1>0?Math.min(Math.abs(g.x0),Math.abs(g.x1)):0
+   const size=Math.max(g.y1-g.y0,g.z1-g.z0)
+   if(!motor&&(off>r+.015||beside>.037&&off>.12||beside>.03&&off>.04&&size>.045||beside>.012&&off>.17&&off<.31)){
+    g.indices=i?frame:steer
+    continue
+   }
    g.indices=i?rear:front
   }
  }
@@ -126,6 +135,14 @@ export function twoWheelRig(geometry,motor,root,paint){
   if(g.indices!==front&&g.indices!==rear)continue
   const {y,z,r}=wheels[g.indices===front?0:1]
   if(Math.hypot(p.getY(i)-y,p.getZ(i)-z)>r+.018)g.indices=g.z0<0?steer:frame
+ }
+ // The painted stay bridges also pass inside the tyre circle.
+ const ink=geometry.attributes.color
+ if(ink&&!motor)for(let i=0;i<ink.count;i++){
+  const g=groups.get(parent[i])
+  if(g.indices!==front&&g.indices!==rear)continue
+  const v=ink.getX(i)
+  if(v>.25&&ink.getY(i)<v*.4&&ink.getZ(i)<v*.3)g.indices=g.indices===rear?frame:steer
  }
  const ix=geometry.index.array
  for(let i=0;i<ix.length;i+=3)groups.get(parent[ix[i]]).indices.push(ix[i],ix[i+1],ix[i+2])

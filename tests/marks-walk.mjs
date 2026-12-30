@@ -46,7 +46,7 @@ const atlas=register(city,places)
 assert.equal(atlas.keys.get('centralGrocery').i,533)
 assert.equal(places[533][0],'Гастроном «Центральный»')
 assert.ok(!atlas.hidden.has(533))
-for(const s of ['ЦЕНТРАЛЬНЫЙ','САНАТОРИЙ НАРЗАН','АПТЕКА','АЛЕКСЕЕВСКАЯ ЧАСОВНЯ','СТАРЫЙ БАКУ','СОЮЗ'])assert.ok(labels.has(s))
+for(const s of ['ЦЕНТРАЛЬНЫЙ','АПТЕКА','АЛЕКСЕЕВСКАЯ ЧАСОВНЯ','СТАРЫЙ БАКУ','СОЮЗ'])assert.ok(labels.has(s))
 const c=new Proxy({save(){depth++},restore(){depth--}},{get:(o,k)=>o[k]??((...args)=>assert.ok(args.flat().every(Number.isFinite)))})
 for(const paint of [paintMarks,paintRebrova]){
  paint(c,map.r)

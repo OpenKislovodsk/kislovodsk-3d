@@ -2,7 +2,7 @@
 // Вилла Арнест: https://www.villa-arnest.ru/gallery/ и https://www.villa-arnest.ru/reconstruction-alert
 // Вернисаж: https://vernissage26.ru/kontakty/ и https://zhk-krasno-solnyshko-stavropol-i.cian.ru/
 // Центросоюз: https://centrosouz.com/about/3d-tour и https://centrosouz.com/
-import {terrainSurface} from './clearance.js?v=116'
+import {terrainSurface} from './clearance.js?v=2125'
 
 const {PI,cos,sin,abs,hypot,min,max,round,atan2}=Math
 const white='#f9f5eb',glass='#456070',iron='#4a5555',green='#417063',sand='#ddc39b'

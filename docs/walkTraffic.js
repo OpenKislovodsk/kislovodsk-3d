@@ -49,19 +49,22 @@ export function vehicleFootprint(x,z,yaw,car){
  return {x,z,dx:-Math.sin(yaw),dz:-Math.cos(yaw),half:car.length/2+(narrow?.26:.08),w:car.width/2+(narrow?.13:.06)}
 }
 
-// Fit the axles to the rendered surface. A crest between the axles must
-// not cut through the floor, even on the longer articulated bus.
+// Stand the four tyres on the rendered surface. The best plane through their
+// contacts gives pitch and roll, so a car leans with a cross slope instead of
+// hovering level above it. Positive roll lifts the local +X side.
 export function vehicleSurface(ground,x,z,dx,dz,length,width){
- const span=length*.36,side=width*.4
- const front=ground(x+dx*span,z+dz*span),back=ground(x-dx*span,z-dz*span)
- const slope=Math.atan2(front-back,2*span)
- let y=Math.max((front+back)/2,ground(x,z))
- for(const offset of [-side,side]){
-  const u=x+dz*offset,v=z-dx*offset
-  y=Math.max(y,ground(u,v),ground(u+dx*span,v+dz*span)-(front-back)/2,
-   ground(u-dx*span,v-dz*span)+(front-back)/2)
- }
- return {y:y+.015,slope}
+ const span=length*.3,side=width*.42
+ const at=(along,across)=>ground(x+dx*along+dz*across,z+dz*along-dx*across)
+ const a=at(span,side),b=at(span,-side),c=at(-span,side),d=at(-span,-side)
+ const grade=(a+b-c-d)/(4*span)
+ // A kerb or a parapet under one side is not a banked road.
+ const cross=Math.max(-.36,Math.min(.36,(a+c-b-d)/(4*side)))
+ const slope=Math.atan(grade),mean=(a+b+c+d)/4
+ // Twisted ground leaves one diagonal low. Rest on the high one, within the
+ // travel of the suspension, and keep the floor clear of a crest.
+ const twist=Math.abs(a+d-b-c)/4
+ const y=Math.max(mean+Math.min(.05,twist),at(0,0)-.1)
+ return {y:y+.015,slope,roll:Math.atan(cross*Math.cos(slope)),cross}
 }
 
 // Keep the bonnet and boot lower than the cabin. The obstacle still uses

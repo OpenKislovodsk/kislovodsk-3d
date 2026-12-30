@@ -1,5 +1,5 @@
-import {finishRide} from './surface-detail.js?v=21119'
-import {truckPath} from './truck-chassis.js?v=21117'
+import {finishRide} from './surface-detail.js?v=21130'
+import {truckPath} from './truck-chassis.js?v=21130'
 import * as T from './three.module.min.js'
 
 export const customRoad={
@@ -11,12 +11,12 @@ export const customRoad={
 export const isDragon=id=>id==='ember'||id==='fell'
 export const isSpecial=id=>isDragon(id)||Object.hasOwn(customRoad,id)
 const loaders={
- taxi406:()=>import('./taxi406.js?v=21117'),
- monster:()=>import('./monster.js?v=21117'),
- razor:()=>import('./razor.js?v=21117'),
- vespa:()=>import('./vespa.js?v=21117'),
- fell:()=>import('./fell.js?v=21119'),
- ember:()=>import('./ember.js?v=21119')
+ taxi406:()=>import('./taxi406.js?v=21130'),
+ monster:()=>import('./monster.js?v=21130'),
+ razor:()=>import('./razor.js?v=21130'),
+ vespa:()=>import('./vespa.js?v=21130'),
+ fell:()=>import('./fell.js?v=21130'),
+ ember:()=>import('./ember.js?v=21130')
 }
 const pending=new Map(),ready=new Map()
 export function getRide(id){return ready.get(id)}

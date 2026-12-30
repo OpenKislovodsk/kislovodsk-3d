@@ -25,7 +25,7 @@ export function stationHands(scene,name,bathsName){
   const labels=mesh.userData.labels
   if(!labels||mesh.geometry?.type!=='BoxGeometry')continue
   labels.forEach((label,i)=>{
-   // The baths face south. Both hands start along local +X.
+   // Every dial starts with both hands along its own local +X.
    if(bathsName&&label===bathsName){
     mesh.getMatrixAt(i,matrix)
     scale.setFromMatrixScale(matrix)
@@ -34,8 +34,10 @@ export function stationHands(scene,name,bathsName){
     if(Math.abs(scale.y-(minute ? .105 : .17))>.001)return
     const radius=(scale.x-.015)/2
     const pivot=new T.Vector3().setFromMatrixPosition(matrix)
-    pivot.x-=radius
-    hands.push({mesh,i,radius,minute,scale:scale.clone(),face:new T.Matrix4().setPosition(pivot)})
+    const right=new T.Vector3().setFromMatrixColumn(matrix,0).normalize(),up=new T.Vector3(0,1,0)
+    pivot.addScaledVector(right,-radius)
+    const normal=right.clone().cross(up)
+    hands.push({mesh,i,radius,minute,scale:scale.clone(),face:new T.Matrix4().makeBasis(right,up,normal).setPosition(pivot)})
     return
    }
    if(label!==name)return

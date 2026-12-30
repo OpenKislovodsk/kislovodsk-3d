@@ -1,4 +1,4 @@
-import {traveller} from './travellers.js?v=2721'
+import {traveller} from './travellers.js?v=2129'
 import * as T from './three.module.min.js'
 
 const {sin,cos,PI,max,min,exp}=Math
@@ -170,8 +170,8 @@ function wing(parent,sign,material,random,golden){
    const delay=x*.57+wrist*.49+tip*.41
    const flex=sin(stroke-delay)
    const angle=lift-(.18-.08*soar)*smooth(x,.16,.53)+(.22-.16*soar)*wrist+.07*tip+
-    beat*((.64+.23*wrist)*flex-.43*wrist*recovery+.18*tip*sin(stroke-1.6))
-   const sweep=beat*recovery*(.16+.5*wrist)+.035*bank*sign
+    beat*((.64+.23*wrist)*flex-.55*wrist*recovery+.18*tip*sin(stroke-1.6))
+   const sweep=beat*recovery*(.16+.61*wrist)+.035*bank*sign
    twist[j]=beat*(.21+.53*wrist)*cos(stroke-delay)+.045*tip*sin(t*4.4+sign)
    if(!j)continue
    sx[j]=sx[j-1]+step*cos(angle)*cos(sweep)
@@ -233,12 +233,13 @@ function anatomy(parent,random,golden){
  oval(bill,0,-.013,-.024,.025,.012,.033,0x96723f)
  const eyes=[],feet=[],legs=group(parent)
  for(const s of [-1,1]){
+  oval(bill,s*.029,.009,-.018,.004,.004,.009,0x50351e)
   const eye=group(neck,s*.064,.025,-.094)
   eyes.push(eye)
   oval(eye,0,0,0,.012,.013,.013,0xc17a22)
   oval(eye,s*.008,0,-.004,.006,.009,.009,0x120e0a)
   oval(eye,s*.014,.004,-.005,.002,.002,.002,0xfffcdd)
-  oval(neck,s*.056,.047,-.089,.019,.008,.036,0x634529).rotation.x=.19
+  oval(neck,s*.056,.047,-.089,.019,.008,.036,golden?0x926034:0x593921).rotation.x=.19
   const foot=group(legs,s*.052,-.075,-.016)
   feet.push(foot)
   oval(foot,0,-.093,0,.039,.118,.046,0x51341f)
@@ -262,7 +263,7 @@ function anatomy(parent,random,golden){
     }
     const tint=golden?
      (gold?(cos(a)>.12&&r>4?'#d2964e':'#553620'):r<4?'#65432b':r<8?'#493124':'#35261e'):
-     gold?(cos(a)>.1?'#da9d56':'#916031'):r<4?'#94623c':r<8?'#775238':'#594135'
+     gold?(cos(a)>.1?'#98673f':'#634130'):r<4?'#94623c':r<8?'#775238':'#594135'
     feather(point(theta),point(theta+.245+random()*.095),v(cos(a),-sin(a),0),rad*5/count,tint,.0004,0,true)
    }
   }
@@ -270,7 +271,7 @@ function anatomy(parent,random,golden){
  }
  mantle(torso,v(0,0,0),.144,.333,17,43,false)
  // Lance-shaped hackles catch the light on the nape, the throat stays dark.
- const hackles=golden?['#f5bc63','#e8a74e','#c07d35','#965927','#734422']:['#dca460','#c18948','#a67340','#875934','#745039']
+ const hackles=golden?['#f5bc63','#e8a74e','#c07d35','#965927','#734422']:['#ab7850','#90603c','#754b30','#633d29','#513429']
  const ruff=batch(torso,feathers,random)
  for(let row=0;row<5;row++)for(let i=0;i<64;i++){
   const a=2*PI*(i+row*.5+random()*.35)/64,depth=.283-.021*row+random()*.013
@@ -300,7 +301,9 @@ function anatomy(parent,random,golden){
   neck.rotation.z=-bank*.74
   for(const eye of eyes)eye.scale.y=1-.96*Math.pow(max(0,cos(t*1.91)),190)
   legs.rotation.x=climb*tuck
-  legs.position.y=-.06*push+.045*dive-.005*(1-tuck)
+  // Keep toes on the perch during the crouch. After push-off the thighs
+  // rise with the breast before the claws trail behind the tail.
+  legs.position.y=.058*push+.045*dive-.005*(1-tuck)
   legs.position.z=-.043*(1-tuck)
   legs.scale.x=1-.5*dive
   for(const foot of feet)foot.rotation.x=mix(-.18,-1.83,tuck)
@@ -531,13 +534,13 @@ export function goldenEagle(scene,[startX,perchY,startZ],kind='eagle'){
    look+=((tour?.look??0)*fly-look)*ease
    tilt+=((tour?tour.tilt-.315:0)*fly-tilt)*ease
    // Alternate brief flapping bouts and long glides. Start on a raised wing.
-   const bout=sin(age*(golden?.59:.94)+.62*sin(age*.41))
-   const effort=max(hover?.97:Math.abs(lateral)*.65,1-smooth(age,1.8,3.4),smooth(bout,golden?.76:.42,.89)*.78,max(0,lift)*fly)
-   beat+=(spread*effort*(1-smooth(dive.fold,0,.4))-beat)*(1-exp(-dt*(effort>beat?7:4)))
+   const bout=golden?sin(age*.59+.62*sin(age*.41)):cos((age-1.1)*1.12+.34*sin(age*.53))
+   const effort=max(hover?.97:Math.abs(lateral)*.65,1-smooth(age,1.8,3.4),smooth(bout,golden?.76:.54,golden?.89:.84)*(golden?.78:.89),max(0,lift)*fly)
+   beat+=(spread*effort*(1-smooth(dive.fold,0,.4))-beat)*(1-exp(-dt*(effort>beat?8:6)))
    // Reach overhead, drive down from the shoulders, then accelerate the beat.
    if(age<.71)phase=PI*(.15+.56*smooth(age,.12,.71))
    else phase+=dt*(golden?.79:1)*(6.9+smooth(age,.71,2)*(2.7+beat*2.2)+sin(age*2.5)*.4)
-   bird.position.set(x,c.y+.038*beat*sin(phase)+.014*jump*sin(elapsed*2),z)
+   bird.position.set(x,c.y-.038*beat*sin(phase-.55)+.014*jump*sin(elapsed*2),z)
    bird.rotation.set(0,heading,bank,'YXZ')
    animate(elapsed,age,bank,beat*(1+.24*spread*(1-smooth(age,1.3,2.3))),phase,climb,smooth(dive.fold,0,1))
    zoomTarget=clamp(zoomTarget*exp(input.zoom*.75),.45,3.8)

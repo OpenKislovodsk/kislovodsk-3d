@@ -12,7 +12,7 @@
 | colonnadeLenin.js | Собственная модель памятника у Колоннады (MIT). Пропорции и положение фигуры восстановлены по [фотографиям памятника](https://rutraveller.ru/place/157573). |
 | travellers.js, excursion.js | Оригинальные процедурные модели версии 2, приборы и эффекты стекла проекта «Кисловодск 3D» (MIT). |
 | cars/ | [Модели автомобилей, авторы и лицензии](docs/cars/index.html) · Sketchfab / Objaverse. Геометрия упрощена, изменены масштаб и ориентация, материалы перенесены в цвета вершин. Отдельные файлы CC BY-SA сохраняют эту лицензию. |
-| cars/driving/ | Модели для управления автомобилями, исходные GLB из Objaverse. Авторы и условия использования указаны в [каталоге](docs/cars/index.html). Изменены материалы, размеры, оптика, колёса и часть текстур. |
+| cars/driving/ | Модели для управления автомобилями. ГАЗ-24, BMW, Dodge и Lamborghini — исходные GLB из Objaverse; Нива, ВАЗ-2101, УАЗ-452, ГАЗель NEXT, ГАЗ-66 и Икарус-280 построены программой `tools/build-drive-cars.mjs`. Авторы и условия использования указаны в [каталоге](docs/cars/index.html). Изменены материалы, размеры, оптика, колёса и часть текстур. |
 | cars/yard/ | [Модели автоколонны и условия распространения](docs/cars/yard/index.html) · Rail Island Factory, Tevy, Mint, JUFF, Lassi Kaukonen. |
 | house-addresses.json | Адреса и имена из city.json, дополненные по контурам и адресным точкам © [участники OpenStreetMap](https://www.openstreetmap.org/copyright), [Geofabrik](https://download.geofabrik.de/russia/north-caucasus-fed-district.html), 24.12.2026, [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Сборка через tools/build-house-addresses.py. Ближайшая улица указывается как ориентир. |
 | city.json, map.json, places.json, gardens.json, lake.json, parking.json, frontages.js и производные картографические данные | © [участники OpenStreetMap](https://www.openstreetmap.org/copyright), выгрузка [Geofabrik](https://download.geofabrik.de/russia/north-caucasus-fed-district.html). Производная база распространяется по [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Файлы доступны в исходном виде в дереве проекта. Внесены локальные координаты, классификация и оценочные размеры. |
@@ -460,6 +460,69 @@
 
 Включены доработки карты, транспорта и маршрутов из [форка Максима](https://github.com/mxmsmnv/kislovodsk-3d/commit/5d04d2a) и [работа Анатолия](https://github.com/Toni8865/kislovodsk-3d/commit/9ed7b9ce44c19e5d3e97e0ca511c1aece89a2ab7) над моделью крыши Plaza SPA и полётом DeLorean. Управление и интерфейс адаптированы для OpenKislovodsk.
 
+### Дача Шаляпина, ул. Шаляпина, 1
+
+Модель музея в `chaliapin-dacha.js` построена по контуру № 1775 из `city.json`.
+Угловую веранду и силуэт кровли сверили с [видом со стороны улицы](https://style.rbc.ru/impressions/683844d99a794714f61108ac)
+и [фотографиями фасадов](https://guidego.ru/articles/dacha_shalyapina_v_kislovodske_gde_otdikhal_velikii_pevets/),
+входную башню и крыльцо — с [видом из двора](https://topgid.net/9339-dacha-shaljapina-v-kislovodske.html).
+Высоты, детали резьбы и скрытые части кровли приблизительны.
+Фотографии в состав карты не входят.
+
+### Главные нарзанные ванны и Нарзанная галерея
+
+Планы и кровли в `mainBaths.js` и `narzan-gallery.js` сверены с контурами из `city.json`
+и [спутниковым снимком Esri World Imagery](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer).
+Фасады ванн воссозданы по снимкам [главного входа 2022 года](https://commons.wikimedia.org/wiki/File:%D0%93%D0%BB%D0%B0%D0%B2%D0%BD%D1%8B%D0%B9_%D0%B2%D1%85%D0%BE%D0%B4_%D0%B2_%D0%B2%D0%B0%D0%BD%D0%BD%D1%8B.jpg),
+[мозаики с павлинами](https://commons.wikimedia.org/wiki/File:%D0%93%D0%BB%D0%B0%D0%B2%D0%BD%D1%8B%D0%B5_%D0%BD%D0%B0%D1%80%D0%B7%D0%B0%D0%BD%D0%BD%D1%8B%D0%B5_%D0%B2%D0%B0%D0%BD%D0%BD%D1%8B._%D0%A4%D1%80%D0%B0%D0%B3%D0%BC%D0%B5%D0%BD%D1%82_%D1%84%D0%B0%D1%81%D0%B0%D0%B4%D0%B0._%D0%94%D0%B2%D0%B0_%D0%BF%D0%B0%D0%B2%D0%BB%D0%B8%D0%BD%D0%B0.jpg)
+и [категории Викисклада](https://commons.wikimedia.org/wiki/Category:Kislovodsk_Narzan_Baths),
+галерея — по [виду южного портала](https://commons.wikimedia.org/wiki/File:%D0%9D%D0%B0%D1%80%D0%B7%D0%B0%D0%BD%D0%BD%D0%B0%D1%8F_%D0%B3%D0%B0%D0%BB%D0%B5%D1%80%D0%B5%D1%8F_%D0%9A%D0%B8%D1%81%D0%BB%D0%BE%D0%B2%D0%BE%D0%B4%D1%81%D0%BA_%D0%A1%D1%82%D0%B0%D0%B2%D1%80%D0%BE%D0%BF%D0%BE%D0%BB%D1%8C%D1%81%D0%BA%D0%B8%D0%B9_%D0%BA%D1%80%D0%B0%D0%B9.jpg),
+[стороне фонтана «Лягушки»](https://commons.wikimedia.org/wiki/File:%D0%9D%D0%B0%D1%80%D0%B7%D0%B0%D0%BD%D0%BD%D0%B0%D1%8F_%D0%B3%D0%B0%D0%BB%D0%B5%D1%80%D0%B5%D1%8F%2C_%D1%84%D0%BE%D0%BD%D1%82%D0%B0%D0%BD_%22%D0%BB%D1%8F%D0%B3%D1%83%D1%88%D0%BA%D0%B8%22.JPG)
+и [категории Викисклада](https://commons.wikimedia.org/wiki/Category:Narzan_Gallery,_Kislovodsk).
+Высоты определены по пропорциям на фотографиях. Рисунок мозаики, резьба, дворы и тыльные фасады приблизительны.
+Фотографии и снимки в состав карты не входят.
+
+### Курортный бульвар, Дом связи, цирк, санатории и плато Бермамыт
+
+Контуры зданий взяты из `city.json` © участники OpenStreetMap, кровли и площадки сверены
+со [спутниковым снимком Esri World Imagery](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer).
+Фасады воссозданы по фотографиям:
+
+- Дом связи (`post-office.js`): [описание здания](https://kartarf.ru/dostoprimechatelnosti/265070-zdanie-doma-svyazi) и архивные снимки на [ЭтоРетро](https://etoretro.ru/pic225095.htm).
+- Кафе «Снежинка» (`firstEast.js`): [Taler Travel](https://taler-travel.ru/places/snezhinka-kislovodsk), [отзыв с фотографиями](https://otzovik.com/review_17433293.html).
+- Цирк (`civic.js`): [отзыв с фотографиями](https://otzovik.com/review_16588974.html), [статья о цирке](https://fb.ru/article/234473).
+- Каскадная лестница и Зеркальный пруд (`staircase.js`, `glass-stream.js`): фотографии посетителей.
+- Санатории им. Орджоникидзе (`ordzhonikidze.js`), [«Москва»](https://sanatorium-moskva-kislovodsk.ru/photo) (`moscowJinal.js`), [«Кругозор»](https://www.krugozor.su/gallery.html) (`krugozor.js`) и «Целебный нарзан» (`electronicsNarzan.js`): фотогалереи санаториев.
+- Октябрьские ванны, кафе «Веранда», торговый центр «ПанИнтер» и соседние дома (`oct-baths.js`, `kurortWest.js`, `venice.js`, `resortFronts.js`): снимки посетителей бульвара.
+- Обрыв плато Бермамыт и «Монахи» (`bermamyt-rim.js`, `bermamyt-monks.js`): рельеф карты и фотографии края плато.
+
+Высоты, скрытые фасады, рисунок пластов породы и часть отделки приблизительны.
+Фотографии и снимки в состав карты не входят.
+
+### Центр города, храмы, цветочный календарь и аэропорт
+
+Контуры взяты из `city.json` и `airport-data.js` © участники OpenStreetMap. Облик уточнён по фотографиям:
+
+- Октябрьские ванны, «Гранд-отель» и Колоннада (`oct-baths.js`, `narzanBlock.js`, `parkDetails.js`): снимки посетителей.
+- Санаторий «Нарзан» (`narzanHotel.js`): [фотогалерея](https://narzan-kislovodsk-kmvkis.ru/o-sanatorii/fotogalereya), [вид с улицы Карла Маркса](https://bronkmv.ru/sanatorii-kislovodska/sanatorij-narzan-kislovodsk/), [главный вход](https://vsesanatorii.ru/kislovodsk/sanatorium-narzan/). Дворовые фасады и часть вывесок оценочные.
+- Гастроном «Центральный» (`marksArcade.js`): [Победа26](https://pobeda26.ru/), [On Walking](https://on-walking.com/).
+- Филармония и вокзал (`landmarks.js`): [Курзал](https://kursal.ru/), [Большая школьная энциклопедия](https://bigmath.ru/).
+- Курортный бульвар, 2А (`vokzalShops.js`): панорама Яндекс Карт 2025 года.
+- «Целебный нарзан» (`electronicsNarzan.js`): [Санатории Кисловодска](https://sanatoriikislovodsk.ru/), [отзывы с фотографиями](https://irecommend.ru/).
+- Свято-Никольский собор (`landmarks.js`): [Touristam](https://touristam.com/).
+- Соборная мечеть (`landmarks.js`): [Ревизор путешествия](https://rewizor.ru/). Основание минарета показано таким, как на снимке до завершения строительства.
+- Цветочный календарь (`lower-park-landmarks.js`): [Кисловодский](https://kislovodskiy.ru/).
+- Аэропорт (`kmv-terminal.js`, `airport-square.js`): [Bilet.aero](https://bilet.aero/), [IEK](https://www.iek.ru/), [Большая Азия](https://bigasia.ru/).
+
+Надписи упрощены до ровных объёмных знаков. Размеры, тыльные фасады и часть отделки приблизительны.
+Фотографии в состав карты не входят.
+
 ## Версия 2.10.0
 
 Модели и анимации созданы программно по предоставленным изображениям. Для уточнения силуэта и деталей использованы [чертежи Peugeot 406](https://findblueprints.com/catalog/cars/peugeot/peugeot-406-sedan-1995), [Grave Digger](https://shop.monsterjam.com/products/1-24-grave-digger-series-23), [история Eagle](https://wiki.cwaboard.co.uk/wiki/Eagle), [миниатюра крылатого зверя](https://www.wetanz.com/us/artists/bawal-saggi/fell-beast-miniature-figure), [материалы Image Engine](https://image-engine.com/case-studies/game-of-thrones-season-7/) и [фотографии Vespa GTS](https://www.vespa.com/nz_EN/models/gts/gts-super-150-4s4v-2025/). Интерьеры, скрытые части и окраска интерпретированы авторами моделей. Звуки драконов синтезируются в браузере.
+
+## Модели передвижения
+
+Нива, ВАЗ-2101, УАЗ-452, ГАЗель NEXT, ГАЗ-66 и Икарус-280 для поездок построены программно по заводским размерам. Для пропорций и деталей просмотрены фотографии на Wikimedia Commons: [Нива](https://commons.wikimedia.org/wiki/File:2023_Lada_Niva_Urban_green_front.jpg), [Нива сзади](https://commons.wikimedia.org/wiki/File:2025_Lada_Niva_Legend_khaki_rear.jpg), [ВАЗ-2101](https://commons.wikimedia.org/wiki/File:VAZ_2101._Chilonzor-5,_Tashkent,_Uzbekistan_01.jpg), [УАЗ-452](https://commons.wikimedia.org/wiki/File:UAZ_452_front_q.jpg), [УАЗ-452 сзади](https://commons.wikimedia.org/wiki/File:UAZ_452_rear_q.jpg), [ГАЗель NEXT](https://commons.wikimedia.org/wiki/File:GAZ_GAZelle_Next_minibus.jpg), [ГАЗ-66](https://commons.wikimedia.org/wiki/File:GAZ_66.jpg), [Икарус-280](https://commons.wikimedia.org/wiki/File:Ikarus-280Yaroslavl.JPG) и [его правый борт](https://commons.wikimedia.org/wiki/File:Ikarus_280.33C.JPG). Сами снимки в проект не входят.
+
+Белка, кошка, собака, всадник, велосипедист, пешеход, пилоты, квадрокоптер, Ка-62 и Су-27 построены программно. Для пропорций и окраски просмотрены фотографии на Wikimedia Commons: [белка обыкновенная](https://commons.wikimedia.org/wiki/Category:Sciurus_vulgaris_in_Russia), [эстонская гончая](https://commons.wikimedia.org/wiki/Category:Estonian_Hound), [Ка-62](https://commons.wikimedia.org/wiki/Category:Kamov_Ka-62), [Су-27](https://commons.wikimedia.org/wiki/Category:Sukhoi_Su-27). Мелкие детали и надписи условны. Фотографии в состав карты не входят.
