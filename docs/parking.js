@@ -228,7 +228,7 @@ export function createParking(group,mobile,lights,crossings,extraBays=[],reserve
   b.cross=cross;b.roll=Math.atan(cross*Math.cos(b.slope))
   return true
  }
- function update(camera,terrain,overBridge,draw,airCars){
+ function update(camera,terrain,overBridge,draw,airCars,debris=[]){
   paint.count=fallback.count=nearby.length=0
   const eye=camera.position
   clip.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
@@ -255,15 +255,15 @@ export function createParking(group,mobile,lights,crossings,extraBays=[],reserve
   // Airport rental bays are surveyed and can be projected without scanning
   // or loading the entire city's parking supply at cruising altitude.
   if(airCars)for(const b of rentals){
-   if(b.rental.taken||nearby.includes(b)||Math.hypot(b.x-eye.x,b.z-eye.z)>6500)continue
+   if(b.displaced||b.rental.taken||nearby.includes(b)||Math.hypot(b.x-eye.x,b.z-eye.z)>6500)continue
    b.valid??=surface(b,terrain,overBridge)
    if(b.valid)airCars.add(b.x,b.y+1.5,b.z,b.tint??0xe8e3da)
   }
   const shadowBays=[]
   for(let i=0;i<Math.min(limit,nearby.length);i++){
    const b=nearby[i],{x,y,z,yaw,slope,kind}=b
-   const model=draw(b,eye,x,y,z,yaw,slope,1)
-   const useFallback=!model&&!yardAssets[b.model?.[0]]
+   const model=!b.displaced&&draw(b,eye,x,y,z,yaw,slope,1)
+   const useFallback=!b.displaced&&!model&&!yardAssets[b.model?.[0]]
    if(b.showcase&&(model||useFallback))shadowBays.push(b)
    if(useFallback){
     const w=b.inspection?b.model[3]/1.93:1,h=b.inspection?b.model[2]/1.42:1,l=b.inspection?b.model[1]/4.38:1
@@ -275,7 +275,16 @@ export function createParking(group,mobile,lights,crossings,extraBays=[],reserve
     const offset=side*1.388
     put(paint,x+Math.cos(yaw)*offset,y+b.cross*offset,z-Math.sin(yaw)*offset,yaw,slope,.065,.014,5.24,0xe5dfcf,b.roll)
    }
-   put(paint,x,y-.003,z,yaw,slope,1.82,.018,4.11,0x49494a,b.roll)
+   if(!b.displaced)put(paint,x,y-.003,z,yaw,slope,1.82,.018,4.11,0x49494a,b.roll)
+  }
+  for(const b of debris){
+   const {x,y,z,yaw,slope,half,w,height,scale}=b
+   if((x-eye.x)**2+(z-eye.z)**2>radius*radius)continue
+   if(!draw(b,eye,x,y,z,yaw,slope,1)&&fallback.count<limit){
+    put(fallback,x,y,z,yaw,slope,w/.95,scale*height/1.42,half/2.19,b.tint,b.roll)
+   }
+   if(paint.count<paint.instanceMatrix.count)
+    put(paint,x,terrain.ground(x,z)+.006,z,yaw,slope,w*1.82,.012,half*1.83,0x434342)
   }
   if(shadowBays.length&&!contactShadows)contactShadows=showcaseShadows(group,showcase,terrain.ground)
   contactShadows?.update(shadowBays)
@@ -286,17 +295,18 @@ export function createParking(group,mobile,lights,crossings,extraBays=[],reserve
    }
   }
  }
- function topAt(x,z,y,terrain,overBridge,footprint,radius,vehicle){
+ function topAt(x,z,y,terrain,overBridge,footprint,radius,vehicle,hit){
   const center=key(x,z)
   for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
    for(const b of cells.get(center+i*1024+j)||[]){
-    if(b.rental?.taken)continue
+    if(b.displaced||b.rental?.taken||hit&&b.inspection)continue
     const reach=(b.inspection?b.model[1]/2+1.5:4)+(vehicle?vehicle.half+vehicle.w:0)
     if((x-b.x)**2+(z-b.z)**2>reach*reach)continue
     b.valid??=surface(b,terrain,overBridge)
     if(!b.valid||!vehicle&&Math.abs(y-b.y)>1.65)continue
     const [half,w,height=1.5]=footprint(b)
     const pose={x:b.x,z:b.z,y:b.y,slope:b.slope,dx:Math.sin(b.yaw),dz:Math.cos(b.yaw),half,w}
+    if(hit){hit(pose,b,[half,w,height]);continue}
     if(vehicle?vehicleContact(vehicle,pose,terrain.ground):meetsVehicle(x,z,pose,radius))return b.y+carTop(x,z,pose,height)
    }
   }
@@ -305,5 +315,8 @@ export function createParking(group,mobile,lights,crossings,extraBays=[],reserve
  function vehicleBlocked(p,terrain,overBridge,footprint){
   return topAt(p.x,p.z,p.y,terrain,overBridge,footprint,0,p)!=null
  }
- return {update,ready,topAt,vehicleBlocked,fillInspection}
+ function takeHits(p,terrain,overBridge,footprint,hit){
+  topAt(p.x,p.z,p.y,terrain,overBridge,footprint,0,p,hit)
+ }
+ return {update,ready,topAt,vehicleBlocked,fillInspection,takeHits}
 }

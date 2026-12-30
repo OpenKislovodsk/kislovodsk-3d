@@ -326,7 +326,7 @@ function release(c,s){
 }
 export function trafficPlan(routes,rows=[],ground,makeTour){
  const zones=passages(rows)
- const signals=junctions(routes),grid=occupancy(ground)
+ const signals=junctions(routes),grid=occupancy(ground),owners=new WeakMap()
  // Stop upstream of a shared section, so a waiting car never owns
  // the entry it is supposed to leave clear for cross traffic.
  for(const [key,list] of zones){
@@ -472,6 +472,7 @@ export function trafficPlan(routes,rows=[],ground,makeTour){
    c.velocity??=c.speed
    c.required=max(c.length,c.bus||c.truck?0:5.65)
    c.pose??={half:c.required/2+.14,w:c.tour?1.34:1.18,body:{rankModel:c.rankModel??0,bus:c.bus,truck:c.truck,taxi:c.taxi}}
+   owners.set(c.pose,c)
    c.pose.velocity=c.velocity
    c.entry=route.entry??min(c.len*.5,c.stops[0]?.s===0?c.stops[0].gap+17:c.stops[0]?.s<20?0:7)
    c.next=0
@@ -544,7 +545,7 @@ export function trafficPlan(routes,rows=[],ground,makeTour){
    if(c.active){grid.add(c.pose);c.queue.push(c)}
   }
   for(const c of fleet.values()){
-   if(!c.to||c.active)continue
+   if(!c.to||c.active||c.restartAt>t)continue
    // Wait off the road for a free entry instead of popping into a jam.
    // The initial view can start partway through the historical service.
    // Subsequent departures always use the terminal. Never force a bus
@@ -762,7 +763,22 @@ export function trafficPlan(routes,rows=[],ground,makeTour){
   const elapsed=(t+j.offset)%(j.seconds*j.groups+j.pedestrian)-j.seconds*j.groups
   return j.lit&&elapsed>=3&&elapsed<7
  }
- return {vehicleBlocked:p=>grid.blocked(p,null,true),signals,tour,arrange,advance,waitingDrivers,canWalk,reserveCrossing,canReserveCrossing:grid.crossing,clear:grid.vacant}
+ // Detach only after a real move, never while probing spawn positions.
+ function takeHits(driver,hit){
+  grid.vacant(driver.x,driver.z,hypot(driver.half,driver.w)+.1,p=>{
+   const c=owners.get(p)
+   if(!c?.active||p.ridden||!hit(p,c))return false
+   release(c,Infinity)
+   grid.remove(p)
+   const i=c.queue.indexOf(c)
+   if(i>=0)c.queue.splice(i,1)
+   c.active=p.active=false;c.zone=c.next=c.priority=c.wait=c.velocity=0
+   c.ticket=null;c.travel=c.entry;c.restartAt=(last??0)+15
+   if(c.tour){c.platform=0;c.departAt=null}
+   return false
+  })
+ }
+ return {takeHits,vehicleBlocked:p=>grid.blocked(p,null,true),signals,tour,arrange,advance,waitingDrivers,canWalk,reserveCrossing,canReserveCrossing:grid.crossing,clear:grid.vacant}
 }
 
 export function signalLights(sites,group,T,batch,put,upload,height,mobile){

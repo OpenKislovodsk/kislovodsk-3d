@@ -386,8 +386,9 @@ export function goldenEagle(scene,[startX,perchY,startZ],kind='eagle'){
  }
  let dive,look,tilt,wide
  let age,last,elapsed,phase,bank,pace,base,heading,climb,cameraDistance,zoomTarget,beat
- const input={turn:0,lift:0,forward:0,zoom:0}
- const clear=()=>{input.turn=input.lift=input.forward=input.zoom=0}
+ let side=0,yawBank=0,braking=0,hover=false
+ const input={turn:0,right:0,lift:0,forward:0,zoom:0}
+ const clear=()=>{input.turn=input.right=input.lift=input.forward=input.zoom=0}
  function start(){
   if(approach||age>=0||waking!==null)return false
   waking=0
@@ -399,10 +400,10 @@ export function goldenEagle(scene,[startX,perchY,startZ],kind='eagle'){
  }
  world.visible=false
  return {
-  move({right,turn,lift,forward,zoom}){
+  move({right=0,turn=0,lift=0,forward=0,zoom=0}){
    if(approach)return
    if(age<0){zoomTarget=clamp(zoomTarget*exp(zoom*.75),.45,3.8);return}
-   input.turn+=turn-right;input.lift+=lift;input.forward+=forward;input.zoom+=zoom
+   input.turn+=turn;input.right+=right;input.lift+=lift;input.forward+=forward;input.zoom+=zoom
   },
   wheel(delta){
    zoomTarget=clamp(zoomTarget*exp(clamp(delta,-240,240)*.00165),.45,3.8)
@@ -435,6 +436,7 @@ export function goldenEagle(scene,[startX,perchY,startZ],kind='eagle'){
    waking=null;boom=null;progress=approach?0:1
    if(origin)[startX,perchY,startZ]=origin
    world.visible=true;clear();dive=diveControl()
+   side=yawBank=braking=0;hover=false
    wide=look=tilt=last=elapsed=phase=bank=pace=climb=0;heading=kind==='redEagle'?PI-1.02:PI-1.42;age=-1;beat=0;cameraDistance=zoomTarget=1
    if(small)age=2.5
    else statuePose()
@@ -444,15 +446,16 @@ export function goldenEagle(scene,[startX,perchY,startZ],kind='eagle'){
    return {x:startX,z:startZ,y:base+.321,lens:1,turnFov:45}
   },
   snapshot(){
-   return {age,elapsed,phase,bank,pace,heading,climb,cameraDistance,zoomTarget,beat,dive:dive.snapshot()}
+   return {age,elapsed,phase,bank,pace,heading,climb,cameraDistance,zoomTarget,beat,hover,dive:dive.snapshot()}
   },
   resume(data,c){
    if(!data||![data.age,data.elapsed,data.phase,data.bank,data.pace,data.heading,data.climb,
     data.cameraDistance,data.zoomTarget,data.beat].every(Number.isFinite)||
-    data.age< -1||data.elapsed<0||Math.abs(data.bank)>1||data.pace<0||data.pace>28||
+    data.age< -1||data.elapsed<0||Math.abs(data.bank)>1||data.pace< -4||data.pace>28||
     Math.abs(data.climb)>2||data.cameraDistance<.45||data.cameraDistance>3.8||
     data.zoomTarget<.45||data.zoomTarget>3.8||data.beat<0||data.beat>1||!dive.resume(data.dive))return false
    ;({age,elapsed,phase,bank,pace,heading,climb,cameraDistance,zoomTarget,beat}=data)
+   hover=data.hover===true;side=yawBank=braking=0
    if(!small)patina(age<0?1:0)
    last=0
    clear()
@@ -492,18 +495,28 @@ export function goldenEagle(scene,[startX,perchY,startZ],kind='eagle'){
    const margin=min(c.x+11360,6820-c.x,c.z+7300,6250-c.z)
    const inward=Math.atan2(c.x,c.z)-heading
    const avoid=clamp(Math.atan2(sin(inward),cos(inward))*2,-1,1)
-   const steering=mix(circle?.32:clamp(input.turn/max(.001,dt),-1,1),avoid,1-smooth(margin,85,180))*fly
-   bank+=(steering*.68-bank)*(1-exp(-4.3*dt))
-   heading+=bank*dt*1.1
-   const speed=pilot.kph/3.6
+   const axis=v=>clamp(v/max(.001,dt),-1,1)
+   const speed=pilot.kph/3.6,forward=axis(input.forward)
+   if(tour||held||forward>.08)hover=false
+   else if(forward<-.08&&fly>.5)hover=true
+   if(hover)circle=false
+   braking=hover&&forward<-.08?braking+dt:0
+   const lateral=axis(input.right)*fly
+   const steering=mix(circle?.32:axis(input.turn),avoid,1-smooth(margin,85,180))*fly
+   // The bank from a sideways stroke must never become a heading change.
+   yawBank+=(steering*.68-yawBank)*(1-exp(-4.3*dt))
+   heading+=yawBank*dt*1.1
+   bank+=(clamp(steering*.68-lateral*.43,-.78,.78)-bank)*(1-exp(-4.3*dt))
+   side+=(lateral*min(11,speed*.62)-side)*(1-exp(-5*dt))
    const sink=dive.step(dt,held&&age>=2.1,c,heading,pace,obstacles,trees)
-   const target=speed*fly+dive.boost
-   pace+=(min((small?60:100)/3.6,target)-pace)*(1-exp(-3*dt))
-   const x=clamp(c.x-sin(heading)*pace*dt,-11360,6820)
-   const z=clamp(c.z-cos(heading)*pace*dt,-7300,6250)
+   const retreat=min(3,speed*.18)*smooth(braking,.52,.94)*max(0,-forward)
+   const target=hover?-retreat:speed*fly+dive.boost
+   pace+=(min((small?60:100)/3.6,target)-pace)*(1-exp(-(hover?7:3)*dt))
+   const x=clamp(c.x+(cos(heading)*side-sin(heading)*pace)*dt,-11360,6820)
+   const z=clamp(c.z-(sin(heading)*side+cos(heading)*pace)*dt,-7300,6250)
    const floor=obstacles.swept(c.x,c.z,x,z,trees)
-   const lift=circle?clamp((obstacles.ground(x,z)+49-c.y)/16,0,1):tour?tour.rate/23:clamp((input.lift+input.forward)/max(.001,dt),held||dive.active?0:-1,1)
-   const angle=sink>0?-Math.atan2(sink,max(1,pace)):lift*.31+.23*(1-fly)
+   const lift=circle?clamp((obstacles.ground(x,z)+49-c.y)/16,0,1):tour?tour.rate/23:clamp((input.lift+max(0,input.forward))/max(.001,dt),held||dive.active?0:-1,1)
+   const angle=sink>0?-Math.atan2(sink,max(1,pace)):lift*.31+.23*(1-fly)+(hover?.16+.24*max(0,-forward):0)
    climb+=(angle*jump-climb)*(1-exp(-5*dt))
    c.x=x;c.z=z
    // Ease through the flight safety margin while pushing off the rock.
@@ -519,7 +532,7 @@ export function goldenEagle(scene,[startX,perchY,startZ],kind='eagle'){
    tilt+=((tour?tour.tilt-.315:0)*fly-tilt)*ease
    // Alternate brief flapping bouts and long glides. Start on a raised wing.
    const bout=sin(age*(golden?.59:.94)+.62*sin(age*.41))
-   const effort=max(1-smooth(age,1.8,3.4),smooth(bout,golden?.76:.42,.89)*.78,max(0,lift)*fly)
+   const effort=max(hover?.97:Math.abs(lateral)*.65,1-smooth(age,1.8,3.4),smooth(bout,golden?.76:.42,.89)*.78,max(0,lift)*fly)
    beat+=(spread*effort*(1-smooth(dive.fold,0,.4))-beat)*(1-exp(-dt*(effort>beat?7:4)))
    // Reach overhead, drive down from the shoulders, then accelerate the beat.
    if(age<.71)phase=PI*(.15+.56*smooth(age,.12,.71))

@@ -1000,10 +1000,18 @@ export const messages=new Map([
   "Turn on searchlight",
   "开启探照灯",
   "Projektörü aç"]],
- ["Тормоз и медленный задний ход",[
-  "Brake and reverse slowly",
-  "制动和缓慢倒车",
-  "Fren ve yavaş geri sürüş"]],
+ ["Тормоз и задний ход",[
+  "Brake and reverse",
+  "制动和倒车",
+  "Fren ve geri sürüş"]],
+ ["Взлёт и набор высоты",[
+  "Take off and climb",
+  "起飞和爬升",
+  "Kalkış ve yükselme"]],
+ ["Зависнуть и отлететь назад",[
+  "Hover and fly backwards",
+  "悬停并向后飞行",
+  "Havada asılı kal ve geriye uç"]],
  ["Удерживайте для пикирования",[
   "Hold to dive",
   "按住俯冲",

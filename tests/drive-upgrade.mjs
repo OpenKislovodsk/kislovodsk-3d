@@ -29,8 +29,8 @@ test('all road engines accelerate to their limit, coast and brake before reversi
    if(v>0)assert.ok(next>=0)
    v=next
   }
-  assert.equal(v,-5/3.6)
-  for(let i=0;i<2*hz;i++)v=engineSpeed(v,1/hz,false,false,limit)
+  assert.equal(v,-limit/3.6/3)
+  for(let i=0;i<20*hz;i++)v=engineSpeed(v,1/hz,false,false,limit)
   assert.ok(v===0)
  }
 })
