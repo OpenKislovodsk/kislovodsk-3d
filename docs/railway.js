@@ -1,4 +1,4 @@
-import {stationSquare} from './station-square.js?v=21121'
+import {stationSquare} from './station-square.js?v=21130'
 import {railSouth,railStops} from './rail-data.js?v=5'
 import {podkumok} from './rail-corridor.js?v=4'
 import {minutkaCenter,minutkaPavilion,minutkaName} from './minutka.js?v=1'

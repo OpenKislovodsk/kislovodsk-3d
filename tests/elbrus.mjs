@@ -285,3 +285,19 @@ test('The Azau shuttle stays hidden until its first local route update',()=>{
  update(3,{x:-19200,z:70600},{cars:false},false,'summer',1,0,true)
  assert.equal(bus.visible,false)
 })
+
+test('The distant Elbrus covers every tile without gaps',async()=>{
+ const {distantIndex}=await import('../docs/elbrus.js')
+ for(const [n,m] of [[100,100],[100,37],[2,100]]){
+  const index=distantIndex(n,m)
+  let area=0
+  for(let k=0;k<index.length;k+=3){
+   const [a,b,c]=[0,1,2].map(j=>[index[k+j]%(n+1),Math.floor(index[k+j]/(n+1))])
+   const twice=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])
+   assert.ok(twice<0)
+   area-=twice/2
+  }
+  assert.equal(area,n*m)
+  assert.ok(Math.max(...index)===(n+1)*(m+1)-1)
+ }
+})

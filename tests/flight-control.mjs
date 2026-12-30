@@ -64,6 +64,33 @@ test('A high pass stays on course and a hover cannot descend into the summit',()
  assert.deepEqual([heli.cruise.x,heli.cruise.z],summit)
 })
 
+test('A helicopter climbs over a roof instead of hanging in front of it, and flies straight near the ground',()=>{
+ const ground=()=>0,roofs=(x,z)=>z<-60&&z>-90?30:8
+ const fly=(quad,input={})=>{
+  const cruise={x:0,z:0,y:13,lens:1},state={cruise,yaw:0,pitch:.3,dist:60}
+  const flight=drone({camera:{read:()=>state,write:v=>Object.assign(state,v)},pilot:{lean:1,kph:100},
+   attitude:{nose:0,bank:0},quad:()=>quad,surface:ground,floor:roofs})
+  enterFlight(cruise,roofs,false)
+  let rise=0
+  for(let i=0;i<200;i++){
+   const before=cruise.y
+   flight.move({dt:.05,forward:.05,turn:0,right:0,lift:0,velocity:[0,1],target:[0,1],...input})
+   rise=Math.max(rise,cruise.y-before)
+   assert.ok(cruise.y>=roofs(cruise.x,cruise.z)+5)
+  }
+  return {cruise,state,rise}
+ }
+ for(const quad of [false,true]){
+  const {cruise,state,rise}=fly(quad)
+  assert.ok(cruise.z<-150)
+  assert.equal(state.yaw,0)
+  assert.ok(cruise.y<=36)
+  assert.ok(rise<=.71)
+ }
+ // Holding descent keeps the pilot's choice: the roof still stops the craft.
+ assert.ok(fly(false,{lift:-.05}).cruise.z>-60)
+})
+
 test('One second of vertical input travels the same distance at different frame rates',()=>{
  for(const plane of [true,false]){
   const results=[]

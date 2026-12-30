@@ -73,16 +73,30 @@ export function refineDombay(geometry){
  const stations=resortLifts.flatMap(([,,points])=>[points[0],points.at(-1)].map(([x,z])=>({x,z})))
  const pos=Array.from(geometry.attributes.position.array)
  const colors=Array.from(geometry.attributes.color.array)
- let triangles=geometry.index.array
+ const source=geometry.index.array
  const edges=new Map()
  const key=(a,b)=>min(a,b)*4294967296+max(a,b)
+ // Only faces inside the graded areas can split. Keep the rest aside, so
+ // the large terrain index is not copied again in every round.
+ const inside=[]
+ for(let v=0;v<pos.length/3;v++){
+  const x=pos[3*v],z=pos[3*v+2]
+  inside.push(abs(x+85800)<=3800&&abs(z-67650)<=1250||stations.some(s=>abs(x-s.x)<780&&abs(z-s.z)<780))
+ }
+ let triangles=[],kept=0
+ const rest=new Uint32Array(source.length)
+ for(let i=0;i<source.length;i+=3){
+  const a=source[i],b=source[i+1],c=source[i+2]
+  if(inside[a]||inside[b]||inside[c])triangles.push(a,b,c)
+  else{rest[kept++]=a;rest[kept++]=b;rest[kept++]=c}
+ }
  for(let round=0;round<8;round++){
   edges.clear()
   for(let i=0;i<triangles.length;i+=3){
    const a=triangles[i],b=triangles[i+1],c=triangles[i+2]
    const x=(pos[3*a]+pos[3*b]+pos[3*c])/3,z=(pos[3*a+2]+pos[3*b+2]+pos[3*c+2])/3
    if((abs(x+85800)>3400||abs(z-67650)>850)&&!stations.some(a=>abs(x-a.x)<380&&abs(z-a.z)<380))continue
-   const width=max(...[a,b,c].map(j=>hypot(pos[3*j]-x,pos[3*j+2]-z)))
+   const width=max(hypot(pos[3*a]-x,pos[3*a+2]-z),hypot(pos[3*b]-x,pos[3*b+2]-z),hypot(pos[3*c]-x,pos[3*c+2]-z))
    const river=width>6.5&&bedDistance(x,z)<width+.5
    if(!river&&(width<5||!stations.some(s=>hypot(x-s.x,z-s.z)<width+95)))continue
    for(const [u,v] of [[a,b],[b,c],[c,a]]){
@@ -115,7 +129,9 @@ export function refineDombay(geometry){
  geometry.setAttribute('position',new T.Float32BufferAttribute(pos,3))
  geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3))
  geometry.deleteAttribute('normal')
- geometry.setIndex(triangles)
+ const index=new Uint32Array(kept+triangles.length)
+ index.set(rest.subarray(0,kept));index.set(triangles,kept)
+ geometry.setIndex(new T.BufferAttribute(index,1))
 }
 
 // Match the station survey locally, fading back to the existing DEM on the

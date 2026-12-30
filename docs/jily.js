@@ -81,16 +81,20 @@ const khasautStops=[
  [2243,'Старая мечеть · Хасаут',115,.43,'Мечеть аул Хасаут',[-16408,21686],-.26],
  [2314,'Слияние рек · Хасаут',355,.61,'Бермамыт Каинтюбе Хасаут',[-16723,21932],.77]
 ]
+const cityView=[2137,'Вид на Кисловодск · Бермамыт',450,.15,'Бермамыт панорама Кисловодска',[-22280,21809],-.795]
+const rimView=[2138,'Скальный обрыв · Бермамыт',92,.32,'Бермамыт скалы обрыв у мостика',[-22287,21938],-.86]
 const plateauStops=[
  [0,plateauRoad[1],850,.69,'Кичи-Балык развилка на плато Бермамыт'],
  [144,'Поворот к Кичи-Балыку',640,.59,'Кичи Балык Бермамыт'],
  [1114,'Дорога по хребту · Бермамыт',1340,.61,'Бермамыт хребет'],
  [1402,'Подъём на Бермамыт',1150,.64,'Бермамыт'],
  [1999,'Подъезд к плато Бермамыт',880,.61,'Плато Бермамыт'],
- [2132,'Плато Бермамыт',1200,.6,'Большой Бермамыт смотровая площадка',[-22285,21823],.36],
- [2133,'Обзорный мостик · Бермамыт',67,.39,'Смотровой мостик Бермамыт',[-22283,21934],.29],
- [2134,'Амфитеатр · Бермамыт',460,.48,'Амфитеатр Бермамыт',[-22606,21447],.64],
- [2135,'Скалы Монахи',460,.52,'Монахи Бермамыт',[-23097,20858],.72],
+ [2132,'Плато Бермамыт',106,.25,'Большой Бермамыт смотровая площадка',[-22285,21823],2.93],
+ [2133,'Обзорный мостик · Бермамыт',67,.39,'Смотровой мостик Бермамыт Эльбрус',[-22283,21934],3.133],
+ rimView,
+ cityView,
+ [2134,'Амфитеатр · Бермамыт',185,.39,'Амфитеатр Бермамыт',[-22606,21447],-.79],
+ [2135,'Скалы Монахи',77,.2,'Монахи Бермамыт',[-23093,20861],-.75],
  [2136,'Малый Бермамыт',1100,.53,'Малый Бермамыт',[-21365,23669],2.76]
 ]
 const honeyStops=[
@@ -140,6 +144,7 @@ export function registerJily(places,atlas,hasGum=true,hasHighlands=true,hasAirpo
   if((prefix==='gum-'||prefix==='mara-')&&!hasGum)continue
   if(!hasHighlands&&!resort&&!['gum-','mara-','honey-','airport-','rail-'].includes(prefix))continue
   for(const [index,name,r,p,alias,position,yaw] of stops){
+   if(prefix==='bermamyt-'&&(index===cityView[0]||index===rimView[0]))continue
    if(prefix==='honey-'&&index===2341){
     if(!atlas)places.push([name,...position,'pin'])
     continue
@@ -155,10 +160,30 @@ export function registerJily(places,atlas,hasGum=true,hasHighlands=true,hasAirpo
    if(name===telescopeName)rec.top=15
    if(resort||prefix==='rail-'||prefix==='airport-'||prefix==='mara-'||prefix==='lab-'||fallStops.some(stop=>stop[1]===name)||valleyStops.some(stop=>stop[1]===name)||[hotelName,stationName,universityName,telescopeName].includes(name))rec.panorama=true
    if(name===viewpointName)rec.eye=4.85
+   if(code==='bermamyt-2134'||code==='bermamyt-2135')rec.panorama=true
+   if(code==='bermamyt-2133'){
+    rec.eye=.6
+    rec.panorama=true
+   }
    atlas.keys.set(code,rec)
    atlas.index.set(i,rec)
    atlas.records.push(rec)
   }
+ }
+}
+
+// Append after the original places so saved links keep their numeric IDs.
+export function registerBermamytView(places,atlas){
+ for(const [id,n,r,p,alias,[x,z],a] of [cityView,rimView]){
+  const i=places.length,k=atlas?'sight':'pin'
+  places.push([n,x,z,k,null,alias])
+  if(!atlas)continue
+  const code='bermamyt-'+id
+  const rec={code,i,n,x,z,r,a,p,k,alias,top:3,panorama:true}
+  if(id===cityView[0])Object.assign(rec,{eye:1,lift:440})
+  atlas.keys.set(code,rec)
+  atlas.index.set(i,rec)
+  atlas.records.push(rec)
  }
 }
 
@@ -224,18 +249,24 @@ export function connectApproach(path,height){
 export function roadAt(x,z,limit=4.1,walking=false){
  const candidates=segments.get(cell(x,z))
  if(!candidates)return
- let best=limit*limit,hit
- for(const [[a,b,h],[u,v,y],foot,access] of candidates){
-  if(foot&&!walking)continue
-  const dx=u-a,dz=v-b
+ let best=limit*limit,hit,share=0
+ // Called for every terrain vertex. Avoid temporary objects in the loop.
+ for(let i=0;i<candidates.length;i++){
+  const candidate=candidates[i]
+  if(candidate[2]&&!walking)continue
+  const a=candidate[0][0],b=candidate[0][1]
+  const dx=candidate[1][0]-a,dz=candidate[1][1]-b
   if(!dx&&!dz)continue
   const t=Math.max(0,Math.min(1,((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz)))
   const px=a+dx*t,pz=b+dz*t,d=(x-px)**2+(z-pz)**2
   if(d>best)continue
   best=d
-  hit={x:px,z:pz,y:h==null?null:h+(y-h)*t-880,dx,dz,foot,access,distance:Math.sqrt(d)}
+  hit=candidate;share=t
  }
- return hit
+ if(!hit)return
+ const [from,to,foot,access]=hit,a=from[0],b=from[1],h=from[2]
+ const dx=to[0]-a,dz=to[1]-b
+ return {x:a+dx*share,z:b+dz*share,y:h==null?null:h+(to[2]-h)*share-880,dx,dz,foot,access,distance:Math.sqrt(best)}
 }
 // At a junction a wheel may cross between two independently surveyed
 // centrelines. Interpolate the nearby road profiles and blend the shoulder
@@ -244,8 +275,11 @@ export function roadGrade(x,z,ground){
  const candidates=segments.get(cell(x,z))
  if(!candidates)return ground
  let weight=0,level=0,nearest=Infinity
- for(const [[a,b,h],[u,v,y],foot] of candidates){
-  if(foot||!Number.isFinite(h)||!Number.isFinite(y))continue
+ for(let i=0;i<candidates.length;i++){
+  const from=candidates[i][0],to=candidates[i][1]
+  const h=from[2],y=to[2]
+  if(candidates[i][2]||!Number.isFinite(h)||!Number.isFinite(y))continue
+  const a=from[0],b=from[1],u=to[0],v=to[1]
   const dx=u-a,dz=v-b,len=dx*dx+dz*dz
   if(!len)continue
   // Use the finite segment for the weight, but extend its grade through

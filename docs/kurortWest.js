@@ -1,4 +1,4 @@
-import {terrainSurface} from './clearance.js?v=116'
+import {terrainSurface} from './clearance.js?v=2125'
 
 const half=Math.PI/2, ivory='#f4efe1', glass='#394752', iron='#485055', gold='#cb9e5d'
 function window(p,x){
@@ -73,12 +73,13 @@ function roofWindows(p,width,depth){
   }
  }
 }
+const pane='#55707f'
 function hotelFront(p,width,arched,peak){
  const step=width/5
  p.box(0,2.13,.12,width,4.29,.32,'#776252')
  for(let i=0;i<12;i++){
   const x=(i-5.5)*width/12
-  p.box(x,2.1,.34,width/12-.16,3.74,.12,glass,0,0,2)
+  p.box(x,2.1,.34,width/12-.16,3.74,.12,pane,0,0,2)
   p.box(x,2.83,.43,width/12-.16,.08,.07,ivory)
   p.box(x,2.11,.43,.09,3.73,.08,ivory)
  }
@@ -87,7 +88,7 @@ function hotelFront(p,width,arched,peak){
   const q=p.frame(i*step,0,0)
   if(i%2){
    q.box(0,7.4,.08,step-.23,5.82,.2,ivory)
-   q.box(0,7.36,.21,step-.55,5.58,.1,glass,0,0,1)
+   q.box(0,7.36,.21,step-.55,5.58,.1,pane,0,0,1)
   }else{
    q.box(0,7.75,.35,step-.18,6.64,.8,'#e9c997')
    q.box(0,10.96,.38,step,.26,1.1,ivory)
@@ -101,6 +102,29 @@ function hotelFront(p,width,arched,peak){
   const z=i%2 ? .29 : 1
   for(const y of [5.42,6.25,7.1,7.95,8.8,9.64])q.box(0,y,z,i%2 ? step-.52 : i ? 2.66 : 3.5,.08,.075,ivory)
   q.box(0,7.42,z,.08,5.58,.09,ivory)
+ }
+ // White archivolt on paired columns frames the central window.
+ const mid=p.frame(0,0,1.02)
+ for(let i=0;i<14;i++){
+  const a=i*Math.PI/14,b=(i+1)*Math.PI/14
+  for(const [r,w,c] of [[2.32,.3,'#fffaf0'],[2.68,.2,'#d9c6a6']])
+   mid.rod(r*Math.cos(a),8.57+r*Math.sin(a),.05,r*Math.cos(b),8.57+r*Math.sin(b),.05,w,c)
+ }
+ for(const s of [-1,1]){
+  for(const x of [2.2,2.72])mid.cyl(s*x,6.55,.1,.3,3.7,'#fffaf0')
+  mid.box(s*2.46,8.42,.1,1.06,.26,.5,'#fffaf0')
+  mid.box(s*2.46,4.66,.1,1.06,.3,.5,'#fffaf0')
+  // Glazed attic between the gable and the corner towers.
+  const attic=p.frame(s*step,0,0)
+  attic.box(0,11.55,-.9,step-.5,1.05,1.5,'#7893a2',0,0,1)
+  attic.box(0,12.12,-.9,step-.3,.12,1.8,ivory)
+  for(let i=-2;i<=2;i++)attic.box(i*(step-.6)/4,11.55,-.12,.09,1.05,.1,ivory)
+ }
+ // Awnings and lit signs over the shop windows.
+ for(let i=0;i<6;i++){
+  const x=(i-2.5)*width/6
+  if(Math.abs(x)<step*.62)continue
+  for(let j=0;j<6;j++)p.box(x+(j-2.5)*width/40,3.62,1.32,width/40,.1,1.7,j%2?'#fffaf0':['#a63f3a','#3f6f56','#b98035'][i%3],0,0,0,.2)
  }
  p.box(0,10.94,.37,step-.2,1.4,.82,'#e9c997')
  p.box(0,11.6,.45,step-.2,.22,.86,ivory)
@@ -124,12 +148,12 @@ export function kurortWest(art,height,{mass,side,arched,peak}){
  mass(north,34,19,10.65,'#e9c997',gold)
  hotelFront(north,34,arched,peak)
  roofWindows(north,34,19)
- side(north.frame(17,0,-9.5,half),5,3.52)
+ side(north.frame(17,0,-9.5,-half),5,3.52)
  const west=base.frame(11,0,-18.97)
  mass(west,23,14,9.11,'#d7a188')
  side(west.frame(0,0,-14,Math.PI),6,3.6)
- side(west.frame(-11.5,0,-7,-half),4,3)
- side(west.frame(11.5,0,-7,half),4,3)
+ side(west.frame(-11.5,0,-7,half),4,3)
+ side(west.frame(11.5,0,-7,-half),4,3)
  mass(base.frame(27,0,-18),12,7.4,9.6,'#d8a686')
  mass(base.frame(-10.71,0,-17.97),22.03,3.31,9.2,'#d8a686')
  // Recess between the two buildings, above the passage.
@@ -148,8 +172,8 @@ export function kurortWest(art,height,{mass,side,arched,peak}){
  south.sign(0,3.79,1.15,5.17,.79,'PANinter','#214b39',ivory,true)
  south.box(0,3.28,1.56,5.6,.24,2.7,ivory)
  for(const x of [-2.5,2.5])south.cyl(x,1.53,2.54,.19,3.37,ivory)
- side(south.frame(-12,0,-9,-half),5,3.4)
+ side(south.frame(-12,0,-9,half),5,3.4)
  side(south.frame(-7,0,-18,Math.PI),2,3.85)
- side(south.frame(12,0,-9,half),5,3.4)
- side(north.frame(-17,0,-9.5,-half),5,3.4)
+ side(south.frame(12,0,-9,-half),5,3.4)
+ side(north.frame(-17,0,-9.5,half),5,3.4)
 }

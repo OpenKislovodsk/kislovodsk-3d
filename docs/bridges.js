@@ -45,6 +45,22 @@ export function paintPostOffice(c,x,z,b,real){
  const points=[[-353,-648],[-338,-633],[-328,-633],[-321,-613],[-317,-601],[-311,-593],[-318,-582],[-345,-589],[-359,-587],[-373,-576],[-379,-581]]
  for(const p of points)c.lineTo(...p)
  c.closePath();c.fill()
+ // Paved forecourt of the communications house, seen on satellite images.
+ const court=[[-363,-575],[-352,-582.5],[-341,-582.5],[-317,-577.5],[-306,-575],[-309,-551],[-330,-553],[-363,-557]]
+ c.fillStyle='#c4b6a0'
+ c.beginPath()
+ for(const p of court)c.lineTo(...p)
+ c.closePath();c.fill()
+ c.save();c.clip()
+ c.strokeStyle='#a89b87';c.lineWidth=.09
+ c.beginPath()
+ for(let i=0;i<30;i++){
+  const q=i*2.2
+  c.moveTo(-365+q,-590);c.lineTo(-361+q,-545)
+  c.moveTo(-365,-585+q);c.lineTo(-300,-579.5+q)
+ }
+ c.stroke()
+ c.restore()
  // Flat painted island. Keep the centre asphalt and hatch the annulus.
  c.strokeStyle='#efece0';c.lineWidth=.21
  for(const radius of [8.12,10.72]){

@@ -16,7 +16,7 @@ export function inHoneyDetail(x,z){
 export function channelDistance(x,z,lines){
  let best=Infinity
  for(const line of lines)for(let i=1;i<line.length;i++){
-  const [a,b]=line[i-1],[c,d]=line[i],dx=c-a,dz=d-b,squared=dx*dx+dz*dz
+  const from=line[i-1],to=line[i],a=from[0],b=from[1],dx=to[0]-a,dz=to[1]-b,squared=dx*dx+dz*dz
   if(!squared)continue
   const t=clamp(((x-a)*dx+(z-b)*dz)/squared,0,1)
   best=min(best,(x-a-dx*t)**2+(z-b-dz*t)**2)

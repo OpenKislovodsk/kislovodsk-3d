@@ -1,4 +1,4 @@
-import {footstep} from './dragon-gait.js?v=21112'
+import {footstep} from './dragon-gait.js?v=21130'
 // Procedural adaptation of the supplied rider reference. Local metres, forward -Z.
 import * as T from './three.module.min.js'
 const {sin,cos,PI:pi,abs,max,min,sqrt}=Math, tau=2*pi

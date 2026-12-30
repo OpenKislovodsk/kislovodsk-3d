@@ -66,9 +66,9 @@ for(const {pos,rot,size} of circus.groups){
 const stairs=decodeModel(Uint8Array.from(read('monuments/cascade.glb')).buffer)
 let columns=0,steps=0
 for(const {info,size} of stairs.groups)for(let i=0;i<size.length;i+=3){
- if(info.geo==='cyl'&&Math.abs(size[i+1]-6.14)<.01)columns++
+ if(info.geo==='cyl'&&Math.abs(size[i+1]-5.6)<.01)columns++
  if(info.geo==='box'&&Math.abs(size[i+1]-.049)<.001)steps++
 }
-assert.equal(columns,8)
-assert.equal(steps,2*170)
-console.log('Colonnade slab, 170 paired stairs, eight columns, clock, 18 gondolas and 129 animated jets passed')
+assert.equal(columns,10)
+assert.equal(steps,202)
+console.log('Colonnade slab, 202 stair nosings, ten columns, clock, 18 gondolas and 129 animated jets passed')

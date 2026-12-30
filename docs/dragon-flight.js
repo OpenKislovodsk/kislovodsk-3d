@@ -1,6 +1,6 @@
-import {strideLength} from './dragon-gait.js?v=21112'
-import {inMap} from './jily.js?v=35'
-import {top} from './flight-control.js?v=5'
+import {inMap} from './jily.js?v=37'
+import {top} from './flight-control.js?v=2113'
+import {strideLength} from './dragon-gait.js?v=21130'
 
 const {sin,cos,min,max,abs,ceil}=Math
 const clamp=(x,a,b)=>max(a,min(x,b))

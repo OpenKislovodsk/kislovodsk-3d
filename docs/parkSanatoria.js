@@ -5,7 +5,7 @@ import {uzbekistan} from './uzbekistan-facades.js?v=3'
 // Родник: https://sanatorii-kmv.ru/rodnik-kislovodsk.php
 // Узбекистан: https://www.kurort26.ru/sanatorium/kislovodsk/uzbekistan/
 // Луч: https://centrluch.ru/ и https://sanatoriy-luch.ru/o-sanatorii/fotogalereya/
-import {terrainSurface} from './clearance.js?v=116'
+import {terrainSurface} from './clearance.js?v=2125'
 const {PI,abs,atan2,hypot,round,max,sin,cos}=Math
 const white='#fff6e1',glass='#466471',trim='#e2d6bf',stone='#9d8777',iron='#525353'
 const cream='#f5e4bb',gold='#e0b748',blue='#397297',rust='#ac5043'

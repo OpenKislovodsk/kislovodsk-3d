@@ -1,6 +1,7 @@
 // Lower Park. Dimensions are estimated from map footprints and oblique photographs.
 // Stonework stays in the monument models. The water is a separate seasonal layer.
 import * as T from './three.module.min.js'
+import {raised} from './raised-letters.js?v=1'
 const {PI,cos,sin,hypot,atan2}=Math
 const white='#fffaf0',trim='#d7d4ca',graphite='#414b4e',bronze='#805837',patina='#62452e'
 const frogX=-261,frogZ=-2,colX=-264,colZ=151
@@ -115,10 +116,10 @@ function arch(p,x,z,w,h,c=white){
   p.rod(x+half*cos(a),h+half*sin(a),z,x+half*cos(b),h+half*sin(b),z,.15,c)
  }
 }
-function parapet(p,width,z){
+function parapet(p,width,z,gap=.31){
  p.box(0,6.14,z,width,.17,.45,white)
  p.box(0,7.11,z,width,.15,.48,white)
- const n=Math.ceil(width/.31)
+ const n=Math.ceil(width/gap)
  for(let j=0;j<n;j++){
   const x=(j+.5)*width/n-width/2
   p.cyl(x,6.68,z,.105,.82,white)
@@ -157,18 +158,27 @@ export function parkColonnade(studio,at){
    const a=s*(.66+i*step)
    const q=base.frame(0,0,0,a)
    col(q,0,-13.45)
-   col(q,0,-16.02)
+   if(i>6||i<1)col(q,0,-16.02)
+   col(q,0,-25.35)
    if(i===8)continue
    const wing=base.frame(0,0,0,a+s*step/2)
    const w=2*13.45*Math.tan(step/2)
    wing.box(0,-1.96,-19.33,4.54,4.14,13.17,'#d8c6ab')
    wing.box(0,5.53,-19.3,4.66,.47,13.47,white)
    wing.box(0,5.97,-19.3,4.7,.32,13.63,trim)
-   wing.box(0,6.16,-19.3,4.63,.08,13.32,'#779759')
+   // Терраса на крыше: тёмный настил, балюстрада с обеих сторон.
+   wing.box(0,6.16,-19.3,4.63,.08,13.32,'#8b5c4a')
+   parapet(wing,2*25.5*Math.tan(step/2),-25.62,.42)
+   if(i%2)wing.box(0,6.5,-20.5,.42,.62,.42,white)
+   wing.box(0,5.19,-25.55,4.5,.16,.42,trim)
    wing.box(0,5.85,-13.02,w+.07,.4,.36,white)
    wing.box(0,5.19,-13.42,w+.08,.16,.42,trim)
    parapet(wing,2*12.94*Math.tan(step/2),-12.96)
    if(i<7){
+    // Задняя стена отступает от наружного ряда колонн.
+    wing.box(0,2.71,-23.9,4.25,5.46,.3,'#efe9da')
+    wing.box(0,2.6,-24.08,1.7,3.4,.1,'#475659')
+    wing.box(0,2.6,-24.15,.08,3.4,.08,white)
     wing.box(0,2.71,-17.35,3.17,5.46,.25,'#e0d6c1')
     wing.box(0,2.66,-17.2,2.42,4.36,.08,'#475659')
     for(let j=-2;j<=2;j++)wing.box(j*.49,2.68,-17.08,.069,4.37,.13,white)
@@ -182,7 +192,19 @@ export function parkColonnade(studio,at){
    }
   }
   const end=base.frame(0,0,0,s*(.66+8*step))
-  end.box(0,3,-21.3,.56,6.06,9.86,white)
+  // Открытый торец: два пилона с каннелюрами и три колонны между ними.
+  for(const w of [-14.1,-25.1]){
+   end.box(0,2.95,w,1.7,5.9,1.7,white)
+   end.box(0,.4,w,1.95,.8,1.95,trim)
+   end.box(0,5.2,w,1.9,.2,1.9,trim)
+   for(const u of [-.55,-.2,.2,.55]){
+    end.box(s*.88,3,w+u,.06,4.2,.12,trim)
+    end.box(u,3,w+(w>-20?.88:-.88),.12,4.2,.06,trim)
+   }
+  }
+  for(const w of [-16.9,-19.6,-22.3])col(end,0,w)
+  end.box(0,5.6,-19.6,1.1,.5,12.6,white)
+  parapet(end.frame(0,0,-19.6,PI/2),12.8,0,.36)
   end.box(0,6.1,-19.54,.5,.23,13.3,trim)
   for(let i=0;i<3;i++)end.box(0,-.19,-13.6+i*.6,.63,.43,.7,trim)
  }
@@ -194,7 +216,23 @@ export function parkColonnade(studio,at){
  hall.box(0,11.24,0,17,.47,5.21,'#718582')
  for(const side of [-1,1]){
   const f=hall.frame(0,0,side*2.81,side===1?0:PI)
-  for(let j=-4;j<4;j++)col(f,(j+.5)*2.37,0)
+  if(side===1)for(let j=-4;j<4;j++)col(f,(j+.5)*2.37,0)
+  else{
+   // Со стороны парка галерею несут три большие арки.
+   for(const u of [-7.6,-2.55,2.55,7.6]){
+    f.box(u,1.75,0,1.05,3.5,.8,white)
+    f.box(u,3.36,0,1.25,.22,1,trim)
+   }
+   for(const c of [-5.07,0,5.07]){
+    for(let j=0;j<14;j++){
+     const u=(j+.5)*.3-2.1,y=3.4+Math.sqrt(Math.max(0,2.02**2-u*u))
+     f.box(c+u,(y+5.9)/2,0,.31,5.9-y,.7,white)
+    }
+    arch(f,c,.4,4.04,3.4,trim)
+    f.box(c,5.55,.42,.34,.5,.2,trim)
+   }
+   for(const u of [-2.55,2.55])f.box(u,4.6,0,1.05,2.6,.7,white)
+  }
   for(let j=-5;j<=5;j++){
    const x=j*1.31
    f.box(x,8.05,-.2,1.27,3.66,.37,'#78868a')
@@ -210,7 +248,13 @@ export function parkColonnade(studio,at){
   tower.box(0,5.77,0,3.84,11.54,6.32,white)
   tower.box(0,11.54,0,4.25,.34,6.69,trim)
   tower.box(0,11.87,0,4.98,.24,7.38,white)
-  tower.part('pyr',0,12.4,0,4.53,1.05,7.05,'#839291')
+  for(let j=0;j<4;j++){
+   // Руст по всей высоте и сухарики под карнизом.
+   const q=tower.frame(0,0,0,j*PI/2),d=j%2?1.93:3.17,w=2*(j%2?3.16:1.92)
+   for(let k=0;k<13;k++)q.box(0,.65+k*.42,d,w,.07,.05,trim)
+   for(let k=0;k<7;k++)q.box((k-3)*w/7,11.3,d+.2,.2,.24,.42,white)
+  }
+  tower.part('mansard',0,12.22,0,4.9,.5,7.3,'#7f8c88')
   for(let j=0;j<4;j++){
    const q=tower.frame(0,0,0,j*PI/2),d=j%2?1.93:3.17
    for(let k=0;k<11;k++)q.box(0,6.47+k*.395,d,.1+2*(j%2?3.16:1.92),.078,.075,trim)
@@ -223,7 +267,23 @@ export function parkColonnade(studio,at){
    }
   }
  }
- hall.sign(0,5.51,3.01,9.54,.91,'Колоннада','#af3931',white)
+ // Красная рукописная вывеска на фризе.
+ raised(hall,'Колоннада',0,5.42,3.06,1.05,.11,'#c22f2a',{first:1.15,gap:.14,slant:.28,lit:1})
+ for(let i=0;i<8;i++)hall.rod(2.2+i*.42,6.25+.16*sin(i*.45),3.06,2.62+i*.42,6.25+.16*sin((i+1)*.45),3.06,.07,'#c22f2a',1)
+ // Вазоны с красными цветами перед фонтаном, круглые кусты у крыльев.
+ studio.level('land',620)
+ for(const u of [-7.2,-2.4,2.4,7.2])for(const v of [12.2,16.4]){
+  const q=base.frame(u,0,v)
+  q.box(0,.3,0,1.3,.6,.9,'#ece7da')
+  q.box(0,.6,0,1.4,.08,1,white)
+  q.part('hedge',0,.98,0,1.35,.85,1.05,'#c2303a')
+  for(let j=0;j<5;j++)q.part('orb',.45*sin(j*2.4),1.12+.12*cos(j),.34*cos(j*2.4),.5,.4,.46,j%2?'#d9434a':'#a92431')
+ }
+ for(const s of [-1,1]){
+  const q=base.frame(s*14.4,0,14)
+  q.cyl(0,.05,0,5.4,.14,'#6f9450')
+  q.part('orb',0,1.15,0,2.6,2.3,2.6,'#4e7a35')
+ }
  // Flower boxes and lightweight tables along the inner passage.
  studio.level('land',520)
  for(const s of [-1,1])for(let i=0;i<4;i++){

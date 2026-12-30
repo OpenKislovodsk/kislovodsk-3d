@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js'
-import {readAsset} from './asset-store.js?v=20'
+import {readAsset} from './asset-store.js?v=2129'
 import {character,loadCharacter} from './characters.js?v=2'
 import {crowd,decodeWalks} from './walkers.js?v=3'
 

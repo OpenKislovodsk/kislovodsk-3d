@@ -382,6 +382,8 @@ aside #content{overscroll-behavior:contain}
 #options button{min-width:0;height:40px;font-size:13px;line-height:1.15;text-wrap:balance}
 #pilot{padding:7px 4px 3px}
 #pilot label:not(.toggle){margin:4px 0 0;padding:0;justify-content:space-between;font-size:14px;background:none;color:inherit}
+#pilot #quality{width:100%;border-radius:10px;border:1px solid var(--edge);background:var(--inside);font:inherit;font-size:14px;color:inherit;padding:8px}
+#pilot #quality option{color:#262421;background:#fff}
 #pilot output{font-weight:600;font-variant-numeric:tabular-nums}
 #pilot input[type=range]{width:100%;margin:1px 0;height:25px}
 #pilot .toggle{font-size:14px;padding-inline:0;min-height:33px;gap:4px}
@@ -514,6 +516,7 @@ nav #cameraPad{padding-top:16px}
 #preferences [hidden],#preferences[hidden]{display:none}
 #preferences section+section{padding-top:6px}
 #preferences .toggle{font-size:14px}
+#shareJournal{width:100%;min-height:40px;margin-top:8px;border-radius:12px;font-size:14px}
 #controls #favorites .sightList{
  display:flex;flex-direction:column;grid-template-rows:none;overflow-y:auto;overscroll-behavior:contain;
  scrollbar-width:thin;scrollbar-color:var(--off) transparent;--row:clamp(22px,round(down,calc(var(--listSpace,370px)/10),1px),37px);
@@ -850,8 +853,8 @@ body.night :is(#objectHint,#vehicleHint:not([hidden]),#pedestrianLine,#rideNotic
 #cameraPad #flightGuide #driverView[aria-pressed=true]{background:var(--gold);color:#241f16}
 #cameraPad #flightGuide .walk-action{display:none}
 body.horseback #cameraPad #flightGuide #walkJump,body.walking #cameraPad #flightGuide .walk-action{display:flex;grid-column:1/-1;width:auto;flex-direction:row;gap:6px;font-size:13px}
-body.horseback #flightGuide #walkJump,body.walking #flightGuide #walkRun{grid-row:5}
-body.walking #flightGuide #walkJump{grid-row:6}
+body.walking #flightGuide #walkRun{grid-row:5}
+body:is(.horseback,.walking) #flightGuide #walkJump{grid-row:6}
 #walkAudio,.routeActions button{padding:8px;border-radius:7px;border:1px solid var(--line);font-size:13px;background:var(--surface);color:inherit}
 #walkAudio[aria-pressed=true],#walkAudio:hover,.routeActions button:hover{background:var(--gold);color:#2b2013}
 .routeActions{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px}
@@ -1306,11 +1309,15 @@ body:has(#airNav:not([hidden])) #airRadio{top:max(128px,calc(env(safe-area-inset
  body:has(#stationList:not([hidden])) #driveNav{visibility:hidden}
  #driveNav [data-times] strong{font-size:13px}
 }
+/* An open menu fills a narrow screen. Nothing should float above it. */
+@media(max-width:640px){
+ body:has(:is(#travel,#preferences,#tourEditor,#placeGuide):not([hidden]),aside:not(.hide)) :is(#carRadio,#driveNav){visibility:hidden}
+}
 body.touchDriving nav #cameraPad.guided.onGround:not(.tripFolded)>:is(#altitude,#airspeed){
  top:auto;bottom:0;left:calc(100% + 8px);width:clamp(98px,25vw,122px);height:78px;
  font-size:9px;display:flex;justify-content:center;padding:3px;gap:4px
 }
-body.touchDriving nav #cameraPad.guided.onGround>#altitude{bottom:82px;top:auto}
+body.touchDriving nav #cameraPad.guided.onGround:not(.tripFolded)>#altitude{bottom:82px;top:auto}
 body.touchDriving nav #cameraPad.guided.onGround:not(.tripFolded)>#airspeed{top:auto;bottom:0}
 body.touchDriving #airspeed .gauge{width:auto;aspect-ratio:auto;flex-direction:row}
 body.touchDriving #airspeed .gauge::before{display:none}
@@ -1321,7 +1328,7 @@ body.touchDriving #cameraPad .instrument .secondary{padding:0;border:0}
  body.touchDriving nav #cameraPad.guided.onGround>#altitude{bottom:68px;top:auto}
  #driveNav [data-times]{padding:4px}
  body.touchDriving nav #cameraPad.guided.onGround:not(.tripFolded)>:is(#altitude,#airspeed){left:calc(100% + 6px);width:98px}
- body.touchDriving nav #cameraPad.guided.onGround:not(.tripFolded)>#altitude{left:calc(100% + 110px);bottom:0}
+ body.touchDriving nav #cameraPad.guided.onGround:not(.tripFolded)>#altitude{left:calc(100% + 110px);bottom:0;width:130px}
  #diagnostic{font-size:10px;width:min(236px,calc(100vw - 88px))}
 }
 
@@ -1428,7 +1435,7 @@ body.touchDriving:has(#carCluster[data-mode=full]:not([hidden])){--clusterHeight
 body.touchDriving:has(#carCluster[data-mode=compact]:not([hidden])){--clusterHeight:44px}
 body.touchDriving:has(#carCluster:not([hidden])):not(.inCabin) nav #cameraPad.guided,
 body.touchDriving:has(#carCluster:not([hidden])):not(.inCabin) nav #mapActions{
- bottom:calc(max(14px,env(safe-area-inset-bottom)) + clamp(48px,13vw,72px) + 102px + var(--clusterHeight))!important
+ bottom:calc(max(14px,env(safe-area-inset-bottom)) + clamp(48px,13vw,72px) + 102px + var(--clusterHeight,0px))!important
 }
 @media(max-height:540px) and (orientation:landscape){
  body.touchDriving #carCluster[data-mode=full]{width:min(46vw,90dvh)}
@@ -1717,7 +1724,7 @@ body:has(#tourPlayer:not([hidden])) :is(#cameraPad,#tags,#infoPins){display:none
 #carGrid{display:contents}
 #travel .rides{grid-template-columns:repeat(auto-fit,minmax(min(126px,44%),1fr))}
 #travel .rides button{font-weight:600;min-width:0}
-#travel .rides canvas{position:static;order:-1;pointer-events:none;width:100%;height:auto;aspect-ratio:2;filter:drop-shadow(0 5px 3px #16223432)}
+#travel .rides :is(canvas,[data-trip]>img){position:static;order:-1;pointer-events:none;width:100%;height:auto;aspect-ratio:2;filter:drop-shadow(0 5px 3px #16223432)}
 #travel .rides small:empty{display:none}
 #travel [data-trip=map]{margin-top:14px;justify-content:center}
 @media(max-width:840px),(max-height:590px){
@@ -1800,6 +1807,8 @@ body :is(#tools,#cameraPad,#preferences,#travel,#tourEditor,#tourPlayer,#placeGu
 body.night :is(#tools,#cameraPad,#preferences,#travel,#tourEditor,#tourPlayer,#placeGuide,#mapHelp,#scenicBar,#airNav,#driveNav,#airRadio,#carRadio,aside){
  --tint:linear-gradient(150deg,#1b3746cc,#1c2633a8);color:#fff;border-color:#fff6
 }
+/* Its button, route and form carry their own dark plates. */
+body #driveNav,body.night #driveNav{background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;color:#fff}
 @media(prefers-reduced-transparency:reduce){
  body :is(#tools,#cameraPad,#preferences,#travel,#tourEditor,#tourPlayer,#placeGuide,#mapHelp,#scenicBar,#airNav,#driveNav,#airRadio,#carRadio,aside){background:var(--paper);backdrop-filter:none;color:var(--ink)}
 }

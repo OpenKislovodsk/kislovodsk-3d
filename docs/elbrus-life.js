@@ -1,10 +1,10 @@
 import * as T from './three.module.min.js'
-import {resortActivity} from './resort-activity.js?v=1'
+import {resortActivity} from './resort-activity.js?v=2129'
 import {elbrusActivity} from './elbrus-activity.js?v=1'
 import {character,loadCharacter} from './characters.js?v=2'
-import {carGeometry} from './vehicles.js?v=384'
-import {readAsset} from './asset-store.js?v=20'
-import {services,serviceBody,sedan} from './serviceVehicles.js?v=5'
+import {carGeometry} from './vehicles.js?v=2129'
+import {readAsset} from './asset-store.js?v=2129'
+import {services,serviceBody,sedan} from './serviceVehicles.js?v=2129'
 import {valleyPaths,lifts} from './elbrus-sites.js?v=2'
 
 const {sin,cos,atan2,hypot,PI}=Math

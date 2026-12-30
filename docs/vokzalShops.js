@@ -34,25 +34,66 @@ function balcony(o,w){
   o.part('cup',i,.4,0,.2,.32,.2,stone)
  }
 }
+// Курортный бульвар, 2А. Панорама Яндекс Карт 2025 года, Вокзальная улица.
 function corner(o){
- // South-east corner turns toward the boulevard.
- o.box(-2,3.17,-8,9,12.2,16,brown)
- o.box(4.5,3.17,-10,4,12.2,12,brown)
- o.cyl(2.5,3.17,-4,7.99,12.2,brown)
- for(const y of [4.44,9.21]){
-  o.box(-2,y,-8,9.36,.37,16.4,sand)
-  o.box(4.5,y,-10,4.38,.37,12.35,sand)
-  o.cyl(2.5,y,-4,8.4,.37,sand)
+ const yellow='#d59d55',plum='#b3978a',pale='#cbb3a4'
+ // Второй этаж нависает, скруглённый угол смотрит на бульвар.
+ for(const [y,h,g,c] of [[.95,7.4,-.55,'#a87446'],[6.75,4.4,0,yellow],[9.85,1.85,.08,plum]]){
+  o.box(-2,y,-8,9+2*g,h,16+2*g,c)
+  o.box(4.5,y,-10,4+2*g,h,12+2*g,c)
+  o.cyl(2.5,y,-4,7.99+2*g,h,c)
  }
- const bay=p=>{
-  pane(p.frame(0,2.05,.09),2.38,3.57)
-  arched(p.frame(0,4.99,.1),1.14,2.43,brick)
-  p.box(-1.45,6.84,.15,.24,4.25,.25,brick)
+ for(const [y,t,g,c] of [[4.55,.34,.3,pale],[4.86,.18,.16,plum],[8.95,.24,.3,pale],[10.8,.2,.34,pale]]){
+  o.box(-2,y,-8,9+2*g,t,16+2*g,c)
+  o.box(4.5,y,-10,4+2*g,t,12+2*g,c)
+  o.cyl(2.5,y,-4,7.99+2*g,t,c)
  }
- for(let i=0;i<3;i++)bay(o.frame(-5+i*3,0,0))
- for(let i=0;i<4;i++)bay(o.frame(6.5,0,-5.5-i*3,-PI/2))
- for(let i=0;i<2;i++)bay(o.frame(2.5,0,-4,-PI*(1+2*i)/8).frame(0,0,3.93))
- o.sign(-2,3.91,.39,6.51,.69,'ШАРМ',ivory,dark)
+ // Каннелированный пилястр до верха аттика, наверху ваза или фонарь.
+ const pier=(p,lamp)=>{
+  p.cyl(0,7.6,.12,.62,5.6,pale)
+  for(let i=-2;i<=2;i++)p.box(i*.12,7.6,.44,.045,5.3,.04,plum)
+  p.box(0,4.9,.15,.86,.34,.86,pale)
+  p.box(0,4.35,.1,.6,.9,.6,plum)
+  for(let i=0;i<3;i++)p.box(0,10.45+i*.2,.15,.74+i*.16,.2,.74+i*.16,i%2?plum:pale)
+  if(!lamp)return
+  p.box(0,11.4,.15,.34,.42,.34,ivory,0,0,2)
+  p.part('pyr',0,11.72,.15,.5,.24,.5,dark)
+ }
+ const bay=(p,flowers)=>{
+  pane(p.frame(0,1.95,-.5),2.1,3.5)
+  arched(p.frame(0,5.2,.04),1.02,2,dark)
+  for(let j=0;j<10;j++){
+   const a=PI*j/10,b=a+PI/10
+   p.rod(1.24*cos(a),7.2+1.24*sin(a),.1,1.24*cos(b),7.2+1.24*sin(b),.1,.2,pale)
+  }
+  p.box(0,8.5,.14,.3,.42,.24,pale)
+  if(!flowers)return
+  for(const y of [5.3,6])p.box(0,y,.42,2.2,.06,.06,dark)
+  for(let i=-5;i<=5;i++){
+   p.box(i*.2,5.65,.42,.04,.7,.04,dark)
+   p.part('orb',i*.2,6.08,.4,.26,.24,.26,['#c44c78','#f0e3cf','#6c8a44'][(i+6)%3])
+  }
+ }
+ for(let i=0;i<3;i++)bay(o.frame(-4.3+i*2.75,0,0),i===2)
+ for(let i=0;i<4;i++)pier(o.frame(-5.68+i*2.75,0,0),i>1)
+ for(let i=0;i<4;i++)bay(o.frame(6.5,0,-6.4-i*2.75,-PI/2),i===0)
+ for(let i=0;i<5;i++)pier(o.frame(6.5,0,-5.02-i*2.75,-PI/2),i<2)
+ // Круглое окно на скруглении.
+ const round=o.frame(2.5,0,-4,-PI/4).frame(0,0,3.93)
+ round.part('cyl',0,6.75,.02,2.9,.22,2.9,pale,0,0,0,PI/2)
+ round.part('cyl',0,6.75,.1,2.4,.2,2.4,glass,0,0,1,PI/2)
+ for(const s of [-1,1])round.box(s*.42,6.75,.22,.09,2.2,.06,dark)
+ round.box(0,7.15,.22,2.3,.09,.06,dark)
+ pane(round.frame(0,1.95,-.5),1.9,3.5)
+ round.sign(0,9.9,.42,3.6,1.2,'Шарм','#fbfaf5',plum,true)
+ // Крыльцо из красного гранита с коваными перилами.
+ const stoop=o.frame(1.6,0,0)
+ for(let j=0;j<5;j++)stoop.box(-2.6,.62-j*.32,.6+j*.36,3.4,.6,.38,'#8d5146')
+ stoop.box(1,.1,1.1,3.6,1.5,2.2,'#8d5146')
+ stoop.box(1,.88,1.1,3.8,.12,2.4,'#a3695c')
+ for(const y of [1.3,1.95])stoop.box(1,y,2.2,3.7,.06,.06,dark)
+ for(let i=0;i<13;i++)stoop.box(-.8+i*.3,1.45,2.2,.04,1.05,.04,dark)
+ for(const [i,c] of ['#c5202a','#fbfaf5'].entries())o.box(-1.55,1.7+i*.5,.12,.9,i?.3:2.3,.7+i*.02,c)
 }
 function orchid(o){
  shell(o,27.5,14,9.13,sand)

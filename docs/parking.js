@@ -1,8 +1,8 @@
 import {excludedBays} from './conflicts.js?v=9'
 import * as T from './three.module.min.js'
-import {meetsVehicle,carTop,vehicleContact} from './walkTraffic.js?v=369'
+import {meetsVehicle,carTop,vehicleContact} from './walkTraffic.js?v=2129'
 import {yardAssets} from './yard-assets.js?v=3'
-import {showcaseNearby,showcaseRadius} from './bus-yard.js?v=351'
+import {showcaseNearby,showcaseRadius} from './bus-yard.js?v=2125'
 
 // A small, always-available car for distant spaces and during GLB streaming.
 function silhouette(){
@@ -45,13 +45,13 @@ const showcaseContacts={
  'Bugatti_CHIRON_2018_705cf3261f':[-1.275,1.245,.027,0],
  'farm-tractor':[-1.48,1.16,0,.056],
  'KamAZ-54901':[-6.34,6.87,0,0],
- 'Lada-Priora':[-1.28,1.212,0,0],
+ 'Lada-Priora':[-1.242,1.25,0,0],
  'New-Holland-T7':[-3.62,4.40,.020,0],
  'Shacman-X3000':[-3.14,3.32,0,0],
  'street-sweeper':[-1.25,.66,.015,.022],
  'tow-truck':[-1.475,3.375,0,0],
  'tracked-excavator':[-3.25,-.10,0,0],
- 'Volga-3110':[-1.4,1.4,0,0],
+ 'Volga-3110':[-1.38,1.42,0,0],
  'GAZ-24':[-1.4,1.4,0,0]
 }
 

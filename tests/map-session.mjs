@@ -14,6 +14,24 @@ function tab(type='navigate'){
   performance:{getEntriesByType:()=>[{type}]},
   localStorage:{setItem:(k,v)=>store.set(k,v),getItem:k=>store.get(k)}}
 }
+test('Terrain reload restores one trip in this tab only, without persistent storage',()=>{
+ const browser=tab('reload'),items=new Map()
+ browser.sessionStorage={setItem:(k,v)=>items.set(k,v),getItem:k=>items.get(k),removeItem:k=>items.delete(k)}
+ const session=mapSession(browser)
+ assert.equal(session.transfer(state),true)
+ assert.equal(session.read(),null)
+ assert.equal(browser.document.cookie,'')
+ assert.deepEqual(mapSession(browser).takeTransfer().view,state.view)
+ assert.equal(session.takeTransfer(),null)
+ session.transfer(state)
+ browser.location.hash='#v3,1,2,3'
+ assert.equal(session.takeTransfer(),null)
+ browser.location.hash=''
+ assert.equal(session.takeTransfer(),null)
+ browser.sessionStorage=null
+ assert.equal(session.transfer(state),false)
+ assert.equal(session.takeTransfer(),null)
+})
 test('A car resumes at its exact location with or without Web Storage',()=>{
  const browser=tab(),session=mapSession(browser)
  session.save(state,true)

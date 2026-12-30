@@ -6,7 +6,7 @@ import {upperLakeEntry,lakeRopePark} from './old-lake-rim.js?v=1'
 import {zipStart,zipEnd} from './old-lake-zipline.js?v=2'
 import {resortViews} from './resortViews.js?v=1'
 import {groceryName,museumSquareName} from './mira-quarter.js?v=2'
-import {ikarusLabel,ikarusView} from './ikarus.js?v=2'
+import {ikarusLabel,ikarusView} from './ikarus.js?v=2129'
 import {pioneersName,pioneersView} from './pioneers.js?v=1'
 // OSM outlines use the stable building indices of this city.json release.
 // Each entry sets its own palette, facade, roof, main block, camera and secondary wings.
@@ -56,7 +56,7 @@ export const resorts=[
  [53,'Сосновый бор','villa','ecd4a7','607969',[3126,2742,2814,2815,3127,8271,8272],233,.32,{2814:2,2815:2,3126:2,3127:2}]
 ]
 export const monuments=[
- ['p0','gothic','f6d897','45806c',[1788]],['p4','villa','f6deab','34755b',[1775]],
+ ['p0','gothic','f6d897','45806c',[1788]],['p4','villa','f3e8d6','318881',[1775]],
  ['p5','station','dd977d','56796e',[1625]],['p14','theater','edb08b','476f69',[286]],
  ['p15','church','fff9e6','dbaa48',[1724]],['p11','station','efd4a5','956848',[2280]],
  ['p21','station','f8e0b0','995e43',[15071]],['s19','wave','bde8ec','417ead',[2329]],
@@ -83,7 +83,7 @@ export const extras=[
  ['kids','Детский фонтан',-172,-303,89,.63],
  ['spring','Уличный бювет Нарзанов',-269,48,78,.53]
 ]
-const primary=[[213,1.04],[115,-1.96],[188,-2.61],[422,2.81],[98,.49],[170,-1.18],[],[110,.34],[130,-.42],[112,.22],[96,-1.38],[173,1.09],[89,-.62],[94,-.4],[190,1.1],[167,.53],[125,.38],[148,-.48],[77,.47],[288,1.1],[139,.5],[190,-1.14]]
+const primary=[[213,1.04],[115,-1.96],[188,-2.61],[422,2.81],[59,-1.19],[170,-1.18],[],[110,.34],[130,-.42],[112,.22],[96,-1.38],[173,1.09],[89,-.62],[94,-.4],[190,1.1],[167,.53],[125,.38],[148,-.48],[77,.47],[288,1.1],[139,.5],[190,-1.14]]
 const alias={0:0,26:4,49:3,54:16,10:42,50:11,28:11,63:51,17:25,18:24,19:24,20:0,21:62,22:62,27:45,29:62,2:16,15:13,65:30}
 const merged={3:'p18',4:'p12',7:'p7',9:'p9',18:'p9',50:'p2',59:'p13',72:'s21',106:'p4',116:'p1',122:'p8',123:'p4',124:'p0',137:'p20'}
 const names={44:'Памятник В. И. Ленину у Колоннады',19:'Кисловодский дельфинарий',24:'Фигурный цветник',27:'Вид на Долину роз',28:'Пять отверстий в скале',49:'Красное солнышко',51:'Могила Ф. А. Цандера',58:'Стела «Кисловодск»',76:'Видовая беседка',77:'Обзорная площадка',83:'Колоннада Каскадной лестницы',85:'Бывшая городская мужская гимназия',90:'Туевая аллея',109:'Скала Рахима',132:'Самолёт МиГ-15 у Старого озера',135:'Мокрая Балка'}
@@ -99,7 +99,9 @@ export function register(city,places){
  }
  for(let i=0;i<22;i++){
   let [n,x,z]=places[i]
-  add('p'+i,i===6?'Плаза СПА':n,x,z,i===6?'spa':'sight',...primary[i],...(!primary[i].length?[143,-3.04]:[]),i===3?.79:.52,i)
+  // Centre the museum view on its second surveyed point inside the footprint.
+  if(i===4)[,x,z]=ss[123]
+  add('p'+i,i===6?'Плаза СПА':n,x,z,i===6?'spa':'sight',...primary[i],...(!primary[i].length?[143,-3.04]:[]),i===3?.79:i===4?.35:.52,i)
  }
  for(let i=22;i<places.length;i++){
   let [n,x,z,k]=places[i]

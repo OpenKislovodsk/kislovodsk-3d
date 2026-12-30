@@ -7,14 +7,15 @@ export class PackedValues {
   this.pages=[]
   this.length=0
  }
- push(...values){
+ push(...values){this.append(values)}
+ append(values){
   let page=this.pages.at(-1),offset=this.length%this.chunkSize
-  for(const value of values){
+  for(let i=0;i<values.length;i++){
    if(!offset){
     page=new this.Type(this.chunkSize)
     this.pages.push(page)
    }
-   page[offset++]=value
+   page[offset++]=values[i]
    if(offset===this.chunkSize)offset=0
   }
   this.length+=values.length

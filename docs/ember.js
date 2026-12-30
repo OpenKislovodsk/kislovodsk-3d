@@ -1,4 +1,4 @@
-import {footstep} from './dragon-gait.js?v=21112'
+import {footstep} from './dragon-gait.js?v=21130'
 import * as T from './three.module.min.js'
 
 // Metres, facing -Z. All geometry and shading generated here, no texture loads.

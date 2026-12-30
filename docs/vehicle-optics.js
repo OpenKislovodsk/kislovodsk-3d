@@ -163,7 +163,7 @@ export function installOptics(mesh,spec,profile=lensFor(spec[0])){
   // The detailed models have separate glass and lamps. Shade the light
   // guides within the curved lens; leave the grille and surrounding paint intact.
   const bmw=id.startsWith('BMW_X5')
-  const textured=id==='UAZ-452'||id==='VAZ-2101'
+  const textured=!!mesh.geometry.attributes.uv
   material.onBeforeCompile=shader=>{
    compile.call(material,shader)
    shader.uniforms.bodyLength={value:length}
@@ -173,7 +173,7 @@ export function installOptics(mesh,spec,profile=lensFor(spec[0])){
     .replace('#include <opaque_fragment>',`
      vec3 point=lensPoint*bodyLength;
      float head=step(.9,lensPart)*step(lensPart,1.1);
-     float tail=step(1.9,lensPart);
+     float tail=step(1.9,lensPart)*step(lensPart,2.1);
      ${bmw?`
       // Two projector lenses and their lower light guides.
       vec2 q=vec2(abs(point.x),point.y);

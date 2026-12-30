@@ -141,6 +141,7 @@ try{
  console.warn=()=>{}
  globalThis.fetch=async url=>{
   if(url.pathname.endsWith('/fleet.json'))return {ok:true,json:async()=>catalog}
+  if(url.pathname.endsWith('.bin'))return {ok:false}
   if(++attempts===1)return {ok:false}
   return {ok:true,arrayBuffer:async()=>geometryData(url)}
  }

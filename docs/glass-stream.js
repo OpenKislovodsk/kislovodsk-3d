@@ -5,7 +5,8 @@ import * as T from './three.module.min.js'
 const {sin,cos,hypot,PI,ceil,max,min}=Math
 const stone='#c9b493',cap='#e5d7b9',iron='#484741',roof='#909c9e'
 const masonry=['#857d6a','#afa38a','#b5a88e','#968c76','#a19680']
-const glassColors=['#b52c35','#2e4b9b','#e4ded3','#605242']
+const ruby='#b8232e',cobalt='#2a4fae',azure='#27b4c6',milk='#eee9dc',smoke='#574338'
+const slate=['#77766f','#8b887d','#9b9789','#6c6b66','#a5a08f']
 const shoreline=[[20.7,734.4],[33.4,746.7],[30,752.5],[27,754],[24,749],[18.2,750.6],
  [12.8,754],[6.5,761],[2.2,766.3],[-2.1,767.2],[-3.4,765.2],[-1.2,760.3],[2.2,753.9],[9.8,748]]
 // The oblique satellite shadow displaces the roof. The footprint sits on
@@ -42,23 +43,26 @@ function joinedBanks(art,height,water){
    const u=(j+.5)*w-len/2
    const [x0,,z0]=f.world(u,0,0)
    const low=min(-.33,height(x0,z0)-water-.16)
-   f.box(u,low/2+.02,0,w+.018,.27-low,.48,masonry[(i+j)%5])
+   f.box(u,low/2+.02,0,w+.018,.27-low,.48,slate[(i+j)%5])
    for(let k=0;k<3;k++){
     const h=-.14-k*.22
     if(h<low)continue
     const v=(k%2-.5)*w*.38
-    f.box(u+v,h,.235,w*.58,.18,.068,masonry[(k+j*3+i)%5])
-    f.box(u-v,h,-.235,w*.61,.18,.068,masonry[(k+i*4+j)%5])
+    f.box(u+v,h,.235,w*.58,.17,.05+(j*7+k*3)%4*.018,slate[(k+j*3+i)%5])
+    f.box(u-v,h,-.235,w*.61,.17,.05+(j*5+k)%4*.018,slate[(k+i*4+j)%5])
    }
-   f.box(u,.24,0,w-.023,.13,.63,cap)
-   f.rod(u-w/2,.306,-.28,u+w/2,.306,-.28,.07,stone)
-   f.rod(u-w/2,.306,.28,u+w/2,.306,.28,.07,stone)
+   // Uneven flags of grey slab stone instead of a dressed coping.
+   for(let k=0;k<2;k++){
+    const q=(j*2+k+i)%5
+    f.box(u+(k-.5)*w/2,.235+q*.006,0,w/2-.02,.13,.62+q*.022,slate[(q*2+1)%5],(q-2)*.012)
+   }
   }
  }
 }
 
-// Each of the four perpendicular faces repeats one red/blue rosette.
-function glassRose(f,panes,y){
+// Each perpendicular face carries one rosette: eight petals in lead cames
+// around a pale ring, hung in the head of the arch above a wrought-iron tie.
+function glassRose(f,panes,y,second){
  const xy=(a,d)=>[d*cos(a),d*sin(a)]
  function panel(points,ink){
   const a=panes.get(ink)??[]
@@ -74,74 +78,86 @@ function glassRose(f,panes,y){
   }
  }
  for(let j=0;j<8;j++){
-  const t=j*PI/4
-  const lobe=Array.from({length:14},(_,i)=>{
-   const a=i*PI/7
-   const u=.385+.202*cos(a),v=.154*sin(a)
-   return [u*cos(t)-v*sin(t),u*sin(t)+v*cos(t)]
-  })
-  panel(lobe,glassColors[j%2]);trace(lobe,.013)
- }
- const circle=r=>Array.from({length:32},(_,i)=>xy(i*PI/16,r))
- panel(circle(.222),glassColors[2]);trace(circle(.222),.024)
- panel(circle(.148),glassColors[3]);trace(circle(.148),.015)
- trace(circle(.588),.028)
- for(const side of [-1,1]){
-  let last=[side*1.25,y-.42,.033]
-  for(let i=0;i<18;i++){
-   const a=i*PI/9,r=.173*(1-i/23)
-   const pos=[side*(.86+r*cos(a)),y-.39+r*sin(a),.033]
-   f.rod(...last,...pos,.019,iron);last=pos
+  const t=(j+.5)*PI/4
+  // Petals widen outwards and meet along straight sides.
+  const petal=[]
+  for(const [d,w] of [[.25,.088],[.42,.166]])petal.push([d,-w])
+  for(let i=0;i<=8;i++){
+   const a=(i/8-.5)*PI
+   petal.push([.5+.21*cos(a),.2*sin(a)])
   }
-  f.rod(side*1.28,y-.433,.03,side*.36,y-.433,.03,.028,iron)
+  for(const [d,w] of [[.42,.166],[.25,.088]])petal.push([d,w])
+  const points=petal.map(([u,v])=>[u*cos(t)-v*sin(t),u*sin(t)+v*cos(t)])
+  panel(points,j%2?ruby:second);trace(points,.017)
  }
+ const circle=r=>Array.from({length:28},(_,i)=>xy(i*PI/14,r))
+ panel(circle(.25),milk);trace(circle(.25),.024)
+ panel(circle(.155),smoke);trace(circle(.155),.018)
+ trace(circle(.725),.032)
+ for(const side of [-1,1]){
+  for(const [cx,cy,size,turn] of [[.79,-.56,.15,1],[.52,-.63,.085,-1],[.93,-.28,.075,-1]]){
+   let last
+   for(let i=0;i<16;i++){
+    const a=turn*i*PI/8+PI/2,r=size*(1-i/21)
+    const pos=[side*(cx+r*cos(a)),y+cy+r*sin(a),.033]
+    if(last)f.rod(...last,...pos,.021,iron)
+    last=pos
+   }
+  }
+ }
+ for(const v of [-.735,-.79])f.rod(-span,y+v,.03,span,y+v,.03,.03,iron)
 }
 
-const span=1.36,spring=2.08
-function rise(x){
- const c=.69,k=span+c
- return 1.58*Math.sqrt(Math.max(0,k*k-((Math.abs(x)+c)**2)))/Math.sqrt(k*k-c*c)
-}
+const span=1.06,spring=2.62,peak=1.5,ring=.43
+// Two arcs struck from beyond the axis give the blunt point of the arch.
+const profile=t=>{const c=.42,k=1+c;return Math.sqrt(max(0,k*k-(Math.abs(t)+c)**2))/Math.sqrt(k*k-c*c)}
+const rise=x=>peak*profile(x/span)
 
 function pointedArch(f){
+ const n=9
  for(const side of [-1,1]){
   let previous=[side*span,spring]
-  for(let i=1;i<=18;i++){
-   const x=side*span*cos(i*PI/36),y=spring+rise(x)
+  for(let i=1;i<=n;i++){
+   const x=side*span*cos(i*PI/2/n),y=spring+rise(x)
    const [u,v]=previous,len=hypot(x-u,y-v)
-   const nx=side*(y-v)/len,ny=side*(u-x)/len
-   const pad=.12
-   f.box((x+u)/2+pad*nx,(y+v)/2+pad*ny,0,len+.025,.30,.42,i%3?stone:cap,0,Math.atan2(y-v,x-u))
-   f.rod(x,y,.211,u,v,.211,.053,cap)
-   f.rod(x,y,-.211,u,v,-.211,.046,cap)
+   const nx=side*(y-v)/len,ny=side*(u-x)/len,pad=ring/2
+   // Broad flush voussoirs, separated by fine joints.
+   f.box((x+u)/2+pad*nx,(y+v)/2+pad*ny,0,len*1.24,ring,.62,i%2?stone:'#d3bf9e',0,Math.atan2(y-v,x-u))
+   f.rod(x,y,.315,x+(ring-.02)*nx,y+(ring-.02)*ny,.315,.014,'#a08c6d')
+   f.rod(u+(ring+.02)*nx,v+(ring+.02)*ny,.3,x+(ring+.02)*nx,y+(ring+.02)*ny,.3,.06,cap)
    previous=[x,y]
   }
  }
+ f.box(0,spring+peak+ring/2,0,.27,ring+.06,.64,cap)
 }
 
 function column(f,x,z){
- f.box(x,.11,z,.72,.22,.72,stone)
- f.box(x,.24,z,.69,.15,.69,cap)
- f.box(x,.42,z,.56,.38,.56,stone)
- f.box(x,1.16,z,.47,1.20,.47,stone)
- f.box(x,1.91,z,.48,.32,.48,stone)
- f.box(x,2.08,z,.61,.12,.61,cap)
- f.box(x,2.17,z,.73,.08,.73,stone)
- for(const side of [-1,1]){
-  f.box(x,1.03,z+side*.236,.435,.013,.017,'#b9a989')
-  f.box(x+side*.236,1.61,z,.017,.014,.435,'#b9a989')
+ f.box(x,.13,z,1.16,.26,1.16,stone)
+ f.box(x,.31,z,1.08,.13,1.08,cap)
+ f.box(x,.42,z,1,.11,1,stone)
+ f.box(x,1.42,z,.9,2.02,.9,stone)
+ f.box(x,2.42,z,.96,.1,.96,cap)
+ f.box(x,2.52,z,1.05,.12,1.05,stone)
+ f.box(x,2.61,z,1.14,.09,1.14,cap)
+ for(const side of [-1,1])for(const y of [.94,1.46,1.96]){
+  f.box(x,y,z+side*.451,.9,.014,.012,'#a8946f')
+  f.box(x+side*.451,y,z,.012,.014,.9,'#a8946f')
  }
 }
 
+const scaled=(f,k)=>({part:(g,u,v,w,l,h,d,...rest)=>f.part(g,u*k,v*k,w*k,l*k,h*k,d*k,...rest)})
+// Seated beasts look outwards from the four corners of the entablature.
+const place=(f,u,v)=>f.frame(u*1.66,spring+.03,v*1.66,-u*v*PI/4+(v<0?PI:0))
 function lion(f){
- const gold='#b19151'
+ f=scaled(f,1.45)
+ const gold='#8f9490'
  f.part('orb',0,.129,-.115,.36,.22,.44,gold)
- f.part('orb',0,.231,.054,.315,.29,.25,'#ad8b4e')
- f.part('orb',0,.249,.162,.187,.168,.162,'#c3a15e')
- f.part('orb',0,.21,.239,.12,.07,.100,'#ccb173')
+ f.part('orb',0,.231,.054,.315,.29,.25,'#868c89')
+ f.part('orb',0,.249,.162,.187,.168,.162,'#9ca19d')
+ f.part('orb',0,.21,.239,.12,.07,.100,'#a7aca7')
  for(const side of [-1,1]){
   f.part('orb',side*.078,.30,.125,.056,.059,.044,gold)
-  f.part('orb',side*.051,.259,.219,.018,.022,.014,'#59462c')
+  f.part('orb',side*.051,.259,.219,.018,.022,.014,'#3c4240')
   f.part('orb',side*.119,.064,.203,.092,.075,.20,gold)
  }
 }
@@ -149,8 +165,9 @@ function lion(f){
 // A single groin vault. Two perpendicular pointed barrels meet at a shared
 // ridge; the four diagonal valleys visibly divide the standing-seam panels.
 function crossVault(scene,f){
- const half=1.72,steps=26,values=[]
- const height=(x,z)=>spring+.16+Math.max(rise(x*.90),rise(z*.90))
+ const half=1.5,steps=26,values=[]
+ const crown=x=>(peak+ring-.1)*profile(Math.min(1,Math.abs(x)/(span+ring-.05)))
+ const height=(x,z)=>spring+.06+Math.max(crown(x),crown(z))
  for(let i=0;i<=steps;i++)for(let j=0;j<=steps;j++){
   const x=(i*2/steps-1)*half,z=(j*2/steps-1)*half
   values.push(...f.world(x,height(x,z),z))
@@ -174,14 +191,16 @@ function crossVault(scene,f){
  }
  for(const direction of [0,PI/2]){
   const wing=f.frame(0,0,0,direction)
-  for(const x of [-1.21,-.79,-.39,0,.39,.79,1.21]){
+  for(const x of [-1.1,-.74,-.37,0,.37,.74,1.1]){
    const inner=Math.abs(x)
    for(const sign of [-1,1])wing.rod(x,height(x,inner)+.018,sign*inner,x,height(x,half)+.018,sign*half,.025,'#a6afae')
   }
  }
- f.cyl(0,3.997,0,.084,.45,'#7c8073')
- f.rod(-.16,4.08,0,.16,4.08,0,.044,'#7c8073')
- f.part('spire',0,4.258,0,.12,.24,.12,'#b8a88c')
+ const top=spring+peak+ring
+ f.cyl(0,top+.1,0,.16,.34,'#7c8073')
+ f.part('orb',0,top+.34,0,.2,.2,.2,'#7c8073')
+ f.rod(0,top+.3,0,0,top+1.5,0,.035,'#6e7370')
+ for(const y of [.72,.95])f.rod(-.11,top+y,0,.11,top+y,0,.024,'#6e7370')
 }
 
 function rail(f,left,right,z){
@@ -228,21 +247,21 @@ function stillWater(scene, outline, y, weather, ripple=0){
   vec2 normal=vec2(-axis.y,axis.x);
   vec2 local=q-vec2(${pavilion[0].toFixed(2)},${pavilion[1].toFixed(2)});
   float d=dot(r,normal);
-  float t=(1.58-dot(local,normal))/min(d,-.0001);
+  float t=(1.5-dot(local,normal))/min(d,-.0001);
   float X=dot(local,axis)+dot(r,axis)*t;
   float Y=abs(V.y)*t-.73;
   float bay=abs(X);
-  float arc=2.27+1.49*sqrt(max(0.,1.-bay*bay/1.92));
-  float ceiling=3.12+.94*sqrt(max(0.,1.-bay*bay/3.07));
-  float face=smoothstep(.0,.17,t)*(1.-smoothstep(1.62,1.87,abs(X)))*
+  float arc=2.83+1.5*sqrt(max(0.,1.-bay*bay/1.13));
+  float ceiling=2.83+1.93*sqrt(max(0.,1.-bay*bay/2.25))+.02;
+  float face=smoothstep(.0,.17,t)*(1.-smoothstep(1.9,2.0,abs(X)))*
     (1.-smoothstep(ceiling-.1,ceiling+.13,Y))*(1.-smoothstep(35.,82.,t));
-  float solid=smoothstep(arc-.18,arc+.09,Y)+smoothstep(1.21,1.43,bay);
+  float solid=smoothstep(arc-.18,arc+.09,Y)+smoothstep(1.02,1.1,bay);
   vec3 gazebo=mix(reflection*.77,vec3(.56,.51,.38),min(solid,1.));
-  gazebo=mix(gazebo,vec3(.24,.29,.24),smoothstep(3.47,3.71,Y));
-  vec2 radial=vec2(X,Y-3.0);
-  float rose=1.-smoothstep(.51,.67,length(radial));
-  float colored=.5+.5*sin(atan(radial.y,radial.x)*6.);
-  gazebo=mix(gazebo,mix(vec3(.33,.13,.09),vec3(.17,.23,.30),colored),rose*.93);
+  gazebo=mix(gazebo,vec3(.24,.29,.24),smoothstep(4.72,4.8,Y));
+  vec2 radial=vec2(X,Y-3.45);
+  float rose=1.-smoothstep(.66,.74,length(radial));
+  float colored=smoothstep(-.25,.25,sin(atan(radial.y,radial.x)*4.));
+  gazebo=mix(gazebo,mix(vec3(.46,.07,.08),vec3(.08,.16,.42),colored),rose*.93);
   reflection=mix(reflection,gazebo,face*step(d,-.00011)*(1.-ripple));
   vec3 water=mix(vec3(.055,.11,.089),reflection,reflectance+.26);
   float glow=pow(max(0.,.49+phase*.25),7.)*(.04+.26*ripple);
@@ -303,13 +322,13 @@ export function glassStream(scene,art,height){
  // A square on four piers. In oblique views two perpendicular arches are visible.
  const arcade=p.frame(0,.21,0)
  for(const u of [-1,1])for(const v of [-1,1]){
-  column(arcade,u*1.59,v*1.59)
-  lion(arcade.frame(u*1.59,2.205,v*1.59,-u*v*PI/4+(v<0?PI:0)))
+  column(arcade,u*1.51,v*1.51)
+  lion(place(arcade,u,v))
  }
  for(let side=0;side<4;side++){
-  const face=arcade.frame(-1.58*sin(side*PI/2),0,1.58*cos(side*PI/2),side*PI/2)
+  const face=arcade.frame(-1.5*sin(side*PI/2),0,1.5*cos(side*PI/2),side*PI/2)
   pointedArch(face)
-  glassRose(face,panes,2.84)
+  glassRose(face,panes,spring+.62,side%2?azure:cobalt)
  }
  crossVault(scene,arcade)
  for(const [color,verts] of panes){
@@ -322,7 +341,7 @@ export function glassStream(scene,art,height){
  p.box(0,drop*.5+base,0,8.72,-drop+.18,3.81,stone)
  for(let row=0;row<Math.ceil(-drop/.22);row++)for(let j=-11;j<=11;j++){
   const X=j*.37+(row%2===0?.08:-.08)
-  p.box(X,-.17-row*.22,-1.931,.346,.194,.12,masonry[(j+9+row*3)%5])
+  p.box(X,-.17-row*.22,-1.931,.346,.194,.12,masonry[(j+15+row*3)%5])
  }
  p.box(0,.025,0,8.98,.17,4.04,cap)
  p.box(0,-.045,-1.89,1.29,.27,.38,'#79705d')
@@ -341,9 +360,10 @@ export function glassStream(scene,art,height){
   rail(p,side<0?-4.15:1.69,side<0?-1.69:4.15,-1.77)
   const urn=4.14*side
   // Clipped evergreens and low plants along the masonry terrace.
-  p.part('hedge',side*3.59,.84,.52,1.85,1.64,1.78,'#416137',side*.65)
+  p.part('orb',side*3.42,.8,.5,1.78,1.5,1.78,'#3c6a31')
   for(let j=0;j<7;j++){
-   const u=side*(1.17+j*.41),h=.22+.09*cos(j*3.1)
+   const u=side*(2.1+j*.26),h=.26+.09*cos(j*3.1)
+   p.part('hedge',u,.17+h*.8,-1.42,.3,.24,.3,['#d8452f','#f2efe4','#b98cc4','#e8a33a'][j%4],j)
    p.part('hedge',u,.1+h*.48,-1.49,h*1.58,h,.58,j%2?'#5b7034':'#637740',j)
   }
   p.box(urn,.052,-1.53,.93,.21,.84,cap)

@@ -1,7 +1,8 @@
 import {upperSport,upperCableStation,stationGrade} from './upper-sport.js?v=1'
 import {churches} from './churches.js?v=5'
 import {landau} from './landau.js?v=1'
-import {cathedralSDF} from './plaza.js?v=289'
+import {cathedralSDF} from './plaza.js?v=2125'
+import {raised} from './raised-letters.js?v=1'
 const {abs,min,max,floor,cos,sin,PI,hypot,atan2}=Math
 const plaster='#fff9e9',stone='#dec094',slate='#637983',bronze='#645142',metal='#5c6765',water='#59c3cf',gold='#e6b959',leaf='#367345'
 function col(o,x,z,h,r=.35,c=plaster){
@@ -87,13 +88,13 @@ function roses(studio,at){
   leaf.part('hedge',0,.54,0,1.63,1.3,1.52,j%2?'#784b2e':'#a8aa33')
  }
 }
-import {lakeMig} from './lakeMig.js?v=2'
-import {saintNicholas} from './saint-nicholas.js?v=1'
-import {colonnadeLenin} from './colonnadeLenin.js?v=4'
-import {parkColonnade,chessHouse} from './parkDetails.js?v=3'
+import {lakeMig} from './lakeMig.js?v=2125'
+import {saintNicholas} from './saint-nicholas.js?v=2125'
+import {colonnadeLenin} from './colonnadeLenin.js?v=2125'
+import {parkColonnade,chessHouse} from './parkDetails.js?v=4'
 function main(studio,at,height,atlas){
  studio.level('public',3100)
- district(studio,at,atlas)
+ district(studio,at,atlas,height)
  upperSport(studio,height,atlas)
  studio.identify(atlas.keys.get('p21').n)
  upperCableStation(studio,height)
@@ -246,67 +247,9 @@ function sports(studio,lowerHeight){
   if(cx===210)stadiumDetails(studio,o,f,g,d)
  }
 }
-function postOffice(studio,at){
- // Main glazing looks north towards the roundabout on Pervomaisky.
- const p=at(-353.5,-537,-2.974),{box,part,cyl,rod,sign}=p
- const panel='#e7e4d7',edge='#c7d0cd',frame='#edece5',glass='#4c6176',trim='#486b91',base='#a79583'
- studio.level('public',1800)
- box(0,-.8,0,43.6,4.6,22,base)
- box(0,4.46,0,43,6.12,21.8,glass)
- box(0,7.44,1,44.7,1.02,25,panel)
- box(-3,15.46,-1.7,35,15.04,18.3,panel)
- box(-3,23.08,-1.7,35.42,.34,18.77,metal)
- for(let k=0;k<4;k++){
-  const front=k%2===0,f=p.frame(0,0,0,k*PI/2),w=front?43:21.8,z=front?10.95:21.54
-  let bays=front?26:13
-  for(let i=0;i<=bays;i++)f.box(w*(i/bays-.5),4.34,z,.1,5.83,.13,edge)
-  for(let j=0;j<5;j++)f.box(0,1.59+j*1.35,z,w,.09,.13,edge)
-  const q=p.frame(-3,0,-1.7,k*PI/2),len=front?35:18.3,v=front?9.19:17.54,N=front?34:18
-  for(let i=0;i<=N;i++){
-   let x=len*(i/N-.5)
-   if(i%2===0)q.box(x,15.61,v,.035,14.7,.045,edge)
-   if(i===N)break
-   for(let j=0;j<3;j++){
-    const y=10.4+3.68*j,H=j===1?2.45:1.88
-    q.box(x+len/N/2,y,v+.05,len/N-.083,H,.12,(i+j)%3?'#617793':'#4e637b',0,0,(i+2*j)%5===0?1:0)
-    if(j===1)q.box(x+len/N/2,y+.68,v+.13,len/N,.061,.09,frame)
-   }
-  }
-  for(let i=-2;i<=2;i++)q.box(i*len*.18,20.72,v+.04,.46,.24,.1,metal)
- }
- box(-19.1,16,-7,4.1,17.4,8.5,'#b2c4cd')
- for(let j=0;j<5;j++)box(-19.1,10.36+3.25*j,-2.66,3.54,1.91,.16,glass)
- for(let j=0;j<11;j++)box(0,1.34-j*.22,11.31+j*.45,43.8,.34,.51,base)
- for(let x of [-4,-2,0,2,4])box(x,3.04,11.18,1.88,2.77,.23,'#34536b',0,0,1)
- sign(1,7.5,13.55,11.32,1.2,'ПОЧТА РОССИИ','#f8fbff','#688bbc')
- sign(0,8.48,12.72,38,.96,'poste telegraphe telephone     ◇     почта телеграф телефон',trim,edge)
- for(let x of [-19,-10,-1,8,13])box(x,23.74,6.38,.13,1.57,.14,metal)
- box(-3,25.17,6.38,34,1.58,.44,edge)
- for(let x of [-14,3,10]){
-  cyl(x,25,-2,.14,x===3?10:6,metal)
-  part('orb',x,25.82,-1.62,1.05,1.1,.38,frame)
- }
- const clock=p.frame(3.75,16.89,8.06)
- clock.box(0,0,0,6.21,6.2,1.1,'#ae894c')
- for(let j=0;j<36;j++){
-  const a=j*PI/18
-  clock.rod(.24*sin(a),.24*cos(a),.57,2.89*sin(a),2.89*cos(a),.57,.22,['#ab7951','#e1bf76','#dec5a4'][j%3])
-  if(j%3===0)clock.box(2.46*sin(a),2.46*cos(a),.72,.29,.7,.14,'#48382e',0,-a)
- }
- clock.rod(0,0,.91,-1.61,.71,.91,.17,'#352f2c')
- clock.rod(0,0,.95,1.86,-1.02,.95,.12,'#352f2c')
- clock.part('orb',0,0,1,.41,.41,.26,bronze)
- studio.level('trees',1100)
- for(let i=-3;i<=3;i++){
-  const x=i*6.4
-  cyl(x,.01,17,.19,4.33,bronze)
-  part('orb',x,2.61,17,3.32,2.48,3.33,'#516831')
-  part('orb',x-.61,3.2,17,2.1,1.52,2.48,'#678443')
- }
-}
-function district(studio,at,atlas){
+function district(studio,at,atlas,height){
  studio.identify(atlas.keys.get('post').n)
- postOffice(studio,at)
+ postOffice(studio,height)
  studio.identify(null)
  const cream='#eeeae1',silver='#b8c2c8',glass='#476579',red='#a53b2c'
  studio.level('public',1850)
@@ -508,7 +451,7 @@ function arched(o,x,y,z,w,h,trim,glass,point=false){
 // Kursaal. The long west wall supplies the local north/south axis of footprint 286.
 function kursaal(studio,height){
  const base=-38.15,site=studio.place(-55,base,-164,-.321)
- const brick='#deaf70',stone='#edc892',band='#b78550',cap='#714c39',pane='#3b4a52',silver='#a7b3ba',zinc='#65737b',dark='#37322c'
+ const brick='#e0bd80',stone='#efd6a6',band='#bd9159',cap='#714c39',pane='#3b4a52',silver='#a7b3ba',zinc='#65737b',dark='#37322c'
  studio.level('public',1850)
  function block(x,z,w,d,h,colour=brick){
   const q=site.frame(x,0,z)
@@ -597,7 +540,11 @@ function kursaal(studio,height){
  front.box(0,14.52,.08,16.41,1.83,.52,brick)
  for(let j=-2;j<=2;j++){
   const x=j*2.99
-  arch(front,x,.8,.18,1.83,4.18,true)
+  // Три двери под балконом, по краям спаренные окна.
+  if(abs(j)<2){
+   arch(front,x,.8,.18,2.05,4.3,true)
+   for(let k=0;k<3;k++)front.box(x+(k-1)*.52,4.35,.33,.06,.9,.05,stone)
+  }else for(const s of [-1,1])arch(front,x+s*.52,1.9,.18,.78,2.1)
   arch(front,x,6.1,.18,1.95,4.63)
   if(j<2){
    const u=x+1.49
@@ -610,6 +557,19 @@ function kursaal(studio,height){
  }
  for(let y of [5.43,11.99,13.43,15.32])front.box(0,y,.27,16.62,.21,.56,stone)
  cornice(front,16,12.91,.37)
+ // Полотнище с названием на балконе и лепной венец над аттиком.
+ front.sign(0,6.42,3.19,8.6,1.02,'ФИЛАРМОНИЯ ИМ. В. И. САФОНОВА','#f4efe4','#5d6480')
+ front.box(0,15.9,.1,3.1,1.1,.6,brick)
+ front.box(0,16.5,.1,3.4,.18,.8,stone)
+ for(let i=0;i<7;i++){
+  const a=i*PI/7,b=a+PI/7
+  front.rod(1.2*cos(a),16.55+.85*sin(a),.15,1.2*cos(b),16.55+.85*sin(b),.15,.26,stone)
+ }
+ front.part('cyl',0,16.75,.1,1.1,.4,1.1,brick,0,0,0,PI/2)
+ for(const s of [-1,1])for(const [u,h] of [[2.2,15.9],[4.6,15.6],[7,15.6]]){
+  front.box(s*u,h,.12,.5,.7,.5,stone)
+  front.part('cup',s*u,h+.6,.12,.42,.5,.42,stone)
+ }
  front.box(0,5.63,1.5,9.52,.46,3.12,'#c59572')
  railing(front,9.55,5.9,2.96)
  for(let s of [-1,1]){
@@ -617,13 +577,22 @@ function kursaal(studio,height){
   const t=block(.62,-1+11.89*s,9.3,7.77,18.3)
   for(let j=0;j<4;j++){
    const f=t.frame(0,0,0,j*PI/2),w=j%2?7.77:9.3,z=j%2?4.7:3.96
-   arch(f,0,.96,z,1.91,3.66)
+   // Внизу пара узких окон, стена расчерчена рядами кладки.
+   if(j%2)for(const s of [-1,1])arch(f,s*.62,1.5,z,.85,2.4)
+   else arch(f,0,.96,z,1.91,3.66)
+   for(let k=0;k<13;k++)for(const s of [-1,1])f.box(s*w*.36,.9+k*.88,z-.06,w*.24,.045,.08,band)
    arch(f,0,6.14,z,2.53,5.19)
    for(let u of [-1.87,0,1.87])arched(f,u,12.76,z,.81,2.53,band,pane,true)
    cornice(f,w,17.4,z+.18)
    for(let k=-1;k<=1;k++)f.box(k*2.33,18.54,z-.24,1.02,.91,.7,brick)
   }
-  mansard(t,7.68,6.11,18.61,true)
+  for(const u of [-1,1])for(const v of [-1,1]){
+   // Угловые столбики с шарами вокруг мансарды.
+   t.box(u*4.3,19.1,v*3.55,.7,1.5,.7,stone)
+   t.box(u*4.3,19.9,v*3.55,.9,.16,.9,cap)
+   t.part('orb',u*4.3,20.25,v*3.55,.5,.56,.5,stone)
+  }
+  mansard(t,7.68,6.8,18.61,true)
  }
  // Transverse halls, lower gallery and corner pavilions.
  for(const s of [-1,1]){
@@ -733,11 +702,11 @@ function kursaal(studio,height){
   }
  }
 }
-import {pumpRooms} from './pumpRooms.js?v=3'
-import {medicMemorial} from './medicMemorial.js?v=2'
-import {stationPlaza} from './railway.js?v=21121'
+import {pumpRooms} from './pumpRooms.js?v=2125'
+import {medicMemorial} from './medicMemorial.js?v=2125'
+import {stationPlaza} from './railway.js?v=21130'
 function station16(studio,height){
- const wall='#dcb69c',trim='#f3dfb8',roof='#7e7870',window='#483c37',iron='#96663d'
+ const wall='#f0dfb4',panel='#dfae93',trim='#fff3cf',roof='#93a5ad',window='#4b2a25',iron='#96663d'
  studio.level('public',1850)
  const o=studio.place(12,height(12,-210),-210,1.269)
  // Forecourt, access paving and four lanterns terminate at the station clock.
@@ -761,22 +730,55 @@ function station16(studio,height){
    const face=block.frame(0,0,s*d/2,s===1?0:PI)
    for(let j=0;j<7;j++){
     const u=(j-3)*w/7
-    arched(face,u,1.37,.1,2.1,h-2.85,trim,window)
-    face.box(u-w/14,h/2,.12,.43,h,.46,trim)
-    face.box(u,h-.4,.15,1.87,.34,.23,'#c7af91')
-    if(j%2===0)face.box(u,h+.49,0,1.2,.95,.73,trim)
+    const top=h*.68,r=1.36
+    // Розовые филёнки, архивольт из камня и тёмный переплёт.
+    face.box(u,1.35+(top-1.35)/2,.03,w/7-.75,top-1.1,.1,panel)
+    arched(face,u,1.75,.14,2,top-2.15,trim,window)
+    for(let k=0;k<9;k++){
+     const a=(k+.5)*PI/9
+     face.box(u+r*cos(a),top-1.4+r*sin(a),.16,.46,.26,.2,k%2?wall:trim,0,a)
+    }
+    face.box(u,1.62,.2,2.5,.2,.36,trim)
+    face.box(u-w/14,h/2,.12,.62,h,.4,wall)
+    face.box(u-w/14,h*.34,.34,.3,h*.36,.06,trim)
+    face.part('cyl',u-w/14,h-1.75,.34,.62,.1,.62,trim,0,0,0,PI/2)
+    face.part('cyl',u-w/14,h-1.75,.4,.36,.1,.36,panel,0,0,0,PI/2)
+    face.box(u-w/14,h+.62,0,.95,1.15,.7,wall)
+    face.box(u-w/14,h+1.25,0,1.2,.18,.92,trim)
+    face.box(u,top+.45,.16,w/7-.62,.14,.2,trim)
+    for(let k=0;k<5;k++)face.box(u+(k-2)*w/38,h-.42,.24,.3,.42,.3,trim)
    }
   }
  }
- const front=o.frame(1,0,-4.76,PI)
- front.box(0,5.55,0,10,11.1,1.36,wall)
- arched(front,0,.92,.79,5.6,7.92,trim,window)
- for(let s of [-1,1]){
-  front.box(4.7*s,5.56,.7,.76,11.17,.82,trim)
-  front.rod(5.35*s,11.11,.8,0,13.4,.8,.42,trim)
-  for(let i=0;i<9;i++)front.box(s*(i+.5)*.54,11.02+(9-i)*.112,0,.56,(9-i)*.225,1.46,wall)
+ // Щипцовый портал повторён со стороны перрона и Вокзальной улицы.
+ for(const front of [o.frame(1,0,-4.76,PI),o.frame(1,0,4.76)]){
+  front.box(0,5.55,0,11,11.1,1.36,wall)
+  front.box(0,4.6,.7,7.7,8.2,.1,panel)
+  arched(front,0,.6,.86,4.7,6.7,trim,window)
+  for(let k=0;k<13;k++){
+   const a=(k+.5)*PI/13
+   front.box(2.75*cos(a),4.95+2.75*sin(a),.84,.72,.62,.26,k%2?wall:trim,0,a)
+  }
+  for(const s of [-1,1]){
+   front.box(s*2.75,2.75,.84,.72,4.4,.24,trim)
+   front.box(s*4.75,5.2,.76,1.5,10.4,.7,wall)
+   for(const y of [1.1,5.2,10.2])front.box(s*4.75,y,.8,1.8,.3,.9,trim)
+   front.box(s*4.75,3.1,1.14,.7,3,.06,trim)
+   for(let k=0;k<2;k++)front.box(s*(.6+k*1.05),2.1,1,.92,2.6,.08,'#6b3a30')
+   // Плечи фронтона поднимаются тремя уступами к средней тумбе.
+   for(let i=0;i<9;i++)front.box(s*(i+.5)*.6,11.02+(9-i)*.15,0,.62,(9-i)*.3,1.46,wall)
+   for(let i=0;i<8;i++)front.box(s*(1.1+i*.55),12.55-i*.24,.78,.34,.62,.34,trim)
+   front.rod(s*5.7,11.1,.8,s*.9,13.6,.8,.36,trim)
+   front.box(s*5.55,11.45,0,1.1,.9,1.6,trim)
+  }
+  front.box(0,4.95,1.02,4.5,.16,.12,'#6b3a30')
+  front.box(0,13.85,0,1.9,1.3,1.6,wall)
+  front.box(0,14.55,0,2.4,.24,1.9,trim)
+  front.box(0,14.85,0,1.5,.4,1.5,wall)
+  front.box(0,9.35,.84,5.2,1.25,.18,trim)
+  front.sign(0,9.35,.96,4.8,.92,'КИСЛОВОДСКЪ','#a4574a','#ecd6ac')
+  front.box(0,.18,1.7,7,.4,2.1,'#b9ab9a')
  }
- front.sign(0,10.05,.87,8.35,1.15,'КИСЛОВОДСКЪ','#6e4733',trim)
  const end=o.frame(39,0,3.55,-PI/2)
  for(let x of [-5,0,5]){
   arched(end,x,1,.15,3.67,7.8,trim,window)
@@ -870,7 +872,12 @@ function temples16(studio,height,church){
   }
   o.cyl(0,h+.3,0,2.06*r,.58,gilt)
   o.part('orb',0,h+.46,0,r*2,r*1.94,r*2,gilt)
-  for(let k=0;k<16;k++){
+  // Купол мечети набран ромбами, у собора прямые рёбра.
+  if(!isChurch)for(let k=0;k<20;k++)for(const s of [-1,1])for(let j=0;j<7;j++){
+   const a=PI*j/15,b=a+PI/15,t=(k+s*j/2)*PI/10,t1=t+s*PI/20
+   o.rod(r*cos(a)*sin(t),h+.46+r*sin(a),r*cos(a)*cos(t),r*cos(b)*sin(t1),h+.46+r*sin(b),r*cos(b)*cos(t1),.06,'#7d5f27')
+  }
+  else for(let k=0;k<16;k++){
    let f=o.frame(0,0,0,k*PI/8)
    for(let j=0;j<6;j++){
     const a=PI*j/12,b=a+PI/12
@@ -893,124 +900,198 @@ function temples16(studio,height,church){
  }
  if(church){
  const c=studio.place(-239,height(-239,712),712,.05,1.2,cathedralSDF)
- c.box(0,-.55,0,35,3.8,32,'#b4a592')
- c.box(0,9,0,27,17,27,ivory)
- for(let x of [-9.2,9.2])for(let z of [-9.2,9.2]){
-  const q=c.frame(x,0,z)
-  q.box(0,10,0,9,20,9,ivory)
-  q.box(0,20,0,9.4,.62,9.4,roof)
-  dome(q.frame(0,20.23,0),3.29,5.83,true)
+ const panel='#d9cdb6',green='#5f9d87',grey='#6b7479'
+ // Полукруглая арка из белого ребра, радиус r, центр на высоте y.
+ const rib=(q,x,y,z,r,t,color,n=20)=>{
+  for(let j=0;j<n;j++){
+   const a=j*PI/n,b=a+PI/n
+   q.rod(x+r*cos(a),y+r*sin(a),z,x+r*cos(b),y+r*sin(b),z,t,color)
+  }
  }
+ c.box(0,-.55,0,35,3.8,32,'#a99b8b')
+ c.box(0,10,0,27,19,27,ivory)
+ for(const x of [-9.2,9.2])for(const z of [-9.2,9.2]){
+  const q=c.frame(x,0,z)
+  q.box(0,11.6,0,9,24,9,ivory)
+  for(const [y,w,h] of [[22.9,9.5,.3],[23.6,10,.5],[24,10.4,.28]])q.box(0,y,0,w,h,w,y>23.8?grey:trim)
+  dome(q.frame(0,24.1,0),3.1,4.7,true)
+ }
+ const porch=side=>side<3
  for(let side=0;side<4;side++){
   const q=c.frame(0,0,0,side*PI/2)
   q.box(0,10.05,9,14,20.1,17,ivory)
   q.part('cyl',0,19.92,9,14.4,17.41,14.4,roof,0,0,0,PI/2)
   q.part('cyl',0,19.92,17.77,13.63,.32,13.63,ivory,0,0,0,PI/2)
-  for(let j=0;j<24;j++){
-   let a=j*PI/24,b=a+PI/24
-   for(let r of [5.74,6.53])q.rod(r*cos(a),19.91+r*sin(a),17.99,r*cos(b),19.91+r*sin(b),17.99,.33,r>6?trim:shadow)
-  }
+  q.part('cyl',0,19.92,17.68,10.9,.3,10.9,panel,0,0,0,PI/2)
+  q.box(0,10.6,17.6,10.9,18.6,.5,panel)
+  rib(q,0,19.91,17.99,6.53,.55,trim,24)
+  rib(q,0,19.91,18.02,5.6,.42,ivory,24)
   for(const s of [-1,1]){
-   q.box(s*6.37,10,17.56,1,20,.77,trim)
-   q.box(s*5.73,10,17.57,.26,20,.33,shadow)
-   arched(q,s*10.31,7,13.79,2.14,9.21,shadow,window)
-   q.box(s*13.4,9.93,13.65,.85,19.76,.66,trim)
-  }
-  for(let s of [-1,1])for(let i=0;i<3;i++){
-   q.cyl(s*(3.25+i*.42),4.94,17.92,.37,7.26,ivory)
-   q.cyl(s*(3.25+i*.42),8.51,17.92,.5,.36,shadow)
-  }
-  for(let k=-1;k<=1;k++)arched(q,k*3.1,11,17.98,1.77,k?8.2:10,shadow,window)
-  for(let j=0;j<18;j++){
-   const a=j*PI/18,b=a+PI/18
-   q.rod(4.44*cos(a),8.38+2.55*sin(a),17.99,4.44*cos(b),8.38+2.55*sin(b),17.99,.26,shadow)
-  }
-  arched(q,0,1.38,17.8,5.51,7.53,shadow,'#684938')
-  for(let k=0;k<7;k++)q.box(0,-.9+k*.1,20.93-k*.46,9.2,2.2+.2*k,.59,shadow)
-  // Светлый архивольт, узкие проёмы над порталом и карниз вдоль боковых глав.
-  for(const x of [-4.18,-2.09,0,2.09,4.18]){
-   arched(q,x,9.59,18.05,.98,1.33,trim,x===0?'#a37535':window)
-  }
-  for(const x of [-10.31,10.31]){
-   for(const s of [-1,1])arched(q,x+s*1.22,16.27,13.7,.84,2.13,trim,window)
-   for(const v of [5.1,15.64,19.04])q.box(x,v,13.62,6.29,.42,.54,trim)
-   for(let j=0;j<18;j++){
-    const a=j*PI/18,b=a+PI/18
-    q.rod(x+3.28*cos(a),18.93+3.28*sin(a),13.77,x+3.28*cos(b),18.93+3.28*sin(b),13.77,.25,trim)
+   q.box(s*6.45,10,17.6,1.1,20,.8,trim)
+   q.box(s*5.6,10,17.72,.42,20,.42,ivory)
+   // Угловая башня: белая ниша с арочным верхом и ряды узких окон.
+   const x=s*10.31
+   q.box(x,9.8,13.7,5.3,17.6,.2,panel)
+   q.part('cyl',x,18.6,13.7,5.3,.16,5.3,panel,0,0,0,PI/2)
+   rib(q,x,18.6,13.86,2.75,.5,trim,16)
+   for(const k of [-1,1]){
+    q.box(x+k*2.75,9.9,13.84,.5,17.6,.42,trim)
+    q.box(x+k*3.2,11.6,13.72,.34,23,.3,ivory)
+   }
+   for(const [y,n,h] of [[3,3,2.3],[10.2,1,1.9],[15.6,3,1.9],[18.9,1,1.6]])for(let i=0;i<n;i++){
+    const u=x+(i-(n-1)/2)*1.45
+    arched(q,u,y+(n===3&&i===1?.5:0),13.8,.72,h,trim,window)
+    q.box(u,y-.12+(n===3&&i===1?.5:0),13.98,1.05,.2,.34,grey)
    }
   }
-  for(const r of [3.18,3.63,4.08])for(let j=0;j<18;j++){
-   const a=j*PI/18,b=a+PI/18
-   q.rod(r*cos(a),5.1+r*sin(a),18.14,r*cos(b),5.1+r*sin(b),18.14,.25,r===3.63?shadow:trim)
+  if(!porch(side)){
+   // Алтарная апсида: полуцилиндр с аркатурой и зелёной конхой.
+   for(const [u,z,r,h] of [[0,17.4,5.6,15.4],[-10.3,13.4,2.8,11.4],[10.3,13.4,2.8,11.4]]){
+    q.cyl(u,h/2-1,z,2*r,h+2,ivory)
+    q.cyl(u,.2,z,2*r+.7,2.6,'#a99b8b')
+    for(const [y,w,t] of [[h-.7,.35,.3],[h,.8,.42]])q.cyl(u,y,z,2*r+w,t,trim)
+    q.part('orb',u,h+.15,z,2*r-.1,r*1.5,2*r-.1,green)
+    const n=r>4?7:3
+    for(let i=0;i<n;i++){
+     const f=q.frame(u,0,z,(i-(n-1)/2)*(r>4?.4:.62))
+     arched(f,0,h*.44,r-.04,r>4?1.15:.85,h*.36,trim,window)
+     f.box(0,h*.42,r+.08,r>4?1.6:1.2,.2,.3,grey)
+     for(let k=0;k<5;k++)f.rod(0,h+.2+r*.75*sin(k*.3),r*cos(k*.3)-.03,0,h+.2+r*.75*sin(k*.3+.3),r*cos(k*.3+.3)-.03,.12,'#7eb7a2')
+     if(i<n-1)f.frame(0,0,0,r>4?.2:.31).cyl(0,h*.6,r,.24,h*.62,trim)
+    }
+   }
+   for(let k=-1;k<=1;k++)arched(q,k*2.5,20.4,18,1.2,k?2.6:3.6,trim,window)
+   continue
   }
-  for(const s of [-1,1])q.box(s*3.55,3.22,18.15,.56,3.8,.68,trim)
+  // Три больших окна с тёмными отливами, ниже образ между малыми окнами.
+  for(let k=-1;k<=1;k++){
+   arched(q,k*3.1,k?17:17.4,18.04,1.9,k?4.5:5.4,trim,window)
+   q.box(k*3.1,k?16.75:17.15,18.3,2.5,.55,.6,grey)
+  }
+  for(const u of [-3.6,-1.95,1.95,3.6]){
+   arched(q,u,12.5,18.04,.78,2.2,trim,window)
+   q.box(u,12.3,18.24,1.15,.24,.42,grey)
+  }
+  arched(q,0,12.4,18.06,1.5,3,'#e2c06a','#31557a')
+  q.part('orb',0,14.6,18.24,.8,.8,.12,'#e2b44e')
+  q.part('orb',0,14.56,18.3,.45,.55,.12,'#b98a63')
+  q.box(0,13.35,18.24,.85,1.5,.12,'#8f3f3b')
+  // Выступающий портал с мозаичной надписью по дуге.
+  q.box(0,3.9,19,9,7.8,3,ivory)
+  q.part('cyl',0,7.6,19,9,3,9,ivory,0,0,0,PI/2)
+  for(let k=0;k<20;k++){
+   const a=(k+.5)*PI/20
+   q.box(3.72*cos(a),7.6+3.72*sin(a),20.53,.66,.95,.12,'#e3b54c',0,a-PI/2)
+  }
+  rib(q,0,7.6,20.6,4.4,.38,trim)
+  rib(q,0,7.6,20.6,3.12,.34,trim)
+  if(side===1||side===0)raised(q,'С НАМИ БОГ',0,7.6,20.68,.6,.11,'#7a2f25',{arc:{r:3.42,step:.245,from:-1.1}})
+  for(const s of [-1,1]){
+   q.part('cyl',s*3.72,7.75,20.6,1,.16,1,green,0,0,0,PI/2)
+   q.box(s*3.72,7.75,20.72,.16,.7,.06,'#e3b54c')
+   q.box(s*3.72,7.75,20.72,.7,.16,.06,'#e3b54c')
+   q.cyl(s*4,4,20.6,.8,6,trim)
+   q.box(s*4,7,20.6,1.15,.36,1.15,ivory)
+   q.box(s*4,1.2,20.6,1.15,.6,1.15,ivory)
+   arched(q,s*2.55,2.4,20.52,.72,2.6,'#d7ab4a','#a33328')
+   // Балюстрады по сторонам крыльца.
+   for(let i=0;i<13;i++)q.cyl(s*(5.4+i*.68),2,21.3,.24,1.1,trim)
+   for(const y of [1.45,2.65])q.box(s*9.5,y,21.3,8.8,.22,.42,trim)
+   q.box(s*9.5,-.4,19.2,8.8,3.5,4.6,'#a99b8b')
+   for(const u of [5,9.5,13.9])q.box(s*u,2.05,21.3,.5,1.5,.5,trim)
+  }
+  arched(q,0,1.38,20.5,4.1,5.5,trim,'#5f3d30')
+  arched(q,0,5,20.62,2.9,1.5,trim,window)
+  for(let k=0;k<8;k++)q.box(0,-.9+k*.1,24.2-k*.46,9.4,2.2+.2*k,.59,shadow)
  }
- c.box(0,24,0,12,5.6,12,ivory)
- dome(c.frame(0,26.8,0),5.24,7.41,true)
- // Three enamel icon panels in the tympana.
- for(let side of [0,1,2]){
-  const f=c.frame(0,0,0,side*PI/2)
-  f.part('orb',0,22.43,18.02,2.34,2.34,.21,gilt)
-  f.part('orb',0,22.43,18.11,2.12,2.12,.2,'#315675')
-  f.part('orb',0,22.87,18.2,.96,.96,.16,'#dfb14f')
-  f.part('orb',0,22.7,18.28,.71,.79,.16,'#b78961')
-  f.part('orb',0,21.92,18.25,1.35,.62,.2,'#925245')
- }
+ c.box(0,25,0,12.4,6,12.4,ivory)
+ for(const [y,w] of [[27.2,12.9],[27.9,13.5]])c.box(0,y,0,w,.4,w,y>27.5?grey:trim)
+ dome(c.frame(0,27.9,0),5.24,7.2,true)
  return
  }
  const m=studio.place(-453,height(-453,604),604,.71)
- const sand='#dec9a3'
- m.box(0,6,0,20,15,20,sand)
+ // Травертин с тонкими поясами, гранёные углы и высокий портал-пештак.
+ const sand='#d8b893',light='#e8d6bb',stone='#cfae88',niche='#d9d6cc'
+ const patina=(q,r)=>{
+  q.cyl(0,.55,0,r*1.7,1.1,light)
+  q.cyl(0,1.15,0,r*2.1,.2,stone)
+  for(let i=0;i<8;i++)q.frame(0,0,0,i*PI/4).box(0,.62,r*.86,r*.3,.7,.06,window)
+  q.part('orb',0,1.35,0,r*2,r*2.1,r*2,'#c9983d')
+  q.cyl(0,1.35+r*1.25,0,.08,r*.8,gilt)
+  q.part('orb',0,1.35+r*1.7,0,.2,.2,.2,gilt)
+ }
+ m.box(0,6,0,22,15,10.7,sand)
+ m.box(0,6,0,10.7,15,22,sand)
+ for(let i=0;i<2;i++)m.frame(0,0,0,PI/4+i*PI/2).box(0,6,0,8,15,23.12,sand)
  for(let i=0;i<4;i++){
-  const q=m.frame(0,0,0,i*PI/2)
-  q.box(0,6,10,11,15,5.4,'#e6d3b1')
-  for(let y of [1.36,12.41,13.47])q.box(0,y,10,11.63,.41,6.02,ivory)
-  for(let s of [-1,1]){
-   arched(q,s*7.52,3,10.11,2.21,7.88,trim,window,true)
-   q.box(s*5.24,6.88,12.75,.59,12.5,.51,ivory)
-   const tower=q.frame(s*4.85,13.65,12)
-   tower.cyl(0,.6,0,1.47,1.46,ivory)
-   tower.part('orb',0,1.42,0,1.66,1.76,1.66,gilt)
-   tower.cyl(0,2.49,0,.083,1,gilt)
+  const q=m.frame(0,0,0,PI/4+i*PI/2)
+  for(let y=.4;y<12.6;y+=.62)q.box(0,y,11.57,8,.05,.06,stone)
+  for(const [y,h,e] of [[-.6,1.6,.3],[11.9,.3,.3],[12.7,.34,.6],[13.35,.4,.9]])q.box(0,y,11.45,8+e,h,.5+e,light)
+  for(const s of [-1,1]){
+   q.box(s*1.95,6.1,11.6,3.1,9.6,.14,light)
+   arched(q,s*1.95,1.9,11.72,2.2,8.6,trim,window,true)
+   // Белая решётка в проёме.
+   for(let k=0;k<5;k++)for(const t of [-1,1])q.rod(s*1.95-t*.9,3+k*1.25,11.86,s*1.95+t*.9,4.25+k*1.25,11.86,.06,trim)
+   q.cyl(s*3.95,6,11.55,.72,13,light)
+   q.cyl(s*3.95,12.4,11.55,1.1,.7,stone)
+   q.box(s*2,14.1,11.5,3.2,1,.26,light)
+   for(let k=-3;k<=3;k++)q.part('cyl',s*2+k*.44,14.1,11.66,.3,.1,.3,stone,0,0,0,PI/2)
+   patina(q.frame(s*3.95,13.5,11.2),.85)
   }
-  if(!i){
-   arched(q,0,1.56,12.87,7.53,10.28,trim,window,true)
-   for(let j=-2;j<=2;j++){
-    const H=8.69-abs(j)*.67
-    q.box(j*1.12,1.58+H/2,13.03,.095,H,.1,ivory)
-   }
-   for(let j=0;j<4;j++)q.box(0,3.1+1.6*j,13.04,7.45,.09,.11,ivory)
-   q.box(0,3.27,13.15,4.27,3.54,.21,'#825438')
-   for(let s of [-1,1]){
-    q.box(s*.96,3.28,13.27,1.64,3.09,.1,'#603721')
-    q.box(s*.17,3.11,13.36,.087,.58,.11,gilt)
-    q.box(s*4.58,1.17,14.39,.42,1.82,3.63,sand)
-   }
-   for(let k=0;k<8;k++)q.box(0,-.38+k*.098,16.3-k*.44,9,1+.196*k,.56,ivory)
-  }else for(let k=-1;k<=1;k++)arched(q,k*2.8,3,12.78,1.91,8.17,trim,window,true)
-  if(i===0)for(let s of [-1,1])dome(m.frame(s*8.34,13.49,-6.45),2.88,1.65,false)
+  q.cyl(0,6,11.6,.66,13,light)
+  q.box(0,14.1,11.4,1.3,1.5,1.3,light)
+  patina(q.frame(0,14.8,11.3),1.15)
  }
- for(let s of [-1,1]){
-  const t=m.frame(s*9.29,0,9.14)
-  t.cyl(0,8,0,3.52,16,ivory)
-  for(let y of [1.9,12.24,15.95])t.cyl(0,y,0,4,.39,shadow)
-  dome(t.frame(0,16,0),1.69,2.54,false)
- }
- dome(m.frame(0,13.49,0),7.51,2.35,false)
- // Pierced parapets and a two-tone stone frieze.
- for(let side=0;side<4;side++){
-  const q=m.frame(0,0,0,side*PI/2)
-  for(let j=-8;j<=8;j++){
-   const x=j*.61
-   q.box(x,12.92,12.78,.41,.41,.16,'#32666a',0,PI/4)
-   q.box(x,12.92,12.88,.19,.19,.06,gilt,0,PI/4)
+ for(let i=0;i<4;i++){
+  const q=m.frame(0,0,0,i*PI/2),top=i?14.2:18.2,face=i?12.7:14.4
+  q.box(0,top/2-.8,face-3,11,top+1.6,6,i?sand:light)
+  for(let y=.4;y<top-1.4;y+=.62)for(const s of [-1,1])q.box(s*4.4,y,face+.02,2,.05,.06,stone)
+  for(const [y,e] of [[top-1,.3],[top-.45,.7],[top,1.1]])q.box(0,y,face-3,11+e,.36,6+e,y===top?stone:light)
+  for(const s of [-1,1]){
+   for(const z of [face,face-5.8])q.cyl(s*5.45,top/2-.6,z,.8,top+.9,light)
+   patina(q.frame(s*5.1,top+.1,face-.5),.8)
   }
-  for(const k of [-1,1])for(const y of [1.61,2.03,11.69,12.29,13.4])
-   q.box(k*7.61,y,10.04,4.93,.16,.35,trim)
+  if(i){
+   for(let k=-1;k<=1;k++){
+    arched(q,k*2.6,2.4,face+.06,1.7,k?7.6:9,trim,window,true)
+    for(let j=0;j<4;j++)for(const t of [-1,1])q.rod(k*2.6-t*.7,3.4+j*1.3,face+.2,k*2.6+t*.7,4.7+j*1.3,face+.2,.055,trim)
+   }
+   q.box(0,12.2,face+.08,7.6,.8,.16,light)
+   for(let k=-6;k<=6;k++)q.box(k*.56,12.2,face+.2,.32,.32,.08,stone,0,PI/4)
+   continue
+  }
+  // Ниша входа: рама, стрельчатая арка и тёмные резные двери.
+  q.box(0,8.2,face+.05,8.2,15.6,.14,stone)
+  q.box(0,7.8,face+.13,7.5,14.6,.12,light)
+  arched(q,0,.9,face+.24,6,12.8,stone,niche,true)
+  arched(q,0,.95,face+.42,3.6,8.2,trim,'#33302c',true)
+  for(const s of [-1,1]){
+   q.box(s*.86,2.65,face+.56,1.62,3.4,.1,'#4a3123')
+   for(const y of [1.8,3.5])q.box(s*.86,y,face+.64,1.1,1.2,.07,'#684630')
+   q.box(s*.16,2.6,face+.7,.09,.6,.1,gilt)
+   q.box(s*3.62,1.7,17.6,.5,1.9,6.4,light)
+   q.cyl(s*2.3,4.2,face+.5,.34,6.6,light)
+  }
+  for(let k=-4;k<=4;k++)q.box(k*.8,14.6,face+.26,.42,.42,.1,'#4f8a7c',0,PI/4)
+  for(let k=0;k<10;k++)q.box(0,-.38+k*.066,20.4-k*.56,6.8,1+.13*k,.6,light)
  }
- for(let j=0;j<24;j++){
-  const q=m.frame(0,0,0,j*PI/12)
-  q.box(0,14.42,7.23,.33,1.47,.3,trim)
+ // Основание минарета стоит рядом с порталом, выше кровли его пока закрывает короб.
+ const shaft=m.frame(-7.7,0,-7.7)
+ shaft.box(0,9,0,4.6,18,4.6,'#cfcac0')
+ shaft.box(0,18.2,0,5.4,.36,5.4,'#8b8a86')
+ // Ограда с балясинами вдоль гранёных углов.
+ for(const a of [-PI/4,PI/4]){
+  const q=m.frame(0,0,0,a)
+  for(const y of [-.3,1.15])q.box(0,y,15.6,11,y<0?1.2:.2,.5,light)
+  for(let i=-12;i<=12;i++)q.cyl(i*.44,.7,15.6,.2,.8,light)
+  for(const u of [-5.5,0,5.5])q.box(u,.7,15.6,.6,1.6,.6,light)
+ }
+ m.cyl(0,13.9,0,18.4,1.2,sand)
+ dome(m.frame(0,13.9,0),7.51,2.35,false)
+ for(let j=0;j<40;j++){
+  // Зубчатый пояс у подножия купола.
+  const q=m.frame(0,0,0,j*PI/20)
+  q.part('pyr',0,17,7.72,.8,.8,.2,gilt)
  }
 }
 import {ringMountain,ringSite} from './ringMountain.js?v=2'
@@ -1151,14 +1232,15 @@ function surbVardan(studio,height){
  }
 }
 
-import {narzan,smallCascade,cranes} from './heritage.js?v=5'
-import {flowerCalendar,lermontovGrotto,lermontovEagle} from './lower-park-landmarks.js?v=352'
-import {middlePark} from './middle-park.js?v=4'
-import {boulevard} from './boulevard.js?v=359'
-import {staircase} from './staircase.js?v=1'
-import {restoreModel} from './model-library.js?v=21121'
-import {krugozor} from './krugozor.js?v=6'
-import {citySites,cityCodes,stadiumDetails} from './civic.js?v=4'
+import {narzan,smallCascade,cranes} from './heritage.js?v=7'
+import {flowerCalendar,lermontovGrotto,lermontovEagle} from './lower-park-landmarks.js?v=2125'
+import {middlePark} from './middle-park.js?v=2125'
+import {boulevard} from './boulevard.js?v=21130'
+import {postOffice} from './post-office.js?v=1'
+import {staircase} from './staircase.js?v=2'
+import {restoreModel} from './model-library.js?v=21130'
+import {krugozor} from './krugozor.js?v=2125'
+import {citySites,cityCodes,stadiumDetails} from './civic.js?v=2125'
 export const sites=[
  ...citySites,
  ['olympic',210,-2274,(s,h)=>sports(s,h(210,-2274))],

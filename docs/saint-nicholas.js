@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js'
-import {terrainSurface} from './clearance.js?v=366'
+import {terrainSurface} from './clearance.js?v=2125'
 
 // Salavat Shcherbakov's monument, 2016. The figure faces south, towards
 // the gallery. Local +Z is the front, so the blessing hand is on the left.

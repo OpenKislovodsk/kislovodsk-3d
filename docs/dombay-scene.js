@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js'
-import {liftNetwork,cablePoint,offset} from './dombay-lifts.js?v=6'
+import {liftNetwork,cablePoint,offset} from './dombay-lifts.js?v=21200'
 
 const steel='#4b5860',snow='#e9e8db',wood='#89573c',red='#bc3428',glass='#315569'
 const coats=['#e9ac32','#c53928','#428692','#395680','#ee7851','#334650']

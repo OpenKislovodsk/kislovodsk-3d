@@ -1,4 +1,4 @@
-import {engineSpeed} from './accelerator.js?v=21122'
+import {engineSpeed} from './accelerator.js?v=21130'
 const {min,max,hypot,abs}=Math
 const clamp=(v,a,b)=>max(a,min(v,b))
 

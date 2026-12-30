@@ -1,5 +1,5 @@
 // Нарзанные бюветы. Координаты в метрах, ось Z направлена на юг.
-import {terrainSurface} from './clearance.js?v=116'
+import {terrainSurface} from './clearance.js?v=2125'
 
 const {PI,cos,sin,hypot,max,min}=Math
 const stone='#c9b79a',light='#f6efe1',ink='#283331',bronze='#74533c'

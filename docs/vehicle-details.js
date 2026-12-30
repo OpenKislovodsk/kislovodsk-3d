@@ -204,54 +204,105 @@ export function vehicleTrim(geometry,model){
  return {wheels,end:plateMounts(geometry,model)}
 }
 
-const plateHeights={'GAZ-24':[.591,.282],BMW_X5_2020_e0cb9b7d5f:[.89,.422]}
+const plateHeights={'Lada-Priora':[.77,.42],'Volga-3110':[.77,.46],'GAZ-24':[.591,.282],BMW_X5_2020_e0cb9b7d5f:[.89,.422]}
 export function plateMounts(geometry,[name,length,bodyHeight],heights){
  if(name==='mountain-bicycle'||name==='electric-kick-scooter')return []
  if(motorcycleMounts[name]){
   const {height,depth}=motorcycleMounts[name]
   return [[-1,height,-depth]]
  }
- const mesh=new T.Mesh(geometry,new T.MeshBasicMaterial({side:T.DoubleSide})),ray=new T.Raycaster()
- const end=[]
+ const end=[],probes=[]
  for(const side of [-1,1]){
   const mount=heights||plateHeights[name]
   const y=mount?mount[side===1?1:0]:name==='GAZ-66'?(side<0?.831:.803):name==='niva'?(side<0?.728:.49):name==='Ikarus-280'?(side<0?.94:.73):name==='minibus'||name==='delivery'?.52:max(.35,min(.58,bodyHeight*.34))
-  let depth=0
-  ray.ray.direction.set(0,0,-side)
-  for(const x of [-.25,-.125,0,.125,.25])for(const offset of [-.054,0,.054]){
-   ray.ray.origin.set(x/length,(y+offset)/length,side)
-   const hit=ray.intersectObject(mesh,false)[0]
-   if(hit)depth=max(depth,hit.point.z*length*side)
-  }
-  end.push([side,y,side*(max(depth,length*.36)+(mount?.007:.022))])
+  probes.push({side,y,mount,depth:0,points:[-.25,-.125,0,.125,.25].flatMap(x=>[-.054,0,.054].map(dy=>[x/length,(y+dy)/length]))})
  }
- mesh.material.dispose()
+ // The outermost surface behind the plate. One pass over the triangles: a ray
+ // cast per point used to stall the map for up to a second on a detailed car.
+ const p=geometry.attributes.position.array,index=geometry.index.array
+ for(let i=0;i<index.length;i+=3){
+  const a=index[i]*3,b=index[i+1]*3,c=index[i+2]*3
+  const ax=p[a],ay=p[a+1],bx=p[b],by=p[b+1],cx=p[c],cy=p[c+1]
+  const x0=min(ax,bx,cx),x1=max(ax,bx,cx),y0=min(ay,by,cy),y1=max(ay,by,cy)
+  if(x0>.26/length||x1<-.26/length)continue
+  const det=(bx-ax)*(cy-ay)-(by-ay)*(cx-ax)
+  if(!det)continue
+  for(const probe of probes){
+   if(y0>(probe.y+.055)/length||y1<(probe.y-.055)/length)continue
+   for(const [x,y] of probe.points){
+    if(x<x0||x>x1||y<y0||y>y1)continue
+    const u=((x-ax)*(cy-ay)-(y-ay)*(cx-ax))/det,v=((bx-ax)*(y-ay)-(by-ay)*(x-ax))/det
+    if(u<0||v<0||u+v>1)continue
+    const z=p[a+2]+u*(p[b+2]-p[a+2])+v*(p[c+2]-p[a+2])
+    probe.depth=max(probe.depth,z*length*probe.side)
+   }
+  }
+ }
+ for(const {side,y,mount,depth} of probes)end.push([side,y,side*(max(depth,length*.36)+(mount?.007:.022))])
  return end
 }
 
-// Glass is part of the baked colour mesh. Keep the entire body opaque,
-// including window faces with zero source alpha. Only the fade animation
+// Glass is part of the baked colour mesh. The bakes use a handful of dark
+// blue glass tones, always at least twice as blue as red. Tell them from the
+// paint once on load and keep the answer in the otherwise unused vertex alpha.
+// Judging the tone per pixel used to blacken every blue, grey or green car
+// from the waistline up, bonnet, pillars and roof included.
+const navyPaint={Lincoln_CONTINENTAL_2018_52d39390a0:[[9,18,31],[58,13,17]]}
+// This source mesh has its windscreen and rear window painted over. Restore
+// them as [z low, z high, half widths, heights] in metres, low edge first.
+const paintedPanes={Porsche_TAYCAN_2020_875072396e:[[.99,.36,.64,.52,.9,1.21],[-1.72,-1.08,.6,.5,1.0,1.18]]}
+export function markGlazing(geometry,[name,length,height]){
+ const {position,color,lampPart}=geometry.attributes,n=color.count,size=color.itemSize
+ const scale=color.normalized?1:255
+ const rgba=new Uint8Array(n*4),repaint=navyPaint[name]
+ let glass=0
+ for(let i=0;i<n;i++){
+  let r=color.array[i*size]*scale,g=color.array[i*size+1]*scale,b=color.array[i*size+2]*scale
+  if(repaint&&max(abs(r-repaint[0][0]),abs(g-repaint[0][1]),abs(b-repaint[0][2]))<1.5)[r,g,b]=repaint[1]
+  const level=position.getY(i)*length/height,z=position.getZ(i)
+  // Overexposed shards in the scanned grille and bumpers of the estate.
+  if(name==='Mercedes-Benz_E-Class_2018_da7dc289ae'&&abs(z)>.4&&min(r,g,b)>150)r=g=b=46
+  const dark=b>8.5&&b<44&&b>=r*1.95&&g>r*1.3&&b>g*1.15
+  // The bodies built for this map label their panes themselves.
+  const pane=lampPart?lampPart.getX(i)===3:level>.5&&level<.985&&(dark||name==='Lexus_ES_2021_ec3a23f565'&&level>.68&&max(r,g,b)<1.5)
+  if(pane)glass++
+  rgba.set([Math.round(r),Math.round(g),Math.round(b),pane?0:255],i*4)
+ }
+ geometry.setAttribute('color',new T.BufferAttribute(rgba,4,true))
+ return glass
+}
+
+// Keep the entire body opaque, window faces included. Only the fade animation
 // may lower opacity. Reflect the sky without exposing the cabin.
 export function tintGlazing(material,model){
- const [,length,height,width]=model
- const old=material.onBeforeCompile
+ const [name,length,height]=model
+ const old=material.onBeforeCompile,panes=paintedPanes[name]
+ const restore=(panes||[]).map(p=>{
+  const [z0,z1,w0,w1,y0,y1]=p.map(v=>(v/length).toFixed(5))
+  return `{float t=(cabinPoint.z-(${z0}))/(${z1}-(${z0}));
+   if(t>0.&&t<1.&&abs(cabinPoint.x)<mix(${w0},${w1},t)&&cabinPoint.y>mix(${y0},${y1},t)-.018)pane=true;}`
+ }).join('\n')
  material.onBeforeCompile=shader=>{
   old.call(material,shader)
-  shader.uniforms.carCabin={value:new T.Vector2(width/length,height/length)}
-  shader.vertexShader='varying vec3 cabinPoint;\n'+shader.vertexShader
-   .replace('#include <begin_vertex>','#include <begin_vertex>\ncabinPoint=position;')
-  shader.fragmentShader='varying vec3 cabinPoint; uniform vec2 carCabin;\n'+shader.fragmentShader
+  shader.uniforms.carHeight={value:height/length}
+  if(panes){
+   shader.vertexShader='varying vec3 cabinPoint;\n'+shader.vertexShader
+    .replace('#include <begin_vertex>','#include <begin_vertex>\ncabinPoint=position;')
+   shader.fragmentShader='varying vec3 cabinPoint;\n'+shader.fragmentShader
+  }
+  shader.vertexShader='varying float glassLevel; uniform float carHeight;\n'+shader.vertexShader
+   .replace('#include <begin_vertex>','#include <begin_vertex>\nglassLevel=position.y/carHeight;')
+  shader.fragmentShader='varying float glassLevel;\n'+shader.fragmentShader
    .replace('#include <color_fragment>',`#include <color_fragment>
-    vec3 paint=diffuseColor.rgb;
-    vec2 glassPos=cabinPoint.xy/carCabin;
-    bool windowTone=paint.b>=paint.r*.98 && paint.g>=paint.r*.90 && max(max(paint.r,paint.g),paint.b)<.55;
-    if(windowTone && abs(glassPos.x)<.52 && glassPos.y>.51 && glassPos.y<.96){
-      float sky=clamp(glassPos.y-.51,0.,.45);
-      diffuseColor.rgb=vec3(.014,.029,.045)+sky*vec3(.039,.062,.077);
+    bool pane=vColor.a<.5;
+    ${restore}
+    if(pane){
+      float sky=clamp((glassLevel-.5)*2.2,0.,1.);
+      diffuseColor.rgb=mix(vec3(.012,.022,.032),vec3(.046,.082,.108),sky*sky);
     }
     diffuseColor.a=1.0;`)
  }
- material.customProgramCacheKey=()=> 'car-tinted-glass-v3'
+ material.customProgramCacheKey=()=>'car-marked-glass-v1'+(panes?name:'')
 }
 
 // A garage vehicle has its own local frame, facing -Z instead of +Z.
@@ -318,9 +369,9 @@ export function vehicleDetails(parent){
   local.multiplyMatrices(world,dummy.matrix)
   mesh.setMatrixAt(mesh.count++,local)
  }
- function draw(car,x,y,z,yaw,slope,trim,eye,alpha,model){
+ function draw(car,x,y,z,yaw,slope,trim,eye,alpha,model,roll=car.roll||0){
   if(alpha<.7||(x-eye.x)**2+(z-eye.z)**2>65**2)return
-  world.makeRotationFromEuler(axis.set(-slope,yaw,car.roll||0,'YXZ')).setPosition(x,y,z)
+  world.makeRotationFromEuler(axis.set(-slope,yaw,roll,'YXZ')).setPosition(x,y,z)
   for(const [u,h,v,r,side] of car.parked&&trim.authoredRims?[]:trim.wheels){
    const phase=(car.wheelTravel||0)/(r/.69)
    push(rims,u,h,v,side*PI/2,side*phase,r)

@@ -3,7 +3,7 @@
 // «Арника»: https://xn-----6kcabapq4accgqcdnwfomb3aeorfg.xn--p1ai/gallery/
 // «Факел»: https://www.vashkurort.net/sanatoria-kislovodska/sanatoriy-fakel
 // МЧС: https://www.kurort26.ru/sanatorium/kislovodsk/fgbu_sanatorno_reabilitatsionnyy_tsentr_mchs_rossii/gallery/
-import {terrainSurface} from './clearance.js?v=116'
+import {terrainSurface} from './clearance.js?v=2125'
 
 const {PI,cos,sin,atan2,abs,hypot,max,min,round}=Math
 const ivory='#f5ebd7',white='#fff6e7',stone='#aa9070',steel='#555c5e'

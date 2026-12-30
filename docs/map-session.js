@@ -72,5 +72,25 @@ export function mapSession(win=window){
    if(value.length<=limit)document.cookie=key+'='+value+'; Path='+path+'; Max-Age='+maxAge+'; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'')
   }catch{}
  }
- return {read,save}
+ // Changing the loaded terrain reloads the document. Preserve a trip across
+ // that one reload even when the visitor did not opt into saving sessions.
+ const transferKey=storageKey+':terrain'
+ function transfer(state){
+  const data={...state,v:1,at:Date.now()}
+  if(!validSession(data))return false
+  try{win.sessionStorage.setItem(transferKey,JSON.stringify(data));return true}
+  catch{return false}
+ }
+ function takeTransfer(){
+  try{
+   const value=win.sessionStorage.getItem(transferKey)
+   if(!value)return null
+   win.sessionStorage.removeItem(transferKey)
+   if(location.hash||win.performance?.getEntriesByType('navigation')[0]?.type!=='reload')return null
+   const data=JSON.parse(value)
+   if(validSession(data)&&Date.now()-data.at<120000)return data
+  }catch{}
+  return null
+ }
+ return {read,save,transfer,takeTransfer}
 }

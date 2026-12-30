@@ -5,7 +5,7 @@
 // https://sanatorex.ru/hotels/smena-kislovodsk/gallery
 // Кисловодск: https://etoretro.ru/pic99033.htm
 // Самара: https://kislovodsk.info/trip/sanatorij-samara-kislovodsk/
-import {terrainSurface} from './clearance.js?v=116'
+import {terrainSurface} from './clearance.js?v=2125'
 
 const {PI,cos,sin,abs,max,round,hypot,atan2}=Math
 const ivory='#fcf3e2',cream='#ebd7ae',sand='#daba89',blue='#496977',wood='#834f3e',iron='#4c5554'

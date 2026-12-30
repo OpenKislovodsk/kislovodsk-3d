@@ -1,5 +1,6 @@
 // The hotel and its restaurant share the frontage on Kurortny Boulevard.
 // The rear entrance is placed at the wax museum pin inside the hotel court.
+import {raised} from './raised-letters.js?v=1'
 const {PI,cos,sin}=Math
 const white='#fdf3d9',cream='#e7c695',brick='#b14a32',glass='#3b4f59',iron='#493129'
 const stone='#d4c6ae',slate='#858e92',gold='#d9a859'
@@ -129,60 +130,161 @@ function window(q,w,h,arched=false){
  q.box(0,h*.23,.32,w,.064,.062,white)
 }
 
+// Окно в кремовом наличнике, над третьим этажом узкая фрамуга.
+function hotelWindow(q,w,h,arched){
+ q.box(0,0,.06,w+.42,h+.36,.2,honey)
+ q.box(0,0,.17,w+.1,h+.1,.1,white)
+ q.box(0,0,.23,w,h,.06,glass,0,0,1)
+ q.box(0,-h/2-.2,.18,w+.62,.17,.38,honey)
+ q.box(0,0,.28,.07,h,.05,white)
+ if(arched){
+  const r=w/2+.1
+  for(let j=0;j<8;j++){
+   const a=PI*j/8,b=a+PI/8
+   q.rod(r*cos(a),h/2+r*sin(a),.15,r*cos(b),h/2+r*sin(b),.15,.22,honey)
+  }
+  for(let j=0;j<5;j++)q.box(0,h/2+(j+.5)*w/10,.2,w*Math.sqrt(1-((j+.5)/5)**2),w/10+.01,.1,glass,0,0,1)
+  q.box(0,h/2+w/2+.2,.24,.2,.3,.16,honey)
+ }else q.box(0,h/2+.24,.17,w+.6,.15,.34,honey)
+}
+const terracotta='#dc6040',honey='#ecd6a0',granite='#6f7478'
 function grandHotel(art,height){
- // Photo: https://grand-minvody.ru/contacts/
+ // Photos: https://grand-hotel-kislovodsk.ru/contacts/
+ // https://commons.wikimedia.org/wiki/Category:Grand_Hotel,_Kislovodsk
  const datum=height(-288,55)
  const p=art.place(-288,datum,55.5,-PI/2)
  art.identify('Гранд-Отель')
  art.level('hotel',2400)
- p.box(0,4.62,-9,35,13.18,18,brick)
- p.part('mansard',0,12.18,-9,35.56,2.01,18.42,slate)
- for(const v of [3.83,4.24,7.16,7.68,10.98,11.2])p.box(0,v,-9,35.36,.18,18.49,cream)
- p.box(0,.32,-9,35.23,1.03,18.36,'#817c76')
- p.box(0,5.1,.25,6.55,13.93,.67,brick)
- const center=p.frame(0,0,.68)
- center.box(0,11.98,0,6.84,.28,.44,cream)
- center.box(0,12.74,0,6.8,.43,.46,cream)
- center.box(0,12.34,0,6.75,.15,.39,cream)
+ p.box(0,4.62,-9,35,13.18,18,terracotta)
+ // Плоская кровля за тонким карнизом.
+ p.box(0,11.3,-9,35.5,.34,18.5,honey)
+ p.box(0,11.55,-9,35.8,.2,18.8,white)
+ p.box(0,11.69,-9,35.3,.12,18.3,'#7d8487')
+ p.box(0,.18,-9,35.2,1.6,18.24,granite)
+ for(const v of [3.86,7.42])p.box(0,v,-9,35.3,.3,18.36,honey)
+ for(const v of [4.35,7.95,10.72])p.box(0,v,-9,35.14,.13,18.18,honey)
+ // Северный угловой выступ выше остального фасада.
+ const corner=p.frame(13.9,0,.3)
+ corner.box(0,5.7,-.1,7.3,11.6,.6,terracotta)
+ corner.box(0,.18,0,7.4,1.6,.55,granite)
+ corner.box(0,11.75,-.3,7.7,.5,1.4,honey)
+ corner.box(0,12.05,-.3,7.95,.16,1.6,white)
+ // Узкий средний ризалит с аттиком и медальоном.
+ const center=p.frame(0,0,.62)
+ center.box(0,6.1,-.3,6.4,12.6,.8,terracotta)
+ center.box(0,12.1,-.35,6.7,.24,1.3,honey)
+ center.box(0,12.27,-.35,6.95,.12,1.5,white)
+ center.box(0,13,-.4,5.2,1.4,1,terracotta)
  for(const s of [-1,1]){
-  center.box(2.94*s,6.52,0,.45,11.73,.35,cream)
-  center.box(2.95*s,11.31,.12,.73,.29,.48,white)
-  center.box(s*1.9,12.04,.24,1.36,.17,.16,white)
+  center.box(s*2.45,13,-.38,.55,1.5,1.12,honey)
+  center.box(s*2.15,13.75,-.38,1.3,.16,1.2,white)
+  for(const u of [2.95,2.05])center.box(s*u,6.7,.14,.34,10.6,.24,honey)
  }
- center.part('orb',0,12.7,.11,2.7,2.82,.39,cream)
- center.part('orb',0,12.68,.36,2.23,2.28,.19,brick)
- center.part('orb',0,12.65,.44,1.26,1.23,.16,white)
- for(let i=0;i<12;i++)center.box(.43*cos(i*PI/6),12.66+.43*sin(i*PI/6),.53,.09,.25,.08,gold,0,i*PI/6)
+ center.part('cyl',0,13.35,-.36,3.1,1,3.1,honey,0,0,0,PI/2)
+ center.part('cyl',0,13.35,-.32,2.6,1.05,2.6,terracotta,0,0,0,PI/2)
+ for(let i=0;i<12;i++){
+  const a=i*PI/12,b=a+PI/12
+  center.rod(1.6*cos(a),13.6+1.6*sin(a),-.2,1.6*cos(b),13.6+1.6*sin(b),-.2,.2,white)
+ }
+ center.part('cyl',0,13.4,.12,1.5,.2,1.5,honey,0,0,0,PI/2)
+ center.part('cyl',0,13.4,.2,1.18,.16,1.18,terracotta,0,0,0,PI/2)
+ // Подкова на медальоне.
+ for(let i=0;i<8;i++){
+  const a=-.7+i*.57,b=a+.57
+  center.rod(.36*cos(a),13.4+.36*sin(a),.33,.36*cos(b),13.4+.36*sin(b),.33,.12,gold)
+ }
  art.level('hotel',860)
- for(const side of [-1,1]){
-  for(let j=0;j<5;j++){
-   const x=side*(4.65+2.86*j)
-   for(const v of [2.03,5.68,9.22])window(p.frame(x,v,0),1.68,2.31)
-   const pier=side*(3.33+j*2.86)
-   p.box(pier,5.78,.18,.42,10.69,.35,cream)
-   for(const v of [1.07,3.86,7.4,10.7])p.box(pier,v,.2,.69,.24,.42,white)
-  }
-  p.sign(side*10.3,12.28,.04,11.9,1.5,side===1?'ГРАНД-ОТЕЛЬ':'GRAND HOTEL',gold,'#4e453e')
+ for(const x of [-1.25,0,1.25])for(const y of [5.6,9.15])hotelWindow(center.frame(x,y,.1),.78,1.5,true)
+ for(const v of [4.75,7.7,11.1])center.box(0,v,.14,4.1,.16,.2,honey)
+ // Филёнки каждого этажа обрамлены тягами, пилястры парные.
+ for(let j=0;j<6;j++)for(const side of [-1,1]){
+  const x=side*(4.42+2.26*j),end=side===1&&j>2,q=p.frame(x,0,end?.55:0)
+  for(const y of [2.2,5.78,9.35])hotelWindow(q.frame(0,y,.02),1.06,end&&y===5.78?1.5:1.72,end&&y<9)
+  for(const v of [4.62,8.12])q.box(0,v,.1,1.7,.12,.14,honey)
+  const pier=q.frame(side*1.13,0,0)
+  pier.box(0,6.3,.1,.34,9.8,.26,honey)
+  for(const v of [4.1,7.66,11.02])pier.box(0,v,.14,.56,.34,.36,honey)
  }
- for(const x of [-1.74,0,1.74]){
-  window(center.frame(x,9.18,0),1.16,1.79,true)
-  window(center.frame(x,5.54,0),1.17,1.76,true)
-  window(center.frame(x,1.69,0),1.43,2.94,true)
+ p.box(-3.3,6.3,.1,.34,9.8,.26,honey)
+ p.box(3.3,6.3,.1,.34,9.8,.26,honey)
+ // Объёмные буквы стоят на краю кровли.
+ for(const [x,name] of [[-10.3,'ГРАНД-ОТЕЛЬ'],[6.75,'GRAND-HOTEL']]){
+  const w=raised(p,name,x,12.05,.12,x<0?1.15:.66,x<0?.17:.13,'#d6ac4c',{first:1.45,gap:.36,lit:1})
+  for(let i=0;i<=5;i++)p.box(x+w*(i/5-.5),11.85,.05,.06,.5,.06,iron)
+  p.box(x,12,.05,w,.06,.06,iron)
  }
+ // Тыльная сторона и северный торец.
+ const rear=p.frame(0,0,-18,PI),north=p.frame(17.5,0,-9,-PI/2)
+ for(let j=-6;j<=6;j++)for(const y of [2.2,5.78,9.35])if(j||y>3)hotelWindow(rear.frame(j*2.6,y,0),1.06,1.72)
+ for(const x of [-8,-4.8,-1.6,1.6,4.8,8])north.box(x,6.3,.05,.6,9.8,.3,honey)
+ // Навес на парных колоннах, над входом решётка с позолотой и четыре звезды.
  const porch=p.frame(0,0,2.55)
- porch.box(0,3.72,0,14.64,.24,4.54,cream)
- porch.box(0,4.14,0,14.64,.78,4.54,brick)
- for(const v of [3.84,4.54])porch.box(0,v,0,14.7,.09,4.59,white)
- porch.sign(0,4.17,2.31,5.83,.57,'О Т Е Л Ь',white,brick)
- for(const x of [-6.78,-3.42,3.42,6.78]){
+ porch.box(0,3.66,0,14.6,.2,4.5,honey)
+ porch.box(0,4.1,0,14.5,.74,4.4,terracotta)
+ porch.box(0,4.52,0,14.8,.14,4.7,honey)
+ porch.box(3.6,4.3,2.1,5.2,1.1,.5,terracotta)
+ for(let i=0;i<8;i++){
+  const a=.55+i*.254,b=a+.254,r=2.95
+  porch.rod(3.6+r*cos(a),2.62+r*sin(a),2.2,3.6+r*cos(b),2.62+r*sin(b),2.2,.22,honey)
+ }
+ for(let j=0;j<16;j++){
+  const u=(j-7.5)*.31,top=2.62+Math.sqrt(2.85**2-u*u)
+  if(top>4.1)porch.box(3.6+u,(top+4)/2,2.14,.32,top-4,.3,terracotta)
+ }
+ porch.box(3.6,4.66,2.32,3.7,.62,.08,'#8a7440')
+ for(let i=0;i<9;i++){
+  const u=3.6+(i-4)*.42
+  porch.rod(u-.2,4.4,2.39,u+.2,4.94,2.39,.05,gold)
+  porch.rod(u+.2,4.4,2.39,u-.2,4.94,2.39,.05,gold)
+ }
+ for(let i=0;i<4;i++)porch.part('stone',3+i*.4,4.1,2.4,.24,.24,.1,'#f0c14b')
+ raised(porch,'ОТЕЛЬ',-2.7,3.93,2.27,.42,.08,white,{gap:.8,first:1.2})
+ // Застеклённый вход под навесом.
+ const [dx,,dz]=p.world(0,0,1.3),door=p.frame(0,height(dx,dz)-datum,.75)
+ door.box(0,1.5,.02,4.5,3.2,.16,honey)
+ for(let j=0;j<4;j++){
+  const u=(j-1.5)*1.04
+  door.box(u,1.35,.12,.94,2.7,.1,'#5a3a2a')
+  door.box(u,1.55,.18,.72,2,.06,glass,0,0,2)
+ }
+ door.box(0,2.82,.16,4.2,.36,.1,glass,0,0,2)
+ door.box(0,.06,.8,5,.18,1.7,'#b9b3a6')
+ for(const x of [-6.8,-6.1,.9,1.6,5.6,6.3]){
   const [px,,pz]=porch.world(x,0,1.76)
   const ground=height(px,pz)-datum
-  porch.cyl(x,(3.68+ground)/2,1.76,.32,3.68-ground,white)
-  porch.cyl(x,ground+.19,1.76,.5,.39,cream)
-  porch.cyl(x,3.51,1.76,.49,.29,cream)
-  porch.part('hedge',x,.48+ground,2.35,.77,.88,.62,'#547542')
+  porch.cyl(x,(3.6+ground)/2,1.76,.34,3.6-ground,white)
+  porch.box(x,ground+.2,1.76,.52,.44,.52,honey)
+  porch.cyl(x,3.46,1.76,.46,.16,white)
  }
- for(let i=-6;i<=6;i++)porch.box(i*1.03,3.61,2.15,.11,.18,.21,white,0,0,1)
+ for(let i=-13;i<=13;i++)porch.box(i*.53,3.48,2.2,.04,.2+.08*(i%3),.04,white,0,0,1)
+ // Балюстрада по сторонам входа, вазоны и фонари.
+ for(const [x,w] of [[-4,3.6],[4,2.6]]){
+  const [px,,pz]=porch.world(x,0,1.76),g=height(px,pz)-datum
+  porch.box(x,g+.95,1.76,w,.13,.3,white)
+  porch.box(x,g+.16,1.76,w,.2,.32,white)
+  for(let i=0;i<w/.3;i++)porch.part('cup',x-w/2+.15+i*.3,g+.55,1.76,.17,.68,.17,white)
+ }
+ for(const x of [-8,8.4,-12.2,-15.6,12]){
+  const [px,,pz]=p.world(x,0,1.3),g=height(px,pz)-datum
+  p.part('spire',x,g+1,1.3,.95,2.1,.95,'#3f6a3b')
+ }
+ for(const x of [-7.6,7.7]){
+  const [px,,pz]=p.world(x,0,4.4),q=p.frame(x,height(px,pz)-datum,4.4)
+  q.cyl(0,1.6,0,.11,3.2,iron)
+  q.cyl(0,.25,0,.3,.5,iron)
+  for(const s of [-1,1]){
+   q.rod(0,2.8,0,s*.4,3.1,0,.06,iron)
+   q.box(s*.4,3.35,0,.26,.42,.26,'#fff1c4',0,0,2)
+   q.part('pyr',s*.4,3.66,0,.36,.22,.36,iron)
+  }
+ }
+ // Навес торговой галереи у левого крыла.
+ const [ax,,az]=p.world(-13.8,0,2.2),ag=height(ax,az)-datum
+ const awning=p.frame(-13.8,ag,0)
+ awning.box(0,3.2,1.2,4.2,.8,2.3,'#b83227')
+ awning.box(0,3.66,1.2,4.4,.12,2.5,honey)
+ awning.sign(0,3.2,2.37,3.9,.62,'ТОРГОВАЯ ГАЛЕРЕЯ',white,'#b83227',true)
+ for(const s of [-1,1])awning.cyl(s*1.9,1.4,2.1,.24,2.8,white)
  // The museum faces the courtyard behind the hotel, not the shopping arcade.
  art.identify('Музей восковых фигур')
  art.level('public',720)
@@ -314,25 +416,6 @@ function sanatoriumDetails(art,height){
    q.box(0,v,0,1.15-.09*i,.27,.53,i%2?white:cream)
   }
   q.box(0,9.33,0,1.22,.13,.65,slate)
- }
- const main=art.place(-209,height(-210,-94),-94)
- art.identify('Санаторий «Нарзан»')
- const goldWall='#efbc81'
- for(const x of [-12.25,12.25]){
-  const q=main.frame(x,0,.37)
-  q.box(0,11.62,0,3.15,14.2,.82,goldWall)
-  for(const y of [4.55,11.31,14.91,18.53])q.box(0,y,.31,3.3,.2,.47,white)
-  for(const y of [5.94,9.49,13.04,16.59]){
-   window(q.frame(0,y,.38),1.49,1.93,y>12)
-   if(y<10)continue
-   q.box(0,y-1.3,.98,2.74,.24,1.47,white)
-   for(let j=-6;j<=6;j++)q.box(j*.195,y-.83,1.63,.036,.89,.051,iron)
-   q.box(0,y-.38,1.63,2.47,.063,.086,iron)
-  }
-  for(let j=0;j<8;j++){
-   const t=PI*j/8,b=t+PI/8
-   q.rod(1.74*cos(t),18.77+.71*sin(t),.51,1.74*cos(b),18.77+.71*sin(b),.51,.23,white)
-  }
  }
 }
 

@@ -1,6 +1,6 @@
-import {moscowTime} from './moscow-clock.js?v=134'
+import {moscowTime} from './moscow-clock.js?v=135'
 import * as T from './three.module.min.js'
-import {terrainSurface} from './clearance.js?v=115'
+import {terrainSurface} from './clearance.js?v=2125'
 
 const {abs,atan2,cos,hypot,max,min,PI,sin}=Math
 const moss='#374c27',ivory='#e4dbc0',iron='#343532'
@@ -13,66 +13,49 @@ function axes(x,z,yaw){
  return (u,w)=>[x+c*u-s*w,z+s*u+c*w]
 }
 
-function flowerPanel(parent,width,height){
+// Надпись из стриженых кустиков. Маска буквы рисуется на холсте, по ней
+// расставляются объёмные пучки зелени, поэтому дата меняется без новых деталей.
+function topiary(parent,width,height,y,limit){
  const canvas=document.createElement('canvas')
- canvas.width=1024;canvas.height=width<2*height?1024:512
- const context=canvas.getContext('2d')
- const mask=document.createElement('canvas')
- mask.width=canvas.width;mask.height=canvas.height
- const shape=mask.getContext('2d',{willReadFrequently:true})
- const texture=new T.CanvasTexture(canvas)
- texture.colorSpace=T.SRGBColorSpace;texture.anisotropy=4
- const mesh=new T.Mesh(new T.PlaneGeometry(width,height),new T.MeshBasicMaterial({
-  map:texture,transparent:true,alphaTest:.24
- }))
- mesh.position.z=.095
+ canvas.width=768;canvas.height=Math.round(768*height/width)
+ const shape=canvas.getContext('2d',{willReadFrequently:true})
+ const mesh=new T.InstancedMesh(new T.IcosahedronGeometry(.5,0),new T.MeshLambertMaterial({color:'#fff'}),limit)
+ mesh.position.set(0,y,0)
+ mesh.count=0;mesh.frustumCulled=false
  parent.add(mesh)
- return {canvas,context,shape,texture,mesh}
+ return {canvas,shape,mesh,width,height,limit}
 }
-
-function plantedText(panel,text,baseline,palette,arched=false,font=106){
- const {canvas,context,shape}=panel
- const {width:w,height:h}=canvas
- shape.clearRect(0,0,w,h)
- shape.font='900 '+font+'px Arial, sans-serif'
- shape.fillStyle='white'
- shape.textAlign='center'
- if(arched){
-  const characters=[...text],step=91
-  for(const [i,letter] of characters.entries()){
-   const u=i-(characters.length-1)/2
-   shape.save()
-   shape.translate(w/2+u*step,baseline+u*u*1.9)
-   shape.rotate(u*.062)
-   shape.fillText(letter,0,0)
-   shape.restore()
-  }
- }else shape.fillText(text,w/2,baseline,w*.92)
- const mask=shape.getImageData(0,0,w,h).data
- context.drawImage(shape.canvas,0,0)
- context.globalCompositeOperation='source-in'
- context.fillStyle=palette[0]
- context.fillRect(0,0,w,h)
- context.globalCompositeOperation='source-over'
- for(let j=max(0,baseline-font-4);j<min(h,baseline+60);j+=5){
-  for(let i=0;i<w;i+=5){
-   const a=i+2*(random(i+j,1)-.5),b=j+2*(random(i+j,3)-.5)
-   if(mask[(Math.round(b)*w+Math.round(a))*4+3]<180)continue
-   const k=i+275*j
-   context.fillStyle=palette[Math.floor(random(k,4)*palette.length)]
-   context.beginPath()
-   context.ellipse(a,b,2.2+2*random(k,5),1.7+2*random(k,6),random(k,7)*PI,0,PI*2)
-   context.fill()
-  }
+const leaves=['#5b7d2f','#6a8e36','#7a9f40','#517129','#8bb04e'].map(c=>new T.Color(c))
+const tuft=new T.Object3D()
+function plant({canvas,shape,mesh,width:w,height:h,limit},draw){
+ const W=canvas.width,H=canvas.height,step=.085
+ shape.clearRect(0,0,W,H)
+ shape.fillStyle='white';shape.textAlign='center';shape.textBaseline='alphabetic'
+ draw(shape,W,H,W/w)
+ const mask=shape.getImageData(0,0,W,H).data
+ let n=0
+ for(let j=0;j*step<h;j++)for(let i=0;i*step<w&&n<limit;i++){
+  const a=(i+.5)*step,b=(j+.5)*step
+  if(mask[(Math.min(H-1,Math.round(b/h*H))*W+Math.min(W-1,Math.round(a/w*W)))*4+3]<128)continue
+  const k=i+211*j,size=.115+.035*random(k,2)
+  tuft.position.set(a-w/2+.03*(random(k,3)-.5),h/2-b+.03*(random(k,4)-.5),.1)
+  tuft.scale.set(size,size,.24)
+  tuft.rotation.set(0,0,random(k,5)*3)
+  tuft.updateMatrix()
+  mesh.setMatrixAt(n,tuft.matrix)
+  mesh.setColorAt(n++,leaves[Math.floor(random(k,7)*leaves.length)])
  }
- panel.texture.needsUpdate=true
+ mesh.count=n
+ mesh.instanceMatrix.needsUpdate=true
+ if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true
 }
 
 const calendarTilt=.45, bedFront=-6.55, bedBack=7.15
 const bedHalf=v=>6.62-.032*(v+6.55)-.24*max(0,v-4.2)**2
 const faceCenter=3.38,faceRadius=1.82
 const dateCenter=-5.95
-const dateRows=[['year',.69,4.65,1.65],['month',-1.25,5.25,1.34],['day',-5.48,1.70,1.02]]
+const dateRows=[['year',.62,4.6,1.5],['month',-1.32,5.2,1.3],['day',-5.5,1.9,1.15]]
+const arcCenter=2.2
 
 function calendarPanel(scene,base,x,z,a){
  const slope=new T.Group()
@@ -94,7 +77,7 @@ function calendarPanel(scene,base,x,z,a){
   const d=bedFront+(bedBack-bedFront)*i/36
   soil.lineTo(-bedHalf(d),d)
  }
- const panel=new T.Mesh(new T.ShapeGeometry(soil),new T.MeshStandardMaterial({color:'#a88469',roughness:1}))
+ const panel=new T.Mesh(new T.ShapeGeometry(soil),new T.MeshStandardMaterial({color:'#b08a70',roughness:1}))
  slope.add(panel)
  const dialCore=new T.Mesh(new T.CircleGeometry(faceRadius-.17,80),
   new T.MeshStandardMaterial({color:'#453d32',roughness:1}))
@@ -114,15 +97,21 @@ function calendarPanel(scene,base,x,z,a){
   marks.setMatrixAt(i,peg.matrix)
  }
  slope.add(marks)
- const heading=flowerPanel(slope,11.6,2.18)
- heading.mesh.position.y=6.10
- const foliage=['#586c31','#829953','#8c9d58','#a6ac6c','#657b3d']
- plantedText(heading,'КИСЛОВОДСК',370,foliage,true,128)
- const dates=dateRows.map(([part,y,w,h])=>{
-  const p=flowerPanel(slope,w,h)
-  p.mesh.position.y=y
-  return [part,p]
+ // Название города стоит по дуге над циферблатом.
+ const heading=topiary(slope,11.6,4.4,5.2,2600)
+ plant(heading,(g,W,H,k)=>{
+  g.font='900 '+Math.round(1.3*k)+'px Arial Black, Arial, sans-serif'
+  const text=[...'КИСЛОВОДСК']
+  text.forEach((letter,i)=>{
+   const angle=(i-(text.length-1)/2)*.262
+   g.save()
+   g.translate(W/2+3.84*k*sin(angle),H/2+(5.2-arcCenter)*k-3.84*k*cos(angle))
+   g.rotate(angle)
+   g.fillText(letter,0,0)
+   g.restore()
+  })
  })
+ const dates=dateRows.map(([part,y,w,h])=>[part,topiary(slope,w,h,y,1300)])
  const handMat=new T.MeshStandardMaterial({color:'#eaede8',roughness:.59})
  function hand(length,width,h){
   const root=new T.Group()
@@ -149,11 +138,10 @@ function calendarPanel(scene,base,x,z,a){
   minute.rotation.z=-parts.minuteAngle
   const display=parts.day+parts.month+parts.year
   if(display!==previousDate){
-   for(const [part,p] of dates){
-    const h=p.canvas.height
-    p.context.clearRect(0,0,p.canvas.width,h)
-    plantedText(p,parts[part],Math.round(h*.75),foliage,false,Math.round(h*.69))
-   }
+   for(const [part,p] of dates)plant(p,(g,W,H,k)=>{
+    g.font='900 '+Math.round(p.height*1.02*k)+'px Arial, sans-serif'
+    g.fillText(parts[part],W/2,H*.86,W*.96)
+   })
    previousDate=display
   }
  }
@@ -178,31 +166,46 @@ export function flowerCalendar(studio,height,scene,name){
   const v=bedFront+.17+i*.344,w=bedHalf(v)
   const [d,y,ground]=onSlope(v)
   const fill=max(.18,y-ground+.22)
-  p.box(0,y-fill/2-.035,d,w*2,fill,.331,'#6d6549')
+  p.box(0,y-fill/2-.13,d,w*2,fill,.331,'#6d6549')
   for(const side of [-1,1]){
    p.part('hedge',side*w,y+.15,d,.68,.46,.51,greens[i%4])
   }
  }
- for(let j=0;j<36;j++)for(let i=-18;i<=18;i++){
-  const v=bedFront+.12+j*.38,u=i*.36,k=i+18+37*j
-  const w=bedHalf(v),r=hypot(u,v-faceCenter),g=hypot(u,v-dateCenter)
-  const side=abs(u)
-  if(side>w-.26||v>5.30&&side<5.85||r<1.59||g<.95&&v< -4.38)continue
-  const outer=side>w-1.46&&side<w-.35
-  const lateral=v> -5.53&&v<3.4&&side>3.57+.08*cos(v*1.6)&&side<4.25+.13*cos(v*1.4)
-  const central=v> -4.85&&v<2.26&&side<2.74&&
-   (v>1.55||abs(v+.04)<.19||v< -1.99)
-  const ribbon=outer||lateral||central||abs(g-1.37)<.25&&v< -4.45||abs(r-faceRadius)<.22
-  if(!ribbon)continue
-  const [d,y]=onSlope(v)
-  const size=.32+random(k,2)*.155
-  const around=abs(g-1.37)<.25&&v< -4.45||abs(r-faceRadius)<.22
-  p.part('hedge',u,y+.081,d,size,around?.31:.25,size,greens[Math.floor(random(k,4)*greens.length)])
-  if(around||random(k,5)<.18)continue
-  const color=blossoms[(outer?0:central?3:1)+Math.floor(random(k,6)*3)]
+ const lime=['#8fae3c','#a3bf4a','#7f9f38'],bed=['#4f6b34','#5c7a3b','#456030']
+ const flowers={
+  white:['#f4f1e4','#fbf9f0','#e9e6d2'],pink:['#a8416b','#c0567f','#8c3560','#d68aa6'],red:['#c02f2c','#d5443a','#a92a2c'],
+ }
+ // Рисунок партера: лаймовые бордюры, белые, розовые и красные ленты, между ними дорожки.
+ const pattern=(u,v)=>{
+  const side=abs(u),w=bedHalf(v),dial=hypot(u,v-faceCenter),arc=hypot(u,v-arcCenter)
+  if(dial<1.84)return null
+  if(dial<2.14)return 'lime'
+  if(v>2.9){
+   if(arc>3.2&&arc<3.55)return 'red'
+   if(arc>=3.55&&arc<5.02)return null
+   if(arc>=5.02&&arc<5.36)return 'red'
+   return arc>=5.6?'lawn':null
+  }
+  if(side>3.7)return side<4.05?'lime':side<4.55?'white':side<5.3?'pink':side<5.65?'white':side<w-.3?'lime':null
+  if(side<2.55&&v>1.5&&v<2)return 'white'
+  if(side<2.75&&v>-.52&&v<-.18)return 'lime'
+  if(side<3&&v>-4.35&&v<-2.2)return v>-2.5||v<-4.05||side>2.7?'lime':'white'
+  if(v<-4.35&&side>1.75&&side<3.2)return side<2.05?'lime':'white'
+  return null
+ }
+ const cell=.31
+ for(let j=0;j<45;j++)for(let i=-22;i<=22;i++){
+  const v=bedFront+.14+j*cell,u=i*cell,k=i+22+45*j
+  if(abs(u)>bedHalf(v)-.3)continue
+  const kind=pattern(u,v)
+  if(!kind)continue
+  const [d,y]=onSlope(v),plain=kind==='lime'||kind==='lawn'
+  const set=kind==='lime'?lime:bed
+  p.part('hedge',u,y+(kind==='lime'?.13:.07),d,.36,kind==='lime'?.4:.22,.36,set[Math.floor(random(k,4)*set.length)])
+  if(plain)continue
   for(let n=0;n<3;n++){
-   const a0=n*PI*2/3+random(k,9)*PI
-   p.part('orb',u+.093*cos(a0),y+.22+.07*random(k,7),d+.105*sin(a0),.146,.093,.135,color)
+   const a0=n*PI*2/3+random(k,9)*PI,colors=flowers[kind]
+   p.part('orb',u+.1*cos(a0),y+.21+.07*random(k,7+n),d+.1*sin(a0),.17,.11,.17,colors[Math.floor(random(k,11+n)*colors.length)])
   }
  }
  // A crescent of small clipped shrubs encloses the separate day at the foot.
@@ -233,13 +236,28 @@ export function flowerCalendar(studio,height,scene,name){
  }
  fence.box(0,.082,0,13.11,.04,.053,iron)
  studio.level('trees',700)
- for(const side of [-1,1])for(let j=0;j<10;j++){
-  const v=-4.52+j*1.225,[px,pz]=toWorld(side*(bedHalf(v)+.94),-v*cos(tilt))
-  const f=studio.place(px,terrainSurface(height,px,pz),pz,a),h=1.35+j*.17+.27*random(j,17)
-  for(let k=0;k<5;k++){
-   const w=1.57-k*.17,u=(random(j*3+k,side)-.5)*.6
-   f.part('hedge',u,h*(.19+k*.143),(random(j*8+k,side)-.5)*.56,w,h*(.49-k*.042),w,greens[k])
+ // Плотная стриженая изгородь с трёх сторон, за ней деревья парка.
+ const wall=['#2f4d2b','#365730','#2a4527']
+ const clipped=(u,v,k)=>{
+  const [px,pz]=toWorld(u,-v*cos(tilt)),ground=terrainSurface(height,px,pz)-base
+  const y=max(ground,v*sin(tilt))
+  p.box(u,y+.42,-v*cos(tilt),1.1,1.55,.86,wall[k%3])
+  // Ниже изгороди склон насыпи, он расходится к земле травяными уступами.
+  const drop=y-.3-ground
+  if(drop>.2)for(let n=0;n<4;n++){
+   const out=(3-n)*.3*Math.min(1,drop/2),back=v>bedBack
+   p.box(u+(back?0:Math.sign(u)*out/2),ground-.2+(n+.5)*(drop+.2)/4,-v*cos(tilt)-(back?out/2:0),1.1+(back?0:out),(drop+.2)/4+.02,.86+(back?out:0),['#41602f','#476833','#4d6f37','#426030'][n])
   }
+  for(let n=0;n<2;n++)p.part('hedge',u+.24*(2*n-1),y+1.22,-v*cos(tilt)+.2*(random(k,n)-.5),.92,.62,.94,wall[(k+n)%3])
+ }
+ for(let j=0;j<20;j++)for(const side of [-1,1]){
+  const v=bedFront+.9+j*.68
+  clipped(side*(bedHalf(v)+.85),v,j)
+ }
+ for(let i=-6;i<=6;i++)clipped(i*.92,bedBack+1.15,i+6)
+ for(const u of [-4.6,-1.6,1.6,4.6]){
+  const [d,y]=onSlope(bedBack+1.15,u)
+  p.part('orb',u,y+2.1,d,1.25,1.2,1.25,'#7f9a3e')
  }
  studio.identify(null)
  const update=calendarPanel(scene,base,x,z,a)

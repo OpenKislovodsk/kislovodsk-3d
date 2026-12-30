@@ -1,5 +1,5 @@
 import {elbrusBounds} from './elbrus-places.js?v=4'
-import {cliffProjection} from './crags.js?v=15'
+import {cliffProjection} from './crags.js?v=16'
 import {reliefNoise} from './relief-noise.js?v=206'
 import * as T from './three.module.min.js'
 

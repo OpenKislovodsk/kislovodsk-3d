@@ -1,4 +1,4 @@
-import {t} from './language.js?v=2'
+import {t} from './language.js?v=280'
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(v,hi))
 
 export function sightList(rows,pages){

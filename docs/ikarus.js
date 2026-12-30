@@ -115,9 +115,9 @@ export function ikarusDisplay(group){
  const axis=new T.Vector3()
  return {
   hide(){sign.visible=false},
-  draw(x,y,z,yaw,slope,eye,alpha){
+  draw(x,y,z,yaw,slope,eye,alpha,roll=0){
    if(alpha<.8||(x-eye.x)**2+(z-eye.z)**2>125**2)return
-   sign.rotation.set(-slope,yaw,0,'YXZ')
+   sign.rotation.set(-slope,yaw,roll,'YXZ')
    sign.position.copy(axis.set(-.14,2.64,8.36).applyEuler(sign.rotation)).add(axis.set(x,y,z))
    sign.visible=true
   }

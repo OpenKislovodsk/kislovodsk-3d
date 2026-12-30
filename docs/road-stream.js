@@ -14,7 +14,7 @@ export function roadStream(source){
   pending.clear();queue.length=0
  }
  try{
-  worker=new Worker(new URL('./road-worker.js?v=581',import.meta.url),{type:'module'})
+  worker=new Worker(new URL('./road-worker.js?v=21130',import.meta.url),{type:'module'})
   worker.onerror=e=>{console.warn('Фоновая отрисовка дорог недоступна',e.message);stop()}
   worker.onmessage=({data})=>{
    if(data.ready){ready=true;for(const req of queue)worker.postMessage(req);queue.length=0;return}
@@ -71,6 +71,7 @@ export function roadStream(source){
    pending.delete(span)
    try{
     if(patch.x===x&&patch.z===z&&patch.size===size&&patch.real===real){
+     if(target.image.width!==size)target.image.width=target.image.height=size
      const c=target.image.getContext('2d')
      c.save();c.resetTransform();c.drawImage(patch.bitmap,0,0);c.restore()
      target.needsUpdate=true

@@ -43,6 +43,9 @@ export function airportSquare(art){
  memorial.box(0,.28,0,3.6,.24,2.2,'#b1aeaa')
  memorial.part('stone',0,.97,0,2.78,1.7,1.83,'#82847e')
  memorial.sign(0,1.16,.88,1.76,.66,'МОСКВА — КАВМИНВОДЫ','#e8dfbd','#545452')
+ fountain(plaza.frame(-227,.2,-24))
+ wing(plaza.frame(80,.2,-22.5))
+ springs(plaza.frame(127,.2,-22.5))
  for(const u of [62,167]){
   const tap=plaza.frame(u,0,-26)
   tap.box(0,.7,0,.54,1.02,.45,'#a7bec4')
@@ -105,4 +108,46 @@ export function airportSquare(art){
   for(const v of [40,63])plaza.box(u,.23,v,.1,.04,5.4,edge)
  }
  art.identify(null)
+}
+
+// Круглый фонтан перед прежним аэровокзалом: гранитное кольцо, водяной столб и дуги струй.
+function fountain(f){
+ const {cos,sin,PI}=Math,stone='#aeb0ac',water='#7f9c83',foam='#e9f3f5'
+ f.cyl(0,.3,0,15.4,.6,'#8d8f8b')
+ f.cyl(0,.62,0,13.6,.06,water)
+ for(let i=0;i<40;i++){
+  const q=f.frame(0,0,0,i*PI/20)
+  q.box(0,.5,7.35,1.18,.86,.8,stone)
+  q.box(0,.96,7.35,1.24,.12,1,'#c6c7c2')
+  if(i%2)continue
+  for(let k=0;k<4;k++)q.rod(0,.8+1.1*sin(k*PI/4),6.8-k*.6,0,.8+1.1*sin((k+1)*PI/4),6.2-k*.6,.05,foam)
+ }
+ for(const [y,w,h] of [[1.1,.9,1],[2.2,.6,1.8],[3.6,.36,1.6]])f.part('orb',0,y,0,w,h*1.3,w,foam)
+ for(let i=0;i<10;i++){
+  const a=i*PI/5
+  f.rod(.2*cos(a),2.6,.2*sin(a),.8*cos(a),.7,.8*sin(a),.06,foam)
+ }
+}
+// Серебристое крыло у входа в новый терминал.
+function wing(f){
+ f.part('stone',0,.4,0,2.6,1,1.8,'#8d8a83')
+ for(let i=0;i<13;i++){
+  const a=.95+i*.07,l=6.6-i*.38
+  f.rod(.3-i*.05,.8+i*.18,0,.3-i*.05-l*Math.cos(a),.8+i*.18+l*Math.sin(a),(i%2)*.12,.26,i%2?'#d5dadb':'#eef1f1')
+ }
+ f.rod(.9,.8,.1,-1.3,4.2,.1,.5,'#f3f5f5')
+}
+// Композиция с зеркальными шарами и спиралью источника.
+function springs(f){
+ const {cos,sin,PI}=Math,mirror='#c5d3da',gold='#c9a56a'
+ f.cyl(0,.2,0,5.4,.4,'#b9b4a8')
+ f.box(-.9,2.3,0,1.3,4.2,.34,gold,0,.06)
+ for(let i=0;i<44;i++){
+  const a=i*.3,b=a+.3,r=2-i*.022,y=.5+i*.075
+  f.rod(r*cos(a),y,r*sin(a),r*cos(b),y+.075,r*sin(b),.2,mirror)
+ }
+ for(const [x,z,h,d] of [[.4,.3,5.4,1.1],[1.4,-.3,4.5,.9],[-.3,-.6,6.3,.8],[1.9,.4,3.4,.7],[.9,-.8,3.9,.6]]){
+  f.cyl(x,h/2,z,.12,h,mirror)
+  f.part('orb',x,h,z,d,d,d,mirror)
+ }
 }

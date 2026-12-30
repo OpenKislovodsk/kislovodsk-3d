@@ -1,9 +1,9 @@
 import {icon} from './tour-ui.js?v=2732'
 import * as T from './three.module.min.js'
 import {language,t} from './language.js?v=12'
-import {guideData} from './guide-data.js?v=2'
+import {guideData} from './guide-data.js?v=4'
 import {peaks} from './kmv.js?v=5'
-import {mountainRoutes} from './jily.js?v=35'
+import {mountainRoutes} from './jily.js?v=37'
 import {copyView} from './share.js?v=120'
 
 const column=['ru','en','zh','tr'].indexOf(language)

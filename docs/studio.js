@@ -2,12 +2,13 @@ import * as T from './three.module.min.js'
 import {bladeGeometry,bladeMaterial} from './grass-blades.js?v=2'
 import {reliefNoise} from './relief-noise.js?v=206'
 import {applyBark} from './bark.js?v=1'
-import {rockMaterial} from './crags.js?v=15'
+import {rockMaterial} from './crags.js?v=16'
 import {canopyGeometry,canopyMaterial,treeVariation} from './canopy.js?v=504'
 import {gardenCrown,gardenMaterial,parkShrub} from './garden-crowns.js?v=8'
 import {architectureMaterial} from './architecture-material.js?v=5'
 import {cityParts} from './tiles.js?v=521'
-import {PackedValues} from './packed-values.js?v=1'
+import {PackedValues} from './packed-values.js?v=2120'
+import {dropCanvas} from './memory-diet.js?v=2125'
 const {cos,sin,PI,floor,hypot,max,min}=Math
 // Keep both ends on the original attachment points. The lower rings form
 // buttress roots, while the middle rings bend around the axis of the tree.
@@ -77,6 +78,14 @@ export function studio(scene,record,compact=false){
  const batches=new Map(),tmp=new T.Object3D(),materials=new Map(),signs=[],seats=[]
  const indoorLayers=new Set(['apart','private','spa','hotel','public'])
  let litIndex=0,label=null
+ // Parts repeat a small palette. Parse each paint once.
+ const palette=new Map()
+ function colour(col){
+  if(col?.isColor)return col
+  let c=palette.get(col)
+  if(!c)palette.set(col,c=new T.Color(col))
+  return c
+ }
  let layer='land',far=1550
  function level(key,distance=1550){layer=key;far=distance}
  function insert(geo,matrix,col,lit,detail){
@@ -101,21 +110,21 @@ export function studio(scene,record,compact=false){
    }
    if(record)return record.part(geo,geometries[geo],matrix,col,layer,far,lit,detail?.name)
    if(lit&&indoorLayers.has(layer)&&litIndex++%5)lit+=10
-   const c=new T.Color(col)
+   const c=colour(col)
    // Older streets use green dodecahedra for entire crowns. Keep the
    // placement and size, and leave actual stonework and flowers alone.
    if(geo==='stone'&&matrix[5]>2&&c.g>c.r*1.24&&c.g>c.b*1.36)geo='foliage'
    if(geo==='hedge'&&matrix[5]>1.55&&matrix[0]**2+matrix[2]**2>2.25)geo='crown'
-   let key=[geo,layer,lit,far,floor(px/size),floor(pz/size)].join('/')
+   let key=`${geo}/${layer}/${lit}/${far}/${floor(px/size)}/${floor(pz/size)}`
    const finishPart=detail&&!lit&&(geo==='box'||geo==='orb')?detail:null
    if(finishPart)key+='/'+finishPart.name
-   if(!batches.has(key))batches.set(key,{geo,layer,far,lit,finishPart,matrices:compact?new PackedValues(Float32Array,1024):[],rgb:compact?new PackedValues(Uint8Array,192):[]})
+   if(!batches.has(key))batches.set(key,{geo,layer,far,lit,finishPart,matrices:new PackedValues(Float32Array,compact?1024:256),rgb:new PackedValues(compact?Uint8Array:Float32Array,compact?192:48)})
    let bucket=batches.get(key)
    if(label){
     bucket.labels??=[]
     bucket.labels[bucket.matrices.length/16]=label
    }
-   bucket.matrices.push(...matrix)
+   bucket.matrices.append(matrix)
    if(compact)bucket.rgb.push(Math.round(c.r*255),Math.round(c.g*255),Math.round(c.b*255))
    else bucket.rgb.push(c.r,c.g,c.b)
  }
@@ -148,12 +157,13 @@ export function studio(scene,record,compact=false){
     let can=document.createElement('canvas');can.width=fit?Math.round(96*l/h):512;can.height=96
     let c=can.getContext('2d');c.fillStyle=bg;c.fillRect(0,0,can.width,96);c.fillStyle=ink;c.textAlign='center';c.font='600 63px Arial';c.fillText(text,can.width/2,69,can.width*.947)
     let tx=new T.CanvasTexture(can);tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=4
+    if(!compact)dropCanvas(tx)
     return tx
    }
-   const material=new T.MeshBasicMaterial({map:compact?null:draw()})
+   const material=new T.MeshBasicMaterial({map:null})
    const m=new T.Mesh(new T.PlaneGeometry(l,h),material)
    m.position.set(...world(u,v,w));m.rotation.set(0,-a,roll,'YXZ');scene.add(m)
-   signs.push({m,layer,draw:compact?draw:null})
+   signs.push({m,layer,draw})
   }
   function seat(u,v,w){
    const [x,top,z]=world(u,v,w)
@@ -198,7 +208,9 @@ export function studio(scene,record,compact=false){
  }
  const groups=[]
  function finish(){
-  for(let {geo,layer,far,lit,finishPart,matrices,rgb,labels} of batches.values()){
+  for(let [batch,{geo,layer,far,lit,finishPart,matrices,rgb,labels}] of batches){
+   // Let go of each collected batch at once, not after the last one.
+   batches.delete(batch)
    // Separate building windows from lamps even if they use the same tint.
    const indoor=indoorLayers.has(layer)
    const tree=!!geometries[geo]?.attributes.leafUV
@@ -216,13 +228,8 @@ export function studio(scene,record,compact=false){
    let surface=materials.get(key)
    if(finishPart){surface=surface.clone();finishPart(surface,geo)}
    const m=new T.InstancedMesh(geometries[geo],surface,matrices.length/16)
-   if(compact){
-    matrices.take(m.instanceMatrix.array)
-    m.instanceColor=new T.InstancedBufferAttribute(rgb.take(),3,true)
-   }else{
-    m.instanceMatrix.array.set(matrices)
-    m.instanceColor=new T.InstancedBufferAttribute(new Float32Array(rgb),3)
-   }
+   matrices.take(m.instanceMatrix.array)
+   m.instanceColor=new T.InstancedBufferAttribute(rgb.take(),3,compact)
    if(geo==='box'&&indoorLayers.has(layer))m.userData.buildingParts=true
    if(key==='walls')m.userData.roofParts=true
    if(labels)m.userData.labels=labels
@@ -240,8 +247,8 @@ export function studio(scene,record,compact=false){
    m.emissive.set(warm?'#ffcd70':'#ffe6b4')
    m.emissiveIntensity=(key<0?buildingLight:night)*(key<-10?1-late:1)*(warm?1.5:.85)
   }
-  for(let {parts,layer,far,bounds,shrub} of groups){
-   let {center:c,radius:r}=bounds
+  for(const group of groups){
+   const {parts,layer,far,bounds,shrub}=group,{center:c,radius:r}=bounds
    const visible=show[layer]&&d<far*2.7&&hypot(x-c.x,z-c.z)<r+min(far,330+d*1.12)*range
    if(shrub&&visible){
     // Each shrub group covers one 36 m square. Keep the same rooted
@@ -251,11 +258,14 @@ export function studio(scene,record,compact=false){
      distance<(compact?36:92)?geometries.shrubMiddle:geometries.parkShrub
     for(const m of parts)m.geometry=geometry
    }
+   // Most groups keep their state while the camera moves.
+   if(group.visible===visible)continue
+   group.visible=visible
    for(const m of parts)m.visible=visible
   }
   for(const {m,layer,draw} of signs){
    m.visible=!!show[layer]&&d<585&&hypot(x-m.position.x,z-m.position.z)<390
-   if(!draw||m.visible===!!m.material.map)continue
+   if(m.visible===!!m.material.map)continue
    if(m.visible)m.material.map=draw()
    else{
     m.material.map.dispose()
