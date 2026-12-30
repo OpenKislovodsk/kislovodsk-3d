@@ -5,7 +5,7 @@
 <link rel="icon" href="favicon-96.png?v=275" type="image/png" sizes="96x96">
 <link rel="icon" href="elbrus.svg?v=275" type="image/svg+xml" sizes="any">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=275" sizes="180x180">
-<link rel="stylesheet" href="style.css?v=350"><link rel="stylesheet" href="scene.css?v=21130">
+<link rel="stylesheet" href="style.css?v=350"><link rel="stylesheet" href="scene.css?v=21300">
 <script>performance.setResourceTimingBufferSize?.(1600)</script>
 <body>
 
@@ -18,7 +18,7 @@
   <text class="neon" y="146" textLength="1200" lengthAdjust="spacingAndGlyphs" aria-hidden="true"><tspan>К</tspan><tspan>И</tspan><tspan>С</tspan><tspan>Л</tspan><tspan>О</tspan><tspan>В</tspan><tspan>О</tspan><tspan>Д</tspan><tspan>С</tspan><tspan>К</tspan></text>
  </svg>
  <div class="loadFoot">
-  <div class="loadMeta"><small>v2.12.0 · 30.12.2026</small><span id="loadCount" role="progressbar" aria-label="Загрузка" aria-valuenow="0"><i></i><i></i><i>0</i>%</span></div>
+  <div class="loadMeta"><small>v2.13.0 · 30.12.2026</small><span id="loadCount" role="progressbar" aria-label="Загрузка" aria-valuenow="0"><i></i><i></i><i>0</i>%</span></div>
   <div class="loadSteps">СНИМКИ · РЕЛЬЕФ · КАРТА · ЗДАНИЯ · ДОРОГИ · МОДЕЛИ · ТЕКСТУРЫ · ОСВЕЩЕНИЕ · ПЕРВЫЙ КАДР</div>
  </div>
  <div id="status" role="status" hidden></div>
@@ -29,7 +29,7 @@
 <div id="layers"></div>
 <div id="favorites" hidden></div>
 <div id="clock"><div><strong>Время суток</strong><output>13:00</output></div>
-<input id="hour" type="range" min="0" max="1439" step="1" value="780" aria-label="Время суток">
+<input id="hour" aria-keyshortcuts="[ ]" type="range" min="0" max="1439" step="1" value="780" aria-label="Время суток">
 <div id="presets" role="group" aria-label="Время суток">
  <button data-hour="7" data-icon="sun-foggy-line">Утро</button>
  <button data-hour="13" data-icon="sun-line">День</button>
@@ -397,6 +397,7 @@
   <div class="keyNotes"></div>
  </section>
 </section>
+<output id="timeHint" aria-live="polite" aria-atomic="true" hidden></output>
 <output id="photoStatus" hidden></output><section id="preferences" aria-labelledby="prefTitle" hidden><strong id="prefTitle"></strong></section><div id="sensorNotice" role="status" hidden></div>
 <label id="jetLever" hidden><span>Тяга</span>
  <input id="jetPower" type="range" min="5" max="1235" step="5" value="100" aria-label="Тяга Су-27" orient="vertical">
@@ -472,7 +473,7 @@
    <summary>Техническая информация</summary>
    <p><strong>Здания.</strong> В дополнение к OpenStreetMap нанесены 1 564 контура по спутниковым снимкам Microsoft. Для части малоэтажных домов этажность оценена по данным GlobalBuildingAtlas. Если этажность известна, использованы данные карты. Контуры, крыши и фасады приближённые.</p>
    <p><strong>Цвета.</strong> В режиме «Реальные цвета» рельеф показан с сезонной коррекцией. Для 2 625 крыш исходной карты и части новых зданий цвет оценён по снимку Sentinel-2 от 22 октября 2025 года с разрешением 10 м. Для остальных типовых зданий использована палитра района. Крыши «Плазы» смоделированы по фотографиям. В схематическом режиме цвет крыши обозначает тип здания.</p>
-   <p><strong>Свет и движение.</strong> Направление теней зависит от координат города и выбранного времени. Для лета расчёт выполнен на 15 июля, для зимы — на 15 января. Облака, положение Луны, трафик, озеленение, освещение и цвета улиц и фасадов условны.</p>
+   <p><strong>Свет и движение.</strong> Нажмите [ или ] (Х или Ъ), чтобы перевести время на час назад или вперёд. Положение Солнца и Луны, фаза Луны и направление теней рассчитаны для Кисловодска на 15 января, апреля, июля или октября текущего года. Луна видна, когда она над горизонтом. Облака, трафик, озеленение и цвета улиц и фасадов условны.</p>
    <p>Данные для скачивания · <a href="city.json?v=13" download>Основа 3D</a> · <a href="building-coverage.json?v=1" download>Дополнительные контуры</a> · <a href="building-heights.json?v=1" download>Оценки этажности</a> · <a href="roofs.json" download>Цвета крыш</a></p>
   </details>
   <details>
@@ -486,7 +487,7 @@
   </details>
  </div>
  <div class="helpContact"><a target="_blank" rel="noopener noreferrer" href="https://github.com/OpenKislovodsk/kislovodsk-3d">Проект на GitHub</a></div>
-</dialog><script src="icons.js?v=284"></script><script type="module" src="scene.js?v=21200"></script></body></html>
+</dialog><script src="icons.js?v=284"></script><script type="module" src="scene.js?v=21301"></script></body></html>
 
 
 

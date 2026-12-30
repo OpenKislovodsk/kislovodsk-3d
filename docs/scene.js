@@ -1,3 +1,5 @@
+import {t,language,distance} from './language.js?v=21300'
+import {seasonalSky,hourKey,shiftMinute,clockText} from './sky-time.js?v=21300'
 import {customRoad,isDragon,isSpecial,loadSpecial,getRide,thumbnail,disposeRide,releaseOthers} from './special-rides.js?v=21130'
 import {dragonPilot} from './dragon-flight.js?v=21130'
 import {dragonSites} from './dragon-sites.js?v=21130'
@@ -7,7 +9,6 @@ import {scenic,scenicModes,gorgeFlight} from './gorge-flight.js?v=2113'
 import {carCluster} from './car-cluster.js?v=2113'
 import {instruments} from './instruments.js?v=2113'
 import {diagnostic} from './diagnostic.js?v=21200'
-import {t,language,distance} from './language.js?v=21200'
 import {translatePlace} from './place-languages.js?v=28'
 import {houseLabel,houseLocality,localityAt,streetAt,streetGroups,withLocality,locationLabel,gpsSearch} from './locality.js?v=5'
 import {mobileStartup,recoverGraphics} from './graphics-recovery.js?v=3'
@@ -720,11 +721,10 @@ import {busTerminal,busTerminalAlias,drawTerminal,prepareTerminal,terminalBays,t
 import {isZmkBuilding,zmk} from './zmk.js?v=2'
 import {airTour,eagleTour,groundTour} from './tour.js?v=131'
 import {orbitPath} from './orbit.js?v=12'
-import {atmosphere,seasonMaterials,lightPins} from './atmosphere.js?v=523'
-import {horizon} from './horizon.js?v=375'
+import {atmosphere,seasonMaterials,lightPins} from './atmosphere.js?v=21300'
+import {horizon} from './horizon.js?v=21300'
 let updateEarth
 const seasons=['summer','winter','spring','fall']
-const seasonMonths={spring:3,summer:6,fall:9,winter:0}
 let sky,weather,pins,season='summer',winter=false
 import {register} from './catalog.js?v=2129'
 import {miraBuildings,miraQuarter,paintMiraQuarter} from './mira-quarter.js?v=3'
@@ -2481,20 +2481,11 @@ function drive(t){
  nearCars.finish()
  upload(...targets,headlights,beams,tail)
 }
-// Solar position in the local east/up/south frame for Kislovodsk.
-// Fractional-year equation of time and solar declination, Moscow UTC+3.
-function solar(hour){
- const year=new Date().getUTCFullYear()
- const n=(Date.UTC(year,seasonMonths[season],15)-Date.UTC(year,0,1))/86400000
- const g=2*PI*(n+(hour-12)/24)/((Date.UTC(year+1,0,1)-Date.UTC(year,0,1))/86400000)
- const eq=229.18*(.000075+.001868*cos(g)-.032077*sin(g)-.014615*cos(2*g)-.040849*sin(2*g))
- const dec=.006918-.399912*cos(g)+.070257*sin(g)-.006758*cos(2*g)+.000907*sin(2*g)-.002697*cos(3*g)+.00148*sin(3*g)
- const lat=43.9*PI/180,ha=(hour*60+eq+4*42.72-180-720)*PI/720
- return [-cos(dec)*sin(ha),sin(lat)*sin(dec)+cos(lat)*cos(dec)*cos(ha),sin(lat)*cos(dec)*cos(ha)-cos(lat)*sin(dec)]
-}
-let sunsetLight
+let ephemeris=seasonalSky(season),sunsetLight
 const streetLight=alt=>1-T.MathUtils.smoothstep(alt,-.059,.098)
 function lightPresets(){
+ ephemeris=seasonalSky(season)
+ const solar=ephemeris.sun
  let rise=240,set=960
  while(rise<660&&solar(rise/60)[1]<.078)rise++
  while(set<1320&&solar(set/60)[1]>-.022)set++
@@ -2507,23 +2498,24 @@ function lightPresets(){
 const transitionMs=1500
 let exposure=null,lightingChange=null
 function lightingTarget(){
- const [east,alt,south]=solar(time),smooth=T.MathUtils.smoothstep
+ const solar=new V(...ephemeris.sun(time)),{x:east,y:alt,z:south}=solar,smooth=T.MathUtils.smoothstep
  const day=smooth(alt,-.147,.135),dusk=1-smooth(abs(alt+.02),.018,east>0?.238:.146),morning=east>0?1:0
  const dawn=morning*smooth(alt,-.025,.07)*(1-smooth(alt,.10,.38))
- const phase=(time<12?time+24:time)-23
- const moon=new V(-sin(phase*.29),.135+.087*cos(phase*.56+1.53),cos(phase*.29)).normalize()
- const moonlight=1-smooth(alt,-.125,-.025)
+ const moon=new V(...ephemeris.moon(time))
+ const darkness=1-smooth(alt,-.125,-.025)
+ const moonlight=darkness*smooth(moon.y,0,.12)*(1-solar.dot(moon))*.5
  const street=streetLight(alt)
  // Fade four of five lit windows between 21 and 23.
- const late=smooth(phase+23,21,23)*(1-smooth(phase+23,29,31))
+ const hour=time<12?time+24:time
+ const late=smooth(hour,21,23)*(1-smooth(hour,29,31))
  const buildingLight=T.MathUtils.lerp(street,min(street,sunsetLight),late)
  return {
   minute:round(time*60),snow:+winter,spring:+(season==='spring'),fall:+(season==='fall'),day,dusk,morning,night:street,buildingLight,late,
-  solar:new V(east,alt,south),moon,
-  direction:new V(east,max(.012,alt),south).lerp(moon,moonlight).normalize(),
+  solar,moon,
+  direction:moonlight>0?moon.clone():new V(east,max(.012,alt),south).normalize(),
   intensity:clamp(alt/.08,0,1)*(1.12+max(0,alt)*1.2+1.23*dawn)+moonlight*.49,
-  tint:new C('#fff5d9').lerp(new C('#ff984b'),clamp(1-abs(alt)*3,0,1)).lerp(new C('#ffdcad'),dawn).lerp(new C('#adcfff'),moonlight),
-  ambient:.57+day*1.16+.2*dusk-.42*dawn,
+  tint:new C('#fff5d9').lerp(new C('#ff984b'),clamp(1-abs(alt)*3,0,1)).lerp(new C('#ffdcad'),dawn).lerp(new C('#adcfff'),darkness),
+  ambient:.57+day*1.16+.2*dusk-.42*dawn+.14*(darkness-moonlight),
   upper:new C('#829ff5').lerp(new C('#ebf4ff'),day).lerp(new C(morning?'#acccf6':'#93b1fe'),dusk*.68),
   lower:new C('#474779').lerp(new C('#aaa4a0'),day),
   haze:new C('#1e2c4c').lerp(new C('#bad8ec'),day).lerp(new C(morning?'#dae7ef':'#939cce'),dusk)
@@ -2562,13 +2554,27 @@ function showLighting(state,scrubbing=false){
  headlights.visible=beams.visible=night>0
  const minute=scrubbing?round(time*60):round(state.minute)
  clock.value=minute
- $('#clock output').textContent=[floor(minute/60),minute%60].map(n=>String(n).padStart(2,'0')).join(':')
+ $('#clock output').textContent=clockText(minute)
  canopy?.setWinter(state.snow>=.5)
  art?.setWinter(state.snow>=.5)
  weather(state.snow,state.buildingLight,on.real,state.spring,state.fall);pins(on.lights?night:0)
  needsShadow=true
 }
+const dateLabel=new Intl.DateTimeFormat(language,{day:'numeric',month:'long',timeZone:'UTC'})
+let timeHintTimer
+function stepClock(hours){
+ const minute=shiftMinute(time*60,hours)
+ time=minute/60
+ // Keep the new clock value stable while the sky and shadows ease into place.
+ changeLighting(true,true)
+ const hint=$('#timeHint')
+ hint.textContent=dateLabel.format(ephemeris.date)+' · '+clockText(minute)
+ hint.hidden=false
+ timeHintTimer=setTimeout(()=>{hint.hidden=true},2100)
+}
 function changeLighting(animate=true,scrubbing=false){
+ clearTimeout(timeHintTimer)
+ $('#timeHint').hidden=true
  beam(searchLight.visible)
  finishLayerTransition()
  const to=lightingTarget()
@@ -3644,7 +3650,7 @@ function frame(t){
  if(alpine)alpine.bermamyt.update(t*.001,cam.position,walkers.enabled,on.cars,exposure.day)
  if(alpine?.karakaya&&hypot(cam.position.x-fallPoint[0],cam.position.z-fallPoint[1])<1500)alpine.karakaya.update(t*.001)
  honeyWaters.update(t*.001,night,cam.position)
- updateEarth.tick(t,exposure.solar,night);waters.update(t*.001,night,exposure.snow,season,time,cam.position,walkers.enabled);glassJet.update(t*.001,night,exposure.snow);parkJets(t,winter);resortJets(t,winter||!on.houses||!on.spa);renderStreet();last=t;countFrame(t)
+ updateEarth.tick(t,exposure.solar,exposure.moon,night);waters.update(t*.001,night,exposure.snow,season,time,cam.position,walkers.enabled);glassJet.update(t*.001,night,exposure.snow);parkJets(t,winter);resortJets(t,winter||!on.houses||!on.spa);renderStreet();last=t;countFrame(t)
  // A drag, scroll or shared link can skip the introductory flight.
  if(!controlsReady&&modes&&!flight?.intro){
   controlsReady=true
@@ -5092,7 +5098,7 @@ function signal(){
  else if(flying)beam(!searchLight.visible)
 }
 function beam(enabled){
- const dark=solar(time)[1]<=-.022
+ const dark=ephemeris.sun(time)[1]<=-.022
  searchLight.visible=dark&&enabled
  const lamp=$('#flightGuide [data-key=KeyC]')
  const spec=signals[lamp.dataset.signal]
@@ -5621,6 +5627,12 @@ function playbackControls(){
  for(const event of ['pointerup','pointercancel'])window.addEventListener(event,()=>{held=false;revealControls()},true)
  window.addEventListener('blur',()=>{held=false;wake()})
  window.addEventListener('keydown',e=>{
+  const hours=hourKey(e)
+  if(hours&&controlsReady&&!$('dialog[open]')){
+   e.preventDefault()
+   stepClock(hours)
+   return
+  }
   if((e.code==='KeyT'||e.code==='KeyI')&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&
      !e.isComposing&&!e.defaultPrevented&&!e.target.isContentEditable&&
      !e.target.closest?.('input,textarea,select,dialog,[role="textbox"],[role="slider"]')&&!$('dialog[open]')){
