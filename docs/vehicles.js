@@ -1,3 +1,4 @@
+import {crumpleShader} from './vehicle-impact.js?v=21123'
 import {readAsset} from './asset-store.js?v=20'
 import {paintIkarus,articulateIkarus,bindIkarusWheels} from './ikarus.js?v=2'
 import * as T from './three.module.min.js'
@@ -231,6 +232,13 @@ export function vehicles(parent,mobile,prepareFade){
     articulateIkarus(material)
    }
    mesh.userData.signals=installOptics(mesh,model)
+   const compile=material.onBeforeCompile,key=material.customProgramCacheKey()
+   material.onBeforeCompile=shader=>{
+    compile.call(material,shader)
+    shader.vertexShader=crumpleShader(shader.vertexShader)
+   }
+   material.customProgramCacheKey=()=>key+'-crumple'
+   geometry.setAttribute('carDamage',new T.InstancedBufferAttribute(new Float32Array(mesh.instanceMatrix.count*4),4).setUsage(T.DynamicDrawUsage))
    model.optics=!!mesh.userData.signals
    mesh.geometry.computeBoundingBox()
    mesh.userData.last=frame;mesh.userData.showcase=showcase
@@ -277,13 +285,14 @@ export function vehicles(parent,mobile,prepareFade){
   bounds.radius=Math.max(3.4,length*.55)
   const dist=bounds.center.distanceToSquared(eye)
   if(dist>350*350||!clip.intersectsSphere(bounds))return
-  const roll=car.parked?car.roll||0:0
+  const damaged=car.dent!==undefined
+  const roll=car.parked||damaged?car.roll||0:0
   function registerPick(mesh,index){
    const slot=picks[hits++]??={}
    slot.x=x;slot.y=y;slot.z=z;slot.yaw=yaw;slot.slope=slope;slot.roll=roll
    slot.model=model;slot.rental=car.rental;slot.parked=!!car.parked;slot.mesh=mesh;slot.index=index
   }
-  if(alpha>.2&&!car.inspection)registerPick()
+  if(alpha>.2&&!car.inspection&&!damaged)registerPick()
   const modelRadius=car.showcase?showcaseRadius:radius
   if(dist>modelRadius*modelRadius||(failed.get(name)?.retryAt??0)>Date.now())return
   // Give priority to the three service silhouettes and moving traffic.
@@ -296,14 +305,17 @@ export function vehicles(parent,mobile,prepareFade){
   }else requested.set(name,{priority,model,showcase:car.showcase})
   const mesh=cache.get(name)
   if(!mesh||mesh.count>=mesh.instanceMatrix.count){
-   if(details&&dist<65*65&&!yardAssets[name]){
+   if(!damaged&&details&&dist<65*65&&!yardAssets[name]){
     const length=car.inspection?model[1]:car.parked?4.38:car.length
     details.draw(car,x,y,z,yaw,slope,{wheels:[],end:[[-1,.56,-length/2-.018],[1,.56,length/2+.018]]},eye,alpha,name)
    }
    return
   }
-  if(mesh.userData.trim)details.draw(car,x,y,z,yaw,slope,mesh.userData.trim,eye,alpha,name)
-  matrix.makeRotationFromEuler(rotation.set(-slope,yaw,roll,'YXZ')).scale(scale.setScalar(length))
+  if(!damaged&&mesh.userData.trim)details.draw(car,x,y,z,yaw,slope,mesh.userData.trim,eye,alpha,name)
+  const damage=mesh.geometry.attributes.carDamage
+  if(damaged)damage.setXYZW(mesh.count,car.crush,car.dent,car.xHit,car.zHit)
+  else damage.setXYZW(mesh.count,0,0,0,0)
+  matrix.makeRotationFromEuler(rotation.set(-slope,yaw,roll,'YXZ')).scale(scale.set(length,length*(damaged?car.scale:1),length))
   matrix.setPosition(x,y,z)
   if(car.inspection&&alpha>.2)registerPick(mesh,mesh.count)
   mesh.userData.showcase||=car.showcase
@@ -341,8 +353,8 @@ export function vehicles(parent,mobile,prepareFade){
   for(const [name,mesh] of cache){
    mesh.visible=mesh.count>0
    if(mesh.visible){
-    const {carOpacity,wheelTravel,rearAngle,signals}=mesh.geometry.attributes
-    for(const a of [mesh.instanceMatrix,carOpacity,wheelTravel,rearAngle,signals]){
+    const {carOpacity,wheelTravel,rearAngle,signals,carDamage}=mesh.geometry.attributes
+    for(const a of [mesh.instanceMatrix,carOpacity,wheelTravel,rearAngle,signals,carDamage]){
      if(!a)continue
      a.clearUpdateRanges();a.addUpdateRange(0,mesh.count*a.itemSize);a.needsUpdate=true
     }

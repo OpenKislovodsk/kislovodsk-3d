@@ -20,17 +20,33 @@ export function landingSite(x,z,yaw,level){
 
 export function dragonPilot(surface,ceiling,site){
  let action=0,launch=0,approach=null,descending=false
+ let tap=0,tappedAt=0,roll=null,braking=0
+ function resetFlight(p){
+  tap=braking=0;roll=null
+  p.strafe=p.trim=p.spin=p.dip=0
+ }
+ // A second distinct press within 320 ms starts a descending aileron roll.
+ // The view and the wing joints follow the bank, not the full revolution.
+ function doubleTap(p,side,now){
+  if(p.grounded||launch>0||approach||descending||roll){tap=0;return false}
+  const twice=side===tap&&now-tappedAt<=320
+  tap=twice?0:side;tappedAt=now
+  if(!twice||p.y-surface(p.x,p.z)<11)return false
+  roll={side,time:0,speed:max(7,p.velocity)}
+  p.strafe=braking=0
+  return true
+ }
  function footing(p){
   const pad=site.pose?.(p.x,p.z,p.yaw)
   p.restPitch=pad?.pitch??0;p.restRoll=pad?.roll??0
   p.gait.narrow=!!pad?.narrow
  }
  function settle(p,y){
-  p.y=y;p.grounded=true;p.bank=p.velocity=p.climb=p.pivot=0;launch=0
+  p.y=y;p.grounded=true;resetFlight(p);p.bank=p.velocity=p.climb=p.pivot=0;launch=0
   approach=null;footing(p)
  }
  function start(p,restoring=false){
-  action=launch=0;approach=null;descending=false
+  resetFlight(p);action=launch=0;approach=null;descending=false
   p.restPitch=p.restRoll=0
   p.bank=p.velocity=p.climb=p.action=p.show=p.pivot=0
   p.gait={phase:0,weight:0,turn:0}
@@ -75,10 +91,11 @@ export function dragonPilot(surface,ceiling,site){
  function move(p,input,kph){
   const {dt,forward=0,lift=0,turn=0,right=0}=input
   if(!dt)return
+  if(roll)return
   descending=(input.target?.[2]??lift/dt)<-.02
   if(!descending)approach=null
   if(approach)return
-  const steer=clamp((turn-right)/dt,-1,1)
+  const steer=clamp((turn-(p.grounded?right:0))/dt,-1,1)
   if(p.grounded){
    if(descending){p.velocity=p.pivot=0;return}
    if(lift<=0){
@@ -91,10 +108,16 @@ export function dragonPilot(surface,ceiling,site){
    takeoff(p)
   }
   p.yaw+=steer*dt*(1.12-.45*min(1,abs(p.velocity)/30))
-  p.bank+=(steer*.48-p.bank)*-Math.expm1(-dt*4)
+  const side=clamp(right/dt,-1,1),throttle=clamp(forward/dt,-1,1)
   const speed=kph/3.6
-  const requested=clamp(forward/dt,-.35,1)*speed
-  p.velocity+=(requested-p.velocity)*-Math.expm1(-dt*4)
+  p.bank+=(clamp(steer*.43-side*.36,-.62,.62)-p.bank)*-Math.expm1(-dt*4)
+  p.strafe+=(side*min(14,speed*.62)-p.strafe)*-Math.expm1(-dt*5)
+  // Brake into a hover first. A sustained pull then backs up slowly.
+  braking=throttle<-.08?braking+dt:0
+  const pull=max(0,-throttle)
+  p.trim+=(pull*.32-p.trim)*-Math.expm1(-dt*5)
+  const requested=throttle>=0?throttle*speed:-pull*min(4.5,speed*.2)*clamp((braking-.48)/.44,0,1)
+  p.velocity+=(requested-p.velocity)*-Math.expm1(-dt*(braking?7:4))
   p.climb+=(clamp(lift/dt,-1,1)*min(21,speed*.62+5)-p.climb)*-Math.expm1(-dt*5)
  }
  // Hold F over a roof to brake, line up the feet, then settle on the
@@ -103,7 +126,7 @@ export function dragonPilot(surface,ceiling,site){
   const dx=approach.x-p.x,dz=approach.z-p.z,r=Math.hypot(dx,dz)
   const step=min(1,dt*4.8/max(r,.001)),base=approach.y
   p.x+=dx*step;p.z+=dz*step
-  p.velocity=0;p.bank*=Math.exp(-dt*6)
+  p.velocity=p.strafe=0;p.trim*=Math.exp(-dt*6);p.bank*=Math.exp(-dt*6)
   const y=p.y-dt*clamp((p.y-base)*5,2.4,12)
   const target=max(base,min(p.y,base+(1-step)*r*.45))
   const next=max(y,target)
@@ -126,14 +149,28 @@ export function dragonPilot(surface,ceiling,site){
    return
   }
   p.gait.weight=0
-  if(!moving){
+  if(!moving&&!roll){
+   braking=0;p.strafe*=Math.exp(-dt*6);p.trim*=Math.exp(-dt*5)
    approach=null;descending=false
    p.velocity*=Math.exp(-dt*6);p.climb*=Math.exp(-dt*7);p.bank*=Math.exp(-dt*4)
   }
   const launching=launch>0
   launch=max(0,launch-dt)
-  const travel=p.velocity*dt*(launching?1-launch/1.35:1)
-  let y=min(top,p.y+dt*(launching?max(7,p.climb):p.climb))
+  let drop=0
+  if(roll){
+   const duration=1.28,old=roll.time/duration
+   roll.time=min(duration,roll.time+dt)
+   const phase=roll.time/duration
+   const smooth=t=>t*t*(3-2*t)
+   p.velocity=roll.speed;p.climb=0;p.trim=0;p.bank*=Math.exp(-dt*6)
+   p.spin=-roll.side*2*Math.PI*smooth(phase)
+   p.dip=-.24*Math.sin(phase*Math.PI*2)
+   drop=4.2*(smooth(phase)-smooth(old))
+   if(phase===1){roll=null;p.spin=p.dip=0}
+  }
+  const scale=dt*(launching?1-launch/1.35:1)
+  const travel=p.velocity*scale,lateral=p.strafe*scale
+  let y=min(top,p.y+dt*(launching?max(7,p.climb):p.climb)-drop)
   if(dt>0&&!launching&&descending&&site.approach){
    if(!approach&&y<=surface(p.x,p.z)+7){
     const pad=site.approach(p.x,p.z,p.yaw)
@@ -141,13 +178,16 @@ export function dragonPilot(surface,ceiling,site){
    }
    if(approach){land(p,dt);return}
   }
-  const n=max(1,ceil(abs(travel)/.72))
+  const n=max(1,ceil(Math.hypot(travel,lateral)/.72))
+  const dx=(cos(p.yaw)*lateral-sin(p.yaw)*travel)/n
+  const dz=(-sin(p.yaw)*lateral-cos(p.yaw)*travel)/n
   for(let i=0;i<n;i++){
-   const x=p.x-sin(p.yaw)*travel/n,z=p.z-cos(p.yaw)*travel/n
-   if(!inMap(x,z)){p.velocity=0;break}
+   const x=p.x+dx,z=p.z+dz
+   if(!inMap(x,z)){p.velocity=p.strafe=0;break}
    const floor=surface(x,z)
    // Block a horizontal step into a facade. Climb with R to clear it.
-   if(floor>y+.55&&floor>p.y+.55){p.velocity=0;break}
+   if(floor>y+.55&&floor>p.y+.55){p.velocity=p.strafe=0;break}
+   if(drop)y=max(y,min(p.y,floor+1.05+9*Math.abs(sin(p.spin))))
    p.x=x;p.z=z
    if(!launching&&p.climb<-.02&&y<=floor+1.12&&abs(p.velocity)<4){
     const pad=site(x,z,p.yaw)
@@ -157,5 +197,5 @@ export function dragonPilot(surface,ceiling,site){
   }
   p.y=y
  }
- return {start,move,tick,takeoff,signal(){if(action<=.15)action=2.6}}
+ return {start,move,tick,takeoff,doubleTap,signal(){if(action<=.15)action=2.6}}
 }

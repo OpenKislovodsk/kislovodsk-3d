@@ -244,18 +244,19 @@ export function walk({camera,blocked,ride=()=>null,startCar,blockedOnFoot=blocke
      guide=null
     }
     const speedFactor=1/(1+Math.max(0,pilot.kph-25)*.008)
-    // Touch steering follows distance travelled. It cannot spin a parked car.
+    // Steering is the physical front wheel angle. Only the yaw rate changes
+    // sign when travelling in reverse, for both keyboard and touch.
     const rate=roadSpeed==null?1.55*speedFactor:Math.min(1.15,roadSpeed*.21)/(1+(roadSpeed/12)**2)
-    const angle=steer*rate*dt*Math.min(1,5/(vehicle.length||1))
+    const angle=steer*rate*dt*Math.min(1,5/(vehicle.length||1))*(forward<0?-1:1)
     const steps=Math.ceil(Math.abs(angle)*(vehicle.length||1)/.32)
     for(let i=0;i<steps;i++){
      const heading=v.yaw+angle/steps
      if(blocked.turnBlocked?.(v.X,v.Z,heading))break
      v.yaw=heading
     }
-    vehicle.steer=roadSpeed!=null&&forward<0?-steer:steer
+    vehicle.steer=steer
     right=0
-    if(forward<0&&roadSpeed==null)forward*=Math.min(1,5/pilot.kph)
+    if(forward<0&&roadSpeed==null)forward/=3
    }else v.yaw+=turn*1.6
 
    v.pitch=limit(v.pitch+tilt)
@@ -288,6 +289,7 @@ export function walk({camera,blocked,ride=()=>null,startCar,blockedOnFoot=blocke
       guide.along=next.along
       if((guide.airport||guide.mara)&&remaining-advance<.001){guide.finished=true;guide.auto=false}
       v.X=next.X;v.Z=next.Z;v.yaw=next.yaw
+      if(vehicle.mass)blocked.contact?.(v.X,v.Z,v.yaw,pace*forward/dt)
       if(guide.launchEnd!=null&&(next.along-guide.launchEnd)*guide.sign>=0)guide=null
       continue
      }
@@ -296,7 +298,9 @@ export function walk({camera,blocked,ride=()=>null,startCar,blockedOnFoot=blocke
     if(vehicle&&blocked.slide){
      const [u,w]=blocked.slide(v.X,v.Z,dx/steps,dz/steps,v.yaw)
      if(!u&&!w)break
-     v.X+=u;v.Z+=w;continue
+     v.X+=u;v.Z+=w
+     if(vehicle.mass)blocked.contact?.(v.X,v.Z,v.yaw,pace*forward/dt)
+     continue
     }
     if(dx)stepTo(v,v.X+dx/steps,v.Z)
     if(dz)stepTo(v,v.X,v.Z+dz/steps)

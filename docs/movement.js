@@ -1,4 +1,4 @@
-import {engineSpeed} from './accelerator.js?v=21117'
+import {engineSpeed} from './accelerator.js?v=21122'
 const {min,max,hypot,abs}=Math
 const clamp=(v,a,b)=>max(a,min(v,b))
 
@@ -27,7 +27,7 @@ export function movement(world,factories){
  }
 }
 
-export function keyboardNavigation({$,cv,modes,attitude,refresh,mapPan,eagleWaiting=()=>false,flying,aircraft=()=>false,plane=()=>false,returning=()=>false,riding=()=>false,motor=()=>0,walking=()=>false,busy,wake,signal,canSignal,begin,holdAltitude}){
+export function keyboardNavigation({$,cv,modes,attitude,refresh,mapPan,strafeTap,eagleWaiting=()=>false,flying,aircraft=()=>false,plane=()=>false,returning=()=>false,riding=()=>false,motor=()=>0,walking=()=>false,busy,wake,signal,canSignal,begin,holdAltitude}){
  const keys=new Map(),velocity=[0,0,0,0,0,0]
  const actions={
   KeyW:[0,1],ArrowUp:[0,1],KeyS:[0,-1],ArrowDown:[0,-1],
@@ -98,7 +98,6 @@ export function keyboardNavigation({$,cv,modes,attitude,refresh,mapPan,eagleWait
    pace=next
    input.roadSpeed=abs(avg)
    input.forward=Math.sign(avg)*dt
-   if(modes.ground&&avg<0)input.turn=-turn
    if(modes.move(input)===false)pace=0
   }else modes.move(input)
   refresh()
@@ -158,6 +157,7 @@ export function keyboardNavigation({$,cv,modes,attitude,refresh,mapPan,eagleWait
   if(modes.ground||aircraft())pressedAt.set(code,t)
   if(!modes.ground)holdAltitude()
   const a=actions[code]
+  if(!e.shiftKey&&(code==='KeyA'||code==='KeyD'))strafeTap?.(a[0],t)
   // Pull the stick towards the pilot to pitch up. R/F keep their lift signs.
   if(fixedWing&&a[1]){
    keys.set(code,[0,0,-a[1]])
@@ -194,7 +194,7 @@ export function keyboardNavigation({$,cv,modes,attitude,refresh,mapPan,eagleWait
    action.forEach((value,i)=>{
     if(!value)return
     const wheel=riding()&&i===1
-    const duration=i>=3 ? .09 : min(.24,.65/(wheel&&value<0?min(speed,5/3.6):speed))
+    const duration=i>=3 ? .09 : min(.24,.65/(wheel&&value<0?speed/3:speed))
     const extra=max(0,duration-elapsed)/(wheel ? .42 : .125)
     velocity[i]=clamp(velocity[i]+value*extra,-1,1)
    })

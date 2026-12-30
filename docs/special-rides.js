@@ -4,8 +4,8 @@ import * as T from './three.module.min.js'
 
 export const customRoad={
  taxi406:{length:4.835,width:2.092,height:1.603,eye:1.167,kph:40,limit:220},
- monster:{length:5.319,width:3.859,height:3.429,eye:2.933,kph:30,limit:120},
- razor:{length:4.84,width:2.212,height:1.742,eye:1.046,kph:60,limit:300},
+ monster:{mass:4.7,length:5.319,width:3.859,height:3.429,eye:2.933,kph:30,limit:120},
+ razor:{mass:10,length:4.84,width:2.212,height:1.742,eye:1.046,kph:60,limit:300},
  vespa:{length:1.847,width:.894,height:1.655,eye:1.5,kph:25,limit:100}
 }
 export const isDragon=id=>id==='ember'||id==='fell'
@@ -61,7 +61,7 @@ export function specialView(model,id,cam,p,yaw,gaze,ground,blocked,view){
  let pitch=0,roll=0,base=p.y
  if(flying){
   pitch=clamp(Math.atan2(p.climb,18+Math.abs(speed))*.65,-.44,.44)*p.air
-  pitch+=(p.restPitch??0)*(1-p.air)
+  pitch+=(p.restPitch??0)*(1-p.air)+((p.trim??0)+(p.dip??0))*p.air
   roll=p.bank+(p.restRoll??0)*(1-p.air)
  }else if(id==='monster'){
   base=ground(p.x,p.z)
@@ -76,10 +76,17 @@ export function specialView(model,id,cam,p,yaw,gaze,ground,blocked,view){
  }
  body.visible=true
  body.position.set(p.x,base,p.z)
- body.rotation.set(pitch,yaw,roll,'YXZ')
+ body.rotation.set(pitch,yaw,roll+(flying?p.spin??0:0),'YXZ')
+ if(flying&&p.spin){
+  // Roll around the chest, not around the origin at the claws.
+  const e=body.matrix.makeRotationFromEuler(body.rotation).elements
+  body.position.x-=2.2*e[4];body.position.y+=2.2*(1-e[5]);body.position.z-=2.2*e[6]
+ }
  model.illuminate?.(night)
  const road=id==='monster'?truckPath(p,yaw,speed,ground,view.vehicleAt):null
- const ride=model.update({time:time*.001,dt,speed,steer:turn,first,night,gait:p.gait,air:flying?p.air:0,action:flying?p.action:0,bank:roll,road})
+ // The monster and razor rigs use positive steer for a right turn.
+ const steer=id==='monster'||id==='razor'?-turn:turn
+ const ride=model.update({time:time*.001,dt,speed,steer,first,night,gait:p.gait,air:flying?p.air:0,action:flying?p.action:0,bank:flying?p.bank:roll,road})
  if(road){
   body.position.y=base+=ride.y
   view.setLift?.(ride.y)

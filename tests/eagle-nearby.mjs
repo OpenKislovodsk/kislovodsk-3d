@@ -7,7 +7,7 @@ import {crownMesh} from '../docs/foliage.js'
 import {species,canopyGeometry} from '../docs/canopy.js'
 import {reliefNoise} from '../docs/relief-noise.js'
 
-test('Eagle climbs, levels and descends while maintaining cruise speed',ctx=>{
+test('Eagle brakes into a hover, backs up, strafes without yaw and resumes flight',ctx=>{
  const brush=new Proxy({createLinearGradient:()=>({addColorStop(){}})},{get:(o,k)=>o[k]??(()=>{})})
  globalThis.document={createElement:()=>({getContext:()=>brush})}
  ctx.after(()=>delete globalThis.document)
@@ -28,8 +28,23 @@ test('Eagle climbs, levels and descends while maintaining cruise speed',ctx=>{
  assert.equal(p.y,high)
  const {x,z}=p
  fly(-1,40)
- assert.ok(Math.abs(high-p.y-12)<.01)
- assert.ok(Math.abs(Math.hypot(p.x-x,p.z-z)-40)<.1)
+ assert.equal(p.y,high)
+ const state=bird.snapshot()
+ assert.ok(state.pace< -2.8&&state.climb>.3&&Math.hypot(p.x-x,p.z-z)<5)
+ fly(0,20)
+ assert.ok(Math.abs(bird.snapshot().pace)<.01)
+ const at={...p}
+ for(let i=0;i<30;i++){
+  bird.move({right:.05})
+  bird.update(t+=50,p,{kph:72},terrain,true,false)
+ }
+ assert.equal(bird.snapshot().heading,state.heading)
+ assert.ok((p.x-at.x)*Math.cos(state.heading)-(p.z-at.z)*Math.sin(state.heading)>11)
+ bird.move({turn:.05})
+ bird.update(t+=50,p,{kph:72},terrain,true,false)
+ assert.ok(bird.snapshot().heading>state.heading)
+ fly(1,35)
+ assert.ok(bird.snapshot().pace>19&&p.y>high)
 })
 
 test('Proximity respects visible categories, timed expiry, re-entry and off',()=>{

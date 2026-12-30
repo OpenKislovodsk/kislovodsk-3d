@@ -1,5 +1,5 @@
-import {customRoad,isDragon,isSpecial,getRide,loadSpecial,thumbnail,disposeRide,releaseOthers} from './special-rides.js?v=21119'
-import {dragonPilot} from './dragon-flight.js?v=21119'
+import {customRoad,isDragon,isSpecial,getRide,loadSpecial,thumbnail,disposeRide,releaseOthers} from './special-rides.js?v=21122'
+import {dragonPilot} from './dragon-flight.js?v=21122'
 import {dragonSites} from './dragon-sites.js?v=21119'
 let dragon,perches
 import {frameBounds} from './tour-ui.js?v=2732'
@@ -7,7 +7,7 @@ import {scenic,scenicModes,gorgeFlight} from './gorge-flight.js?v=2'
 import {carCluster} from './car-cluster.js?v=270'
 import {instruments} from './instruments.js?v=270'
 import {diagnostic} from './diagnostic.js?v=277'
-import {t,language,distance} from './language.js?v=280'
+import {t,language,distance} from './language.js?v=21122'
 import {translatePlace} from './place-languages.js?v=26'
 import {houseLabel,houseLocality,localityAt,streetAt,streetGroups,withLocality,locationLabel,gpsSearch} from './locality.js?v=5'
 import {mobileStartup,recoverGraphics} from './graphics-recovery.js?v=3'
@@ -494,21 +494,21 @@ import {garage,cars,preview} from './garage.js?v=2100'
 import {mapSession} from './map-session.js?v=2100'
 import {driverLights} from './driver-lights.js?v=6'
 let roadLights
-import {excursion} from './excursion.js?v=21119'
+import {excursion} from './excursion.js?v=21123'
 import {pawGround} from './paw-ground.js?v=521'
 import {animals} from './wildlife.js?v=270'
 import {traveller} from './travellers.js?v=277'
 import {garageId,garageFront,timeCar} from './dmc-flight.js?v=2100'
 import {timeDrive,roadLimit,airLimit,contact as carContact} from './dmc-motion.js?v=21117'
 let dmc,tripView,carPicker
-import {goldenEagle} from './eagle.js?v=278'
+import {goldenEagle} from './eagle.js?v=21122'
 import {gateStart,gateRoad} from './gate-road.js?v=21121'
 let gateLane,stationDeck
-import {walk,roadStart} from './walk.js?v=21117'
+import {walk,roadStart} from './walk.js?v=21123'
 import {groundWalls,buildingParts} from './ground-walls.js?v=572'
 import {handlebars} from './handlebars.js?v=202'
-import {touchDrive} from './touch-drive.js?v=21117'
-import {movement,keyboardNavigation} from './movement.js?v=21117'
+import {touchDrive} from './touch-drive.js?v=21122'
+import {movement,keyboardNavigation} from './movement.js?v=21122'
 import {enterFlight,top} from './flight-control.js?v=5'
 import {drone,MACH,groundSpeed,margin,cloudBand,flightStart} from './drone.js?v=521'
 import {panels,sightList} from './panels.js?v=2841'
@@ -576,11 +576,12 @@ import {landscape} from './landscape.js?v=589'
 import {pedestrians} from './pedestrians.js?v=21117'
 import {busDistrict,fleetYard,yardView,insideFleetYard,inspectionBays,prepareBusDistrict} from './bus-yard.js?v=351'
 import {boulevardPair} from './boulevardPair.js?v=6'
-import {vehicles as createVehicles} from './vehicles.js?v=384'
-import {createParking} from './parking.js?v=379'
+import {vehicles as createVehicles} from './vehicles.js?v=21123'
+import {vehicleImpacts} from './vehicle-impact.js?v=21123'
+import {createParking} from './parking.js?v=21122'
 let parking
 import {ikarusRoute,ikarusDisplay,ikarusTrip,ikarusStopSign,ikarusKey} from './ikarus.js?v=2'
-import {trafficPlan,signalLights} from './junctions.js?v=572'
+import {trafficPlan,signalLights} from './junctions.js?v=21122'
 let trafficControl,signalUpdate,routeSign
 import conflicts from './conflicts.js?v=10'
 import {trafficRoutes,demand} from './traffic.js?v=572'
@@ -635,8 +636,9 @@ function driverPose(x,z,heading,vehicle){
  pose.y=drivingGround(x,z)
  return pose
 }
+const crashes=vehicleImpacts(drivingGround,(x,z)=>!inMap(x,z)||streetWalls?.footprint(x,z)||mirrorWaterAt(x,z))
 function vehicleObstructed(pose){
- return on.cars&&(trafficControl.vehicleBlocked(pose)||
+ return on.cars&&(crashes.obstructs(pose)||trafficControl.vehicleBlocked(pose)||
   parking.vehicleBlocked(pose,obstacles,overBridge,nearCars.parkedFootprint))
 }
 streetBlocked.airport=(x,z,heading)=>{
@@ -649,7 +651,7 @@ streetBlocked.turnBlocked=(x,z,heading)=>{
  const vehicle=rider
  if(!vehicle)return false
  const {length}=vehicle
- if(!vehicle.truck&&vehicleObstructed(driverPose(x,z,heading,vehicle)))return true
+ if(!vehicle.mass&&vehicleObstructed(driverPose(x,z,heading,vehicle)))return true
  if(!carTrip)return streetBlocked(x,z)||(!vehicle.limit&&walkers?.blocked(x,z,bridgeGround(x,z)))
  const steps=Math.ceil(length/1.1)
  const reach=length*.5-.7,u=sin(heading)*reach,v=cos(heading)*reach
@@ -660,6 +662,13 @@ streetBlocked.turnBlocked=(x,z,heading)=>{
   if(!obstacles.underpass(a,b)&&obstacles.blocked(a,b,true))return true
  }
  return false
+}
+streetBlocked.contact=(x,z,heading,speed)=>{
+ if(!on.cars||!rider?.mass)return
+ const driver=driverPose(x,z,heading,rider)
+ const hit=(p,car,dims)=>crashes.contact(driver,speed,rider,p,car,dims??nearCars.parkedFootprint(car))
+ trafficControl.takeHits(driver,hit)
+ parking.takeHits(driver,obstacles,overBridge,nearCars.parkedFootprint,hit)
 }
 streetBlocked.slide=(x,z,dx,dz,heading)=>{
  if(!carTrip&&!rider?.offRoad){
@@ -801,7 +810,7 @@ import {honeyElevation,westTerrain,accessTerrain,honeyDetail,honeyGroundPaint,ho
 import {honeyFalls,honeyComplex,honeyDecks,registerHoney} from './honeyWaterfalls.js?v=1'
 let honeyData,westHeight,westernGround,honeyDetailGround,honeyWaters,northGround
 import {loadModels} from './model-library.js?v=21121'
-import {citySound} from './sound.js?v=21119'
+import {citySound} from './sound.js?v=21122'
 import {carRadio} from './car-radio.js?v=6'
 import {driveNavigator} from './drive-navigator.js?v=10'
 import {miniMap} from './minimap.js?v=277'
@@ -2378,7 +2387,7 @@ function drive(t){
   const att=m.geometry.attributes.carOpacity
   if(m.count){att.clearUpdateRanges();att.addUpdateRange(0,m.count);att.needsUpdate=true}
  }
- parking.update(cam,obstacles,overBridge,nearCars.draw,overview?airCars:null)
+ parking.update(cam,obstacles,overBridge,nearCars.draw,overview?airCars:null,crashes.debris)
  kmvTraffic?.update(t,eye,flow,night)
  if(tail.count)tail.instanceColor.needsUpdate=true
  airCars.finish()
@@ -3443,7 +3452,11 @@ function frame(t){
  if(!changing&&!dirty&&!tripView.animating&&!elbrusScene?.userData.active&&(!resortActive&&!localAthletes&&!walkers.active&&cam.position.y<10120&&!on.cars&&X> -8000&&abs(X)>dist*2+1600&&hypot(X+2184,Z+1482)>1000||t-last<(touchDevice?40:overviewCache?.active?16:21)))return
  updateClocks()
  if(on.cars){
-  trafficControl.advance(fleet,t*.001,walkingPosition())
+  // A truck can come down on a car after releasing the accelerator.
+  if(rider?.truck&&rider.lift>.01)streetBlocked.contact(X,Z,yaw,0)
+  const position=walkingPosition()
+  crashes.tick(elapsed,position)
+  trafficControl.advance(fleet,t*.001,position)
   horn?.update(t*.001,rider?null:trafficControl.waitingDrivers,X,Z,yaw)
  }else horn?.update(t*.001,null)
  if(modes?.follow())refresh()
@@ -4990,7 +5003,7 @@ function guide(active){
  $('#jetLever').hidden=!plane
  $('#cameraPad').classList.toggle('jet',plane)
  const forward=plane||touring
- const steering=forward||active&&(airMode==='drone'||isDragon(airMode))
+ const steering=forward||active&&airMode==='drone'
  $('#cameraPad').classList.toggle('plane',forward)
  $('#flightGuide [data-key=KeyA]').setAttribute('aria-label',steering?'A · '+t('Поворот влево'):'A · '+t('Влево'))
  $('#flightGuide [data-key=KeyD]').setAttribute('aria-label',steering?'D · '+t('Поворот вправо'):'D · '+t('Вправо'))
@@ -5037,14 +5050,14 @@ function tripChoices(){
  const notes=[
   ['Вперёд','Тормоз','В машине удерживайте W или ↑ для разгона. Отпустите газ для движения накатом. S или ↓ — тормоз, затем задний ход. A/D — руль.','C — сигнал или звонок. L — фары автомобиля и мотоцикла.'],
   ['Вперёд','Назад','Конь — Z/X меняют аллюр. Пробел — прыжок.','C — ржание. Мышь — осмотреться.'],
-  ['Вверх','Вниз','Орёл — клавиша движения оживляет скульптуру. W или R — взлёт.','F — пике. C — крик орла.'],
-  ['Вперёд','Назад','Су-27 — S поднимает нос, W опускает. Z/X — тяга.','Вертолёт и дрон — R/F меняют высоту, Q/E — курс. C — прожектор вертолёта.</p><p>Драконы — W/S шагать вперёд и назад, A/D поворачивать. R — взлёт. Над крышей удерживайте F. Дракон сам затормозит и подберёт место для лап. Для посадки на землю отпустите W и S и удерживайте F. C — крик Назгула или огонь Дрогона.']
+  ['Набор высоты','Назад','W или R — взлёт. Q/E — поворот, A/D — полёт вбок. S или ↓ — зависнуть, при удержании — отлететь назад.','W — продолжить полёт. F — пике. C — крик орла.'],
+  ['Вперёд','Назад','Су-27 — S поднимает нос, W опускает. Z/X — тяга.','Вертолёт и дрон — R/F меняют высоту, Q/E — курс. C — прожектор вертолёта.</p><p>Драконы — R взлететь, F сесть. W/S — вперёд и назад. Q/E — поворот. A/D на земле поворачивают, в воздухе смещают вбок. Дважды A или D на высоте от 11 м — бочка со снижением. C — крик Назгула или огонь Дрогона.']
  ]
  function keys(group){
   const i=groups.indexOf(group),[w,s,a,b]=notes[i]
-  menu.querySelector('.keyLegend').innerHTML=[['W ↑',w],['S ↓',s],['A ←','Влево'],['D →','Вправо'],['Z X',i===1?'Аллюр':i===0?'Шаг пешком':'Скорость'],['T','Снимок'],...(i>=2?[['R F','Высота']]:[]),...(i===3?[['Q E','Курс']]:[])].map(([key,title])=>'<span><b>'+key+'</b>'+title+'</span>').join('')
+  menu.querySelector('.keyLegend').innerHTML=[['W ↑',w],['S ↓',s],['A ←','Влево'],['D →','Вправо'],['Z X',i===1?'Аллюр':i===0?'Шаг пешком':'Скорость'],['T','Снимок'],...(i>=2?[['R F','Высота']]:[]),...(i>=2?[['Q E','Курс']]:[])].map(([key,title])=>'<span><b>'+key+'</b>'+title+'</span>').join('')
   menu.querySelector('.keyNotes').innerHTML='<p>'+a+'</p><p>'+b+'</p><p>Колесо мыши — приближение и смена вида.</p>'
-  for(const key of menu.querySelectorAll('kbd'))key.classList.toggle('inactive',i<2&&'QERF'.includes(key.textContent[0])||i===2&&'QE'.includes(key.textContent[0]))
+  for(const key of menu.querySelectorAll('kbd'))key.classList.toggle('inactive',i<2&&'QERF'.includes(key.textContent[0]))
  }
  let queue=[],painting=false
  async function paintNext(){
@@ -5123,7 +5136,7 @@ function groundPanel(id){
  cam.near=id ? .16 : .65;cam.updateProjectionMatrix()
  $('#flightGuide [data-key=KeyA]').setAttribute('aria-label',rider||id==='gunn'?'A · '+t('Поворот влево'):'A · '+t('Влево'))
  $('#flightGuide [data-key=KeyD]').setAttribute('aria-label',rider||id==='gunn'?'D · '+t('Поворот вправо'):'D · '+t('Вправо'))
- $('#flightGuide [data-key=KeyS]').setAttribute('aria-label',rider?'S · '+t('Тормоз и медленный задний ход'):'S · '+t('Назад'))
+ $('#flightGuide [data-key=KeyS]').setAttribute('aria-label',rider?'S · '+t('Тормоз и задний ход'):'S · '+t('Назад'))
  const active=!!id,step=active?trips[id][0]:5
  eyeHeight=carTrip?carPicker.car.eye:active?trips[id][1]:1.65
  const speed=$('#flightSpeed')
@@ -5258,8 +5271,8 @@ async function travel(id,landing,resume=false){
    if(launchPoint)signalButton(id)
    dist=85;pitch=.21;chosen=-1;$('#card').hidden=true
    droneButton.setAttribute('title',launchPoint?'Дятел':id==='redEagle'?'Беркут':'Орёл')
-   $('#flightGuide [data-key=KeyW]').setAttribute('aria-label','W · Взлёт и набор высоты')
-   $('#flightGuide [data-key=KeyS]').setAttribute('aria-label','S · Снижение')
+   $('#flightGuide [data-key=KeyW]').setAttribute('aria-label','W · '+t('Взлёт и набор высоты'))
+   $('#flightGuide [data-key=KeyS]').setAttribute('aria-label','S · '+t('Зависнуть и отлететь назад'))
    $('#flightGuide [data-key=KeyF]').setAttribute('aria-label','F · '+t('Удерживайте для пикирования'))
    const speed=$('#flightSpeed')
    speed.dataset.fixedStep='true'
@@ -5593,6 +5606,8 @@ function interact(){
   if(!on.cars)return null
   const y=obstacles.ground(x,z)
   let top=parking.topAt(x,z,y,obstacles,overBridge,nearCars.parkedFootprint),pose
+  const wreck=crashes.topAt(x,z,y)
+  if(wreck!=null&&(top==null||wreck>top))top=wreck
   trafficControl.clear(x,z,walkerRadius,p=>{
    const bottom=bridgeGround(p.x,p.z)
    if(abs(bottom-y)<1.65){
@@ -5682,9 +5697,10 @@ function interact(){
   }}
  },eagle:()=>({move:input=>eagle.move(input)}),ground:w=>walk(w,null)})
  keyboard=keyboardNavigation({$,cv,modes,attitude,refresh,motor:motorLimit,
+  strafeTap:(side,t)=>{if(flying&&isDragon(airMode)&&cruise)dragon.doubleTap(cruise,side,t)},
   eagleWaiting:()=>eagleActive&&eagle.statue&&!eagle.arriving,
   mapPan(dx,dy){const scale=innerHeight*.63;pan(dx*scale,dy*scale)},
-  flying:()=>flying,plane:()=>flying&&(airMode==='plane'||scenic(airMode)),aircraft:()=>flying&&(airMode==='drone'||airMode==='plane'||isDragon(airMode)),returning:()=>flying&&(airMode==='drone'||airMode==='quad'||airMode==='delorean')&&cruise?.returning,riding:()=>!!rider||groundMode==='gunn',walking:()=>groundMode==="walk",
+  flying:()=>flying,plane:()=>flying&&(airMode==='plane'||scenic(airMode)),aircraft:()=>flying&&(airMode==='drone'||airMode==='plane'),returning:()=>flying&&(airMode==='drone'||airMode==='quad'||airMode==='delorean')&&cruise?.returning,riding:()=>!!rider||groundMode==='gunn',walking:()=>groundMode==="walk",
   busy:()=>restoredFlight||!!lifts?.ride||!!approach||flight||demo||(glide&&!glide.rotation),wake,signal,canSignal:()=>!!rider||groundMode==='gunn',
   begin(code){
    labVisit.stop()
