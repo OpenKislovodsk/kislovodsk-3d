@@ -3,7 +3,7 @@
 // Горького — https://gorkogo-sanatori.ru/photos/ и https://sangork.ru/
 // Димитрова — https://dimitrowa.ru/ и https://www.kurort26.ru/sanatorium/kislovodsk/dimitrova/gallery/
 // Семашко — https://rzdz.ru/ru/kislovodsk/sanatorium-semashko и https://kislovodsksemashko.ru/gallery
-import {terrainSurface} from './clearance.js?v=116'
+import {terrainSurface} from './clearance.js?v=2125'
 
 const {PI,sin,cos,abs,min,max,hypot,atan2,round}=Math
 const white='#f5f3ea',glass='#425969',slate='#707878',brown='#674b3b',trim='#dcd4c4'

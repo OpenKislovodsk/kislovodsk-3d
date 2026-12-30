@@ -2,16 +2,16 @@ import {taxiways} from './kmv-taxiways.js?v=1'
 import {gradeRunway} from './kmv-flights.js?v=8'
 import {kmvNetwork} from './kmv-network.js?v=1'
 import {exhibitionCentre} from './kmv-expo.js?v=1'
-import {airportSquare} from './airport-square.js?v=1'
-import {terminalFacade} from './kmv-terminal.js?v=2'
+import {airportSquare} from './airport-square.js?v=2'
+import {terminalFacade,oldTerminal} from './kmv-terminal.js?v=3'
 import {kmvBounds,regionalCover} from './kmv.js?v=5'
 import {stationRoads} from './rail-data.js?v=5'
-import {buildRail} from './rail-terrain.js?v=7'
+import {buildRail} from './rail-terrain.js?v=2129'
 import {roadsideHouses,roadsideTrees} from './airport-rural.js?v=1'
 import * as T from './three.module.min.js'
-import {mountainTerrain,roadMesh} from './jilyTerrain.js?v=32'
+import {mountainTerrain,roadMesh} from './jilyTerrain.js?v=2129'
 import {airportLine,airportBranches,airportOutlines,monasteryOutlines,airportMore,airportBridges} from './airport-data.js?v=1'
-import {airportAt,airportName,airportRoad,airportBase,airportParking,airportStops,roadLabels,airportLocal,expoBase,expoLane,connectCityRoads} from './airport.js?v=7'
+import {airportAt,airportName,airportRoad,airportBase,airportParking,airportStops,airportPoint,roadLabels,airportLocal,expoBase,expoLane,connectCityRoads} from './airport.js?v=7'
 
 const {sin,cos,atan2,PI,hypot}=Math
 export function airportTerrain(bytes){
@@ -53,7 +53,8 @@ function terminal(art,road,terrain){
  art.identify(airportName)
  const windows='#345065',frame='#c1c8c9',wall='#e2e1dc',steel='#647686'
  terminalFacade(art,hall)
- for(const [x,z,w,d,h] of [[29393,-35399,112,40,8],[29444,-35297,45,30,5.6],[29383,-35195,37,23,5]]){
+ oldTerminal(art,(u,v)=>at(...airportPoint(u,v)))
+ for(const [x,z,w,d,h] of [[...airportPoint(-132,64.5),62,40,5]]){
   const q=at(x,z)
   q.box(0,h/2,0,w,h,d,wall)
   q.box(0,h+.21,0,w+.75,.42,d+.9,steel)
@@ -72,15 +73,6 @@ function terminal(art,road,terrain){
  }
  cargo.sign(0,7.05,14.3,26,1.25,'ГРУЗОВОЙ ТЕРМИНАЛ','#fff',steel)
  art.identify(airportName)
- const arrival=at(29393,-35399)
- for(const z of [-20,20]){
-  for(const y of [2.7,5.6])arrival.box(0,y,z,111,1.72,.26,'#244766')
-  for(let i=0;i<15;i++)arrival.box((i-7)*7.45,4.05,z+.2,.13,6.14,.23,'#dbe3e4')
- }
- arrival.box(0,8.9,20,114,1.34,1.8,'#ebedef')
- arrival.sign(-24,9.14,21.05,29,1.72,'АЭРОПОРТ','#234977','#ebedef')
- arrival.sign(0,7.7,20.21,30,1.22,'ПРИЛЁТ  ·  ARRIVALS','#fff','#354867')
- arrival.sign(33,7.7,20.21,24,1.22,'ТАМОЖНЯ  ·  CUSTOMS','#fff','#354867')
  art.level('land',1900)
  art.identify(airportParking)
  const parking=at(29547,-35200)

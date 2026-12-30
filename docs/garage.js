@@ -1,15 +1,17 @@
-import {garageDriver,seatedDriver} from './driver.js?v=2100'
+import {seatedDriver} from './driver.js?v=2100'
+import {garageDriver} from './garage-driver.js?v=1'
 import {t} from './language.js?v=521'
-import {installOptics} from './vehicle-optics.js?v=4'
-import {driverPlates} from './vehicle-details.js?v=381'
+import {installOptics} from './vehicle-optics.js?v=2113'
+import {driverPlates} from './vehicle-details.js?v=2129'
 import * as T from './three.module.min.js'
-import {readAsset} from './asset-store.js?v=20'
-import {carGeometry} from './vehicles.js?v=384'
-import {traveller} from './travellers.js?v=2751'
+import {readAsset} from './asset-store.js?v=2129'
+import {carGeometry} from './vehicles.js?v=2129'
+import {traveller} from './travellers.js?v=2129'
 import {animateVehicleWheels,bindVehicleWheels} from './vehicle-wheels.js?v=370'
-import {articulateIkarus,bindIkarusWheels,paintIkarus} from './ikarus.js?v=2'
-import {cars} from './garage-cars.js?v=3'
-import {garageTrim} from './garage-trim.js?v=1'
+import {articulateIkarus,bindIkarusWheels,paintIkarus} from './ikarus.js?v=2129'
+import {cars} from './garage-cars.js?v=2129'
+import {garageTrim} from './garage-trim.js?v=2113'
+import {gloss,markSurfaces} from './vehicle-gloss.js?v=1'
 export {cars}
 
 export function drivingModel(car,bytes){
@@ -20,9 +22,10 @@ export function drivingModel(car,bytes){
   return model
  }
  const bus=car.key==='Ikarus-280',geometry=carGeometry(bytes)
- if(bus)paintIkarus(geometry)
  const detailed=!!geometry.attributes.lampPart
+ if(bus&&!detailed)paintIkarus(geometry)
  const spec=detailed?car.detail.spec:car.spec
+ markSurfaces(geometry,car.key)
  const paint=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
  if(geometry.userData.image&&typeof document!=='undefined'){
   const url=URL.createObjectURL(new Blob([geometry.userData.image]))
@@ -39,7 +42,7 @@ export function drivingModel(car,bytes){
  body.add(mesh)
  garageTrim(car,body)
  const rearPlate=driverPlates(body,{...car,spec},geometry)
- const wheels=bus?bindIkarusWheels(geometry):bindVehicleWheels(geometry,spec)
+ const wheels=bus&&!detailed?bindIkarusWheels(geometry):bindVehicleWheels(geometry,spec)
  function attribute(name){
   const a=new T.InstancedBufferAttribute(new Float32Array(1),1)
   geometry.setAttribute(name,a)
@@ -53,7 +56,7 @@ export function drivingModel(car,bytes){
  if(steer){
   const {wheelPivot,position}=geometry.attributes
   let lo=Infinity,hi=-Infinity
-  for(let i=0;i<position.count;i++)if(wheelPivot.getZ(i)&&wheelPivot.getY(i)>0){
+  for(let i=0;i<position.count;i++)if(wheelPivot.getZ(i)&&wheelPivot.getY(i)>.1){
    const x=Math.abs(position.getX(i))
    lo=Math.min(lo,x);hi=Math.max(hi,x)
   }
@@ -64,7 +67,7 @@ export function drivingModel(car,bytes){
    shader.uniforms.halfTrack={value:center}
    shader.vertexShader='attribute float steering; uniform float halfTrack;\n'+shader.vertexShader
     .replace('#include <defaultnormal_vertex>',`
-     float steerAngle=wheelPivot.z>0.&&wheelPivot.y>0.?steering:0.;
+     float steerAngle=wheelPivot.z>0.&&wheelPivot.y>.1?steering:0.;
      float cs=cos(steerAngle),sn=sin(steerAngle);
      mat2 steeringTurn=mat2(cs,-sn,sn,cs);
      objectNormal.xz=steeringTurn*objectNormal.xz;
@@ -79,7 +82,12 @@ export function drivingModel(car,bytes){
  const bend=bus?attribute('rearAngle'):null
  if(bus)articulateIkarus(paint)
  const signals=installOptics(mesh,spec)
+ if(detailed)gloss(paint)
  const driver=garageDriver(car,body,geometry,spec[1])
+ if(bus&&detailed){
+  const panes=body.getObjectByName('Стёкла кабины')
+  if(panes)articulateIkarus(panes.material)
+ }
  let path=0,angle=0
  return {body,paint,signals,animate(dt,turn,phase,slope,travel){
   driver(turn)
@@ -132,7 +140,7 @@ export async function loadVehicle(car){
   let bytes
   try{
    if(car.detail&&typeof DecompressionStream!=='undefined'){
-    const response=await fetch(new URL('./cars/'+car.detail.file+'?v=2',import.meta.url))
+    const response=await fetch(new URL('./cars/'+car.detail.file+'?v=3',import.meta.url))
     if(!response.ok)throw Error(response.status)
     const stream=response.body.pipeThrough(new DecompressionStream('gzip'))
     bytes=await new Response(stream).arrayBuffer()
@@ -148,7 +156,7 @@ export function garage($){
  const buttons=cars.map(car=>{
   const b=document.createElement('button'),image=document.createElement('img')
   image.width=360;image.height=180;image.alt=''
-  image.src=new URL('./cars/previews/'+car.key+'.webp?v=2',import.meta.url)
+  image.src=new URL('./cars/previews/'+car.key+'.webp?v=3',import.meta.url)
   const name=document.createElement('span'),info=document.createElement('small')
   name.textContent=t(car.label);info.textContent=''
   b.append(image,name,info);b.type='button'

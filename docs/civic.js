@@ -1,4 +1,4 @@
-import {emergencyCenter} from './hillSanatoria.js?v=1'
+import {emergencyCenter} from './hillSanatoria.js?v=2125'
 // Local metres. The occupied envelopes follow the corresponding city.json
 // footprints. Architectural detailing is an interpretation, not a survey.
 const {sin,cos,PI,floor,max,min}=Math
@@ -65,40 +65,61 @@ function star(o,x,y,z,r,color){
 function circus(studio,h){
  const c=origin(studio,h,-24,-1552,1.81)
  const white='#f0eee5',alloy='#979c9f',roof='#b1b0a9'
- // Shallow segmented roof with a ventilated drum and an open sign frame.
- c.cyl(0,-.73,0,44.6,3.35,'#998d7b')
- c.cyl(0,6.1,0,44,10.82,glass)
- c.part('ringRoof',0,15,0,47.2,7,47.2,roof)
- for(let i=0;i<16;i++){
-  const f=c.frame(0,0,0,i*PI/8)
-  f.rod(0,11.55,23.61,0,18.58,8.5,.121,alloy)
-  f.box(0,6.16,22.01,8.89,10.72,.14,pane[i%4],0,0,1)
-  for(const y of [3.3,5.91,8.38,10.95])f.box(0,y,22.15,8.9,.095,.14,steel)
-  for(let j=-3;j<=3;j++)f.box(j*1.19,5.97,22.15,.059,10.9,.15,steel)
-  doors(f.frame(0,.64,22.2),2,2.28,2.67)
-  // Inverted white infill between the triangular glass openings.
-  const panel=f.frame(0,0,0,PI/16)
-  panel.part('pyr',0,6.15,22.98,9.24,11.08,1.13,white,0,PI)
-  panel.box(0,.51,22.91,1.17,.47,1.18,stone)
-  panel.box(0,11.54,23.19,9.28,.31,.78,white)
-  // Raised tips of the white A-frames and a scalloped roof edge.
-  for(const k of [-1,1]){
-   f.rod(k*4.46,.56,22.68,k*.18,13.44,23.61,.57,cream)
-   f.rod(k*.18,13.44,23.61,k*.18,12.54,21.12,.45,white)
-   for(let j=0;j<8;j++){
-    const t=(j+.5)/8,rise=1.86*t*t
-    const slope=k*3.72*t/4.56
-    // Tangent caps overlap the infill, keeping the silhouette continuous.
-    panel.box(k*t*4.56,11.31+rise/2,23.25,.59,.42+rise,.25,white)
-    panel.box(k*t*4.56,11.49+rise,23.25,.61*Math.hypot(1,slope),.4,.28,white,0,Math.atan(slope))
-   }
+ // Sixteen concrete A-frames carry folds of blue-grey sheet around a drum.
+ // White ribbed shells hang between them and taper down to the plinth.
+ const sheet=['#8b9ca8','#98a8b2'],concrete='#c9c3b4',shell=['#f6f8f9','#e8edf0']
+ const n=16,half=PI/n,apex=13.5,eave=11.35
+ c.cyl(0,-.73,0,46,3.35,'#a39a8a')
+ c.cyl(0,.98,0,46.4,.14,'#c5beb0')
+ c.cyl(0,6.1,0,43,10.82,glass)
+ c.part('ringRoof',0,14.2,0,47.2,7,47.2,roof)
+ for(let i=0;i<n;i++){
+  const f=c.frame(0,0,0,i*2*half)
+  // A fold rises from the drum towards the tip of each frame.
+  for(let k=0;k<6;k++){
+   const at=r=>[r,half*r*.99,18.45-(r-7.2)*(18.45-eave)/16.6,(apex-eave)*(r-7.2)/16.6]
+   const [r0,,y0,h0]=at(7.2+k*16.6/6),[r1,w1,y1,h1]=at(7.2+(k+1)*16.6/6)
+   const w=w1,y=(y0+y1)/2,h=(h0+h1)/2,run=Math.hypot(r1-r0,y1+h1-y0-h0)
+   for(const s of [-1,1])
+    f.part('box',s*w/2,y+h/2+.1,(r0+r1)/2,Math.hypot(w,h)+.1,.12,run+.14,sheet[(i+(s>0?1:0))%2],0,-s*Math.atan2(h,w),0,Math.atan2(y0+h0/2-y1-h1/2,r1-r0))
+  }
+  f.rod(0,apex+.12,23.9,0,18.62,7.1,.13,'#6f7f8b')
+  // Glazed triangle: panes in five rows, narrowing towards the tip.
+  for(let k=0;k<5;k++){
+   const y0=.9+k*2.35,y1=y0+2.3,w=2*4.25*(1-(y1-.6)/13.4)
+   f.box(0,(y0+y1)/2,22.35+k*.16,w+.5,2.3,.12,pane[(i+k)%4],0,0,1)
+   f.box(0,y1,22.47+k*.16,w+.7,.12,.16,steel)
+   for(let j=-2;j<=2;j++)if(Math.abs(j)*1.45<w/2)f.box(j*1.45,(y0+y1)/2,22.45+k*.16,.08,2.3,.14,steel)
+  }
+  doors(f.frame(0,.64,22.5),2,2.28,2.67)
+  for(const s of [-1,1]){
+   f.rod(s*4.42,.5,22.75,s*.16,apex,24.05,.66,concrete)
+   f.rod(s*4.2,.5,23.02,s*.1,apex-.2,24.32,.3,'#dcd7ca')
+   f.box(s*4.45,.55,22.85,1.1,.9,1.2,concrete)
+  }
+  f.box(0,apex-.05,24,.62,.75,.85,concrete)
+  // Each shell is assembled from ribs; its upper edge sags between tips.
+  const g=c.frame(0,0,0,(i*2+1)*half)
+  for(let j=-7;j<=7;j++){
+   const t=Math.abs(j)/7.5,low=.75+t*12.2,high=eave+.35+2*t*t
+   if(high-low<.12)continue
+   const out=22.95+.4*(1-t*t)
+   g.part('box',j*.605,(low+high)/2,out+(low+high)/2*.045,.61,high-low,.24,shell[(j+7)%2],0,0,0,.045)
+   g.box(j*.605,high+.06,out+high*.045+.02,.63,.17,.42,'#cdd5da')
+   g.part('box',j*.605+.3,(low+high)/2,out+(low+high)/2*.045+.13,.05,high-low-.1,.06,'#c4cdd2',0,0,0,.045)
   }
  }
- for(let j=0;j<6;j++)c.cyl(0,18.49+j*.21,0,16.99+j*.32,.17,j%2?alloy:'#696760')
+ c.cyl(0,18.9,0,13.9,1.5,'#4c5a63')
+ for(let j=0;j<6;j++)c.cyl(0,19.35+j*.19,0,14.4+j*.42,.17,j%2?alloy:'#696760')
  for(let i=0;i<32;i++){
   const f=c.frame(0,0,0,i*PI/16)
-  f.rod(0,19.46,9,0,22.19,9.65,.061,steel)
-  for(const y of [19.78,21.24])f.box(0,y,9+(y-19.46)*.24,1.92,.049,.064,steel)
+  f.box(0,18.85,6.97,.12,1.2,.1,alloy)
+  f.rod(0,20.2,8,0,23,8.75,.061,steel)
+  for(const y of [20.7,22.1])f.box(0,y,8+(y-20.2)*.27,1.72,.049,.064,steel)
+  if(i%4===2){
+   f.rod(0,23,8.75,0,25,8.9,.05,steel)
+   f.box(.45,24.65,8.9,.9,.6,.04,['#d8262d','#f3c52c','#2f77c2','#f4f4ee'][i>>2&3])
+  }
  }
  // The open canopy runs across the forecourt to the ticket office.
  const entry=c.frame(0,0,27.9)
@@ -138,14 +159,27 @@ function circus(studio,h){
    frame.rod((x+start)*scale,y*scale,0,(u+start)*scale,v*scale,0,.56*scale,tint)
   }
  }
+ // Lattice pylon with the bill stands at the pavement edge.
+ const px=-60.5,pz=-1527,bill=studio.place(px,h(px,pz),pz,1.36)
+ for(const u of [-1.5,1.5])for(const w of [-.45,.45])bill.box(u,7.6,w,.16,15.6,.16,steel)
+ for(let k=0;k<9;k++)for(const w of [-.45,.45])bill.rod(-1.5,k*1.7+.2,w,1.5,k*1.7+1.8,w,.07,steel)
+ bill.box(0,12.6,0,4,2,.9,'#7d1c22')
+ for(const [turn,ink] of [[0,'#f3c52c'],[PI,'#f3c52c']]){
+  const face=bill.frame(0,0,0,turn)
+  face.box(0,7.4,.56,3.5,7.6,.12,'#b3242b')
+  face.box(0,7.4,.63,3.1,7.1,.05,ink)
+  for(let k=0;k<5;k++)face.part('orb',(k%2?1:-1)*.6,5+k*1.1,.68,1.2-.1*k,1,.05,['#c92f35','#2f6db3','#f4f4ee','#e27b27','#6a3a86'][k])
+  letters(face.frame(-.1,12.1,.62),.23,'#ffd23a')
+ }
+ bill.rod(0,15.4,0,0,19,0,.09,steel)
  for(let j=0;j<8;j++){
   const f=c.frame(0,0,0,j*PI/4)
-  letters(f.frame(0,20.09+.24*sin(j*PI/2),9.6),.332,j%2?'#cb3035':'#f6c132')
+  letters(f.frame(0,20.75+.24*sin(j*PI/2),8.45),.36,j%2?'#cb3035':'#f6c132')
  }
  const front=c.frame(0,0,0,-PI/4)
- for(const x of [-2,2])front.rod(x,10.5,22.68,x,13.05,23.96,.11,steel)
- front.box(0,12.02,23.96,6.87,2.32,.19,'#493741')
- letters(front.frame(0,11.14,24.18),.47,'#ffd454')
+ for(const x of [-2,2])front.rod(x,10.5,22.68,x,13.05,24.7,.11,steel)
+ front.box(0,12.02,24.72,6.87,2.32,.19,'#493741')
+ letters(front.frame(0,11.14,24.94),.47,'#ffd454')
 }
 function shield(o){
  // Azure shield, golden sun and a silver bowl with three spring jets.

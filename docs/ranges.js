@@ -33,6 +33,7 @@ export function ranges(scene,data,height,highlands=false,gum=false,airport=false
  const xs=axisSamples(x,surveys.flatMap(([l,,r])=>[l,r]),2)
  const zs=axisSamples(z,surveys.flatMap(([,t,,b])=>[t,b]),4)
  const size=xs.length
+ const low=new T.Color('#aaba88'),slope=new T.Color('#7f935f'),rock=new T.Color('#716d64'),snowfield=new T.Color('#fbfdff')
  const geom=new T.BufferGeometry(),pts=[],idx=[],shade=[],ref=new T.Color()
  for(let j=0;j<zs.length;j++)for(let i=0;i<size;i++){
   const k=j*size+i,u=xs[i].value,v=zs[j].value,r=Math.hypot(u,v)
@@ -56,8 +57,8 @@ export function ranges(scene,data,height,highlands=false,gum=false,airport=false
   }
   pts.push(u,y,v)
   const rough=Math.sin(i*12.23+j*39.13)*.5+.5, snow=y+rough*185
-  ref.set('#aaba88').lerp(new T.Color('#7f935f'),T.MathUtils.smoothstep(edge,170,4900)).lerp(new T.Color('#716d64'),T.MathUtils.clamp((y-840)/1080,0,1))
-  ref.lerp(new T.Color('#fbfdff'),T.MathUtils.clamp((snow-2320)/680,0,1)).multiplyScalar(.92+.12*rough)
+  ref.copy(low).lerp(slope,T.MathUtils.smoothstep(edge,170,4900)).lerp(rock,T.MathUtils.clamp((y-840)/1080,0,1))
+  ref.lerp(snowfield,T.MathUtils.clamp((snow-2320)/680,0,1)).multiplyScalar(.92+.12*rough)
   shade.push(ref.r,ref.g,ref.b)
   if(i&&j&&(v!==-6400&&zs[j-1].value!==3600||xs[i-1].value< -12000||u> -8000)&&!surveys.some(([l,t,r,b])=>xs[i-1].value>=l&&zs[j-1].value>=t&&u<=r&&v<=b)){
    idx.push(k-size-1,k-1,k,k-size-1,k,k-size)

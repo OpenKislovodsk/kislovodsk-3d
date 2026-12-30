@@ -1,6 +1,7 @@
 // Resort outlines follow city.b. The detailed facades use the same datum
 // as the terrain and building mesh rather than floating over the hill.
-import {terrainSurface} from './clearance.js?v=115'
+import {terrainSurface} from './clearance.js?v=2125'
+import {ordzhonikidzeBlock} from './ordzhonikidze.js?v=1'
 const {PI,cos,sin,atan2,hypot,sqrt,abs,round,max,min}=Math
 const ivory='#fff4dc',white='#f9f7ef',stone='#d9bea1',glass='#527484'
 const brass='#986244',wood='#60452f',bronze='#453e39',water='#54adb1'
@@ -23,7 +24,7 @@ export function prepareResortCampus(city,atlas,places){
   Object.assign(entry,{wall,roof})
  }
  for(const [id,h,levels] of [[1779,36.73,11],[3244,5.7,1],[3245,10.4,3],
-   [285,15.3,4],[1548,9.8,2],[1568,16.9,4],[1690,8.5,2],[1689,12.7,3],[1697,7.1,2]]){
+   [285,17.8,5],[1621,14.5,4],[1548,9.8,2],[1568,16.9,4],[1690,8.5,2],[1689,12.7,3],[1697,7.1,2]]){
   const b=city.b[id]
   b[1]=h;b[2]=levels;b[3]='model'
  }
@@ -294,106 +295,19 @@ function victoria(art,b,id,base,top,height){
 }
 
 function ordzhonikidze(art,b,id,base,top,height){
- const h=top-base
- if(id===1621){
-  const f=art.place(1249,base,-259)
-  // The upper gallery closes the hexagon above the south entrance.
-  // Its open ground storey preserves the pedestrian approach.
-  const over=art.place(1246.5,base,-234.4,.065)
-  over.box(0,h-1.16,0,6.1,2.3,13.3,ivory)
-  for(const side of [-1,1]){
-   over.box(0,h-.11,side*6.48,6.35,.36,.4,stone)
-   for(const x of [-2,0,2])window(over,x,h-1.14,side*6.67,1.46,1.5,wood)
-  }
-  // The three-storey portico follows the inner polygon, not its bounding box.
-  edges(art,b,base,(side,l,e)=>{
-   if(l<6)return
-   const inner=e>=10&&e<=16
-   const n=round(l/(inner?3.32:3.92)),pitch=l/n
-   for(let j=0;j<n;j++){
-    const x=(j+.5-n/2)*pitch
-    for(let k=0;k<4;k++)window(side,x,1.94+k*3.35,.095,pitch*.52,1.74,wood,(j+k)%3===0?1:0)
-    if(inner){
-     col(side,x,0,1.83,.62,11.35,stone)
-     side.box(x,10.8,1.83,1.02,.47,1.02,'#c9b596')
-     side.box(x,11.63,1.04,pitch+.1,.61,2.22,ivory)
-    }else if(l>23){
-     side.box(x,6.7,.86,.57,9.3,1.6,stone)
-     side.box(x,11.36,.96,pitch,.49,1.98,ivory)
-     for(const y of [3.5,6.89]){
-      side.box(x,y,.73,pitch,.22,1.65,ivory)
-      rail(side,x,y,1.39,pitch-.58)
-     }
-    }
-   }
-   side.box(0,.49,.11,l,1.35,.31,'#af9d7d')
-   side.box(0,h-.14,.15,l,.39,.47,ivory)
-  })
-  const ground=height(1249,-259)-base
-  const slope=atan2(height(1249,-272)-height(1249,-246),26)
-  for(const [diameter,y,color] of [[28,.09,'#ded9c8'],[24.3,.21,'#627846'],[10.6,.29,'#eee9d8']]){
-   f.part('cyl',0,ground+y,0,diameter,.22,diameter,color,0,0,0,slope)
-  }
-  fountain(f,0,ground+.33,0,2.67)
-  f.part('box',-2.6,ground+.33-9.6*sin(slope),9.6,3.54,.19,12.3,'#ede2cd',0,0,0,slope)
-  for(let i=0;i<24;i++){
-   const a=i*PI/12,u=8.5*cos(a),v=8.5*sin(a)
-   const row=f.frame(u,height(1249+u,-259+v)-base+.31,v,-a)
-   row.part('hedge',0,.21,0,1.84,.46,1.36,'#465d36')
-   for(let j=-2;j<=2;j++)row.part('orb',j*.24,.47,.18*sin(j),.33,.26,.34,i%3===0?'#f4dad4':'#b83850')
-  }
-  for(const s of [-1,1]){
-   const x=s*7.8
-   bench(f,x,height(1249+x,-265.6)-base+.2,-6.6)
-  }
+ if(ordzhonikidzeBlock(art,b,id,base,top,height)){
+  if(id===1548)leonidovStairs(art,height)
   return
  }
- if(id===1548){
-  // Sun lounge and the connected round hydrotherapy block with roof lantern.
-  const drum=art.place(1608,base,-132)
-  drum.cyl(0,h+.12,0,41.6,.36,ivory)
-  drum.cyl(0,h+.36,0,40.8,.14,'#a39784')
-  drum.cyl(0,h+.72,0,18.8,.76,'#6d8991')
-  drum.cyl(0,h+1.11,0,18.94,.13,white)
-  drum.cyl(0,h+1.17,0,17.89,.11,'#a0c2c9')
-  // Satellite view shows a dark central lantern and a pale rim.
-  drum.cyl(0,h+1.29,0,14.8,.17,'#8f8f84')
-  drum.cyl(0,h+1.39,0,13.1,.08,'#354046')
-  for(let i=0;i<32;i++){
-   const a=PI*i/16
-   const panel=drum.frame(6.58*cos(a),h+1.41,6.58*sin(a),a+PI/2)
-   panel.box(0,.08,0,1.33,.22,.28,ivory)
-   panel.box(0,.23,0,1.33,.11,.32,'#77796f')
-  }
-  for(let j=0;j<28;j++){
-   const a=j*PI/14
-   drum.box(9*cos(a),h+.79,9*sin(a),.23,1.02,.28,ivory)
-  }
- }
- const residence=id===285||id===1568
+ const h=top-base
+ const residence=id===1568
  edges(art,b,base,(f,l,e)=>{
   if(l<4.9)return
-  const main=residence&&l>24,loggia=main&&(id===285?[10,16].includes(e):e===5)
-  const sunSide=id===285&&[10,16].includes(e)
+  const main=residence&&l>24,loggia=main&&e===5
   const n=round(l/(main?4.35:3.6)),pitch=l/n
   const step=h/b[2]
   f.box(0,h-.19,.12,l+.13,.48,.44,ivory)
   f.box(0,.38,.12,l,1.3,.26,'#ad9b82')
-  if(id===1548&&l>16){
-   // Рустованная нижняя часть и открытая галерея лечебного корпуса.
-   for(let row=0;row<5;row++){
-    for(let i=0;i<=n*2;i++){
-     const x=(i+row%2*.5-n)*pitch*.5
-     if(Math.abs(x)+pitch*.24>l*.5)continue
-     f.box(x,.24+row*.42,.18,pitch*.49,.39,.22,row%2?'#b49a74':'#c2a981')
-    }
-   }
-   f.box(0,h-.46,.97,l+.13,.34,1.96,ivory)
-   f.box(0,h-3.16,.83,l,.25,1.67,stone)
-   for(let i=0;i<=n;i++)f.box((i-n/2)*pitch,h-1.82,1.62,.31,2.65,.34,ivory)
-   f.box(0,h-2.32,1.64,l,.09,.1,wood)
-   f.box(0,h-2.72,1.64,l,.08,.1,wood)
-  }
   if(main){
    f.box(0,h+2.44,.68,l+.58,.3,1.74,ivory)
    f.box(0,h+.25,.63,l,.47,1.36,stone)
@@ -403,33 +317,13 @@ function ordzhonikidze(art,b,id,base,top,height){
   for(let j=0;j<n;j++){
    const x=(j+.5-n/2)*pitch
    if(loggia){
-    const terrace=id===285&&e===16?3.3:1.56
+    const terrace=1.56
     f.box(x,step-.13,terrace/2,pitch,.49,terrace,ivory)
     col(f,x-pitch/2,0,terrace-.23,.43,step-.26)
-    if(terrace>2)col(f,x-pitch/2+.69,0,terrace-.23,.43,step-.26)
    }
    for(let k=0;k<b[2];k++){
     const y=(k+.57)*step
-    const balcony=main&&k&&(sunSide||j%2===0)
-    if(sunSide&&k>0){
-     const span=pitch-.16,deep=k===3?1.45:1.76
-     f.box(x,y-1.49,deep/2,span,.28,deep,ivory)
-     f.box(x,y+1.63,deep/2,span,.23,deep,ivory)
-     col(f,x-pitch/2+.18,y-1.3,deep-.28,.3,2.84)
-     // On the southern elevation the parapets alternate convex and
-     // concave bays. The separation screens terminate in shallow niches.
-     const curve=j%2?.24:-.24
-     for(let m=0;m<9;m++){
-      const u=(m-4)/4,z=deep-.21+(1-u*u)*curve
-      const segment=f.frame(x+u*span*.44,y-1.3,z,atan2(-2*curve*u,span*.44))
-      segment.box(0,.13,0,span*.125+.035,.26,.15,stone)
-      segment.box(0,.97,0,span*.125+.035,.09,.1,ivory)
-      segment.box(0,.54,0,.05,.84,.06,wood)
-     }
-     f.box(x+pitch/2-.07,y,.64,.14,2.89,1.34,stone)
-     window(f,x,y,.19,pitch*.65,2.27,wood,(j+k)%5===0?1:0,3)
-     continue
-    }
+    const balcony=main&&k&&j%2===0
     if(balcony){
      f.box(x,y,.08,pitch-.32,step-.6,.13,'#967856')
      f.box(x,y-1.48,.56,pitch-.22,.21,1.3,stone)
@@ -440,8 +334,6 @@ function ordzhonikidze(art,b,id,base,top,height){
    }
   }
  })
- if(id!==1548)return
- leonidovStairs(art,height)
 }
 
 // Stair survey (2020): https://elima.ru/articles/?id=950
@@ -458,6 +350,8 @@ export function leonidovGrade(x,z,original){
  return original+(terrace-original)*blend
 }
 export function leonidovClear(x,z){
+ // The pool, the carpet beds and the steps of blocks 1 and 3 stay open.
+ if(abs(x-1465)<10&&z> -250&&z< -176||abs(x-1246)<15&&z> -230&&z< -217||abs(x-1254)<12&&z< -300&&z> -309||hypot(x-1560,z+68)<9)return true
  const dx=x-stairX,dz=z-stairZ
  if(abs(dx)>35||abs(dz)>30)return false
  const u=dx*cos(stairAngle)+dz*sin(stairAngle),v=dz*cos(stairAngle)-dx*sin(stairAngle)

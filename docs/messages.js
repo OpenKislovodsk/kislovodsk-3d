@@ -30,6 +30,7 @@ export const messages=new Map([
  ["Следующая станция",["Next station", "下一电台", "Sonraki istasyon"]],
  ["Предыдущая станция",["Previous station", "上一电台", "Önceki istasyon"]],
  ["Скопировать данные",["Copy details", "复制信息", "Bilgileri kopyala"]],
+ ["Отправить журнал",["Share the log", "发送日志", "Günlüğü gönder"]],
  ["Отладочная информация",["Debug information", "调试信息", "Hata ayıklama bilgileri"]],
  ["По тропе",["Follow trail","沿路前行","Patikayı izle"]],
  ["Стоп",["Stop","停止","Dur"]],

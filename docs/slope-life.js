@@ -1,7 +1,7 @@
 import * as T from './three.module.min.js'
-import {inHighlands,inGum,roadAt} from './jily.js?v=35'
+import {inHighlands,inGum,roadAt} from './jily.js?v=37'
 import {inElbrus} from './elbrus-places.js?v=4'
-import {hillsideFir,hillsideFirMaterial,resortPlantBlocked} from './resort-life.js?v=13'
+import {hillsideFir,hillsideFirMaterial,resortPlantBlocked} from './resort-life.js?v=2129'
 import {gardenCrown,gardenMaterial} from './garden-crowns.js?v=8'
 import {bladeGeometry,bladeMaterial,bladeFade,bladeWind} from './grass-blades.js?v=2'
 

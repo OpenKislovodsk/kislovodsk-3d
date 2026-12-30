@@ -122,25 +122,7 @@ export function lowerWalk(art,height){
   p.box(0,-.15,0,1.6,.58,2.47,'#668939')
   p.box(-.81,-.12,0,.18,.59,2.39,'#c7ad88')
  }
- // Upper timber gallery above the north entrance.
- art.level('public',700)
- art.identify('Нарзанная галерея')
- const p=art.place(-240,height(-240,-68),-74.6,PI),white='#fff5df'
- p.box(0,4.44,-.51,13.1,.38,1.93,white)
- for(let i=-1;i<=1;i++){
-  const q=p.frame(i*4.2,0,.38),top=i?7.88:8.38
-  for(const s of [-1,1]){
-   q.box(s*2.01,5.63,0,.19,2.45,.28,white)
-   for(let j=0;j<5;j++){
-    const u=t=>s*2*(1-(t/5)**1.75),v=t=>6.77+(top-6.77)*t/5
-    q.rod(u(j),v(j),0,u(j+1),v(j+1),0,.17,white)
-   }
-   q.rod(0,4.64,0,1.93*s,5.53,0,.12,white)
-   q.rod(0,5.53,0,1.93*s,4.64,0,.12,white)
-  }
-  q.box(0,5.55,0,4.2,.15,.2,white)
- }
- for(let j=-7;j<=7;j++)p.box(j,9.26,-1.3,.59,.58,.53,'#e7c391')
+ const white='#fff5df'
  art.level('land',650)
  for(const [x,n] of [[-273,67],[-241,400]]){
   art.identify('Мороженое')

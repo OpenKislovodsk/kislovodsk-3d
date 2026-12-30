@@ -1,4 +1,6 @@
 import {sculpt} from './sculpt.js?v=2721'
+import {figure} from './person.js?v=1'
+import {fur} from './fur.js?v=1'
 import {saddle,inLodge,railHeight} from './narsana.js?v=2721'
 
 const {sin,cos,min,max,abs,PI}=Math
@@ -65,6 +67,9 @@ export function steed(k,{coat='black',mounted=true}={}){
   bay:[0x854229,0x592e22,0x9b5031,0x271c1b],
   white:[0xe7e1d3,0xbaafa5,0xf6f2e7,0xbeb9b1]
  })[coat]
+ // Short summer coat with a satin sheen.
+ fur(k.paint,{length:.55,contrast:.1,relief:.0005})
+ k.paint.roughness=.5
  const leather=0x66371e,edge=0xa46937,brass=0xe6b963,hoof=0x413935,ink=0x141118
  const trunk=joint(root,0,1.21,0),neck=joint(trunk,0,.13,-.53)
  const {loft,tube,ring}=sculpt(k)
@@ -106,26 +111,30 @@ export function steed(k,{coat='black',mounted=true}={}){
    [s*w,y-.216+.059*a,z+.112+.027*b,.002,.001]
   ],6,3)
  }
- const head=joint(neck,0,.55,-.415)
+ const head=joint(neck,0,.55,-.415),ears=[]
  loft(head,hide,[
   [0,.091,.092,.057,.078],[0,.056,-.006,.139,.163],
   [0,-.019,-.099,.159,.178],[0,-.091,-.181,.132,.137],
   [0,-.189,-.266,.106,.112],[0,-.278,-.363,.112,.098],
   [0,-.318,-.406,.091,.064]
  ],32,6)
- oval(head,shade,0,-.312,-.379,.119,.093,.109)
+ oval(head,shade,0,-.312,-.372,.108,.084,.1)
  oval(head,shade,0,-.373,-.332,.094,.051,.094)
  for(const s of [-1,1]){
-  oval(head,hide,s*.091,-.078,-.059,.073,.124,.121)
+  // Flat round cheek, facial crest and the hollow above the eye.
+  loft(head,hide,[[s*.105,.035,-.02,.03,.05],[s*.118,-.02,-.05,.036,.1],[s*.112,-.09,-.075,.037,.115],[s*.086,-.165,-.12,.03,.075],[s*.075,-.21,-.17,.015,.03]],18,4)
+  tube(head,shade,[[s*.147,-.035,-.18],[s*.128,-.105,-.235],[s*.105,-.17,-.285]],.0075,12,7)
   tube(head,ink,[[s*.104,-.331,-.336],[s*.087,-.367,-.398],[0,-.388,-.448]],.005)
-  loft(head,hide,[[s*.082,.096,-.021,.038,.045],[s*.092,.183,-.029,.056,.052],[s*.114,.267,-.06,.039,.037],[s*.122,.318,-.104,.004,.006]],16,4)
-  loft(head,hair,[[s*.089,.152,-.076,.016,.009],[s*.102,.215,-.089,.032,.011],[s*.121,.292,-.099,.003,.003]],12,4)
+  const ear=joint(head,s*.082,.096,-.021)
+  ears.push({ear,s})
+  loft(ear,hide,[[0,0,0,.038,.045],[s*.01,.087,-.008,.056,.052],[s*.032,.171,-.039,.039,.037],[s*.04,.222,-.083,.004,.006]],16,4)
+  loft(ear,hair,[[s*.007,.056,-.055,.016,.009],[s*.02,.119,-.068,.032,.011],[s*.039,.196,-.078,.003,.003]],12,4)
   tube(head,shade,[[s*.146,-.01,-.202],[s*.153,.039,-.165],[s*.151,.044,-.111]],.014)
   oval(head,0x572f18,s*.144,.004,-.15,.026,.027,.039)
   oval(head,ink,s*.164,.004,-.157,.009,.013,.024)
   oval(head,0xfdf6e3,s*.172,.015,-.166,.004,.005,.006)
-  oval(head,ink,s*.08,-.29,-.45,.027,.023,.021)
-  tube(head,hide,[[s*.062,-.306,-.466],[s*.064,-.275,-.468],[s*.09,-.262,-.451],[s*.107,-.293,-.431]],.006)
+  loft(head,ink,[[s*.05,-.312,-.441,.006,.006],[s*.063,-.297,-.446,.012,.015],[s*.078,-.276,-.436,.013,.013],[s*.09,-.262,-.42,.004,.005]],12,4)
+  tube(head,shade,[[s*.047,-.318,-.443],[s*.05,-.285,-.456],[s*.072,-.258,-.446],[s*.094,-.258,-.42]],.0085)
   ring(head,brass,s*.14,-.305,-.321,.037,.006)
   ring(head,brass,s*.16,.094,-.036,.022,.004)
   tube(head,leather,[[s*.109,-.284,-.326],[s*.123,-.218,-.393],[s*.064,-.209,-.424],[0,-.204,-.431]],.014)
@@ -143,18 +152,24 @@ export function steed(k,{coat='black',mounted=true}={}){
  for(const front of [true,false])for(const side of [-1,1]){
   const x=side*.19,z=front?-.551:.57
   const arm=joint(root,x,1.16,z),shin=joint(arm,0,-.55,0)
-  limbs.push({arm,shin,front})
+  const foot=joint(shin,0,-.45,0)
+  foot.name='hoof'
+  limbs.push({arm,shin,foot,front})
   const h=front?-.065:.086
   loft(arm,hide,[[0,.274,h,.075,.103],[0,.126,h,.153,front?.193:.229],
    [0,-.076,0,.142,front?.178:.205],[0,-.231,-h,.114,.131],
    [0,-.369,-h*.5,.076,.087],[0,-.516,0,.058,.068],[0,-.57,0,.058,.045]],20,4)
-  oval(arm,shade,0,-.546,0,.069,.086,.084)
-  loft(shin,shade,[[0,.037,0,.047,.05],[0,-.064,0,.052,.059],
-   [0,-.22,.005,.037,.042],[0,-.327,.009,.041,.046],
-   [0,-.38,.006,.056,.063],[0,-.43,-.014,.042,.049],[0,-.486,-.046,.058,.066]],16,4)
+  // Flat carpal joint in front, a pointed hock behind.
+  loft(arm,shade,front?[[0,-.475,-.004,.05,.057],[0,-.525,-.012,.062,.065],[0,-.57,-.01,.061,.063],[0,-.615,0,.049,.052]]
+   :[[0,-.455,.012,.05,.066],[0,-.51,.03,.056,.077],[0,-.562,.022,.056,.069],[0,-.615,.006,.048,.055]],16,4)
+  loft(shin,shade,[[0,.037,0,.043,.047],[0,-.07,.002,.044,.052],
+   [0,-.2,.006,.033,.044],[0,-.32,.008,.036,.046],
+   [0,-.375,.008,.048,.058],[0,-.425,-.012,.038,.043],[0,-.482,-.044,.053,.06]],16,4)
   for(const s of [-1,1])tube(shin,shade,[[s*.036,-.02,.022],[s*.028,-.19,.035],[s*.037,-.369,.04]],.009)
-  loft(shin,hoof,[[0,-.45,-.03,.044,.052],[0,-.478,-.046,.068,.071],[0,-.539,-.068,.078,.099],[0,-.55,-.068,.077,.096]],20,3)
-  oval(shin,iron,0,-.548,-.068,.077,.008,.095)
+  loft(foot,hoof,[[0,0,-.03,.044,.052],[0,-.028,-.046,.068,.071],[0,-.089,-.068,.078,.099],[0,-.1,-.068,.077,.096]],20,3)
+  // Feathered coronet above the hoof wall.
+  loft(foot,shade,[[0,.012,-.024,.041,.047],[0,-.012,-.036,.055,.06],[0,-.034,-.046,.064,.068]],16,3)
+  oval(foot,iron,0,-.098,-.068,.077,.008,.095)
  }
  for(const d of [-1,1]){
   rod(head,leather,[d*.158,.122,0],[d*.125,-.312,-.32],.018)
@@ -200,29 +215,36 @@ export function steed(k,{coat='black',mounted=true}={}){
  const rider=joint(trunk,0,.42,0)
  root.userData.rider=rider
  if(mounted){
-  const jacket=0x276270,trousers=0x393e50,skin=0xd39872
-  oval(rider,trousers,0,.048,0,.211,.119,.162)
-  loft(rider,jacket,[[0,.039,0,.154,.115],[0,.178,.017,.168,.113],[0,.36,0,.197,.133],[0,.48,-.008,.215,.127],[0,.542,-.016,.134,.103],[0,.563,-.023,.085,.084]])
-  rod(rider,skin,[0,.517,-.023],[0,.655,-.033],.066)
-  rod(rider,0x133543,[0,.531,-.022],[0,.582,-.025],.103,.091)
-  oval(rider,0x35231c,0,.716,.01,.117,.127,.1)
-  for(const s of [-1,1]){
-   oval(rider,skin,s*.107,.701,-.02,.024,.036,.021)
-   oval(rider,ink,s*.047,.731,-.14,.017,.007,.008)
-   tube(rider,0x164249,[[s*.045,.533,.075],[s*.158,.401,.068],[s*.125,.122,.098]],.019)
-  }
-  oval(rider,skin,0,.691,-.15,.019,.028,.018)
-  oval(rider,0x20404b,0,.325,.125,.139,.186,.059)
-  oval(rider,skin,0,.716,-.035,.112,.148,.118)
-  oval(rider,ink,0,.812,-.035,.138,.101,.148)
-  oval(rider,ink,0,.781,-.131,.134,.021,.113)
+  // Riding jacket, pale breeches, tall boots, gloves and a velvet helmet.
+  const jacket=0x1f4d58,breeches=0xb9ab91,boot=0x1b1716
+  const {head:face,neck:collar,arm,loft:cut,tube:cord,bead,dyed}=figure(k)
+  dyed(rider,(x,y,z)=>y<.045?breeches:z<-.03&&abs(x)<.004?0x0f2a31:jacket,[
+   [0,-.03,.03,.13,.11],[0,.05,.024,.165,.128],[0,.15,.01,.152,.108],[0,.29,-.002,.17,.118],
+   [0,.42,-.008,.192,.118],[0,.5,-.006,.168,.092],[0,.552,-.01,.085,.068],[0,.578,-.016,.066,.064]],30,6)
+  // Vented skirt of the jacket over the cantle.
+  cut(rider,jacket,[[0,.13,.045,.153,.1],[0,.03,.072,.186,.116],[0,-.045,.1,.198,.12]],24,3)
+  cord(rider,0x12323a,[[0,.12,.143],[0,.03,.189],[0,-.05,.219]],.0035,8,5)
+  for(let i=0;i<4;i++)bead(rider,brass,.012,.2+i*.075,-.112-.012*sin(i),.0062,.0062,.0035)
+  cut(rider,0xf0ece2,[[0,.553,-.012,.074,.07],[0,.592,-.02,.063,.064]],20,3)
+  collar(rider,[0,.56,-.014],[0,.652,-.026])
+  face(rider,0,.728,-.045)
+  cut(rider,0x15161b,[[0,.755,-.034,.089,.113],[0,.79,-.034,.094,.12],[0,.835,-.032,.08,.104],[0,.866,-.03,.05,.066],[0,.878,-.03,.012,.016]],28,4)
+  cut(rider,0x15161b,[[-.074,.772,-.117,.004,.016],[0,.781,-.187,.006,.036],[.074,.772,-.117,.004,.016]],10,6)
+  bead(rider,0x15161b,0,.88,-.03,.011,.006,.011)
   for(const d of [-1,1]){
-   rod(rider,trousers,[d*.094,.054,0],[d*.337,-.208,-.259],.109,.079)
-   rod(rider,ink,[d*.337,-.211,-.259],[d*.389,-.5,-.102],.077,.056)
-   oval(rider,ink,d*.39,-.516,-.148,.067,.059,.127)
-   rod(rider,jacket,[d*.164,.47,0],[d*.245,.219,-.08],.077,.067)
-   rod(rider,jacket,[d*.245,.219,-.08],[d*.157,.153,-.304],.067,.049)
-   oval(rider,leather,d*.157,.146,-.301,.054,.052,.068)
+   cord(rider,0x23211f,[[d*.084,.757,-.045],[d*.077,.68,-.052],[d*.045,.612,-.073],[0,.597,-.083]],.0042,12,6)
+   cut(rider,breeches,[[d*.06,.05,.03,.07,.09],[d*.13,.01,-.03,.092,.108],[d*.24,-.085,-.15,.079,.09],[d*.325,-.185,-.245,.062,.07],[d*.35,-.235,-.24,.055,.062]],20,4)
+   bead(rider,0x8d7b60,d*.355,-.12,-.222,.026,.055,.05)
+   // Boot shaft, ankle, foot and heel in the stirrup.
+   cut(rider,boot,[[d*.345,-.215,-.25,.062,.07],[d*.357,-.29,-.212,.061,.069],[d*.373,-.39,-.158,.05,.057],[d*.387,-.475,-.118,.041,.047],[d*.39,-.51,-.112,.042,.052]],20,4)
+   cut(rider,0x4d3022,[[d*.344,-.21,-.254,.064,.072],[d*.35,-.245,-.236,.0645,.0725]],20,3)
+   cut(rider,boot,[[d*.39,-.52,-.055,.024,.034],[d*.39,-.512,-.09,.04,.047],[d*.392,-.525,-.17,.044,.032],[d*.395,-.538,-.235,.034,.022],[d*.396,-.543,-.256,.012,.01]],18,4)
+   cut(rider,0x2d221c,[[d*.39,-.566,-.05,.03,.012],[d*.39,-.565,-.1,.034,.01],[d*.395,-.562,-.235,.034,.007]],10,3)
+   // Stirrup leather and iron.
+   rod(rider,leather,[d*.338,-.03,-.09],[d*.383,-.4,-.17],.013)
+   for(const q of [-1,1])cord(rider,0xb9bcc0,[[d*.387+q*.012,-.4,-.17],[d*.392+q*.058,-.49,-.178],[d*.394+q*.056,-.57,-.182]],.0065,10,6)
+   rod(rider,0xb9bcc0,[d*.394-.058,-.572,-.182],[d*.394+.058,-.572,-.182],.01)
+   arm(rider,[d*.182,.462,-.004],[d*.245,.215,-.072],[d*.157,.158,-.296],jacket,{glove:0x4b2d1d})
    reins.find(r=>r.d===d).end=joint(rider,d*.157,.146,-.301)
   }
  }
@@ -262,7 +284,14 @@ export function steed(k,{coat='black',mounted=true}={}){
   trunk.rotation.z=turn*.048
   neck.rotation.x=-.051+.047*sin(time*1.43)+effort*.074*sin(beat)
   neck.rotation.y=turn*.31+.056*sin(time*.95)
-  head.rotation.x=-.056+.048*cos(time*1.53)
+  const walk=gait===gaits[0]
+  head.rotation.x=-.056+.048*cos(time*1.53)*(1-effort)-.03*effort*sin(2*beat)
+  if(walk)neck.rotation.x+=.055*effort*sin(2*beat-.6)
+  for(const {ear,s} of ears){
+   const listen=max(0,sin(time*1.72+s))**8*(1-effort)
+   ear.rotation.y=s*.58*listen+turn*.35
+   ear.rotation.x=.26*listen-.065*effort*cos(beat)
+  }
   tail.rotation.x=-.11-.48*effort+.064*sin(time*3)
   tail.rotation.z=.125*sin(time*3)+.2*turn
   rider.rotation.x=-.064-.33*jump-(gallop?.22:.05)*effort-.45*trunk.rotation.x
@@ -274,7 +303,7 @@ export function steed(k,{coat='black',mounted=true}={}){
    arm.rotation.y=-turn*.15
   }
   updateReins()
-  for(const [i,{arm,shin,front}] of limbs.entries()){
+  for(const [i,{arm,shin,foot,front}] of limbs.entries()){
    const t=cycle-gait.offset[i],p=t-Math.floor(t)
    const support=(1-gait.span)/2,flight=max(0,min(1,(p-support)/gait.span))
    // Report the instant each foot finishes swinging, including reverse steps.
@@ -282,13 +311,22 @@ export function steed(k,{coat='black',mounted=true}={}){
    if(!lift&&hoof&&Math.floor(before-contact)!==Math.floor(cycle-contact))hoof(i,gait.kph)
    const rise=sin(PI*flight)
    const swing=p<support?p/support:p>1-support?(p-1)/support:cos(PI*flight)
-   const z=swing*min(.49,support*gait.stride)*effort*(1-jump)+jump*(front?-.11:.37)
-   const h=1.16+bounce-effort*gait.lift*rise*(1-jump)-jump*(front?.55:.34)
-   // Two-link inverse kinematics. Knees and hocks flex in opposite directions.
-   const bend=(front?1:-1)*Math.acos(min(1,Math.hypot(z,h)/1.16))
-   arm.position.y=1.16+bounce
-   arm.rotation.x=-Math.atan2(z,h)+bend
-   shin.rotation.x=-2*bend
+   // The shoulder follows the long stride while the shoe stays planted.
+   const reach=swing*support*gait.stride*effort*(1-jump)
+   const follow=reach*(gallop?.33:.26)
+   arm.position.z=(front?-.551:.57)+follow
+   const z=reach-follow+jump*(front?-.11:.37)
+   const sole=.106+effort*gait.lift*rise*(1-jump)+jump*(front?.55:.34)
+   const h=min(1.096+bounce-sole,Math.sqrt(max(0,1-z*z)))
+   arm.position.y=h+sole
+   // Upper limb and cannon end at the fetlock, 55 and 45 cm apart.
+   const d=Math.hypot(z,h)
+   const angle=(a,b)=>Math.acos(min(1,max(-1,(d*d+a*a-b*b)/(2*a*d))))
+   const sign=front?1:-1
+   const upper=angle(.55,.45)
+   arm.rotation.x=-Math.atan2(z,h)+sign*upper
+   shin.rotation.x=-sign*(upper+angle(.45,.55))
+   foot.rotation.x=-arm.rotation.x-shin.rotation.x-.42*rise*effort-.52*jump
   }
  }
 }

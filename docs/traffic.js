@@ -160,7 +160,7 @@ function generateTrips(roadRoutes,time,flow,forLanes){
    // Shevchenko now ends at the dirt lane. Generate departures only,
    // avoiding trips that would terminate inside its final junction.
    if(!reverse&&route.name==="переулок Шевченко"&&route.segments[0].x===1764&&!path.extra)continue
-   vehicles.push({end:len+path.extra,lane,rankModel:mixSeed(seed*7331+i*47),rank:mixSeed(seed*8192+i),key:seed+"-"+i+"-"+total,segments:path.segments,len,reverse,offset:(sub+mixSeed(seed+Number(reverse)))*len/total,speed,length,color,bus,truck,taxi,jam,seed})
+   vehicles.push({end:len+path.extra,lane,rankModel:mixSeed(seed*7331+i*47),rank:mixSeed(seed*8192+i),key:seed+"-"+i,segments:path.segments,len,reverse,offset:(sub+mixSeed(seed+Number(reverse)))*len/total,speed,length,color,bus,truck,taxi,jam,seed})
   }
  }
  if(normal<1){

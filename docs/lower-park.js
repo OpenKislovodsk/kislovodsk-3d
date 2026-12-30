@@ -2,7 +2,7 @@
 // https://yandex.com/maps/11062/kislovodsk/?ll=42.71940%2C43.89566&z=17&l=sat
 // Positions of the surfaced walks use the existing map centrelines.
 import {bench,lamp} from './kurortNorth.js?v=5'
-import {mirrorPondOutline} from './glass-stream.js?v=5'
+import {mirrorPondOutline} from './glass-stream.js?v=6'
 
 const {hypot,min,max,cos,sin}=Math
 const terrenkur='#ac8268',gravel='#b89b7e',stone='#c6bbae'

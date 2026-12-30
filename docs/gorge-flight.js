@@ -1,6 +1,6 @@
 import {birchRiver} from './gorge-lines.js?v=3'
-import {top} from './flight-control.js?v=4'
-import {margin} from './drone.js?v=376'
+import {top} from './flight-control.js?v=2113'
+import {margin} from './drone.js?v=2113'
 
 export const scenicModes={
  paraglider:{name:'Параплан',speed:36,max:60,step:4,clearance:105,turn:.68,climb:3.2,descent:4.2},

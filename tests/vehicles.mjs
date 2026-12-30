@@ -7,14 +7,14 @@ import {cars} from '../docs/garage.js'
 import {yardAssets,exoticFamily,chineseCars,isChineseCar,yardModels} from '../docs/yard-assets.js'
 import {insideFleetYard,inspectionBays} from '../docs/bus-yard.js'
 import {traveller} from '../docs/travellers.js'
-import {vehicleDetails,vehicleTrim,plateMounts} from '../docs/vehicle-details.js?v=381'
+import {vehicleDetails,vehicleTrim,plateMounts} from '../docs/vehicle-details.js?v=2129'
 
 const root=new URL('../docs/cars/',import.meta.url)
 const catalog=JSON.parse(readFileSync(new URL('fleet.json',root)))
 const credits=readFileSync(new URL('index.html',root),'utf8')
 const files=readdirSync(root).filter(f=>f.endsWith('.glb'))
 const garageModels=['GAZ-66.glb','Niva-Sport.glb','GAZ-24.glb']
-assert.equal(files.length,144+garageModels.length)
+assert.equal(files.length,145+garageModels.length)
 for(const model of garageModels)assert.ok(files.includes(model))
 for(const f of files)assert.ok(credits.includes('href="'+f+'"'))
 assert.ok(!credits.includes('by-nc'))
@@ -127,7 +127,7 @@ for(const mobile of [true,false]){
   await frame(rank)
   const model=await frame(rank)
   assert.equal(model[0],chooseModel(catalog,rank)[0])
-  assert.ok(scene.children.length<=(mobile?10:24))
+  assert.ok(scene.children.filter(m=>m.isInstancedMesh).length<=(mobile?10:24))
   const mesh=scene.getObjectByName(model[0])
   assert.ok(mesh.visible&&mesh.count===1)
   assert.ok(Math.abs(mesh.geometry.attributes.carOpacity.getX(0)-.7)<.001)

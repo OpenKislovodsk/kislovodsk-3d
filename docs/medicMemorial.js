@@ -1,6 +1,6 @@
 // Сквер на Курортном бульваре. Фасад обращён к восточной аллее.
 // https://fotokto.ru/photo/view/8314958.html
-import {terrainSurface} from './clearance.js?v=116'
+import {terrainSurface} from './clearance.js?v=2125'
 import {bench,lamp} from './kurortNorth.js?v=5'
 const {PI,cos,sin}=Math
 const stone='#85817e',dark='#373837',bronze='#353c3c',fold='#454b49'

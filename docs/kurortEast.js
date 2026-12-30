@@ -1,5 +1,5 @@
 // Участок между Вокзальной и сквером медиков. Главные фасады выходят на запад.
-import {terrainSurface} from './clearance.js?v=116'
+import {terrainSurface} from './clearance.js?v=2125'
 const {PI,sin,cos}=Math
 const ivory='#fbf4e4',rose='#eac5ad',stone='#e2d4c1',dark='#434043',glass='#566c74'
 function pane(p,x,y,w,h,arch=false){

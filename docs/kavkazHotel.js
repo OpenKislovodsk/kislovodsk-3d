@@ -2,7 +2,7 @@
 // Контур 2819. Фасад со стороны перекрёстка, панорама 2025 г.
 // https://yandex.com/maps/11062/kislovodsk/?l=stv%2Csta&panorama%5Bpoint%5D=42.729053%2C43.905760&panorama%5Bdirection%5D=127%2C27&panorama%5Bfull%5D=true&z=18
 // https://kislovodsk-kurort.org/uploads/images/docum/ekonomika/3_2021/--11.08.2021-..pdf#page=11
-import {terrainSurface} from './clearance.js?v=116'
+import {terrainSurface} from './clearance.js?v=2125'
 
 const {PI,abs,cos,sin,max,min}=Math
 const name='Гостиница «Кавказ»',angle=-.92

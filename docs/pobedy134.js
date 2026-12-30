@@ -2,7 +2,7 @@
 // https://prawdom.ru/dom.php?hm=victory12_134
 // Северный и западный фасады — по панораме со стороны Садовой, 2025.
 // https://yandex.com/maps/11062/kislovodsk/?l=stv%2Csta&panorama%5Bdirection%5D=183.767011%2C31.994007&panorama%5Bfull%5D=true&panorama%5Bpoint%5D=42.730131%2C43.940961&z=17
-import {terrainSurface} from './clearance.js?v=116'
+import {terrainSurface} from './clearance.js?v=2125'
 
 const {PI,atan2,hypot}=Math
 const plaster='#e8e7df',trim='#f6f5ed',stone='#8a8c89',graphite='#51565b',metal='#72787a'

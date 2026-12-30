@@ -4,7 +4,7 @@
 // https://kislovodsk.su/sanatoriy-sosnovaya-roscha/ — историческая фотография «Сосновой рощи».
 // https://sanatoriikislovodsk.ru/sanatorii/pansionat-oktyabr/foto — пансионат на Герцена.
 // https://semicvetik-sanat.ru/ — адрес и сведения о санатории.
-import {terrainSurface} from './clearance.js?v=116'
+import {terrainSurface} from './clearance.js?v=2125'
 
 const {sin,cos,PI,abs,max,min,atan2,hypot,round}=Math
 const ivory='#f8f2df',gold='#ecd39d',stone='#b8a787',metal='#454c47',glass='#435a68'

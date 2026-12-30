@@ -3,7 +3,7 @@ import {elbrusBounds as bounds,summit} from './elbrus-places.js?v=4'
 import {lodges,valleyPaths,forest} from './elbrus-sites.js?v=2'
 import {roundRibbon} from './road-bends.js?v=1'
 import {cableways} from './elbrus-lifts.js?v=1'
-import {elbrusLife} from './elbrus-life.js?v=3'
+import {elbrusLife} from './elbrus-life.js?v=2129'
 
 const {west,east,north,south}=bounds
 const step=20,cols=(east-west)/step+1,rows=(south-north)/step+1
@@ -142,11 +142,24 @@ export function elbrusPatch(terrain,i0,j0){
  for(let i=0;i<=n;i++){smoothEdge(i,0);smoothEdge(i,m)}
  for(let j=1;j<m;j++){smoothEdge(0,j);smoothEdge(n,j)}
  matchEdges(normal)
+ if(stride===1)g.userData.grid=[n,m]
  return g
 }
 
+// From the city the summit is over 50 km away. The same vertices with every
+// fourth grid line keep its outline and still meet the 80 m tiles.
+export function distantIndex(n,m){
+ const indices=[],stride=4
+ for(let j=0;j<m;j+=stride)for(let i=0;i<n;i+=stride){
+  const u=Math.min(n,i+stride),v=Math.min(m,j+stride)
+  const nw=j*(n+1)+i,ne=j*(n+1)+u,sw=v*(n+1)+i,se=v*(n+1)+u
+  indices.push(nw,sw,ne,ne,sw,se)
+ }
+ return indices
+}
+
 import {reliefNoise} from './relief-noise.js?v=206'
-import {outcrop} from './crags.js?v=15'
+import {outcrop} from './crags.js?v=16'
 function scree(){
  // A chipped slab shares the outcrop material but only needs 20 triangles.
  const g=new T.IcosahedronGeometry(.5,0)
@@ -487,8 +500,15 @@ export function buildElbrus(scene,art,terrain,refresh){
  }
  // Use 20 m detail across the caldera and the upper glacier, with wider
  // sampling on the distant valleys. Match the outermost grid at the seams.
+ const detailed=[]
+ let close=false
  for(let j=(54000-north)/step;j<rows-1;j+=100)for(let i=0;i<cols-1;i+=100){
-  const mesh=new T.Mesh(elbrusPatch(terrain,i,j),material)
+  const patch=elbrusPatch(terrain,i,j),mesh=new T.Mesh(patch,material)
+  if(patch.userData.grid){
+   const near=patch.index,far=new T.Uint16BufferAttribute(distantIndex(...patch.userData.grid),1)
+   detailed.push({patch,near,far})
+   patch.setIndex(far)
+  }
   mesh.name='Эльбрус'
   mesh.receiveShadow=true
   group.add(mesh)
@@ -503,6 +523,12 @@ export function buildElbrus(scene,art,terrain,refresh){
  group.userData.update=(time,cam,on,people,season,night,day)=>{
   snow(cam)
   const {x,z}=cam.position
+  // The detailed tiles end 14 km before this radius.
+  const approaching=Math.hypot(x+19000,z-66000)<26000
+  if(approaching!==close){
+   close=approaching
+   for(const {patch,near,far} of detailed)patch.setIndex(close?near:far)
+  }
   group.userData.active=x> -25500&&x< -10500&&z>61000&&z<77000&&cam.position.y<9500
   if(group.userData.active)lifts(time)
   life(time,cam.position,on,people,season,night,day,group.userData.active)

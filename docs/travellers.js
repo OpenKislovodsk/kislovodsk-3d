@@ -1,7 +1,10 @@
-import {motorcyclePlate} from './vehicle-details.js?v=381'
-import {twoWheelRig} from './vehicle-wheels.js?v=370'
-import {su27} from './su27.js?v=4'
-import {ka62} from './ka62.js?v=370'
+import {motorcyclePlate} from './vehicle-details.js?v=2129'
+import {twoWheelRig} from './vehicle-wheels.js?v=2112'
+import {su27} from './su27.js?v=2112'
+import {quadcopter} from './quadcopter.js?v=1'
+import {sculpt} from './sculpt.js?v=2721'
+import {figure} from './person.js?v=1'
+import {ka62} from './ka62.js?v=2112'
 import * as T from './three.module.min.js'
 
 // Metres, facing -Z. Bake rigid parts into one coloured mesh per moving joint.
@@ -9,8 +12,8 @@ const rubber=0x202530,chrome=0xc6cdd2,glass=0x284456,blue=0x1556ab,red=0xc03424,
  ivory=0xf5ebce,coat=0xd86a32,denim=0x304665,skin=0xc98962
 const up=new T.Vector3(0,1,0),V=(...v)=>new T.Vector3(...v)
 import {atv} from './atv.js?v=2751'
-import {steed} from './horse.js?v=277'
-import {animals,mammal,woodpecker} from './wildlife.js?v=270'
+import {steed} from './horse.js?v=2112'
+import {animals,mammal,woodpecker} from './wildlife.js?v=2112'
 export function kit(){
  const root=new T.Group(),parts=new Map()
  const paint=new T.MeshStandardMaterial({vertexColors:true,roughness:.62,side:T.DoubleSide})
@@ -45,7 +48,7 @@ export function kit(){
    for(const [key,data] of [['position',p],['normal',n],['color',rgb]])g.setAttribute(key,new T.Float32BufferAttribute(data,3))
    const material=o.userData.glass?new T.MeshPhongMaterial({
     vertexColors:true,transparent:true,opacity:.64,shininess:55,specular:0x8daabf,depthWrite:false
-   }):paint
+   }):o.userData.surface??paint
    o.add(new T.Mesh(g,material))
   }
   return root
@@ -53,13 +56,18 @@ export function kit(){
  return {root,paint,joint,box,oval,rod,add,finish}
 }
 
+// Thin spoke with four sides.
+function rodless(a,b,r){
+ const v=V(...b).sub(V(...a)),m=V(...a).addScaledVector(v,.5),g=new T.CylinderGeometry(r,r,v.length(),4,1,true)
+ return g.applyQuaternion(new T.Quaternion().setFromUnitVectors(up,v.normalize())).translate(m.x,m.y,m.z)
+}
 function street(k,id,geometry,visitor){
  const {root:o,box,oval,rod,joint,add}=k
  const car=id==='niva',walk=id==='walk',motor=id==='moto',wheels=[],legs=[],arms=[]
- const radius=motor?.31:.35
+ const radius=.35
  const rig=geometry&&twoWheelRig(geometry,motor,o,k.paint)
  const seat=rig?(motor?[1.065,.145]:[1.124,.32]):[.98,.18]
- const grip=rig?(motor?[.36,1.18,-.32]:[.35,1.047,-.302]):[.313,1.06,-.41]
+ const grip=rig?(motor?[.36,1.18,-.32]:[.35,1.047,-.302]):[.33,.995,-.383]
  if(car){
   box(o,blue,0,.758,0,1.65,.534,3.64)
   box(o,rubber,0,.387,0,1.31,.25,3.23)
@@ -117,81 +125,102 @@ function street(k,id,geometry,visitor){
   const plate=motorcyclePlate('enduro-motorcycle')
   if(plate)o.add(plate)
  }else if(!walk&&!rig){
-  const r=motor?.056:.023
+  // Hardtail with a sloping top tube, suspension fork and a narrow saddle.
+  const {tube}=sculpt(k),alloy=0x9aa2aa
+  const bb=[0,.36,0],head=[0,.86,-.43],crown=[0,.74,-.475],seatTop=[0,.78,.16]
+  rod(o,red,bb,crown,.029,.031);rod(o,red,seatTop,head,.021,.023);rod(o,red,bb,seatTop,.019)
+  rod(o,rubber,[0,.7,-.49],[0,.89,-.42],.026)
+  rod(o,alloy,seatTop,[0,.925,.205],.0135)
+  rod(o,rubber,[-.055,.69,-.5],[.055,.69,-.5],.026)
   for(const s of [-1,1]){
-   rod(o,chrome,[s*.1,.34,-.67],[s*.1,1.04,-.44],r)
-   rod(o,rubber,[s*.09,.34,.67],[0,.4,0],r)
-   rod(o,red,[s*.09,.34,.67],[0,.9,.2],r)
+   rod(o,alloy,[s*.055,.7,-.497],[s*.055,.53,-.572],.0155)
+   rod(o,rubber,[s*.055,.58,-.55],[s*.055,.345,-.665],.022,.018)
+   rod(o,red,[s*.03,.36,.03],[s*.062,.35,.66],.0105)
+   rod(o,red,[s*.02,.74,.165],[s*.062,.35,.66],.0085)
+   rod(o,rubber,[s*.27,1.0,-.392],[s*.385,.995,-.375],.0165)
+   rod(o,alloy,[s*.27,.995,-.41],[s*.235,.985,-.465],.005)
+   tube(o,0x15181c,[[s*.25,.99,-.42],[s*.12,.94,-.52],[s*.03,.8,-.5]],.0035,10,5)
   }
-  rod(o,red,[0,.4,0],[0,.94,-.46],r)
-  rod(o,red,[0,.4,0],[0,.91,.2],r)
-  rod(o,red,[0,.88,.2],[0,.94,-.46],r)
-  box(o,rubber,0,.89,.24,.21,.08,motor?.68:.27)
-  rod(o,rubber,[-.39,1.06,-.41],[.39,1.06,-.41],.027)
-  if(motor){
-   oval(o,red,0,.87,-.22,.25,.19,.36)
-   box(o,chrome,0,.53,-.04,.39,.39,.43)
-   rod(o,chrome,[.19,.41,.05],[.24,.49,.93],.089)
-   rod(o,ivory,[0,.9,-.51],[0,.9,-.74],.13)
-   box(o,red,0,.84,.69,.19,.09,.08)
+  tube(o,0x2a2e33,[[-.385,.995,-.375],[-.2,1.0,-.405],[0,.985,-.43],[.2,1.0,-.405],[.385,.995,-.375]],.0125,20,10)
+  rod(o,0x2a2e33,[0,.9,-.415],[0,.985,-.435],.022)
+  sculpt(k).loft(o,rubber,[[0,.925,.055,.013,.012],[0,.935,.12,.022,.015],[0,.94,.2,.05,.019],[0,.945,.285,.069,.021],[0,.948,.315,.03,.012]],16,4)
+  // Chain, cassette and the disc brake rotors.
+  rod(o,0x4b5157,[.047,.455,.0],[.047,.395,.67],.0042);rod(o,0x4b5157,[.047,.265,.0],[.047,.305,.67],.0042)
+  rod(o,rubber,[.05,.27,.69],[.05,.2,.665],.011)
+  k.crank=joint(o,...bb)
+  add(k.crank,new T.TorusGeometry(.09,.007,6,32).rotateY(Math.PI/2),alloy,.047,0,0)
+  for(let i=0;i<5;i++){const a=i*Math.PI*.4;rod(k.crank,alloy,[.047,0,0],[.047,.088*Math.cos(a),.088*Math.sin(a)],.006)}
+  rod(k.crank,0x2a2e33,[-.07,0,0],[.07,0,0],.017)
+  for(const s of [-1,1]){
+   rod(k.crank,0x2a2e33,[s*.068,0,0],[s*.078,0,-s*.15],.0125,.01)
+   rod(k.crank,0x2a2e33,[s*.075,0,-s*.15],[s*.165,0,-s*.15],.012)
   }
  }
  if(!walk&&!rig)for(const z of [-1,1])for(const x of car?[-.755,.755]:[0]){
-  const wheel=joint(o,x,radius,z*(car?1.12:.67)),t=car?.105:motor?.084:.028
+  const wheel=joint(o,x,radius,z*(car?1.12:.67)),t=car?.105:.026
   wheels.push(wheel)
-  add(wheel,new T.TorusGeometry(radius-t,t,8,24).rotateY(Math.PI/2),rubber,0,0,0)
-  if(car)rod(wheel,chrome,[-.11,0,0],[.11,0,0],.19)
-  rod(wheel,rubber,[-t-.02,0,0],[t+.02,0,0],.064)
-  for(let i=0;i<8;i++){
-   const a=i*Math.PI/4
-   if(car)box(wheel,rubber,Math.sign(x)*.114,.137*Math.cos(a),.137*Math.sin(a),.012,.045,.045)
-   else rod(wheel,chrome,[0,0,0],[0,(radius-t)*Math.cos(a),(radius-t)*Math.sin(a)],motor?.023:.007)
+  add(wheel,new T.TorusGeometry(radius-t,t,10,40).rotateY(Math.PI/2),rubber,0,0,0)
+  if(car){
+   rod(wheel,chrome,[-.11,0,0],[.11,0,0],.19)
+   rod(wheel,rubber,[-t-.02,0,0],[t+.02,0,0],.064)
+   for(let i=0;i<8;i++){
+    const a=i*Math.PI/4
+    box(wheel,rubber,Math.sign(x)*.114,.137*Math.cos(a),.137*Math.sin(a),.012,.045,.045)
+   }
+   continue
+  }
+  // Knobbly tread, aluminium rim, crossed spokes, hub and rotor.
+  for(let i=0;i<48;i++){
+   const a=i*Math.PI/24
+   box(wheel,rubber,(i%2?1:-1)*.012,.348*Math.cos(a),.348*Math.sin(a),.017,.007,.016,a)
+  }
+  add(wheel,new T.TorusGeometry(.296,.0105,8,40).scale(1,1,1.25).rotateY(Math.PI/2),0x2a2e33,0,0,0)
+  rod(wheel,chrome,[-.048,0,0],[.048,0,0],.0155);rod(wheel,0x2a2e33,[-.062,0,0],[.062,0,0],.0085)
+  add(wheel,new T.TorusGeometry(.071,.0085,4,28).scale(1,1,.18).rotateY(Math.PI/2),chrome,-.04,0,0)
+  for(let i=0;i<24;i++){
+   const a=i*Math.PI/12,b=a+(i%4<2?.42:-.42),side=i%2?.03:-.03
+   add(wheel,rodless([side,.021*Math.cos(b),.021*Math.sin(b)],[0,.289*Math.cos(a),.289*Math.sin(a)],.0014),chrome,0,0,0)
   }
  }
  if(!car){
-  const h=walk?.91:seat[0],z=walk?0:seat[1]
+  const h=walk?.91:seat[0],z=walk?0:seat[1],lean=walk?0:1
   const jackets=[0x28726d,0xbf4233,0x345587,0xefab37,0x84426b,0x547d49]
-  const jacket=walk?jackets[(visitor??0)%jackets.length]:coat
-  oval(o,jacket,0,h+.31,z-(walk?0:.14),.226,.39,.155)
-  oval(o,skin,0,h+.741,z-(walk?0:.27),.122,.158,.134)
-  if(!rig)oval(o,walk?0x48322a:ivory,0,h+.81,z-(walk?-.02:.255),.15,.122,.16)
-  if(rig){
-   const helmet=motor?0xf6cc42:0x3b7b96
-   oval(o,helmet,0,h+.792,z-.28,.163,.158,.185)
-   oval(o,rubber,0,h+.751,z-.39,.146,.076,.084)
-   box(o,0x232d39,0,h+.7,z-.262,.246,.12,.175)
-   for(const side of [-1,1]){
-    rod(o,denim,[side*.115,h,z],[side*.102,h+.172,z-.07],.099,.108)
-    rod(o,rubber,[side*.13,h+.735,z-.292],[side*.085,h+.65,z-.385],.012)
-   }
-   oval(o,denim,0,h+.069,z-.032,.208,.132,.16)
-   box(o,rubber,0,h+.762,z-.429,.252,.073,.046)
-   if(motor){
-    box(o,helmet,0,h+.859,z-.463,.264,.027,.15,.19)
-    box(o,helmet,0,h+.66,z-.401,.198,.098,.118,-.35)
-    box(o,rubber,0,h+.66,z-.455,.09,.045,.019)
-    for(const side of [-1,1]){
-     oval(o,rubber,.157*side,h+.748,z-.266,.014,.035,.036)
-     box(o,0xf1b932,.207*side,h+.437,z-.225,.099,.141,.152,-.29)
-    }
-   }
+  const jacket=walk?jackets[(visitor??0)%jackets.length]:0x1f6f9c
+  const body=figure(k),cloth=walk?0x4d5663:0x191c21
+  // Torso follows the back from the pelvis to the collar.
+  const trunk=[[-.07,.03,.12,.092],[.03,.02,.158,.118],[.15,-.02,.148,.105],[.29,-.095,.17,.12],[.42,-.165,.192,.116],[.5,-.21,.165,.09],[.552,-.232,.085,.068],[.575,-.24,.066,.064]]
+  body.dyed(o,(x,y,zz)=>{
+   const v=y-h-(walk?0:.42*(zz-z+.1))
+   if(v<.02)return cloth
+   if(walk)return Math.abs(x)<.006&&zz<z?0x23272c:v<.05?0x23272c:jacket
+   // Jersey with a pale chest band and a front zip.
+   return Math.abs(x)<.005&&zz<z-.1?0x14181d:v>.26&&v<.34?0xf0ede4:v>.34&&v<.37?0xe2622b:jacket
+  },trunk.map(([y,q,w,d])=>[0,h+y,z+q*lean,w,d]),walk?24:36,walk?4:12)
+  const face=[0,h+.735,z-.285*lean-(walk?.005:0)]
+  body.neck(o,[0,h+.55,z-.232*lean],[0,h+.655,z-.262*lean])
+  body.head(o,...face,{glasses:!walk,bare:walk,hair:walk?[0x35241a,0x5d3c22,0x1d1815][(visitor??0)%3]:0x35241a})
+  if(!walk)body.bikeHelmet(o,...face,0xf2f1ec,0xe2622b)
+  if(walk){
+   // Day pack with a lid, side pockets and padded shoulder straps.
+   const {loft,tube}=body
+   loft(o,0x2f4a66,[[0,h+.08,z+.2,.12,.05],[0,h+.13,z+.21,.148,.088],[0,h+.34,z+.21,.145,.09],[0,h+.48,z+.185,.125,.07],[0,h+.52,z+.17,.06,.03]],24,4)
+   loft(o,0x3d5f80,[[0,h+.13,z+.29,.09,.02],[0,h+.17,z+.3,.108,.034],[0,h+.29,z+.3,.105,.03],[0,h+.32,z+.29,.08,.012]],18,3)
+   for(const s of [-1,1])tube(o,0x22303f,[[s*.1,h+.5,z+.13],[s*.115,h+.525,z+.01],[s*.12,h+.42,z-.112],[s*.135,h+.24,z-.09],[s*.15,h+.15,z+.09]],.0165,18,6)
   }
-  box(o,denim,0,h+.34,z+.09,.3,.43,.17,walk?0:-.34)
-  box(o,0x53769a,0,h+.29,z+.185,.266,.216,.063,walk?0:-.34)
-  box(o,ivory,0,h+.32,z+.225,.19,.021,.015,walk?0:-.34)
   for(const s of [-1,1]){
-   const hip=joint(o,.115*s,h,z),knee=joint(hip,0,-.437,0)
+   const hip=joint(o,(walk?.092:.1)*s,h,z),knee=joint(hip,0,-.437,0)
    legs.push({hip,knee,s})
-   rod(hip,denim,[0,0,0],[0,-.44,0],.099,.074)
-   rod(knee,denim,[0,0,0],[0,-.39,0],.075,.052)
-   box(knee,rubber,0,-.408,-.056,.139,.108,.247)
-   const arm=joint(o,s*.205,h+.52,z-(walk?0:.23))
+   body.thigh(hip,cloth,.437,{short:!walk})
+   body.calf(knee,cloth,.39,{short:!walk})
+   body.shoe(knee,-.408,-.03,walk?{colour:0x5a4230,sole:0x2a2521}:{colour:0x22262b,sole:0xe2622b})
+   const root=[s*.178,h+(walk?.475:.46),z-.19*lean]
+   const arm=joint(o,...root)
    arms.push(arm)
-   const elbow=[s*.088,-.31,walk?0:-.08]
-   const hand=walk?[s*.108,-.58,-.095]:[s*(grip[0]-.205),grip[1]-h-.52,grip[2]-z+.23]
-   rod(arm,walk?jacket:coat,[0,0,0],elbow,.083,.061);rod(arm,walk?jacket:coat,elbow,hand,.062,.047)
-   oval(arm,rig?rubber:skin,...hand,.061,.079,.055)
-   if(rig)box(knee,rubber,0,-.345,-.03,.149,.145,.143)
+   if(walk)body.arm(arm,[0,0,0],[s*.052,-.27,.012],[s*.062,-.52,-.055],jacket,{grip:false})
+   else{
+    const hand=[s*grip[0]-root[0],grip[1]-root[1]+.016,grip[2]-root[2]+.012]
+    body.arm(arm,[0,0,0],[hand[0]*.62+s*.055,hand[1]*.5-.085,hand[2]*.46],hand,jacket,{long:false,glove:0x202429})
+   }
   }
  }
  return (dt,turn,phase,climb,travel)=>{
@@ -199,6 +228,7 @@ function street(k,id,geometry,visitor){
    rig.fork.rotation.y=turn*.22
    for(const {joint,r} of rig.wheels)joint.rotation.x-=travel/r
   }
+  if(k.crank)k.crank.rotation.x=-phase
   for(const w of wheels){
    w.rotation.order='YXZ';w.rotation.x-=travel/radius
    if(w.position.z<0)w.rotation.y=turn*.36
@@ -219,37 +249,10 @@ function street(k,id,geometry,visitor){
   })
  }
 }
-function quadcopter({root:o,joint,box,oval,rod}){
- const props=[]
- box(o,chrome,0,0,0,.32,.14,.46)
- box(o,rubber,0,.076,.036,.26,.055,.32)
- box(o,0xff8826,0,.106,.08,.23,.012,.08)
- for(const x of [-1,1])for(const z of [-1,1]){
-  const a=x*.36,b=z*.31
-  rod(o,chrome,[x*.1,0,z*.13],[a,.02,b],.054,.031)
-  rod(o,rubber,[a,-.04,b],[a,.09,b],.049)
-  oval(o,z>0?red:0x43fdb4,a,-.048,b,.038,.015,.038)
-  const p=joint(o,a,.1,b)
-  box(p,rubber,0,0,0,.48,.012,.039)
-  for(const s of [-1,1])box(p,ivory,.214*s,.001,0,.025,.014,.04)
-  oval(p,chrome,0,.012,0,.029,.022,.029)
-  props.push([p,x*z])
-  rod(o,rubber,[x*.11,-.03,z*.14],[x*.16,-.19,z*.16],.013)
- }
- for(const s of [-1,1])rod(o,rubber,[s*.16,-.19,-.22],[s*.16,-.19,.22],.017)
- const camera=joint(o,0,-.091,-.19)
- box(camera,rubber,0,-.019,0,.126,.092,.114)
- rod(camera,chrome,[0,-.018,-.054],[0,-.018,-.078],.045)
- oval(camera,glass,0,-.018,-.08,.035,.035,.008)
- return dt=>{
-  for(const [p,sign] of props)p.rotation.y+=sign*dt*71
-  camera.rotation.x=-o.rotation.x*.8
- }
-}
-
 export function traveller(id,geometry,visitor){
  const k=kit(),animate=id==='atv'||id==='moto'&&!geometry?atv(k,id==='moto'):id==='horse'?steed(k,geometry):animals[id]?mammal(k,id):id==='woodpecker'?woodpecker(k):id==='quad'?quadcopter(k):id==='drone'?ka62(k):id==='plane'?su27(k):street(k,id,geometry,visitor)
  const result={body:k.finish(),animate,paint:k.paint}
+ animate?.afterBake?.()
  if(id==='moto'){
   const front=new T.Mesh(new T.PlaneGeometry(.137,.047),new T.MeshBasicMaterial({color:0xfff5d8}))
   front.position.set(0,-.205,-.312)

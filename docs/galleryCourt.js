@@ -100,57 +100,6 @@ export function galleryCourt(art,height){
  }
  art.identify(null)
  art.level('land',520)
- const brown='#794d34',sand='#d6b58a',iron='#30363a'
- const entrance=art.place(-237,height(-239,-8),53)
- // Three glazed doors, brass pulls and a semicircular fanlight.
- for(const x of [-4,0,4]){
-  const f=entrance.frame(x,0,.32)
-  for(const u of [-1.47,1.47]){
-   f.box(u,2.95,0,.11,3.9,.12,'#805a39')
-   f.box(u,1.12,0,.23,.13,.31,'#ecd8b8')
-  }
-  for(const u of [-.69,.69]){
-   f.box(u,1.97,.09,1.29,1.57,.08,'#684733')
-   f.box(u,2.02,.14,1.06,1.19,.058,'#925d3a')
-   f.box(u,2.07,.187,.85,1.04,.048,'#795037')
-   f.rod(u-.42,2.54,.212,u+.42,1.58,.212,.04,'#b18155')
-   f.rod(u-.42,1.58,.212,u+.42,2.54,.212,.04,'#b18155')
-  }
- }
- // Timber transoms, arch tracery and handles on the three recessed doors.
- for(const x of [-4,0,4]){
-  const f=entrance.frame(x,0,.26)
-  for(const u of [-1.42,-.71,0,.71,1.42])f.box(u,3.12,0,.083,4.39,.095,brown)
-  for(const y of [1.09,4.22,5.24])f.box(0,y,.02,2.96,.108,.105,brown)
-  for(const s of [-1,1]){
-   f.box(s*.15,2.13,.146,.052,.53,.064,'#bc985a')
-   for(let j=0;j<9;j++){
-    const p=t=>[s*1.45*(1-t**1.65),5.31+1.6*t,.02]
-    f.rod(...p(j/9),...p((j+1)/9),.089,brown)
-   }
-  }
- }
- for(const side of [-1,1]){
-  const f=entrance.frame(side*12,0,-5.04)
-  for(const x of [-3,0,3]){
-   for(const u of [-.96,-.46,0,.46,.96])f.box(x+u,2.94,0,.073,3.4,.13,brown)
-   for(const y of [1.31,3.46,4.55])f.box(x,y,0,2.01,.1,.14,brown)
-   for(let j=0;j<12;j++){
-    const arc=t=>[x+.97*cos(t),4.51+.71*sin(t),.04]
-    f.rod(...arc(PI*j/12),...arc(PI*(j+1)/12),.12,brown)
-   }
-  }
-  for(const u of [-4.78,4.78]){
-   f.box(u,2.59,.15,.54,6.59,.64,sand)
-   f.box(u,5.91,.13,.75,.25,.81,'#f1dbb8')
-   f.part('pyr',u,6.57,.13,.68,1.13,.69,'#897560')
-  }
- }
- for(let i=-17;i<=17;i++){
-  entrance.box(i*.35,8.77,.11,.039,1.09,.045,iron)
-  if(i%4===0)entrance.part('spire',i*.35,9.43,.11,.13,.33,.13,iron)
- }
- for(const y of [8.34,8.99,9.24])entrance.box(0,y,.1,12.13,.052,.072,iron)
  function tree(x,z,scale){
   const f=art.place(x,height(x,z),z,0,scale)
   f.cyl(0,2.48,0,.45,5.68,'#66503a')

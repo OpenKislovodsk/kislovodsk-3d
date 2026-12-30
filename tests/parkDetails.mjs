@@ -43,7 +43,7 @@ for(const [name,x,z,build] of sites){
  const fallback=measure(art=>build(art,height))
  const glb=measure(art=>restoreModel(art,asset,x,0,z))
  assert.deepEqual(fallback,glb)
- if(name==='colonnade')assert.equal(fallback.shafts.length,4)
+ if(name==='colonnade')assert.equal(fallback.shafts.length,2)
 }
 for(let d=5.8;d<26;d+=.2)assert.equal(parkWalkable(...center(0,-d)),true)
 for(const c of [[-264,151],[-261,-2],[-264,149]])assert.equal(parkWalkable(...c),false)

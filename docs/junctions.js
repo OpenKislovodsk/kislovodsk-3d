@@ -1,6 +1,6 @@
-import {roadLinks} from './links.js?v=572'
-import {roadPose} from './vehicles.js?v=376'
-import {meetsVehicle,vehicleOverlap,vehicleContact} from './walkTraffic.js?v=369'
+import {roadLinks} from './links.js?v=2129'
+import {roadPose} from './vehicles.js?v=2129'
+import {meetsVehicle,vehicleOverlap,vehicleContact} from './walkTraffic.js?v=2129'
 // Signals here represent a simulated traffic plan, not surveyed light positions.
 const {min,max,hypot,abs,round,sqrt,floor,atan2}=Math
 const red=0,amber=1,green=2
@@ -363,8 +363,8 @@ export function trafficPlan(routes,rows=[],ground,makeTour){
  }
  const stops=routes.flatMap(r=>r.controls.flat())
  const lanes=new Map(),next={}
- let last,serial=0,walker
- const probe={},rear={}
+ let last,serial=0,walker,viewer
+ const probe={},rear={},arrival={}
  function walkerBlocks(p){
   if(!walker)return false
   if(walker.half)return vehicleContact(walker,p,ground)
@@ -426,8 +426,8 @@ export function trafficPlan(routes,rows=[],ground,makeTour){
   }
  }
  const transfers=[],waitingDrivers=[]
- function continuation(c){
-  const next=link(c,c.excursion)
+ function continuation(c,onward=c.excursion){
+  const next=link(c,onward)
   if(!next||blockedLinks.has(next))return null
   if(next.lateral!=null){
    // The receiving lane must be free before this car changes queues.
@@ -448,6 +448,21 @@ export function trafficPlan(routes,rows=[],ground,makeTour){
   c.link=continuation(c)
   if(c.link)c.destination=false
   else c.end=oldEnd
+ }
+ function driveOn(c){
+  const path=routes[c.seed-1].paths?.[+c.reverse]
+  if(!path)return
+  const oldEnd=c.end
+  c.end=c.len+path.extra
+  c.link=continuation(c,true)
+  if(c.link)c.destination=false
+  else c.end=oldEnd
+ }
+ // Close by, or ahead of the camera as far as a car can be made out.
+ function inView(p){
+  if(!viewer)return false
+  const u=p.x-viewer.x,v=p.z-viewer.z,d=hypot(u,v)
+  return d<viewer.near||d<viewer.far&&u*viewer.dx+v*viewer.dz>d*.35
  }
  function bind(c,t){
    const route=routes[c.seed-1]
@@ -589,8 +604,8 @@ export function trafficPlan(routes,rows=[],ground,makeTour){
   c.wheelTravel=(c.wheelTravel??0)+distance
   return true
  }
- function advance(fleet,t,player){
-  walker=player
+ function advance(fleet,t,player,view){
+  walker=player;viewer=view
   waitingDrivers.length=0
   let waitingDriver=null,waitingDistance=Infinity
   const dt=last===undefined?0:min(.15,max(0,t-last))
@@ -604,6 +619,8 @@ export function trafficPlan(routes,rows=[],ground,makeTour){
    if(!c.active){
     if(!c.to||c.retry>serial||c.restartAt>t)continue
     c.retry=serial+6
+    // Never let a car materialise where the viewer is looking.
+    if(!c.tour&&inView(locate(c,c.entry,arrival)))continue
     const gate=c.stops[0]
     if(gate?.s===0){
      const j=gate.junction
@@ -620,6 +637,13 @@ export function trafficPlan(routes,rows=[],ground,makeTour){
     c.queue.push(c)
    }
    if(c.pose.ridden)extendRide(c)
+   else if(!c.link&&!c.tour&&c.to&&c.end-c.travel<45){
+    // The trip would end in plain sight. Drive on to the next street, or wait
+    // at the kerb until nobody is looking.
+    const seen=inView(c.pose)
+    if(seen&&!c.held)driveOn(c)
+    c.held=seen&&!c.link
+   }else c.held=false
    if(c.pose.ridden)c.pose.street=c.tour?c.tour.segments.find(g=>g.end>=c.travel)?.street:routes[c.seed-1].name
    const list=c.stops
    while(c.next<list.length&&list[c.next].s+list[c.next].gap+c.required/2<c.travel)c.next++
@@ -692,7 +716,10 @@ export function trafficPlan(routes,rows=[],ground,makeTour){
      // Hold at the last legal destination until the rider steps off.
      room=min(room,max(0,c.end-c.travel-.05))
      c.pose.atEnd=c.end-c.travel<.1
-    }else c.pose.atEnd=false
+    }else{
+     c.pose.atEnd=false
+     if(c.held)room=min(room,max(0,c.end-c.travel-.05))
+    }
     room=min(room,playerRoom)
     const target=room<.0001?0:min(free,sqrt(6*room))
     const v=min(target,c.velocity+dt*3.2)
@@ -712,7 +739,7 @@ export function trafficPlan(routes,rows=[],ground,makeTour){
     }else if(leaving||c.travel+c.step>=c.end){
      release(c,Infinity);c.zone=0
      grid.remove(c.pose)
-     c.excursion=false
+     c.excursion=c.held=false
      c.active=c.pose.active=false;c.priority=0;c.ticket=null;c.next=0;c.wait=0;c.velocity=0;c.travel=c.entry
      if(c.tour){
       c.platform=0;c.departAt=null;c.restartAt=t+12

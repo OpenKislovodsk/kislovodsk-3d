@@ -1,6 +1,6 @@
 // The clock, inspection pavilion and the entrance to the pedestrian
 // underpass are on different levels. All dimensions below are local metres.
-import {apronCoordinates,landing,stepsAngle,stepsCount,stepsRise,stepsRun} from './vokzalnaya.js?v=21121'
+import {apronCoordinates,landing,stepsAngle,stepsCount,stepsRise,stepsRun} from './vokzalnaya.js?v=21130'
 const {cos,sin,abs,PI,floor,min,max}=Math
 const limestone='#d7c8b2',edging='#ebe0c9',ash='#a39381',iron='#4d504d',steel='#999d97',ochre='#f6cc4b'
 const underpassAngle=-.62

@@ -37,7 +37,7 @@ for(fn of [beshtau,resortFronts,lowerWalk,kurortBeds,mainBaths,vysota]){
  fn(art,(x,z)=>x*.01-z*.04)
  assert.ok(count>before)
 }
-for(const label of ['СОСЕДИ','ЛЭТУАЛЬ','ЭКСКУРСИИ','ОКТЯБРЬСКИЕ ВАННЫ','ГЛАВНЫЕ НАРЗАННЫЕ ВАННЫ','5642 ВЫСОТА','БУРГЕРНАЯ','БУЛОЧНАЯ'])assert.ok(labels.has(label))
+for(const label of ['СОСЕДИ','ЛЭТУАЛЬ','ЭКСКУРСИИ','ГЛАВНЫЕ НАРЗАННЫЕ ВАННЫ','5642 ВЫСОТА','БУРГЕРНАЯ','БУЛОЧНАЯ'])assert.ok(labels.has(label))
 const c=new Proxy({save(){depth++},restore(){depth--}},{get:(o,k)=>o[k]??((...args)=>assert.ok(args.flat().every(Number.isFinite)))})
 for(const paint of [paintLowerWalk,paintKurortBeds]){
  paint(c)

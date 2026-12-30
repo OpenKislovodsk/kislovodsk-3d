@@ -1,4 +1,4 @@
-import {mountainRoutes} from './jily.js?v=35'
+import {mountainRoutes} from './jily.js?v=37'
 import {lookout} from './gum-road.js?v=2'
 import {decodeTrack,encodeTrack} from './tour-track.js?v=1'
 

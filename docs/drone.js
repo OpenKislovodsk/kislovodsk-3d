@@ -1,8 +1,8 @@
-import {controlFlight,enterFlight,top} from './flight-control.js?v=5'
+import {controlFlight,enterFlight,top} from './flight-control.js?v=2113'
 import {resortWest,resortEast,resortNorth,resortSouth} from './resort-roads.js?v=4'
 import {maraWest,maraNorth,maraSouth} from './mara.js?v=7'
 import {airportWest,airportEast,airportNorth} from './airport.js?v=7'
-import {south,west,plateauWest,labWest,labNorth,labSouth,gumWest,gumNorth,gumSouth} from './jily.js?v=35'
+import {south,west,plateauWest,labWest,labNorth,labSouth,gumWest,gumNorth,gumSouth} from './jily.js?v=37'
 import {elbrusAir} from './elbrus-places.js?v=4'
 const {max,min,sin,cos,PI}=Math
 const clamp=(v,a,b)=>max(a,min(v,b))

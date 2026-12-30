@@ -1,7 +1,7 @@
 // MAYRVEDA, Дзержинского, 24А. Контур 2755 и дороги вокруг корпуса.
 // Террасы и вход https://mayrveda.ru/gallery/ и https://mayrveda.ru/contacts/
 // Снимок крыши https://yandex.com/maps/11062/kislovodsk/satellite/?ll=42.728890%2C43.904780&z=19
-import {terrainSurface} from './clearance.js?v=116'
+import {terrainSurface} from './clearance.js?v=2125'
 
 const {PI,abs,cos,sin,min,max}=Math
 const angle=-1.05,co=cos(angle),si=sin(angle)

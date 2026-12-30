@@ -2,7 +2,7 @@ import {canopyGeometry,canopyMaterial} from './canopy.js?v=504'
 import {parkShrub,gardenMaterial} from './garden-crowns.js?v=8'
 import {parterre,beds as flowerBeds,parterreRadius} from './parterre.js?v=2'
 import {bladeMaterial} from './grass-blades.js?v=2'
-import {lawnGeometry} from './city-grass.js?v=1'
+import {lawnGeometry} from './city-grass.js?v=2125'
 import {reliefNoise} from './relief-noise.js?v=206'
 import * as T from './three.module.min.js'
 // Match the cut in both terrain meshes to the courtyard foundation.

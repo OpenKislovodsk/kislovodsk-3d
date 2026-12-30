@@ -3,7 +3,7 @@
 // План территории — https://www.krugozor.su/3d_plan.html
 // Клумбы, козырьки и входные площадки — https://www.krugozor.su/gallery.html
 // Павильон — https://www.krugozor.su/byvet.html
-import {terrainSurface} from './clearance.js?v=116'
+import {terrainSurface} from './clearance.js?v=2125'
 const {PI,sin,cos}=Math
 const cream='#f6dfb2',frame='#fffaeb',red='#b4644e',roof='#545a5f',pane='#385364',iron='#434045',gold='#dcb264'
 // Террасы между корпусами, без переноса отметок на улицу Клары Цеткин.
@@ -95,19 +95,17 @@ export function krugozor(s,height){
     window(b.frame(0,1.41,0),2.21,1.96,(j+2*i)%3!==0)
     if(i){
      b.box(0,0,.61,3.45,.19,1.66,cream)
-     b.box(0,.55,1.34,3.36,.83,.12,'#957970')
-     b.box(0,1.04,1.35,3.45,.089,.19,frame)
-     for(const dx of [-1.59,0,1.59])b.box(dx,.56,1.41,.086,.94,.09,frame)
-     // Thick folded triangles repeat across the visible balcony parapets.
-     for(let t=0;t<4;t++){
-      const dx=(t-1.5)*.82
-      b.box(dx,.38,1.43,.56,.56,.15,'#d9ac76',0,PI/4)
-      b.box(dx,.38,1.51,.44,.44,.088,t%2?'#e8c98a':'#f2d79b',0,PI/4)
-      b.rod(dx-.4,.2,1.57,dx,.58,1.57,.052,cream)
-      b.rod(dx+.4,.2,1.57,dx,.58,1.57,.052,cream)
+     b.box(0,.55,1.34,3.4,.98,.12,'#6d3b40')
+     b.box(0,1.14,1.38,3.45,.07,.16,frame)
+     for(const dx of [-1.68,0,1.68])b.box(dx,.6,1.44,.07,1.08,.07,'#8f8a86')
+     // Faceted pyramids of cast panels: each face catches the light apart.
+     for(let t=0;t<3;t++){
+      const dx=(t-1)*1.13
+      b.part('pyr',dx,.36,1.58,1.09,.36,.72,t%2?'#e9d6a4':'#dcc590',0,0,0,PI/2)
+      b.box(dx-.565,.36,1.42,.05,.72,.05,'#5d4a3c')
      }
-     b.box(0,.12,1.42,3.46,.18,.19,'#f3c381')
-     b.box(0,.78,1.47,3.46,.09,.11,'#be9071')
+     b.box(0,.86,1.42,3.4,.22,.08,'#7d434a')
+     b.box(0,-.02,1.42,3.46,.1,.19,'#e8cfa0')
      if(k===1){
       b.box(0,1.54,.94,.047,1.09,.047,iron)
       b.rod(0,1.56,.94,0,1.1,1.42,.048,iron)
@@ -147,7 +145,12 @@ export function krugozor(s,height){
   q.box(0,0,0,1.31,.41,.31,'#4e3026')
   q.box(0,.26,0,1.31,.086,.44,'#9e7552')
  }
- entry.box(0,4.57,2.53,13.26,.17,5.93,gold)
+ // Dark red barrel canopy on lattice trusses.
+ for(let i=0;i<14;i++){
+  const a=(i+.5)/14*2-1,y=4.62+1.15*(1-a*a)
+  entry.box(a*6.5,y,2.7,.96,.12,6.3,'#6b2f2c',0,-Math.atan(2.3*a/6.5))
+  for(const z of [-.2,5.75])entry.rod(a*6.5,4.45,z,(i%2?a+.07:a-.07)*6.5,y,z,.07,'#7a3a34')
+ }
  for(const x of [-5.9,-3.9,-1.9,1.9,3.9,5.9]){
   entry.box(x,3.94,5.06,.17,.09,.23,'#f6edb4',0,0,1)
   entry.rod(x,4.2,5.33,x,3.62,5.33,.028,iron)
@@ -179,15 +182,20 @@ export function krugozor(s,height){
  for(let i=0;i<4;i++){
   const q=hall.frame(0,0,0,i*PI/2)
   for(let j=-4;j<=4;j++)for(let a=0;a<3;a++)
-   window(q.frame(j*3.14,2.22+3.69*a,14.9),2.47,2.68,i%2)
+   window(q.frame(j*3.14,2.22+3.69*a,14.9),2.47,2.3,i%2)
+  // Bronze lattice bands run between the ribbons of the dining pavilion.
+  for(const y of [3.98,7.68,11.2]){
+   q.box(0,y,14.95,29.6,.98,.5,'#4c3529')
+   for(let j=-9;j<9;j++)for(const t of [-1,1])q.rod((j+.5)*1.62-t*.7,y-.42,15.25,(j+.5)*1.62+t*.7,y+.42,15.25,.1,'#c9a877')
+  }
  }
  // Western block on the hillside, with a glazed loggia and round stair windows.
  const w=s.place(584,height(584,-759),-759,-.64)
  for(const [x,z,W,D,h] of [[-15,-5.6,24.5,29.3,17.61],[-1,-4,11.5,16,16.8],[13,9,18.5,28,17.61]]){
   const b=w.frame(x,0,z)
-  body(b,W,D,h,'#eedab5')
+  body(b,W,D,h,'#f4ead6')
   for(let i=0;i<4;i++){
-   if(i===1&&x<15||i===3&&x>0)continue
+   if(i===1&&x<0)continue
    const length=i%2?D:W,depth=i%2?W:D,n=Math.floor(length/3.4)
    const side=b.frame(0,0,0,-i*PI/2).frame(0,0,depth/2)
    for(let j=0;j<n;j++)for(let a=0;a<5;a++){

@@ -1,5 +1,5 @@
 import {bench,lamp,paintAlleys} from './kurortNorth.js?v=6'
-import {terrainSurface} from './clearance.js?v=115'
+import {terrainSurface} from './clearance.js?v=2125'
 // Ось продолжает верхнюю аллею. n растёт на север, w — на восток от оси.
 const {PI,cos,sin,abs,hypot,atan2}=Math
 const angle=-PI/2-.04

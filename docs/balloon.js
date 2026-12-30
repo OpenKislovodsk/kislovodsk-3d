@@ -1,4 +1,5 @@
 import * as T from './three.module.min.js'
+import {figure} from './person.js?v=1'
 
 // The basket floor is the origin, the passenger faces -Z. Each moving part
 // has a single vertex-coloured mesh, including all the individual strands.
@@ -169,29 +170,30 @@ function basket({add,box,rod,oval}){
  }
 }
 
-function pilot({oval,rod,box}){
- const jacket=0xa73227,skin=0xd39b72,hair=0x392c26
- const x=-.49
- oval(x,1.17,0,.216,.315,.145,jacket)
- oval(x,1.48,0,.116,.112,.118,0xeeb450)
- oval(x,1.64,-.03,.121,.168,.134,skin)
- oval(x,1.731,-.015,.135,.101,.145,hair)
- oval(x,1.758,-.034,.14,.084,.149,0x24415b)
- box(x,1.718,-.162,.266,.018,.174,0x24415b)
- for(const side of [-1,1]){
-  const a=x+side*.178
-  rod([a,1.39,0],[a+.034,1.201,-.173],.079,jacket,9,.059)
-  const hand=side<0?[x-.184,1.14,-.588]:[x+.134,1.63,-.135]
-  rod([a+.034,1.201,-.173],hand,.059,jacket,9,.046)
-  oval(...hand,.055,.059,.059,dark)
-  oval(x+side*.056,1.653,-.15,.058,.034,.018,dark)
-  oval(x+side*.056,1.653,-.166,.045,.024,.007,0x4f6e82)
-  rod([x+side*.097,1.659,-.14],[x+side*.116,1.65,-.034],.008,dark)
- }
- rod([x-.118,1.655,-.13],[x+.118,1.655,-.13],.008,dark)
- oval(x,1.608,-.158,.019,.027,.019,skin)
- rod([x-.031,1.568,-.142],[x+.031,1.568,-.142],.004,hair)
- box(x+.04,1.413,.144,.083,.192,.025,0xeeb450)
+function pilot({add,rod}){
+ const jacket=0xa73227,x=-.49
+ // The shared figure adds parts to a parent; this batch has only one mesh.
+ const body=figure({
+  add(_,g,color,u,v,w,turn){if(turn)g.applyQuaternion(turn);add(g.translate(u,v,w),color)},
+  rod(_,color,a,b,r,end=r){rod(a,b,r,color,12,end)},
+  oval(_,color,u,v,w,a,b,c){add(new T.SphereGeometry(1,14,10).scale(a,b,c).translate(u,v,w),color)}
+ })
+ const {loft,tube,bead}=body
+ loft(null,0x39414b,[[x,.86,.01,.13,.1],[x,1.0,.01,.158,.12],[x,1.05,.01,.15,.11]],24,3)
+ loft(null,jacket,[[x,.95,.012,.168,.13],[x,1.06,.004,.166,.126],[x,1.2,0,.176,.128],[x,1.34,-.004,.196,.126],
+  [x,1.42,0,.172,.1],[x,1.468,-.004,.09,.074],[x,1.51,-.008,.078,.074]],30,5)
+ rod([x,1.0,-.128],[x,1.46,-.082],.006,0xeeb450)
+ for(const y of [1.12,1.27])for(const s of [-1,1])tube(null,0x7c241c,[[x+s*.05,y,-.124],[x+s*.1,y+.01,-.112],[x+s*.14,y+.03,-.085]],.004,8,5)
+ // Knitted scarf, cap and dark glasses.
+ loft(null,0xeeb450,[[x,1.462,-.008,.094,.088],[x,1.5,-.012,.1,.096],[x,1.535,-.014,.082,.08]],24,4)
+ body.neck(null,[x,1.49,-.008],[x,1.58,-.02])
+ body.head(null,x,1.652,-.03,{glasses:true})
+ loft(null,0x24415b,[[x,1.69,-.02,.086,.108],[x,1.735,-.018,.09,.11],[x,1.775,-.014,.074,.09],[x,1.795,-.012,.02,.03]],26,4)
+ loft(null,0x1b3145,[[x-.076,1.692,-.1,.004,.014],[x,1.702,-.165,.006,.042],[x+.076,1.692,-.1,.004,.014]],10,6)
+ bead(null,0x24415b,x,1.8,-.012,.011,.008,.011)
+ const options={glove:dark}
+ body.arm(null,[x-.182,1.385,0],[x-.236,1.16,-.2],[x-.184,1.145,-.52],jacket,options)
+ body.arm(null,[x+.182,1.385,0],[x+.29,1.39,-.24],[x+.2,1.63,-.2],jacket,options)
 }
 
 export function balloon(){

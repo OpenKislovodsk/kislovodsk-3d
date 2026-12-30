@@ -12,7 +12,7 @@ const label=key=>captions[key][{ru:0,en:1,zh:2,tr:3}[language]]
 const clamp=(value,low,high)=>Math.max(low,Math.min(high,value))
 
 // Speed is in m/s. A released pedal coasts, and braking always stops at zero.
-import {pedalSpeed} from './accelerator.js?v=21117'
+import {pedalSpeed} from './accelerator.js?v=21130'
 export {pedalSpeed}
 
 export function touchDrive({panel,view,move,start,refresh,horn,cabin}){
@@ -94,6 +94,8 @@ export function touchDrive({panel,view,move,start,refresh,horn,cabin}){
    toggle(false)
    panel.hidden=!visible
    document.body.classList.toggle('touchDriving',visible)
+   // The unfolded menu would cover the radio and the small map.
+   if(visible&&document.querySelector('#tools')?.classList.contains('wide'))document.querySelector('#wide').click()
   },
   stop,
   display(inside){

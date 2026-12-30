@@ -114,6 +114,8 @@ addLabels(`
 Подъезд к плато Бермамыт|Bermamyt Plateau approach|别尔马梅特高原入口|Bermamıt Platosu girişi
 Плато Бермамыт|Bermamyt Plateau|别尔马梅特高原|Bermamıt Platosu
 Обзорный мостик · Бермамыт|Bermamyt viewing deck|别尔马梅特观景台|Bermamıt seyir terası
+Скальный обрыв · Бермамыт|Bermamyt cliff|别尔马梅特悬崖|Bermamıt uçurumu
+Вид на Кисловодск · Бермамыт|Kislovodsk from Bermamyt|从别尔马梅特眺望基斯洛沃茨克|Bermamıt’tan Kislovodsk manzarası
 Амфитеатр · Бермамыт|Bermamyt Amphitheatre|别尔马梅特天然剧场|Bermamıt Amfitiyatrosu
 Скалы Монахи|Monks Rocks|僧侣岩|Keşiş Kayalıkları
 Малый Бермамыт|Little Bermamyt|小别尔马梅特|Küçük Bermamıt

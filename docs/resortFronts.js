@@ -49,6 +49,24 @@ function cafe(art,height,north){
  p.cyl(0,3,0,12.3,9.4,cream)
  p.cyl(0,7.61,0,14.55,.46,white)
  p.cyl(0,7.89,0,14.05,.15,'#867a68')
+ // Standing-seam metal cone with a glazed lantern, and roof plant behind.
+ p.part('spire',0,8.75,0,13.4,1.6,13.4,'#7d8b90')
+ for(let i=0;i<16;i++){
+  const a=i*PI/8
+  p.rod(6.6*Math.cos(a),8.02,6.6*Math.sin(a),.6*Math.cos(a),9.5,.6*Math.sin(a),.09,'#97a4a8')
+ }
+ p.cyl(0,9.6,0,1.7,.7,glass)
+ p.part('spire',0,10.2,0,2.1,.6,2.1,'#7d8b90')
+ for(let i=0;i<7;i++){
+  const u=side*(9+i*4.6)
+  p.box(u,6.45,-8,3.3,.5,5.4,white)
+  p.part('box',u,6.86,-9.3,3.1,.1,2.9,'#6f8894',0,0,1,-.2)
+  p.part('box',u,6.86,-6.7,3.1,.1,2.9,'#6f8894',0,0,1,.2)
+ }
+ for(const u of [side*13.6,side*27.4]){
+  p.box(u,6.6,-13.6,1.8,1.1,1.2,'#c3c6c4')
+  p.cyl(u,7.2,-13.6,.9,.12,'#6b7072')
+ }
  const porch=p.frame(0,0,0,side*PI/4)
  art.level('public',880)
  terrace(porch)

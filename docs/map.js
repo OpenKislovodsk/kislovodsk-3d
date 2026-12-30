@@ -21,12 +21,12 @@ import {yanChannel} from './yanovsky.js?v=2'
 import {streams as khasautStreams,houses as khasautHouses} from './khasaut-data.js?v=2'
 import {registerResortFeatures} from './resort-features.js?v=6'
 import {registerElbrus,drawElbrus,inElbrus} from './elbrus-places.js?v=4'
-import {khasautRoad,khasautStreets,gumRoad,clampMap,road,plateauRoad,plateauPaths,registerJily,honeyRoad} from './jily.js?v=35'
-import {translatePlace} from './place-languages.js?v=26'
+import {khasautRoad,khasautStreets,gumRoad,clampMap,road,plateauRoad,plateauPaths,registerJily,registerBermamytView,honeyRoad} from './jily.js?v=37'
+import {translatePlace} from './place-languages.js?v=28'
 import {houseLabel,localityAt,streetGroups,withLocality,gpsSearch} from './locality.js?v=5'
 import {houseIndex,loadHouseAddresses} from './house-addresses.js?v=7'
 import {prepareBoulevard} from './boulevard-buildings.js?v=1'
-import {t,language,distance} from './language.js?v=12'
+import {t,language,distance} from './language.js?v=280'
 import {northPins} from './industrial.js?v=5'
 import {prepareDistrict,districtPins} from './district-fronts.js?v=9'
 import {sedloDuplicates} from './sedlogorskaya.js?v=2'
@@ -35,7 +35,7 @@ import {registerChurches} from './churches.js?v=5'
 import {loadBuildingCoverage,applyBuildingCoverage} from './building-coverage.js?v=1'
 import {addFlatBlocks} from './city-corrections.js?v=207'
 import {addAtlasBuildings,addGastello} from './atlasBuildings.js?v=4'
-import {busTerminal,terminalView} from './bus-terminal.js?v=2'
+import {busTerminal,terminalView} from './bus-terminal.js?v=2125'
 import {flatResortPins} from './resortViews.js?v=1'
 const displayName=name=>translatePlace(t(name),language)
 const $=q=>document.querySelector(q),canvas=$('canvas'),ctx=canvas.getContext('2d'),mobile=matchMedia('(max-width:980px)')
@@ -475,6 +475,7 @@ Promise.all([...base,loadBuildingCoverage(),loadHouseAddresses()]).then(([raw,p,
  houseSearch=index.search
  for(const [i,name] of addresses.extra.entries())houseNames[raw.b.length+i]=name
  applyBuildingCoverage(raw.b,coverage)
+ registerBermamytView(p)
  places=p;places[6][0]='Плаза СПА';streetsRaw=raw.r;streets=streetGroups(raw.r);data=prepare(raw)
  chosen=6;X=p[6][1];Y=p[6][2];S=mobile.matches?1.8:3.2
  const parts=location.hash.slice(1).split(',')

@@ -1,3 +1,10 @@
+import {flattenBuckets} from './sparse-grid.js?v=2125'
+import {rockMaterial} from './crags.js?v=16'
+import {buildMonks} from './bermamyt-monks.js?v=2'
+import {buildAmphitheatre} from './bermamyt-amphitheatre.js?v=1'
+import {buildRim} from './bermamyt-rim.js?v=2'
+import {buildBermamyt} from './bermamyt.js?v=2129'
+import {reliefNoise} from './relief-noise.js?v=206'
 import {relief} from './ranges.js?v=2110'
 import * as T from './three.module.min.js'
 import {buildValley} from './narzan-valley.js?v=1'
@@ -5,7 +12,7 @@ import {buildObservatory} from './observatory.js?v=1'
 import {buildViewpoint} from './shadzhatmaz.js?v=1'
 import {line,bridges,gravel,channels} from './jily-road.js?v=4'
 import {bermamytLine} from './bermamyt-road.js?v=1'
-import {roadAt,roadGrade,connectApproach,plateauPaths,indexRoad} from './jily.js?v=35'
+import {roadAt,roadGrade,connectApproach,plateauPaths,indexRoad} from './jily.js?v=37'
 
 // The terrain is a triangular network with extra samples on the road and its shoulders.
 export function mountainTerrain(bytes,{x0=-32120,z0=7000,step=.8,right=0,bottom=54000,refine}={}){
@@ -47,6 +54,7 @@ export function mountainTerrain(bytes,{x0=-32120,z0=7000,step=.8,right=0,bottom=
  }
  refine?.(geometry)
  const tiles=new Map()
+ let flat
  const key=(x,z)=>Math.floor(x/250)*512+Math.floor(z/250)
  function surface(x,z,bed=false){
   if(x<x0||x>right||z<z0||z>bottom)return
@@ -64,8 +72,12 @@ export function mountainTerrain(bytes,{x0=-32120,z0=7000,step=.8,right=0,bottom=
      tiles.get(k).push(i)
     }
    }
+   flat=flattenBuckets(tiles)
   }
-  for(const i of tiles.get(key(x,z))||[]){
+  const bucket=tiles.get(key(x,z))
+  if(bucket===undefined)return
+  for(let n=flat.starts[bucket];n<flat.starts[bucket+1];n++){
+   const i=flat.items[n]
    const a=indices[i]*3,b=indices[i+1]*3,c=indices[i+2]*3
    const dx=x-pos[a],dz=z-pos[a+2],bx=pos[b]-pos[a],bz=pos[b+2]-pos[a+2],cx=pos[c]-pos[a],cz=pos[c+2]-pos[a+2]
    const det=bx*cz-bz*cx
@@ -113,55 +125,35 @@ export function roadMesh(points,offsets,colors,shift=gravel,continuous=false,joi
  mesh.name='Дорога на Джилы-Су'
  return mesh
 }
-// The two Monks have different profiles. Keep the weathered ledges
-// continuous around the pillars and sink the bottom ring into the slope.
-function limestone(seed){
- const points=[],colors=[],sides=12
- const profile=[[-.42,.98],[-.08,1],[.12,.94],[.18,1.03],[.24,.99],[.29,.84],
-  [.42,.79],[.46,.93],[.52,.87],[.56,.68],[.67,.62],[.71,.75],[.78,.71],[.84,.53],[.91,.51],[.98,.38]]
- // The smaller pillar has a long, eroded neck and a projecting cap.
- if(seed===1)profile.splice(6,10,[.39,.74],[.46,.77],[.52,.67],[.64,.57],[.76,.45],
-  [.81,.5],[.85,.64],[.9,.62],[.94,.56],[.98,.31])
- if(seed===2)profile.splice(5,11,[.31,.95],[.34,.81],[.5,.82],[.54,.95],[.65,.89],
-  [.73,.81],[.77,.78],[.8,.86],[.89,.78],[.94,.65],[.98,.57])
- const rings=profile.map(([y,r],j)=>Array.from({length:sides},(_,k)=>{
-  const a=2*Math.PI*k/sides+seed*.38
-  const shape=r*(.47+.056*Math.sin(3*a+seed)+.032*Math.cos(5*a+j*.55))
-  const height=y+.022*Math.sin(a*2+seed)+.014*Math.sin(a*3-j*.46)+.038*Math.sin(a+seed+j*.32)
-  return [shape*Math.cos(a)+.09*Math.sin(y*3+seed),height,shape*Math.sin(a)*.82+.06*y]
- }))
- function face(a,b,c,shade){
-  points.push(...a,...b,...c)
-  for(let i=0;i<3;i++)colors.push(shade,shade,shade)
- }
- for(let i=0;i<sides;i++){
-  const k=(i+1)%sides
-  for(let j=1;j<rings.length;j++){
-   const lower=rings[j-1],upper=rings[j]
-   const shade=(profile[j][1]>profile[j-1][1]?.83:1.03)+.09*Math.sin(i*4+j*2+seed)
-   face(lower[i],upper[i],upper[k],shade)
-   face(lower[i],upper[k],lower[k],shade)
-  }
-  face(rings.at(-1)[i],[.09*Math.sin(3+seed),1,.06],rings.at(-1)[k],1.1)
-  face(rings[0][k],[0,-.42,0],rings[0][i],.6)
- }
- const geometry=new T.BufferGeometry()
- geometry.setAttribute('position',new T.Float32BufferAttribute(points,3))
- geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3))
- geometry.computeVertexNormals()
- return geometry
-}
-
 function buildPlateau(road,art,terrain){
+ // Share the highland grain between the track and the footpaths. World
+ // coordinates keep the gravel continuous at the joins between sections.
+ const surface=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
+ surface.onBeforeCompile=shader=>{
+  shader.uniforms.gravelNoise={value:reliefNoise()}
+  shader.vertexShader='varying vec2 gravelXZ;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+   #include <begin_vertex>
+   gravelXZ=position.xz;`)
+  shader.fragmentShader='varying vec2 gravelXZ; uniform sampler2D gravelNoise;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+   #include <color_fragment>
+   float grain=texture2D(gravelNoise,gravelXZ*.32).r;
+   float patches=texture2D(gravelNoise,gravelXZ*.028).r;
+   diffuseColor.rgb*=.62+.48*grain+.28*patches;`)
+ }
+ const addTrack=(mesh,name)=>{
+  mesh.material.dispose()
+  mesh.material=surface
+  mesh.name=name
+  road.add(mesh)
+ }
  // The unpaved track widens at the ridge, with a grassy strip between the two ruts.
  const sections=[[-4,-.48],[-3,.08],[-2.2,.13],[-1.65,.08],[-1.15,.1],[-.5,.2],[.5,.2],[1.15,.1],[1.65,.08],[2.2,.13],[3,.08],[4,-.48]]
- const soil='#a5987b',rut='#82745e',grass='#8e965d',edge='#b6a482'
+ const soil='#978b73',rut='#75664e',grass='#7c8355',edge='#82785c'
  const color=[edge,soil,soil,rut,soil,grass,grass,soil,rut,soil,soil,edge]
  for(let i=0;i<bermamytLine.length-1;i+=230){
   const part=bermamytLine.slice(i,i+231)
   const mesh=roadMesh(part,sections,color)
-  mesh.name='Дорога на Бермамыт'
-  road.add(mesh)
+  addTrack(mesh,'Дорога на Бермамыт')
  }
  for(const path of plateauPaths){
   const trail=[]
@@ -175,35 +167,24 @@ function buildPlateau(road,art,terrain){
   }
   const [x,z]=path.at(-1)
   trail.push([x,z,terrain.surface(x,z)+880])
-  const mesh=roadMesh(trail,[[-.95,.12],[0,.17],[.95,.12]],['#a9956c','#baa883','#a9956c'])
-  mesh.name='Тропа на Бермамыте'
-  road.add(mesh)
+  const mesh=roadMesh(trail,[[-1.12,-.14],[-.67,.07],[0,.1],[.67,.07],[1.12,-.14]],
+   ['#807454','#9b8969','#b0a185','#998766','#807454'])
+  addTrack(mesh,'Тропа на Бермамыте')
  }
  art.level('land',1500)
- const wood='#806344',rail='#66533f',light='#ba9870'
- // Wooden viewing deck on the lip of the escarpment.
- const deck=art.place(-22283,terrain.surface(-22283,21934)+.24,21934,.77)
- deck.box(0,-.18,0,3.3,.28,7.8,wood)
- for(let i=0;i<35;i++)deck.box(0,.02,(i-17)*.22,3.22,.14,.211,i%3?light:'#a98960')
- for(const side of [-1,1]){
-  deck.box(side*1.52,1.08,0,.14,.13,7.82,wood)
-  for(let i=-2;i<=2;i++){
-   deck.box(side*1.51,.57,i*1.87,.13,1.05,.13,rail)
-   if(i<2)deck.rod(side*1.51,.1,i*1.87,side*1.51,1.05,(i+1)*1.87,.09,wood)
-  }
-  deck.box(side*1.27,-.32,-1.25,.23,.32,10.2,rail)
-  deck.rod(side*1.27,-.44,3.48,side*1.27,-2.55,-1.45,.21,rail)
-  deck.rod(side*1.27,-.38,2.1,side*1.27,-1.23,-.72,.17,wood)
- }
- deck.box(0,1.08,3.74,3.2,.13,.15,wood)
- deck.box(0,.6,3.74,3.1,.07,.1,wood)
- // Wind-eroded rock shoulders at the two viewpoints.
- const formations=[[-23097,20858,8,18],[-23087,20853,6,15],[-22606,21447,13,9]]
- for(const [i,[x,z,w,h]] of formations.entries()){
-  const name='outcropPlateau'+i
-  art.geometry(name,limestone(i))
-  const f=art.place(x,terrain.surface(x,z,true),z,i*.73)
-  f.part(name,0,0,0,w,h,w,i===2?'#938779':'#9e9180')
+ const rocks=new Set()
+ const rockArt={...art,geometry(name,shape){
+  rocks.add(shape)
+  art.geometry(name,shape)
+ },turf:art.geometry}
+ buildRim(rockArt,terrain)
+ buildMonks(rockArt,terrain)
+ buildAmphitheatre(rockArt,terrain)
+ // The shared cliff textures become available after the static batches
+ // are assembled. Only the local rock meshes use this projection.
+ return (scene,imagery)=>{
+  const material=rockMaterial(undefined,imagery)
+  for(const mesh of scene.children)if(rocks.has(mesh.geometry))mesh.material=material
  }
 }
 export function buildHighlands(scene,art,terrain,road841,height,hasGum,guardrails){
@@ -215,7 +196,8 @@ export function buildHighlands(scene,art,terrain,road841,height,hasGum,guardrail
  const marks=[[-.065,.18],[.065,.18]]
  const road=new T.Group()
  scene.add(road)
- buildPlateau(road,art,terrain)
+ const finishRocks=buildPlateau(road,art,terrain)
+ const bermamyt=buildBermamyt(road,art,terrain)
  buildViewpoint(road,art,terrain,roadMesh)
  buildObservatory(road,art,terrain,roadMesh,indexRoad)
  buildValley(road,art,terrain,roadMesh,indexRoad)
@@ -282,5 +264,5 @@ export function buildHighlands(scene,art,terrain,road841,height,hasGum,guardrail
    for(let k=0;k<d;k+=4)f.box(k-d*.5,.37+(y-h)*(k/d-.5),0,.1,.95,.11,'#777d7a')
   }
  }
- return {land,road}
+ return {land,road,bermamyt,finishRocks}
 }

@@ -1,4 +1,4 @@
-import {inGum,inMap,roadAt} from './jily.js?v=35'
+import {inGum,inMap,roadAt} from './jily.js?v=37'
 import {luchPassage} from './luch-passage.js?v=1'
 import {Matrix4} from './three.module.min.js'
 

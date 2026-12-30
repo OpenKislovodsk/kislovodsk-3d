@@ -1,5 +1,5 @@
 import {t} from './language.js?v=11'
-import {datum} from './flight-control.js?v=4'
+import {datum} from './flight-control.js?v=2113'
 
 export function diagnostic(toggle,panel,read){
  const storageKey='plaza.city.debug.v1'
@@ -54,7 +54,7 @@ export function diagnostic(toggle,panel,read){
  function update(time,copying=false){
   if(panel.hidden||!copying&&time<next)return
   next=time+200
-  const {position:{x,y,z},mode,yaw,pitch,speed,url,fps}=read()
+  const {position:{x,y,z},mode,yaw,pitch,speed,url,fps,journal}=read(copying)
   const gps=(43.9-z/111120).toFixed(5)+', '+(42.72+x/80340).toFixed(5)
   const code=[x,z,y,yaw*100].map(v=>Math.round(v).toString(36)).join('.').toUpperCase()
   id.textContent='K3D '+version+' · '+code
@@ -65,7 +65,7 @@ export function diagnostic(toggle,panel,read){
    device+' · '+browser+' · '+innerWidth+'×'+innerHeight+' @'+Number(devicePixelRatio.toFixed(2))
   ].join('\n')
   if(copying)return [id.textContent,out.textContent,new Date().toISOString(),
-   'XYZ '+[x,y,z].map(v=>v.toFixed(2)).join(', ')+' · yaw '+yaw.toFixed(3)+' · pitch '+pitch.toFixed(3),url].join('\n')
+   'XYZ '+[x,y,z].map(v=>v.toFixed(2)).join(', ')+' · yaw '+yaw.toFixed(3)+' · pitch '+pitch.toFixed(3),url,...(journal?['',journal]:[])].join('\n')
  }
  copy.onclick=async()=>{
   const data=update(performance.now(),true)

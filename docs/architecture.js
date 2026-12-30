@@ -1,12 +1,13 @@
+import {chaliapinDacha} from './chaliapin-dacha.js?v=2125'
 import * as T from './three.module.min.js'
-import {electronicsNarzanFacade} from './electronicsNarzan.js?v=4'
-import {moscowJinalFacade} from './moscowJinal.js?v=8'
-import {classicSanatoriumFacade} from './classicSanatoria.js?v=2'
-import {villaSanatoriumFacade} from './villaSanatoria.js?v=1'
-import {hillSanatoriumFacade} from './hillSanatoria.js?v=1'
+import {electronicsNarzanFacade} from './electronicsNarzan.js?v=2125'
+import {moscowJinalFacade} from './moscowJinal.js?v=2125'
+import {classicSanatoriumFacade} from './classicSanatoria.js?v=2125'
+import {villaSanatoriumFacade} from './villaSanatoria.js?v=2125'
+import {hillSanatoriumFacade} from './hillSanatoria.js?v=2125'
 import {centralResortFacade} from './centralResorts.js?v=5'
-import {parkSanatoriumFacade} from './parkSanatoria.js?v=5'
-import {resortFacade} from './resort-campus.js?v=4'
+import {parkSanatoriumFacade} from './parkSanatoria.js?v=2125'
+import {resortFacade} from './resort-campus.js?v=2125'
 const {cos,sin,PI,min,max,hypot,floor,round,abs}=Math
 const white='#fff9ec',rail='#595751',glass='#648699',gold='#e3b354'
 function tower({cyl,part,rod},r,h,roof,wall,style){
@@ -241,6 +242,7 @@ function forecourt(studio,o,angle,code,L,port,height,roads,buildings){
  }
 }
 export function dress(studio,entry,b,id,base,top,height,roads,buildings){
+ if(id===1775&&entry.rec.code==='p4')return chaliapinDacha(studio,entry.rec,b,base,top,height)
  if(classicSanatoriumFacade(studio,entry,b,id,base,top,height))return
  if(centralResortFacade(studio,entry,b,id,base,top))return
  if(parkSanatoriumFacade(studio,entry,b,id,base,top,height))return
@@ -302,7 +304,7 @@ export function dress(studio,entry,b,id,base,top,height,roads,buildings){
   let span=max(...local.map(u=>u[0]))-min(...local.map(u=>u[0])),deep=max(...local.map(u=>u[1]))-min(...local.map(u=>u[1]))
   let scale=min(.97,Math.sqrt(abs(area)/(2*span*deep))+.06)
   if(scale>.86)p.part('pyr',0,min(D*.091,2.5),0,span*scale,min(D*.19,5.1),deep*scale,roof)
-  if(style==='theater'||style==='station'||style==='dome'||style==='castle'||rec.code==='p4'||rec.code==='r1'||rec.code==='s99'||rec.code==='s100'){
+  if(style==='theater'||style==='station'||style==='dome'||style==='castle'||rec.code==='r1'||rec.code==='s99'||rec.code==='s100'){
    let span=primary.L
    tower(primary.frame.frame(-span*.34,0,-1.7),min(3.55,D*.152,span*.24),h+2.9,roof,wall,style)
    if(style!=='villa'&&style!=='dome'||rec.code==='s99')tower(primary.frame.frame(span*.34,0,-1.7),min(3.5,D*.15,span*.23),h+2.9,roof,wall,style)

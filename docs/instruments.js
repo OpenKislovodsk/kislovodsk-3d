@@ -1,5 +1,5 @@
-import {scenic} from './gorge-flight.js?v=2'
-import {altitude,datum} from './flight-control.js?v=4'
+import {scenic} from './gorge-flight.js?v=2113'
+import {altitude,datum} from './flight-control.js?v=2113'
 import {distance,speedLimit,t} from './language.js?v=11'
 
 export function instruments(panel){

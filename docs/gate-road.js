@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js'
-import {terrainSurface} from './clearance.js?v=2100'
+import {terrainSurface} from './clearance.js?v=2125'
 
 // Sanatornaya ends beside the vehicle gate in sanTrail.js. Follow the
 // surveyed centreline away from the gate, staying on the right of the road.
