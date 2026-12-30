@@ -1,3 +1,4 @@
+import {footstep} from './dragon-gait.js?v=21112'
 import * as T from './three.module.min.js'
 
 // Metres, facing -Z. All geometry and shading generated here, no texture loads.
@@ -31,6 +32,7 @@ function batch(){
   }
  }
  function ball(c,x,y,z,w,h,d,segments=16,rows=10,tilt=0){
+  segments=cuts(segments);rows=cuts(rows)
   let a=[point(v(x,y,z-d),c)]
   for(let j=1;j<rows;j++){
    const u=PI*j/rows,b=[]
@@ -44,6 +46,7 @@ function batch(){
  }
  // Tapered, curved tubes with transported frames and optional worn tips.
  function horn(c,path,r,n=10,steps=8,tip=c,flat=1){
+  n=cuts(n);steps=cuts(steps)
   const curve=new T.CatmullRomCurve3(path),base=new T.Color(c),end=new T.Color(tip)
   let a,X
   for(let j=0;j<=steps;j++){
@@ -99,10 +102,11 @@ function trunk(parent,random){
   return v((w+r)*cos(t),y+(h+r)*sin(t),z)
  }
  let prev
- for(let j=0;j<=170;j++){
-  const z=mix(-6.25,8.42,j/170),ring=[]
-  for(let i=0;i<(j===170?1:64);i++){
-   const t=i*tau/64
+ const sections=cuts(170),slices=cuts(64)
+ for(let j=0;j<=sections;j++){
+  const z=mix(-6.25,8.42,j/sections),ring=[]
+  for(let i=0;i<(j===sections?1:slices);i++){
+   const t=i*tau/slices
    ring.push(point(surface(z,t),sin(t)<-.65?0x56493f:coal,.82+.18*random()))
   }
   if(prev)strip(prev,ring)
@@ -111,7 +115,7 @@ function trunk(parent,random){
  // Staggered keeled osteoderms. The perimeter beds into the skin,
  // an off-centre ridge and posterior point catch grazing light.
  for(let j=0,z=-6.17;z<8.29;j++){
-  const [,w,h]=spine(z),step=.064+.108*w,n=max(8,2*Math.round(PI*w/step)),da=tau/n
+  const [,w,h]=spine(z),step=(.064+.108*w)/(density>1?2.45:1),n=max(8,2*Math.round(PI*w/step)),da=tau/n
   for(let i=0;i<n;i++){
    const t=(i+.5*(j%2))*da,s=sin(t),k=.65+random()*.62
    const c=s<-.66?0x746052:s>.7?0x40393a:random()<.23?slate:hide
@@ -166,11 +170,11 @@ function trunk(parent,random){
  g.setAttribute('skinIndex',new T.Uint16BufferAttribute(I,4))
  g.setAttribute('skinWeight',new T.Float32BufferAttribute(W,4))
  mesh.bind(new T.Skeleton(bones));mesh.frustumCulled=false
- return {root:bones[0],move(t,a,turn,fire){
+ return {root:bones[0],move(t,a,turn,fire,bob){
   bones.forEach((bone,i)=>{
    const z=start+i*delta,neck=smooth((-z-2.7)/3.5),tail=smooth((z-1.6)/7)
    bone.position.x=neck*(.18*sin(t*1.6+z*.55)-turn*.65)*(1-fire)+tail*(.96*sin(t*2.35-z*.92)+turn*1.48)
-   bone.position.y=spine(z)[0]+neck*(.13*sin(t*2+z*.71)+.24*fire-.24*a)+tail*(.14*sin(t*2.7-z*.96)+a*(1.45+.53*sin(t*2-z*.9)))
+   bone.position.y=spine(z)[0]+bob*(1-tail)+neck*(.13*sin(t*2+z*.71)+.24*fire-.24*a)+tail*(.14*sin(t*2.7-z*.96)+a*(1.45+.53*sin(t*2-z*.9)))
    bone.rotation.y=tail*(-.68*cos(t*2.35-z*.92)+.24*turn)
   })
  }}
@@ -240,7 +244,7 @@ function legs(parent,s){
  horn(hide,[v(0,0,0),v(s*.31,-.34,-.31),knee],f=>.32+.25*sin(PI*(f+.14)),24,18)
  ball(slate,knee.x,knee.y,knee.z,.303,.31,.334)
  horn(hide,[knee,v(s*.68,-1.21,-.19),heel],f=>.32-.16*f,18,14)
- horn(hide,[heel,v(s*.926,-1.66,.15),v(s*.95,-1.802,-.12)],f=>.129+.048*f,16,10)
+ horn(hide,[heel,v(s*.926,-1.66,.15),v(s*.95,-1.79,-.12)],f=>.129+.016*sin(PI*f),16,10)
  for(let j=0;j<10;j++){
   const f=j/10
   horn(slate,[v(s*(.45+.363*f),-.19-.75*f,-.2-.41*f),v(s*(.63+.29*f),-.29-.75*f,.038-.41*f),v(s*(.68+.21*f),-.31-.75*f,.19-.3*f)],.084,8,6,bronze)
@@ -253,16 +257,30 @@ function legs(parent,s){
   digits.horn(coal,[v(x,-1.824,z+.08),v(x,-1.793,z-.046),v(x+j*.052,-1.939,z-.253)],.086,11,9,ivory)
   for(let i=0;i<4;i++)digits.ball(bronze,x,-1.717-i*.014,z+.26-.083*i,.094,.041,.052,10,6)
  }
- horn(hide,[heel,v(s*.99,-1.56,.53),v(s*1.03,-1.76,.55)],.099,10,7,ivory)
+ horn(hide,[heel,v(s*.99,-1.56,.53),v(s*1.03,-1.65,.55)],.099,10,7,ivory)
  b.build(hip,'Thigh and hock')
  const toes=digits.build(hip,'Talons and flexors')
  toes.position.set(s*.936,-1.792,-.161)
  toes.geometry.translate(-toes.position.x,-toes.position.y,-toes.position.z)
  toes.position.y-=.016323
- return a=>{
-  hip.rotation.x=-a
-  toes.rotation.x=a*.94
-  hip.position.y=1.956323+.12*sin(PI*a)
+ // Rotate the haunch to the desired toe position, then compensate
+ // for the arc vertically so the planted heel stays on the ground.
+ const reach=Math.hypot(toes.position.y,toes.position.z)
+ const rest=Math.asin(toes.position.z/reach)
+ hip.rotation.order='ZXY'
+ return (a,step,fold)=>{
+  const swing=rest-Math.asin((toes.position.z+step.z)/reach)
+  hip.rotation.x=-a+swing
+  // Bring the feet under the pelvis on a narrow roof. Counter-rotate
+  // the claws and compensate the change in vertical reach.
+  const tuck=.425*fold
+  hip.rotation.z=-s*tuck
+  hip.position.z=1.06-.39*fold
+  toes.rotation.z=s*tuck
+  toes.rotation.x=a*.94-swing
+  hip.position.y=1.956323+.12*sin(PI*a)+.34*step.lift+
+   toes.position.y*(1-cos(swing))+toes.position.z*sin(swing)+
+   .936*sin(tuck)+toes.position.y*(1-cos(tuck))
  }
 }
 
@@ -312,7 +330,7 @@ function wing(parent,s,random){
   return index
  }
  function panel(a,b,c,scallop,left){
-  const grid=[],N=28
+  const grid=[],N=cuts(28)
   for(let i=0;i<=N;i++){
    const row=[],f=i/N
    for(let j=0;j<=i;j++){
@@ -361,7 +379,7 @@ function wing(parent,s,random){
  const geo=membrane.geometry,P=geo.attributes.position
  geo.setAttribute('fanUV',new T.Float32BufferAttribute(vascular,2))
  P.setUsage(T.DynamicDrawUsage)
- return (t,a,beat,roll)=>{
+ return (t,a,beat,roll,step)=>{
   const extend=smooth(a*1.34),wave=beat*extend,tilt=s*roll*extend
   function pose(p,x,y,z,X,Y,Z,delay){
    p.set(mix(x,X,extend),mix(y,Y,extend)+wave*delay+tilt*X*.38,mix(z,Z,extend))
@@ -369,6 +387,9 @@ function wing(parent,s,random){
   shoulder.set(.79,2.44,-1.02);flank.set(.98,1.98,.12);rump.set(.49,1.58,2.44)
   pose(elbow,1.48,3.83,.77,2.98,2.95,.06,.88)
   pose(wrist,1.94,.188,-2.36,5.15,3.29,-2.24,2.17)
+  // The folded wing walks on its wrist opposite the hind leg.
+  wrist.z+=step.z;wrist.y+=.32*step.lift
+  elbow.z+=step.z*.48;elbow.y+=.16*step.lift
   const lag=extend*.48*sin(t*4.6-.99)
   pose(tip,2.29,4.23,3.66,11.38,2.89+lag,-.36,4.64)
   pose(second,2.12,3.16,4.81,10.02,2.52+lag,2.95,4.26)
@@ -456,7 +477,8 @@ function rider(parent){
    if(m===cape)m.geometry.computeVertexNormals()
   }
  })
- return (t,a,first,turn)=>{
+ return (t,a,first,turn,bob)=>{
+  mount.position.y=3.396+bob
   hairMesh.visible=!first
   motion[0](t,a,turn)
   if(!first)motion[1](t,a,turn)
@@ -467,8 +489,9 @@ function rider(parent){
 // along the jet, hot cinders separate from the rising layer of smoke.
 function breath(head){
  const fx=group(head,'Fire breath',0,-.226,-1.92)
- const light=new T.PointLight(0xff6a14,0,10,1.65)
- light.position.z=-1.24;fx.add(light)
+ // A visible PointLight changes NUM_POINT_LIGHTS in every lit city
+ // material. Keep the scene light list constant for the entire breath.
+ let primed=density===1
  const clock={value:0},power={value:0}
  for(const [kind,count] of [[0,94],[1,87],[2,34]]){
   const g=new T.InstancedBufferGeometry().copy(new T.PlaneGeometry())
@@ -483,6 +506,9 @@ function breath(head){
     varying vec2 st;
     varying float age,phase;
     void main(){
+     // The first inactive draw uploads the batches and links their
+     // programs without rasterising any fragments.
+     if(power<=.001){gl_Position=vec4(2.,2.,2.,1.);return;}
      phase=seed*635.7;
      float f=fract(seed+clock*(1.71+.28*sin(phase)));
      float r=.11+f*f*1.18;
@@ -502,7 +528,8 @@ function breath(head){
       p.z-=1.4;
      #endif
      vec4 mv=modelViewMatrix*vec4(p,1.);
-     mv.xy+=position.xy*size*(.35+.65*power);
+     // Bound overlapping transparent quads if the camera gets very close.
+     mv.xy+=position.xy*min(size*(.35+.65*power),max(0.,-mv.z)*.36);
      gl_Position=projectionMatrix*mv;
      st=uv*2.-1.;
     }`,
@@ -530,34 +557,41 @@ function breath(head){
   const p=new T.Mesh(g,m)
   p.name=['Flame','Sparks','Smoke'][kind];p.frustumCulled=false
   p.renderOrder=kind===2?1:2;fx.add(p)
+  if(kind===2)p.onAfterRender=()=>{primed=true}
  }
  return (t,f,night)=>{
-  fx.visible=f>.001;clock.value=t;power.value=f
-  light.intensity=f*(37+21*night)*(1+.16*sin(47*t)+.09*sin(73*t))
+  fx.visible=!primed||f>.001;clock.value=t;power.value=f
+  fx.userData.glow=f*(37+21*night)*(1+.16*sin(47*t)+.09*sin(73*t))
  }
 }
 
-export function ember(){
+// Only the selected ride uses the fine tessellation. Thumbnails keep the base mesh.
+let density=1
+const cuts=n=>Math.ceil(n*density)
+export function ember(detailed=false){
+ density=detailed?3.45:1
  const body=group(null,'Ember')
  let seed=29841
  const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
  const axial=trunk(body,random),{head,jaw}=skull(axial.root,random)
  const wings=sides.map(s=>wing(body,s,random)),hips=sides.map(s=>legs(body,s))
  const ride=rider(body),flame=breath(head)
- function update({time:t=0,speed=0,steer=0,first=false,night=0,air=0,action=0,bank=0}={}){
+ function update({time:t=0,speed=0,steer=0,first=false,night=0,air=0,action=0,bank=0,gait}={}){
   const a=clamp(air),f=clamp(action),turn=T.MathUtils.clamp(steer+bank*.6,-1,1)
   const glide=smooth((abs(speed)-8)/15)*smooth((a-.83)/.17)*smooth(.65+.82*sin(t*.71))
   const beat=(1-glide)*(.91*sin(t*4.6)+.09*sin(t*9.2))+.07*glide*sin(t*2.2)
-  axial.move(t,a,turn,f)
+  const steps=sides.map(s=>footstep(gait,s))
+  const bob=.075*(steps[0].lift+steps[1].lift)
+  axial.move(t,a,turn,f,bob)
   head.rotation.set(.041*sin(t*1.56)-.047*f,-turn*.29*(1-f)+.045*sin(t*1.13),-.09*turn)
   jaw.rotation.x=-.028-.034*(1+sin(t*2.52))-.59*f
-  ride(t,a,first,turn)
+  ride(t,a,first,turn,bob)
   flame(t,f,night)
   wings.forEach((move,i)=>{
-   move(t,a,beat,bank)
-   hips[i](a*(.79+.051*sin(t*4.6+i*.67)))
+   move(t,a,beat,bank,steps[1-i])
+   hips[i](a*(.79+.051*sin(t*4.6+i*.67)),steps[i],gait?.narrow?1-a:0)
   })
  }
  update()
- return {body,update,eye:[0,4.18,-2.65]}
+ return {body,update,eye:[0,4.18,-2.65],fire:head.getObjectByName('Fire breath')}
 }

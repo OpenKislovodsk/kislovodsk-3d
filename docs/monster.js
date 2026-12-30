@@ -4,7 +4,7 @@ import * as T from './three.module.min.js'
 const {sin,cos,PI:pi,abs}=Math, tau=2*pi, sides=[-1,1], V=T.Vector3
 const lime=0x44f329,green=0x12bc46,ink=0x10111b,steel=0x78838e,
  chrome=0xdde5ee,iron=0x333642,violet=0x8225cb,red=0xff252a
-const radius=.84,track=1.45,base=1.82
+import {suspension,track,base,radius} from './truck-chassis.js?v=21117'
 function group(parent,name,x=0,y=0,z=0){
  const g=new T.Group()
  g.name=name
@@ -29,13 +29,13 @@ function batch(parent,name,material){
   else for(let i=0;i<position.count;i++)idx.push(start+i)
  }
  function box(x,y,z,w,h,l,t,...rot){add(new T.BoxGeometry(w,h,l),t,x,y,z,...rot)}
- function oval(x,y,z,w,h,l,t,...rot){add(new T.SphereGeometry(1,24,16).scale(w,h,l),t,x,y,z,...rot)}
- function cyl(x,y,z,r,h,t,a=0,d=0,count=32){add(new T.CylinderGeometry(r,r,h,count),t,x,y,z,a,0,d)}
- function ring(x,y,z,r,h,t,a=0,b=0,steps=48){add(new T.TorusGeometry(r,h,10,steps),t,x,y,z,a,b)}
+ function oval(x,y,z,w,h,l,t,...rot){add(new T.SphereGeometry(1,cuts(24),cuts(16)).scale(w,h,l),t,x,y,z,...rot)}
+ function cyl(x,y,z,r,h,t,a=0,d=0,count=32){add(new T.CylinderGeometry(r,r,h,cuts(count)),t,x,y,z,a,0,d)}
+ function ring(x,y,z,r,h,t,a=0,b=0,steps=48){add(new T.TorusGeometry(r,h,cuts(10),cuts(steps)),t,x,y,z,a,b)}
  function rod(t,r,...points){
   const path=points.map(v=>new V(...v)),line=path.length===2
   const curve=line?new T.LineCurve3(...path):new T.CatmullRomCurve3(path)
-  add(new T.TubeGeometry(curve,line?1:path.length*4,r,12),t)
+  add(new T.TubeGeometry(curve,line?1:cuts(path.length*4),r,cuts(12)),t)
  }
  function finish(){
   const g=new T.BufferGeometry()
@@ -60,6 +60,7 @@ function quad(index,i,j,k,l){index.push(i,j,k,i,k,l)}
 
 // Cross section in the axle/radius plane. The inner bead is open to the rim.
 function lathe(profile,segments=96){
+ segments=cuts(segments)
  const p=[],idx=[]
  for(const [x,r] of profile){
   for(let i=0;i<segments;i++){
@@ -80,8 +81,9 @@ function wheel(parent,rubber,metal){
   for(let i=0;i<lugs;i++){
    const p=[],idx=[],angle=tau*i/lugs+.055
    const section=[[-.077,-.008],[-.067,.034],[-.055,.046],[.055,.046],[.067,.034],[.077,-.008]]
-   for(let j=0;j<=12;j++){
-    const u=j/12,x=.004+.433*u,a=angle-.31*u+.07*u*u
+   const divisions=cuts(12)
+   for(let j=0;j<=divisions;j++){
+    const u=j/divisions,x=.004+.433*u,a=angle-.31*u+.07*u*u
     const baseR=.787-.02*u*u-.077*u**12
     for(const [da,h] of section){
      const t=a+da*(1-.18*u),r=baseR+h+.007*(1-u)
@@ -90,7 +92,7 @@ function wheel(parent,rubber,metal){
      if(j&&k%6)quad(idx,k-7,k-6,k,k-1)
     }
    }
-   for(let j=1;j<5;j++)idx.push(0,j+1,j,72,72+j,73+j)
+   for(let j=1;j<5;j++)idx.push(0,j+1,j,divisions*6,divisions*6+j,divisions*6+j+1)
    const lug=surface(p,idx)
    // Reflect across X while retaining the same forward tread direction.
    if(s<0){
@@ -128,7 +130,7 @@ function wheel(parent,rubber,metal){
  return w
 }
 
-function runningGear(b,m){
+function runningGear(b,m,axles){
  // Triangulated cradle, roof hoops and rear X brace
  for(const s of sides){
   const x=s*.67
@@ -146,23 +148,19 @@ function runningGear(b,m){
    b.rod(green,.034,[x,1.02,end*.67],[x,1.7,end*1.41])
    b.rod(green,.035,[x,1.62,end*2.35],[x,2.18,z],[x,1.71,end*1.27])
    b.rod(green,.03,[x,1.61,end*2.33],[-x,1.73,end*1.43])
-   m.cyl(.55*s,.84,z,.113,1.1,iron,0,pi/2)
-   m.cyl(.91*s,.84,z,.168,.17,steel,0,pi/2)
-   m.rod(iron,.05,[.6*s,.98,.46*end],[.82*s,.76,z])
-   m.rod(steel,.039,[.47*s,1.25,.67*end],[.29*s,.98,z])
-   m.rod(steel,.023,[.82*s,.76,z],[.93*s,.83,z+.17*end])
+   const axle=axles[end<0?0:1]
+   axle.cyl(.55*s,.84,z,.113,1.1,iron,0,pi/2)
+   axle.cyl(.91*s,.84,z,.168,.17,steel,0,pi/2)
+   axle.rod(steel,.023,[.82*s,.76,z],[.93*s,.83,z+.17*end])
    for(const a of sides){
     const zz=z+a*.103
     const top=[.695*s,2.14,zz],bottom=[s*.846,.85,zz]
     const point=t=>top.map((v,i)=>v+(bottom[i]-v)*t)
-    m.rod(chrome,.025,top,bottom)
-    m.rod(iron,.064,point(.035),point(.57))
-    for(const t of [.06,.12,.43,.48,.55,.91])m.rod(t===.48?red:chrome,.071,point(t),point(t+.022))
-    m.oval(...bottom,.066,.071,.07,iron)
+    axle.oval(...bottom,.066,.071,.07,iron)
     // Separate reservoirs and hydraulic return lines
     m.rod(steel,.039,[.81*s,1.98,zz],[.85*s,1.59,zz])
     m.rod(ink,.012,[.81*s,1.96,zz],[.84*s,2.09,zz],point(.07))
-    m.rod(ink,.011,point(.54),[.77*s,1.35,zz+a*.083],[.64*s,.99,zz+a*.12],[.36*s,.89,z])
+    m.rod(ink,.011,point(.34),[.77*s,1.75,zz+a*.083],[.81*s,1.62,zz])
    }
   }
   // Exhaust primaries merge above the lower frame rails.
@@ -175,14 +173,14 @@ function runningGear(b,m){
  }
  for(const e of sides){
   const z=base*e
-  m.oval(0,.84,z,.29,.26,.24,iron)
-  m.cyl(0,.84,z+e*.19,.173,.086,steel,pi/2)
+  const axle=axles[e<0?0:1]
+  axle.oval(0,.84,z,.29,.26,.24,iron)
+  axle.cyl(0,.84,z+e*.19,.173,.086,steel,pi/2)
   for(let i=0;i<12;i++){
    const a=tau*i/12
-   m.cyl(.144*cos(a),.84+.144*sin(a),z+e*.238,.015,.02,chrome,pi/2,0,6)
+   axle.cyl(.144*cos(a),.84+.144*sin(a),z+e*.238,.015,.02,chrome,pi/2,0,6)
   }
-  m.rod(steel,.058,[0,1.24,.35*e],[0,.84,z])
-  m.rod(iron,.036,[-.95,.83,z+.17*e],[.95,.83,z+.17*e])
+  axle.rod(iron,.036,[-.95,.83,z+.17*e],[.95,.83,z+.17*e])
   b.rod(lime,.04,[-.68,1.6,2.32*e],[-.44,1.59,2.45*e],[.44,1.59,2.45*e],[.68,1.6,2.32*e])
   b.rod(green,.037,[-.67,1.72,1.46*e],[.67,1.72,1.46*e])
   b.rod(green,.037,[-.67,1,.6*e],[.67,1,.6*e])
@@ -205,9 +203,11 @@ function runningGear(b,m){
 function paint(kind,flip=false){
  if(typeof document==='undefined')return null
  const canvas=document.createElement('canvas')
- canvas.width=2048;canvas.height=768
+ const scale=density>1&&kind==='side'?2:1
+ canvas.width=2048*scale;canvas.height=768*scale
  const c=canvas.getContext('2d')
  if(!c)return null
+ c.scale(scale,scale)
  if(flip){c.translate(2048,0);c.scale(-1,1)}
  const bg=c.createLinearGradient(0,0,0,768)
  for(const [t,col] of [[0,'#090819'],[.27,'#250d42'],[.53,'#702396'],[.72,'#16142f'],[1,'#11101f']])bg.addColorStop(t,col)
@@ -269,12 +269,44 @@ function paint(kind,flip=false){
   }
   skull(1340,293,1.14)
   c.save()
-  if(flip)c.setTransform(1,0,0,1,0,0)
+  if(flip)c.setTransform(scale,0,0,scale,0,0)
   title(flip?423:1625,158,737,116)
   c.restore()
   c.fillStyle='#0c0b17';c.fillRect(0,0,596,330)
   path('M0 0 H464 Q409 75 225 96 Q339 142 563 49 Q482 153 276 160 Q303 208 472 188 Q368 291 102 224 Q154 276 211 277 Q69 322 0 282Z','#27db25','#ffda52',10)
   path('M0 64 Q169 74 291 27 Q201 113 0 139Z','#0a0a15')
+ }else if(kind==='rear'){
+  const mist=c.createRadialGradient(1024,325,15,1024,325,805)
+  mist.addColorStop(0,'#ffecff');mist.addColorStop(.38,'#884aaa');mist.addColorStop(.67,'#481c72');mist.addColorStop(1,'#0c091d')
+  c.fillStyle=mist;c.fillRect(0,0,2048,768)
+  for(const s of sides){
+   c.save();c.translate(1024,0);c.scale(s,1)
+   for(let i=0;i<15;i++){
+    c.strokeStyle=i%4?'#a16fd391':'#fcddffc9';c.lineWidth=3
+    c.beginPath()
+    for(let x=0;x<=1040;x+=10)c.lineTo(x,206+20*i+51*sin(x*.009+i*.32)+19*cos(x*.02+i*.18))
+    c.stroke()
+   }
+   path('M350 598 Q575 461 490 286 Q604 310 668 422 Q732 293 631 145 Q898 235 824 409 Q952 353 1024 164 L1024 768 H245Z','#08422a','#74ff82',12)
+   path('M435 585 Q629 559 563 385 Q633 401 712 507 Q833 426 736 264 Q925 416 811 570 Q955 538 1024 391 V768 H280Z','#080d1a','#33da50',7)
+   c.restore()
+  }
+  for(let i=0;i<30;i++){
+   const x=i*74,y=635+44*cos(i*.45)
+   c.save();c.translate(x,y);c.rotate(.29*sin(i*7))
+   path('M-25 34 V-17 Q0 -42 25 -17 V34Z','#14172b','#8cb99c',4)
+   c.fillStyle='#a5dabb';c.fillRect(-3,-16,6,36);c.fillRect(-13,-6,26,6)
+   c.restore()
+  }
+  for(let i=0;i<12;i++){
+   c.beginPath()
+   for(let x=0;x<=2050;x+=10)c.lineTo(x,659+12*i+29*sin(x*.005+i*.3))
+   c.lineTo(2048,800);c.lineTo(0,800);c.closePath()
+   c.fillStyle=i%2?'#0c1323':'#27504c';c.fill()
+   c.strokeStyle='#82efb0';c.lineWidth=2;c.stroke()
+  }
+  c.save();c.translate(1024,415);c.scale(1.95,1);skull(0,0,2.1);c.restore()
+  title(1024,182,1550,171)
  }else{
   c.fillStyle='#090b14';c.fillRect(0,0,2048,768)
   for(const s of sides){
@@ -286,13 +318,15 @@ function paint(kind,flip=false){
   if(kind==='roof'){skull(1024,404,2.5);title(1024,195,1190,177)}
  }
  const map=new T.CanvasTexture(canvas)
- map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
+ map.colorSpace=T.SRGBColorSpace;map.anisotropy=12
+ map.minFilter=T.LinearMipmapLinearFilter
  return map
 }
 function shell(parent,b,m,lamps){
  function skin(name,kind,flip=false){
   const p=[],uv=[],idx=[]
   function patch(rows,cols,fn){
+   rows=cuts(rows);cols=cuts(cols)
    const stride=cols+1
    for(let i=0;i<=rows;i++)for(let j=0;j<=cols;j++){
     const [x,y,z,u,v]=fn(i/rows,j/cols),k=p.length/3
@@ -342,6 +376,16 @@ function shell(parent,b,m,lamps){
   m.oval(s*.656,2.346,-2.616,.023,.013,.008,chrome)
   lamps.cyl(s*.662,2.459,2.546,.052,.022,red,pi/2)
   m.ring(s*.662,2.459,2.561,.055,.008,steel)
+  m.ring(s*.662,2.459,2.562,.039,.004,chrome)
+  for(let j=0;j<7;j++){
+   const a=tau*j/7
+   lamps.cyl(s*.662+.025*cos(a),2.459+.025*sin(a),2.565,.007,.008,0xff7252,pi/2)
+  }
+  for(let j=0;j<8;j++){
+   const x=s*(.11+.088*j)
+   m.cyl(x,2.132,2.548,.009,.014,steel,pi/2)
+  }
+  m.rod(iron,.015,[s*.77,2.133,2.544],[0,2.133,2.544])
  }
  const hood=skin('flames','hood')
  hood.patch(48,40,(a,u)=>{
@@ -359,7 +403,7 @@ function shell(parent,b,m,lamps){
  b.rod(ink,.041,[-.81,3.353,-.417],[0,3.388,-.417],[.81,3.353,-.417])
  b.rod(ink,.045,[-.93,2.535,-.99],[0,2.59,-.99],[.93,2.535,-.99])
  for(const e of sides){
-  const end=skin('valance',e<0?'hood':'roof')
+  const end=skin('valance',e<0?'hood':'rear')
   end.patch(18,42,(a,u)=>{
    const z=e*2.54,v=2*u-1,h=e<0?belt(z)+.099*(1-v**6):crown(z)+.047*(1-v*v)
    const bottom=sill(z)+(e<0?.21*(1-v**4):0)
@@ -506,16 +550,106 @@ function cockpit(parent,b,m,mat,light){
  }
 }
 
-export function monster(){
+// A stack of progressively shorter steel leaves. The eyes follow the
+// frame and the centre clamp follows the axle, including on one-wheel bumps.
+function leafPacks(body,mount,axles,alloy){
+ const pack=batch(body,'leaf springs',alloy),spans=[]
+ for(const [i,e] of sides.entries())for(const s of sides){
+  const z=e*base,x=.655*s
+  for(let j=0;j<5;j++){
+   const leaf=new T.BoxGeometry(.094,.018,1.06-j*.136,1,1,24)
+   pack.add(leaf,j%2?steel:iron,x,1.53-.021*j,z)
+  }
+  pack.box(x,1.478,z,.127,.144,.123,steel)
+  for(const d of sides){
+   pack.cyl(x,1.53,z+.53*d,.047,.142,iron,0,pi/2,16)
+   pack.cyl(x,1.53,z+.53*d,.024,.153,chrome,0,pi/2,8)
+  }
+  spans.push({axle:axles[i],at:new V(x,1.53,z),bed:new V(x,1.065,z),delta:new V()})
+ }
+ const obj=pack.finish(),g=obj.geometry,p=g.attributes.position
+ const rest=p.array.slice(),u=new V()
+ obj.frustumCulled=false
+ return ()=>{
+  for(const {at,bed,delta,axle} of spans){
+   delta.copy(bed).applyQuaternion(axle.quaternion).add(axle.position)
+   delta.sub(u.copy(at).applyQuaternion(mount.quaternion).add(mount.position))
+  }
+  for(let i=0;i<p.count;i++){
+   u.fromArray(rest,3*i)
+   const {at,delta}=spans[(u.z>0?2:0)+(u.x>0?1:0)]
+   const bend=Math.max(0,1-((u.z-at.z)/.53)**2)
+   u.applyQuaternion(mount.quaternion).add(mount.position).addScaledVector(delta,bend)
+   p.setXYZ(i,u.x,u.y,u.z)
+  }
+  p.needsUpdate=true
+  g.computeVertexNormals()
+ }
+}
+// The springs and four links share their mounts with the actual axles.
+function suspensionRig(body,mount,alloy,axles){
+ const leaves=leafPacks(body,mount,axles,alloy)
+ const links=[],up=new V(0,1,0),dir=new V()
+ const spring=batch(body,'coilover',alloy)
+ spring.cyl(0,.5,0,.033,1,chrome)
+ spring.cyl(0,.69,0,.065,.51,iron)
+ for(const y of [.08,.32,.61,.86,.92])spring.cyl(0,y,0,.101,.027,y===.61?red:chrome)
+ const points=Array.from({length:115},(_,i)=>{
+  const t=i/114,a=t*tau*9
+  return [.092*sin(a),.1+.81*t,.092*cos(a)]
+ })
+ spring.add(new T.TubeGeometry(new T.CatmullRomCurve3(points.map(p=>new V(...p))),162,.014,10),lime)
+ const coil=spring.finish()
+ const bar=batch(body,'trailing arm',alloy)
+ bar.cyl(0,.5,0,.041,1,steel)
+ const arm=bar.finish()
+ for(const [i,e] of sides.entries()){
+  const z=base*e
+  const link=(obj,top,bottom)=>links.push({obj,a:new V(...top),b:new V(...bottom),axle:axles[i]})
+  for(const s of sides){
+   for(const a of sides){
+    const zz=z+a*.103
+    const obj=links.length?coil.clone():coil
+    if(!obj.parent)body.add(obj)
+    link(obj,[.695*s,2.14,zz],[s*.846,.85,zz])
+   }
+   for(const [a,b] of [[[.6*s,.98,.46*e],[.82*s,.76,z]],[[.47*s,1.25,.67*e],[.29*s,.98,z]]]){
+    const obj=arm.clone()
+    body.add(obj);link(obj,a,b)
+   }
+  }
+  const shaft=i?arm.clone():arm
+  if(i)body.add(shaft)
+  link(shaft,[0,1.24,.35*e],[0,.84,z])
+ }
+ return ()=>{
+  leaves()
+  for(const {obj,a,b,axle} of links){
+   obj.position.copy(b).applyQuaternion(axle.quaternion).add(axle.position)
+   dir.copy(a).applyQuaternion(mount.quaternion).add(mount.position).sub(obj.position)
+   obj.scale.y=dir.length()
+   obj.quaternion.setFromUnitVectors(up,dir.normalize())
+  }
+ }
+}
+// Only the selected ride uses the fine tessellation. Thumbnails keep the base mesh.
+let density=1
+const cuts=n=>Math.ceil(n*density)
+export function monster(detailed=false){
+ density=detailed?3.8:1
  const body=new T.Group(),eye=[0,2.933,-.071]
  body.name='monster'
  const finish=(roughness,metalness)=>new T.MeshStandardMaterial({vertexColors:true,roughness,metalness})
  const enamel=finish(.34,.21),alloy=finish(.27,.61),rubber=finish(.87,.026)
  const lights=new T.MeshBasicMaterial({vertexColors:true})
- const b=batch(body,'space frame',enamel),m=batch(body,'powertrain',alloy),lamps=batch(body,'headlamps',lights)
- runningGear(b,m)
- shell(body,b,m,lamps)
- const drive=cockpit(body,b,m,enamel,lights)
+ const mount=group(body,'sprung frame'),axles=sides.map(()=>group(body,'live axle'))
+ const parts=axles.map(a=>batch(a,'differential',alloy))
+ const b=batch(mount,'space frame',enamel),m=batch(mount,'powertrain',alloy),lamps=batch(mount,'headlamps',lights)
+ runningGear(b,m,parts)
+ for(const part of parts)part.finish()
+ const rig=suspensionRig(body,mount,alloy,axles),solve=suspension()
+ shell(mount,b,m,lamps)
+ const drive=cockpit(mount,b,m,enamel,lights)
  b.finish();m.finish();lamps.finish()
  const hubs=[]
  let template
@@ -527,14 +661,26 @@ export function monster(){
   hubs.push(hub)
  }
  let spin=0
- function update({time=0,dt=0,speed=0,steer=0,first=false,night=0}={}){
+ function update({time=0,dt=0,speed=0,steer=0,first=false,night=0,road}={}){
   spin=(spin-speed*dt/radius)%tau
-  for(const hub of hubs){
+  const pose=solve(dt,speed,steer,road?.floor??[0,0,0,0],road?.approaching)
+  mount.position.y=pose.heave
+  mount.rotation.set(pose.pitch,0,pose.roll)
+  for(const [i,a] of axles.entries()){
+   const l=pose.wheels[2*i],r=pose.wheels[2*i+1]
+   a.position.y=(l+r)*.5
+   a.rotation.z=Math.atan2(r-l,2*track)
+  }
+  rig()
+  for(const [i,hub] of hubs.entries()){
+   hub.position.y=radius+pose.wheels[i]
+   hub.rotation.z=axles[i>>1].rotation.z
    hub.rotation.y=hub.position.z<0?-.38*steer:0
    hub.children[0].rotation.x=spin
   }
   lights.color.setScalar(.91+1.6*night)
   drive(time,speed,steer,first)
+  return {...pose,mount}
  }
  update()
  return {body,update,eye}

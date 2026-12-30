@@ -29,18 +29,19 @@ function batch(parent,material){
  }
  function box(t,x,y,z,w,h,l,...angles){add(new T.BoxGeometry(w,h,l),t,x,y,z,...angles)}
  function oval(t,x,y,z,w,h,l,a=0,b=0,d=0,count=20){
-  add(new T.SphereGeometry(1,count,count/2).scale(w,h,l),t,x,y,z,a,b,d)
+  add(new T.SphereGeometry(1,cuts(count),cuts(count/2)).scale(w,h,l),t,x,y,z,a,b,d)
  }
  function disk(t,x,y,z,r,h,a=pi/2,b=0,d=0,k=32){
-  add(new T.CylinderGeometry(r,r,h,k),t,x,y,z,a,b,d)
+  add(new T.CylinderGeometry(r,r,h,cuts(k)),t,x,y,z,a,b,d)
  }
  function tube(t,r,pts,steps=pts.length*3,sides=8){
   const points=pts.map(u=>new V(...u))
   const line=pts.length===2
   const path=line?new T.LineCurve3(...points):new T.CatmullRomCurve3(points)
-  add(new T.TubeGeometry(path,line?1:steps,r,sides),t)
+  add(new T.TubeGeometry(path,line?1:cuts(steps),r,cuts(sides)),t)
  }
  function patch(t,w,h,point){
+  w=cuts(w);h=cuts(h)
   const g=new T.BufferGeometry(),pts=[],idx=[]
   for(let j=0;j<=h;j++)for(let i=0;i<=w;i++){
    const k=pts.length/3
@@ -84,8 +85,9 @@ function wheels(parent,mat,metal){
   const tire=batch(hub,mat),rim=batch(hub,metal)
   // Radial cross-section, with bead, sidewall lettering ribs and rain channels.
   function turn(b,t,profile,steps=104){
+   const path=new T.CatmullRomCurve3(profile.map(([x,r])=>new V(x,r,0)),false,'catmullrom',.23)
    b.patch(t,steps,profile.length-1,(u,v)=>{
-    const [x,r]=profile[Math.round(v*(profile.length-1))]
+    const {x,y:r}=path.getPoint(v)
     return [s*x,r*cos(tau*u),r*sin(tau*u)]
    })
   }
@@ -128,11 +130,15 @@ function wheels(parent,mat,metal){
  }
 }
 
-export function taxi406(){
+// Only the selected ride uses the fine tessellation. Thumbnails keep the base mesh.
+let density=1
+const cuts=n=>Math.ceil(n*density)
+export function taxi406(detailed=false){
+ density=detailed?3.34:1
  const body=new T.Group(),car=group(body,'Marseille 406',0,0,.04457)
  const finish=(roughness,metalness=0,extra={})=>new T.MeshStandardMaterial({
   vertexColors:true,side:T.DoubleSide,roughness,metalness,...extra})
- const paint=finish(.27,.16),soft=finish(.75),chrome=finish(.29,.55)
+ const paint=finish(.205,.205),soft=finish(.75),chrome=finish(.29,.55)
  const lamps=finish(.22,.23,{emissive:0xfff1cc}),tail=finish(.25,.18,{emissive:0xfe0011})
  const b=batch(car,paint),m=batch(car,chrome),d=batch(car,soft)
  const glass=batch(car,finish(.18,.15,{transparent:true,opacity:.22,depthWrite:false}))
@@ -372,6 +378,40 @@ export function taxi406(){
  }
  label(car,-.263,.822,2.306,.188,.034,'P E U G E O T','#263648')
  label(car,.293,.822,2.306,.109,.042,'406','#263648')
+ // The boot surround, lock, rub strip and recessed lower valance are
+ // visible at chase-camera distance, even when the lights are off.
+ d.tube(0x41444d,.0045,sample(72,u=>{
+  const x=(u-.5)*1.354
+  return [x,.555+.027*(x/.677)**6,endZ(rear,x/edge(rear))+.009]
+ }))
+ for(const s of sides){
+  const join=sample(16,t=>{
+   const x=s*(.694-.282*Math.sin(t*pi*.5))
+   return [x,.582+.041*t,endZ(rear,x/edge(rear))+.011]
+  })
+  d.tube(trim,.004,join)
+  d.tube(trim,.004,sample(24,t=>{
+   const x=s*(.412-.053*t+.015*t**4)
+   return [x,.62+.35*t,endZ(rear,x/edge(rear))+.01]
+  }))
+  m.disk(silver,s*.235,.708,2.353,.005,.009)
+  m.disk(0x9399a1,s*.584,.177,2.359,.051,.011)
+  d.disk(dark,s*.584,.177,2.366,.042,.007)
+  m.add(new T.TorusGeometry(.049,.004,16,96),silver,s*.584,.177,2.366)
+  b.patch(0xe5e8ec,22,10,(u,v)=>{
+   const x=.66+.115*u
+   return [s*x,.232+.115*v,endZ(rear,x/edge(rear))+.024+.012*sin(pi*v)]
+  })
+  brake.oval(0x9c1020,s*.715,.294,endZ(rear,.715/edge(rear))+.044,.049,.014,.006,0,-s*.44)
+ }
+ d.patch(0x282e38,48,8,(u,v)=>[(u-.5)*.995,.172+.061*v,2.323-.019*(u*2-1)**4])
+ for(let i=-4;i<=4;i++)d.box(trim,i*.104,.173,2.322,.011,.094,.069,-.26)
+ m.disk(0xdce6e9,0,.752,2.314,.014,.016)
+ d.box(trim,0,.751,2.323,.003,.012,.003)
+ for(let i=1;i<=9;i++)d.tube(0x674538,.0009,sample(18,u=>{
+  const [x,y,z]=wind(C,(u-.5)*1.82,.05+i*.079)
+  return [x,y,z-.002]
+ }),18,4)
  // Airfoil, pylons and swept end plates.
  for(const s of sides){
   b.box(white,s*.559,1.074,2.077,.046,.292,.107,.33)
@@ -485,7 +525,7 @@ export function taxi406(){
  column.rotation.x=-.351
  const wheel=group(column,'Steering wheel')
  const w=batch(wheel,soft)
- w.add(new T.TorusGeometry(.171,.016,16,88),rubber)
+ w.add(new T.TorusGeometry(.171,.016,cuts(16),cuts(88)),rubber)
  w.add(new T.TorusGeometry(.164,.0024,8,88),seam,0,0,.014)
  for(const s of sides){
   w.box(leather,s*.103,-.012,0,.129,.046,.026,0,0,s*.188)

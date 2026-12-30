@@ -37,6 +37,14 @@ test('standalone indexed geometry and beast budget, excluding rider and reins',(
  console.log({beast:count,total,standing:size.toArray(),eye})
 })
 
+test('On a small roof both feet come forward and stay planted',()=>{
+ update({gait:{narrow:true}})
+ for(const s of [-1,1]){
+  const box=bounds(part('Foot '+s)),p=box.getCenter(new T.Vector3())
+  assert.ok(Math.abs(box.min.y)<1e-5&&Math.abs(p.x)<.81&&Math.abs(p.z)<.23)
+ }
+})
+
 test('ground contact, takeoff, staggered stroke and banking',()=>{
  for(let i=0;i<=20;i++){
   const air=i/20
@@ -74,4 +82,14 @@ test('cry, first person, steering and absolute pose reset',()=>{
  assert.equal(part('Hood').visible,true)
  assert.equal(part('Jaw').rotation.x,jaw)
  assert.equal(tail.getX(414*112),x)
+})
+
+test('The mount alternates its planted foot and reverses the gait when backing up',()=>{
+ for(const phase of [.25,-.25]){
+  update({gait:{phase,weight:1,turn:0}})
+  const lifted=phase>0?-1:1
+  assert.ok(span()<5)
+  assert.ok(bounds(part('Foot '+lifted)).min.y>.25)
+  assert.ok(Math.abs(bounds(part('Foot '+(-lifted))).min.y)<1e-5)
+ }
 })

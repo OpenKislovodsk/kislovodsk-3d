@@ -1,3 +1,4 @@
+import {footstep} from './dragon-gait.js?v=21112'
 // Procedural adaptation of the supplied rider reference. Local metres, forward -Z.
 import * as T from './three.module.min.js'
 const {sin,cos,PI:pi,abs,max,min,sqrt}=Math, tau=2*pi
@@ -32,13 +33,14 @@ function batch(wingFrame=false){
   }
  }
  function ball(col,x,y,z,rx,ry,rz,tilt=0,steps=16,yaw=0){
-  const g=new T.SphereGeometry(1,steps,Math.ceil(steps*.68))
+  const g=new T.SphereGeometry(1,cuts(steps),cuts(steps*.68))
   g.scale(rx,ry,rz).rotateX(tilt).rotateY(yaw).translate(x,y,z)
   const base=p.length/3,v=V()
   for(let i=0;i<g.attributes.position.count;i++)vertex(v.fromBufferAttribute(g.attributes.position,i),col)
   for(const i of g.index.array)idx.push(i+base)
  }
  function tube(col,points,r,n=10,m=9){
+  n=cuts(n);m=cuts(m)
   const path=new T.CatmullRomCurve3(points.map(a=>V(...a)))
   let u
   const base=p.length/3
@@ -71,8 +73,8 @@ function batch(wingFrame=false){
  }
  return {grid,vertex,ball,tube,geometry}
 }
-function mesh(parent,name,g,material){
- const obj=new T.Mesh(g,material)
+function mesh(parent,name,g,material,skinned=false){
+ const obj=skinned?new T.SkinnedMesh(g,material):new T.Mesh(g,material)
  obj.name=name
  obj.castShadow=obj.receiveShadow=true
  parent.add(obj)
@@ -99,8 +101,9 @@ const section=profile([
 ])
 function trunk(parent,mat){
  const b=batch()
- b.grid(414,112,true,(t,f,i,j)=>{
+ b.grid(cuts(414),cuts(112),true,(t,f,i,j)=>{
   const z=mix(-6.25,8.32,t),[y,w,h]=section(z),a=tau*f
+  i=t*414
   const scales=sin(14*a+i*.07)*cos(pi*i/3)+.45*sin(27*a-i*.87)
   const fold=cos(i*.9+2*cos(a))*(1-cos(a))*.006
   const r=1+scales*.012+fold
@@ -112,7 +115,7 @@ function trunk(parent,mat){
   for(let j=-7;j<=7;j++){
    const a=(j+.36*(i%2))*.253
    if(abs(a)<.46&&z>-2.45&&z<.45)continue
-   b.grid(5,4,false,(t,f)=>{
+   b.grid(cuts(5),cuts(4),false,(t,f)=>{
     const angle=a+(f-.5)*.266*(1-.83*t*t)
     const zz=z+.204*t-.04*abs(2*f-1),[cy,cw,ch]=section(zz)
     const r=.992+.074*sin(pi*f)*sin(t*2.35)+.022*t
@@ -129,7 +132,7 @@ function trunk(parent,mat){
    return [s*w*.86,y-h*.51,z]
   }),t=>.025+.055*t,48)
  }
- return finish(parent,'Spine',b,mat)
+ return mesh(parent,'Spine',b.geometry(),mat,density>1)
 }
 
 // The first two bays are the upper arm and forearm. The remaining
@@ -155,7 +158,7 @@ function wing(fold,lift){
    return q
   }
   const holes=[[.29,.87],[.72,.74],[.65,.91]].slice(0,1+(k*7)%3)
-  b.grid(48,32,false,(t,u,i,j)=>{
+  b.grid(cuts(48),cuts(32),false,(t,u,i,j)=>{
    const v=k<2?t:.023+.977*t
    const vein=sin(43*u+sin(11*v+k)*.65+sin(28*v)*.23)
    const tone=.61+.37*sin(pi*u)**.52+.08*sin(41*u+13*v)+.07*sin(i*31+j*19)+.13*vein**12
@@ -199,18 +202,55 @@ function wing(fold,lift){
  b.tube(horn,[wrist,[x+.06,y+.125,z-.28],[x+.09,y-.057,z-.5]],t=>.005+.103*(1-t),14)
  return b.geometry()
 }
+// Reuse one set of GPU morph targets for both wings. Splitting each
+// stroke into root and tip contributions retains the delay along the fingers.
+function wingTargets(closed,open,up,down,delay){
+ closed.morphTargetsRelative=true
+ for(const name of ['position','normal']){
+  const a=closed.attributes[name].array,b=open.attributes[name].array
+  const c=up.attributes[name].array,d=down.attributes[name].array
+  const targets=Array.from({length:6},()=>new Float32Array(a.length))
+  for(let i=0;i<a.length;i++){
+   const f=delay[Math.floor(i/3)]
+   targets[0][i]=b[i]-a[i]
+   targets[1][i]=(1-f)*(c[i]-b[i])
+   targets[2][i]=f*(c[i]-b[i])
+   targets[3][i]=(1-f)*(d[i]-b[i])
+   targets[4][i]=f*(d[i]-b[i])
+   if(name==='position'&&i%3===0)targets[5][i]=-1.34*f
+  }
+  closed.morphAttributes[name]=targets.map(t=>new T.BufferAttribute(t,3))
+ }
+ closed.boundingSphere=new T.Sphere(V(5,3,1),12)
+}
+function wingStroke(pair){
+ return (air,beat,bank,lag)=>{
+  const spread=smooth(air*1.38)
+  pair.forEach((obj,i)=>{
+   const a=max(-1,min(1,beat+sides[i]*bank*.29)),b=max(-1,min(1,a+lag))
+   const weights=obj.morphTargetInfluences
+   weights[0]=spread
+   weights[1]=max(0,a)*spread;weights[2]=max(0,b)*spread
+   weights[3]=max(0,-a)*spread;weights[4]=max(0,-b)*spread
+   weights[5]=spread*(a*.25+b*.75)**2
+  })
+ }
+}
 function wings(parent){
  const closed=wing(true,0),open=wing(false,0),up=wing(false,1),down=wing(false,-1)
  const mat=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.72})
  // Distal fingers trail the shoulder beat and shorten their projected
  // reach as the wing rotates away from horizontal.
  const delay=Float32Array.from(open.attributes.position.array.filter((v,j)=>j%3===0),x=>smooth((x-2)/9))
+ const gpu=density>1
+ if(gpu)wingTargets(closed,open,up,down,delay)
  const pair=sides.map(s=>{
-  const obj=mesh(parent,'Wing '+s,closed.clone(),mat)
+  const obj=mesh(parent,'Wing '+s,gpu?closed:closed.clone(),mat)
   obj.scale.x=s
-  obj.geometry.boundingSphere=new T.Sphere(V(5,3,1),10)
+  if(!gpu)obj.geometry.boundingSphere=new T.Sphere(V(5,3,1),10)
   return obj
  })
+ if(gpu)return wingStroke(pair)
  // Interpolate positions and normals together. Keep CPU bounds meaningful
  // even on clients without GPU morph target support.
  return (air,beat,bank,lag)=>{
@@ -231,18 +271,50 @@ function wings(parent){
   })
  }
 }
+// The playable spine contains over 800k vertices. Send 76 animated
+// cross sections to the GPU instead of streaming positions each frame.
+function bindSpine(obj){
+ const p=obj.geometry.attributes.position
+ const indices=new Uint16Array(p.count*4),weights=new Float32Array(p.count*4)
+ const bones=Array.from({length:76},(_,i)=>{
+  const z=-6.4+.2*i,bone=new T.Bone()
+  bone.position.set(0,section(max(-6.25,min(8.32,z)))[0],z)
+  bone.userData.rest=bone.position.y
+  obj.add(bone)
+  return bone
+ })
+ for(let i=0;i<p.count;i++){
+  const t=max(0,min(74.999,(p.getZ(i)+6.4)*5)),j=Math.floor(t)
+  indices[4*i]=j;indices[4*i+1]=j+1
+  weights[4*i]=1-t+j;weights[4*i+1]=t-j
+ }
+ obj.geometry.setAttribute('skinIndex',new T.BufferAttribute(indices,4))
+ obj.geometry.setAttribute('skinWeight',new T.BufferAttribute(weights,4))
+ obj.bind(new T.Skeleton(bones))
+ obj.frustumCulled=false
+ return (dx,dy)=>{
+  for(let i=0;i<bones.length;i++){
+   const b=bones[i],j=i*20,l=max(0,j-5),r=min(dx.length-1,j+5)
+   b.position.x=dx[j];b.position.y=b.userData.rest+dy[j]
+   b.rotation.x=-Math.atan2(dy[r]-dy[l],(r-l)*.01)
+   b.rotation.y=Math.atan2(dx[r]-dx[l],(r-l)*.01)
+  }
+ }
+}
 // Translate cross sections along a travelling wave and shear the normals
 // by the inverse transpose. The same field drives the skull and reins.
 function waves(obj){
  const g=obj.geometry,p=g.attributes.position,n=g.attributes.normal
- const rest=p.array.slice(),norm=n.array.slice(),dx=new Float32Array(1502),dy=dx.slice()
+ const skin=obj.isSkinnedMesh?bindSpine(obj):null
+ const rest=skin?null:p.array.slice(),norm=skin?null:n.array.slice(),dx=new Float32Array(1502),dy=dx.slice()
  g.boundingSphere=new T.Sphere(V(0,2.5,1),9)
- return (time,air,turn,cry)=>{
+ return (time,air,turn,cry,bob)=>{
   for(let j=0;j<dx.length;j++){
    const z=j*.01-6.4,neck=smooth((-z-1.83)/4.2),tail=max(0,(z-.6)/7.75)
    dx[j]=neck*(.095*sin(time*1.6+z*.75)+turn*.73)+tail*(sin(time*2.3-z*.84)*(.37+.64*air)-turn*1.23)
-   dy[j]=neck*(.14*sin(time*2+z)+cry*.86-.46*air)+tail*(.45*sin(time*2.83-z*1.13)-.71*(1-air))
+   dy[j]=bob*(1-tail)+neck*(.14*sin(time*2+z)+cry*.86-.46*air)+tail*(.45*sin(time*2.83-z*1.13)-.71*(1-air))
   }
+  if(skin){skin(dx,dy);return [dx[30],dy[30]]}
   for(let i=0;i<rest.length;i+=3){
    const f=(rest[i+2]+6.4)*100,j=Math.floor(f)
    p.array[i]=rest[i]+mix(dx[j],dx[j+1],f-j)
@@ -260,7 +332,7 @@ function skull(parent,mat){
  const b=batch(),l=batch()
  function muzzle(part,rows,col){
   const at=profile(rows)
-  part.grid(52,36,true,(t,u,i,j)=>{
+  part.grid(cuts(52),cuts(36),true,(t,u,i,j)=>{
    const z=mix(rows[0][0],rows.at(-1)[0],t),[y,w,h]=at(z)
    part.vertex(V(w*sin(tau*u),y+h*cos(tau*u),z),col,.94+.08*sin(j*3+i*8)+.11*cos(tau*u))
   })
@@ -307,7 +379,7 @@ function leg(parent,s,mat){
  const hip=group(parent,'Hip '+s,s*.627,2.52,1.08)
  const knee=group(hip,'Knee',s*.18,-.935,-.502)
  const ankle=group(knee,'Hock',0,-.506,1.043)
- const foot=group(ankle,'Foot',0,-.869,-.275)
+ const foot=group(ankle,'Foot '+s,0,-.869,-.275)
  const thigh=batch(),shin=batch(),shank=batch(),toes=batch()
  thigh.tube(hide,[[0,0,0],[s*.161,-.49,-.26],knee.position.toArray()],t=>.209+.199*sin(pi*(t+.14)),25,24)
  thigh.ball(hide,0,-.12,0,.362,.49,.5)
@@ -327,10 +399,9 @@ function leg(parent,s,mat){
   for(let i=1;i<=3;i++)toes.ball(edge,x*.21*i,-.039*i+.006,z*.202*i,.092-i*.008,.062,.083)
  }
  for(const [g,b] of [[hip,thigh],[knee,shin],[ankle,shank],[foot,toes]])finish(g,'Leg '+s,b,mat)
- return (t,a,speed)=>{
-  const phase=t*6.4+s*pi/2,step=min(1,abs(speed)*.4)*(1-a)
-  const stride=step*sin(phase),lift=step*max(0,cos(phase))
-  hip.rotation.x=-.94*a-.31*stride+.084*a*sin(t*3+s)
+ return (t,a,{z,lift},fold)=>{
+  hip.position.z=1.08-.79*fold
+  hip.rotation.x=-.94*a-z/2.31+.084*a*sin(t*3+s)
   knee.rotation.x=.43*a-.28*lift
   ankle.rotation.x=-.64*a+.28*lift
   // Solve the vertical chain against the lowest talon in stance.
@@ -354,7 +425,7 @@ function rider(parent,mat){
  b.ball(cloth,0,.171,.035,.329,.32,.317)
  b.tube(cloth,[[0,.13,.04],[0,.451,-.084],[0,.764,-.21]],t=>.236+.042*cos(t*tau),19,28)
  // The hood has an open oval cowl and a recessed, unlit face.
- hood.grid(32,44,true,(t,u)=>{
+ hood.grid(cuts(32),cuts(44),true,(t,u)=>{
   const a=tau*u,r=(1-.87*t**3)*(.91+.122*sin(t*pi)+.046*cos(a*9))
   hood.vertex(V(.241*sin(a)*r,1.016+.304*cos(a)*r-.161*t*t,-.598+t*.544-.069*cos(a)),cloth,.91+.27*cos(9*a))
  })
@@ -388,14 +459,14 @@ function rider(parent,mat){
  gear.tube(steel,[[.014,.712,-.848],[.25,.661,-.852],[.505,.715,-.844]],t=>.018+.016*sin(pi*t))
  gear.ball(steel,.25,.304,-.773,.054,.058,.052)
  // Diamond section blade with a raised central fuller.
- gear.grid(18,4,true,(t,u)=>{
+ gear.grid(cuts(18),cuts(4),true,(t,u)=>{
   const a=tau*u
   gear.vertex(V(.25+.26*t+.057*(1-t**4*.99)*cos(a),.67+1.17*t,-.85-.347*t+.015*sin(a)*(1-t*.98)),steel,u===0?1.54:.78)
  })
  finish(seat,'Mantle and boots',b,mat)
  finish(seat,'Gauntlets and sword',gear,iron)
  const cape=batch()
- cape.grid(64,58,false,(v,u)=>{
+ cape.grid(cuts(64),cuts(58),false,(v,u)=>{
   const f=u*2-1,w=.327+.54*sin(v*1.93)
   const t=v*(1-.18*f*f-.064*sin(59*u)**6-.047*sin(19*u))
   const fold=cos(31*u+v*1.21)+.36*cos(72*u-3*v)
@@ -403,7 +474,8 @@ function rider(parent,mat){
  })
  const g=finish(seat,'Cloak',cape,mat).geometry,p=g.attributes.position,rest=p.array.slice()
  g.boundingSphere=new T.Sphere(V(0,.61,1),2.6)
- return (time,first,air,turn,head)=>{
+ return (time,first,air,turn,head,bob)=>{
+  seat.position.y=3.54+bob
   cowl.visible=!first
   cowl.rotation.y=-turn*.18
   for(let i=0;i<rest.length;i+=3){
@@ -415,7 +487,7 @@ function rider(parent,mat){
   g.computeVertexNormals()
   g.boundingBox=null
   for(const {g,p,rest,s} of reins){
-   const delta=V(s*.378,-.025,-.278).applyQuaternion(head.quaternion).add(head.position).sub(V(s*.382,2.491,-6.37))
+   const delta=V(s*.378,-.025,-.278).applyQuaternion(head.quaternion).add(head.position).sub(V(s*.382,2.491+bob,-6.37))
    for(let i=0;i<rest.length;i+=3){
     const t=smooth((-rest[i+2]-2.49)/3.88)
     p.array[i]=rest[i]+delta.x*t
@@ -427,23 +499,29 @@ function rider(parent,mat){
   }
  }
 }
-export function fell(){
+// Only the selected ride uses the fine tessellation. Thumbnails keep the base mesh.
+let density=1
+const cuts=n=>Math.ceil(n*density)
+export function fell(detailed=false){
+ density=detailed?3.2:1
  const body=group(null,'Fell'),beast=group(body,'Beast')
  const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.66,side:T.DoubleSide})
  const spine=waves(trunk(beast,mat)),head=skull(beast,mat),flap=wings(beast)
  const legs=sides.map(s=>leg(beast,s,mat)),pilot=rider(body,mat)
  for(const child of body.children)child.position.z-=.18
  const eye=[0,4.57,-2.4]
- function update({time=0,speed=0,air=0,action=0,bank=0,steer=0,first=false}={}){
+ function update({time=0,speed=0,air=0,action=0,bank=0,steer=0,first=false,gait}={}){
   const a=smooth(air),cry=smooth(action),turn=clamp(.5+.5*steer+.25*bank)*2-1
   const glide=smooth((sin(.84*time-.9)+.32)*1.78)*smooth(abs(speed)/13)*a
   const phase=time*4.06+.21*sin(time*1.42)
   const beat=(1-.94*glide)*sin(phase)+.062*glide
   flap(a,beat*a*a+.68*(1-a),bank,(1-.94*glide)*a*a*(sin(phase-.61)-sin(phase)))
-  const offset=spine(time,a,turn,cry)
+  const steps=sides.map(s=>footstep(gait,s))
+  const bob=.095*(steps[0].lift+steps[1].lift)
+  const offset=spine(time,a,turn,cry,bob)
   const skullPose=head(offset,time,turn,cry)
-  for(const pose of legs)pose(time,a,speed)
-  pilot(time,first,a,turn,skullPose)
+  legs.forEach((pose,i)=>pose(time,a,steps[i],gait?.narrow?1-a:0))
+  pilot(time,first,a,turn,skullPose,bob)
  }
  update()
  return {body,update,eye}

@@ -1,4 +1,4 @@
-import {customRoad,isDragon,isSpecial,getRide,specialView} from './special-rides.js?v=2100'
+import {customRoad,isDragon,isSpecial,getRide,specialView} from './special-rides.js?v=21119'
 import {atvLaunch} from './atv-launch.js?v=2742'
 import {balloon} from './balloon.js?v=1'
 import {paraglider} from './paraglider.js?v=4'
@@ -106,7 +106,7 @@ function windshield(scene){
  }}
 }
 
-export function excursion(scene,garage,timeCar){
+export function excursion(scene,garage,timeCar,vehicleAt,setLift){
  const cache=new Map(),anchor=new T.Vector3(),seatPoint=new T.Vector3(),axis=new T.Vector3()
  let drawCabin,cabin,flares,driver=false,cabinFov=68
  let id,model,sky,dash,goal=1,zoom=1,last,phase,turn,slope,previous,initialNear
@@ -118,6 +118,7 @@ export function excursion(scene,garage,timeCar){
   if(!id)return
   flares?.clear()
   if(id!=='delorean')model.body.visible=false
+  if(isSpecial(id)){cache.delete(id);model=null}
   if(sky)sky.bank.visible=false
   if(dash)dash.pane.visible=false
   cam.near=initialNear;cam.updateProjectionMatrix()
@@ -239,7 +240,7 @@ export function excursion(scene,garage,timeCar){
    zoom+=(goal-zoom)*blend
    if(Math.abs(zoom-goal)<.001)zoom=goal
    if(isSpecial(id)){
-    specialView(model,id,cam,p,yaw,gaze,ground,blocked,{time,dt,zoom,first:driver,turn,travel,fov:cabinFov,night})
+    specialView(model,id,cam,p,yaw,gaze,ground,blocked,{time,dt,zoom,first:driver,turn,travel,fov:cabinFov,night,vehicleAt,setLift})
     return
    }
    const body=model.body

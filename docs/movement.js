@@ -1,3 +1,4 @@
+import {engineSpeed} from './accelerator.js?v=21117'
 const {min,max,hypot,abs}=Math
 const clamp=(v,a,b)=>max(a,min(v,b))
 
@@ -26,7 +27,7 @@ export function movement(world,factories){
  }
 }
 
-export function keyboardNavigation({$,cv,modes,attitude,refresh,mapPan,eagleWaiting=()=>false,flying,aircraft=()=>false,plane=()=>false,returning=()=>false,riding=()=>false,walking=()=>false,busy,wake,signal,canSignal,begin,holdAltitude}){
+export function keyboardNavigation({$,cv,modes,attitude,refresh,mapPan,eagleWaiting=()=>false,flying,aircraft=()=>false,plane=()=>false,returning=()=>false,riding=()=>false,motor=()=>0,walking=()=>false,busy,wake,signal,canSignal,begin,holdAltitude}){
  const keys=new Map(),velocity=[0,0,0,0,0,0]
  const actions={
   KeyW:[0,1],ArrowUp:[0,1],KeyS:[0,-1],ArrowDown:[0,-1],
@@ -49,14 +50,14 @@ export function keyboardNavigation({$,cv,modes,attitude,refresh,mapPan,eagleWait
  }
  if(run)run.onclick=toggleRun
  if(jump)jump.onclick=()=>{modes.jump();cv.focus({preventScroll:true})}
- let last=null,roll=0,panning=false
+ let last=null,pace=0,panning=false
  function stop(){
   for(const b of buttons.values())b.classList.remove('pressed')
   touches.clear();pressedAt.clear()
   modes.stop?.()
   if(last!==null||attitude.nose||attitude.bank)refresh()
   attitude.nose=attitude.bank=0
-  keys.clear();velocity.fill(0);last=null;roll=0;panning=false
+  keys.clear();velocity.fill(0);last=null;pace=0;panning=false
  }
  function step(now){
   const cruising=plane()
@@ -71,10 +72,8 @@ export function keyboardNavigation({$,cv,modes,attitude,refresh,mapPan,eagleWait
   last=now
   const target=velocity.map(()=>0)
   for(const action of keys.values())action.forEach((v,i)=>target[i]+=v)
-  if(roll>0){
-   if(target[1])roll=0
-   else {target[1]=1;roll-=dt}
-  }
+  const limit=motor()
+  if(!limit)pace=0
   const length=max(1,hypot(target[0],target[1]))
   target[0]/=length;target[1]/=length
   if(panning){
@@ -91,9 +90,19 @@ export function keyboardNavigation({$,cv,modes,attitude,refresh,mapPan,eagleWait
    velocity[i]+=delta*amount
    return v*dt-delta*tau*amount
   })
-  modes.move({right,forward,lift,turn,tilt,zoom,velocity,target,dt,cruising,sprint:walking()&&running})
+  const input={right,forward,lift,turn,tilt,zoom,velocity,target,dt,cruising,sprint:walking()&&running}
+  if(limit){
+   const gas=keys.has('KeyW')||keys.has('ArrowUp'),back=keys.has('KeyS')||keys.has('ArrowDown')
+   const next=engineSpeed(pace,dt,gas,back,limit)
+   const avg=(pace+next)*.5
+   pace=next
+   input.roadSpeed=abs(avg)
+   input.forward=Math.sign(avg)*dt
+   if(modes.ground&&avg<0)input.turn=-turn
+   if(modes.move(input)===false)pace=0
+  }else modes.move(input)
   refresh()
-  if(!cruising&&!returning()&&!keys.size&&velocity.every(v=>abs(v)<.001)&&hypot(attitude.nose,attitude.bank)<.0001)stop()
+  if(!pace&&!cruising&&!returning()&&!keys.size&&velocity.every(v=>abs(v)<.001)&&hypot(attitude.nose,attitude.bank)<.0001)stop()
  }
  function down(e){
   const code=e.code||e.key
@@ -117,6 +126,7 @@ export function keyboardNavigation({$,cv,modes,attitude,refresh,mapPan,eagleWait
    return
   }
   if(modes.ground&&!(code==='KeyC'&&canSignal())&&!/^(Key[WASDQEZX]|Arrow(Up|Down|Left|Right))$/.test(code))return
+  if(motor()&&(code==='KeyZ'||code==='KeyX')){e.preventDefault();return}
   const fixedWing=plane()
   if(fixedWing&&$('#flightSpeed').disabled)return
   if(fixedWing&&!aircraft()&&['KeyQ','KeyE'].includes(code)){
@@ -214,8 +224,6 @@ export function keyboardNavigation({$,cv,modes,attitude,refresh,mapPan,eagleWait
  document.addEventListener('visibilitychange',stop)
  return {
   step,stop,resetRun(){running=false;run?.setAttribute("aria-pressed","false")},
-  // At 20 km/h this covers about 10 metres including coasting.
-  roll(){last=performance.now();velocity[1]=1;roll=1.35},
   get running(){return running},
   get moving(){return last!==null&&(!plane()||keys.size>0||velocity.some(v=>abs(v)>.001))},
   get accelerating(){return keys.has('KeyW')||keys.has('ArrowUp')},

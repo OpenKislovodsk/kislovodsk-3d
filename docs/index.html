@@ -5,19 +5,19 @@
 <link rel="icon" href="favicon-96.png?v=275" type="image/png" sizes="96x96">
 <link rel="icon" href="elbrus.svg?v=275" type="image/svg+xml" sizes="any">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=275" sizes="180x180">
-<link rel="stylesheet" href="style.css?v=12"><link rel="stylesheet" href="scene.css?v=290">
+<link rel="stylesheet" href="style.css?v=12"><link rel="stylesheet" href="scene.css?v=21117">
 <body>
 
 <canvas tabindex="0" aria-label="Карта Кисловодска. Самолёт летит вперёд автоматически, S или ↓ поднимает нос, W или ↑ опускает, A и D меняют курс. На квадрокоптере и вертолёте стрелки или WASD задают движение, R и F или Page Up и Page Down меняют высоту, Q и E меняют курс."></canvas>
 <div id="cityLoad">
  <img src="kislovodsk-august.jpg" fetchpriority="high" alt="">
  <div id="cityColor"><img src="kislovodsk-august.jpg" alt=""></div>
- <svg class="loadTitle" viewBox="0 0 1200 180" role="img" aria-label="Кисловодск">
+ <svg class="loadTitle" viewBox="11 23 1190 152" role="img" aria-label="Кисловодск">
   <text y="146" textLength="1200" lengthAdjust="spacingAndGlyphs">КИСЛОВОДСК</text>
   <text class="neon" y="146" textLength="1200" lengthAdjust="spacingAndGlyphs" aria-hidden="true"><tspan>К</tspan><tspan>И</tspan><tspan>С</tspan><tspan>Л</tspan><tspan>О</tspan><tspan>В</tspan><tspan>О</tspan><tspan>Д</tspan><tspan>С</tspan><tspan>К</tspan></text>
  </svg>
  <div class="loadFoot">
-  <div class="loadMeta"><small>v2.11.0 · 29.12.2026</small><span id="loadCount" role="progressbar" aria-label="Загрузка" aria-valuenow="0"><i></i><i></i><i>0</i>%</span></div>
+  <div class="loadMeta"><small>v2.11.1 · 30.12.2026</small><span id="loadCount" role="progressbar" aria-label="Загрузка" aria-valuenow="0"><i></i><i></i><i>0</i>%</span></div>
   <div class="loadSteps">СНИМКИ · РЕЛЬЕФ · КАРТА · ЗДАНИЯ · ДОРОГИ · МОДЕЛИ · ТЕКСТУРЫ · ОСВЕЩЕНИЕ · ПЕРВЫЙ КАДР</div>
  </div>
  <div id="status" role="status" hidden></div>
@@ -420,6 +420,7 @@
  <p>На карте Кисловодска можно найти санатории, гостиницы, улицы и достопримечательности. Пройдите от Нарзанной галереи до Колоннады или посмотрите на Курортный бульвар с высоты.</p>
  <p>В разделе «Метки» доступны пять терренкуров и туристическая тропа национального парка «Кисловодский». Выберите маршрут, чтобы увидеть его на карте и узнать длину.</p>
  <p><a id="surveyLink" target="_blank" rel="noopener" href="survey.html">Журнал сверки улиц</a></p>
+ <p>За рулём удерживайте W или ↑ для разгона. Отпустите газ для движения накатом. S или ↓ тормозит, затем включает задний ход. A/D или ←/→ поворачивают руль.</p>
  <p>Пешком нажмите R для бега и пробел для прыжка. Запрыгните на крышу движущегося автомобиля для поездки по его маршруту.</p>
   <details open>
    <summary>Управление мышью и жестами</summary>
@@ -431,7 +432,7 @@
   </details>
   <details>
    <summary>Управление в полёте</summary>
-   <p><strong>DeLorean DMC-12.</strong> Дождитесь открытия дверей у гаража. Для первого взлёта нажмите W или ↑. Удерживайте F до посадки. Колёса развернутся сами. Для повторного взлёта удерживайте R. Вперёд и назад — W/S, поворот — A/D, скорость — Z/X. На земле до 200 км/ч, в полёте до 1000 км/ч. Колесо мыши переводит камеру в салон и обратно.</p>
+   <p><strong>DeLorean DMC-12.</strong> У КПП нажмите W для разгона и R для взлёта. У гаража дождитесь открытия дверей и нажмите W или ↑ для первого взлёта. Удерживайте F до посадки. Колёса развернутся сами. Для повторного взлёта удерживайте R. Вперёд и назад — W/S, поворот — A/D, скорость в полёте — Z/X. На земле до 200 км/ч, в полёте до 1000 км/ч. Колесо мыши переводит камеру в салон и обратно.</p>
    <p>Нажмите кнопку с вертолётом и выберите «Квадрокоптер», «Вертолёт Ка-62» или «Самолёт». Для поворота нажмите ← или →. Чтобы осмотреться, ведите мышью с зажатой кнопкой или пальцем. Отпустите, и взгляд плавно вернётся вперёд. Колесо меняет масштаб. Приблизьте камеру колесом до упора, чтобы попасть в кабину. Нажмите на высотомер, чтобы переключаться между высотой над уровнем моря и над землёй.</p>
    <dl>
     <dt>W / S или ↑ / ↓</dt><dd>Су-27 — W опускает нос, S поднимает. Удерживайте S для петли. Тяга регулируется ползунком или Z и X. Квадрокоптер и вертолёт — вперёд и назад.</dd>
@@ -476,7 +477,7 @@
   </details>
  </div>
  <div class="helpContact"><a target="_blank" rel="noopener noreferrer" href="https://github.com/OpenKislovodsk/kislovodsk-3d">Проект на GitHub</a></div>
-</dialog><script src="icons.js?v=284"></script><script type="module" src="scene.js?v=2110"></script></body></html>
+</dialog><script src="icons.js?v=284"></script><script type="module" src="scene.js?v=21121"></script></body></html>
 
 
 

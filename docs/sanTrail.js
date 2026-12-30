@@ -91,7 +91,10 @@ export function sanTrail(art,h,r,p){
   for(let i=0;i<n;i++){
    const X=x+i*dx,Z=z+i*dz,f=at(X,Z,atan2(dz,dx))
    const dy=h(X+dx,Z+dz)-h(X,Z)
-   f.box(l/2,.29+dy/2,0,l+.03,1.13,.36,'#a7977e',0,atan2(dy,l))
+   // The retaining wall below the rail reaches the lowered kerb at the vehicle gate.
+   const footing=z< -30?3.4:0
+   f.box(l/2,.29+dy/2-footing/2,0,l+.03,1.13+footing,.36,'#a7977e',0,atan2(dy,l))
+   if(footing)for(let k=1;k<7;k++)f.box(l/2,.13+dy/2-k*.46,0,l+.04,.018,.37,'#897962',0,atan2(dy,l))
    f.rod(0,.87,0,l,.87+dy,0,.39,'#bfae93')
    f.box(l,.98+dy,0,.21,2.53,.23,dark)
    for(const y of [1.15,1.98,2.12])f.rod(0,y,0,l,y+dy,0,.062,dark)

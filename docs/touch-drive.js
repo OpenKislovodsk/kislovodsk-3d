@@ -12,12 +12,8 @@ const label=key=>captions[key][{ru:0,en:1,zh:2,tr:3}[language]]
 const clamp=(value,low,high)=>Math.max(low,Math.min(high,value))
 
 // Speed is in m/s. A released pedal coasts, and braking always stops at zero.
-export function pedalSpeed(speed,dt,gas,brake,limit,reverse){
- const target=reverse?Math.min(limit,5)/3.6:limit/3.6
- if(brake)return Math.max(0,speed-8.2*dt)
- if(!gas)return Math.max(0,speed-(1.35+.06*speed)*dt)
- return Math.min(target,speed+(reverse?1.8:3.15)*dt)
-}
+import {pedalSpeed} from './accelerator.js?v=21117'
+export {pedalSpeed}
 
 export function touchDrive({panel,view,move,start,refresh,horn,cabin}){
  const wheel=panel.querySelector('.wheelPad'),mark=wheel.firstElementChild

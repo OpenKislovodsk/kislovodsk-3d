@@ -90,17 +90,67 @@ export function stationStreet(art,height){
  sign.box(.58,2.18,.082,.078,.25,.077,white)
 }
 
-// A 20 m terrain sample includes the retaining slope behind the lot.
-// Blend a single mild forecourt grade back into the surrounding hills.
+// Local profile in metres, relative to the city datum. The survey is on
+// a 20 m grid and includes the station roofs and the east hillside.
+// Keep the platform copings 61 cm above the rails and the forecourt flush
+// with them (+5 cm is added by the road mesh).
+const smooth=(a,b,x)=>{
+ const t=Math.max(0,Math.min(1,(x-a)/(b-a)))
+ return t*t*(3-2*t)
+}
+export const stationBed=z=>-45.15+.009*(z+210)-.000018*Math.max(0,-z-300)**2
+export const stepsAngle=-.49
+export const stepsRun=3.36,stepsRise=1.12,stepsCount=7
+export const landing=z=>stationBed(z)+1.07
+export function apronCoordinates(x,z){
+ const dx=x-56,dz=z+137,c=cos(stepsAngle),s=sin(stepsAngle)
+ return [dx*c+dz*s,dz*c-dx*s]
+}
+// The two levels and stairs follow the view from the lower bend on
+// Vokzalnaya (Yandex Panoramas, 2025, 43.901229 N 42.720275 E).
 export function forecourtHeight(x,z,original){
- if(x<=20||x>=170||z<=-160||z>=-52)return original
- // От башни к фасаду площадь почти горизонтальна. Перепад высоты
- // начинается у тротуара и не должен проходить через оконные проёмы.
- const s=Math.max(0,Math.min(1,(x-20)/20,(132-x)/28,(z+160)/20,(-103-z)/20))
- const level=-44.6+.018*(z+146)
- original+=(level-original)*s*s*(3-2*s)
- if(x<=30||z<=-140)return original
- const t=Math.min(1,(x-30)/30,(170-x)/30,(z+140)/20,(-52-z)/28)
- const plane=-37.6-.032*(x-100)+.042*(z+100)
- return original+(plane-original)*t*t*(3-2*t)*(1-s*s*(3-2*s))
+ if(z<=-740||z>=-49||x<=-138||x>=190)return original
+ const bed=stationBed(z)
+ if(z< -150){
+  const axis=34+(z+210)*.31+47*smooth(500,735,-z)
+  const half=42-24*smooth(308,511,-z)
+  const mix=(1-smooth(half,half+26,Math.abs(x-axis)))*smooth(-740,-635,z)*(1-smooth(-167,-150,z))
+  original+=(bed-original)*mix
+ }
+ if(z<=-308||x<=-61)return original
+ // The old booking hall and the east wing sit on opposite sides of the
+ // fan. Keep the hillside back from both the running line and the eaves.
+ const west=Math.max(-6,9+(z+145)*.43)
+ const east=87+(z+160)*.315
+ const apron=smooth(west-27,west-4,x)*(1-smooth(east+3,east+39,x))*smooth(-308,-263,z)
+ let y=bed
+ if(z> -185){
+  const [u,v]=apronCoordinates(x,z)
+  const terrace=smooth(-stepsRun/2,stepsRun/2,u)
+  const nose=z+157+.30*(x-47)
+  const buffer=smooth(2,5.6,nose)*smooth(30,44,x)
+  const blend=smooth(-156,-147,z)
+  const upper=(1-blend)*buffer+blend*terrace
+  y+=1.02*upper-.10*(1-upper)*smooth(-18,-8,v)
+  // Narrow cross-fall along the kerb, then the gentle climb east of
+  // the car park. No second, higher plane crossing the station doors.
+  const street=-43.13-.008*(x-75)+.019*(z+105)+.089*Math.max(0,x-111)+.035*Math.max(0,x-128)
+  y+=(street-y)*smooth(-127,-105,z)
+  // The secondary building at the clock end is above the outer track.
+  y+=(bed+1.02-y)*smooth(78,88,x)*(1-smooth(-141,-120,z))*smooth(-185,-168,z)
+ }
+ const south=-121+19*smooth(20,50,x)+28*smooth(46,83,x)-9*smooth(107,157,x)
+ const corner=smooth(-36,9,x)*smooth(-179,-143,z)*(1-smooth(132,190,x))
+ const fade=1-smooth(south,south+18,z)
+ const mix=Math.max(apron*(1-smooth(-141,-92,z)),corner)*fade
+ y=original+(y-original)*mix
+ // Keep the pedestrian approach from Karl Marx Street on a continuous
+ // grade from its first bend to the junction with Vokzalnaya.
+ if(x<20&&z> -149&&z< -78){
+  const axis=-121+(4-x)*.53+Math.min(0,x+32)*.19
+  const w=(1-smooth(5,15,Math.abs(z-axis)))*smooth(-61,-47,x)*(1-smooth(4,20,x))
+  const path=-44.09+.091*Math.max(0,4-x)
+  y+=(path-y)*w
+ }
+ return y
 }

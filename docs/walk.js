@@ -235,6 +235,7 @@ export function walk({camera,blocked,ride=()=>null,startCar,blockedOnFoot=blocke
   },
   move({forward,right,turn,tilt,sprint,dt,roadSpeed}){
    const v=camera.read()
+   const x0=v.X,z0=v.Z
    const vehicle=ride()
    if(vehicle&&dt){
     const steer=Math.max(-1,Math.min(1,turn/dt))
@@ -302,6 +303,7 @@ export function walk({camera,blocked,ride=()=>null,startCar,blockedOnFoot=blocke
    }
    if(guidedDistance>0)vehicle.steer=Math.max(-1,Math.min(1,Math.sin(v.yaw-startYaw)*2.4/guidedDistance))
    camera.write(v)
+   if(roadSpeed!=null&&steps)return Math.hypot(v.X-x0,v.Z-z0)>=.1*Math.hypot(dx,dz)
   }
  }
 }

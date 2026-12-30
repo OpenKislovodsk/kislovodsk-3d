@@ -1,5 +1,6 @@
+import {impactCry} from './impact.js?v=21117'
 import {breathBuffer} from './dragon-voice.js?v=2100'
-import {customRoad} from './special-rides.js?v=2100'
+import {customRoad} from './special-rides.js?v=21119'
 import {airRadio} from './air-radio.js?v=2'
 import {t} from './language.js?v=3'
 const {min,max,hypot,sin,cos}=Math
@@ -183,6 +184,7 @@ export function citySound($){
  }
  return {
   visibility,hoof,
+  impact(){if(shown&&level('master'))impactCry(ctx,output,level('cars'))},
   get audible(){return level('master')>0},
   bindRadioVolume(input,output){
    radioVolume=value=>{
@@ -228,10 +230,13 @@ export function citySound($){
    }
    horn=file
   },
-  dragon(mode){
+  prepareDragon(mode){
    unlock()
+   if(ctx&&level('dragons')&&!buffers.has(mode))buffers.set(mode,breathBuffer(ctx,mode==='fell'))
+  },
+  dragon(mode){
+   this.prepareDragon(mode)
    if(!ctx||!shown||document.hidden||!level('master')||!level('dragons')||voices.has('dragons'))return
-   if(!buffers.has(mode))buffers.set(mode,breathBuffer(ctx,mode==='fell'))
    const src=ctx.createBufferSource(),gain=ctx.createGain()
    src.buffer=buffers.get(mode)
    gain.gain.value=level('dragons')

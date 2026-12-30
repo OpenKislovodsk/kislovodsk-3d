@@ -34,6 +34,14 @@ test('indexed anatomy exceeds the detail target without effects or rider',()=>{
  assert.ok(count>=135580,String(count))
 })
 
+test('Small roofs bring both claw centres in without lifting the heels',()=>{
+ pose({gait:{narrow:true}})
+ for(const toes of body.getObjectsByProperty('name','Talons and flexors')){
+  const box=bounds(toes),p=box.getCenter(new T.Vector3())
+  assert.ok(Math.abs(box.min.y)<1e-5&&Math.abs(p.x)<.81&&Math.abs(p.z)<.23)
+ }
+})
+
 test('ground contacts, axis, span and flapping',()=>{
  pose({})
  const ground=size()
@@ -76,9 +84,10 @@ test('first-person view keeps reins and dragon, fire follows the skull',()=>{
  pose({first:true,action:1,night:1,air:1,time:3})
  assert.equal(find('Rider head and braids').visible,false)
  assert.ok(find('Riding gear and reins').visible&&find('Skull').visible)
- const fire=find('Fire breath'),light=fire.children.find(o=>o.isPointLight)
+ const fire=find('Fire breath')
+ assert.ok(!fire.children.some(o=>o.isLight),'a breath never changes the scene light count')
  assert.equal(fire.parent,find('Skull'))
- assert.ok(fire.visible&&light.intensity>0&&find('Jaw').rotation.x<-.55)
+ assert.ok(fire.visible&&fire.userData.glow>0&&find('Jaw').rotation.x<-.55)
  for(const name of ['Flame','Smoke','Sparks']){
   const mesh=find(name)
   assert.ok(mesh.geometry.instanceCount>25)
@@ -86,6 +95,22 @@ test('first-person view keeps reins and dragon, fire follows the skull',()=>{
   assert.equal(mesh.material.uniforms.clock.value,3)
  }
  pose({})
- assert.ok(!fire.visible&&light.intensity===0&&find('Rider head and braids').visible)
+ assert.ok(!fire.visible&&fire.userData.glow===0&&find('Rider head and braids').visible)
  assert.ok(find('Jaw').rotation.x>-.1)
+})
+
+test('Drogon walks on diagonal pairs with wings folded and no submerged claws',()=>{
+ for(let i=0;i<16;i++){
+  const phase=i/16
+  pose({gait:{phase,weight:1,turn:0}})
+  const box=bounds(body)
+  assert.ok(Math.abs(box.min.y)<1e-5&&box.max.x-box.min.x<5)
+  if(i===4||i===12){
+   const hind=body.getObjectsByProperty('name','Talons and flexors')
+   const front=body.getObjectsByProperty('name','Carpal hooks')
+   const lifted=i===4?0:1
+   assert.ok(bounds(hind[lifted]).min.y>.3&&bounds(front[1-lifted]).min.y>.3)
+   assert.ok(bounds(hind[1-lifted]).min.y<.001&&bounds(front[lifted]).min.y<.001)
+  }
+ }
 })

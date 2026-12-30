@@ -1,3 +1,5 @@
+import {finishRide} from './surface-detail.js?v=21119'
+import {truckPath} from './truck-chassis.js?v=21117'
 import * as T from './three.module.min.js'
 
 export const customRoad={
@@ -9,18 +11,39 @@ export const customRoad={
 export const isDragon=id=>id==='ember'||id==='fell'
 export const isSpecial=id=>isDragon(id)||Object.hasOwn(customRoad,id)
 const loaders={
- taxi406:()=>import('./taxi406.js?v=2100'),
- monster:()=>import('./monster.js?v=2100'),
- razor:()=>import('./razor.js?v=2100'),
- vespa:()=>import('./vespa.js?v=2100'),
- fell:()=>import('./fell.js?v=2100'),
- ember:()=>import('./ember.js?v=2100')
+ taxi406:()=>import('./taxi406.js?v=21117'),
+ monster:()=>import('./monster.js?v=21117'),
+ razor:()=>import('./razor.js?v=21117'),
+ vespa:()=>import('./vespa.js?v=21117'),
+ fell:()=>import('./fell.js?v=21119'),
+ ember:()=>import('./ember.js?v=21119')
 }
 const pending=new Map(),ready=new Map()
 export function getRide(id){return ready.get(id)}
+export async function thumbnail(id){
+ const module=await loaders[id]()
+ return module[id]()
+}
+export function disposeRide(model){
+ const materials=new Set(),geometries=new Set()
+ model.body.traverse(o=>{
+  if(o.material)materials.add(o.material)
+  if(o.geometry)geometries.add(o.geometry)
+  o.skeleton?.dispose()
+ })
+ for(const g of geometries)g.dispose()
+ for(const m of materials){m.map?.dispose();m.dispose()}
+ model.body.removeFromParent()
+}
+export function releaseOthers(active){
+ for(const [id,model] of ready)if(id!==active){
+  disposeRide(model)
+  pending.delete(id);ready.delete(id)
+ }
+}
 export function loadSpecial(id){
  if(!pending.has(id))pending.set(id,loaders[id]().then(module=>{
-  const model=module[id]()
+  const model=finishRide(module[id](true),isDragon(id))
   model.update({time:0,dt:0,speed:0,steer:0,first:false,night:0,air:isDragon(id)?1:0,action:0,bank:0})
   ready.set(id,model)
   return model
@@ -38,7 +61,10 @@ export function specialView(model,id,cam,p,yaw,gaze,ground,blocked,view){
  let pitch=0,roll=0,base=p.y
  if(flying){
   pitch=clamp(Math.atan2(p.climb,18+Math.abs(speed))*.65,-.44,.44)*p.air
-  roll=p.bank
+  pitch+=(p.restPitch??0)*(1-p.air)
+  roll=p.bank+(p.restRoll??0)*(1-p.air)
+ }else if(id==='monster'){
+  base=ground(p.x,p.z)
  }else{
   const a=sin(yaw),b=cos(yaw),l=spec.length*.3,w=spec.width*.38
   const front=ground(p.x-a*l,p.z-b*l),rear=ground(p.x+a*l,p.z+b*l)
@@ -51,14 +77,23 @@ export function specialView(model,id,cam,p,yaw,gaze,ground,blocked,view){
  body.visible=true
  body.position.set(p.x,base,p.z)
  body.rotation.set(pitch,yaw,roll,'YXZ')
- model.update({time:time*.001,dt,speed,steer:turn,first,night,air:flying?p.air:0,action:flying?p.action:0,bank:roll})
+ model.illuminate?.(night)
+ const road=id==='monster'?truckPath(p,yaw,speed,ground,view.vehicleAt):null
+ const ride=model.update({time:time*.001,dt,speed,steer:turn,first,night,gait:p.gait,air:flying?p.air:0,action:flying?p.action:0,bank:roll,road})
+ if(road){
+  body.position.y=base+=ride.y
+  view.setLift?.(ride.y)
+ }
  cam.clearViewOffset()
- cam.near=first?.032:flying?.32:.12
+ cam.near=first?.032:flying?.32:.29
  cam.fov=first?(flying?fov:fov+14):64
  cam.updateProjectionMatrix()
  if(first){
-  cam.position.set(...model.eye).applyQuaternion(body.quaternion).add(body.position)
+  cam.position.set(...model.eye)
+  if(road)cam.position.applyQuaternion(ride.mount.quaternion).add(ride.mount.position)
+  cam.position.applyQuaternion(body.quaternion).add(body.position)
   cam.rotation.set(gaze.pitch-(flying?.13:.31),gaze.yaw,0,'YXZ')
+  if(road)cam.quaternion.premultiply(ride.mount.quaternion)
   cam.quaternion.premultiply(body.quaternion)
   return
  }
@@ -66,7 +101,7 @@ export function specialView(model,id,cam,p,yaw,gaze,ground,blocked,view){
  const show=id==='ember'?p.show:0
  const az=yaw+gaze.yaw+show*.89
  const height=flying?2.45:spec.height*.78
- const r=(flying?24:spec.length*1.52+1.35)*max(.56,zoom)*max(1,1.04/cam.aspect)
+ const r=(flying?24:spec.length*1.34+1.18)*max(.56,zoom)*max(1,1.04/cam.aspect)
  const angle=clamp((flying?.31:.23)-gaze.pitch-pitch*.6,-1.25,1.46)
  const dx=sin(az)*cos(angle),dz=cos(az)*cos(angle)
  let range=r,rise=sin(angle)*r

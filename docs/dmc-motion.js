@@ -22,13 +22,13 @@ export function contact(ground,x,z,yaw){
 export function timeDrive({camera,pilot,attitude},ground,blocked,clearance,roofSurface=()=>null){
  const controls={},fly=drone({camera,pilot:controls,attitude})
  return {move(input){
-  const {dt,forward,lift,autopilot}=input
+  const {dt,lift,autopilot,roadSpeed}=input
+  const distance=input.forward*(roadSpeed??min(roadLimit,pilot.kph)/3.6)
   if(!dt)return
   let {cruise:p,yaw,dist,pitch}=camera.read()
   const turn=clamp(input.turn-input.right,-dt,dt)
   if(autopilot){p.road=false;p.contact=null}
   if(p.roof&&lift<=0){
-   const distance=forward*min(roadLimit,pilot.kph)/3.6
    const angle=turn*1.1*clamp(distance/dt/4,-1,1)
    const steps=max(1,ceil(abs(distance)/.6)),ds=distance/steps,da=angle/steps
    for(let i=0;i<steps&&ds;i++){
@@ -46,7 +46,6 @@ export function timeDrive({camera,pilot,attitude},ground,blocked,clearance,roofS
   if(p.roof&&lift>0){p.roof=false;p.contact=null}
   if(p.road&&lift<=0){
    // Integrate in short steps so a long frame at 200 km/h cannot skip a wall.
-   const distance=forward*min(roadLimit,pilot.kph)/3.6
    const angle=turn*1.1*clamp(distance/dt/4,-1,1)
    const steps=max(1,ceil(abs(distance)/.6)),ds=distance/steps,da=angle/steps
    for(let i=0;i<steps&&ds;i++){

@@ -1,9 +1,10 @@
+import {stationSquare} from './station-square.js?v=21121'
 import {railSouth,railStops} from './rail-data.js?v=5'
 import {podkumok} from './rail-corridor.js?v=4'
 import {minutkaCenter,minutkaPavilion,minutkaName} from './minutka.js?v=1'
 // Kislovodsk terminus, Minutka and the neighbouring carriage sidings.
 // Coordinates use the same metre grid and graded rail head as scene.js.
-const {cos,sin,atan2,hypot,min,max,PI}=Math
+const {cos,sin,atan2,hypot,min,max,abs,PI}=Math
 const cream='#f0dfbf',trim='#fff7df',dado='#ae8972',green='#3e6865',iron='#35444a',glass='#324a5d',gold='#c99851'
 const red='#c62833',light='#f7ecd0',anthracite='#273038',silver='#c7d0d5'
 const glyphs={
@@ -89,7 +90,7 @@ export function stationPlaza(art,height){
  // https://special.kommersant.ru/rzhd-architecture/img/article-4/article-4-8.jpg
  // https://avatars.mds.yandex.net/get-altay/14393272/2a00000191ffdb1f34128539e7c64f20705c/L_height
  const tower=at(87,-146,1.269)
- const wall='#e9e4d8',base='#a28c75',cap='#514c4a'
+ const wall='#eee3c9',base='#ad997b',cap='#615b51'
  tower.box(0,6.38,0,4.24,13.54,4.24,wall)
  tower.box(0,.36,0,4.55,.83,4.55,base)
  tower.part('mansard',0,13.55,0,5.81,1.64,5.81,wall,0,0,0,PI)
@@ -97,6 +98,16 @@ export function stationPlaza(art,height){
  tower.box(0,18.56,0,6.1,.21,6.1,cap)
  tower.part('mansard',0,19.11,0,6.21,.95,6.21,cap)
  tower.part('mansard',0,20.23,0,2.61,1.67,2.61,cap)
+ for(let i=0;i<4;i++){
+  const q=tower.frame(0,0,0,i*PI/2)
+  q.box(0,18.48,3.07,6.12,.154,.14,'#b09a58')
+  q.box(0,14.23,2.95,5.92,.17,.19,trim)
+  for(const s of [-1,1]){
+   q.box(s*2.52,16.33,2.92,.25,4.14,.21,trim)
+   q.box(s*1.92,6.64,2.13,.14,11.67,.11,trim)
+   q.rod(s*2.95,18.67,2.97,s*1.16,19.59,1.16,.071,'#93835b')
+  }
+ }
  tower.cyl(0,22.47,0,.085,3.3,iron)
  tower.part('orb',0,24.1,0,.21,.21,.21,gold)
  for(let i=0;i<4;i++){
@@ -132,59 +143,78 @@ export function stationPlaza(art,height){
  annex.box(-8,3.49,2.35,1.02,.54,.48,'#babdb9')
  annex.part('cyl',-8,3.49,2.6,.39,.07,.39,iron,0,0,0,PI/2)
  // Стеклянный вестибюль турникетов на северной стороне площади.
- const turn=at(73,-158,-.30)
+ const turn=at(74,-156.5,-.30)
  turn.box(0,.21,0,12.57,.45,5.2,base)
- turn.box(0,2.33,0,12.46,4.03,5.04,'#56615c')
+ turn.box(0,2.33,0,12.46,4.03,5.04,'#564c46')
  for(const side of [-1,1]){
   const face=turn.frame(0,.41,side*2.53,side<0?PI:0)
   doors(face,5,2.32)
   face.box(0,3.63,.14,12.42,.52,.16,cap)
+  face.sign(0,3.59,.248,4.26,.45,side>0?'ВХОД НА ПЛАТФОРМЫ':'ВЫХОД В ГОРОД',trim,'#343c42')
+  for(let i=-2;i<=2;i++){
+   const x=i*2.32
+   face.box(x,2.89,.205,2.18,.54,.065,i%2?'#76695b':'#706355')
+   face.box(x,.31,.211,2.19,.13,.06,'#c67e44')
+   for(const s of [-1,1])face.box(x+.54*s,1.7,.19,.037,2.93,.035,'#88765a')
+  }
   for(const x of [-5.92,-3.48,-1.16,1.16,3.48,5.92])face.box(x,1.81,.21,.14,3.64,.2,iron)
+ }
+ for(const side of [-1,1]){
+  const panel=turn.frame(side*6.24,2.37,0,-side*PI/2)
+  panel.box(0,0,0,4.86,3.54,.047,glass)
+  for(const x of [-2.32,-1.16,0,1.16,2.32])panel.box(x,0,.06,.085,3.65,.116,'#927959')
+  for(const y of [-1.57,.96,1.69])panel.box(0,y,.07,4.86,.108,.12,cap)
  }
  turn.box(0,4.59,0,13.28,.72,5.91,'#625d54')
  turn.box(0,4.97,0,13.36,.09,6.02,cap)
- // Two-storey station wing facing the descent to the boulevard.
+ for(let j=-19;j<=19;j++)turn.box(j*.33,4.6,2.971,.026,.69,.038,'#8a8072')
+ turn.box(0,.154,2.95,12.87,.36,.83,'#b5a999')
+ turn.box(0,.057,3.55,12.93,.19,.47,'#d7cdb9')
+ // The old chapel's upper storey looks over the road. The lower arched
+ // windows on the square meet the low pavement, below the clock terrace.
  const hall=at(46,-125,.79)
- hall.box(0,3,0,23.8,11,9.12,'#e1bcae')
- for(const y of [.36,4.26,8.41])hall.box(0,y,0,24.3,.35,9.62,trim)
- hall.part('mansard',0,9.43,0,24.55,1.86,9.94,'#56636d')
+ const stucco='#e0c3b0',stone='#eddbc5',sash='#52403a'
+ hall.box(0,3.54,0,23.8,12.05,9.12,stucco)
+ for(const y of [.36,4.46,4.73,8.81,9.41,9.63])hall.box(0,y,0,24.3,y===.36?.66:.18,9.62,y===.36?'#b59d89':stone)
+ hall.part('mansard',0,10.07,0,24.55,.91,9.94,'#666664')
  for(const side of [-1,1])for(const end of [true,false]){
   const face=end?hall.frame(side*11.9,0,0,-side*PI/2):hall.frame(0,0,side*4.56,side<0?PI:0)
-  const count=end?1:3
+  const count=end?1:3,span=end?1.39:3.88
   for(let i=-count;i<=count;i++){
-   for(const y of [2.27,6.31]){
-    face.box(3*i,y,0,1.87,2.93,.27,trim)
-    face.box(3*i,y,.14,1.47,2.59,.11,end&&y<4?'#dbb6a2':glass)
-    face.box(3*i,y,.21,.08,2.6,.08,trim)
-    face.box(3*i,y+.64,.21,1.52,.09,.08,trim)
+   const q=face.frame(3*i,0,0)
+   for(const y of [2.28,6.84]){
+    const blind=y<4&&(end||side===1)
+    q.box(0,y,.07,1.81,2.96,.21,stone)
+    q.box(0,y,.19,1.51,2.63,.085,blind?'#cfae98':sash)
+    if(!blind){
+     q.box(0,y,.24,1.34,2.51,.05,glass,0,0,1)
+     q.box(0,y,.28,.086,2.56,.075,sash)
+     q.box(0,y+.61,.28,1.48,.11,.08,sash)
+     q.box(0,y-1.42,.25,2.04,.18,.46,stone)
+    }
+    for(let j=-4;j<=4;j++){
+     const a=j*.207
+     q.box(a,y+1.47-.27*a*a,.21,.21,j?.24:.46,.37,stone,0,-.45*a)
+    }
    }
   }
- }
- hall.part('spire',-8,11,0,1.37,3.15,1.37,'#536372')
- hall.cyl(-8,12.8,0,.075,1.9,gold)
- art.level('public',750)
- for(const [x,z] of [[33,-148],[47,-149],[65,-148],[58,-116],[91,-115]])lantern(at(x,z))
- for(const [x,z,n] of [[58,-113,5],[82,-113,6]])fence(at(x,z),n)
- // Ступени вдоль каменной подпорной стенки. Пролёт открыт в обе стороны.
- const stair=at(58,-130,.79+PI)
- const run=5.2,steps=11,rise=1.83
- stair.box(0,rise/2,-run-1.12,5.6,rise+.16,2.27,'#cbbdac')
- for(let i=0;i<steps;i++){
-  const y=(i+1)*rise/steps
-  stair.box(0,y/2,-i*run/steps,5.6,y+.1,run/steps+.025,'#b2a595')
-  stair.box(0,y+.045,-i*run/steps,5.64,.09,run/steps+.036,'#d4c9b9')
- }
- for(const side of [-1,1]){
-  const x=side*2.83
-  stair.box(x,.14,-run/2,.37,1.02,run+.38,base)
-  for(let j=0;j<steps;j++){
-   const h=(j+1)*rise/steps
-   stair.box(x,h/2+.26,-j*run/steps,.38,h+.52,run/steps+.018,base)
+  for(const s of [-1,1]){
+   face.box(span*3*s,5,.11,.55,8.6,.38,stone)
+   face.box(span*3*s,8.55,.19,.86,.46,.58,trim)
   }
-  stair.rod(x,.45,.16,x,rise+.45,-run,.29,'#d6cabc')
-  stair.rod(x,.91,.16,x,rise+.91,-run,.075,iron)
-  for(let j=0;j<=4;j++)stair.cyl(x,.7+rise*j/4,-run*j/4,.057,.49,iron)
+  for(let j=-Math.floor(span*6);j<=span*6;j++){
+   face.box(j*.49,9.14,.18,.29,.32,.28,stone)
+   face.box(j*.49,4.19,.16,.19,.29,.26,stone)
+  }
  }
+ const bay=hall.frame(2.5,0,4.3)
+ bay.cyl(0,4.74,0,3.48,9.42,stucco)
+ for(const y of [1,4.4,8.8,9.39])bay.cyl(0,y,0,3.76,.18,stone)
+ for(const s of [-1,1])hall.cyl(s*10.86,4.74,4.97,.115,9.3,'#987450')
+ art.level('public',750)
+ for(const [x,z] of [[43,-151],[78,-117],[94,-115]])lantern(at(x,z))
+ for(const [x,z,n] of [[63,-113,4],[84,-113,6]])fence(at(x,z),n)
+ stationSquare(art,height)
  for(const [x,z] of [[54,-118],[86,-115]]){
   const b=at(x,z)
   for(const a of [-1,1])b.box(.95*a,.32,0,.12,.61,.65,iron)
@@ -226,17 +256,17 @@ export function railRoute(lines,ids,railY){
  }
  return {length,point,pose}
 }
-const terminusPlatforms=[[56,7,3.93],[58,8,3.86]]
+const terminusPlatforms=[[56,7,3.93],[58,8,3.86],[58,8,-5.3,3.2]]
 export function terminusPlatformOffset(id,z){
  for(const [terminal,extension,offset] of terminusPlatforms){
-  if(id===terminal||id===extension&&z> -292)return offset
+  if(offset>0&&(id===terminal||id===extension&&z> -292))return offset
  }
  return 0
 }
 export function stationPlatformWalks(lines,railY){
  return terminusPlatforms.map(([terminal,extension,offset])=>{
   const track=railRoute(lines,[terminal,extension],railY),points=[]
-  for(let s=10;s<track.length;s+=2){
+  for(let s=10;s<track.length&&(offset>0||s<106);s+=2){
    const {x,z,yaw}=track.pose(s,2)
    if(z< -286)break
    points.push([x+offset*cos(yaw),z-offset*sin(yaw)])
@@ -244,6 +274,110 @@ export function stationPlatformWalks(lines,railY){
   // The same graded rail head as the slab, whose top is .61 m above it.
   return {points,y:(x,z)=>railY(x,z)+.61,width:2.15,spacing:19,platform:true}
  })
+}
+// The same surveyed track centrelines control the visible slab, the
+// passenger paths and the first-person floor, including the outer canopy.
+const concourseAngle=-Math.atan(.30),westSteps=6,tread=.42,riser=.164
+export function platformFloor(lines,railY){
+ const strips=[]
+ for(const [id,extension,offset,radius=1.68] of terminusPlatforms){
+  const route=railRoute(lines,[id,extension],railY)
+  let prev
+  for(let i=0;i<route.length;i+=4){
+   const {x,z,yaw}=route.pose(i,2)
+   const u=x+offset*cos(yaw),v=z-offset*sin(yaw)
+   if(prev){
+    const [a,b]=prev,dx=u-a,dz=v-b,len=hypot(dx,dz)
+    strips.push([a,b,dx/len,dz/len,len,radius])
+   }
+   if((offset<0&&i>=108)||z< -292)break
+   prev=[u,v]
+  }
+ }
+ return (x,z)=>{
+  if(x< -31||x>81||z< -310||z> -145)return
+  const dx=x-12,dz=z+210
+  const u=dx*cos(1.269)+dz*sin(1.269),v=dz*cos(1.269)-dx*sin(1.269)
+  if(u>=-101.25&&u<=62.72&&abs(v+10.18)<=5.28)return railY(x,z)+.61
+  const s=(x-58)*cos(concourseAngle)+(z+156.25)*sin(concourseAngle)
+  const t=(z+156.25)*cos(concourseAngle)-(x-58)*sin(concourseAngle)
+  if(abs(s)<=19.7&&abs(t)<=2.35)return railY(x,z)+.61
+  if(abs(s+16.65)<2.57&&t>=2.35&&t<2.35+westSteps*tread)
+   return railY(x,z)+.61-(1+Math.floor((t-2.35)/tread))*riser
+  for(const [a,b,c,s,len,r] of strips){
+   const l=(x-a)*c+(z-b)*s
+   if(l>=-2.2&&l<=len&&abs((z-b)*c-(x-a)*s)<r)return railY(x,z)+.61
+  }
+ }
+}
+function arrivals(art,lines,railY){
+ art.level('public',1250)
+ // Transverse passenger concourse behind the four stop blocks.
+ const q=art.place(58,railY(58,-156.25)+.61,-156.25,concourseAngle)
+ // Fill the last bay between the historic canopy and the concourse.
+ const west=art.place(12,railY(12,-210)+.61,-210,1.269).frame(59.46,.484,-10.18)
+ west.box(0,-.624,0,6.51,1.24,10.57,'#b9b1a6',0,.0086,0,-.00267)
+ for(let i=-2;i<=2;i++)west.box(i*1.35,.007+i*.0116,0,.02,.012,10.47,'#898478',0,0,0,-.00267)
+ west.box(0,-.003,-4.53,6.51,.031,.19,'#edc157',0,.0086)
+ const stairs=q.frame(-16.65,.063,2.35)
+ for(let i=0;i<westSteps;i++){
+  const h=(i+1)*(.00862*tread-riser)
+  stairs.box(0,h-.245,(i+.5)*tread,5.14,.49,tread+.008,'#c7bdad')
+  stairs.box(0,h+.009,(i+1)*tread-.038,5.14,.018,.076,i===0||i===westSteps-1?'#edc157':trim)
+ }
+ for(const s of [-2.49,2.49]){
+  stairs.rod(s,.92,-.27,s,-.07,2.34,.067,iron)
+  for(let i=0;i<=3;i++)stairs.cyl(s,.42-i*.315,i*.84-.23,.061,1.03,iron)
+ }
+ q.box(0,-.61,0,39.4,1.22,4.7,'#b3aca2',0,-.00259,0,-.00862)
+ for(let i=-16;i<=16;i++)q.box(1.18*i,.009-.00305*i,0,.022,.015,4.62,'#837d76',0,0,0,-.00862)
+ q.box(0,.006,-2.16,39.43,.04,.28,'#e2d9c8',0,-.00259)
+ for(const [id,extension,offset,r=1.68] of terminusPlatforms){
+  const route=railRoute(lines,[id,extension],railY)
+  const {x,z,yaw}=route.pose(0,2)
+  const start=art.place(x,railY(x,z),z,-yaw)
+  start.box(offset,.04,-1.05,2*r,1.14,2.14,'#b8b2a7')
+  for(const side of [-1,1])start.box(offset+side*(r-.29),.627,-1.05,.17,.035,2.15,'#edc157')
+  if(offset<0)continue
+  for(const distance of [13,63,113]){
+   const pose=route.pose(distance,2)
+   const marker=art.place(pose.x,pose.y,pose.z,-pose.yaw).frame(offset,.61,0)
+   marker.cyl(0,1.79,0,.094,3.83,iron)
+   marker.box(0,3.37,0,1.08,.94,.13,'#244053')
+   for(const a of [0,PI]){
+    const face=marker.frame(0,0,0,a)
+    face.sign(0,3.38,.074,1,.79,id===56?'2':'3',trim,'#244053')
+   }
+   marker.box(0,3.97,0,1.37,.075,.46,iron)
+   marker.box(0,3.92,0,1.26,.051,.37,trim,0,0,2)
+  }
+ }
+ // The eastern side platform has a pale fascia and slender, braced
+ // columns. Keep it clear of the vehicle envelope on the fourth track.
+ const east=railRoute(lines,[58,8],railY)
+ for(let i=0;i<27;i++){
+  const pose=east.pose(2+4*i,4)
+  const p=art.place(pose.x,pose.y,pose.z,-pose.yaw)
+  const slab=(x,y,w,h,tone)=>p.box(x,y,0,w,h,4.025,tone,0,0,0,-pose.pitch)
+  slab(-5.3,.04,6.4,1.14,'#b8b2a7')
+  slab(-2.27,.627,.3,.04,'#f3eddf')
+  slab(-2.82,.629,.17,.04,'#edc157')
+  if(i>=24)continue
+  slab(-5.45,5.63,7.06,.22,'#aa9c83')
+  slab(-1.91,5.53,.16,.53,'#e3c88a')
+  slab(-1.83,5.44,.095,.102,trim)
+  slab(-1.83,5.78,.11,.09,trim)
+  if(i%2===0){
+   const post=p.frame(-5.03,.61,0)
+   post.cyl(0,2.5,0,.175,5,'#8e7450')
+   post.cyl(0,.42,0,.38,.84,'#736d61')
+   for(const side of [-1,1]){
+    post.rod(0,3.38,0,2.54*side,4.88,0,.125,'#ab8657')
+    post.box(1.56*side,4.78,0,1.62,.083,.32,'#fff6da',0,0,2)
+   }
+   post.box(-.38,4.89,0,6.97,.2,.17,trim)
+  }
+ }
 }
 const suburban=[56,7,39,62,64,51,32,37,36,31,28,19,20,1,53,21]
 const intercity=[55,9]
@@ -280,9 +414,12 @@ function catenary(art,route,limit,height,side){
  }
 }
 export function railwayScenery(art,lines,height,railY){
+ arrivals(art,lines,railY)
  const approach=railRoute(lines,suburban,railY)
  catenary(art,approach,approach.length,height,-1)
  catenary(art,railRoute(lines,intercity,railY),276,height,1)
+ catenary(art,railRoute(lines,[52,0],railY),192,height,-1)
+ catenary(art,railRoute(lines,[58,8],railY),168,height,-1)
  minutkaPavilion(art,height)
  art.identify(minutkaName)
  art.level('land',1450)

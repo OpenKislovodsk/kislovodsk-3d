@@ -1,3 +1,4 @@
+import {impacts} from './impact.js?v=21117'
 import {pedestrianSpacing} from './pedestrianSpacing.js?v=356'
 import {pedestrianContacts} from './pedestrianContacts.js?v=356'
 import {crossingLights} from './walk-signals.js?v=2'
@@ -184,6 +185,7 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,contr
  bodies.name='Пешеходы';shadows.name='Тени пешеходов'
  const color=new T.Color(),matrix=new T.Matrix4(),clip=new T.Frustum()
  const p=new T.Vector3(),before=new T.Vector3(),after=new T.Vector3(),sphere=new T.Sphere(p,1.22)
+ const collide=impacts(scene)
  const visible=[],people=[],pool=[],cache=new Map(),contacts=pedestrianContacts(),spacing=pedestrianSpacing()
  bodies.setColorAt(0,color)
  bodies.instanceColor.setUsage(T.DynamicDrawUsage)
@@ -357,7 +359,7 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,contr
   }
 
  }
- function update(t,camera,hour=13,cold=false,player=null,focus=player){
+ function update(t,camera,hour=13,cold=false,player=null,focus=player,driver,cry){
   contacts.begin(t,this.enabled?player:null,this.enabled?focus:null)
   visible.length=people.length=0
   const eye=camera.position
@@ -465,6 +467,7 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,contr
    }
   }
   spacing.update(t,people,player,passable,vehicle)
+  const hit=collide(t,driver,people,cry,this.enabled)
   for(const w of people){
    if(!w.available)continue
    p.set(w.x,w.y+(w.seated?.75:.86),w.z)
@@ -483,7 +486,7 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,contr
    }
   }
   hikers?.finish(hikerCount)
-  this.active=closePeople?.finish()||bodies.visible||hikerCount>0
+  this.active=closePeople?.finish()||bodies.visible||hikerCount>0||!!hit
  }
  return {update,ready,roads,enabled:true,active:false,
   blocked(x,z,feet,from){return this.enabled&&contacts.blocked(x,z,feet,from)},
