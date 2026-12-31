@@ -1,4 +1,4 @@
-import {engineSpeed} from './accelerator.js?v=21130'
+import {engineSpeed} from './accelerator.js?v=21402'
 const {min,max,hypot,abs}=Math
 const clamp=(v,a,b)=>max(a,min(v,b))
 
@@ -30,7 +30,7 @@ export function movement(world,factories){
 export function keyboardNavigation({$,cv,modes,attitude,refresh,mapPan,strafeTap,eagleWaiting=()=>false,flying,aircraft=()=>false,plane=()=>false,returning=()=>false,riding=()=>false,motor=()=>0,walking=()=>false,busy,wake,signal,canSignal,begin,holdAltitude}){
  const keys=new Map(),velocity=[0,0,0,0,0,0]
  const actions={
-  KeyW:[0,1],ArrowUp:[0,1],KeyS:[0,-1],ArrowDown:[0,-1],
+  Space:[],KeyW:[0,1],ArrowUp:[0,1],KeyS:[0,-1],ArrowDown:[0,-1],
   KeyA:[-1,0],ArrowLeft:[-1,0],KeyD:[1,0],ArrowRight:[1,0],
   KeyR:[0,0,1],PageUp:[0,0,1],KeyF:[0,0,-1],PageDown:[0,0,-1],
   KeyQ:[0,0,0,1],KeyE:[0,0,0,-1],
@@ -84,22 +84,28 @@ export function keyboardNavigation({$,cv,modes,attitude,refresh,mapPan,strafeTap
   // Integrate the exponential velocity curve over elapsed time, including brief taps.
   const [right,forward,lift,turn,tilt,zoom]=target.map((v,i)=>{
    v=clamp(v,-1,1)
-   const tau=riding()&&i===1 ? (v>0 ? .36 : v<0 ? .12 : .42) : (v ? .16 : .125)
+   let tau=v ? .16 : .125
+   if(riding()&&i===1)tau=v>0 ? .36 : v<0 ? .12 : .42
+   if(limit&&i===3)tau=v ? .15 : .085
    const amount=-Math.expm1(-dt/tau)
    const delta=v-velocity[i]
    velocity[i]+=delta*amount
    return v*dt-delta*tau*amount
   })
-  const input={right,forward,lift,turn,tilt,zoom,velocity,target,dt,cruising,sprint:walking()&&running}
+  const handbrake=keys.has('Space')
+  const input={right,forward,lift,turn,tilt,zoom,velocity,target,dt,cruising,handbrake,sprint:walking()&&running}
   if(limit){
    const gas=keys.has('KeyW')||keys.has('ArrowUp'),back=keys.has('KeyS')||keys.has('ArrowDown')
-   const next=engineSpeed(pace,dt,gas,back,limit)
+   const next=engineSpeed(pace,dt,gas,back,limit,handbrake)
    const avg=(pace+next)*.5
    pace=next
    input.roadSpeed=abs(avg)
    input.forward=Math.sign(avg)*dt
    if(modes.move(input)===false)pace=0
-  }else modes.move(input)
+  }else{
+   if(handbrake&&modes.ground&&riding())input.forward=velocity[1]=0
+   modes.move(input)
+  }
   refresh()
   if(!pace&&!cruising&&!returning()&&!keys.size&&velocity.every(v=>abs(v)<.001)&&hypot(attitude.nose,attitude.bank)<.0001)stop()
  }
@@ -124,7 +130,10 @@ export function keyboardNavigation({$,cv,modes,attitude,refresh,mapPan,strafeTap
    if(!e.repeat)code==='KeyR'?toggleRun():modes.jump()
    return
   }
-  if(modes.ground&&!(code==='KeyC'&&canSignal())&&!/^(Key[WASDQEZX]|Arrow(Up|Down|Left|Right))$/.test(code))return
+  if(code==='Space'){
+   if(!motor()&&!(modes.ground&&riding()))return
+   if(e.target.closest?.('button')&&!pad.contains(e.target))return
+  }else if(modes.ground&&!(code==='KeyC'&&canSignal())&&!/^(Key[WASDQEZX]|Arrow(Up|Down|Left|Right))$/.test(code))return
   if(motor()&&(code==='KeyZ'||code==='KeyX')){e.preventDefault();return}
   const fixedWing=plane()
   if(fixedWing&&$('#flightSpeed').disabled)return
@@ -166,7 +175,7 @@ export function keyboardNavigation({$,cv,modes,attitude,refresh,mapPan,strafeTap
   // Both aircraft steer with the horizontal arrows and the matching
   // buttons. Shift+A/D gives the helicopter a lateral translation.
   const strafe=aircraft()&&!fixedWing&&e.shiftKey&&['KeyA','KeyD'].includes(code)
-  if((fixedWing||riding()||aircraft()&&!strafe)&&a[0]){
+  if((fixedWing||riding()||motor()||aircraft()&&!strafe)&&a[0]){
    keys.set(code,[0,0,0,-a[0]])
    return
   }
@@ -188,7 +197,7 @@ export function keyboardNavigation({$,cv,modes,attitude,refresh,mapPan,strafeTap
    const missing=max(0,.06-(now-since)/1000)
    velocity[3]=clamp(velocity[3]+action[3]*missing/.125,-1,1)
   }
-  if(since!=null&&modes.ground){
+  if(since!=null&&modes.ground&&!motor()){
    const elapsed=(now-since)/1000
    const speed=$('#flightSpeed').valueAsNumber/3.6
    action.forEach((value,i)=>{
@@ -226,8 +235,8 @@ export function keyboardNavigation({$,cv,modes,attitude,refresh,mapPan,strafeTap
   step,stop,resetRun(){running=false;run?.setAttribute("aria-pressed","false")},
   get running(){return running},
   get moving(){return last!==null&&(!plane()||keys.size>0||velocity.some(v=>abs(v)>.001))},
-  get accelerating(){return keys.has('KeyW')||keys.has('ArrowUp')},
-  get braking(){return keys.has('KeyS')||keys.has('ArrowDown')},
+  get accelerating(){return !keys.has('Space')&&(keys.has('KeyW')||keys.has('ArrowUp'))},
+  get braking(){return keys.has('Space')||keys.has('KeyS')||keys.has('ArrowDown')},
   get diveHeld(){return keys.has('KeyF')&&!keys.has('KeyR')&&!keys.has('PageUp')}
  }
 }

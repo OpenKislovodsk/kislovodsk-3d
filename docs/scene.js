@@ -511,14 +511,14 @@ import {pawGround} from './paw-ground.js?v=521'
 import {animals} from './wildlife.js?v=2112'
 import {traveller} from './travellers.js?v=2129'
 import {garageId,garageFront,timeCar} from './dmc-flight.js?v=21401'
-import {timeDrive,roadLimit,airLimit,contact as carContact} from './dmc-motion.js?v=21130'
+import {timeDrive,roadLimit,airLimit,dmcSize,contact as carContact} from './dmc-motion.js?v=21402'
 let dmc,tripView,carPicker
 import {goldenEagle} from './eagle.js?v=21401'
-import {walk,roadStart} from './walk.js?v=21130'
-import {groundWalls,buildingParts} from './ground-walls.js?v=572'
+import {walk,roadStart} from './walk.js?v=21402'
+import {groundWalls,buildingParts} from './ground-walls.js?v=21402'
 import {handlebars} from './handlebars.js?v=202'
-import {touchDrive} from './touch-drive.js?v=21323'
-import {movement,keyboardNavigation} from './movement.js?v=21130'
+import {touchDrive} from './touch-drive.js?v=21402'
+import {movement,keyboardNavigation} from './movement.js?v=21402'
 import {enterFlight,top} from './flight-control.js?v=2113'
 import {drone,MACH,groundSpeed,margin,cloudBand,flightStart} from './drone.js?v=2113'
 import {gateStart,gateRoad} from './gate-road.js?v=21310'
@@ -597,17 +597,17 @@ import {trafficPlan,signalLights} from './junctions.js?v=21323'
 let trafficControl,signalUpdate,routeSign
 import conflicts from './conflicts.js?v=10'
 import {trafficRoutes,demand} from './traffic.js?v=2129'
-let streetWalls,rider,bars,carWalls,vehicleAt,carTrip=false
+let streetWalls,rider,bars,horseWalls,vehicleAt,carTrip=false
 function prepareWalls(){
- if(streetWalls&&(!carTrip||carWalls))return
- const shells=buildingParts(scene,complex.house,obstacles.ground).concat(complex.walls)
- streetWalls??=groundWalls(city.b,shells,museumGatePassage,.28,carShoulder)
- if(carTrip)carWalls??=groundWalls(city.b,shells,museumGatePassage,1.35,carShoulder)
+ if(streetWalls)return
+ const panels=[]
+ const shells=buildingParts(scene,complex.house,obstacles.ground,panels).concat(complex.walls)
+ streetWalls=groundWalls(city.b,shells,museumGatePassage,.28,carShoulder,panels)
 }
 let stable
 function horseBlocked(x,z){
- ensureCarWalls()
- return carWalls(x,z)||mirrorWaterAt(x,z)
+ horseWalls??=groundWalls(city.b,buildingParts(scene,complex.house,obstacles.ground).concat(complex.walls),museumGatePassage,1.35,carShoulder)
+ return horseWalls(x,z)||mirrorWaterAt(x,z)
 }
 function camBaseHeight(){return (rider?drivingGround:groundMode==='gunn'?horseGround:obstacles.ground)(X,Z)+eyeHeight+modes.lift}
 function horseGround(x,z){return horseSurface(x,z,bridgeGround)}
@@ -623,20 +623,17 @@ function horseSurface(x,z,surface){
 }
 function streetBlocked(x,z,heading=yaw){
  prepareWalls()
- if(rider?.offRoad)return footAccess(x,z,true)
+ if(rider?.offRoad)return streetWalls.vehicle(x,z,heading,rider)||footAccess(x,z,true)
  if(!carTrip)return streetWalls(x,z)||mirrorWaterAt(x,z)||(obstacles.blocked(x,z,!!rider)&&!museumGatePassage(x,z))
  return streetBlocked.turnBlocked(x,z,heading)
 }
 // The DeLorean can also land off the mountain roads. Keep solid outlines and map limits.
-function ensureCarWalls(){
- carWalls??=groundWalls(city.b,buildingParts(scene,complex.house,obstacles.ground).concat(complex.walls),museumGatePassage,1.35,
-  (x,z)=>dmc?.active?0:carShoulder(x,z))
-}
 function dmcBlocked(x,z,heading){
- ensureCarWalls()
+ prepareWalls()
+ if(streetWalls.vehicle(x,z,heading,dmcSize))return true
  for(let i=-2;i<=2;i++){
   const a=x+i*.73*sin(heading),b=z+i*.73*cos(heading)
-  if(carWalls(a,b)||mirrorWaterAt(a,b))return true
+  if(!inMap(a,b)||mirrorWaterAt(a,b))return true
  }
  return false
 }
@@ -654,23 +651,25 @@ function vehicleObstructed(pose){
   parking.vehicleBlocked(pose,obstacles,overBridge,nearCars.parkedFootprint))
 }
 streetBlocked.airport=(x,z,heading)=>{
+ if(streetWalls.vehicle(x,z,heading,rider))return true
  const pose=driverPose(x,z,heading,rider)
  if(parking.vehicleBlocked(pose,obstacles,overBridge,nearCars.parkedFootprint))return true
  if(inAirport(x,z))return !airportLot(x,z)&&!expoLot(x,z)&&!airportAt(x,z,2.2)&&carShoulder(x,z)==null
- return carWalls?.(x,z)||false
+ return streetWalls(x,z)
 }
 streetBlocked.turnBlocked=(x,z,heading)=>{
  const vehicle=rider
  if(!vehicle)return false
  const {length}=vehicle
  if(!vehicle.mass&&vehicleObstructed(driverPose(x,z,heading,vehicle)))return true
- if(!carTrip)return streetBlocked(x,z)||(!vehicle.limit&&walkers?.blocked(x,z,bridgeGround(x,z)))
+ if(!carTrip)return streetBlocked(x,z,heading)||(!vehicle.limit&&walkers?.blocked(x,z,bridgeGround(x,z)))
+ if(streetWalls.vehicle(x,z,heading,vehicle))return true
  const steps=Math.ceil(length/1.1)
  const reach=length*.5-.7,u=sin(heading)*reach,v=cos(heading)*reach
  for(let i=0;i<=steps;i++){
   const t=2*i/steps-1
   const a=x+u*t,b=z+v*t
-  if(carWalls(a,b)||mirrorWaterAt(a,b))return true
+  if(streetWalls(a,b)||mirrorWaterAt(a,b))return true
   if(!obstacles.underpass(a,b)&&obstacles.blocked(a,b,true))return true
  }
  return false
@@ -1800,7 +1799,7 @@ function buildings(){
    top=base+h
    const surface=(x,z)=>terrainSurface(roadVertex,x,z,20)+.05
    dmc=timeCar(scene,garageFront(art,a,surface,top),drivingGround,
-    (x,z)=>on.houses&&carWalls?.(x,z)?obstacles.orbitFloor(x,z,1):-Infinity)
+    (x,z)=>on.houses&&streetWalls?.footprint(x,z)?obstacles.orbitFloor(x,z,1):-Infinity)
    art.level('land')
   }
   if(id===3124)top=base+6.7
@@ -5337,7 +5336,7 @@ function tripChoices(){
  const menu=$('#travel')
  const groups=[...menu.querySelectorAll('#tripList>section')]
  const notes=[
-  ['Вперёд','Тормоз','В машине удерживайте W или ↑ для разгона. Отпустите газ для движения накатом. S или ↓ — тормоз, затем задний ход. A/D — руль.','C — сигнал или звонок. L — фары автомобиля и мотоцикла.'],
+  ['Вперёд','Тормоз','W или ↑ — газ. S или ↓ — тормоз и задний ход. A/D или ←/→ — руль. Пробел — ручной тормоз. Для заноса на скорости удерживайте пробел и поворачивайте.','C — сигнал или звонок. L — фары автомобиля и мотоцикла.'],
   ['Вперёд','Назад','Конь — Z/X меняют аллюр. Пробел — прыжок.','C — ржание. Мышь — осмотреться.'],
   ['Набор высоты','Назад','W или R — взлёт. Q/E — поворот, A/D — полёт вбок. S или ↓ — зависнуть, при удержании — отлететь назад.','W — продолжить полёт. F — пике. C — крик орла.'],
   ['Вперёд','Назад','Су-27 — S поднимает нос, W опускает. Z/X — тяга.','Вертолёт и дрон — R/F меняют высоту, Q/E — курс. C — прожектор вертолёта.</p><p>Драконы — R взлететь, F сесть. W/S — вперёд и назад. Q/E — поворот. A/D на земле поворачивают, в воздухе смещают вбок. Дважды A или D на высоте от 11 м — бочка со снижением. C — крик Назгула или огонь Дрогона.']
@@ -5550,7 +5549,7 @@ async function travel(id,landing,resume=false){
    cruise=dmc.enter(original,plazaFlight?complex.roofApproach:null,
     (x,z,u,v)=>obstacles.swept(x,z,u,v,on.trees))
    if(byGate&&!plazaFlight){
-    const car={length:4.3,width:1.98}
+    const car=dmcSize
     const start=gateStart(d.r,car,(x,z,a)=>dmcBlocked(x,z,a)||vehicleObstructed(driverPose(x,z,a,car)))
     if(start){
      const {X:x,Z:z,yaw:a}=start,contact=carContact(drivingGround,x,z,a)
@@ -5965,6 +5964,8 @@ function interact(){
     return roadStart({X:961,Z:-39,yaw:-.24},roadRoutes,rider,streetBlocked,drivingGround,
      (x,z,len,a)=>vehicleObstructed(driverPose(x,z,a,rider)))
    }
+   // Old saves may predate body collisions. Keep the saved location if it still fits.
+   if(rider&&resumeLanding&&streetWalls.vehicle(view.X,view.Z,view.yaw,rider))return undefined
    // Search at the map focus without snapping to a lane or restoring a road guide.
    if(rider?.offRoad)return resumeLanding?{...resumeLanding,guide:null}:undefined
    if(resumeLanding){
@@ -6008,11 +6009,10 @@ function interact(){
  modes=movement(world,{dragon:()=>({move(input){dragon.move(cruise,input,pilot.kph)}}),paraglider:()=>scenicPilots.paraglider,balloon:()=>scenicPilots.balloon,gunn:w=>horseRide(w,horseBlocked,()=>{sound.hoof(0,30,true);sound.hoof(1,30,true)},(x,z)=>on.houses&&on.public?railHeight(x,z):0),drone,delorean:w=>{
   const drive=timeDrive(w,drivingGround,dmcBlocked,(x,z)=>obstacles.floorAt(x,z,on.trees),
    (x,z,heading)=>complex.roofSurface(x,z,heading))
-  return {move(input){
+  return {stop:()=>drive.stop(),move(input){
    if(!dmc.ready||dmc.routePhase)return false
    const {x,z}=cruise
-   drive.move(input)
-   return cruise.x!==x||cruise.z!==z
+   return drive.move(input)!==false&&(cruise.x!==x||cruise.z!==z)
   }}
  },eagle:()=>({move:input=>eagle.move(input)}),ground:w=>walk(w,null)})
  keyboard=keyboardNavigation({$,cv,modes,attitude,refresh,motor:motorLimit,

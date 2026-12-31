@@ -6,7 +6,11 @@ export function pedalSpeed(speed,dt,gas,brake,limit,reverse){
  const thrust=Math.min(7.5,Math.max(3.15,limit/38))*(reverse?.72:1)
  return Math.min(target,speed+thrust*dt)
 }
-export function engineSpeed(speed,dt,gas,back,limit){
+export function engineSpeed(speed,dt,gas,back,limit,handbrake=false){
+ if(handbrake){
+  const remaining=pedalSpeed(Math.abs(speed),dt,false,true,limit,false)
+  return remaining&&Math.sign(speed)*remaining
+ }
  const reverse=speed<0||(!speed&&back&&!gas)
  return (reverse?-1:1)*pedalSpeed(Math.abs(speed),dt,reverse?back:gas,reverse?gas:back,limit,reverse)
 }
