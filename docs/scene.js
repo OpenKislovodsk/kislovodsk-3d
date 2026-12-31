@@ -1,5 +1,5 @@
 import {t,language,distance} from './language.js?v=21300'
-import {seasonalSky,hourKey,shiftMinute,clockText} from './sky-time.js?v=21300'
+import {kislovodskNow,openingClock,dayTag,seasonIndex,skyForDate,seasonalSky,hourKey,shiftMinute,clockText} from './sky-time.js?v=21400'
 import {customRoad,isDragon,isSpecial,loadSpecial,getRide,thumbnail,disposeRide,releaseOthers} from './special-rides.js?v=21130'
 import {dragonPilot} from './dragon-flight.js?v=21130'
 import {dragonSites} from './dragon-sites.js?v=21130'
@@ -724,8 +724,8 @@ import {orbitPath} from './orbit.js?v=12'
 import {atmosphere,seasonMaterials,lightPins} from './atmosphere.js?v=21300'
 import {horizon} from './horizon.js?v=21300'
 let updateEarth
-const seasons=['summer','winter','spring','fall']
-let sky,weather,pins,season='summer',winter=false
+const startClock=kislovodskNow()
+let sky,weather,pins,season=startClock.season,winter=season==='winter'
 import {register} from './catalog.js?v=2129'
 import {miraBuildings,miraQuarter,paintMiraQuarter} from './mira-quarter.js?v=3'
 import {krepostMuseum,museumGatePassage} from './krepost-museum.js?v=2'
@@ -850,7 +850,7 @@ const $=q=>document.querySelector(q),cv=$('canvas'),status=$('#status'),mobile=m
 const {sin,cos,hypot,PI,round,floor,abs,max,min}=Math,clamp=(n,a,b)=>max(a,min(b,n)),V=T.Vector3,C=T.Color
 const ink={spa:'#b2945f',hotel:'#9970cd',private:'#da8250',public:'#538fce',apart:'#eac685',other:'#c4b8a5',sight:'#df6248',shop:'#c75586',market:'#d78b2b',food:'#e26a3d',street:'#526258',pin:'#b2945f'}
 const names={spa:'Санатории',hotel:'Гостиницы',private:'Частные дома',public:'Общественные здания',apart:'Многоквартирные дома',other:'Прочие здания',sight:'Достопримечательности',shop:'Магазины',market:'Рынки',food:'Кафе и рестораны',street:'Улицы',pin:'Место',trees:'Деревья',cars:'Автомобили',houses:'Здания',lights:'Фонари',real:'Реальные цвета'}
-let on={},X=-184,Z=58,dist=525,yaw=-2.57,pitch=.54,time=13,chosen=6,dirty=true,night=0
+let on={},X=-184,Z=58,dist=525,yaw=-2.57,pitch=.54,time=startClock.minute/60,chosen=6,dirty=true,night=0
 let webgl
 let city,d,roofs,dem,places,scene,cam,gl,sun,ambient,ground,cover,near,facade,blocks=[],plants=[],carGroup,posts,glows,beams,headlights,vehicles=[],lampSites=[],targets=[],needsShadow=true
 // iPadOS also reports a desktop user agent and a wide landscape viewport.
@@ -2481,10 +2481,9 @@ function drive(t){
  nearCars.finish()
  upload(...targets,headlights,beams,tail)
 }
-let ephemeris=seasonalSky(season),sunsetLight
+let ephemeris=skyForDate(startClock.date),sunsetLight
 const streetLight=alt=>1-T.MathUtils.smoothstep(alt,-.059,.098)
 function lightPresets(){
- ephemeris=seasonalSky(season)
  const solar=ephemeris.sun
  let rise=240,set=960
  while(rise<660&&solar(rise/60)[1]<.078)rise++
@@ -4218,6 +4217,7 @@ function menu(){
   if(b.dataset.season===season)return
   let preset=document.querySelector('[data-hour][aria-pressed=true]')
   season=b.dataset.season;winter=season==='winter'
+  ephemeris=seasonalSky(season)
   lightPresets();if(preset)time=+preset.dataset.hour
   changeLighting()
  })
@@ -4259,12 +4259,8 @@ function menu(){
   if(reference.current){url.hash='guide='+encodeURIComponent(reference.current);return url}
   if(tours.active){url.hash='tour='+tours.link();return url}
   const [x,z,r,a,p]=flight?.intro?flight.to:[X,Z,dist,yaw,pitch]
-    url.hash=mapHash(x,z,r,a,p)
   const shareFlight=flying&&cruise&&(scenic(airMode)||airMode==='plane'||airMode==='drone'&&inElbrus(cruise.x,cruise.z))
-  if(!routes.selection()&&shareFlight)url.hash+=','
-  if(shareFlight){
-   url.hash+=['',airMode,round(cruise.x),round(cruise.z),round(cruise.y),pilot.kph].join(',')
-  }
+  url.hash=mapHash(x,z,r,a,p,shareFlight)
   return url
  }
  $('#language').addEventListener('beforeLanguageChange',()=>history.replaceState(null,'',viewUrl()))
@@ -4272,11 +4268,14 @@ function menu(){
   await copyView($('#share'),viewUrl())
  }
 }
-function mapHash(x,z,r,a,p){
+function mapHash(x,z,r,a,p,shareFlight=false){
  const flags=Object.keys(on).map(key=>(key==='tagsight'?'1':'')+Number(on[key])).join('')
  const coord=n=>r<42?Number(n.toFixed(2)):round(n)
- const view=['v3',coord(x),coord(z),coord(r),a.toFixed(3),p.toFixed(4),round(time*60),chosen,flags,round(flow*100),seasons.indexOf(season)]
- if(routes.selection())view.push(routes.selection())
+ const view=['v3',coord(x),coord(z),coord(r),a.toFixed(3),p.toFixed(4),round(time*60),chosen,flags,round(flow*100),seasonIndex(season)]
+ const route=routes.selection()
+ if(route||shareFlight)view.push(route||'')
+ if(shareFlight)view.push(airMode,round(cruise.x),round(cruise.z),round(cruise.y),pilot.kph)
+ view.push(dayTag(ephemeris.date))
  return view.join(',')
 }
 function snapshot(){
@@ -4430,20 +4429,24 @@ function restore(initial=false,saved){
  tours.reset()
  const hash=saved?.hash??location.hash.slice(1)
  const link=new URLSearchParams(hash)
- let a=hash.split(',')
+ const a=hash.split(',')
+ const opening=openingClock(a)
+ if(a[0]==='v3'&&a.length>11&&/^day\d{8}$/.test(a.at(-1)))a.pop()
  routes.restore(a[0]==='v3'?a[11]:'')
- season=a[0]==='v3'?seasons[Number(a[10])]??'summer':'summer'
+ season=opening.season
  winter=season==='winter'
+ time=opening.minute/60
+ ephemeris=skyForDate(opening.date)
  lightPresets()
  if(!hash){
   flow=1;$('#flow').value=100;$('#amount').textContent='100%'
-  ;[X,Z,dist,yaw,pitch]=plazaView();time=13;chosen=6
+  ;[X,Z,dist,yaw,pitch]=plazaView();chosen=6
   for(let key of Object.keys(on))$('#'+key).checked=on[key]=defaults[key]
  }
  if(a.length===5&&a.every(v=>Number.isFinite(+v))){
   X=+a[0];Z=+a[1];dist=clamp(530/+a[2],70,6800);chosen=+a[4];if(!+a[3])pitch=1.5706
  }else if(['v2','v3'].includes(a[0])&&a.length>=9&&a.slice(1,8).every(v=>Number.isFinite(+v))){
-  X=+a[1];Z=+a[2];dist=clamp(+a[3],minMapDistance,maxZoom);yaw=+a[4];pitch=clamp(+a[5],.15,1.5707);time=clamp(+a[6],0,1439)/60;chosen=+a[7]
+  X=+a[1];Z=+a[2];dist=clamp(+a[3],minMapDistance,maxZoom);yaw=+a[4];pitch=clamp(+a[5],.15,1.5707);chosen=+a[7]
   const order=Object.keys(on).filter(k=>a[0]==='v3'||k!=='real')
   // Keep the retired master bit in v2/v3 URLs so later layers keep their positions.
   const slot=order.indexOf('tagsight'),flags=a[8]

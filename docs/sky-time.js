@@ -1,10 +1,43 @@
-// The map repeats a representative local day for each season. The civil
-// clock belongs to Kislovodsk, even when the viewer is in another time zone.
 const months={winter:0,spring:3,summer:6,fall:9}
 const {sin,cos,hypot,PI}=Math,rad=PI/180
 const latitude=43.9*rad,longitude=42.72
 const north=sin(latitude),equator=cos(latitude)
 const epoch=Date.UTC(2000,0,1,12)
+
+const offset=3*60
+const seasonNames=['summer','winter','spring','fall']
+const seasonFor=month=>['winter','spring','summer','fall'][Math.floor((month+1)%12/3)]
+
+// Do not use the visitor's time zone. Shift the instant before reading
+// the day, so the date, month and year also roll over at local midnight.
+export function kislovodskNow(now=Date.now()){
+ const local=new Date(now+offset*60000)
+ const year=local.getUTCFullYear(),month=local.getUTCMonth()
+ return {date:Date.UTC(year,month,local.getUTCDate()),season:seasonFor(month),
+  minute:local.getUTCHours()*60+local.getUTCMinutes()}
+}
+
+export function dayTag(date){
+ return 'day'+new Date(date).toISOString().slice(0,10).replaceAll('-','')
+}
+
+// Old v2/v3 views use the original seasonal reference day. New links
+// carry the exact calendar date after the optional route/flight fields.
+export function openingClock(parts,now=Date.now()){
+ const local=kislovodskNow(now)
+ if(!['v2','v3'].includes(parts[0])||parts.length<9||!parts[6]||
+    !parts.slice(1,8).every(v=>Number.isFinite(+v)))return local
+ const season=(parts[0]==='v3'&&seasonNames[Number(parts[10])])||'summer'
+ let date=Date.UTC(new Date(local.date).getUTCFullYear(),months[season],15)
+ const tag=parts.at(-1)
+ if(parts[0]==='v3'&&parts.length>11&&/^day\d{8}$/.test(tag)){
+  const month=Number(tag.slice(7,9))-1
+  const candidate=Date.UTC(+tag.slice(3,7),month,+tag.slice(9))
+  if(seasonFor(month)===season&&dayTag(candidate)===tag)date=candidate
+ }
+ return {date,minute:Math.max(0,Math.min(+parts[6],1439)),season}
+}
+export const seasonIndex=season=>seasonNames.indexOf(season)
 
 export function shiftMinute(minute,hours){
  return (Math.round(minute)+hours*60%1440+1440)%1440
@@ -63,8 +96,10 @@ function lunar(days){
  return horizontal(days,lon,lat,distance)
 }
 
-export function seasonalSky(season,year=new Date(Date.now()+3*3600000).getUTCFullYear()){
- const date=Date.UTC(year,months[season],15)
- const midnight=(date-epoch)/86400000-3/24
+export function seasonalSky(season,year=new Date(kislovodskNow().date).getUTCFullYear()){
+ return skyForDate(Date.UTC(year,months[season],15))
+}
+export function skyForDate(date){
+ const midnight=(date-epoch)/86400000-offset/1440
  return {date,sun:hour=>solar(midnight+hour/24),moon:hour=>lunar(midnight+hour/24)}
 }
