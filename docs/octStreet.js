@@ -1,4 +1,5 @@
 // 40 Let Oktyabrya. Use z for the long section and x on the southern bend.
+import {roadSign} from './road-signs.js?v=1'
 const {atan2,cos,sin,PI}=Math
 function at(r,id,n,d){
  const k=id===31&&n>-1140?0:1,a=r[id][2]
@@ -75,34 +76,12 @@ export function octStreet(art,height,r){
  for(const z of [-.56,-.36])h.box(0,.52,z,3.64,.12,.17,'#946748')
  for(const x of [-1.55,1.55])h.box(x,.18,-.46,.1,.66,.33,'#333834')
  for(const f of [post(31,-1614,4.14),post(1968,-1935,-4.32)]){
-  f.box(0,2.38,0,.73,1.02,.08,'#255994')
-  f.box(0,2.45,.05,.59,.66,.03,'#fffdfa')
-  f.box(0,2.45,.08,.49,.23,.03,'#222828')
-  for(let j=-2;j<=2;j++)f.box(j*.091,2.49,.1,.073,.082,.02,'#fefefe')
-  for(const s of [-1,1])f.part('orb',s*.14,2.33,.1,.09,.09,.04,'#222828')
+  roadSign(f,'bus',2.38,.05,1.02)
  }
  const f=post(31,-1546,-4.19)
- for(let j=0;j<20;j++){
-  f.box(0,3.31-.045*j,.06,.065+.052*j,.05,.055,'#b3382b')
-  if(j>3&&j<18)f.box(0,3.31-.045*j,.1,.052*(j-3),.05,.032,'#fffdf6')
- }
- for(const u of [-.1,.1]){
-  const y=u>0?2.77:2.72
-  f.part('orb',u+.04,y,.14,.09,.09,.04,'#222222')
-  f.rod(u+.03,y-.05,.14,u-.025,2.61,.14,.055,'#222222')
-  for(const s of [-1,1]){
-   f.rod(u-.025,2.61,.14,u+.09*s,2.52,.14,.038,'#222222')
-   f.rod(u,2.67,.14,u+.1*s,2.63,.14,.032,'#222222')
-  }
- }
+ roadSign(f,'children',2.88,.06,1.02)
  f.sign(0,2.13,.07,.86,.35,'150 м','#222222','#ffffff')
- f.part('orb',0,1.51,.08,.75,.75,.09,'#ba2824')
- f.part('orb',0,1.51,.13,.62,.62,.06,'#ffffff')
- f.sign(0,1.51,.17,.43,.38,'40','#222222','#ffffff')
+ roadSign(f,'limit40',1.51,.07,.77)
  const g=post(1988,-1780,-4.2)
- for(let j=-10;j<=10;j++){
-  const w=1.05-.1*Math.abs(j)
-  g.box(0,2.35+j*.05,0,w,.055,.08,'#fffdf5')
-  if(w>.25)g.box(0,2.35+j*.05,.05,w-.24,.055,.035,'#e4ae20')
- }
+ roadSign(g,'priority',2.35,.05,1.02)
 }

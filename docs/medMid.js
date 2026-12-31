@@ -1,5 +1,6 @@
 // Героев Медиков, от дома 11 до Ленинградской. Малые формы
 // привязаны к краям фасадов и переходам, размеры приблизительные.
+import {roadSign} from './road-signs.js?v=1'
 export function medMid(art,height,r,p,b){
  const {atan2,sin,cos,PI}=Math
  const pale='#e9e6d9',glass='#526676',iron='#353b3d',metal='#888780'
@@ -82,18 +83,9 @@ export function medMid(art,height,r,p,b){
    const g=place(x-d*sin(t)-v*cos(t),z+d*cos(t)-v*sin(t),t+s*PI/2)
    const main=x===-685&&s===1
    g.cyl(0,main?1.6:1.15,0,.077,main?3.74:2.95,metal)
-   g.box(0,2.28,0,1.08,1.08,.077,'#d6db46')
-   g.box(0,2.28,.05,.87,.87,.037,'#1e549c')
-   for(let k=0;k<15;k++)g.box(0,2.64-k*.048,.08,.048+k*.049,.052,.031,'#fffdf2')
-   g.part('orb',.042,2.41,.106,.098,.098,.044,iron)
-   g.rod(.03,2.35,.108,-.024,2.16,.108,.059,iron)
-   for(const j of [-1,1]){
-    g.rod(-.024,2.17,.108,j*.13,2.064,.108,.048,iron)
-    g.rod(.019,2.29,.108,j*.116,2.22,.108,.039,iron)
-   }
+   roadSign(g,'crossingBright',2.28,.05,1.06)
    if(main){
-    g.box(0,3.47,0,.82,.82,.089,pale,0,PI/4)
-    g.box(0,3.47,.054,.65,.65,.035,'#eec131',0,PI/4)
+    roadSign(g,'priority',3.47,.05,1.08)
    }
   }
  }

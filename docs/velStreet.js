@@ -1,3 +1,4 @@
+import {roadSign} from './road-signs.js?v=1'
 const {PI,sin,cos,hypot,atan2}=Math
 function site(r,id,n,d){
  const a=r[id][2],j=id===54?1:0
@@ -85,32 +86,17 @@ export function velStreet(art,height,r,p,b,lamps=[]){
  for(const [n,d] of [[751,-3.59],[542,3.54]]){
   const f=sign(53,n,d)
   f.box(0,2.64,0,.97,1.86,.07,'#ccdf46')
-  for(const [w,c,z] of [[.76,'#bb3428',.05],[.62,ivory,.09]])f.part('cyl',0,2.21,z,w,.045,w,c,0,0,0,PI/2)
-  f.sign(0,2.21,.13,.49,.29,'40',dark,ivory)
-  for(let j=0;j<19;j++){
-   f.box(0,3.45-.04*j,.06,.042+j*.046,.043,.05,'#bc3021')
-   if(j>=4&&j<17)f.box(0,3.45-.04*j,.1,.05+(j-4)*.046,.043,.04,ivory)
-  }
-  for(const x of [-.1,.1]){
-   f.part('orb',x,3.03,.15,.092,.092,.052,dark)
-   f.rod(x,2.99,.14,x-.04,2.88,.14,.052,dark)
-   for(const j of [-1,1])f.rod(x-.04,2.88,.14,x+j*.1,2.8,.14,.028,dark)
-  }
+  roadSign(f,'limit40',2.13,.05,.78)
+  roadSign(f,'children',3.06,.05,.92)
  }
  for(const [id,n,d] of [[53,653,3.54],[55,1162,-3.67]]){
   const f=sign(id,n,d)
-  f.box(0,2.57,0,.79,.79,.08,blue)
-  for(let j=0;j<16;j++)f.box(0,2.87-.036*j,.06,.043+j*.041,.04,.043,ivory)
-  f.part('orb',0,2.38,.103,.42,.16,.068,dark)
+  roadSign(f,'humpInfo',2.57,.05,.82)
  }
  const stop=sign(55,1275,-3.66)
- for(const [d,c,z] of [[.75,'#ae3729',0],[.62,blue,.04]])stop.part('cyl',0,2.58,z,d,.06,d,c,0,0,0,PI/2)
- for(const a of [-1,1])stop.box(0,2.58,.09,.69,.07,.04,'#b72d23',0,a*PI/4)
+ roadSign(stop,'noStopping',2.58,.05,.78)
  const give=sign(55,929,-3.67)
- for(let j=0;j<20;j++){
-  give.box(0,2.15+j*.04,0,.06+j*.046,.043,.058,'#bc3021')
-  if(j>3&&j<18)give.box(0,2.15+j*.04,.046,.06+(j-4)*.046,.043,.041,ivory)
- }
+ roadSign(give,'yield',2.54,.05,.96)
  for(const [a,b,d] of [[590,618,3.23],[625,631,3.23],[639,644,3.23],[653,681,3.23],[690,717,3.23],[650,699,-3.23]]){
   const count=Math.ceil((b-a)/2.1),half=(b-a)*.526/count
   for(let i=0;i<count;i++){

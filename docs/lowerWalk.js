@@ -3,7 +3,9 @@ const {PI,cos,sin,abs}=Math
 export function walkClear(x,z){
  return (abs(x+283)<16&&abs(z+263)<55)||((z< -105&&z> -323||z< -350&&z> -450)&&abs(x+237-.04*z)<16)||
   (x> -289&&x< -270&&z<24&&z>=-104)||(x> -280&&x< -206&&z< -72&&z>=-105)||
-  (x> -235&&x< -170&&z< -261&&z> -291)
+  (x> -235&&x< -170&&z< -261&&z> -291)||
+  // Forecourt of the October Baths, open from the boulevard to the portal.
+  (x> -275&&x< -255&&z< -101&&z> -133)
 }
 // The square is paved across its full width. A single OSM centreline
 // cannot represent the cross traffic between the two wings of the gallery.
@@ -37,6 +39,10 @@ export function paintLowerWalk(c,roads,fine){
  function rect(x,z,w,h,color){c.fillStyle=color;c.fillRect(x,z,w,h)}
  rect(-237,-302,65,46,rose)
  rect(-309,-112,36,25,rose)
+ // Stone forecourt in front of the October Baths portal.
+ rect(-273.5,-130.4,16.2,28.6,'#cdbfa9')
+ for(let z=-127;z< -103;z+=4)rect(-268,z,10.7,.22,'#b3a48f')
+ for(const x of [-268,-264.4,-260.8])rect(x,-130.4,.22,28.6,'#b3a48f')
  rect(-272,-282,12,38,cream)
  rect(-239,-355,22,13,rose)
  rect(-269,-350,32,8,cream)

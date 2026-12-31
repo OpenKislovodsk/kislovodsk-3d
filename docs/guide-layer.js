@@ -1,10 +1,12 @@
-import {icon} from './tour-ui.js?v=2732'
+import {icon} from './tour-ui.js?v=21324'
 import * as T from './three.module.min.js'
-import {language,t} from './language.js?v=12'
+import {language,t} from './language.js?v=21323'
 import {guideData} from './guide-data.js?v=4'
 import {peaks} from './kmv.js?v=5'
 import {mountainRoutes} from './jily.js?v=37'
-import {copyView} from './share.js?v=120'
+import {copyView} from './share.js?v=21323'
+import {placeFacts} from './place-facts.js?v=1'
+import {contactBlock,statusLine} from './place-card.js?v=21323'
 
 const column=['ru','en','zh','tr'].indexOf(language)
 export const local=(...labels)=>labels[column]
@@ -16,7 +18,7 @@ const key='kislovodsk.guide'
 const byText=(a,b)=>a.localeCompare(b,language)
 const match=text=>text.toLowerCase().replaceAll('ё','е')
 
-export function guideLayer({fit,atlas,places,displayName,height,choose,focus,refresh,closeMenus}){
+export function guideLayer({fit,atlas,places,displayName,height,choose,focus,refresh,closeMenus,viewUrl,quiet=false,rooms}){
  const button=document.querySelector('#guideButton')
  const panel=document.querySelector('#placeGuide')
  const [header,body]=panel.children
@@ -24,10 +26,11 @@ export function guideLayer({fit,atlas,places,displayName,height,choose,focus,ref
  const markers=document.querySelector('#infoPins')
  const vector=new T.Vector3(),pins=[]
  const records=atlas.records.filter(r=>!atlas.hidden.has(r.i)&&r.code&&r.code!=='ikarus'&&
-  (r.k==='sight'||r.k==='hotel'||r.k==='spa'||r.description||guideData[r.code]))
+  (r.k==='sight'||r.k==='hotel'||r.k==='spa'||r.description||guideData[r.code]||placeFacts(r.code)))
  const name=r=>displayName(places[r.i][0])
  const info=r=>guideData[r.code]??guideData[places[r.i][0]]
- const keyFor=r=>r.code.startsWith('kmv-')?r.n:r.code
+ const facts=r=>placeFacts(r.code,places[r.i][0],places[r.i][1],places[r.i][2])
+ const keyFor=r=>r.code?.startsWith('kmv-')?r.n:r.code
  const nearbyStops=new Map()
  for(const {prefix,stops} of mountainRoutes){
   for(const [i,[id]] of stops.entries()){
@@ -70,6 +73,7 @@ export function guideLayer({fit,atlas,places,displayName,height,choose,focus,ref
   if(!r)return
   closeMenus()
   current=r
+  chip.hidden=true
   panel.hidden=false
   heading.textContent=title
   body.replaceChildren()
@@ -81,7 +85,8 @@ export function guideLayer({fit,atlas,places,displayName,height,choose,focus,ref
   details.textContent=(peaksByPoint.has(r.x+','+r.z)||['elbrus-west','elbrus-east'].includes(r.code)?'':'≈ ')+elev.toLocaleString(language)+' '+unit+' · '+local('над уровнем моря','above sea level','海拔','deniz seviyesinden')
   const coordinates=document.createElement('small')
   coordinates.textContent='≈ '+(43.9-r.z/111120).toFixed(5)+', '+(42.72+r.x/80340).toFixed(5)
-  body.append(h,details,coordinates)
+  const contacts=facts(r)
+  body.append(h,...(contacts?[contactBlock(contacts,displayName)]:[]),details,coordinates)
   const article=info(r)
   const description=article?.text[column]||r.description
   if(description){
@@ -129,9 +134,15 @@ export function guideLayer({fit,atlas,places,displayName,height,choose,focus,ref
    const url=new URL(location.href)
    url.searchParams.delete('embed')
    url.hash='guide='+encodeURIComponent(keyFor(r))
-   copyView(share,url)
+   // У магазинов и кафе без своей карточки нет кода. Делимся ракурсом с выбранной точкой.
+   copyView(share,r.code?url:new URL(viewUrl()))
   })
-  actions.append(icon(action(local('К месту','Go there','前往','Konuma git'),()=>choose(r.i)),'pin',undefined,true),save,icon(share,'copy'))
+  if(rooms?.has(r.code)){
+   const inside=action(rooms.label(),()=>rooms.enter(r.code))
+   inside.className='enterRoom'
+   body.insertBefore(inside,details)
+  }
+  actions.append(icon(action(local('К месту','Go there','前往','Konuma git'),()=>choose(r.i)),'pin',undefined,true),...(r.code?[save]:[]),icon(share,'copy'))
   body.append(actions,action(local('Все места','All places','全部地点','Tüm yerler'),list))
   body.scrollTop=0
   if(go)choose(r.i)
@@ -192,6 +203,33 @@ export function guideLayer({fit,atlas,places,displayName,height,choose,focus,ref
   renderList()
   body.scrollTop=0
  }
+ // Короткая плашка у нижнего края: имя, открыто ли сейчас и вход в карточку.
+ const chip=document.querySelector('#card')
+ const recordAt=i=>{
+  const at=atlas.aliasTo.get(i)??i
+  return atlas.index.get(at)??{i:at,x:places[at][1],z:places[at][2]}
+ }
+ function peek(i){
+  if(quiet||!panel.hidden||!places[i])return false
+  const r=recordAt(i),contacts=facts(r)
+  if(r.code==='ikarus'||!contacts&&!info(r)?.text&&!r.description)return false
+  const title=document.createElement('strong')
+  title.textContent=name(r)
+  const more=action(local('Подробнее','Details','详情','Ayrıntılar'),()=>card(r))
+  chip.replaceChildren(title,...[contacts&&statusLine(contacts)].filter(Boolean),more)
+  chip.hidden=false
+  return true
+ }
+ // Нажатие на здание сообщает только имя. Берём ближайшее место с таким именем.
+ function peekName(label,x,z){
+  let best=-1,gap=2500
+  for(const [i,p] of places.entries()){
+   if(p[0]!==label)continue
+   const d=Math.hypot(p[1]-x,p[2]-z)
+   if(d<gap){gap=d;best=i}
+  }
+  return best>=0&&peek(best)
+ }
  button.onclick=()=>{
   closeMenus()
   if(!panel.hidden){dismiss();return}
@@ -251,10 +289,10 @@ export function guideLayer({fit,atlas,places,displayName,height,choose,focus,ref
   for(let i=used.length;i<pins.length;i++)pins[i].hidden=true
  }
  show(enabled)
- return {draw,dismiss,open(code){
+ return {draw,dismiss,peek,peekName,open(code){
   const r=records.find(item=>keyFor(item)===code)
   if(!r)return false
   card(r,true)
   return true
- },details(code){card(atlas.keys.get(code))},hasPin(i){return enabled&&usedIds.has(i)},get visible(){return !panel.hidden},get current(){return current?keyFor(current):null}}
+ },details(code){card(atlas.keys.get(code))},hasPin(i){return enabled&&usedIds.has(i)},get visible(){return !panel.hidden},get current(){return current?.code?keyFor(current):null}}
 }

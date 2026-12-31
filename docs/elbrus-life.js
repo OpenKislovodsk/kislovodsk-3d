@@ -1,8 +1,8 @@
 import * as T from './three.module.min.js'
-import {resortActivity} from './resort-activity.js?v=2129'
+import {resortActivity} from './resort-activity.js?v=21323'
 import {elbrusActivity} from './elbrus-activity.js?v=1'
-import {character,loadCharacter} from './characters.js?v=2'
-import {carGeometry} from './vehicles.js?v=2129'
+import {character,loadTourists} from './characters.js?v=21323'
+import {carGeometry} from './vehicles.js?v=21323'
 import {readAsset} from './asset-store.js?v=2129'
 import {services,serviceBody,sedan} from './serviceVehicles.js?v=2129'
 import {valleyPaths,lifts} from './elbrus-sites.js?v=2'
@@ -156,23 +156,26 @@ function people(group,ground,refresh){
   }
  }
  for(let i=0;i<12;i++)sites.push([-19267+i*4.2,70425-i*.47,true])
- let rig,started=false
+ let rigs,started=false
  const obj=new T.Object3D(),tint=new T.Color()
  return (time,eye,enabled)=>{
-  if(!enabled){rig?.finish(0);return}
+  if(!enabled){rigs?.forEach(rig=>rig.finish(0));return}
   if(!started&&sites.some(([x,z])=>hypot(eye.x-x,eye.z-z)<550)){
    started=true
-   loadCharacter('hiker').then(asset=>{
-    if(!asset)return
-    rig=character(asset,sites.length)
-    rig.mesh.name='Посетители · Эльбрус'
-    rig.finish(0)
-    group.add(rig.mesh)
+   loadTourists().then(list=>{
+    if(!list.length)return
+    rigs=list.map(asset=>{
+     const rig=character(asset,sites.length)
+     rig.mesh.name='Посетители · Эльбрус'
+     rig.finish(0)
+     group.add(rig.mesh)
+     return rig
+    })
     refresh()
    })
   }
-  if(!rig)return
-  let count=0
+  if(!rigs)return
+  const counts=rigs.map(()=>0)
   for(const [i,[x,z,walk]] of sites.entries()){
    if(hypot(eye.x-x,eye.z-z)>420)continue
    const d=walk?4*sin(time*.23+i):0
@@ -181,11 +184,12 @@ function people(group,ground,refresh){
    obj.rotation.y=walk?(cos(time*.23+i)>0?1.69:-1.45):-1.2+i%3*.25
    obj.scale.setScalar(.91+(i%6)*.025)
    obj.updateMatrix()
+   const k=i%rigs.length,rig=rigs[k],count=counts[k]++
    rig.mesh.setMatrixAt(count,obj.matrix)
    rig.mesh.setColorAt(count,tint.set([0xffffff,0xe1ad9c,0xd4e6f0,0x93bec3,0xdcd1bb][i%5]))
-   rig.pose(count++,walk?'walk':'idle',walk?d/1.47:time*.19+i)
+   rig.pose(count,walk?'walk':'idle',walk?d/1.47:time*.19+i)
   }
-  rig.finish(count)
+  rigs.forEach((rig,k)=>rig.finish(counts[k]))
  }
 }
 

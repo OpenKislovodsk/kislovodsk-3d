@@ -1,4 +1,5 @@
 // Short frontages in the 2025 panoramas of the bend near Olkhovskaya 80A.
+import {roadSign} from './road-signs.js?v=1'
 export function olSouthFrontages(art,height,roads){
  const [,,axis]=roads[1397]
  function verge(x,offset){
@@ -26,16 +27,8 @@ export function olSouthFrontages(art,height,roads){
  const post=art.place(signX,height(signX,signZ),signZ,bearing)
  const red='#b7352a',white='#f4f1e8',ink='#202326'
  post.cyl(0,1.36,0,.07,2.73,'#787975')
- for(const [diameter,color,depth] of [[.66,red,0],[.53,white,.032]]){
-  post.part('cyl',0,1.91,depth,diameter,.03,diameter,color,0,0,0,Math.PI/2)
- }
- post.sign(0,1.91,.05,.36,.28,'40',ink,'#d5d2c9',true)
- for(let row=0;row<20;row++){
-  const y=2.32+row*.028,width=.76-row*.037
-  post.box(0,y,0,width,.031,.038,red)
-  if(row>2&&width>.23)post.box(0,y,.022,width-.19,.03,.012,white)
- }
- post.part('orb',0,2.474,.034,.38,.127,.024,ink)
+ roadSign(post,'limit40',1.91,.04,.68)
+ roadSign(post,'hump',2.6,.04,.84)
  // A short sheet-metal boundary on the river side, with unpaved bank beyond.
  panels(743.5,757.5,-4.3,6,(f,w,rise,i)=>{
   f.rod(0,-.05,0,0,1.17,0,.075,'#655c52')

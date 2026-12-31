@@ -1,4 +1,5 @@
 // Подъём от Прудной к «Пикету». Знаки и границы мощения привязаны к оси дороги.
+import {roadSign} from './road-signs.js?v=1'
 const {atan2,cos,sin,PI}=Math
 function edge(a,i,d){
  const angle=j=>atan2(a[j+3]-a[j+1],a[j+2]-a[j])
@@ -64,23 +65,13 @@ export function woodStreet(art,height,r){
  }
  for(const s of [-1,1]){
   const f=pole(1019-2.8*s,s>0?5.42:-5.17,s>0?3.52:2.41,s)
-  f.box(0,2.36,0,.93,.93,.062,'#dada3a')
-  f.box(0,2.36,.04,.73,.73,.024,white)
-  f.box(0,2.36,.06,.68,.68,.023,blue)
-  f.part('spire',0,2.36,.085,.64,.58,.02,white)
-  f.cyl(0,2.43,.11,.07,.075,ink)
-  for(const [x,y,u,v] of [[.01,2.39,-.04,2.27],[-.04,2.27,-.112,2.16],[-.04,2.27,.086,2.16],[-.09,2.32,.08,2.36]])f.rod(x,y,.103,u,v,.103,.037,ink)
+  roadSign(f,'crossingBright',2.36,.05,.95)
   if(s>0){
-   f.box(0,3.41,0,.7,.7,.06,white,0,PI/4)
-   f.box(0,3.41,.04,.54,.54,.026,'#ecb821',0,PI/4)
+   roadSign(f,'priority',3.41,.05,.95)
   }
  }
  const f=pole(1028,5.41,2.49,1)
- f.box(0,2.38,0,.65,.93,.055,blue)
- f.box(0,2.48,.038,.54,.54,.016,white)
- f.box(0,2.48,.055,.41,.18,.018,ink)
- for(let j=-2;j<=2;j++)f.box(j*.077,2.512,.069,.061,.069,.014,white)
- for(const x of [-.13,.13])f.cyl(x,2.378,.064,.065,.065,ink)
+ roadSign(f,'bus',2.38,.045,.93)
 }
 
 // Generated lights would otherwise stand in the bus platform and the retaining walls.

@@ -1,3 +1,4 @@
+import {fallMaterial,fallMist} from './water-surface.js?v=21323'
 import * as T from './three.module.min.js'
 
 // Centre of the nine falls from Kavkaz.Travel. The regional height grid
@@ -44,45 +45,40 @@ export function sofiaFalls(road,height){
  rock.setIndex(indices)
  rock.computeVertexNormals()
  scene.add(new T.Mesh(rock,stone))
- const water=new T.MeshBasicMaterial({color:0xd9f4ff,side:T.DoubleSide,transparent:true,opacity:.9,depthWrite:false})
  const ice=new T.MeshLambertMaterial({color:0xbdd5e2,side:T.DoubleSide})
- const flows=[]
+ const flows=[],feet=[]
  for(const [i,u] of [-99,-78,-54,-39,-15,7,34,72,94].entries()){
   const w=1.65+(i%4)*.65
   const bottom=profile(u,-14),top=profile(u,7)
-  const points=[],idx=[]
+  const points=[],idx=[],uv=[]
   for(let k=0;k<=32;k++){
    const t=k/32
    const v=7-21*t-10*Math.sin(t*Math.PI)
    const y=top-(top-bottom)*t
    const drift=2.3*Math.sin(t*4+i)*Math.sin(t*Math.PI)
-   for(const s of [-1,1])points.push(x+u+drift+s*w*(.5+t*.5),y+.6,z+v)
+   for(const s of [-1,1]){points.push(x+u+drift+s*w*(.75+t*.85),y+.6,z+v);uv.push((s+1)/2,.06+.94*t)}
    if(k)idx.push(k*2-2,k*2-1,k*2,k*2,k*2-1,k*2+1)
   }
   // Feed the lip from the snowfield rather than ending in mid-air.
   for(let k=1;k<=18;k++){
    const v=7+k*3
    const a=u+2*Math.sin(k*.32)
-   for(const s of [-1,1])points.push(x+a+s*w*.5,profile(a,v)+.9,z+v)
+   for(const s of [-1,1]){points.push(x+a+s*w*.7,profile(a,v)+.9,z+v);uv.push((s+1)/2,.06)}
    const n=64+k*2
    if(k===1)idx.push(0,1,n,1,n,n+1)
    else idx.push(n-2,n-1,n,n,n-1,n+1)
   }
   const geo=new T.BufferGeometry()
   geo.setAttribute('position',new T.Float32BufferAttribute(points,3))
+  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
   geo.setIndex(idx)
   geo.computeVertexNormals()
+  const water=fallMaterial(w*3,top-bottom,i)
   const strip=new T.Mesh(geo,water)
-  const ripples=new T.Mesh(new T.SphereGeometry(1,10,6),water)
-  ripples.position.set(x+u,bottom+.7,z-16)
-  ripples.scale.set(w*2,.46,w*1.4)
-  scene.add(ripples)
+  strip.renderOrder=2
   scene.add(strip)
-  const spray=new T.Mesh(new T.SphereGeometry(1,10,6),water)
-  spray.position.set(x+u,bottom+1,z-15)
-  spray.scale.set(w*1.6,2,w*.95)
-  scene.add(spray)
-  flows.push({strip,spray,points})
+  feet.push([x+u,bottom+.4,z-15,w*3.4,7])
+  flows.push({strip,water})
  }
  const rocks=new T.InstancedMesh(new T.DodecahedronGeometry(1,0),new T.MeshLambertMaterial(),560)
  const stonePose=new T.Object3D()
@@ -98,31 +94,13 @@ export function sofiaFalls(road,height){
   rocks.setColorAt(i,tint.set(palette[i%4]))
  }
  scene.add(rocks)
- const mist=new T.PointsMaterial({size:1.5,color:0xe0f5ff,opacity:.54,transparent:true,depthWrite:false})
- const drops=new T.BufferGeometry()
- const positions=new T.Float32BufferAttribute(new Float32Array(9*94*3),3)
- drops.setAttribute('position',positions)
- const particles=new T.Points(drops,mist)
- particles.frustumCulled=false
+ const particles=fallMist(feet,40,7)
  scene.add(particles)
  return (time,cam,season,day)=>{
   const winter=season==='winter'
   stone.color.set(winter?'#dae8f2':'#ffffff')
   const active=Math.hypot(cam.position.x-x,cam.position.z-z)<1600
   particles.visible=active&&!winter
-  water.color.set(0xd9f4ff).multiplyScalar(.16+.84*day)
-  for(const [i,{strip,spray,points}] of flows.entries()){
-   strip.material=winter?ice:water
-   spray.visible=!winter
-   if(!active||winter)continue
-   for(let k=0;k<94;k++){
-    const t=(k*.618+time*.79+i*.23)%1
-    const j=Math.floor(t*32)*6
-    const f=t*32%1
-    const mix=n=>T.MathUtils.lerp(points[j+n],points[j+n+6],f)
-    positions.setXYZ(i*94+k,mix(0)+Math.sin(k*14)*4*t,mix(1),mix(2)-Math.sin(k)*3*t)
-   }
-  }
-  positions.needsUpdate=particles.visible
+  for(const {strip,water} of flows)strip.material=winter?ice:water
  }
 }

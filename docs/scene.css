@@ -41,7 +41,7 @@ body.ready{transition:
  --edge 1.5s ease-in-out,
  --pane-top 1.5s ease-in-out,
  --pane-bottom 1.5s ease-in-out}
-body.ready :is(#season,#presets) button{transition:background-color .24s,color .24s}
+body.ready :is(#season,#presets,#weather,#cityEvent) button{transition:background-color .24s,color .24s}
 body.ready .toggle input:before{transition:transform .16s,background-color 1.5s}
 .layer-fade{pointer-events:none}
 body [hidden],#tags [hidden]{display:none}
@@ -84,23 +84,24 @@ body.night .toggle input:checked:before{background:#202725}
 output,#amount{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
 input[type=range]{accent-color:var(--gold);cursor:pointer;height:23px;margin:4px 0}
 #pages button{height:29px;flex:1;border-radius:7px;font-size:14px}
-#clock>div:is(#presets,#season){
+#clock>div:is(#presets,#season,#weather,#cityEvent){
  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;
  margin-top:7px;padding:0;border:0
 }
-#clock :is(#presets,#season) button{
+#clock :is(#presets,#season,#weather,#cityEvent) button{
  display:flex;flex-direction:column;align-items:center;justify-content:center;
  min-width:0;width:100%;aspect-ratio:1;height:auto;gap:4px;padding:0;
  border:1px solid var(--line);border-radius:8px;
  background:var(--inside);color:var(--ink);font:500 12px/1.15 "Segoe UI",Arial,sans-serif
 }
-#clock :is(#presets,#season) button:hover{background:var(--hover)}
-#clock :is(#presets,#season) button[aria-pressed=true]{
+#clock :is(#presets,#season,#weather,#cityEvent) button:hover{background:var(--hover)}
+#clock :is(#presets,#season,#weather,#cityEvent) button[aria-pressed=true]{
  background:var(--gold);color:#241f16;border-color:var(--deep);font-weight:600
 }
+#clock #weather button[hidden]{display:none}
 #clock button svg{width:clamp(16px,5vw,23px);height:auto}
 @media(max-width:380px){
- #clock :is(#presets,#season) button{font-size:10px;gap:2px}
+ #clock :is(#presets,#season,#weather,#cityEvent) button{font-size:10px;gap:2px}
  #preferences #clock{padding-inline:5px}
 }
 #traffic{padding:10px 5px}
@@ -120,7 +121,7 @@ input[type=range]{accent-color:var(--gold);cursor:pointer;height:23px;margin:4px
 @media(max-width:540px){aside{padding:11px;width:calc(100vw - 80px)}#tabs button{font-size:13px}.toggle{font-size:14px;min-height:32px}#presets button{font-size:13px}#card{bottom:85px;max-width:70%;font-size:14px}}
 @media(max-width:375px){aside{width:calc(100vw - 68px);padding:8px}#tabs button{font-size:12px}#tabs{gap:0}.toggle{font-size:13px;gap:6px;padding:3px}input[type=search]{font-size:14px}}
 @media(max-height:700px){aside{padding:9px 12px}.toggle{min-height:30px;font-size:14px}#content>label{margin-top:6px}#clock{padding:6px 10px}#clock input{margin:0}#favorites .row{min-height:32px}}
-@media(max-height:685px){#season{margin-top:4px;padding-top:4px}#season button{height:26px}.toggle{min-height:28px;padding-block:2px}}
+@media(max-height:685px){#season,#weather,#cityEvent{margin-top:4px;padding-top:4px}#season button,#weather button,#cityEvent button{height:26px}.toggle{min-height:28px;padding-block:2px}}
 
 #tabs{margin:10px 0 3px;padding:4px;gap:4px;border-radius:15px}
 #tabs button{flex:1;height:39px;border-radius:11px;position:relative}
@@ -186,10 +187,10 @@ aside header h1{flex:1;min-width:0}
 @media(prefers-reduced-motion:reduce){.hint{transition:none}}
 
 /* Keep the selected map label independent from the menu palette. */
-body:not(.night) :is(#tabs,#season,#presets,#pages) button[aria-pressed=true],
+body:not(.night) :is(#tabs,#season,#presets,#weather,#cityEvent,#pages) button[aria-pressed=true],
 body:not(.night) nav #demo[aria-pressed=true]{color:#211d16}
 body:not(.night) :is(.toggle:hover,.row.on,button:hover,nav button:hover,nav #share:hover){color:var(--ink)}
-body:not(.night) aside :is(#tabs,#season,#presets,#pages) button[aria-pressed=true]:hover{color:var(--ink)}
+body:not(.night) aside :is(#tabs,#season,#presets,#weather,#cityEvent,#pages) button[aria-pressed=true]:hover{color:var(--ink)}
 /* Map controls are overlays. Folding the panel never changes the map viewport. */
 aside,aside.hide{padding:var(--pad,14px 16px)}
 #fold{transition:transform .35s ease}
@@ -1541,7 +1542,7 @@ body.onLift :is(#cameraPad,#miniMap,#card,#mountainStops){display:none}
 
 /* The guide and tour controls sit above map labels but below modal dialogs. */
 nav #tools{--size:clamp(24px,calc((100dvh - 224px)/15),46px)}
-nav #tools :is(#guideButton[aria-pressed=true],#toursButton[aria-expanded=true]){background:var(--gold);color:#26221b}
+nav #tools :is(#guideButton[aria-pressed=true],#toursButton[aria-expanded=true],#daysButton[aria-expanded=true]){background:var(--gold);color:#26221b}
 #infoPins{position:fixed;inset:0;pointer-events:none;z-index:3}
 #infoPins .infoPin{
  position:absolute;top:0;left:0;width:30px;height:30px;border-radius:50%;
@@ -1553,7 +1554,7 @@ nav #tools :is(#guideButton[aria-pressed=true],#toursButton[aria-expanded=true])
  padding:4px 9px;font:600 13px system-ui,sans-serif
 }
 #infoPins .infoPin:is(:hover,:focus-visible){background:#bc7d26;color:white}
-.mapDrawer,#tourPlayer{
+.mapDrawer,:is(#tourPlayer,#walkPlayer){
  position:fixed;z-index:6;background:var(--paper);color:var(--ink);
  border:1px solid var(--edge);border-radius:16px;box-shadow:var(--shadow);
  font:500 15px/1.42 system-ui,sans-serif;box-sizing:border-box
@@ -1572,14 +1573,14 @@ nav #tools :is(#guideButton[aria-pressed=true],#toursButton[aria-expanded=true])
 .mapDrawer a{color:var(--ink);text-decoration:underline;font-size:13px}
 .mapDrawer small{font-size:13px;color:var(--muted)}
 .mapDrawer .guideMeta{font-variant-numeric:tabular-nums}
-.mapDrawer button,#tourPlayer button{
+.mapDrawer button,:is(#tourPlayer,#walkPlayer) button{
  width:auto;min-height:37px;height:auto;padding:7px 11px;white-space:normal;
  background:var(--surface);color:var(--ink);border-radius:8px;
  font:600 14px/1.26 system-ui,sans-serif
 }
-.mapDrawer header button,#tourPlayer button:last-child{font-size:22px;width:36px;padding:4px}
-.mapDrawer button:is(:hover,[aria-pressed=true]),#tourPlayer button:hover{background:var(--gold);color:#2b2013}
-.mapDrawer button:disabled,#tourPlayer button:disabled{opacity:.45;cursor:default}
+.mapDrawer header button,:is(#tourPlayer,#walkPlayer) button:last-child{font-size:22px;width:36px;padding:4px}
+.mapDrawer button:is(:hover,[aria-pressed=true]),:is(#tourPlayer,#walkPlayer) button:hover{background:var(--gold);color:#2b2013}
+.mapDrawer button:disabled,:is(#tourPlayer,#walkPlayer) button:disabled{opacity:.45;cursor:default}
 .mapDrawer .guideActions{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
 .mapDrawer .guideActions button{flex:1 1 auto}
 .mapDrawer input[type=search],.mapDrawer select{
@@ -1594,31 +1595,31 @@ nav #tools :is(#guideButton[aria-pressed=true],#toursButton[aria-expanded=true])
  padding:7px 0;cursor:pointer;border-bottom:1px solid var(--line);font-size:14px
 }
 .tourStops input{width:18px;height:18px;accent-color:var(--accent);margin:0}
-#tourPlayer{
+:is(#tourPlayer,#walkPlayer){
  left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));
  width:min(475px,calc(100vw - 38px));padding:10px 12px;
  text-align:center;font-variant-numeric:tabular-nums
 }
-#tourPlayer output{display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:600}
-#tourPlayer output button:last-child{font:bold 17px Georgia,serif;background:#173b50;color:white;border-radius:50%;width:28px;min-height:28px}
-#tourPlayer input{width:100%;margin:4px 0;accent-color:var(--accent)}
-#tourPlayer div{display:flex;justify-content:center;align-items:center;gap:5px}
-#tourPlayer button:nth-child(2),#tourEditor .guideActions button:first-child{background:var(--gold);color:#2b2013}
-body:has(#tourPlayer:not([hidden])) :is(#tip,#liftPanel,#mountainStops){display:none}
-body:not(.ready) :is(#tourPlayer,.mapDrawer,#infoPins){visibility:hidden}
+:is(#tourPlayer,#walkPlayer) output{display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:600}
+:is(#tourPlayer,#walkPlayer) output button:last-child{font:bold 17px Georgia,serif;background:#173b50;color:white;border-radius:50%;width:28px;min-height:28px}
+:is(#tourPlayer,#walkPlayer) input{width:100%;margin:4px 0;accent-color:var(--accent)}
+:is(#tourPlayer,#walkPlayer) div{display:flex;justify-content:center;align-items:center;gap:5px}
+:is(#tourPlayer,#walkPlayer) button:nth-child(2),#tourEditor .guideActions button:first-child{background:var(--gold);color:#2b2013}
+body:has(:is(#tourPlayer,#walkPlayer):not([hidden])) :is(#tip,#liftPanel,#mountainStops){display:none}
+body:not(.ready) :is(:is(#tourPlayer,#walkPlayer),.mapDrawer,#infoPins){visibility:hidden}
 @media(max-width:780px){
  .mapDrawer{top:max(70px,env(safe-area-inset-top));right:10px;max-height:calc(100dvh - 150px)}
- #tourPlayer{bottom:max(78px,calc(env(safe-area-inset-bottom) + 70px))}
- #tourPlayer button{font-size:12px;min-height:36px;padding:6px}
- #tourPlayer div{flex-wrap:wrap}
- #tourPlayer button:last-child{width:28px}
- #tourPlayer{padding:8px 6px}
- #tourPlayer div{gap:2px}
- body:has(#tourPlayer:not([hidden])) nav #cameraPad:not(.guided){display:none}
+ :is(#tourPlayer,#walkPlayer){bottom:max(78px,calc(env(safe-area-inset-bottom) + 70px))}
+ :is(#tourPlayer,#walkPlayer) button{font-size:12px;min-height:36px;padding:6px}
+ :is(#tourPlayer,#walkPlayer) div{flex-wrap:wrap}
+ :is(#tourPlayer,#walkPlayer) button:last-child{width:28px}
+ :is(#tourPlayer,#walkPlayer){padding:8px 6px}
+ :is(#tourPlayer,#walkPlayer) div{gap:2px}
+ body:has(:is(#tourPlayer,#walkPlayer):not([hidden])) nav #cameraPad:not(.guided){display:none}
 }
 @media(max-height:560px){
  .mapDrawer{top:8px;max-height:calc(100dvh - 16px)}
- #tourPlayer{bottom:8px}
+ :is(#tourPlayer,#walkPlayer){bottom:8px}
 }
 
 #labVisit:not([hidden]){
@@ -1661,24 +1662,43 @@ body:has(#carRadio:not([hidden]) #stationList:not([hidden])) #labVisit{visibilit
 /* Regional explorer */
 #cityLoad{display:flex;align-items:center;padding-left:clamp(16px,5vw,110px);box-sizing:border-box}
 #cityLoad .keyGuide{max-height:96dvh;overflow:auto;background:linear-gradient(145deg,#fffefaad,#f7faf891);backdrop-filter:blur(19px) saturate(130%)}
-.mapDrawer,#tourPlayer,#infoPins .infoPin{
+.mapDrawer,:is(#tourPlayer,#walkPlayer),#infoPins .infoPin{
  background:var(--glass);backdrop-filter:blur(24px) saturate(130%);-webkit-backdrop-filter:blur(24px) saturate(130%);
  border:1px solid var(--edge);color:var(--ink);box-shadow:var(--shadow)
 }
-body:not(.night) :is(.mapDrawer,#tourPlayer,#infoPins .infoPin){--pane-top:#fffef9c9;--pane-bottom:#f8f6f194;--ink:#212a28;--muted:#35403c}
-body.night :is(.mapDrawer,#tourPlayer,#infoPins .infoPin){--pane-top:#262e29ce;--pane-bottom:#171c1ba8}
+body:not(.night) :is(.mapDrawer,:is(#tourPlayer,#walkPlayer),#infoPins .infoPin){--pane-top:#fffef9c9;--pane-bottom:#f8f6f194;--ink:#212a28;--muted:#35403c}
+body.night :is(.mapDrawer,:is(#tourPlayer,#walkPlayer),#infoPins .infoPin){--pane-top:#262e29ce;--pane-bottom:#171c1ba8}
 #infoPins .infoPin.cluster{width:37px;height:37px;font:700 14px system-ui;outline:3px solid #d1b57982}
 .mapDrawer{right:auto;width:min(404px,calc(100vw - 90px));max-height:calc(100dvh - 34px);border-radius:22px}
 .mapDrawer>div{scrollbar-width:thin}
 .mapDrawer header strong{font-size:20px;letter-spacing:-.03em}
 .mapDrawer input[type=search]{background:var(--inside);border-color:var(--edge)}
-.mapDrawer :is(button,input),#tourPlayer button{border:1px solid var(--line);border-radius:12px}
-.mapDrawer button:has(svg),#tourPlayer button:has(svg){display:inline-flex;align-items:center;justify-content:center;gap:7px}
-.mapDrawer svg,#tourPlayer svg{width:19px;height:19px;flex-shrink:0}
+.mapDrawer :is(button,input),:is(#tourPlayer,#walkPlayer) button{border:1px solid var(--line);border-radius:12px}
+.mapDrawer button:has(svg),:is(#tourPlayer,#walkPlayer) button:has(svg){display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.mapDrawer svg,:is(#tourPlayer,#walkPlayer) svg{width:19px;height:19px;flex-shrink:0}
 .mapDrawer .guideResults button{background:transparent;padding:11px 9px;border-width:0 0 1px;border-radius:0}
 .mapDrawer .guideResults button:hover{background:var(--inside);border-radius:10px}
 .mapDrawer .guideActions{margin:0 0 14px}
 #tourEditor .importTrack{width:100%}
+.placeContacts{display:grid;gap:9px;margin:0 0 14px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
+.placeStatus{display:flex;align-items:center;font-weight:600;text-align:left}
+.placeStatus::before{content:'';flex:none;width:9px;height:9px;margin-right:8px;border-radius:50%;background:#a59b8a}
+.placeStatus[data-state=open]::before{background:#2f9d5f}
+.placeStatus[data-state=closed]::before{background:#cf5a45}
+.placeStatus[data-state=holiday]::before{background:#dda032}
+.placeHours{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:0;font-variant-numeric:tabular-nums}
+.placeHours dd{margin:0}
+.placeHours :not([data-today]){color:var(--muted)}
+.placeLinks{display:grid;gap:4px}
+.mapDrawer .placeLinks a{display:inline-block;padding:3px 0;font-size:15px}
+#card:has(button){display:grid;justify-items:center;gap:4px;pointer-events:auto;padding:11px 16px}
+#card[hidden]{display:none}
+#card strong{font-size:16px}
+#card button{width:auto;height:auto;min-height:36px;margin-top:4px;padding:6px 15px;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--ink);font:600 14px/1.25 system-ui,sans-serif}
+#card button:hover{background:var(--gold);color:#2b2013}
+/* На узком экране слева стоит пульт камеры. */
+@media(max-width:560px){#card:has(button){left:auto;right:max(12px,env(safe-area-inset-right));bottom:calc(46px + env(safe-area-inset-bottom));transform:none;max-width:calc(100% - 184px)}}
+@media(pointer:coarse){#card button{min-height:44px}.mapDrawer .placeLinks a{padding:9px 0}}
 #tourEditor .trackHint{display:none;margin:8px 0}
 #tourEditor .importTrack:is(:hover,:focus-visible)+.trackHint{display:block}
 #tourEditor h2{margin-top:16px}
@@ -1691,12 +1711,21 @@ body.night :is(.mapDrawer,#tourPlayer,#infoPins .infoPin){--pane-top:#262e29ce;-
 .tourGrid button small{font-weight:500;line-height:1.35}
 .tourGrid button small:last-child{padding-top:4px;margin-top:auto;font-weight:700}
 #tourEditor .tourGrid button:hover{background:var(--inside);border-color:var(--gold);color:var(--ink)}
-#tourPlayer{width:fit-content;max-width:calc(100vw - 32px);border-radius:20px;padding:12px 16px}
-#tourPlayer button{width:auto;padding:7px 10px;white-space:nowrap;min-width:34px}
-#tourPlayer .rates{background:var(--surface);border-radius:12px;padding:2px;gap:0;flex-wrap:nowrap}
-#tourPlayer .rates button{background:transparent;color:inherit;font:600 13px system-ui;padding:4px 8px;min-height:32px;border:none}
-#tourPlayer .rates button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
-body:has(#tourPlayer:not([hidden])) :is(#cameraPad,#tags,#infoPins){display:none!important}
+:is(#tourPlayer,#walkPlayer){width:fit-content;max-width:calc(100vw - 32px);border-radius:20px;padding:12px 16px}
+:is(#tourPlayer,#walkPlayer) button{width:auto;padding:7px 10px;white-space:nowrap;min-width:34px}
+:is(#tourPlayer,#walkPlayer) .rates{background:var(--surface);border-radius:12px;padding:2px;gap:0;flex-wrap:nowrap}
+:is(#tourPlayer,#walkPlayer) .rates button{background:transparent;color:inherit;font:600 13px system-ui;padding:4px 8px;min-height:32px;border:none}
+:is(#tourPlayer,#walkPlayer) .rates button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+body:has(:is(#tourPlayer,#walkPlayer):not([hidden])) :is(#cameraPad,#tags,#infoPins){display:none!important}
+.mapDrawer .walkCard{display:grid;gap:3px;width:100%;margin-bottom:9px;padding:11px 13px;text-align:left}
+.walkCard strong{font-size:16px}
+.walkCard span{font-weight:500;line-height:1.35}
+.mapDrawer .walkCard small{font-weight:700;color:inherit;opacity:.8}
+#walkPlayer{width:min(560px,calc(100vw - 32px))}
+#walkPlayer output{display:block;text-align:left;font-weight:500}
+#walkPlayer output p{max-height:32dvh;overflow:auto;margin:3px 0 5px;font-size:15px;line-height:1.42}
+#walkPlayer output strong{font-size:14px}
+#walkPlayer button[aria-pressed=true]{background:var(--gold);color:#2b2013}
 #tourTrace{position:fixed;inset:0;pointer-events:none;z-index:4;overflow:hidden}
 #tourTrace svg{width:100%;height:100%;fill:none;stroke:#182f36;stroke-width:6;stroke-linejoin:round;stroke-linecap:round}
 #tourTrace polyline+polyline{stroke:#ffd184;stroke-width:3}
@@ -1706,11 +1735,11 @@ body:has(#tourPlayer:not([hidden])) :is(#cameraPad,#tags,#infoPins){display:none
 @media(max-width:720px){
  #cityLoad{justify-content:center;padding:0}
  .mapDrawer{left:10px;width:calc(100vw - 20px);max-height:calc(100dvh - 100px)}
- #tourPlayer{bottom:12px;width:calc(100vw - 24px);padding:8px}
- #tourPlayer>div{flex-wrap:wrap}
- #tourPlayer .rates{order:8;flex-basis:100%}
- #tourPlayer .rates button{flex:1}
- #tourPlayer button{padding:5px}
+ :is(#tourPlayer,#walkPlayer){bottom:12px;width:calc(100vw - 24px);padding:8px}
+ :is(#tourPlayer,#walkPlayer)>div{flex-wrap:wrap}
+ :is(#tourPlayer,#walkPlayer) .rates{order:8;flex-basis:100%}
+ :is(#tourPlayer,#walkPlayer) .rates button{flex:1}
+ :is(#tourPlayer,#walkPlayer) button{padding:5px}
 }
 
 #cityLoad .keyHead img{position:static;width:42px;height:42px;transform:none}
@@ -1771,7 +1800,13 @@ body.touchDriving nav #tools:not(.wide) .toolGroup:not(#travelTools){display:non
 #travel .rides :is(canvas,img){object-fit:contain;max-height:clamp(44px,9vh,86px)}
 #travel .keyGuide{position:static}
 #travel kbd.inactive{opacity:.42}
-#travel [data-trip=map]{margin:0}
+#travel [data-trip=map]{margin:0}@media(max-width:720px){
+ #walkPlayer output p{font-size:14px;max-height:24dvh}
+ #walkPlayer>div>button{flex:1;min-width:36px;min-height:44px}
+ #walkPlayer .wayButton{font-size:0;gap:0}
+}
+@media(max-height:560px){#walkPlayer output p{max-height:22dvh;font-size:14px}#walkPlayer{padding:6px 10px}}
+
 @media(min-width:960px){#travel #groundRides .rides{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(max-height:760px){
  #tripList h3{padding:8px 12px}
@@ -1797,24 +1832,24 @@ body.touchDriving nav #tools:not(.wide) .toolGroup:not(#travelTools){display:non
 }
 body #scenicBar small{color:inherit;opacity:.84}
 body #scenicBar button[aria-pressed=true]{background:#a2ede3ab}
-body :is(#tools,#cameraPad,#preferences,#travel,#tourEditor,#tourPlayer,#placeGuide,#mapHelp,#scenicBar,#airNav,#driveNav,#airRadio,#carRadio,aside){
+body :is(#tools,#cameraPad,#preferences,#travel,#tourEditor,#walkMenu,#dayMenu,#dayBar,#tourPlayer,#walkPlayer,#placeGuide,#mapHelp,#scenicBar,#airNav,#driveNav,#airRadio,#carRadio,aside){
  --tint:linear-gradient(145deg,#ffffffe0,#edf5f596 37%,#fffdfa90);
  background:var(--tint);color:#142326;border:1px solid #ffffffc9;
  box-shadow:inset 1px 1px 1px #fff9,inset -1px -1px 2px #ffffff80,inset 0 0 6px #fff5,0 6px 24px #102e422b;
  -webkit-backdrop-filter:blur(7px) saturate(135%);backdrop-filter:blur(7px) saturate(135%);
 }
 @supports (backdrop-filter:url(#glass)){
- body :is(#tools,#cameraPad,#preferences,#travel,#tourEditor,#tourPlayer,#placeGuide,#mapHelp,#scenicBar,#airNav,#driveNav,#airRadio,#carRadio,aside){
+ body :is(#tools,#cameraPad,#preferences,#travel,#tourEditor,#walkMenu,#dayMenu,#dayBar,#tourPlayer,#walkPlayer,#placeGuide,#mapHelp,#scenicBar,#airNav,#driveNav,#airRadio,#carRadio,aside){
   backdrop-filter:var(--lens,blur(1px)) blur(3px) saturate(135%)
  }
 }
-body.night :is(#tools,#cameraPad,#preferences,#travel,#tourEditor,#tourPlayer,#placeGuide,#mapHelp,#scenicBar,#airNav,#driveNav,#airRadio,#carRadio,aside){
+body.night :is(#tools,#cameraPad,#preferences,#travel,#tourEditor,#walkMenu,#dayMenu,#dayBar,#tourPlayer,#walkPlayer,#placeGuide,#mapHelp,#scenicBar,#airNav,#driveNav,#airRadio,#carRadio,aside){
  --tint:linear-gradient(150deg,#1b3746cc,#1c2633a8);color:#fff;border-color:#fff6
 }
 /* Its button, route and form carry their own dark plates. */
 body #driveNav,body.night #driveNav{background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;color:#fff}
 @media(prefers-reduced-transparency:reduce){
- body :is(#tools,#cameraPad,#preferences,#travel,#tourEditor,#tourPlayer,#placeGuide,#mapHelp,#scenicBar,#airNav,#driveNav,#airRadio,#carRadio,aside){background:var(--paper);backdrop-filter:none;color:var(--ink)}
+ body :is(#tools,#cameraPad,#preferences,#travel,#tourEditor,#walkMenu,#dayMenu,#dayBar,#tourPlayer,#walkPlayer,#placeGuide,#mapHelp,#scenicBar,#airNav,#driveNav,#airRadio,#carRadio,aside){background:var(--paper);backdrop-filter:none;color:var(--ink)}
 }
 
 @media(min-width:1050px){
@@ -1824,7 +1859,7 @@ body #driveNav,body.night #driveNav{background:none;border:0;box-shadow:none;-we
 @media(min-width:760px) and (max-width:1049px){
  #tourPlayer.atWheel{bottom:auto;top:10px}
 }
-#tourPlayer .rates button[aria-pressed=true]{transition:none}
+:is(#tourPlayer,#walkPlayer) .rates button[aria-pressed=true]{transition:none}
 .loadSteps{font-size:min(1.74vw,32px);letter-spacing:.015em}
 
 .windowHandle{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -1833,3 +1868,87 @@ body .movingWindow,#mapHelp.movingWindow{z-index:12}
 #travel .windowGrip{position:absolute;inset:0 0 auto;height:14px}
 #travel .windowGrip:before{width:34px}
 #prefTitle{position:sticky;top:0;z-index:1}
+
+/* Interiors: the button by the door and the overlay inside. */
+#roomDoor:not([hidden]){
+ position:fixed;z-index:5;left:50%;translate:-50% 0;bottom:max(84px,calc(env(safe-area-inset-bottom) + 74px));
+ width:auto;height:auto;min-height:44px;padding:10px 20px;border-radius:12px;border:1px solid var(--edge);
+ background:var(--gold);color:#2b2013;box-shadow:var(--shadow);font:600 15px/1.25 system-ui,sans-serif
+}
+@media(max-width:760px){#roomDoor:not([hidden]){left:auto;right:max(14px,env(safe-area-inset-right));translate:none}}
+body:has(:is(#placeGuide,#walkPlayer,#tourPlayer,#dayBar):not([hidden])) #roomDoor{display:none}
+.mapDrawer .enterRoom{display:block;width:100%;margin:12px 0;min-height:44px;background:var(--gold);color:#2b2013}
+body.indoors>:not(canvas,#room){visibility:hidden!important;opacity:0!important}
+dialog#room{
+ position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;overflow:hidden;
+ background:none;box-shadow:none;border-radius:0;color:var(--ink);font:500 15px/1.42 system-ui,sans-serif;
+ animation:roomIn .5s ease-out
+}
+dialog#room::backdrop{background:none}
+@keyframes roomIn{from{background:#14110d}to{background:#14110d00}}
+#room .roomView{position:absolute;inset:0;touch-action:none;cursor:grab;outline:none}
+#room .roomView:active{cursor:grabbing}
+#room header{
+ position:absolute;top:max(14px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));
+ display:flex;justify-content:space-between;align-items:center;gap:12px;pointer-events:none
+}
+#room header strong{padding:9px 15px;border-radius:12px;background:var(--paper);box-shadow:var(--shadow);font-size:16px}
+#room button{
+ pointer-events:auto;display:flex;align-items:center;justify-content:center;gap:8px;width:auto;height:auto;min-height:44px;padding:8px 16px;
+ border:0;border-radius:12px;background:var(--paper);color:var(--ink);box-shadow:var(--shadow);font:600 15px/1.25 system-ui,sans-serif;cursor:pointer
+}
+#room button svg{width:18px;height:18px}
+#room button[hidden]{display:none}
+#room button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#room .roomCard:not([hidden]){
+ position:absolute;left:50%;translate:-50% 0;bottom:max(20px,calc(env(safe-area-inset-bottom) + 12px));
+ width:min(460px,calc(100vw - 28px));box-sizing:border-box;padding:13px 17px;border-radius:14px;background:var(--paper);box-shadow:var(--shadow)
+}
+#room .roomCard strong{font-size:16px}
+#room .roomCard p{margin:5px 0 0}
+#room .roomCard button{width:100%;margin-top:10px;background:var(--gold);color:#2b2013;box-shadow:none}
+#room .roomCard button:disabled{opacity:.55;cursor:default}
+#room .roomCard small{display:block;margin-top:8px;font-size:14px;color:var(--ink)}
+#room .roomCard small:empty{display:none}
+#room .roomHelp{
+ position:absolute;top:max(72px,calc(env(safe-area-inset-top) + 60px));left:50%;translate:-50% 0;margin:0;
+ width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;padding:7px 13px;border-radius:10px;background:var(--paper);box-shadow:var(--shadow);pointer-events:none;text-align:center;font-size:14px
+}
+#room .roomHelp[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){dialog#room{animation:none}}
+
+/* Plans for a day: the timetable and the numbered line on the map. */
+#dayMenu .dayBack{display:flex;align-items:center;gap:6px;min-height:40px}
+#dayMenu .dayBack svg,#dayMenu .guideActions svg{width:17px;height:17px;flex:none}
+#dayMenu .guideActions button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:42px;flex:0 0 46px}
+#dayMenu .guideActions .dayShow{flex:1 1 auto;background:var(--gold);color:#2b2013}
+#dayMenu .dayWhen{display:grid;grid-template-columns:1fr 42px 54px 42px;gap:6px;align-items:center}
+#dayMenu .dayWhen select{margin:0;min-width:0}
+#dayMenu .dayWhen button{min-height:42px;padding:0;font-size:20px}
+#dayMenu .dayWhen output{text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+#dayMenu .dayStops{list-style:none;margin:0;padding:0}
+#dayMenu .dayStops button{display:grid;grid-template-columns:50px 1fr;gap:2px 6px;width:100%;padding:10px 12px;text-align:left;font-weight:500}
+#dayMenu .dayStops time{font-weight:700;font-variant-numeric:tabular-nums}
+#dayMenu .dayStops button>:not(time,strong){grid-column:2}
+#dayMenu .dayStops small{color:inherit;opacity:.8}
+#dayMenu .dayWalk{padding:5px 12px 5px 68px;font-size:13px;opacity:.85}
+#dayMenu .dayNote{font-size:13px;margin:10px 0}
+#dayBar:not([hidden]){
+ position:fixed;z-index:6;left:50%;translate:-50% 0;bottom:max(16px,env(safe-area-inset-bottom));
+ display:flex;align-items:center;gap:8px;max-width:calc(100vw - 28px);box-sizing:border-box;padding:7px 8px 7px 16px;border-radius:14px;font:500 15px/1.25 system-ui,sans-serif
+}
+#dayBar button{width:auto;height:auto;min-height:42px;min-width:42px;padding:7px 12px;border-radius:9px;background:var(--surface);color:var(--ink);font:600 14px/1.2 system-ui,sans-serif}
+#dayBar button svg{width:17px;height:17px;display:block;margin:auto}
+#dayTrace{position:fixed;inset:0;pointer-events:none;z-index:4;overflow:hidden}
+#dayTrace[hidden],#dayTrace b[hidden]{display:none}
+#dayTrace svg{width:100%;height:100%;fill:none;stroke:#182f36;stroke-width:7;stroke-linejoin:round;stroke-linecap:round}
+#dayTrace polyline+polyline{stroke:#ffd184;stroke-width:4}
+#dayTrace b{position:absolute;left:-14px;top:-14px;width:28px;height:28px;box-sizing:border-box;border:2px solid #fff;border-radius:50%;background:#153533;color:#fff;font:700 14px/24px system-ui;text-align:center;box-shadow:0 1px 6px #0008}
+body:has(#dayMenu:not([hidden])) #dayBar{display:none!important}
+@media(max-width:760px){body:has(#dayBar:not([hidden])) :is(#cameraPad,#bar){visibility:hidden}}
+#dayMenu .guideActions{margin:12px 0}
+#dayMenu h2{font-size:17px;margin:14px 0 8px}
+#dayMenu h2:first-child{margin-top:0}
+#dayMenu .guideActions .dayRide{flex:1 1 100%}
+#dayMenu .dayCare{padding:9px 12px;border-radius:9px;background:#e8b64b2e;font-size:14px;line-height:1.42}
+#dayMenu .daySun{font-weight:700}

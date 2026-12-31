@@ -1,4 +1,4 @@
-import {language,t} from './language.js?v=2'
+import {language,t} from './language.js?v=21323'
 
 const captions={
  wheel:['Руль','Steering','方向盘','Direksiyon'],

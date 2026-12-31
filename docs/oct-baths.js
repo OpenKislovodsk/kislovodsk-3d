@@ -1,8 +1,11 @@
-// Курортный бульвар, 8. Главный вход со стороны Пятачка, часы слева от арки.
+// Курортный бульвар, 8. Портал смотрит на бульвар, на восток, часы слева от арки.
+// Южное крыло с белыми буквами выходит торцом к площади. Положение и размеры
+// сверены по панорамам Яндекса 2025 года с бульвара, площади и от ресторана.
 // Снимки фасада и двух горельефов, ноябрь 2024:
 // https://www.windoftravel.ru/inkislovodsk/270-oktyabrskie-vanny-v-kislovodske.html
 // Исторический вид с площади: https://russiainphoto.ru/photos/119667/
 import {raised} from './raised-letters.js?v=1'
+import {bathsScale} from './moscow-clock.js?v=21323'
 const {sin,cos,PI,sqrt}=Math
 const wall='#d8b568',stone='#e6e3da',white='#fbf7ea',roof='#6c7376'
 const frame='#5d302b',glass='#77878b',iron='#332d2d',red='#a33024',bronze='#473d36'
@@ -36,14 +39,14 @@ function clock(p){
 
 // Domed rotunda of the pump hall rises behind the entrance.
 function rotunda(p){
- p.cyl(9.5,10.7,-13,12.6,3.6,wall)
- p.cyl(9.5,12.5,-13,13.1,.28,white)
- p.part('orb',9.5,12.5,-13,12.2,1.7,12.2,'#8d979b')
+ const x=17.7,z=-14.4
+ p.cyl(x,8.2,z,12.6,1.9,wall)
+ p.cyl(x,9.1,z,13,.22,white)
+ p.part('orb',x,9.15,z,12.2,1.7,12.2,'#d9bb74')
  for(let i=0;i<12;i++){
-  const a=i*PI/6,f=p.frame(9.5-6.25*sin(a),11.2,-13+6.25*cos(a),a)
-  f.box(0,0,.05,1.5,1.3,.16,frame)
-  f.part('cyl',0,.6,.05,1.5,.16,1.5,frame,0,0,0,PI/2)
-  f.box(0,.1,.14,1.2,1.4,.06,glass,0,0,1)
+  const a=i*PI/6,f=p.frame(x-6.25*sin(a),8.35,z+6.25*cos(a),a)
+  f.box(0,0,.05,1.5,.9,.16,frame)
+  f.box(0,0,.14,1.2,.66,.06,glass,0,0,1)
  }
 }
 
@@ -75,7 +78,7 @@ function band(f,r0,r1,z,d,color,n=30){
  }
 }
 function portal(p){
- const f=p.frame(4.45,0,0),light='#e7c779'
+ const f=p,light='#e7c779'
  // Задняя часть портала. Глубокая ниша собрана из боковин и перемычки.
  f.box(0,5.69,-2.75,17.96,13.37,2.95,wall)
  for(const s of [-1,1])f.box(s*6.59,5.69,-.66,4.78,13.37,1.32,wall)
@@ -107,10 +110,12 @@ function portal(p){
   f.part('box',3.79*cos(a),7.13+3.79*sin(a),-.15,.68,.3,.05,light,0,a-PI/2)
  }
  raised(f,'КУРОРТНАЯ ПОЛИКЛИНИКА',0,7.13,-.54,.42,.1,red,{arc:{r:2.7,step:.132,from:-1.32}})
- // Афиша на левом пилоне и таблички у входа.
- f.box(-4.9,6.9,.16,.74,4.6,.08,'#7c1f28')
- f.box(-4.9,8.2,.21,.5,.5,.04,'#e9d7ab')
- for(let j=0;j<5;j++)f.box(-4.9,7.3-j*.42,.21,.48,.08,.04,'#e9d7ab')
+ // Афиши под горельефами, розетки над ними и таблички у входа.
+ for(const s of [-1,1]){
+  f.box(s*6.6,2.62,.1,1.9,1.9,.08,'#f1ece1')
+  f.box(s*6.6,2.4,.15,1.6,1.1,.04,'#b9322c')
+  for(let i=0;i<4;i++)f.box(s*6.83,9.4,.06,1.05,.12,.08,'#c9a54f',0,i*PI/4)
+ }
  for(const s of [-1,1])for(const y of [3.1,4])f.box(s*2.95,y,-.58,.62,.7,.06,'#6e2026')
  // Внутренняя стенка с филёнками и деревянной дверью.
  f.box(0,3.9,-1.18,4.8,6.5,.2,light)
@@ -136,12 +141,19 @@ function portal(p){
  for(let i=0;i<5;i++)f.box(0,.28-.07*i,3.3+i*.47,15.5,.6-.14*i,.48,'#c4b8a2')
 }
 
-function bay(p,x,z){
- p.box(x,.75,z+.04,3.9,1.5,.1,'#d3bd98')
- p.box(x,4.8,z,3.76,6.69,.15,frame)
- for(let i=-2;i<=2;i++)p.box(x+i*.72,4.8,z+.1,.62,6.51,.075,glass,0,0,1)
- for(let i=0;i<7;i++)p.box(x,1.91+i*.94,z+.14,3.76,.098,.09,frame)
- p.box(x+2.07,4.66,z+.18,.54,7.48,.37,white)
+// Высокое окно в мелкую клетку между белыми пилонами, белый цоколь.
+function bay(p,x,w=2.75){
+ p.box(x,.8,.04,w+.1,1.6,.1,white)
+ p.box(x,3.65,0,w,4.05,.15,frame)
+ for(let i=0;i<4;i++)p.box(x+(i-1.5)*w/4,3.65,.1,w/4-.11,3.9,.075,glass,0,0,1)
+ for(let i=0;i<6;i++)p.box(x,1.68+i*.79,.14,w,.09,.09,frame)
+}
+const pier=(p,x,w)=>p.box(x,2.86,.12,w,5.7,.3,white)
+// Небольшое окно под карнизом двора.
+function small(p,x){
+ p.box(x,5.2,.04,1.5,1.35,.1,white)
+ p.box(x,5.2,.1,1.3,1.15,.06,frame)
+ for(const s of [-1,1])p.box(x+s*.32,5.2,.14,.52,.98,.05,glass,0,0,1)
 }
 
 function veranda(art,height){
@@ -217,13 +229,41 @@ function veranda(art,height){
  }
 }
 
+// Летний павильон ресторана во дворе между крыльями.
+function pavilion(art,height){
+ const p=art.place(-300.5,height(-300.5,-103),-104.5)
+ const steel='#4a3930',cream='#efe6d3'
+ art.identify('Ресторан «Пепо»')
+ art.level('public',900)
+ p.box(0,.08,0,13.6,.3,8.6,'#b7a591')
+ for(const x of [-6.6,-3.3,0,3.3,6.6]){
+  p.box(x,1.75,4.1,.16,3.2,.16,steel)
+  p.box(x,2.05,-4.1,.16,3.8,.16,steel)
+  p.rod(x,3.35,4.7,x,4.05,-4.2,.13,steel)
+ }
+ for(let i=0;i<4;i++){
+  p.box(-4.95+i*3.3,3.72,.25,3.16,.07,8.95,cream,0,0,0,.078)
+  p.box(-4.95+i*3.3,1.7,4.1,3.1,2.7,.05,'#73858a',0,0,1)
+ }
+ p.box(0,3.32,4.72,13.6,.24,.12,steel)
+ for(const s of [-1,1])p.box(s*6.6,1.8,0,.05,2.9,8,'#73858a',0,0,1)
+ // Арка с названием на дорожке к павильону.
+ const q=p.frame(7.9,0,7.2,-.75)
+ for(const s of [-1,1]){
+  q.box(s*1.9,1.7,0,.13,3.4,.13,steel)
+  q.part('orb',s*1.9,3.6,0,.36,.36,.36,'#d9c27c')
+ }
+ for(const y of [2.75,3.3])q.box(0,y,0,3.8,.08,.08,steel)
+ raised(q,'ПЕПО',0,3.42,.02,.75,.12,'#8d9094')
+}
+
 function square(art,height){
  art.identify('Сквер у Октябрьских ванн')
  art.level('land',880)
- for(const [x,z] of [[-311,-99],[-318,-98],[-281,-100],[-276,-98]]){
+ // Стриженые шары у окон южного крыла, перед торцом и на газоне.
+ for(const [x,z,r] of [[-270.9,-107.6,1.15],[-270.9,-110.6,1.15],[-282.6,-103.2,1],[-279.6,-103,1.35],[-276.6,-103.2,1],[-273.8,-103,1.25],[-286.2,-102.2,1.7]]){
   const p=art.place(x,height(x,z),z)
-  p.cyl(0,.28,0,1.57,.61,'#a99a88')
-  p.part('hedge',0,1.1,0,1.62,1.38,1.67,'#466530')
+  p.part('hedge',0,.5*r,0,1.2*r,1.15*r,1.2*r,'#466530')
  }
  for(const x of [-311,-282]){
   const p=art.place(x,height(x,-94),-94)
@@ -232,55 +272,54 @@ function square(art,height){
   for(let i=0;i<3;i++)p.box(0,.72+i*.16,-.28,3.13,.12,.1,'#a77550')
   p.seat(0,.54,0)
  }
- // Цветники перед ступенями.
- for(const x of [-300,-285]){
-  const p=art.place(x,height(x,-101),-101)
-  p.box(0,.12,0,5.2,.4,1.7,'#cfc4ae')
-  for(let i=0;i<14;i++)p.part('orb',-2.2+.34*i,.42,.4*Math.sin(i*2.3),.55,.45,.55,['#d23f49','#f2c14e','#f4ece0'][i%3])
- }
+ // Три голубые ели между зданием и «Верандой».
  art.level('trees',1350)
- const fir=art.place(-283.2,height(-283.2,-97.2),-97.2)
- fir.cyl(0,3.44,0,.69,7,'#634e3e')
- for(let i=0;i<9;i++){
-  const r=2.8-.27*i
-  fir.part('spire',0,3.55+i*1.48,0,2*r,4.34,2*r,i%2?'#4a6f6e':'#5a807d')
+ for(const [z,k] of [[-131.6,1],[-138,1.1],[-144.6,1.02]]){
+  const x=-271.6
+  art.conifer(art.place(x,height(x,z)-.2,z),17.5*k,Math.round(-z),true)
  }
 }
 
 export function octBaths(art,height){
- const p=art.place(-297,height(-297,-113),-110)
+ // Общая отметка пола у портала. Стены уходят ниже земли на всём участке.
+ const base=height(-268,-121)
+ const p=art.place(-297,base,-110)
  art.level('public',3100)
  art.identify('Октябрьские ванны')
  // Разомкнутый внутренний двор по контуру 1586.
- for(const [x,z,w,d] of [[-19,-11,13,42],[18,-23,12,62],[0,-9.5,25,13],[-9,-25,9,17],[1,-48,20,12]]){
-  p.box(x,3.35,z,w,12.7,d,wall)
-  p.box(x,9.78,z,w+.43,.31,d+.45,roof)
-  p.box(x,9.47,z,w+.36,.19,d+.33,white)
+ for(const [x,z,w,d] of [[-19,-11,13,42],[17.5,-24.5,13,59],[0,-9.5,25,13],[1,-47,22,12]]){
+  p.box(x,2.25,z,w,10.5,d,wall)
+  p.box(x,7.6,z,w+.43,.24,d+.45,roof)
+  p.box(x,7.36,z,w+.36,.19,d+.33,white)
  }
  art.level('public',1350)
- for(const x of [-23.4,-19.1,-14.8])bay(p,x,10.06)
- for(const x of [15.2,19.5])bay(p,x,8.06)
- const east=p.frame(24,0,-23,-PI/2)
- for(let j=-6;j<=6;j++)bay(east,j*4.34,.09)
- const west=p.frame(-25.5,0,-11,PI/2)
- for(let j=-4;j<=4;j++)bay(west,j*4.34,.09)
- // Простенок между крылом и порталом, внутренняя сторона крыла.
- for(const x of [-10.35,-6.65])bay(p,x,-2.94)
- const inner=p.frame(-12.5,0,3.8,-PI/2)
- for(const u of [-3.6,.7])bay(inner,u,.09)
- raised(west,'ОКТЯБРЬСКИЕ',14.2,8.8,.14,.46,.1,white)
- raised(west,'ВАННЫ',14.2,8.16,.14,.46,.1,white)
- // Аптека на углу левого крыла.
- p.sign(-14.8,8.75,10.35,3.5,.6,'АПТЕКА',white,'#2f8a55',true)
- for(const [w,h] of [[1.1,.34],[.34,1.1]])p.box(-12.2,8.4,10.6,w,h,.16,'#35a566',0,0,1)
- // Stone base course and clipped balls along both wings.
- for(const x of [-23.4,-19.1,-14.8,15.2,19.5]){
-  const q=p.frame(x,0,x<0?11.3:9.4)
-  q.part('orb',0,.62,0,1.3,1.25,1.3,'#476b38')
- }
- portal(p)
+ const face=p.frame(24,0,-11.2,-PI/2)
+ // Два окна крыла слева от портала и окна за елями справа.
+ for(const x of [-14.05,-10.05])bay(face,x)
+ for(const [x,w] of [[-15.95,.95],[-12.05,1.15],[-8.3,.7]])pier(face,x,w)
+ for(let j=0;j<8;j++){bay(face,11.2+j*3.85);pier(face,13.12+j*3.85,.95)}
+ // Южный торец с белыми буквами, три окна.
+ const south=p.frame(17.5,0,5)
+ for(const x of [-4.05,0,4.05])bay(south,x,2.9)
+ for(const [x,w] of [[-6.02,.95],[-2.02,1.05],[2.02,1.05],[6.02,.95]])pier(south,x,w)
+ raised(south,'ОКТЯБРЬСКИЕ',0,6.52,.14,.56,.12,white,{gap:.34})
+ raised(south,'ВАННЫ',0,5.86,.14,.56,.12,white,{gap:.34})
+ // Во двор и к реке выходят гладкие стены с небольшими окнами.
+ const court=p.frame(0,0,-3),west=p.frame(-25.5,0,-11,PI/2),inner=p.frame(-12.5,0,3.8,-PI/2)
+ for(const x of [-10.5,-7.5,-4.5,-1.5,1.5,4.5,7.5])small(court,x)
+ for(let j=-6;j<=6;j++)small(west,j*3.1)
+ for(const x of [-4,-1,2])small(inner,x)
+ for(const x of [-23.4,-19.1,-14.8])small(p.frame(x,0,10),0)
+ const front=art.place(-272.2,base,-121.2,-PI/2,bathsScale)
+ portal(front)
+ clock(front.frame(-6.47,0,-.9))
+ // Пандус с перилами слева от ступеней.
+ const ramp=art.place(-268.9,base,-109.6,-PI/2)
+ ramp.box(0,-.02,0,7.6,.2,1.7,stone,0,.04)
+ for(const z of [-.8,.8])for(const y of [.55,.95])ramp.rod(-3.8,y-.15,z,3.8,y+.15,z,.06,'#c3c5c4')
+ for(const z of [-.8,.8])for(let i=0;i<5;i++)ramp.box(-3.8+i*1.9,.42+(i-2)*.076,z,.06,1.05,.06,'#c3c5c4')
  rotunda(p)
- clock(p.frame(-2.02,0,-.55))
+ pavilion(art,height)
  veranda(art,height)
  square(art,height)
  art.identify(null)

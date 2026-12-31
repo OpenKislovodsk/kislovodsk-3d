@@ -1,5 +1,6 @@
 // Lomonosova, estimated from street views. The centreline runs from
 // Krylova towards Katykhina. On the middle stretch use z as the station.
+import {roadSign} from './road-signs.js?v=1'
 const {atan2,sin,cos,PI,hypot}=Math
 function at(r,n,d=0){
  const a=r[362][2]
@@ -97,15 +98,7 @@ export function lomStreet(art,height,r){
  for(const s of [-1,1]){
   const f=place(-1556-s*1.95,s*3.42).frame(0,0,0,s*PI/2)
   f.cyl(0,1.42,0,.08,3.78,'#85867e')
-  f.box(0,2.19,0,1.02,1.02,.085,'#d2dc44')
-  f.box(0,2.19,.05,.81,.81,.035,'#205493')
-  for(let j=0;j<=14;j++)f.box(0,2.52-.045*j,.08,.045+j*.046,.049,.036,'#fffdf3')
-  f.part('orb',.043,2.29,.105,.1,.103,.051,'#21242a')
-  f.rod(.03,2.24,.11,-.018,2.095,.11,.061,'#21242a')
-  for(const k of [-1,1]){
-   f.rod(-.018,2.095,.11,k*.123,1.97,.11,.042,'#21242a')
-   f.rod(.021,2.17,.11,k*.11,2.1,.11,.04,'#21242a')
-  }
+  roadSign(f,'crossingBright',2.19,.05,1.02)
   f.box(0,2.91,0,.255,.25,.18,'#494b49')
   f.part('orb',0,2.91,.105,.161,.161,.05,'#e9ad30')
   f.box(0,3.31,0,.81,.058,.63,'#35415a',0,0,0,.42)

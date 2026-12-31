@@ -156,6 +156,58 @@ export const messages=new Map([
   "Winter",
   "冬季",
   "Kış"]],
+ ["События в городе",[
+  "City events",
+  "城市活动",
+  "Şehir etkinlikleri"]],
+ ["Новый год",[
+  "New Year",
+  "新年",
+  "Yeni Yıl"]],
+ ["День города",[
+  "City Day",
+  "城市日",
+  "Şehir Günü"]],
+ ["Концерт",[
+  "Concert",
+  "音乐会",
+  "Konser"]],
+ ["Салют",[
+  "Fireworks",
+  "烟花",
+  "Havai fişek"]],
+ ["Погода",[
+  "Weather",
+  "天气",
+  "Hava durumu"]],
+ ["Ясно",[
+  "Clear",
+  "晴",
+  "Açık"]],
+ ["Дождь",[
+  "Rain",
+  "雨",
+  "Yağmur"]],
+ ["Гроза",[
+  "Storm",
+  "雷雨",
+  "Fırtına"]],
+ ["Туман",[
+  "Fog",
+  "雾",
+  "Sis"]],
+ ["Снег",[
+  "Snow",
+  "雪",
+  "Kar"]],
+ ["Метель",[
+  "Blizzard",
+  "暴风雪",
+  "Tipi"]],
+ ["Дождь и гроза",[
+  "Rain and thunder",
+  "雨和雷声",
+  "Yağmur ve gök gürültüsü"]],
  ["Плотность трафика",[
   "Traffic density",
   "车流密度",
@@ -1293,10 +1345,10 @@ export const messages=new Map([
   "Open Places → Labels and enable the categories you need. Choose one or more walking trails. Each trail matches the colour beside its switch. Tap a marker to visit a place or a building to see its name.",
   "在“地点”中选择标记，开启所需类别。选择一条或多条健走路线。路线颜色与开关旁的标记一致。轻点标记前往该处，轻点建筑查看名称。",
   "Yerler menüsünden etiketleri seçip istediğiniz kategorileri açın. Bir veya daha fazla yürüyüş yolu seçin. Yolların renkleri anahtarların yanındaki işaretlerle eşleşir. Bir yere gitmek için işaretine, adını görmek için binaya dokunun."]],
- ["В разделе «Время» выберите время суток, сезон и плотность движения. При 0% машины исчезнут. В разделе «Город» можно менять цвета, видимость слоёв, качество текстур и дальность обзора. В полёте справа внизу показана частота кадров (FPS). Сравнивайте её во время движения.",[
-  "Under Time, set the time of day, season and traffic density. At 0% cars disappear. Under City, adjust colours, layers, texture quality and viewing distance. During flight the frame rate (FPS) appears in the lower right.",
-  "在“时间”中设置时段、季节和车流密度。设为 0% 时车辆消失。在“城市”中调整颜色、图层、纹理质量和可视距离。飞行时右下方显示帧率（FPS）。",
-  "Zaman bölümünde günün saatini, mevsimi ve trafik yoğunluğunu ayarlayın. %0'da araçlar kaybolur. Şehir bölümünde renkleri, katmanları, doku kalitesini ve görüş mesafesini değiştirin. Uçuşta sağ altta kare hızı (FPS) gösterilir."]],
+ ["В разделе «Время» выберите время суток, сезон, погоду и плотность движения. При 0% машины исчезнут. В разделе «Город» можно менять цвета, видимость слоёв, качество текстур и дальность обзора. В полёте справа внизу показана частота кадров (FPS). Сравнивайте её во время движения.",[
+  "Under Time, set the time of day, season, weather and traffic density. At 0% cars disappear. Under City, adjust colours, layers, texture quality and viewing distance. During flight the frame rate (FPS) appears in the lower right.",
+  "在“时间”中设置时段、季节、天气和车流密度。设为 0% 时车辆消失。在“城市”中调整颜色、图层、纹理质量和可视距离。飞行时右下方显示帧率（FPS）。",
+  "Zaman bölümünde günün saatini, mevsimi, havayı ve trafik yoğunluğunu ayarlayın. %0'da araçlar kaybolur. Şehir bölümünde renkleri, katmanları, doku kalitesini ve görüş mesafesini değiştirin. Uçuşta sağ altta kare hızı (FPS) gösterilir."]],
  ["В настройках выберите язык, поменяйте кнопки мыши местами, измените скорость полёта и силу наклона камеры. При 0% наклон отключается. Когда Земля целиком в кадре, её можно вращать левой кнопкой мыши. При снижении камера вернётся к Кисловодску. Инверсия меняет направление поворота и наклона по каждой оси отдельно.",[
   "Open Settings to change language, swap mouse buttons, set flight speed and adjust banking. Set banking to 0% to disable it. Drag with the left mouse button to spin the globe. Descend to return to Kislovodsk. Invert the horizontal or vertical camera axis independently.",
   "打开“设置”切换语言、交换鼠标按键、调整飞行速度和倾斜幅度。设为 0% 可关闭倾斜。按住鼠标左键拖动可旋转地球，下降即可返回基斯洛沃茨克。可分别反转镜头的水平和垂直方向。",
@@ -1321,10 +1373,10 @@ export const messages=new Map([
   "Realistic colours adjust the terrain by season. Roof colours for 2,625 original buildings and some new ones are estimated from a 10 m Sentinel-2 image dated 22 October 2025. Other buildings use a local palette. Plaza roofs are based on photographs. In schematic mode, roof colours indicate building type.",
   "“真实色彩”模式按季节调整地形颜色。原地图的 2,625 个屋顶和部分新增建筑的颜色参考 2025 年 10 月 22 日拍摄的 10 米分辨率 Sentinel-2 影像。其他建筑采用当地配色，普拉扎的屋顶参考照片建模。示意模式下，屋顶颜色表示建筑类型。",
   "Gerçek renkler modunda arazi mevsime göre renklendirilir. Orijinal haritadaki 2.625 çatının ve bazı yeni binaların renkleri 22 Ekim 2025 tarihli, 10 m çözünürlüklü Sentinel-2 görüntüsünden tahmin edildi. Diğer binalarda bölgesel renkler kullanıldı. Plaza'nın çatıları fotoğraflardan modellendi. Şematik modda çatı rengi bina türünü gösterir."]],
- ["Нажмите [ или ] (Х или Ъ), чтобы перевести время на час назад или вперёд. Положение Солнца и Луны, фаза Луны и направление теней рассчитаны для Кисловодска на 15 января, апреля, июля или октября текущего года. Луна видна, когда она над горизонтом. Облака, трафик, озеленение и цвета улиц и фасадов условны.",[
-  "Press [ to go back one hour or ] to go forward one hour. The Sun, Moon, lunar phase and shadows are calculated for Kislovodsk on 15 January, April, July or October of the current year. The Moon is visible above the horizon. Clouds, traffic, vegetation and street and façade colours are illustrative.",
-  "按 [ 将时间调早一小时，按 ] 调晚一小时。太阳和月亮的位置、月相和阴影方向以当年 1 月、4 月、7 月或 10 月 15 日的基斯洛沃茨克为准。月亮升到地平线上方时可见。云层、交通、植被、街道和建筑外墙颜色仅作示意。",
-  "Saati bir saat geri almak için [ tuşuna, ileri almak için ] tuşuna basın. Güneş ve Ay’ın konumları, Ay’ın evresi ve gölge yönleri Kislovodsk için bu yılın 15 Ocak, 15 Nisan, 15 Temmuz veya 15 Ekim tarihlerine göre hesaplanır. Ay ufkun üzerindeyken görünür. Bulutlar, trafik, bitki örtüsü, sokak ve cephe renkleri temsilidir."]],
+ ["При обычном запуске карта показывает местное время и сезон Кисловодска. Клавиша [ (Х) переводит время на час назад, ] (Ъ) — на час вперёд. Солнце, Луна и тени зависят от даты. При ручном выборе сезона карта берёт 15 января, апреля, июля или октября. Погоду можно выбрать отдельно.",[
+  "The map opens with the local time and season in Kislovodsk. Press [ to go back an hour or ] to go forward an hour. The Sun, Moon and shadows follow the date. Choosing a season manually uses 15 January, April, July or October. Weather is set separately.",
+  "地图默认使用基斯洛沃茨克的当地时间和季节。按 [ 将时间调早一小时，按 ] 调晚一小时。太阳、月亮和阴影随日期变化。手动选择季节时采用 1 月、4 月、7 月或 10 月 15 日。天气可单独设置。",
+  "Harita Kislovodsk’un yerel saati ve mevsimiyle açılır. Bir saat geri gitmek için [ tuşuna, ileri gitmek için ] tuşuna basın. Güneş, Ay ve gölgeler tarihe göre değişir. Mevsimi elle seçerseniz 15 Ocak, 15 Nisan, 15 Temmuz veya 15 Ekim esas alınır. Hava durumunu ayrıca seçebilirsiniz."]],
  ["Перетаскивайте карту мышью или пальцем. Масштаб меняется колёсиком или двумя пальцами. Север вверху.",[
   "Drag with a mouse or finger. Zoom with the wheel or pinch with two fingers. North is up.",
   "用鼠标或手指拖动地图。使用滚轮或双指捏合缩放。上方为北。",

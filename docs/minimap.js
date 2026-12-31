@@ -1,6 +1,6 @@
 import {drawElbrus,inElbrus} from './elbrus-places.js?v=4'
 import {localityAt,streetAt,withLocality} from './locality.js?v=5'
-import {distance,language} from './language.js?v=2'
+import {distance,language} from './language.js?v=21323'
 // Ground speed in km/h, altitude and visible radius in metres.
 export const mapRadius=(speed,agl)=>Math.min(8500,75+3.45*Math.max(0,speed)+1.15*Math.max(0,agl-3))
 

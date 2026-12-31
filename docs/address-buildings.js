@@ -1,5 +1,6 @@
 // Геометрия строится по контурам зданий. Шаг окон и расположение лоджий
 // задаются отдельно для каждого фасада. Номера граней следуют порядку в city.json.
+import {gorkyEleven} from './boulevard-houses.js?v=1'
 const white='#eee9df',stone='#b9b6ae',dark='#50443c',glass=['#4a606b','#3c4b57','#6a7980','#49545c']
 const frontEdge={
  203:2,224:3,188:2,177:2,197:2,156:2,166:0,2612:2,3269:0,
@@ -54,6 +55,8 @@ const addresses=[
  [123,4,'#d2c4ac','#d3c8b3',[1,3],4],
  [1583,5,'#d1c6af','#dbd9d0',[1,3],4],
  [2405,5,'#d1bb92','#d8c299',[0,2,4,6,8,10,12,14],3],
+ // Улица Горького 11, камень и кровля по панораме 2025 года.
+ [3602,3,'#94745f','#d9c9b0',null,3],
  [2395,7,'#c9c7bb','#ddd7c7',[0,10],2],
  [2391,5,'#cfbea9','#c6c7bf',[0,2],2],
  [2449,16,'#d6bc84','#c3bfad',[0,2,3],4],
@@ -85,7 +88,7 @@ const addresses=[
  [3171,16,'#e4c9ad','#f5efe5',[1,2,3,4,5,6,9,10,11,12,13,14],3]
 ]
 const pitched=new Map([
- [188,'#abb3b5'],[197,'#869699'],[203,'#99897c'],[224,'#a6acaa'],[156,'#a4a89f'],[177,'#7f8887'],[3269,'#a6a7a3'],[1822,'#a0acaa'],[1823,'#a3aeae'],[2447,'#9fa9ae'],[2452,'#715044'],
+ [188,'#abb3b5'],[197,'#869699'],[203,'#99897c'],[224,'#a6acaa'],[156,'#a4a89f'],[177,'#7f8887'],[3269,'#a6a7a3'],[1822,'#a0acaa'],[1823,'#a3aeae'],[3602,'#7c2c2a'],[2447,'#9fa9ae'],[2452,'#715044'],
  [4,'#899a9e'],[120,'#887065'],[122,'#8c7367'],[109,'#856a5d'],[2408,'#8c999b'],[2407,'#806653'],[218,'#9e9e95']])
 export const addressStyles=new Map(addresses.map(([id,floors,wall,balcony,edges,repeat])=>[id,{
  floors,wall,balcony,edges,repeat,roof:pitched.get(id)??'#787e7c',flat:!pitched.has(id)
@@ -154,7 +157,33 @@ function entrance(p,x,width,number,ground){
 // Параметры подъездов на Победы 18, 20 и 22. Привязка к длинной грани
 // двора и равный шаг между лестничными клетками рассчитаны по контуру.
 const pobedyEntrances={1799:4,1800:1,1801:6}
+function courtyard26(p,length,h,step,floors,edge){
+ for(let k=1;k<floors;k++)p.box(0,k*step,.07,length,.09,.07,'#d4d2c9')
+ p.box(0,h/2,.03,length,h,.08,edge%2?'#bfc2bd':'#cbcabf')
+ if(edge%2)return
+ const bays=Math.max(1,Math.round(length/3.3)),pitch=length/bays
+ for(let c=0;c<bays;c++){
+  const u=(c+.5)*pitch-length/2,stair=length>9&&c===bays>>1
+  p.box(u-pitch/2,h/2,.09,.1,h,.09,'#d4d2c9')
+  if(stair)entrance(p,u,Math.min(pitch,3),'26')
+  for(let k=stair?1:0;k<floors;k++){
+   const y=k*step,tint=glass[(c*3+k+edge)%4],w=Math.min(1.55,pitch*.62)
+   if(stair){pane(p,u,y+.1,.12,1.3,1.1,white,tint,2);continue}
+   if(k&&(length<9?c===0:c%2===0)&&length>4){
+    p.box(u,y+.1,.6,pitch-.25,.18,1.2,stone);p.box(u,y+.6,1.14,pitch-.25,.86,.12,(k+c)%3?'#dedbd0':'#a9b7ba')
+    for(const s of [-1,1])p.box(u+s*(pitch/2-.17),y+.6,.6,.1,.86,1.1,'#d4d2c9')
+    if((k+c+edge)%3)pane(p,u,y+1.92,1.1,pitch-.35,1.7,(k+edge)%4===1?'#6a4a3a':white,tint,3)
+    else pane(p,u,y+1.5,.12,1.9,2.05,white,tint,3)
+    continue
+   }
+   pane(p,u,y+step*.55,.12,w,step*.5,white,tint,2)
+   p.box(u,y+step*.29,.16,w+.2,.07,.22,stone)
+   if((c+k*2+edge)%9===0){p.box(u+w*.5+.5,y+step*.42,.32,.78,.56,.34,'#e9e9e4');p.part('cyl',u+w*.5+.44,y+step*.42,.5,.42,.05,.42,'#777d80',0,0,0,Math.PI/2)}
+  }
+ }
+}
 export function addressFront(art,id,row,base,top,ground){
+ if(id===3602)return gorkyEleven(art,row,base,top,ground)
  const {floors,balcony,edges,repeat,roof}=addressStyles.get(id)
  const ring=row[5],h=top-base,step=h/floors,faces=new Set()
  const tower=id===2487,star=id===3171,panels=id===2787||id===2788||id===2459
@@ -204,6 +233,11 @@ export function addressFront(art,id,row,base,top,ground){
   if(panelBlock){
    for(let i=1;i<floors;i++)p.box(0,i*step,.08,length,.09,.06,'#d4d2c9')
    for(let i=1;i<bays;i++)p.box(-length/2+i*pitch,h/2,.08,.1,h,.1,'#d4d2c9')
+  }
+  if(id===2395&&edge>1&&edge<15){
+   // Courtyard of Горького 26: panel seams, stair towers and loggias.
+   courtyard26(p,length,h,step,floors,edge)
+   continue
   }
   if(id===2395&&length<15){
    p.box(0,h/2,.16,length,h,.23,'#b3b8b8')
@@ -295,8 +329,19 @@ export function addressFront(art,id,row,base,top,ground){
     const depth=star?1.14:tower?.98:.78
     if(id===2391||id===2395){
      p.box(u,y+.08,.48,pitch,.19,1.05,stone)
-     p.box(u,y+.55,1,pitch,.93,.16,(c+k)%4===0?'#8b6b58':balcony)
-     if((c+k)%5!==0)pane(p,u,y+1.94,1.02,pitch-.08,1.85,(k+c)%4===1?'#533c33':white,color,4)
+     // Горького 26: ribbed parapets, a patchwork of owners' glazing and
+     // the warm end section seen from the street.
+     const warm=id===2395&&c>=bays-2
+     p.box(u,y+.55,1,pitch,.93,.16,warm?'#a4663f':(c+k)%4===0?'#8b6b58':balcony)
+     if(id===2395){
+      for(let i=0;i<7;i++)p.box(u+pitch*((i+.5)/7-.5),y+.55,1.1,.09,.86,.06,warm?'#b87a52':'#e6e3da')
+      p.box(u,y+1.05,1.03,pitch,.09,.24,white)
+      if((c*3+k)%7===0){
+       p.box(u+pitch*.22,y+.62,1.32,.82,.6,.34,'#e9e9e4');p.part('cyl',u+pitch*.17,y+.62,1.5,.44,.05,.44,'#777d80',0,0,0,Math.PI/2)
+      }
+     }
+     if((c+k)%5!==0)pane(p,u,y+1.94,1.02,pitch-.08,1.85,(k+c)%4===1?'#533c33':(k*2+c)%7===3?'#9a5a35':white,color,(c+k)%3+3)
+     else for(const s of [-.3,.3])p.box(u+s*pitch,y+1.9,.6,.03,.03,.8,dark)
      continue
     }
     if(lightBase){

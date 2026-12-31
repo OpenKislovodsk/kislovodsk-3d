@@ -1,5 +1,8 @@
 import * as T from './three.module.min.js'
 import {kit,traveller} from './travellers.js?v=2129'
+import {character} from './characters.js?v=21323'
+import {loadPerson} from './people-models.js?v=21323'
+import {jointAt} from './people.js?v=21323'
 
 const {abs,cos,sin,hypot,PI,floor}=Math
 const random=n=>{const x=sin(n*12.9898+78.233)*43758.5453;return x-floor(x)}
@@ -31,9 +34,56 @@ function tulip(){
  return k.finish().children[0].geometry
 }
 
+// A person from the shared cast with something in the right hand.
+function guest(asset,winter,flowersToo){
+ const {mesh,pose,finish}=character(asset),body=new T.Group(),hand=new T.Group()
+ mesh.rotation.y=PI
+ mesh.setColorAt(0,new T.Color(flowersToo?0x2a6986:0xe67b34))
+ body.add(mesh,hand)
+ const at=(clip,joint)=>{const [x,y,z]=jointAt(asset,clip,0,joint);return new T.Vector3(-x,y,-z)}
+ const up=winter?'toss':'drink',low=at('hold',13),high=at(up,13),k=kit()
+ if(winter){
+  const [,y]=asset.info.rest[5],coat=flowersToo?0x2a6986:0xe67b34
+  k.oval(k.root,coat,0,y+.12,0,.102,.078,.12);k.oval(k.root,0xfff2ce,0,y+.205,.01,.03,.03,.03)
+  k.oval(k.root,0xe4d5ac,0,y-.05,-.01,.115,.045,.12)
+ }else if(flowersToo){
+  const p=at('hold',9)
+  for(let j=0;j<5;j++){
+   const x=p.x+cos(j*2.4)*.075,z=p.z-.08+sin(j*2.4)*.06
+   k.rod(k.root,0x547931,[p.x,p.y-.12,p.z-.06],[x,p.y+.16,z],.008)
+   k.oval(k.root,flowers[j],x,p.y+.18,z,.044,.054,.044)
+  }
+ }
+ if(winter||flowersToo)body.add(k.finish())
+ if(!winter){
+  const bottle=kit()
+  bottle.rod(bottle.root,0x84d9ee,[0,-.09,0],[0,.08,0],.036)
+  bottle.rod(bottle.root,0xeaf6ff,[0,.08,0],[0,.115,0],.018)
+  hand.add(bottle.finish())
+ }
+ return {body,hand,raise(t,lift){
+  pose(0,'hold',t*.13,up,t*.13,lift)
+  finish(1)
+  hand.position.copy(low).lerp(high,lift).add({x:0,y:.02,z:-.07})
+  hand.rotation.x=winter?0:1.1*lift
+ }}
+}
+
 export function gathering(winter){
  const group=new T.Group()
- const figures=[]
+ const figures=[],simple=[],levels=[0,0]
+ let guests
+ if(typeof window!=='undefined'&&typeof Image!=='undefined')Promise.all([loadPerson(winter?7:8),loadPerson(winter?4:1)]).then(list=>{
+  if(list.some(a=>!a))return
+  for(const person of simple)group.remove(person)
+  guests=list.map((asset,i)=>{
+   const person=guest(asset,winter,i===1)
+   person.body.position.set(i?2:-2,levels[i],0)
+   person.body.rotation.y=i?PI/2:-PI/2
+   group.add(person.body)
+   return person
+  })
+ })
  for(let i=0;i<2;i++){
   const k=kit(),{root,rod,oval,box,joint}=k
   const coat=i?0x2a6986:0xe67b34,skin=0xd89770
@@ -67,11 +117,19 @@ export function gathering(winter){
   const person=k.finish()
   person.position.x=i?2:-2
   person.rotation.y=i?PI/2:-PI/2
-  group.add(person);figures.push(arm)
+  group.add(person);figures.push(arm);simple.push(person)
  }
  const ball=new T.Mesh(new T.SphereGeometry(.075,8,6),new T.MeshLambertMaterial({color:0xfffaff}))
  if(winter)group.add(ball)
- return {group,animate(t){
+ return {group,stand(...heights){
+  // Each of the two stands on the paving at their own spot.
+  for(const i of [0,1]){levels[i]=heights[i];simple[i].position.y=levels[i];if(guests)guests[i].body.position.y=levels[i]}
+ },animate(t){
+  if(!winter&&guests){
+   guests[0].raise(t,T.MathUtils.smoothstep(sin(t*.61),.15,.9))
+   guests[1].raise(t+3,T.MathUtils.smoothstep(sin(t*.43+2),.6,.95))
+   return
+  }
   if(!winter){
    figures[0].rotation.x=.13+.98*T.MathUtils.smoothstep(sin(t*.61),.15,.9)
    figures[1].rotation.x=.21+.11*cos(t*.7)
@@ -82,9 +140,12 @@ export function gathering(winter){
   const u=T.MathUtils.clamp((phase-1.4)/.84,0,1)
   figures[i].rotation.x=.12+1.35*T.MathUtils.smoothstep(phase,.65,1.4)-1.1*T.MathUtils.smoothstep(phase,1.4,1.85)
   figures[1-i].rotation.x=.18+.85*T.MathUtils.smoothstep(phase,1.5,2.1)-.85*T.MathUtils.smoothstep(phase,2.4,2.85)
+  guests?.[i].raise(t,.8*T.MathUtils.smoothstep(phase,.65,1.4)-.8*T.MathUtils.smoothstep(phase,1.4,1.85))
+  guests?.[1-i].raise(t+2,.5*T.MathUtils.smoothstep(phase,1.5,2.1)-.5*T.MathUtils.smoothstep(phase,2.4,2.85))
   ball.visible=phase<2.31
   if(phase<1.4){
-   figures[i].localToWorld(ball.position.set(0,-.23,-.41))
+   if(guests)guests[i].hand.localToWorld(ball.position.set(0,.02,-.03))
+   else figures[i].localToWorld(ball.position.set(0,-.23,-.41))
    group.worldToLocal(ball.position)
   }else ball.position.set(sign*(-1.66+3.35*u),1.47+1.25*4*u*(1-u),-.17*sign)
  }}
@@ -240,6 +301,8 @@ export function seasonalDetails(scene,roads,paths,ground,blocked,mobile,crossing
    actor.group.visible=true
    actor.group.position.set(site.x,ground(site.x,site.z)+.03,site.z)
    actor.group.rotation.y=-Math.atan2(site.uz,site.ux)
+   const middle=ground(site.x,site.z)
+   actor.stand(...[-2,2].map(o=>ground(site.x+o*site.ux,site.z+o*site.uz)-middle))
   }
   if(cycleSite){
    if(!cyclist){cyclist=traveller('bike');cyclist.body.name='Велосипедист';group.add(cyclist.body)}

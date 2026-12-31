@@ -1,19 +1,20 @@
-import {roundRibbon} from './road-bends.js?v=1'
+import {lakeMaterial} from './water-surface.js?v=21323'
+import {roundRibbon} from './road-bends.js?v=21320'
 import * as T from './three.module.min.js'
 import {relief} from './ranges.js?v=21200'
-import {mountainTerrain,roadMesh} from './jilyTerrain.js?v=2129'
-import {river,bridge} from './mara-terrain.js?v=2129'
+import {mountainTerrain,roadMesh} from './jilyTerrain.js?v=21323'
+import {river,bridge} from './mara-terrain.js?v=21323'
 import {dombayLine,dombayBridges,arkhyzLine,arkhyzBridges,resortWater,resortLakes,resortStreets,resortLifts} from './resort-data.js?v=4'
 import {refineDombay,gradeDombay,allDombayLines} from './dombay-lifts.js?v=21200'
 import {arkhyzLines} from './arkhyz-lifts.js?v=1'
-import {resortPlaces} from './dombay-places.js?v=6'
+import {resortPlaces} from './dombay-places.js?v=21320'
 import {buildDombay} from './dombay-scene.js?v=21200'
-import {sofiaFalls,sofiaPoint} from './sofia.js?v=1'
-import {resortActivity} from './resort-activity.js?v=2129'
+import {sofiaFalls,sofiaPoint} from './sofia.js?v=21323'
+import {resortActivity} from './resort-activity.js?v=21323'
 import {dombayActivity} from './dombay-activity.js?v=1'
 import {arkhyzActivity} from './arkhyz-activity.js?v=1'
-import {resortLife} from './resort-life.js?v=2129'
-import {village} from './gum.js?v=2129'
+import {resortLife} from './resort-life.js?v=21323'
+import {village} from './gum.js?v=21323'
 
 const {hypot,atan2,PI}=Math
 
@@ -256,13 +257,16 @@ function gradeShore(geometry,level,outline){
  geometry.computeVertexNormals()
 }
 
-function highway(road,art,line,bridges,name,signs){
+function highway(road,art,surveyed,bridges,name,signs){
+ // Roadside objects are indexed by the surveyed vertices.
+ const line=[],onBridge=i=>bridges.some(([a,b])=>i>=a&&i<=b)
+ const smooth=roundRibbon(surveyed,6.8,{keep:onBridge,apex:line})
  const edge='#b1a589',asphalt='#54585b',white='#f1eddc'
  const strips=[[-7.7,-2.1],[-4.6,-.36],[-3.65,.14],[-3.25,.16],[-3.12,.16],[-3,.16],
   [3,.16],[3.12,.16],[3.25,.16],[3.65,.14],[4.6,-.36],[7.7,-2.1]]
  const colors=[edge,edge,edge,white,white,asphalt,asphalt,white,white,edge,edge,edge]
- for(let i=0;i<line.length-1;i+=250){
-  const p=line.slice(i,i+251)
+ for(let i=0;i<smooth.length-1;i+=250){
+  const p=smooth.slice(i,i+251)
   for(const mesh of [roadMesh(p,strips,colors,undefined,false,true),roadMesh(p,[[-.065,.18],[.065,.18]],[white,white],undefined,false,true)]){
    mesh.name=name
    road.add(mesh)
@@ -322,7 +326,8 @@ export function resortRiver(group,terrain,name,width,line){
    segment(split,b,depth+1)
   }else profile.push(b)
  }
- for(const [x,z,h] of line){
+ // Streams meander: widen the turns well beyond those of a road.
+ for(const [x,z,h] of roundRibbon(line,width,{reach:40,drift:.55})){
   const point=[x,z,level(x,z,h)]
   if(profile.length)segment(profile.at(-1),point,0)
   else profile.push(point)
@@ -363,7 +368,7 @@ function resortLake(road,name,y,outline){
  mesh.setAttribute('position',new T.Float32BufferAttribute(outline.flatMap(([x,z])=>[x,y-880,z]),3))
  mesh.setIndex(T.ShapeUtils.triangulateShape(outline.map(([x,z])=>new T.Vector2(x,z)),[]).flat())
  mesh.computeVertexNormals()
- const lake=new T.Mesh(mesh,new T.MeshPhongMaterial({color:'#397f87',specular:'#365364',shininess:22,side:T.DoubleSide}))
+ const lake=new T.Mesh(mesh,lakeMaterial())
  lake.name=name
  road.add(lake)
 }

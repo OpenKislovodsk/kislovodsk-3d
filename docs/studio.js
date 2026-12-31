@@ -1,10 +1,11 @@
 import * as T from './three.module.min.js'
-import {bladeGeometry,bladeMaterial} from './grass-blades.js?v=2'
+import {bladeGeometry,bladeMaterial} from './grass-blades.js?v=21320'
 import {reliefNoise} from './relief-noise.js?v=206'
 import {applyBark} from './bark.js?v=1'
 import {rockMaterial} from './crags.js?v=16'
-import {canopyGeometry,canopyMaterial,treeVariation} from './canopy.js?v=504'
+import {canopyGeometry,canopyMaterial,treeVariation} from './canopy.js?v=21320'
 import {gardenCrown,gardenMaterial,parkShrub} from './garden-crowns.js?v=8'
+import {signPlate,signMaterial} from './road-signs.js?v=1'
 import {architectureMaterial} from './architecture-material.js?v=5'
 import {cityParts} from './tiles.js?v=521'
 import {PackedValues} from './packed-values.js?v=2120'
@@ -75,7 +76,7 @@ function barkMaterial(){
 // Small architectural parts are batched by neighbourhood, material and level of detail.
 export function studio(scene,record,compact=false){
  const geometries={ringRoof:new T.CylinderGeometry(.18,.5,1,16),mansard:new T.CylinderGeometry(.33,.5,1,4).rotateY(PI/4).scale(1.414,1,1.414),box:new T.BoxGeometry(),cyl:new T.CylinderGeometry(.5,.5,1,16),spire:new T.ConeGeometry(.5,1,12),pyr:new T.ConeGeometry(.5,1,4).rotateY(PI/4).scale(1.414,1,1.414),orb:new T.SphereGeometry(.5,12,8),stone:new T.DodecahedronGeometry(.5,0),hedge:new T.IcosahedronGeometry(.5,0),cup:new T.CylinderGeometry(.5,.32,1,16)}
- const batches=new Map(),tmp=new T.Object3D(),materials=new Map(),signs=[],seats=[]
+ const batches=new Map(),tmp=new T.Object3D(),materials=new Map(),signs=[],seats=[],roadSigns=[]
  const indoorLayers=new Set(['apart','private','spa','hotel','public'])
  let litIndex=0,label=null
  // Parts repeat a small palette. Parse each paint once.
@@ -103,6 +104,13 @@ export function studio(scene,record,compact=false){
    if((geo==='trunk'||geo==='branch')&&!geometries[geo]){
     geometries[geo]=woodGeometry(geo==='branch')
     materials.set(geo,barkMaterial())
+   }
+   if(geo==='roadSign'){
+    if(!geometries[geo]){
+     geometries[geo]=signPlate()
+     if(!record)materials.set(geo,signMaterial(compact))
+    }
+    roadSigns.push([px,pz])
    }
    if(geo==='parkGrass'&&!geometries[geo]){
     geometries[geo]=bladeGeometry(compact?8:12)
@@ -214,7 +222,7 @@ export function studio(scene,record,compact=false){
    // Separate building windows from lamps even if they use the same tint.
    const indoor=indoorLayers.has(layer)
    const tree=!!geometries[geo]?.attributes.leafUV
-   const key=tree||geo==='shrubFlower'||geo==='parkShrub'||geo==='parkGrass'||geo==='trunk'||geo==='branch'||geo.startsWith('outcrop')||geo==='crown'||geo==='foliage'||geo==='hillsideFir'?geo:indoor&&!lit?'walls':indoor?-lit:lit
+   const key=tree||geo==='roadSign'||geo==='shrubFlower'||geo==='parkShrub'||geo==='parkGrass'||geo==='trunk'||geo==='branch'||geo.startsWith('outcrop')||geo==='crown'||geo==='foliage'||geo==='hillsideFir'?geo:indoor&&!lit?'walls':indoor?-lit:lit
    if((key==='crown'||key==='foliage')&&!geometries[key]){
     geometries[key]=gardenCrown(key==='foliage'?1:2)
     materials.set(key,gardenMaterial())
@@ -233,7 +241,7 @@ export function studio(scene,record,compact=false){
    if(geo==='box'&&indoorLayers.has(layer))m.userData.buildingParts=true
    if(key==='walls')m.userData.roofParts=true
    if(labels)m.userData.labels=labels
-   m.castShadow=geo!=='parkGrass'&&geo!=='shrubFlower'&&geo!=='parkShrub'&&(far>900||layer==='trees')&&layer!=='water'&&!lit;m.receiveShadow=true;m.computeBoundingSphere()
+   m.castShadow=geo!=='roadSign'&&geo!=='parkGrass'&&geo!=='shrubFlower'&&geo!=='parkShrub'&&(far>900||layer==='trees')&&layer!=='water'&&!lit;m.receiveShadow=true;m.computeBoundingSphere()
    const parts=cityParts(m)
    for(const part of parts){part.userData.staticCity=true;part.matrixAutoUpdate=false;scene.add(part)}
    groups.push({parts,layer,far,bounds:m.boundingSphere,shrub:geo==='parkShrub'})
@@ -274,7 +282,7 @@ export function studio(scene,record,compact=false){
    m.material.needsUpdate=true
   }
  }
- return {place,level,conifer,tree,avenueTree,setWinter,finish,update,insert,seats,identify(name){label=name},
+ return {place,level,conifer,tree,avenueTree,setWinter,finish,update,insert,seats,roadSigns,identify(name){label=name},
   geometry(name,shape,material){
    geometries[name]=shape
    if(material)materials.set(name,material)

@@ -52,7 +52,8 @@ export function pedestrianSpacing(){
  function travel(a,w,surface,vehicle){
   if(w.idle||!dt)return false
   const dx=w.x-a.x,dz=w.z-a.z,d=hypot(dx,dz)
-  if(d<.015){a.yaw=w.yaw;return false}
+  // A single frame may be very short; only a true stop counts as one.
+  if(d<1e-5){a.yaw=w.yaw;return false}
   const step=min(d,dt*(w.speed+.25)),ux=dx/d,uz=dz/d
   const tx=sin(w.yaw),tz=cos(w.yaw)
   function tryStep(x,z,y,yaw){

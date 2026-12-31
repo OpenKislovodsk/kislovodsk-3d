@@ -27,7 +27,7 @@ export function openingClock(parts,now=Date.now()){
  const local=kislovodskNow(now)
  if(!['v2','v3'].includes(parts[0])||parts.length<9||!parts[6]||
     !parts.slice(1,8).every(v=>Number.isFinite(+v)))return local
- const season=(parts[0]==='v3'&&seasonNames[Number(parts[10])])||'summer'
+ const season=(parts[0]==='v3'&&seasonNames[Number(parts[10])%4])||'summer'
  let date=Date.UTC(new Date(local.date).getUTCFullYear(),months[season],15)
  const tag=parts.at(-1)
  if(parts[0]==='v3'&&parts.length>11&&/^day\d{8}$/.test(tag)){

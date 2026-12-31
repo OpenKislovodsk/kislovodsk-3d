@@ -1,4 +1,5 @@
 // Distances on Zhukovskogo are eastings. Positive offsets face south.
+import {roadSign} from './road-signs.js?v=1'
 const {sin,cos,atan2,PI}=Math
 function at(r,x,d){
  const a=r[x<958?57:1784][2]
@@ -80,15 +81,7 @@ export function zhukStreet(art,height,r){
  for(const [n,d] of [[602.6,3.42],[612,-3.44],[926.3,3.41],[937,-3.41]]){
   const sign=place(n,d).frame(0,0,0,d>0?PI/2:-PI/2)
   sign.cyl(0,1.36,0,.077,3.29,'#787d7e')
-  sign.box(0,2.61,0,.99,.99,.08,'#c6d747')
-  sign.box(0,2.61,.052,.78,.78,.038,'#265a99')
-  for(let j=0;j<12;j++)sign.box(0,2.93-.052*j,.082,.05+j*.056,.055,.032,'#f6f8f7')
-  sign.part('orb',.045,2.74,.11,.079,.079,.038,'#232128')
-  for(const t of [-1,1]){
-   sign.rod(0,2.52,.11,.11*t,2.41,.11,.043,'#232128')
-   sign.rod(.022,2.65,.11,.11*t,2.55,.11,.033,'#232128')
-  }
-  sign.rod(0,2.52,.11,.04,2.7,.11,.053,'#232128')
+  roadSign(sign,'crossingBright',2.61,.05,1)
  }
  // Retaining wall, metal pickets and concrete slabs above the bend.
  for(let n=1296;n<1449;n+=1.82){

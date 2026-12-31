@@ -1,53 +1,8 @@
 import * as T from './three.module.min.js'
-import {readAsset} from './asset-store.js?v=2129'
-import {character,loadCharacter} from './characters.js?v=2'
-import {crowd,decodeWalks} from './walkers.js?v=3'
+import {peopleCrowd} from './people.js?v=21323'
 
 const {sin,cos,PI}=Math
-const typesForWalk=[0,1,3,5,6,7]
 const palette=[0x457c95,0xc35c45,0xede4d0,0x629174,0xecba45,0x854b65]
-const skin=[0xd4a17b,0xe5b38a,0xc38d68,0xe8bc91]
-const hair=[0x422e24,0x50372a,0x2d2322,0x9d7856]
-const colors=(n,top)=>[skin[n%4],top,0x2c3850,hair[n%4],0x2a2329,0x3e3936,0xf5f0e7,0xd4ab76]
-
-// Reuse the city's human meshes. Fold the legs around the seat or lay the
-// body flat in the water. Keep the facial features above the waterline.
-function figure(model,n,pose,frame,top){
- const {n:count,indices,poses,slots}=model
- const positions=new Float32Array(count*3),rgb=new Float32Array(count*3)
- const color=colors(n,top).map(value=>new T.Color(value))
- const source=poses[frame]
- for(let i=0;i<count;i++){
-  const k=i*3
-  const x=source[k]*.000057
-  let y=source[k+1]*.000057,z=source[k+2]*.000057
-  if(pose==='seated'){
-   const thigh=Math.max(0,.88-y)
-   y-=.88
-   z+=Math.min(.41,thigh)
-   y+=Math.min(.41,thigh)
-   if(thigh>.41)z-=.17*(thigh-.41)
-  }else if(pose==='swim'){
-   const low=Math.max(0,1.4-y)
-   z-=low*.87
-   y=y-1.39+low*.87
-   if(Math.abs(x)>.19&&slots[i]===0){
-    const arm=Math.max(0,Math.min(1,(1.36-source[k+1]*.000057)*1.7))
-    const stroke=frame*PI/10+(x>0?PI:0)
-    z+=arm*(.51+.45*cos(stroke))
-    y+=arm*(.18+.19*sin(stroke))
-   }
-  }
-  positions.set([x,y,z],k)
-  color[slots[i]].toArray(rgb,k)
- }
- const geometry=new T.BufferGeometry()
- geometry.setAttribute('position',new T.BufferAttribute(positions,3))
- geometry.setAttribute('color',new T.BufferAttribute(rgb,3))
- geometry.setIndex(new T.BufferAttribute(indices,1))
- geometry.computeVertexNormals()
- return geometry
-}
 
 function accessory(actor,index){
  const tool=new T.Group()
@@ -80,118 +35,64 @@ export function lakePeople(scene,level,stage,boats){
  group.visible=false
  group.name='Старое озеро · отдыхающие'
  scene.add(group)
- const material=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
- let walkers,swimmers=[],models,performers=[],audience=[]
  const mobile=typeof navigator!=='undefined'&&navigator.maxTouchPoints>0
- const pose=new T.Object3D(),tint=new T.Color(),crew=[],tools=[]
- let hikers
- function setup(data){
-  models=data
-  walkers=crowd(group,mobile,models)
-  function visitor(parent,n,pose,x,y,z,yaw,top=palette[n%6]){
-   const model=models[typesForWalk[n%typesForWalk.length]]
-   const mesh=new T.Mesh(figure(model,n,pose,0,top),material)
-   mesh.position.set(x,y,z)
-   mesh.rotation.y=yaw
-   parent.add(mesh)
-   return mesh
-  }
-  for(const [i,boat] of boats.entries()){
-   const riders=new T.Group()
-   boat.add(riders)
-   for(const side of [-1,1]){
-    const n=2*i+(side===1?1:0)
-    visitor(riders,n,'seated',side*.42,.56,-.24,0,side===1?0xf0752e:0xffbf37)
-   }
-   riders.name='Экипаж'
-   crew.push(riders)
-  }
-  const rows=mobile?4:7
-  for(let row=0;row<rows;row++)for(let k=0;k<10;k++){
-   const n=row*10+k
-   if((n*5+3)%11<2)continue
-   const x=(k-4.5)*3.65+sin(n)*.62
-   const z=4+row*1.19
-   const y=1.735+row*.44
-   audience.push(visitor(stage,n,'seated',x,y,z-.24,PI+.02*sin(n)))
-  }
-  for(let k=0;k<5;k++){
-   const actor=visitor(stage,k+1,'standing',(k-2)*4.15,1.94,-13.2,0)
-   performers.push(actor)
-   tools.push(accessory(actor,k))
-  }
-  for(let i=0;i<4;i++){
-   const mesh=visitor(group,i+1,'swim',-2260,level,-1533,0)
-   const frames=[mesh.geometry]
-   for(let frame=1;frame<10;frame++)frames.push(figure(models[typesForWalk[(i+1)%6]],i+1,'swim',frame*2,palette[(i+1)%6]))
-   swimmers.push({mesh,frames})
-  }
+ const spot=new T.Vector3(),turn=new T.Euler(),spin=new T.Quaternion(),audience=[],stands=[]
+ let people
+ const rows=mobile?4:7
+ for(let row=0;row<rows;row++)for(let k=0;k<10;k++){
+  const n=row*10+k
+  if((n*5+3)%11<2)continue
+  audience.push({n,at:new T.Vector3((k-4.5)*3.65+sin(n)*.62,1.735+row*.44,4+row*1.19-.24),yaw:PI+.02*sin(n)})
  }
- let started=false
+ // Instruments follow the players on the stage.
+ for(let k=0;k<5;k++){
+  const holder=new T.Group()
+  holder.visible=false
+  stage.add(holder)
+  stands.push({holder,tool:accessory(holder,k)})
+ }
+ // World position and heading of a place on the stage or in a boat.
+ function place(parent,local,yaw){
+  parent.updateWorldMatrix(true,false)
+  spot.copy(local).applyMatrix4(parent.matrixWorld)
+  turn.setFromQuaternion(parent.getWorldQuaternion(spin),'YXZ')
+  return {x:spot.x,y:spot.y,z:spot.z,yaw:turn.y+yaw}
+ }
+ const seat=new T.Vector3()
  return function update(t,show,summer,event,hour,camera){
-  if(!started&&show&&typeof window!=='undefined'){
-   started=true
-   loadCharacter('hiker').then(asset=>{
-    if(!asset)return
-    hikers=character(asset,4)
-    hikers.finish(0)
-    group.add(hikers.mesh)
-   })
-   readAsset(new URL('./walk.bin?v=1',import.meta.url))
-    .then(bytes=>setup(decodeWalks(bytes))).catch(error=>console.warn('Старое озеро',error))
-  }
+  if(!people&&show&&typeof window!=='undefined')people=peopleCrowd(group,mobile,{capacity:12,name:'Старое озеро · люди'})
   group.visible=show
-  if(!models)return
-  if(!show){
-   for(const figure of audience)figure.visible=false
-   for(const figure of performers)figure.visible=false
-   for(const riders of crew)riders.visible=false
-   return
-  }
+  for(const {holder} of stands)holder.visible=false
+  if(!show||!people)return
   const shore=hour>6&&hour<22.5
   const water=shore&&summer&&hour<19
-  const watching=event!=='quiet'&&camera.distanceTo(stage.position)<220
-  for(const [i,mesh] of audience.entries()){
-   mesh.visible=watching
-   if(watching)mesh.rotation.z=.018*sin(t*1.7+i)
-  }
-  for(const [i,mesh] of performers.entries()){
-   mesh.visible=watching&&event!=='film'
-   if(mesh.visible){
-    tools[i].visible=event==='concert'
-    mesh.rotation.z=.065*sin(t*2.9+i)
-    mesh.position.x=(i-2)*4.15+.52*sin(t*.82+i)
-    mesh.position.y=1.94+.045*Math.max(0,sin(t*3+i))
+  const stageRange=camera.distanceTo(stage.position)
+  const watching=event!=='quiet'&&stageRange<220
+  // Sitting models rest on a seat 47 cm above their feet.
+  const person=(p,n,clip,phase,color)=>people.draw(p,people.pick(n%2===0,(n*.37+.11)%1),clip,phase,
+   {scale:.95+(n%4)*.02,range:Math.hypot(camera.x-p.x,camera.y-p.y,camera.z-p.z),color:color??(n%3?palette[n%6]:0xffffff)})
+  if(watching){
+   for(const {n,at,yaw} of audience)person(place(stage,seat.copy(at).setY(at.y-.47),yaw),n,'sit',t/6+n*.13)
+   if(event!=='film')for(const [i,{holder,tool}] of stands.entries()){
+    holder.visible=true
+    holder.position.set((i-2)*4.15+.52*sin(t*.82+i),1.94,-13.2)
+    tool.visible=event==='concert'
+    person(place(stage,holder.position,0),i+1,event==='concert'?'play':'look',t*.45+i*.2)
    }
   }
-  for(const [i,boat] of boats.entries())crew[i].visible=water&&boat.getObjectByName('Кильватер').visible&&camera.distanceTo(boat.position)<175
-  for(const [i,{mesh,frames}] of swimmers.entries()){
-   mesh.visible=water
-   if(!water)continue
-   const angle=t*.074+i*PI*.5
-   mesh.position.set(-2255+sin(angle)*9,level+.04*sin(t*3+i),-1525+i*21+cos(angle)*7)
-   mesh.rotation.y=Math.atan2(9*cos(angle),-7*sin(angle))
-   mesh.geometry=frames[Math.floor(t*8+i*3)%frames.length]
+  for(const [i,boat] of boats.entries()){
+   if(!water||!boat.getObjectByName('Кильватер').visible||camera.distanceTo(boat.position)>=175)continue
+   for(const side of [-1,1])person(place(boat,seat.set(side*.42,.09,-.24),0),2*i+(side===1?1:0),'sit',t/6+i,side===1?0xf0752e:0xffbf37)
   }
-  let count=0
+  if(water)for(let i=0;i<4;i++){
+   const angle=t*.074+i*PI*.5
+   person({x:-2255+sin(angle)*9,y:level+.02+.04*sin(t*3+i),z:-1525+i*21+cos(angle)*7,yaw:Math.atan2(9*cos(angle),-7*sin(angle))},i+1,'swim',t*.42+i*.3)
+  }
   if(shore)for(let i=0;i<8;i++){
    const z=-1660+i*41+17*sin(t*.065+i)
    const x=-2311-(z+1495)*.037
-   const yaw=cos(t*.065+i)>0?0:PI
-   if(hikers&&count<4&&Math.hypot(camera.x-x,camera.z-z)<30){
-    pose.position.set(x,level+1.01,z)
-    pose.rotation.y=yaw
-    pose.updateMatrix()
-    hikers.mesh.setMatrixAt(count,pose.matrix)
-    hikers.mesh.setColorAt(count,tint.setHex(i%2?0xf7ffef:0xe9e1d7))
-    hikers.pose(count,'walk',t*.75+i*.13)
-    count++
-    continue
-   }
-   const top=summer?palette[i%6]:[0x3e5772,0x7f5f52,0x2c374c,0x964a3d][i%4]
-   walkers.draw({x,y:level+1.01,z,yaw,seed:i},typesForWalk[i%6],top,0x283746,skin[i%4],hair[i%4],0x423f36,1,t*.95+i*.13,0,0)
+   person({x,y:level+1.01,z,yaw:cos(t*.065+i)>0?0:PI},i,'walk',t*.8+i*.13)
   }
-  walkers.finish()
-  hikers?.finish(count)
+  people.finish()
  }
 }

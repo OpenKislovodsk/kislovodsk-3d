@@ -1,3 +1,4 @@
+import {futuro} from './dombay-saucer.js?v=1'
 import * as T from './three.module.min.js'
 import {resortHouses,resortLakes} from './resort-data.js?v=4'
 
@@ -150,43 +151,6 @@ function lodge(art,height,[x,z,w,d,angle,h]){
   }
   for(const u of [-1.08,1.08])f.box(u,2.4,d/2+.83,.16,.15,.18,'#ffe7a7',0,0,2)
  }
-}
-
-function futuro(art,height){
- const x=-85716.35,z=67223.16
- const f=art.place(x,height(x,z),z,.7)
- art.level('hotel',2100)
- art.identify('Домбай · Тарелка')
- const shell='#84bad0'
- for(let i=0;i<5;i++){
-  const a=i*2*PI/5,u=3.35*cos(a),v=3.35*sin(a)
-  const y=height(x+u*cos(.7)-v*sin(.7),z+v*cos(.7)+u*sin(.7))-height(x,z)
-  f.cyl(u,(y+1.6)/2,v,.22,1.6-y,metal)
-  f.rod(u,y,v,0,1.7,0,.13,metal)
- }
- for(let i=0;i<18;i++){
-  const t=(i+.5)/18
-  const r=4*Math.sqrt(1-(2*t-1)**2)
-  f.cyl(0,1.35+3.74*t,0,r*2,.23,shell)
- }
- for(let i=0;i<16;i++){
-  const a=i*PI/8,window=f.frame(3.74*cos(a),3.46,3.74*sin(a),a)
-  window.box(0,0,0,.2,.82,1.05,'#e5eef1')
-  window.box(.13,0,0,.1,.69,.91,glass,0,0,2)
- }
- f.box(0,2.28,3.2,1.2,1.86,.22,glass,0,0,2)
- f.cyl(0,3.19,0,8.04,.08,'#e3e6de')
- f.cyl(0,5.14,0,.45,.24,'#e1eee9')
- f.cyl(0,5.44,0,.07,.45,metal)
- f.part('orb',0,5.71,0,.16,.16,.16,'#f86d53',0,0,2)
- f.sign(0,1.32,3.71,2.6,.46,'FUTURO','#e6e8e7','#21455a')
- for(let j=0;j<8;j++){
-  const a=j*PI/4
-  f.cyl(3.96*cos(a),3.2,3.96*sin(a),.16,.16,'#fff8dc',2)
- }
- for(let i=0;i<10;i++)f.box(0,.12+i*.16,6.2-i*.31,1.18,.16,.36,metal)
- for(const side of [-1,1])f.rod(side*.56,.92,6.2,side*.56,2.56,3.3,.07,metal)
- art.identify(null)
 }
 
 export function resortPlaces(art,height,stations){

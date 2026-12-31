@@ -1,5 +1,8 @@
 import * as T from './three.module.min.js'
 
+// Масштаб портала Октябрьских ванн. По длине стрелок узнаём их среди деталей.
+export const bathsScale=.82
+
 const zone='Europe/Moscow'
 const dateTime=new Intl.DateTimeFormat('ru-RU',{
  timeZone:zone,year:'numeric',month:'2-digit',day:'numeric',
@@ -29,10 +32,10 @@ export function stationHands(scene,name,bathsName){
    if(bathsName&&label===bathsName){
     mesh.getMatrixAt(i,matrix)
     scale.setFromMatrixScale(matrix)
-    const minute=Math.abs(scale.x-1.905)<.001
-    if(!minute&&Math.abs(scale.x-1.395)>.001)return
-    if(Math.abs(scale.y-(minute ? .105 : .17))>.001)return
-    const radius=(scale.x-.015)/2
+    const minute=Math.abs(scale.x-1.905*bathsScale)<.001
+    if(!minute&&Math.abs(scale.x-1.395*bathsScale)>.001)return
+    if(Math.abs(scale.y-(minute ? .105 : .17)*bathsScale)>.001)return
+    const radius=(scale.x-.015*bathsScale)/2
     const pivot=new T.Vector3().setFromMatrixPosition(matrix)
     const right=new T.Vector3().setFromMatrixColumn(matrix,0).normalize(),up=new T.Vector3(0,1,0)
     pivot.addScaledVector(right,-radius)

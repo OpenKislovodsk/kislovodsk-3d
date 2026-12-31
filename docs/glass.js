@@ -9,7 +9,7 @@ export function glass(){
  svg.setAttribute('aria-hidden','true')
  document.body.append(svg)
  const surface=document.createElement('canvas'),ctx=surface.getContext('2d')
- const panels=document.querySelectorAll('#tools,#cameraPad,#preferences,#travel,#tourEditor,#tourPlayer,#placeGuide,#mapHelp,#scenicBar,#airNav,#driveNav,#airRadio,#carRadio,aside')
+ const panels=document.querySelectorAll('#tools,#cameraPad,#preferences,#travel,#tourEditor,#dayMenu,#dayBar,#tourPlayer,#placeGuide,#mapHelp,#scenicBar,#airNav,#driveNav,#airRadio,#carRadio,aside')
  const observer=new ResizeObserver(entries=>{
   for(const {target:el} of entries){
    const w=el.offsetWidth,h=el.offsetHeight

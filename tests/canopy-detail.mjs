@@ -230,7 +230,7 @@ test('Tree levels retain the same height and crown spread without adding triangl
  }
  for(const kind of species){
   const near=canopyGeometry(kind,true),mid=canopyGeometry(kind,false),far=crownMesh(kind)
-  const maxTriangles=kind==='thuja'?246:kind==='spruce'||kind==='fir'?240:258
+  const maxTriangles=kind==='thuja'?246:kind==='spruce'||kind==='fir'?240:kind==='pine'?258:300
   assert.ok(mid.attributes.position.count<=maxTriangles*3,kind)
   assert.equal(far.index.count,18)
   near.computeBoundingBox()
@@ -322,10 +322,11 @@ test('Deciduous trees retain the same principal limbs and leaf detail across bot
   // The winter skeleton reaches the upper crown, and every retained
   // summer shoot ends at the same point in the close model.
   assert.ok(simplified.points.some(p=>p.y>.78),kind)
-  assert.equal(simplified.leaves.size,13,kind)
-  for(const tip of simplified.leaves)assert.ok(branches.leaves.has(tip),kind)
+  // Ten filler fans close the crown between the thirteen shared shoots.
+  assert.equal(simplified.leaves.size,23,kind)
+  assert.equal([...simplified.leaves].filter(tip=>branches.leaves.has(tip)).length,13,kind)
   assert.ok(near.attributes.position.count/3<=(kind==='birch'?3444:3332),kind)
-  assert.ok(medium.attributes.position.count/3<=258,kind)
+  assert.ok(medium.attributes.position.count/3<=300,kind)
  }
 })
 
@@ -446,7 +447,7 @@ test('The colour and shadow passes share the same cutout atlas and pine deformat
   assert.match(colour.fragmentShader,/vLeafUV.x< -1.5/)
   assert.match(colour.fragmentShader,/reflectedLight.indirectDiffuse\*back/)
   for(const shader of [colour,shadow]){
-   assert.match(shader.fragmentShader,/blade.a<cutoff/)
+   assert.match(shader.fragmentShader,/blade.a<\.4\)discard/)
    assert.equal(shader.vertexShader.includes('transformed.xz+=.085'),kind==='pine')
   }
   keys.add(near.material.customProgramCacheKey())

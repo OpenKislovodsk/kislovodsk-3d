@@ -1,4 +1,5 @@
 // Local axes along Pobedy towards the north and across it towards the circus.
+import {roadSign} from './road-signs.js?v=1'
 const angle=Math.atan2(-64,17),c=Math.cos(angle),s=Math.sin(angle)
 export function circusPaving(x,z){
  const u=c*(x+84)+s*(z+1505),w=c*(z+1505)-s*(x+84)
@@ -63,30 +64,16 @@ export function circusSquare(art,height){
  const limit=at(22,7.8,Math.PI/2)
  limit.cyl(0,1.72,0,.074,3.55,steel)
  limit.box(0,2.22,.084,.82,.29,.04,'#afb1af')
- limit.part('cyl',0,2.8,.08,.76,.08,.76,'#b02620',0,0,0,Math.PI/2)
- limit.part('cyl',0,2.8,.13,.63,.04,.63,'#ffffff',0,0,0,Math.PI/2)
- limit.sign(0,2.8,.16,.49,.34,'40','#222','#fff',true)
+ roadSign(limit,'limit40',2.8,.09,.8)
  // Children crossing warning above the speed limit.
- for(let i=0;i<14;i++){
-  const w=.96-i*.066
-  limit.box(0,3.29+i*.058,.08,w,.059,.05,'#bd2c25')
-  if(i&&w>.2)limit.box(0,3.29+i*.058,.11,w-.19,.059,.02,'#ffdf59')
- }
- for(const [u,k] of [[-.115,.78],[.064,1]]){
-  const figure=limit.frame(u,3.38,.139)
-  figure.part('orb',0,.36*k,0,.079*k,.079*k,.04,'#222')
-  for(const [x,y,a,b] of [[0,.31,.05,.15],[0,.27,-.1,.17],[0,.27,.12,.22],[.05,.15,-.07,0],[.05,.15,.18,.04]])
-   figure.rod(x*k,y*k,0,a*k,b*k,0,.04*k,'#222')
- }
+ roadSign(limit,'children',3.66,.09,.98)
  limit.sign(0,2.22,.11,.82,.29,'300 м','#222','#fff',true)
  const park=at(11,8,Math.PI/2)
  park.cyl(0,1.33,0,.071,2.7,steel)
- park.box(0,2.54,.042,.74,.74,.03,'#afb1af')
- park.sign(0,2.54,.06,.72,.72,'P','#fff','#2557a1',true)
+ roadSign(park,'parking',2.54,.05,.78)
  const diamond=at(-8,-7.9,-Math.PI/2)
  diamond.cyl(0,1.36,0,.072,2.8,steel)
- diamond.box(0,2.56,.08,.64,.64,.05,'#fff',0,Math.PI/4)
- diamond.box(0,2.56,.11,.49,.49,.02,'#f4c424',0,Math.PI/4)
+ roadSign(diamond,'priority',2.56,.08,.9)
  art.level('trees',620)
  for(let i=0;i<8;i++){
   const p=at(48+i*5.05,7.84)

@@ -241,15 +241,21 @@ for(const [i,[x,z,yaw]] of angled.entries()){
 }
 
 import {circusSquare,circusPaving} from '../docs/circus-square.js'
+import {roadSign} from '../docs/road-signs.js'
+import {Color} from '../docs/three.module.min.js'
 const approach=[]
+const plate=kind=>{let c;roadSign({part(...a){c=a[7]}},kind,2);return c.getHex()}
+const plates=new Map([[plate('limit40'),'40'],[plate('parking'),'P']])
 circusSquare(studio(null,{
- part(){},
- sign(layer,far,x,y,z,angle,width,h,text){
-  if(text==='40'||text==='P'){
-   assert.ok(Math.cos(angle)>.9)
+ part(geo,shape,matrix,colour){
+  const text=geo==='roadSign'&&plates.get(new Color(colour).getHex())
+  if(text){
+   const e=matrix.elements??matrix
+   assert.ok(e[10]/Math.hypot(e[8],e[10])>.9)
    approach.push(text)
   }
- }
+ },
+ sign(){}
 }),()=>0)
 assert.deepEqual(approach,['40','P'])
 assert.ok(circusPaving(-51,-1507))

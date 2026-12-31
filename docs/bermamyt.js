@@ -1,9 +1,9 @@
 import * as T from './three.module.min.js'
-import {character,loadCharacter} from './characters.js?v=2'
+import {character,loadTourists} from './characters.js?v=21323'
 import {traveller} from './travellers.js?v=2129'
 import {path974153408} from './bermamyt-road.js?v=1'
 import {garageByKey} from './garage-cars.js?v=2129'
-import {loadVehicle} from './garage.js?v=2129'
+import {loadVehicle} from './garage.js?v=21323'
 
 const x0=-22283,z0=21934,angle=.77
 const c=Math.cos(angle),s=Math.sin(angle)
@@ -128,11 +128,11 @@ export function buildBermamyt(road,art,terrain){
   if(!visitors.visible)return
   if(!loaded){
    loaded=true
-   loadCharacter('hiker').then(asset=>{
-    if(!asset)return
+   loadTourists().then(list=>{
+    if(!list.length)return
     visitors.clear()
-    people=character(asset,colors.length)
-    visitors.add(people.mesh)
+    people=list.map(asset=>character(asset,colors.length))
+    for(const rig of people)visitors.add(rig.mesh)
    })
   }
   // A pair at the railing, a group looking north and walkers on the trail.
@@ -163,12 +163,13 @@ export function buildBermamyt(road,art,terrain){
    transform.rotation.y=yaw+Math.PI
    transform.scale.setScalar(.93+i%3*.045)
    transform.updateMatrix()
-   people.mesh.setMatrixAt(i,transform.matrix)
-   people.mesh.setColorAt(i,colors[i])
-   if(speed!=null)people.pose(i,'walk',time*.78+i)
-   else people.pose(i,'look',time*.16+i*.23)
+   const rig=people[i%people.length],n=Math.floor(i/people.length)
+   rig.mesh.setMatrixAt(n,transform.matrix)
+   rig.mesh.setColorAt(n,colors[i])
+   if(speed!=null)rig.pose(n,'walk',time*.78+i)
+   else rig.pose(n,'look',time*.16+i*.23)
   }
-  people?.finish(spots.length)
+  people?.forEach((rig,k)=>rig.finish(Math.ceil((spots.length-k)/people.length)))
  }
  return {update,deckHeight,walkable}
 }

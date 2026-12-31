@@ -1,4 +1,4 @@
-import {language} from './language.js?v=11'
+import {language} from './language.js?v=21323'
 import {liftTrip} from './dombay-lifts.js?v=21200'
 
 const column=['ru','en','zh','tr'].indexOf(language)

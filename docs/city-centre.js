@@ -1,5 +1,6 @@
 // Local axes follow Pobedy from its southern driveway. The river passes
 // beneath the paved forecourt between the two access roads.
+import {roadSign} from './road-signs.js?v=1'
 const angle=Math.atan2(-63,27),c=Math.cos(angle),s=Math.sin(angle)
 function world(u,w){return [-240+c*u-s*w,-1027+s*u+c*w]}
 export function mallGrade(x,z,y){
@@ -92,19 +93,12 @@ export function mallStreet(art,height){
  for(let i=0;i<12;i++)gate.box(2.84+i*.32,1.13,.45,.324,.11,.11,i%2?ivory:red)
  const exit=gate.frame(2.36,0,-2.1,Math.PI)
  exit.cyl(0,1.23,0,.058,2.94,iron)
- exit.part('cyl',0,2.44,0,.72,.07,.72,red,0,0,0,Math.PI/2)
- exit.box(0,2.44,.045,.55,.135,.02,ivory)
- exit.part('cyl',0,2.44,-.044,.72,.025,.72,'#878c8b',0,0,0,Math.PI/2)
+ roadSign(exit,'noEntry',2.44,.04,.76)
  const priority=at(47,10.18).frame(0,0,0,Math.PI/2)
  priority.cyl(0,1.38,0,.07,3.42,iron)
- priority.box(0,2.85,0,.76,.76,.09,ivory,0,Math.PI/4)
- priority.box(0,2.85,.05,.57,.57,.03,'#f2bb27',0,Math.PI/4)
+ roadSign(priority,'priority',2.85,.05,1.05)
  const speed=at(76,7.23).frame(0,0,0,Math.PI/2)
- for(const [r,d,color] of [[.76,.135,red],[.61,.18,ivory]]){
-  speed.part('cyl',0,2.61,.12,r,d,r,color,0,0,0,Math.PI/2)
- }
- speed.part('cyl',0,2.61,.016,.765,.045,.765,'#8b8e8b',0,0,0,Math.PI/2)
- speed.sign(0,2.61,.22,.46,.36,'40','#17191a',ivory,true)
+ roadSign(speed,'limit40',2.61,.05,.8)
  // Plastered garden wall and recessed gates opposite the mall.
  for(let j=0;j<23;j++){
   const p=at(4+j*2.62,-14.4)

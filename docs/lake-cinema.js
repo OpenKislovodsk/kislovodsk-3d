@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js'
-import {language} from './language.js?v=11'
+import {language} from './language.js?v=21323'
 
 const titles={
  ru:['Кисловодск','День Нептуна','Летний концерт'],

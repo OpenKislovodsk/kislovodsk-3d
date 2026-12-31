@@ -46,6 +46,11 @@ test('Starting now, manual steps and links use the same local date without losin
   assert.deepEqual(read,{...local,minute})
   assert.deepEqual(skyForDate(read.date).moon(minute/60),skyForDate(local.date).moon(minute/60))
  }
+ // The high bits in the season field encode the weather and city event.
+ for(const climate of [5,9,13,17,45,77]){
+  const tagged=[...view.slice(0,10),climate,dayTag(local.date)].map(String)
+  assert.deepEqual(openingClock(tagged,later),{...local,minute})
+ }
  const legacy={season:'winter',date:Date.UTC(2027,0,15),minute}
  assert.deepEqual(openingClock(view.map(String),later),legacy)
  for(const tag of ['day20260231','day20260501','day20261304','dayfoo']){

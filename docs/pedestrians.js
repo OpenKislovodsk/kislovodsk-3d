@@ -1,14 +1,14 @@
-import {impacts} from './impact.js?v=21130'
-import {pedestrianSpacing} from './pedestrianSpacing.js?v=356'
+import {impacts} from './impact.js?v=21323'
+import {pedestrianSpacing} from './pedestrianSpacing.js?v=21321'
 import {pedestrianContacts} from './pedestrianContacts.js?v=356'
-import {crossingLights} from './walk-signals.js?v=2'
+import {crossingLights} from './walk-signals.js?v=21320'
 import {carriageway,crosswalks,stepCrossing} from './crosswalks.js?v=2125'
 import * as T from './three.module.min.js'
 
 import {party,companion} from './companions.js?v=5'
-import {crowd,decodeWalks} from './walkers.js?v=3'
-import {loadCharacter,character} from './characters.js?v=2'
-import {readAsset} from './asset-store.js?v=2129'
+import {walkingGait} from './people-gait.js?v=1'
+import {jointAt,peopleCrowd} from './people.js?v=21323'
+import {doctor,gardener} from './people-models.js?v=21323'
 
 const {abs,cos,sin,hypot,min,max,floor,ceil,PI}=Math
 const clamp=(x,a,b)=>max(a,min(b,x))
@@ -139,6 +139,28 @@ function shape(){
  const profile=[[0,-.5],[.29,-.48],[.45,-.36],[.50,.21],[.46,.38],[.31,.48],[0,.5]]
  return new T.LatheGeometry(profile.map(([x,y])=>new T.Vector2(x,y)),8)
 }
+// Eight panels on a thin pole. The hand holds the origin, the canopy is dyed.
+function umbrellaShape(){
+ const position=[],color=[],add=(points,c)=>{for(const p of points){position.push(...p);color.push(c,c,c)}}
+ const ring=(r,y,i)=>[r*sin(i*PI/4),y,r*cos(i*PI/4)]
+ for(let i=0;i<8;i++){
+  const levels=[[0,.8],[.3,.745],[.53,.59]],c=i%2?1:.86
+  for(let k=0;k<2;k++){
+   const [r,y]=levels[k],[s,h]=levels[k+1]
+   const a=ring(r,y,i),b=ring(r,y,i+1),e=ring(s,h,i),f=ring(s,h,i+1)
+   add([a,e,f],c);if(r)add([a,f,b],c)
+  }
+ }
+ for(let i=0;i<4;i++){
+  const at=(y,j)=>[.011*sin(j*PI/2),y,.011*cos(j*PI/2)]
+  add([at(-.09,i),at(-.09,i+1),at(.86,i+1),at(-.09,i),at(.86,i+1),at(.86,i)],.08)
+ }
+ const g=new T.BufferGeometry()
+ g.setAttribute('position',new T.Float32BufferAttribute(position,3))
+ g.setAttribute('color',new T.Float32BufferAttribute(color,3))
+ g.computeVertexNormals()
+ return g
+}
 // Fixed local probabilities keep whole parties together and stable as the camera moves.
 export function crowdDensity(records=[]){
  const sights=records.filter(p=>p.k==='sight'&&p.code!=='ikarus')
@@ -157,21 +179,15 @@ export function crowdDensity(records=[]){
 }
 export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,control,zebras=[],benches=[],vehicle,records){
  const density=records?crowdDensity(records):()=>1
- let closePeople,hikers,hikerCount=0
- const hikerLimit=touchDevice?5:12
- const hikerPose=new T.Object3D()
- if(typeof Image!=='undefined'&&typeof DecompressionStream!=='undefined'){
-  loadCharacter('hiker').then(asset=>{
-   if(!asset)return
-   hikers=character(asset,hikerLimit)
-   hikers.mesh.name='Пешеходы · туристы'
-   scene.add(hikers.mesh)
-  })
- }
- // The map remains usable on slow connections or a failed model request.
- const ready=typeof window==='undefined'?null:readAsset(new URL('./walk.bin?v=1',import.meta.url))
-  .then(bytes=>{closePeople=crowd(scene,touchDevice,decodeWalks(bytes))})
-  .catch(error=>console.warn('Упрощённые модели пешеходов',error))
+ // The map remains usable on slow connections or a failed model request:
+ // simple figures stand in for anyone whose model is missing.
+ const cast=typeof window==='undefined'||typeof DecompressionStream==='undefined'?null:peopleCrowd(scene,touchDevice,{children:true,staff:true})
+ const spas=(records??[]).filter(p=>p.k==='spa')
+ const ready=cast?.ready??null
+ // Stages, stalls and their audience are closed to passers-by on festive days.
+ const city=obstacles
+ let closed=null
+ obstacles={__proto__:city,ground:(x,z)=>city.ground(x,z),blocked:(x,z,...rest)=>closed?.(x,z)||city.blocked(x,z,...rest)}
  const roads=control&&carriageway(map)
  const crossings=control?crosswalks(control,zebras,roads,obstacles):[]
  const benchDensity=benches.map(({x,z})=>density(x,z))
@@ -183,13 +199,16 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,contr
  const shadows=new T.InstancedMesh(new T.CircleGeometry(1,12).rotateX(-PI/2),
   new T.MeshBasicMaterial({color:0x2e241e,transparent:true,opacity:.26,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1}),limit*2)
  bodies.name='Пешеходы';shadows.name='Тени пешеходов'
+ const umbrellas=new T.InstancedMesh(umbrellaShape(),new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),limit)
+ umbrellas.name='Зонты';umbrellas.setColorAt(0,new T.Color(1,1,1));umbrellas.instanceColor.setUsage(T.DynamicDrawUsage)
+ let rain=0
  const color=new T.Color(),matrix=new T.Matrix4(),clip=new T.Frustum()
  const p=new T.Vector3(),before=new T.Vector3(),after=new T.Vector3(),sphere=new T.Sphere(p,1.22)
  const collide=impacts(scene)
- const visible=[],people=[],pool=[],cache=new Map(),contacts=pedestrianContacts(),spacing=pedestrianSpacing()
+ const visible=[],people=[],pool=[],cache=new Map(),contacts=pedestrianContacts(),spacing=pedestrianSpacing(),gait=walkingGait()
  bodies.setColorAt(0,color)
  bodies.instanceColor.setUsage(T.DynamicDrawUsage)
- for(const mesh of [bodies,shadows]){
+ for(const mesh of [bodies,shadows,umbrellas]){
   mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
   mesh.count=0;mesh.frustumCulled=false;mesh.receiveShadow=mesh===bodies
   scene.add(mesh)
@@ -200,8 +219,37 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,contr
   if(walk.park&&type===4)type=8
   if(w.mother||w.family===0)type=1
   if(w.family===2)type=7
-  if(w.child)return [1,7,8][seed%3]
+  if(w.child)return hash(seed+17)<.5?1:7
   return walk.terminal?w.type:type
+ }
+ // Gardeners work in the park, doctors hurry between the sanatorium buildings.
+ function staff(w){
+  const {walk,seed}=w,chance=hash(seed+31)
+  if(!w.solo||w.owner||w.child||chance>.25||walk.deck!=null)return 0
+  if(walk.park)return chance<.05?gardener:0
+  walk.spa??=!!walk.path&&spas.some(p=>walk.path.some(q=>hypot(q[0]-p.x,q[1]-p.z)<(p.r||120)*.6))
+  return walk.spa?doctor:0
+ }
+ function personFor(w,type){
+  const number=staff(w)
+  return number&&cast.models.has(number)?number:cast.pick(type<4,hash(w.seed+17),type===4)
+ }
+ // Musicians, sellers and listeners stand at places of their own.
+ function host(guests,t,eye){
+  for(const g of guests){
+   p.set(g.x,g.y+.9,g.z)
+   const range=p.distanceTo(eye)
+   if(range>radius||!clip.intersectsSphere(sphere))continue
+   const size=sizeFor(g.index*7.3+5,g.child),kid=g.child&&cast.kid(g.woman),number=kid||cast.pick(!!g.woman,g.kind)
+   const asset=cast.models.get(number)?.asset
+   if(!asset)continue
+   const scale=(g.child?1.74*size/(kid?1:1.2):1.77*(.6+.42*size)*(g.woman?.95:1))/asset.height
+   const lift=g.clip==='sit'?.49-.47*scale:0
+   if(cast.draw({x:g.x,y:g.y+lift,z:g.z,yaw:g.yaw},number,g.clip,t/g.pace+hash(g.index),{scale,range,color:g.color})&&shadows.count<limit*2){
+    matrix.set(.32,0,0,g.x,0,1,0,g.y+.022,0,0,.32,g.z,0,0,0,1)
+    shadows.setMatrixAt(shadows.count++,matrix)
+   }
+  }
  }
  function onScreen(range){return range>=.85&&range<=radius&&clip.intersectsSphere(sphere)}
  function candidate(key,motionId,strict=false){
@@ -216,12 +264,20 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,contr
   if(walk.deck==null&&(obstacles.blocked(x,z)||!w.strict&&roads?.(x,z)))return NaN
   return deckLevel(walk.deck,x,z)??obstacles.ground(x,z)
  }
+ function leash(w,part,t,phase,hand,dx,dz,size,sx,sz){
+  const {x,y,z,seed,walk}=w
+  const ground=(r,f)=>walk.deck!=null?0:(obstacles.ground(x+size*(dz*r+dx*f),z+size*(-dx*r+dz*f))-y)/size
+  const safe=(r,f)=>Number.isFinite(passable(w,x+size*(dz*r+dx*f),z+size*(-dx*r+dz*f)))
+  const {r,f}=companion(part,t,phase,seed,hand,ground,walk.width,safe)
+  matrix.set(.23,0,0,x+size*(dz*r+dx*f),.23*sx,1,.23*sz,y+size*ground(r,f)+.022,0,0,.23,z+size*(-dx*r+dz*f),0,0,0,1)
+  shadows.setMatrixAt(shadows.count++,matrix)
+ }
  function draw(w,t,cold){
   const {x,y,z,yaw,speed,seed,range,walk}=w
   const dx=sin(yaw),dz=cos(yaw),size=sizeFor(seed,w.child)
   const pick=(a,i)=>a[floor(hash(seed+i)*a.length)]
   const top=pick(coats,2),legs=pick(pants,3),face=pick(skin,4),head=pick(hair,5)
-  const phase=w.idle?.25:(w.elapsed??t)*speed/(1.33*size)+hash(seed+6)
+  const phase=w.idle?.25:(w.steps??t*speed)/(1.33*size)+hash(seed+6)
   const bob=-.023*cos(4*PI*phase),hip=.878+bob
   const cap=cold||hash(seed+7)<.37,pack=hash(seed+8)<(walk.park?.57:.23)
   const trekking=w.solo&&walk.park&&hash(seed+12)<.19
@@ -236,6 +292,14 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,contr
     0,0,0,1)
    const i=bodies.count++
    bodies.setMatrixAt(i,matrix);bodies.setColorAt(i,color.setHex(col))
+  }
+  if(w.seated&&cast?.count){
+   const type=modelType(w),number=cast.pick(type<4,hash(seed+17),type===4),asset=cast.models.get(number)?.asset
+   const scale=asset?1.77*(.6+.42*size)*(type<4?.95:1)/asset.height:1
+   if(asset&&cast.draw({x,y:y+.49-.085*size-.47*scale,z,yaw},number,'sit',t/6+hash(seed),{scale,range,color:hash(seed+14)<.45?0xffffff:top})){
+    if(cold)part(0,.49/size+(asset.info.rest[5][1]-.36)*scale/size+.02,0,.225,.18,.26,top)
+    return
+   }
   }
   if(w.seated){
    const sway=sin(t*.69+seed)*.014
@@ -254,7 +318,7 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,contr
    }
    return
   }
-  if(range>135){
+  if(range>(touchDevice?95:150)){
    part(0,1.2,0,.48,.69,.31,top)
    part(0,1.64,.04,.25,.31,.24,cap?top:head)
    for(const side of [-1,1])part(side*.106,.47,0,.17,.94,.18,legs,side*.33*sin(2*PI*phase))
@@ -264,30 +328,45 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,contr
   const sz=walk.deck!=null?0:(obstacles.ground(x,z+.32)-obstacles.ground(x,z-.32))/.64
   matrix.set(.32,0,0,x,.32*sx,1,.32*sz,y+.022,0,0,.32,z,0,0,0,1)
   shadows.setMatrixAt(shadows.count++,matrix)
-  if(hikers&&hikerCount<hikerLimit&&range<(touchDevice?19:28)&&!w.owner&&!trekking&&!w.child&&
-   (walk.park||hash(seed+17)<.54)){
-   hikerPose.position.set(x,y,z)
-   hikerPose.rotation.y=yaw
-   hikerPose.scale.setScalar(size)
-   hikerPose.updateMatrix()
-   hikers.mesh.setMatrixAt(hikerCount,hikerPose.matrix)
-   hikers.mesh.setColorAt(hikerCount,color.setHex(pick([0xffffff,0xd9c5ee,0xf1dcb4,0xb9cece],12)))
-   hikers.pose(hikerCount,w.idle?'idle':'walk',w.idle?t/5+hash(seed):phase)
-   hikerCount++
-   return
-  }
-  if(closePeople&&!cold&&!w.owner&&!trekking&&range<(touchDevice?54:83)){
-   const type=modelType(w)
-   if(closePeople.draw(w,type,top,legs,face,head,shoe,size,phase,sx,sz)){
-    if(pack&&(walk.park||w.child)&&type!==3){
-     const level=w.child?1.24+bob:(type<4?1.19:1.28)/size**.6+bob
-     const fabric=pick([0x2d4d60,0x774636,0x455541,0x374153],13)
-     part(0,level,-.174,.316,.43,.184,fabric,-.074)
-     part(0,level-.073,-.253,.254,.185,.076,0x26323b)
-     part(0,level+.109,-.25,.252,.032,.03,0xd1aa78)
-     for(const side of [-1,1])part(side*.114,level+.17,-.075,.051,.065,.19,fabric)
+  if(cast?.count){
+   const type=modelType(w),kid=w.child&&cast.kid(type<4)
+   const number=kid||personFor(w,type)
+   const covered=rain>.3&&!cold&&!w.owner&&!w.child&&hash(seed+23)<.84
+   const clip=covered?'umbrella':w.owner?'lead':w.child?'kidWalk':trekking?'trek':'walk'
+   const rest=covered?'umbrellaIdle':w.owner?'leadIdle':w.child?'kidIdle':hash(seed+19)<.5?'look':'idle',pace=w.pace??1
+   const asset=cast.models.get(number)?.asset
+   if(asset){
+    const height=w.child?1.74*size/(kid?1:1.2):1.77*(.6+.42*size)*(type<4?.95:1),scale=height/asset.height
+    const step=w.steps/(asset.stride*scale)+hash(seed+6)
+    const coat=type===4||w.child&&hash(seed+14)<.4||!w.child&&hash(seed+14)<.45?0xffffff:top
+    if(cast.draw(w,number,clip,step,{scale,range,color:coat,sx,sz,other:rest,otherPhase:t/7+hash(seed),weight:1-pace})){
+     const ratio=scale/size,h=asset.info.rest[5][1]*ratio,b=asset.info.rest[3][1]*ratio
+     if(cold){
+      const k=ratio*(w.child&&!kid?1.2:1)
+      part(0,h+.122*k,-.004,.222*k,.17*k,.262*k,top);part(0,h+.205*k,-.02*k,.058*k,.058*k,.058*k,legs)
+      part(0,h-.055*k,.0,.24*k,.1*k,.25*k,legs,-.1)
+     }
+     if(pack&&!w.owner&&(walk.park||w.child)){
+      const fabric=pick([0x2d4d60,0x774636,0x455541,0x374153],13)
+      part(0,b+.03,-(kid?.16:.2)*ratio,.316,.43,.184,fabric,-.05)
+      part(0,b-.05,-(kid?.23:.285)*ratio,.254,.185,.076,0x26323b)
+      for(const side of [-1,1])part(side*.114,b+.17,-.06,.051,.09,.24,fabric)
+     }
+     if(clip==='trek')for(const [side,joint] of [[1,9],[-1,13]]){
+      // The pole leans back from the hand and touches the path behind.
+      const [r,h,f]=jointAt(asset,clip,step,joint).map(v=>v*ratio),lift=max(0,f-.1)*.35,back=.42
+      part(r+side*.02,(h+lift)/2,f+.09-back/2,.022,hypot(h-lift,back),.022,0x303b42,Math.atan2(back,h-lift))
+     }
+     if(covered){
+      const [r,h,f]=jointAt(asset,clip,step,9).map(v=>v*scale),lean=.1
+      // Tilt the canopy slightly forward, over the head.
+      matrix.set(dz,dx*lean,dx,x+dz*r+dx*f,0,1,-lean,y+h-.02,-dx,dz*lean,dz,z-dx*r+dz*f,0,0,0,1)
+      const i=umbrellas.count++
+      umbrellas.setMatrixAt(i,matrix);umbrellas.setColorAt(i,color.setHex(pick(coats,24)))
+     }
+     if(w.owner)leash(w,part,t,step*1.33/1.22,asset.hold.map(v=>v*ratio),dx,dz,size,sx,sz)
+     return
     }
-    return
    }
   }
   const close=range<53
@@ -335,11 +414,7 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,contr
    part(arm,(handH+elbowH)/2,(handF+elbowF)/2,.115,.334,.128,top,low)
    part(arm,handH-.036,handF,.09,.13,.103,cold?legs:face,low)
    if(holding){
-    const ground=(r,f)=>walk.deck!=null?0:(obstacles.ground(x+size*(dz*r+dx*f),z+size*(-dx*r+dz*f))-y)/size
-    const safe=(r,f)=>Number.isFinite(passable(w,x+size*(dz*r+dx*f),z+size*(-dx*r+dz*f)))
-    const {r,f}=companion(part,t,phase,seed,[arm,handH-.036,handF],ground,walk.width,safe)
-    matrix.set(.23,0,0,x+size*(dz*r+dx*f),.23*sx,1,.23*sz,y+size*ground(r,f)+.022,0,0,.23,z+size*(-dx*r+dz*f),0,0,0,1)
-    shadows.setMatrixAt(shadows.count++,matrix)
+    leash(w,part,t,phase,[arm,handH-.036,handF],dx,dz,size,sx,sz)
    }
    if(trekking){
     // The pole is planted during the rearward arm stroke. Let its tip
@@ -368,7 +443,9 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,contr
   if(this.enabled&&nearby){
    camera.updateMatrixWorld()
    clip.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
-   const daylight=clamp(min(hour-5,23-hour)/2,.09,1)
+   rain=this.rain
+   // Bad weather empties the streets.
+   const daylight=clamp(min(hour-5,23-hour)/2,.09,1)*(1-.35*min(1,rain*1.5))*(1-.4*min(1,this.gale))
    for(const [i,{x,z,top,yaw}] of benches.entries()){
     const seed=5931+i*113
     if(hash(seed+11)>daylight*benchDensity[i]||(eye.x-x)**2+(eye.z-z)**2>138**2)continue
@@ -467,28 +544,33 @@ export function pedestrians(scene,map,obstacles,touchDevice=false,entrance,contr
    }
   }
   spacing.update(t,people,player,passable,vehicle)
+  gait.begin(t)
   const hit=collide(t,driver,people,cry,this.enabled)
   for(const w of people){
    if(!w.available)continue
+   if(!w.seated){
+    const g=gait.follow(w.motionId,w.x,w.z,w.yaw,w.idle?0:w.speed)
+    w.yaw=g.yaw;w.pace=g.pace;w.steps=g.steps
+   }
    p.set(w.x,w.y+(w.seated?.75:.86),w.z)
    w.range=p.distanceTo(eye)
    if(onScreen(w.range))visible.push(w)
    contacts.observe(w,w.key,modelType(w)<4)
   }
-  if(closePeople||visible.length>limit)visible.sort((a,b)=>a.range-b.range)
-  bodies.count=shadows.count=hikerCount=0
+  if(cast||visible.length>limit)visible.sort((a,b)=>a.range-b.range)
+  bodies.count=shadows.count=umbrellas.count=0
   for(let i=0;i<min(limit,visible.length);i++)draw(visible[i],t,cold)
-  for(const mesh of [bodies,shadows]){
+  if(cast?.count&&this.guests.length)host(this.guests,t,eye)
+  for(const mesh of [bodies,shadows,umbrellas]){
    mesh.visible=mesh.count>0
    if(!mesh.visible)continue
    for(const a of [mesh.instanceMatrix,mesh.instanceColor])if(a){
     a.clearUpdateRanges();a.addUpdateRange(0,mesh.count*a.itemSize);a.needsUpdate=true
    }
   }
-  hikers?.finish(hikerCount)
-  this.active=closePeople?.finish()||bodies.visible||hikerCount>0||!!hit
+  this.active=cast?.finish(cold)||bodies.visible||!!hit
  }
- return {update,ready,roads,enabled:true,active:false,
+ return {update,ready,roads,guests:[],close(area){closed=area;cache.clear()},rain:0,gale:0,enabled:true,active:false,
   blocked(x,z,feet,from){return this.enabled&&contacts.blocked(x,z,feet,from)},
   speaker:contacts.speak}
 }

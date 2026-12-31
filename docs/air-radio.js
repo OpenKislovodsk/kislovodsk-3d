@@ -1,4 +1,4 @@
-import {language,t} from './language.js?v=11'
+import {language,t} from './language.js?v=21323'
 
 const clearance={
  ru:{vector:'Су-27, полоса {0} свободна. Выходите на посадочный курс.',final:'Су-27, посадку на полосу {0} разрешаю.',around:'Су-27, уход на второй круг. Набирайте высоту.',takeoff:'Су-27, взлёт с полосы {0} разрешаю.'},

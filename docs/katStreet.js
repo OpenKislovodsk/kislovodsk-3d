@@ -1,4 +1,5 @@
 // Katykhina is indexed west to east. Other approaches use increasing z.
+import {roadSign} from './road-signs.js?v=1'
 const {PI,sin,cos,hypot,atan2}=Math
 function site(r,id,n,d){
  const a=r[id][2],j=id===454||id===375?0:1
@@ -99,29 +100,15 @@ export function katStreet(art,height,r,p,b,lamps=[]){
   for(const x of [-1.33,1.33])f.box(x,.21,-.31,.12,.56,.45,dark)
   for(let j=0;j<4;j++)f.box(0,.51,-.59+j*.14,3.72,.077,.127,'#977451')
   const s=sign(n+2.6,Math.sign(d)*3.81)
-  s.box(0,2.47,0,.64,.91,.074,blue)
-  s.box(0,2.55,.05,.54,.57,.04,ivory)
-  s.box(0,2.57,.09,.43,.21,.05,dark)
-  for(let k=-1;k<=1;k++)s.box(k*.132,2.61,.125,.097,.084,.04,ivory)
-  for(const u of [-.12,.12])s.part('orb',u,2.47,.1,.086,.086,.066,dark)
+  roadSign(s,'bus',2.47,.05,.92)
  }
  for(const n of [-1433,-1148]){
   const f=sign(n,-3.92)
-  f.box(0,2.59,0,.83,.83,.073,ivory,0,PI/4)
-  f.box(0,2.59,.052,.68,.68,.05,'#ddaa21',0,PI/4)
+  roadSign(f,'priority',2.59,.05,1.1)
  }
  const warning=sign(-1177,-4.07)
- for(const [d,c,z] of [[.79,'#b13328',0],[.62,ivory,.048]])warning.part('cyl',0,2.04,z,d,.061,d,c,0,0,0,PI/2)
- warning.sign(0,2.04,.098,.46,.31,'40',dark,ivory)
- for(let i=0;i<20;i++){
-  warning.box(0,3.43-i*.04,.02,.054+i*.047,.043,.065,'#b62725')
-  if(i>=4&&i<18)warning.box(0,3.43-i*.04,.063,.05+(i-4)*.047,.043,.037,ivory)
- }
- for(const x of [-.1,.1]){
-  warning.part('orb',x,3,.1,.085,.085,.055,dark)
-  warning.rod(x,2.96,.108,x-.06,2.84,.108,.053,dark)
-  for(const s of [-1,1])warning.rod(x-.06,2.84,.1,x-.06+s*.09,2.76,.1,.032,dark)
- }
+ roadSign(warning,'limit40',2.04,.05,.8)
+ roadSign(warning,'children',3.05,.05,.95)
  const kiosk=place(454,-1430,-6.78)
  kiosk.box(0,.51,0,3.41,1.44,2.12,ivory)
  kiosk.box(0,1.64,0,3.36,.94,2.11,'#53696c')

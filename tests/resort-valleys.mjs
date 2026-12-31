@@ -1,3 +1,4 @@
+import {roundRibbon} from '../docs/road-bends.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
@@ -175,12 +176,13 @@ test('The high ridge uses a shared, bounded midpoint on both sides of each split
 test('The two outer banks of the Teberda and Dombay rivers meet the sloping valley floor',()=>{
  const group=new Group()
  let corrected=0
- for(const [name,width,line] of resortWater){
+ for(const [name,width,survey] of resortWater){
+  const line=roundRibbon(survey,width,{reach:40,drift:.55})
   if(!['Теберда','Аманауз','Домбай-Ульген','Алибек'].includes(name))continue
-  resortRiver(group,resort,name,width,line)
+  resortRiver(group,resort,name,width,survey)
   const {geometry}=group.children.at(-1)
   const p=geometry.attributes.position
-  assert.ok(p.count>=line.length*5&&p.count<line.length*10)
+  assert.ok(p.count>=line.length*5&&p.count<survey.length*30)
   assert.equal(geometry.index.count,(p.count/5-1)*24)
   let source=0
   for(let i=0;i<p.count/5;i++){

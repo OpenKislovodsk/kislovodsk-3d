@@ -1,4 +1,5 @@
 // Озёрная. Пропорции мансард и ритм лоджий приближённые.
+import {roadSign} from './road-signs.js?v=1'
 export function lakeEast(art,height,r,p,b){
  const {atan2,hypot,PI}=Math
  const brick='#ac513f',sand='#ecd3ad',black='#24282c',glass='#4c626c',white='#f5efe2'
@@ -88,21 +89,10 @@ export function lakeEast(art,height,r,p,b){
  }
  const yieldSign=at(-1076,-1258.6,PI/2+.22)
  yieldSign.cyl(0,1.45,0,.075,3.3,'#868786')
- for(const [s,z,c] of [[.51,0,'#be342c'],[.37,.06,white]]){
-  for(let i=0;i<14;i++){
-   const w=s*(i+1)/14
-   yieldSign.box(0,2.74+(i-9)*s*1.73/14,z,w*2,s*1.73/14,.058,c)
-  }
- }
- for(const [s,z,c] of [[.5,.038,'#be342c'],[.36,.09,white]]){
-  const top=2.74+s*.55,point=2.74-s*1.12
-  yieldSign.rod(-s,top,z,s,top,z,.055,c)
-  for(const d of [-1,1])yieldSign.rod(s*d,top,z,0,point,z,.055,c)
- }
+ roadSign(yieldSign,'yield',2.6,.05,1.12)
  const island=at(-1075,-1269.3,.59)
  island.cyl(0,1.46,0,.08,3.18,'#777a76')
- island.box(0,2.74,0,.7,.7,.07,white,0,PI/4)
- island.box(0,2.74,.05,.55,.55,.04,'#f5bd26',0,PI/4)
+ roadSign(island,'priority',2.74,.05,1)
  island.cyl(-2,3.7,0,.18,8,'#7a7d7b')
  island.rod(-2,7.64,0,-2,8.22,2.37,.1,'#7a7d7b')
  island.box(-2,8.18,2.46,.41,.15,.88,'#eee6cc',0,0,1)

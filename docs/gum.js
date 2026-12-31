@@ -1,8 +1,9 @@
+import {flowing} from './water-surface.js?v=21323'
 import {relief} from './ranges.js?v=21200'
 import {gumStreams} from './gum-water.js?v=1'
 import * as T from './three.module.min.js'
 import {gumLine,gumBridges,lookout,villages,parkingLoop} from './gum-road.js?v=2'
-import {roadMesh,mountainTerrain} from './jilyTerrain.js?v=2129'
+import {roadMesh,mountainTerrain} from './jilyTerrain.js?v=21323'
 
 export function gumTerrain(bytes){
  return mountainTerrain(bytes,{x0:-46800,z0:-9000,step:.625,right:-12000,bottom:18000})
@@ -116,8 +117,8 @@ export function buildGum(scene,art,terrain,height){
    line.push([x,z,880+y+.22])
   }
   const w=width/2
-  const river=roadMesh(line,[[-w-.6,-.38],[-w,.02],[0,.14],[w,.02],[w+.6,-.38]],
-   ['#82795e','#56878a','#749fa5','#56878a','#82795e'])
+  const offsets=[[-w-.6,-.38],[-w,.02],[0,.14],[w,.02],[w+.6,-.38]]
+  const river=flowing(roadMesh(line,offsets,['#82795e','#56878a','#749fa5','#56878a','#82795e']),offsets)
   river.name=name||'Горный ручей'
   road.add(river)
  }

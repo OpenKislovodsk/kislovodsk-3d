@@ -1,4 +1,4 @@
-import {crossing} from './liebknecht.js?v=3'
+import {crossing} from './liebknecht.js?v=21320'
 // Origin at the driveway to City Hall. u runs north on Pobedy,
 // v is the distance west from its centre line towards the parking lot.
 const angle=Math.atan2(-99,25),c=Math.cos(angle),s=Math.sin(angle)

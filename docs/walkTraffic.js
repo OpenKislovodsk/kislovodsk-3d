@@ -1,4 +1,4 @@
-import {t as translate} from './language.js?v=2'
+import {t as translate} from './language.js?v=21323'
 export const walkerRadius=.33
 
 export function meetsVehicle(x,z,{x:u,z:v,dx,dz,half,w},radius=walkerRadius){

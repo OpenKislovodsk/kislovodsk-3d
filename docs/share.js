@@ -1,4 +1,4 @@
-import {t} from './language.js?v=2'
+import {t} from './language.js?v=21323'
 let timer
 export async function copyView(button,url){
  const note=document.getElementById('copyNote')||document.createElement('div')

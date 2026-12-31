@@ -1,3 +1,4 @@
+import {roadSign} from './road-signs.js?v=1'
 const {PI,sin,cos,hypot,atan2}=Math
 function site(r,id,n,d){
  const a=r[id][2],j=id===2731||id===1391||id===438||id===171?0:1
@@ -90,19 +91,14 @@ export function ermStreet(art,height,r,p,b,lamps=[]){
  }
  const stop=place(171,-532,3.55).frame(0,0,0,PI/2)
  stop.cyl(0,1.42,0,.08,3.45,steel)
- for(const [d,c,z] of [[.76,'#b33324',0],[.63,blue,.045]])stop.part('cyl',0,2.72,z,d,.06,d,c,0,0,0,PI/2)
- for(const a of [-1,1])stop.box(0,2.72,.09,.68,.063,.042,'#c72c22',0,a*PI/4)
+ roadSign(stop,'noStopping',2.72,.05,.79)
  stop.box(0,2,0,.32,.61,.06,ivory)
  stop.rod(0,1.76,.05,0,2.24,.05,.034,dark)
  for(const j of [-1,1])for(const i of [-1,1])stop.rod(0,2+j*.24,.05,i*.08,2+j*.14,.05,.032,dark)
  const hump=place(1641,1019,3.3).frame(0,0,0,PI/2)
  hump.cyl(0,1.55,0,.076,3.8,steel)
- hump.box(0,2.96,0,.93,.93,.07,'#cce239')
- hump.box(0,2.96,.05,.77,.77,.048,blue)
- for(let i=0;i<16;i++)hump.box(0,3.22-.035*i,.09,.04+i*.041,.041,.045,ivory)
- hump.part('orb',0,2.75,.12,.43,.18,.056,dark)
- for(const [d,c,z] of [[.76,'#b33324',0],[.62,ivory,.045]])hump.part('cyl',0,2.04,z,d,.06,d,c,0,0,0,PI/2)
- hump.sign(0,2.04,.098,.46,.31,'20',dark,ivory)
+ roadSign(hump,'humpInfo',2.96,.05,.93)
+ roadSign(hump,'limit20',2.04,.05,.78)
  const bays=ermBays(r)
  function tree(id,n,d,poplar=false){
   const [x,z,t]=site(r,id,n,d)

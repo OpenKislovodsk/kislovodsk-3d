@@ -55,9 +55,16 @@ function corner(o){
   p.box(0,4.9,.15,.86,.34,.86,pale)
   p.box(0,4.35,.1,.6,.9,.6,plum)
   for(let i=0;i<3;i++)p.box(0,10.45+i*.2,.15,.74+i*.16,.2,.74+i*.16,i%2?plum:pale)
-  if(!lamp)return
-  p.box(0,11.4,.15,.34,.42,.34,ivory,0,0,2)
-  p.part('pyr',0,11.72,.15,.5,.24,.5,dark)
+  p.box(0,11.13,.15,1.02,.16,1.02,pale)
+  if(!lamp){
+   // Stone urn over the piers without a lantern.
+   p.part('cup',0,11.62,.15,.62,.7,.62,pale);p.cyl(0,11.26,.15,.3,.16,pale)
+   p.part('orb',0,11.98,.15,.42,.26,.42,plum);p.part('pyr',0,12.2,.15,.16,.3,.16,pale)
+   return
+  }
+  p.box(0,11.6,.15,.3,.62,.3,ivory,0,0,2)
+  p.part('pyr',0,12.02,.15,.5,.26,.5,dark)
+  for(const s of [-1,1])for(const q of [-1,1])p.box(s*.17,11.6,.15+q*.17,.035,.66,.035,dark)
  }
  const bay=(p,flowers)=>{
   pane(p.frame(0,1.95,-.5),2.1,3.5)
@@ -74,10 +81,22 @@ function corner(o){
    p.part('orb',i*.2,6.08,.4,.26,.24,.26,['#c44c78','#f0e3cf','#6c8a44'][(i+6)%3])
   }
  }
- for(let i=0;i<3;i++)bay(o.frame(-4.3+i*2.75,0,0),i===2)
+ for(let i=0;i<3;i++)bay(o.frame(-4.3+i*2.75,0,0),true)
  for(let i=0;i<4;i++)pier(o.frame(-5.68+i*2.75,0,0),i>1)
- for(let i=0;i<4;i++)bay(o.frame(6.5,0,-6.4-i*2.75,-PI/2),i===0)
+ for(let i=0;i<4;i++)bay(o.frame(6.5,0,-6.4-i*2.75,-PI/2),true)
  for(let i=0;i<5;i++)pier(o.frame(6.5,0,-5.02-i*2.75,-PI/2),i<2)
+ // Балясины аттика между столбами и межэтажный пояс из лежащего кирпича.
+ for(let i=0;i<3;i++)for(let j=-3;j<=3;j++){
+  o.part('cup',-4.3+i*2.75+j*.3,10.05,.24,.2,.9,.2,pale)
+  o.frame(6.5,0,-6.4-i*2.75,-PI/2).part('cup',j*.3,10.05,.24,.2,.9,.2,pale)
+ }
+ for(let j=0;j<8;j++)for(const [x,w] of [[-5.68,.3],[-2.93,.3],[-.18,.3]])o.box(x+1.375,5.2+j*.42,.02,2.3,.03,.05,'#b97f3d')
+ // Дворовые стены: окна обоих этажей вместо глухой плоскости.
+ for(const q of [o.frame(-6.5,0,-8,PI/2),o.frame(0,0,-16,PI)])for(let i=0;i<4;i++){
+  const x=-4.8+i*3.2
+  pane(q.frame(x,2.2,.05),1.5,2.1);pane(q.frame(x,6.6,.05),1.5,2.3,'#efe6d6')
+  q.box(x,8,.08,2,.2,.2,pale)
+ }
  // Круглое окно на скруглении.
  const round=o.frame(2.5,0,-4,-PI/4).frame(0,0,3.93)
  round.part('cyl',0,6.75,.02,2.9,.22,2.9,pale,0,0,0,PI/2)
@@ -97,6 +116,9 @@ function corner(o){
 }
 function orchid(o){
  shell(o,27.5,14,9.13,sand)
+ const rear=o.frame(0,0,-14,PI)
+ for(let i=0;i<7;i++)for(const y of [2.4,6.5])pane(rear.frame((i-3)*3.75,y,.05),1.6,y<3?1.5:2.3,y<3?dark:'#efe6d6')
+ rear.box(0,4.6,.06,27.4,.22,.2,stone);for(const x of [-13.2,13.2])rear.cyl(x,4.5,.18,.14,9,'#7b6a58')
  for(let j=-2;j<=2;j++){
   const x=j*5.25
   pane(o.frame(x,2,-.01),4.31,3.68)
