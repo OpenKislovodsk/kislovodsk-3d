@@ -5,7 +5,7 @@
 <link rel="icon" href="favicon-96.png?v=275" type="image/png" sizes="96x96">
 <link rel="icon" href="elbrus.svg?v=275" type="image/svg+xml" sizes="any">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=275" sizes="180x180">
-<link rel="stylesheet" href="style.css?v=350"><link rel="stylesheet" href="scene.css?v=21300">
+<link rel="stylesheet" href="style.css?v=350"><link rel="stylesheet" href="scene.css?v=21325">
 <script>performance.setResourceTimingBufferSize?.(1600)</script>
 <body>
 
@@ -18,7 +18,7 @@
   <text class="neon" y="146" textLength="1200" lengthAdjust="spacingAndGlyphs" aria-hidden="true"><tspan>К</tspan><tspan>И</tspan><tspan>С</tspan><tspan>Л</tspan><tspan>О</tspan><tspan>В</tspan><tspan>О</tspan><tspan>Д</tspan><tspan>С</tspan><tspan>К</tspan></text>
  </svg>
  <div class="loadFoot">
-  <div class="loadMeta"><small>v2.13.0 · 30.12.2026</small><span id="loadCount" role="progressbar" aria-label="Загрузка" aria-valuenow="0"><i></i><i></i><i>0</i>%</span></div>
+  <div class="loadMeta"><small>v2.14.0 · 31.12.2026</small><span id="loadCount" role="progressbar" aria-label="Загрузка" aria-valuenow="0"><i></i><i></i><i>0</i>%</span></div>
   <div class="loadSteps">СНИМКИ · РЕЛЬЕФ · КАРТА · ЗДАНИЯ · ДОРОГИ · МОДЕЛИ · ТЕКСТУРЫ · ОСВЕЩЕНИЕ · ПЕРВЫЙ КАДР</div>
  </div>
  <div id="status" role="status" hidden></div>
@@ -41,6 +41,20 @@
  <button data-season="summer" data-icon="tree-line" aria-pressed="true">Лето</button>
  <button data-season="fall" data-icon="leaf-line">Осень</button>
  <button data-season="winter" data-icon="snowy-line">Зима</button>
+</div>
+<div id="weather" role="group" aria-label="Погода">
+ <button data-weather="clear" data-icon="sun-line" aria-pressed="true">Ясно</button>
+ <button data-weather="wet" data-cold="0" data-icon="rain">Дождь</button>
+ <button data-weather="wet" data-cold="1" data-icon="snowy-line" hidden>Снег</button>
+ <button data-weather="storm" data-cold="0" data-icon="thunder">Гроза</button>
+ <button data-weather="storm" data-cold="1" data-icon="blizzard" hidden>Метель</button>
+ <button data-weather="fog" data-icon="fog">Туман</button>
+</div>
+<div id="cityEvent" role="group" aria-label="События в городе">
+ <button data-event="newyear" data-icon="spruce" aria-pressed="false">Новый год</button>
+ <button data-event="cityday" data-icon="bunting" aria-pressed="false">День города</button>
+ <button data-event="concert" data-icon="guitar" aria-pressed="false">Концерт</button>
+ <button data-event="salute" data-icon="salute" aria-pressed="false">Салют</button>
 </div></div>
 <section id="traffic" hidden>
 <label class="density" for="flow">Плотность трафика <b id="amount">100%</b></label>
@@ -115,6 +129,11 @@
     <circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="18" r="2.5"/>
    </svg>
   </button>
+  <button id="walksButton" aria-label="Прогулки с проводником" aria-controls="walkMenu" aria-expanded="false">
+   <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <circle cx="10" cy="4" r="2"/><path d="m10 8-1 6 3 3 1 5M9 14l-2 4-3 4M10 8l-4 2-1 4M10 8l3 4 3 1M18 11v11"/>
+   </svg>
+  </button>
   </div>
   <button id="mode" aria-label="2D"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 5 15 12 12 19 9 12Z"/><path fill="currentColor" d="M12 5 15 12H9Z"/></svg><span aria-hidden="true">2D</span></button>
   <button id="placesMenu" class="menuToggle" data-icon="mapFold" aria-expanded="false" aria-controls="placeTools" aria-label="Места"><i aria-hidden="true"></i></button>
@@ -136,6 +155,7 @@
 </svg>
 </button>
   <button id="guideButton" data-icon="book" aria-label="Справочник" aria-controls="placeGuide" aria-pressed="false"></button>
+  <button id="daysButton" aria-label="Подборки на день" aria-controls="dayMenu" aria-expanded="false"></button>
   <button id="tagsMenu" data-icon="pin" data-pref="tags" aria-controls="preferences" aria-expanded="false" aria-label="Метки"></button>
   </div>
   <button id="gyro" hidden aria-label="Гироскоп" aria-pressed="false"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><path d="M10.4 21.9a10 10 0 0 0 9.94-15.42M13.5 2.1a10 10 0 0 0-9.84 15.42"/></svg></button>
@@ -334,6 +354,16 @@
 <section id="tourPlayer" hidden>
  <output></output><input type="range" step="any"><div></div>
 </section>
+<section id="walkMenu" class="mapDrawer" hidden>
+ <header><strong></strong><button type="button">×</button></header><div></div>
+</section>
+<section id="dayMenu" class="mapDrawer" hidden>
+ <header><strong></strong><button type="button">×</button></header><div></div>
+</section>
+<section id="dayBar" hidden></section>
+<section id="walkPlayer" hidden>
+ <output><strong></strong><p></p></output><input type="range" step="any"><div></div>
+</section>
 <div id="mountainStops" role="group" aria-label="Горная дорога" hidden>
  <div id="gorgeLaunch" hidden>
   <button type="button" data-launch="paraglider">Параплан</button>
@@ -422,14 +452,15 @@
 <div id="airportDrive" hidden><strong></strong><button type="button"></button><button type="button">Выйти из машины</button></div>
 <div id="rideNotice" role="status" hidden></div><div id="walkWarning" role="status" hidden>Машина ждёт. Освободи проезд.</div>
 <div id="pedestrianLine" role="status" hidden></div>
-<div id="vehicleHint" role="status" hidden><strong></strong><span></span></div><div id="objectHint" aria-hidden="true" hidden></div><footer><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></footer>
+<button id="roomDoor" type="button" hidden></button><div id="vehicleHint" role="status" hidden><strong></strong><span></span></div><div id="objectHint" aria-hidden="true" hidden></div><footer><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></footer>
 <dialog id="mapHelp" aria-labelledby="helpTitle">
  <div class="helpHead"><h2 id="helpTitle">О проекте</h2><button id="close" data-icon="x" aria-label="Закрыть"></button></div>
  <div class="helpBody">
  <p>На карте Кисловодска можно найти санатории, гостиницы, улицы и достопримечательности. Пройдите от Нарзанной галереи до Колоннады или посмотрите на Курортный бульвар с высоты.</p>
  <p>В разделе «Метки» доступны пять терренкуров и туристическая тропа национального парка «Кисловодский». Выберите маршрут, чтобы увидеть его на карте и узнать длину.</p>
  <p><a id="surveyLink" target="_blank" rel="noopener" href="survey.html">Журнал сверки улиц</a></p>
- <p>За рулём удерживайте W или ↑ для разгона. Отпустите газ для движения накатом. S или ↓ тормозит, затем включает задний ход. Назад можно разогнаться до трети максимальной скорости. A/D или ←/→ поворачивают руль.</p>
+ <p>В поездке и полёте поворачивайте камеру мышью с зажатой кнопкой или пальцем. Выбранный ракурс сохраняется при движении. Дважды щёлкните по сцене, чтобы вернуть исходный ракурс и масштаб.</p>
+ <p>За рулём удерживайте W или ↑ для разгона. Отпустите газ для движения накатом. S или ↓ тормозит, затем включает задний ход. Назад можно разогнаться до трети максимальной скорости. A/D или ←/→ поворачивают руль. Пробел включает ручной тормоз без заднего хода. Для заноса на скорости зажмите пробел и поворачивайте. Отпустите пробел, чтобы вернуть сцепление.</p>
  <p>Пешком нажмите R для бега и пробел для прыжка. Запрыгните на крышу движущегося автомобиля для поездки по его маршруту.</p>
   <details open>
    <summary>Управление мышью и жестами</summary>
@@ -443,7 +474,7 @@
    <summary>Управление в полёте</summary>
    <p><strong>Птицы и драконы.</strong> Q и E поворачивают, A и D смещают вбок. S или ↓ тормозит до зависания, затем включает медленный полёт назад. W возобновляет полёт. Для бочки со снижением на драконе поднимитесь минимум на 11 м и быстро нажмите дважды A или D. R — взлёт, F — посадка на землю или крышу. На земле W/S — шаг вперёд и назад, A/D — поворот.</p>
    <p><strong>DeLorean DMC-12.</strong> У КПП нажмите W для разгона и R для взлёта. У гаража дождитесь открытия дверей и нажмите W или ↑ для первого взлёта. Удерживайте F до посадки. Колёса развернутся сами. Для повторного взлёта удерживайте R. Вперёд и назад — W/S, поворот — A/D, скорость в полёте — Z/X. На земле до 200 км/ч, в полёте до 1000 км/ч. Колесо мыши переводит камеру в салон и обратно.</p>
-   <p>Нажмите кнопку с вертолётом и выберите «Квадрокоптер», «Вертолёт Ка-62» или «Самолёт». Для поворота нажмите ← или →. Чтобы осмотреться, ведите мышью с зажатой кнопкой или пальцем. Отпустите, и взгляд плавно вернётся вперёд. Колесо меняет масштаб. Приблизьте камеру колесом до упора, чтобы попасть в кабину. Нажмите на высотомер, чтобы переключаться между высотой над уровнем моря и над землёй.</p>
+   <p>Нажмите кнопку с вертолётом и выберите «Квадрокоптер», «Вертолёт Ка-62» или «Самолёт». Для поворота нажмите ← или →. Колесо меняет масштаб. Приблизьте камеру колесом до упора, чтобы попасть в кабину. Нажмите на высотомер, чтобы переключаться между высотой над уровнем моря и над землёй.</p>
    <dl>
     <dt>W / S или ↑ / ↓</dt><dd>Су-27 — W опускает нос, S поднимает. Удерживайте S для петли. Тяга регулируется ползунком или Z и X. Квадрокоптер и вертолёт — вперёд и назад.</dd>
     <dt>A / D или ← / →</dt><dd>Поворот вертолёта и самолёта. На квадрокоптере — боковое движение.</dd>
@@ -461,7 +492,7 @@
    <p>Откройте «Места» и выберите «Достопримечательности» для поиска или «Справочник» для описаний. Перетащите панель за заголовок.</p>
    <p><strong>Достопримечательности.</strong> Введите название, улицу или номер из списка. Выберите место для перелёта. Очистите поиск, чтобы вернуться к списку. Прокручивайте список колесом мыши или листайте стрелками внизу. Кнопка «Сбросить» снимает выделение.</p>
    <p><strong>Метки.</strong> Откройте «Места» → «Метки» и включите нужные категории. Выберите один или несколько терренкуров. Цвета на дорожках совпадают с отметками у переключателей. Нажмите на метку для перехода к месту, на здание — чтобы увидеть название.</p>
-   <p><strong>Левая панель.</strong> В разделе «Время» выберите время суток, сезон и плотность движения. При 0% машины исчезнут. В разделе «Город» можно менять цвета, видимость слоёв, качество текстур и дальность обзора. В полёте справа внизу показана частота кадров (FPS). Сравнивайте её во время движения.</p><p><strong>Управление.</strong> В настройках выберите язык, поменяйте кнопки мыши местами, измените скорость полёта и силу наклона камеры. При 0% наклон отключается. Когда Земля целиком в кадре, её можно вращать левой кнопкой мыши. При снижении камера вернётся к Кисловодску. Инверсия меняет направление поворота и наклона по каждой оси отдельно.</p>
+   <p><strong>Левая панель.</strong> В разделе «Время» выберите время суток, сезон, погоду и плотность движения. При 0% машины исчезнут. В разделе «Город» можно менять цвета, видимость слоёв, качество текстур и дальность обзора. В полёте справа внизу показана частота кадров (FPS). Сравнивайте её во время движения.</p><p><strong>Управление.</strong> В настройках выберите язык, поменяйте кнопки мыши местами, измените скорость полёта и силу наклона камеры. При 0% наклон отключается. Когда Земля целиком в кадре, её можно вращать левой кнопкой мыши. При снижении камера вернётся к Кисловодску. Инверсия меняет направление поворота и наклона по каждой оси отдельно.</p>
   </details>
   <details>
    <summary>Навигация, демонстрация и ссылки</summary>
@@ -473,7 +504,7 @@
    <summary>Техническая информация</summary>
    <p><strong>Здания.</strong> В дополнение к OpenStreetMap нанесены 1 564 контура по спутниковым снимкам Microsoft. Для части малоэтажных домов этажность оценена по данным GlobalBuildingAtlas. Если этажность известна, использованы данные карты. Контуры, крыши и фасады приближённые.</p>
    <p><strong>Цвета.</strong> В режиме «Реальные цвета» рельеф показан с сезонной коррекцией. Для 2 625 крыш исходной карты и части новых зданий цвет оценён по снимку Sentinel-2 от 22 октября 2025 года с разрешением 10 м. Для остальных типовых зданий использована палитра района. Крыши «Плазы» смоделированы по фотографиям. В схематическом режиме цвет крыши обозначает тип здания.</p>
-   <p><strong>Свет и движение.</strong> Нажмите [ или ] (Х или Ъ), чтобы перевести время на час назад или вперёд. Положение Солнца и Луны, фаза Луны и направление теней рассчитаны для Кисловодска на 15 января, апреля, июля или октября текущего года. Луна видна, когда она над горизонтом. Облака, трафик, озеленение и цвета улиц и фасадов условны.</p>
+   <p><strong>Свет и движение.</strong> При обычном запуске карта показывает местное время и сезон Кисловодска. Клавиша [ (Х) переводит время на час назад, ] (Ъ) — на час вперёд. Солнце, Луна и тени зависят от даты. При ручном выборе сезона карта берёт 15 января, апреля, июля или октября. Погоду можно выбрать отдельно.</p>
    <p>Данные для скачивания · <a href="city.json?v=13" download>Основа 3D</a> · <a href="building-coverage.json?v=1" download>Дополнительные контуры</a> · <a href="building-heights.json?v=1" download>Оценки этажности</a> · <a href="roofs.json" download>Цвета крыш</a></p>
   </details>
   <details>
@@ -487,7 +518,7 @@
   </details>
  </div>
  <div class="helpContact"><a target="_blank" rel="noopener noreferrer" href="https://github.com/OpenKislovodsk/kislovodsk-3d">Проект на GitHub</a></div>
-</dialog><script src="icons.js?v=284"></script><script type="module" src="scene.js?v=21301"></script></body></html>
+</dialog><script src="icons.js?v=21323"></script><script type="module" src="scene.js?v=21402"></script></body></html>
 
 
 

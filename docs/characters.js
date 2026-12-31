@@ -1,4 +1,5 @@
 import * as T from './three.module.min.js'
+import {loadPerson} from './people-models.js?v=21323'
 
 // The source rigs are sampled offline. Each row of this texture contains
 // the joint matrices of one pose, shared by every instance of that species.
@@ -29,7 +30,11 @@ export function decodeCharacter(data){
 }
 
 const assets=new Map()
-export function loadCharacter(name){
+// Tourists with a rucksack. Pass a number to vary the person.
+const tourists=[7,1,8,4,11]
+export const loadTourists=()=>Promise.all(tourists.slice(0,3).map((_,i)=>loadCharacter('hiker',i))).then(list=>list.filter(Boolean))
+export function loadCharacter(name,variant=0){
+ if(name==='hiker')return loadPerson(tourists[variant%tourists.length],true)
  if(assets.has(name))return assets.get(name)
  if(typeof DecompressionStream==='undefined')return Promise.resolve(null)
  const url=file=>new URL('./characters/'+file+'?v=2',import.meta.url)
@@ -77,18 +82,55 @@ mat4 poseAt(vec4 clip){
 }
 `
 
-export function character(asset,count=1){
+// Clothes can be recoloured per instance. White keeps the original texture.
+// In winter bare arms get sleeves and the top becomes a padded jacket.
+const clothing={
+ vertex:`
+attribute float dress;
+uniform float winter;
+varying vec4 vDress;
+`,
+ fragment:`
+uniform float winter;
+uniform float topLight;
+uniform vec3 topColor;
+varying vec4 vDress;
+`,
+ colour:`
+#ifdef USE_COLOR
+ vec3 wear=vColor.rgb;
+#else
+ vec3 wear=vec3(1.);
+#endif
+ float dyed=step(wear.r+wear.g+wear.b,2.97);
+ float shade=clamp(dot(diffuseColor.rgb,vec3(.3,.59,.11))/topLight,.45,1.45);
+ vec3 coat=mix(topColor,wear,dyed);
+ float top=clamp((1.-diffuseColor.a)*2.,0.,1.);
+ diffuseColor.rgb=mix(diffuseColor.rgb,wear*(.4+.6*shade),top*dyed);
+ diffuseColor.rgb=mix(diffuseColor.rgb,coat*(.82+.18*shade),min(1.,(vDress.x+vDress.z)*1.6)*step(.01,vDress.z)*(1.-top)*winter);
+ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.035,.075,.1),max(0.,vDress.w));
+ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.026,.03,.045)*(.7+.3*shade),min(1.,max(0.,-vDress.w)*1.6)*winter);
+`
+}
+
+export function character(asset,count=1,far=false){
  const geometry=new T.BufferGeometry()
  for(const [name,value] of Object.entries(asset.attributes))geometry.setAttribute(name,value)
- geometry.setIndex(asset.index)
+ geometry.setIndex(far?asset.farIndex:asset.index)
  const gait=new T.InstancedBufferAttribute(new Float32Array(count*4),4)
  const blend=new T.InstancedBufferAttribute(new Float32Array(count*4),4)
  geometry.setAttribute('gait',gait)
  geometry.setAttribute('blendGait',blend)
- const paint=new T.MeshLambertMaterial({map:asset.map,vertexColors:asset.painted,side:T.DoubleSide})
+ const paint=new T.MeshLambertMaterial({map:asset.map,vertexColors:!!asset.painted,side:T.DoubleSide})
  paint.onBeforeCompile=shader=>{
   shader.uniforms.poses={value:asset.poses}
-  shader.vertexShader=skinning+shader.vertexShader
+  if(asset.person){
+   shader.uniforms.winter=asset.winter
+   shader.uniforms.topLight={value:asset.topLight}
+   shader.uniforms.topColor={value:asset.topColor}
+   shader.fragmentShader=clothing.fragment+shader.fragmentShader.replace('#include <color_fragment>',clothing.colour)
+  }
+  shader.vertexShader=(asset.person?clothing.vertex:'')+skinning+shader.vertexShader
    .replace('#include <beginnormal_vertex>',`
     #include <beginnormal_vertex>
     mat4 skin=poseAt(gait);
@@ -97,9 +139,12 @@ export function character(asset,count=1){
    `)
    .replace('#include <begin_vertex>',`
     #include <begin_vertex>
+    ${asset.person?`vDress=vec4(dress==1.,dress==2.,dress==3.,float(dress==4.)-float(dress==5.));
+    transformed+=normal*.02*winter*(vDress.x+vDress.z);`:''}
     transformed=(skin*vec4(position,1.)).xyz;
    `)
  }
+ paint.customProgramCacheKey=()=>asset.person?'person':'character'
  const mesh=new T.InstancedMesh(geometry,paint,count)
  mesh.frustumCulled=false
  mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
@@ -136,7 +181,7 @@ export function hikerModel(asset){
   const target=Math.min(1,Math.abs(travel)/Math.max(.001,dt)*2)
   pace+=(target-pace)*(1-Math.exp(-dt*10))
   const running=T.MathUtils.smoothstep(speed,7.5,11.5)
-  const step=1.47+running*.66
+  const step=asset.stride*(1+running*.62)
   phase+=travel/step
   if(motion&&Math.hypot(motion.x,motion.z)>.001){
    const desired=travel<0?0:Math.atan2(-motion.x,-motion.z)-body.rotation.y

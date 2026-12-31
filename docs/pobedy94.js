@@ -1,4 +1,4 @@
-import {crossing} from './liebknecht.js?v=3'
+import {crossing} from './liebknecht.js?v=21320'
 import {busSign} from './stops45.js?v=2'
 
 // Northing along Pobedy in metres. The source roads share endpoints.

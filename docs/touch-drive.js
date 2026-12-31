@@ -1,4 +1,4 @@
-import {language,t} from './language.js?v=2'
+import {language,t} from './language.js?v=21323'
 
 const captions={
  wheel:['Руль','Steering','方向盘','Direksiyon'],
@@ -12,7 +12,7 @@ const label=key=>captions[key][{ru:0,en:1,zh:2,tr:3}[language]]
 const clamp=(value,low,high)=>Math.max(low,Math.min(high,value))
 
 // Speed is in m/s. A released pedal coasts, and braking always stops at zero.
-import {pedalSpeed} from './accelerator.js?v=21130'
+import {pedalSpeed} from './accelerator.js?v=21402'
 export {pedalSpeed}
 
 export function touchDrive({panel,view,move,start,refresh,horn,cabin}){
@@ -111,7 +111,7 @@ export function touchDrive({panel,view,move,start,refresh,horn,cabin}){
    speed=next
    if(pace){
     const sign=reverse?-1:1
-    move({dt,forward:sign*dt,turn:-steer*dt,right:0,tilt:0,roadSpeed:pace})
+    move({dt,forward:sign*dt,turn:-steer*dt,right:0,tilt:0,roadSpeed:pace,handbrake:braking})
     const after=view()
     if(Math.hypot(after.x-x,after.z-z)<pace*dt*.1)speed=0
     refresh()

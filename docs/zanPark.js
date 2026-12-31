@@ -1,4 +1,5 @@
 // Проезд Цандера. Солдатам Родины. Пропорции рельефа по фотографиям, детали условны.
+import {roadSign} from './road-signs.js?v=1'
 export function zanPark(art,height,r,p,b){
  const {sin,cos,PI,hypot,atan2}=Math,a=r[2001][2]
  function at(x,z,t=0){return art.place(x,height(x,z),z,t)}
@@ -86,8 +87,7 @@ export function zanPark(art,height,r,p,b){
  }
  const sign=site(-1115,-4.76,PI/2)
  sign.cyl(0,1.46,0,.072,3.47,'#787970')
- sign.box(0,2.87,0,.79,.79,.065,'#faf6ea',0,PI/4)
- sign.box(0,2.87,.043,.6,.6,.028,'#e6b340',0,PI/4)
+ roadSign(sign,'priority',2.87,.05,1.05)
  sign.box(0,1.96,0,.64,.61,.08,'#edece4')
  for(const [x,y,u,v] of [[0,1.68,0,1.91],[0,1.91,-.23,2.03],[-.23,2.03,-.23,2.23]])sign.rod(x,y,.056,u,v,.056,.064,iron)
  const pipe=site(-815,-6.49)

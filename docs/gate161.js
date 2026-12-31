@@ -1,4 +1,4 @@
-import {crossing} from './liebknecht.js?v=3'
+import {crossing} from './liebknecht.js?v=21320'
 
 // The surveyed zebra connects both carriageways (map.p[791]).
 // Local u follows the outbound lanes, w points to the eastern pavement.

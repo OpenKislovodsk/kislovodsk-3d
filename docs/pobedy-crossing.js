@@ -1,4 +1,4 @@
-import {crossing} from './liebknecht.js?v=3'
+import {crossing} from './liebknecht.js?v=21320'
 
 // Along the avenue towards the north, then east, from the surveyed zebra.
 const angle=-1.3258,pi=Math.PI,iron='#544440',cream='#ece1c4',glass='#455867'

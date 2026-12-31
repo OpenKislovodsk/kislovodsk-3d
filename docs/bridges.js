@@ -3,8 +3,9 @@ import {prudRails} from './prudBridge.js?v=1'
 import {yanRails} from './yanBridge.js?v=1'
 import {overpassRails} from './northExit.js?v=1'
 import {podkumokRails} from './podkumok.js?v=2'
-import {squareSurface} from './liebknecht.js?v=3'
+import {squareSurface} from './liebknecht.js?v=21320'
 import {castleCrossings} from './castleGorge.js?v=2'
+import {guardrail} from './guardrail.js?v=1'
 import * as T from './three.module.min.js'
 
 const {abs,min,max,hypot,ceil,floor,atan2,cos,sin,PI}=Math
@@ -360,6 +361,7 @@ export function buildBridges(scene,art,map,height){
    }
    continue
   }
+  if(road&&barrierBridge(b))crashBarriers(art,b,point)
   if(b.kislovodskaya){
    kislovodskayaRails(art,b,point)
    continue
@@ -431,6 +433,21 @@ export function buildBridges(scene,art,map,height){
   if(w<=b.width/2+.12&&abs((x-b.x)*b.dx+(z-b.z)*b.dz)<b.half-.25)return false
  }
  return {spans,deck,at,passage,mesh}
+}
+
+// Crash barriers separate the traffic from the footway or the outer railing.
+// The podkumok and overpass spans already model theirs, Kirova is a paved
+// square with an island, and the narrow park spans have stone kerbs.
+function barrierBridge(b){
+ return !b.podkumok&&!b.overpass&&!b.kirov&&!b.prud&&!b.vokzal
+}
+function crashBarriers(art,b,point){
+ const count=max(2,ceil(b.half/2))
+ for(const side of [-1,1]){
+  const w=side*(b.width/2-(b.walk?b.walk-.16:.62)),line=[]
+  for(let i=0;i<=count;i++)line.push(point(b,-b.half+.3+(2*b.half-.6)*i/count,w,b.walk?.1:.05))
+  guardrail(art,line,-side)
+ }
 }
 
 function kislovodskayaRails(art,b,point){

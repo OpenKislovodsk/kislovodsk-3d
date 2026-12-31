@@ -25,7 +25,8 @@ export function bladeGeometry(count=36){
    for(const side of t===1?[0]:[-1,0,1]){
     const fold=side===0&&t<1?half*.44:0
     points.push(cx+dx*fold-dz*half*side,height,cz+dz*fold+dx*half*side)
-    colors.push(shade*(.72+.21*t),shade*(1.07+.12*t),shade*(.62+.19*t))
+    const dry=.5+.5*Math.sin(i*2.9+1.3)
+     colors.push(shade*(.82+.2*t+.2*dry*t),shade*(1.02+.12*t),shade*(.6+.12*t-.1*dry))
     uv.push(.5+.5*side,t)
    }
   }

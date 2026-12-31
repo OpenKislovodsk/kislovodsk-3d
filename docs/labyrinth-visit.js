@@ -1,5 +1,5 @@
 import {labWalk,labBlocked} from './labyrinth.js?v=1'
-import {language,distance} from './language.js?v=11'
+import {language,distance} from './language.js?v=21323'
 
 const texts={
  ru:['Худесский лабиринт','До входа','Выйти и пройти','Сразу ко входу','По тропе','Пауза','К машине','Каменные проходы','Войти в проход','К выходу','Вернуться на тропу','До конца прохода','Длина прохода'],

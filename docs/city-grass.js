@@ -1,29 +1,34 @@
 import * as T from './three.module.min.js'
 import {carriageway} from './crosswalks.js?v=2125'
-import {bladeMaterial} from './grass-blades.js?v=2'
+import {bladeMaterial} from './grass-blades.js?v=21320'
 
-// Three connected triangles per shoot. Several blades share each root,
-// leaving irregular gaps between groups of grass on the same patch.
+// Three connected triangles per shoot. Roots spread evenly over the patch
+// and every blade curves over at the tip, so neighbouring patches close
+// into one sward. The curve follows ProcThreeTree (MIT), see NOTICE.md.
 export function lawnGeometry(count=48){
  const points=[],colors=[],indices=[],roots=[]
  for(let i=0;i<count;i++){
-  const j=Math.floor(i/3)
+  const j=Math.floor(i/2)
   const a=j*2.399963+.23*Math.sin(j*5.2)
-  const r=.49*Math.sqrt((j+.5)/Math.ceil(count/3))
-  const dx=Math.cos(a+i*2.09),dz=Math.sin(a+i*2.09)
-  const x=r*Math.cos(a)+.019*dx,z=r*Math.sin(a)+.019*dz
-  const h=.57+.32*Math.cos(i*4.83)+.1*Math.sin(i*1.23)
-  const width=.01+.005*Math.cos(i*1.43)
-  const bend=.035+.027*Math.cos(i*2.8)
-  const u=x+dx*bend*.38,v=z+dz*bend*.38
+  const r=.56*Math.sqrt((j+.5)/Math.ceil(count/2))
+  const turn=a+i*2.09+.8*Math.sin(i*7.1)
+  const dx=Math.cos(turn),dz=Math.sin(turn)
+  const x=r*Math.cos(a)+.03*dx,z=r*Math.sin(a)+.03*dz
+  const outer=.5+.5*Math.sin(i*4.83)
+  const h=.5+.42*outer+.08*Math.sin(i*1.23)
+  const width=.0125+.0055*Math.cos(i*1.43)
+  const bend=.07+.12*(1-outer)+.03*Math.cos(i*2.8)
+  const u=x+dx*bend*.3,v=z+dz*bend*.3
   const k=points.length/3
   points.push(x-width*dz,-.07,z+width*dx,x+width*dz,-.07,z-width*dx,
-   u-.58*width*dz,h*.53,v+.58*width*dx,u+.58*width*dz,h*.53,v-.58*width*dx,
+   u-.78*width*dz,h*.56,v+.78*width*dx,u+.78*width*dz,h*.56,v-.78*width*dx,
    x+dx*bend,h,z+dz*bend)
   indices.push(k,k+1,k+2,k+1,k+3,k+2,k+2,k+3,k+4)
   for(let n=0;n<5;n++)roots.push(x,z)
-  const tint=.9+.1*Math.cos(i*4.4)
-  for(const light of [.48,.52,.92,.92,1.22])colors.push(light*tint*.91,light*tint,light*tint*.76)
+  const tint=.92+.13*Math.cos(i*4.4)
+  // One blade in six is straw. Tips are paler than the sheltered stems.
+  const straw=i%6===4?1:.18+.18*Math.sin(i*3.1)
+  for(const light of [.5,.54,.9,.9,1.16])colors.push(light*tint*(.9+.36*straw),light*tint*(1+.04*straw),light*tint*(.72-.12*straw))
  }
  const geo=new T.BufferGeometry()
  geo.setAttribute('position',new T.Float32BufferAttribute(points,3))
@@ -71,6 +76,9 @@ function lawnMaterial(clock,reach,near,mobile,levels,focus){
    fade=(1.-edge)*mix(1.,nearFactor,innerGrass)*growing;
    float shade=smoothstep(.04,.24,lawn.g);
    vColor.rgb*=mix(vec3(.59,.71,.68),vec3(1.),shade);
+   // The blades take part of their colour from the soil they grow on.
+   float ground=max(.05,dot(lawn,vec3(.24,.68,.08)));
+   vColor.rgb=mix(vColor.rgb,vColor.rgb*clamp(lawn/ground,vec3(.5),vec3(1.5)),.3);
    vColor.rgb=mix(vColor.rgb,lawn,edge*.82);
    float tip=max(position.y,0.);`)
  }
@@ -129,8 +137,8 @@ export function cityGrass(scene,height,mobile,near,d,blocked,levels=[]){
   if(key===previous)return
   previous=key
   paths??=carriageway({r:[...d.r,...d.p,...d.w.map(([,line])=>[10,'',line])]},1.35,0)
-  green.set(season==='fall'?'#a98f40':season==='spring'?'#83b743':'#6e9d3d')
-  dry.set(season==='fall'?'#cfaa50':season==='spring'?'#9eb856':'#a6ad56')
+  green.set(season==='fall'?'#a98f40':season==='spring'?'#7da548':'#6f9142')
+  dry.set(season==='fall'?'#cfaa50':season==='spring'?'#a3b160':'#a9a45c')
   const active=new Map()
   mesh.count=0
   for(let a=i-extent;a<=i+extent;a++)for(let b=j-extent;b<=j+extent;b++){

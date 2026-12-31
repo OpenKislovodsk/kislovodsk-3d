@@ -3,7 +3,8 @@ import * as T from './three.module.min.js'
 
 // Observer-centred dome. All directions use the same local coordinates as the terrain.
 export function atmosphere(scene){
- const uniforms={cloudField:{value:reliefNoise()},sunDir:{value:new T.Vector3()},moonDir:{value:new T.Vector3()},light:{value:new T.Vector3()}}
+ const uniforms={cloudField:{value:reliefNoise()},sunDir:{value:new T.Vector3()},moonDir:{value:new T.Vector3()},light:{value:new T.Vector3()},
+  cover:{value:new T.Vector4()},haze:{value:new T.Color()},drift:{value:0}}
  let dome=new T.Mesh(new T.SphereGeometry(64000,56,28),new T.ShaderMaterial({
   uniforms,depthWrite:false,side:T.BackSide,
   vertexShader:`
@@ -15,7 +16,9 @@ export function atmosphere(scene){
    }`,
   fragmentShader:`
    varying vec3 ray;
-   uniform vec3 sunDir,moonDir,light;
+   uniform vec3 sunDir,moonDir,light,haze;
+   uniform vec4 cover; // cloud, mist, storm, lightning
+   uniform float drift;
    float hash(vec2 p){
     vec3 u=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));
     u+=dot(u,u.yzx+33.33);
@@ -108,21 +111,37 @@ export function atmosphere(scene){
      }
      sky+=lunar*(1.-.84*cloud)*(1.-.67*daylight)*smoothstep(-.0195,.008,moonDir.y)*smoothstep(-.012,.003,d.y);
     }
+    if(cover.x>.001){
+     // A closed, slowly moving deck that melts into the fog at the horizon.
+     vec2 q=d.xz/(h+.16)*.8+drift*vec2(.013,.007);
+     float low=field(q*vec2(1.,1.3)+3.7),fine=field(q*3.3+low*1.9+drift*.011);
+     float bank=smoothstep(.34,.66,low*.64+fine*.36);
+     vec3 deck=haze*mix(1.1,mix(.8,.5,cover.z),bank);
+     deck=mix(deck,haze,clamp(exp(-h*7.)+cover.y*cover.y*exp(-h*.9),0.,1.));
+     sky=mix(sky,deck,cover.x);
+     sky+=cover.w*vec3(.4,.45,.58)*(.35+.65*(1.-bank));
+    }
     sky+=(hash(gl_FragCoord.xy)-.5)/255.;
     gl_FragColor=vec4(sky,1.);
    }`
  }))
  dome.frustumCulled=false;dome.renderOrder=990;scene.add(dome)
- return (east,alt,south,moon,day,dusk,morning)=>{
+ const show=(east,alt,south,moon,day,dusk,morning,weather)=>{
   uniforms.sunDir.value.set(east,alt,south).normalize()
   uniforms.moonDir.value.copy(moon)
   uniforms.light.value.set(day,dusk,morning)
+  if(weather){
+   uniforms.cover.value.set(weather.cloud,weather.mist,weather.storm,uniforms.cover.value.w)
+   weather.haze.getRGB(uniforms.haze.value,T.SRGBColorSpace)
+  }
  }
+ show.weather=(t,flash)=>{uniforms.drift.value=t%100000;uniforms.cover.value.w=flash}
+ return show
 }
 
 // Change the materials in place. Preserve road markings and the existing colour switch.
 export function seasonMaterials(scene,surfaces,hills,complex,carGroup,near,regional=[]){
- const snow={value:0},spring={value:0},fall={value:0},lighting={value:0},natural={value:1},visited=new Set()
+ const snow={value:0},spring={value:0},fall={value:0},lighting={value:0},natural={value:1},wet={value:0},wetSky={value:new T.Color()},visited=new Set()
  scene.traverse(m=>{
   if(!m.isMesh||!m.material.isMeshLambertMaterial||m.parent===carGroup||visited.has(m.material))return
   const mat=m.material,terrain=surfaces.includes(m),far=m===hills||regional.includes(m),plaza=m.parent===complex.house
@@ -155,13 +174,13 @@ export function seasonMaterials(scene,surfaces,hills,complex,carGroup,near,regio
       }
       #include <opaque_fragment>`)
    }
-   s.uniforms.snow=snow;s.uniforms.spring=spring;s.uniforms.fall=fall;s.uniforms.lighting=lighting
+   s.uniforms.snow=snow;s.uniforms.spring=spring;s.uniforms.fall=fall;s.uniforms.lighting=lighting;s.uniforms.wet=wet;s.uniforms.wetSky=wetSky
    if(plaza){
     s.vertexShader='varying vec3 sitePos;\n'+s.vertexShader.replace('#include <project_vertex>',`
      sitePos=(instanceMatrix*vec4(transformed,1.)).xyz;
      #include <project_vertex>`)
    }
-   s.fragmentShader='uniform float snow,lighting,spring,fall;\n'+(plaza?'varying vec3 sitePos;\n':'')+s.fragmentShader.replace('#include <opaque_fragment>',`
+   s.fragmentShader='uniform float snow,lighting,spring,fall,wet;uniform vec3 wetSky;\nfloat puddle(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec4 h=fract(sin(vec4(dot(i,vec2(12.7,31.1)),dot(i+vec2(1,0),vec2(12.7,31.1)),dot(i+vec2(0,1),vec2(12.7,31.1)),dot(i+1.,vec2(12.7,31.1))))*4375.85);return mix(mix(h.x,h.y,f.x),mix(h.z,h.w,f.x),f.y);}\n'+(plaza?'varying vec3 sitePos;\n':'')+s.fragmentShader.replace('#include <opaque_fragment>',`
     if(spring+fall>0.){
      vec3 color=diffuseColor.rgb;
      float green=smoothstep(.01,.12,color.g-max(color.r,color.b));
@@ -170,6 +189,27 @@ export function seasonMaterials(scene,surfaces,hills,complex,carGroup,near,regio
      vec3 autumn=mix(vec3(1.68,.78,.49),vec3(2.36,1.32,.36),smoothstep(.12,.42,color.g));
      outgoingLight*=mix(vec3(1.),fresh,spring*leaf);
      outgoingLight*=mix(vec3(1.),autumn,fall*leaf);
+    }
+    if(wet>.001){
+     // Wet ground is darker and mirrors the sky at a low angle. On paving
+     // the water gathers in shallow puddles; grass only gets deeper colour.
+     vec3 damp=diffuseColor.rgb;
+     float level=smoothstep(.6,.96,inverseTransformDirection(normal,viewMatrix).y);
+     float grassy=smoothstep(.0,.07,damp.g-max(damp.r,damp.b));
+     outgoingLight*=1.-wet*(.1+.26*level*(1.-.5*grassy));
+     float graze=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);
+     ${terrain?`
+     vec2 basin=groundPos.xz;
+     float pool=0.;
+     float away=length(vViewPosition);
+     if(away<170.){
+      vec2 shape=basin*vec2(.31,.27)+.35*sin(basin.yx*.9);
+      float amount=.66*puddle(shape)+.34*puddle(shape*3.1+7.);
+      pool=smoothstep(.69,.74,amount)*(1.-smoothstep(70.,170.,away));
+     }
+     `:'float pool=0.;'}
+     outgoingLight=mix(outgoingLight,wetSky,wet*level*(1.-grassy)*min(.82,.05+.42*graze+pool*(.1+1.3*graze)));
+     outgoingLight*=1.-.22*pool*wet*level*(1.-grassy)*(1.-graze);
     }
     if(snow>0.){
      vec3 tone=diffuseColor.rgb;
@@ -227,7 +267,8 @@ export function seasonMaterials(scene,surfaces,hills,complex,carGroup,near,regio
     #include <opaque_fragment>`)
   }
  })
- return (winter,light,real,bloom=0,autumn=0)=>{
+ return (winter,light,real,bloom=0,autumn=0,damp=0,haze)=>{
+  wet.value=damp;if(haze)wetSky.value.copy(haze)
   natural.value=+real;snow.value=+winter;lighting.value=light
   spring.value=bloom;fall.value=autumn
  }
@@ -244,14 +285,14 @@ export function lightPins(scene,sites,height){
  const geometry=new T.BufferGeometry()
  geometry.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
  geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3))
- const lum={value:0}
+ const lum={value:0},reach={value:1e6}
  const obj=new T.Points(geometry,new T.ShaderMaterial({
-  transparent:true,blending:T.AdditiveBlending,depthWrite:false,vertexColors:true,uniforms:{lum},
+  transparent:true,blending:T.AdditiveBlending,depthWrite:false,vertexColors:true,uniforms:{lum,reach},
   vertexShader:`
-   varying vec3 tint;
+   varying vec3 tint;uniform float reach;
    void main(){
     vec4 pos=modelViewMatrix*vec4(position,1.);
-    tint=color*(1.-smoothstep(2900.,7900.,-pos.z));
+    tint=color*(1.-smoothstep(2900.,7900.,-pos.z))*(1.-smoothstep(reach*.3,reach,-pos.z));
     gl_PointSize=clamp(7.3+3050./max(1.,-pos.z),5.,45.);
     gl_Position=projectionMatrix*pos;
    }`,
@@ -263,6 +304,7 @@ export function lightPins(scene,sites,height){
     gl_FragColor=vec4(tint,lum*intensity);
    }`
  }))
+ obj.onBeforeRender=()=>{if(scene.fog)reach.value=scene.fog.far}
  obj.renderOrder=120;scene.add(obj)
  return strength=>{obj.visible=strength>0;lum.value=strength}
 }

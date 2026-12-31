@@ -1,4 +1,5 @@
 // Measured relative to the local road axes; offsets and bay counts are estimates.
+import {roadSign} from './road-signs.js?v=1'
 function edge(a,i,d){
  const dx=a[i+2]-a[i],dz=a[i+3]-a[i+1],k=d/Math.hypot(dx,dz)
  return [a[i]-dz*k,a[i+1]+dx*k,Math.atan2(dz,dx)]
@@ -102,22 +103,13 @@ export function cascadeSigns(art,h){
  }
  for(const [x,z,a] of [[599,-220,1.85],[604,-227,-1.32],[464,-252,.69],[473,-248,3.83],[379,-359,2.4],[386,-362,-.71],[604,-207,.31],[615,-211,3.44]]){
   const p=post(x,z,a)
-  p.box(0,2.55,.05,.93,.93,.05,'#e6ed4a')
-  p.box(0,2.55,.1,.74,.74,.05,blue)
-  for(let i=0;i<13;i++)p.box(0,2.28+i*.043,.14,.64-.05*i,.045,.04,white)
-  p.part('orb',0,2.65,.18,.084,.084,.04,dark)
-  p.rod(0,2.59,.18,-.03,2.46,.18,.054,dark)
-  for(const s of [-1,1]){
-   p.rod(-.03,2.46,.18,s*.119,2.35,.18,.036,dark)
-   p.rod(0,2.56,.18,s*.102,2.49,.18,.03,dark)
-  }
+  roadSign(p,'crossingBright',2.55,.05,.95)
  }
  for(const [x,z,a] of [[415,-173,3.8],[513,-237,1.84],[633,-311,.31]]){
-  post(x,z,a).sign(0,2.55,.07,.76,.89,'P',white,blue,true)
+  roadSign(post(x,z,a),'parking',2.55,.06,.82)
  }
  const p=post(637,-277,-.3)
- p.box(0,2.52,.06,.72,.72,.064,white,0,Math.PI/4)
- p.box(0,2.52,.11,.54,.54,.05,'#f3be25',0,Math.PI/4)
+ roadSign(p,'priority',2.52,.06,.98)
  for(const s of [-1,1])for(let i=0;i<4;i++){
   const x=467-i*1.14+s*3.34,z=-248+i*1.46+s*2.56
   art.place(x,h(x,z),z).part('orb',0,0,0,.51,.52,.51,'#b39c83')

@@ -1,16 +1,16 @@
-import {customRoad,isDragon,isSpecial,getRide,specialView} from './special-rides.js?v=21130'
+import {customRoad,isDragon,isSpecial,getRide,specialView} from './special-rides.js?v=21401'
 import {atvLaunch} from './atv-launch.js?v=2742'
 import {balloon} from './balloon.js?v=2112'
 import {paraglider} from './paraglider.js?v=2129'
 import {scenic} from './gorge-flight.js?v=2113'
-import {vehicleSurface} from './walkTraffic.js?v=2129'
+import {vehicleSurface} from './walkTraffic.js?v=21323'
 import * as T from './three.module.min.js'
 import {driverCabin} from './cabins.js?v=2100'
 import {readAsset} from './asset-store.js?v=2129'
-import {carGeometry} from './vehicles.js?v=2129'
+import {carGeometry} from './vehicles.js?v=21323'
 import {yardAssets} from './yard-assets.js?v=3'
 import {pilotEye} from './su27.js?v=2112'
-import {loadCharacter,hikerModel} from './characters.js?v=2'
+import {loadCharacter,hikerModel} from './characters.js?v=21323'
 import {traveller} from './travellers.js?v=2129'
 import {margin,cloudBand} from './drone.js?v=2113'
 import {datum} from './flight-control.js?v=2113'
@@ -162,6 +162,11 @@ export function excursion(scene,garage,timeCar,vehicleAt,setLift){
   resume(data){savedView=data},
   get inCabin(){return !!cabin||id==='delorean'&&timeCar().inside},
   toggleDriver(){if(isSpecial(id)||(id==='atv'||id==='moto')||id==='niva'||id==='drone'||id==='plane'||id==='gunn'||scenic(id)){driver=!driver;zoom=goal=driver?0:1}},
+  resetZoom(){
+   if(id==='delorean')return timeCar().resetZoom()
+   driver=false;cabinFov=68
+   goal=id==='quad'?0:1
+  },
   wheel(delta){
    if(id==='delorean')return timeCar().wheel(delta)
    if(driver&&delta<=0){cabinFov=clamp(cabinFov+delta*.025,54,82);return}

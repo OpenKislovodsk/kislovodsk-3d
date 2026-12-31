@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js'
-import {meetsVehicle} from './walkTraffic.js?v=2129'
+import {meetsVehicle} from './walkTraffic.js?v=21323'
 
 // Sweep the footprint, including reverse travel. Reject teleports, parked
 // cars and vertically separated paths such as a bridge over a footpath.

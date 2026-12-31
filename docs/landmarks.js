@@ -1,7 +1,7 @@
 import {upperSport,upperCableStation,stationGrade} from './upper-sport.js?v=1'
 import {churches} from './churches.js?v=5'
 import {landau} from './landau.js?v=1'
-import {cathedralSDF} from './plaza.js?v=2125'
+import {cathedralSDF} from './plaza.js?v=21320'
 import {raised} from './raised-letters.js?v=1'
 const {abs,min,max,floor,cos,sin,PI,hypot,atan2}=Math
 const plaster='#fff9e9',stone='#dec094',slate='#637983',bronze='#645142',metal='#5c6765',water='#59c3cf',gold='#e6b959',leaf='#367345'
@@ -88,9 +88,9 @@ function roses(studio,at){
   leaf.part('hedge',0,.54,0,1.63,1.3,1.52,j%2?'#784b2e':'#a8aa33')
  }
 }
-import {lakeMig} from './lakeMig.js?v=2125'
-import {saintNicholas} from './saint-nicholas.js?v=2125'
-import {colonnadeLenin} from './colonnadeLenin.js?v=2125'
+import {lakeMig} from './lakeMig.js?v=21310'
+import {saintNicholas} from './saint-nicholas.js?v=21310'
+import {colonnadeLenin} from './colonnadeLenin.js?v=21310'
 import {parkColonnade,chessHouse} from './parkDetails.js?v=4'
 function main(studio,at,height,atlas){
  studio.level('public',3100)
@@ -702,8 +702,8 @@ function kursaal(studio,height){
   }
  }
 }
-import {pumpRooms} from './pumpRooms.js?v=2125'
-import {medicMemorial} from './medicMemorial.js?v=2125'
+import {pumpRooms} from './pumpRooms.js?v=21310'
+import {medicMemorial} from './medicMemorial.js?v=21310'
 import {stationPlaza} from './railway.js?v=21130'
 function station16(studio,height){
  const wall='#f0dfb4',panel='#dfae93',trim='#fff3cf',roof='#93a5ad',window='#4b2a25',iron='#96663d'
@@ -1233,14 +1233,14 @@ function surbVardan(studio,height){
 }
 
 import {narzan,smallCascade,cranes} from './heritage.js?v=7'
-import {flowerCalendar,lermontovGrotto,lermontovEagle} from './lower-park-landmarks.js?v=2125'
-import {middlePark} from './middle-park.js?v=2125'
-import {boulevard} from './boulevard.js?v=21130'
+import {flowerCalendar,lermontovGrotto,lermontovEagle} from './lower-park-landmarks.js?v=21323'
+import {middlePark} from './middle-park.js?v=21310'
+import {boulevard} from './boulevard.js?v=21323'
 import {postOffice} from './post-office.js?v=1'
 import {staircase} from './staircase.js?v=2'
 import {restoreModel} from './model-library.js?v=21130'
-import {krugozor} from './krugozor.js?v=2125'
-import {citySites,cityCodes,stadiumDetails} from './civic.js?v=2125'
+import {krugozor} from './krugozor.js?v=21310'
+import {citySites,cityCodes,stadiumDetails} from './civic.js?v=21310'
 export const sites=[
  ...citySites,
  ['olympic',210,-2274,(s,h)=>sports(s,h(210,-2274))],

@@ -1,12 +1,13 @@
-import {impactCry} from './impact.js?v=21130'
+import {impactCry} from './impact.js?v=21323'
+import {burstBuffer,rainBuffer,thunderBuffer} from './weather-sound.js?v=21323'
 import {breathBuffer} from './dragon-voice.js?v=2100'
-import {customRoad} from './special-rides.js?v=21130'
-import {airRadio} from './air-radio.js?v=2'
-import {t} from './language.js?v=3'
+import {customRoad} from './special-rides.js?v=21401'
+import {airRadio} from './air-radio.js?v=21323'
+import {t} from './language.js?v=21323'
 const {min,max,hypot,sin,cos}=Math
 const unit=v=>max(0,min(1,v))
 const channels=[
- ['master','Звук',45],['radio','Радио',35],['dispatch','Переговоры',60],['cars','Машины',55],['horn','Клаксон',65],['bell','Велосипедный звонок',60],['wind','Ветер',42],
+ ['master','Звук',45],['radio','Радио',35],['dispatch','Переговоры',60],['cars','Машины',55],['horn','Клаксон',65],['bell','Велосипедный звонок',60],['wind','Ветер',42],['rain','Дождь и гроза',50],['salute','Салют',45],
  ['eagle','Крик орла',45],['dragons','Драконы',56],['rotor','Винты вертолёта',48],['jet','Двигатель самолёта',45],
  ['moto','Мотоцикл',48],['bike','Велосипед',50],['steps','Шаги',60],['hooves','Стук копыт',65],['whinny','Ржание коня',65],['birds','Птицы в парке',24]
 ]
@@ -93,7 +94,7 @@ export function citySound($){
  window.addEventListener('pagehide',()=>visibility(false))
  window.addEventListener('pageshow',()=>visibility(true))
 
- let horn='horn'
+ let horn='horn',sky={rain:0,snow:0,gust:0}
  function sample(id){
   const file=id==='radio'?station:id==='dispatch'?'squelch':id==='cars'?'moto':id==='horn'?horn:id
   if(!buffers.has(file)){
@@ -234,6 +235,33 @@ export function citySound($){
    unlock()
    if(ctx&&level('dragons')&&!buffers.has(mode))buffers.set(mode,breathBuffer(ctx,mode==='fell'))
   },
+  weather(state){sky=state},
+  thunder(distance){
+   if(ctx?.state!=='running'||!shown||document.hidden||!level('master')||!level('rain'))return
+   if(!buffers.has('thunder'))buffers.set('thunder',thunderBuffer(ctx))
+   const src=ctx.createBufferSource(),gain=ctx.createGain(),filter=ctx.createBiquadFilter()
+   src.buffer=buffers.get('thunder')
+   src.playbackRate.value=.82+Math.random()*.3
+   // Distance takes the crack away first and leaves the low roll.
+   filter.type='lowpass';filter.frequency.value=max(170,2600*Math.exp(-distance/900))
+   gain.gain.value=level('rain')*min(1.6,1900/max(700,distance))
+   src.connect(filter).connect(gain).connect(output)
+   src.onended=()=>{src.disconnect();filter.disconnect();gain.disconnect()}
+   src.start()
+  },
+  // A firework far away: a soft thump, never louder than the city around it.
+  burst(distance){
+   if(ctx?.state!=='running'||!shown||document.hidden||!level('master')||!level('salute'))return
+   if(!buffers.has('burst'))buffers.set('burst',burstBuffer(ctx))
+   const src=ctx.createBufferSource(),gain=ctx.createGain(),filter=ctx.createBiquadFilter()
+   src.buffer=buffers.get('burst')
+   src.playbackRate.value=.85+Math.random()*.35
+   filter.type='lowpass';filter.frequency.value=max(260,3800*Math.exp(-distance/1100))
+   gain.gain.value=level('salute')*min(1,650/max(400,distance))
+   src.connect(filter).connect(gain).connect(output)
+   src.onended=()=>{src.disconnect();filter.disconnect();gain.disconnect()}
+   src.start()
+  },
   dragon(mode){
    this.prepareDragon(mode)
    if(!ctx||!shown||document.hidden||!level('master')||!level('dragons')||voices.has('dragons'))return
@@ -289,7 +317,10 @@ export function citySound($){
    const car=level('cars')?nearbyCars(fleet,pos,yaw,alt):{volume:0}
    play('cars',car.volume,car.rate,car.pan)
    play('birds',near*(1-night)*(.75-.6*travel))
-   play('wind',air*min(1,.08+.65*travel+.18*unit(alt/300)+(dive ? .42:0)),.72+.57*travel+(dive ? .28:0))
+   // Inside a cabin the rain drums on the roof: louder lows, less hiss.
+   if(sky.rain>.02&&ctx&&!buffers.has('rain'))buffers.set('rain',rainBuffer(ctx))
+   if(sky.rain>.02||voices.has('rain'))play('rain',unit(sky.rain)*(.35+.65*unit(1-alt/700))*(inCabin ? .7:.85),inCabin ? .72:.94+.12*sky.rain)
+   play('wind',air*min(1,.08+.65*travel+.18*unit(alt/300)+.5*sky.gust+(dive ? .42:0)),.72+.57*travel+(dive ? .28:0))
    play('rotor',mode==='quad' ? .33:mode==='drone' ? .84:0,mode==='quad'?2.1+.44*travel:.94+.15*travel)
    play('jet',mode==='plane' ? (approach?.stage==='parked'?.25:.72+.28*unit(speed/900)):0,.77+.55*unit(speed/1050))
    play('moto',customRoad[mode]||mode==='moto'||mode==='atv' ? .47+.51*travel:0,(mode==='monster'?.35:mode==='vespa'?.93:mode==='atv'?.59:.72)+.78*travel)

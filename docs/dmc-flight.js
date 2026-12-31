@@ -113,6 +113,7 @@ export function timeCar(scene,home,ground,wallHeight=()=>-Infinity){
    takeoff=0
    return true
   },
+  resetZoom(){goal=1},
   wheel(amount){
    if(arrival<1)return
    const next=goal+clamp(amount*.0018,-.52,.52)

@@ -1,5 +1,5 @@
 import {driveNetwork,guidance} from './drive-routing.js?v=3'
-import {language,distance,t} from './language.js?v=11'
+import {language,distance,t} from './language.js?v=21323'
 
 const text={
  nav:['Навигатор','Navigation','导航','Navigasyon'],

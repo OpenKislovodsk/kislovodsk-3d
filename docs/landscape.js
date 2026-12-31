@@ -1,3 +1,4 @@
+import {waterCode,waterUniforms} from './water-surface.js?v=21323'
 import {elbrusBounds} from './elbrus-places.js?v=4'
 import {cliffProjection} from './crags.js?v=16'
 import {reliefNoise} from './relief-noise.js?v=206'
@@ -71,8 +72,13 @@ const groundCover=`
   // Fresh sward is greener in hollows and paler on warm, dry ridges.
   // Suppress this tint on exposed soil, autumn grass and snow.
   float fresh=cover*(1.-fall)*(1.-snow);
-  vec3 verdure=mix(vec3(.92,1.12,.76),vec3(.71,1.24,.79),moisture);
+  vec3 verdure=mix(vec3(1.16,1.07,.72),vec3(.84,1.13,.74),moisture);
   surface*=mix(vec3(1.),verdure,fresh);
+  // Clover, bare earth and drying grass drift across the lawns in uneven
+  // patches a few metres wide. One extra sample of the shared noise.
+  float drift=texture2D(landGrain,mat2(.6,.8,-.8,.6)*field/33.+.31).r-.5;
+  vec3 dryPatch=vec3(1.2,1.03,.72),lushPatch=vec3(.86,1.05,.92);
+  surface*=mix(vec3(1.),mix(lushPatch,dryPatch,smoothstep(-.16,.2,drift+.4*moss)),.72*fresh);
   #if NUM_DIR_LIGHTS > 0
    vec3 sunDir=inverseTransformDirection(directionalLights[0].direction,viewMatrix);
    vec2 tilt=texture2D(grassNormal,uv).xy*2.-1.;
@@ -230,7 +236,7 @@ export function landscape(surfaces,hills,refresh,compact=false,airport,elbrusMap
   const key=mat.customProgramCacheKey()
   const summit=!!elbrusMap&&mat.map===elbrusMap
   const local=!mountain&&obj!==airport&&!summit
-  mat.customProgramCacheKey=()=>key+'landscape117'+[mountain,local,summit]
+  mat.customProgramCacheKey=()=>key+'landscape119'+[mountain,local,summit]
   mat.onBeforeCompile=(s,renderer)=>{
    before.call(mat,s,renderer)
    Object.assign(s.uniforms,shared,fine)
@@ -297,7 +303,8 @@ export function landscape(surfaces,hills,refresh,compact=false,airport,elbrusMap
      }
      gl_FragColor.rgb=mix(localSurface,mix(surface*relief,tint,mist),farBlend);`)
    }
-   s.fragmentShader='uniform sampler2D landGrain,regionMap,turfMap,stoneMap; uniform float regionReady,detailReady;\n'+s.fragmentShader.replace('if(snow>0.){',`
+   if(local)Object.assign(s.uniforms,waterUniforms())
+   s.fragmentShader=(local?waterCode:'')+'uniform sampler2D landGrain,regionMap,turfMap,stoneMap; uniform float regionReady,detailReady;\n'+s.fragmentShader.replace('if(snow>0.){',`
     if(natural>.5){
      vec2 local=groundPos.xz/vec2(32000.,-40000.);
      float inSurvey=1.-smoothstep(.365,.495,max(abs(local.x),abs(local.y)));
@@ -343,6 +350,24 @@ export function landscape(surfaces,hills,refresh,compact=false,airport,elbrusMap
      float vegetationWeight=green*(1.-stream)*(1.-max(bank,path)*gorge);
      float distant=distantTerrain(groundPos,grad,rangeM);
      outgoingLight*=mix(1.,distant,vegetationWeight);
+     // Lawns and glades keep uneven tones beyond the close grass texture.
+     if(vegetationWeight>.01&&rangeM<2600.){
+      vec2 field=mat2(.8,.6,-.6,.8)*groundPos.xz;
+      float broad=texture2D(landGrain,field/310.).r-.5,small=texture2D(landGrain,field.yx/47.).r-.5;
+      float tone=clamp(broad*1.5+small*.9*(1.-smoothstep(250.,1100.,rangeM)),-.5,.5);
+      vec3 sward=mix(vec3(.94,1.02,.9),vec3(1.38,1.12,.84),smoothstep(-.3,.34,tone))*(1.+.34*tone);
+      outgoingLight*=mix(vec3(1.),sward,vegetationWeight*(1.-fall)*(1.-snow)*(1.-smoothstep(1500.,2600.,rangeM)));
+     }
+     `:''}
+     ${local?`
+     // Rivers and ponds painted on the ground: drifting ripples, a darker
+     // channel and the sky in the surface. The strokes are flat colours.
+     float pond=stream*(1.-snow)*(1.-smoothstep(900.,2600.,rangeM));
+     if(pond>.02){
+      vec3 ripple=waterWaves(groundPos.xz,vec2(.21,.16));
+      vec3 body=outgoingLight*vec3(.62,.74,.7)*(.8+.42*ripple.z);
+      outgoingLight=mix(outgoingLight,waterLight(body,ripple.xy*.1,normalize(cameraPosition-groundPos)),pond);
+     }
      `:''}
      // Fine mottling for the local foothills between the road map and outer DEM.
      if(rangeM>900.){

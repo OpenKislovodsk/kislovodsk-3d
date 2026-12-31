@@ -1,5 +1,6 @@
 // The origin is the junction of Karla Libknekhta and Pobedy. Local u heads
 // north along the avenue, w crosses the Berezovaya towards house 8.
+import {roadSign} from './road-signs.js?v=1'
 const angle=Math.atan2(-10,4),c=Math.cos(angle),s=Math.sin(angle)
 const floor=-78.25,stone='#c7937c',tile='#d9be98',rail='#c2c6c6',metal='#636564'
 const rise=.16,steps=6,top=rise*steps
@@ -112,16 +113,7 @@ export function roundedFront(art,outline){
 }
 export function crossing(p){
  p.cyl(0,1.47,0,.063,3.52,'#bfc4bb')
- p.box(0,2.84,0,1.04,1.04,.066,'#838985')
- p.box(0,2.84,.04,1.03,1.03,.03,'#e5ef22')
- p.box(0,2.84,.063,.81,.81,.03,'#154ca6')
- for(let i=0;i<24;i++)p.box(0,2.54+.027*i,.081,.734-.03*i,.029,.011,'#fffef5')
- const ink='#1f2632'
- p.part('orb',.043,3,.095,.073,.074,.018,ink)
- for(const [x,y,u,v] of [[.02,2.95,-.044,2.79],[-.044,2.79,-.16,2.62],[-.044,2.79,.074,2.74],[.074,2.74,.12,2.62],[0,2.92,.127,2.83],[0,2.92,-.135,2.86]]){
-  p.rod(x,y,.099,u,v,.099,.035,ink)
- }
- for(let k=-2;k<=2;k++)p.box(k*.115,2.57,.093,.074,.048,.02,ink)
+ roadSign(p,'crossingBright',2.84,.05,1.03)
 }
 export function intersection(art,height){
  const origin=art.place(-178,0,-1171,angle)
@@ -153,8 +145,7 @@ export function intersection(art,height){
   crossing(p)
   if(u*side<0){
    p.cyl(0,3.65,0,.07,.72,metal)
-   p.box(0,3.98,0,.76,.76,.09,'#f7f3df',0,Math.PI/4)
-   p.box(0,3.98,.056,.54,.54,.03,'#f4b62e',0,Math.PI/4)
+   roadSign(p,'priority',3.98,.05,1.02)
   }
  }
  for(const side of [-1,1])crossing(at(side*4.55-2.55,-13.85,side>0?0:Math.PI))

@@ -1,4 +1,4 @@
-import {t} from './language.js?v=280'
+import {t} from './language.js?v=21323'
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(v,hi))
 
 export function sightList(rows,pages){
@@ -81,8 +81,8 @@ export function panels($,hide,travel,section,garage,showRides){
  for(const b of tools.querySelectorAll('[data-rides]'))menus.set(b,$('#travel'))
  for(const b of document.querySelectorAll('nav [data-pref]'))menus.set(b,prefs)
  const px=n=>Math.round(n)+'px'
- const help=$('#mapHelp'),guide=$('#placeGuide'),editor=$('#tourEditor'),rides=$('#travel')
- const windows=[prefs,aside,rides,guide,editor,help]
+ const help=$('#mapHelp'),guide=$('#placeGuide'),editor=$('#tourEditor'),strolls=$('#walkMenu'),days=$('#dayMenu'),rides=$('#travel')
+ const windows=[prefs,aside,rides,guide,editor,strolls,days,help]
  const manual=new Map()
  const active=new Map()
  let order=[],dragging
@@ -93,7 +93,7 @@ export function panels($,hide,travel,section,garage,showRides){
  }
  function closeWindow(panel){
   if(panel===help)help.close()
-  else if(panel===guide||panel===editor)panel.querySelector('header button').click()
+  else if(panel===guide||panel===editor||panel===strolls||panel===days)panel.querySelector('header button').click()
   else hideMenu(panel)
  }
  function align(){
@@ -203,7 +203,7 @@ export function panels($,hide,travel,section,garage,showRides){
   }
   align()
  }
- $('#toursButton').addEventListener('click',()=>hideMenu(rides))
+ for(const id of ['#toursButton','#walksButton'])$(id).addEventListener('click',()=>hideMenu(rides))
  info.addEventListener('click',()=>{
   if(help.open)help.close()
   else help.show()
@@ -216,7 +216,7 @@ export function panels($,hide,travel,section,garage,showRides){
    if(active.get(panel)===button){hideMenu(panel);return}
    if(innerWidth<620&&tools.classList.contains('wide'))wide.click()
    if(panel===rides){
-    if(!editor.hidden)closeWindow(editor)
+    for(const p of [editor,strolls])if(!p.hidden)closeWindow(p)
     selection++
     showRides(button.dataset.rides)
    }

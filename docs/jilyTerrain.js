@@ -1,9 +1,11 @@
+import {flowing} from './water-surface.js?v=21323'
+import {guardrail} from './guardrail.js?v=1'
 import {flattenBuckets} from './sparse-grid.js?v=2125'
 import {rockMaterial} from './crags.js?v=16'
 import {buildMonks} from './bermamyt-monks.js?v=2'
 import {buildAmphitheatre} from './bermamyt-amphitheatre.js?v=1'
 import {buildRim} from './bermamyt-rim.js?v=2'
-import {buildBermamyt} from './bermamyt.js?v=2129'
+import {buildBermamyt} from './bermamyt.js?v=21323'
 import {reliefNoise} from './relief-noise.js?v=206'
 import {relief} from './ranges.js?v=21200'
 import * as T from './three.module.min.js'
@@ -211,7 +213,8 @@ export function buildHighlands(scene,art,terrain,road841,height,hasGum,guardrail
   if(i+part.length>gravel)road.add(roadMesh(part.slice(Math.max(0,gravel-i)),marks,[white,white],Math.max(i,gravel),true))
  }
  for(const [width,points] of channels){
-  const stream=roadMesh(points,[[-width*.5,0],[0,.08],[width*.5,0]],['#669393','#80b4bd','#669393'])
+  const offsets=[[-width*.5,0],[0,.08],[width*.5,0]]
+  const stream=flowing(roadMesh(points,offsets,['#669393','#80b4bd','#669393']),offsets)
   stream.name='Горная река'
   road.add(stream)
  }
@@ -223,6 +226,8 @@ export function buildHighlands(scene,art,terrain,road841,height,hasGum,guardrail
   const slope=Math.atan2(h-y,length)
   f.box(0,-.96,0,length+.5,.41,8.1,'#aaa59a',0,slope)
   for(const side of [-1,1]){
+   const nx=-(v-z)/length*side*3.78,nz=(u-x)/length*side*3.78
+   guardrail(art,[[x+nx,y-880+.05,z+nz],[u+nx,h-880+.05,v+nz]],-side)
    f.box(0,.78,side*4.13,length,.17,.14,'#d2d3cd',0,slope)
    for(let j=0;j<=Math.ceil(length/3);j++){
     const s=j/Math.ceil(length/3)-.5

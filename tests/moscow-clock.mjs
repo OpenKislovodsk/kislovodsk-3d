@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs'
 import * as T from '../docs/three.module.min.js'
 import {decodeModel,restoreModel} from '../docs/model-library.js'
 import {studio} from '../docs/studio.js'
-import {cityClocks,stationHands,moscowTime} from '../docs/moscow-clock.js'
+import {cityClocks,stationHands,moscowTime,bathsScale} from '../docs/moscow-clock.js'
 
 test('Moscow midnight rolls the calendar over and the hands account for seconds',()=>{
  const before=moscowTime(Date.parse('2026-12-31T20:59:59Z'))
@@ -64,11 +64,13 @@ test('October Baths hands point right and up at 03:00 Moscow and share a pivot',
   const pivot=new T.Vector3().setFromMatrixPosition(h.face)
   const right=new T.Vector3().setFromMatrixColumn(h.face,0),normal=new T.Vector3().setFromMatrixColumn(h.face,2)
   // The dial faces away from the tower axis and reads from left to right.
-  const out=new T.Vector3(pivot.x+299.02,0,pivot.z+113.35).normalize()
+  const out=new T.Vector3(pivot.x+275.234,0,pivot.z+115.8946).normalize()
   assert.ok(out.dot(normal)>.99)
   facings.add([Math.round(normal.x),Math.round(normal.z)].join())
   assert.ok(Math.abs(p.clone().sub(pivot).dot(right)-(h.minute?0:h.radius))<.001)
-  assert.ok(Math.abs(p.y-14.6-(h.minute?h.radius:0))<.001)
+  assert.ok(Math.abs(p.y-14.6*bathsScale-(h.minute?h.radius:0))<.001)
  }
  assert.equal(facings.size,4)
+ // Портал с часами обращён к бульвару, то есть на восток от башни.
+ assert.ok(hands.every(h=>new T.Vector3().setFromMatrixPosition(h.face).x<-272.5))
 })

@@ -1,3 +1,4 @@
+import {driveArc} from './drive-arc.js?v=1'
 import {drone} from './drone.js?v=2113'
 import {top} from './flight-control.js?v=2113'
 import {MathUtils} from './three.module.min.js'
@@ -5,6 +6,7 @@ import {MathUtils} from './three.module.min.js'
 const {min,max,sin,cos,abs,atan2,hypot,ceil}=Math
 const {smoothstep,clamp}=MathUtils
 export const roadLimit=200,airLimit=1000
+export const dmcSize={length:4.3,width:1.98}
 export const axles=[-1.297,1.146],halfTrack=.792,radius=.323
 
 // Local -Z is forward. Fit the body to the tyre contact patches, including
@@ -21,48 +23,34 @@ export function contact(ground,x,z,yaw){
 
 export function timeDrive({camera,pilot,attitude},ground,blocked,clearance,roofSurface=()=>null){
  const controls={},fly=drone({camera,pilot:controls,attitude})
- return {move(input){
+ let slip=0
+ return {stop(){slip=0},move(input){
   const {dt,lift,autopilot,roadSpeed}=input
   const distance=input.forward*(roadSpeed??min(roadLimit,pilot.kph)/3.6)
   if(!dt)return
   let {cruise:p,yaw,dist,pitch}=camera.read()
   const turn=clamp(input.turn-input.right,-dt,dt)
   if(autopilot){p.road=false;p.contact=null}
-  if(p.roof&&lift<=0){
-   const angle=turn*1.1*clamp(distance/dt/4,-1,1)
-   const steps=max(1,ceil(abs(distance)/.6)),ds=distance/steps,da=angle/steps
-   for(let i=0;i<steps&&ds;i++){
-    const nextYaw=yaw+da,x=p.x-sin(yaw+da/2)*ds,z=p.z-cos(yaw+da/2)*ds
-    const height=roofSurface(x,z,nextYaw)
-    if(height===null||abs(height-p.y)>.12)break
-    p.x=x;p.z=z;yaw=nextYaw;p.y=height;p.spin=(p.spin??0)-ds/radius
-   }
-   p.contact={y:p.y,pitch:0,roll:0,twist:0}
-   attitude.bank=attitude.nose=0
-   const reach=dist*p.lens*cos(pitch)
-   camera.write({X:p.x-reach*sin(yaw),Z:p.z-reach*cos(yaw),dist,pitch,yaw})
-   return
-  }
-  if(p.roof&&lift>0){p.roof=false;p.contact=null}
-  if(p.road&&lift<=0){
-   // Integrate in short steps so a long frame at 200 km/h cannot skip a wall.
-   const angle=turn*1.1*clamp(distance/dt/4,-1,1)
-   const steps=max(1,ceil(abs(distance)/.6)),ds=distance/steps,da=angle/steps
-   for(let i=0;i<steps&&ds;i++){
-    const x=p.x-sin(yaw+da/2)*ds,z=p.z-cos(yaw+da/2)*ds
-    if(blocked(x,z,yaw+da))break
-    p.x=x;p.z=z;yaw+=da
-    p.spin=(p.spin??0)-ds/radius
-   }
-   p.contact=contact(ground,p.x,p.z,yaw)
+  if((p.road||p.roof)&&lift<=0){
+   const onRoof=p.roof
+   const wall=onRoof?(x,z,a)=>{
+    const y=roofSurface(x,z,a)
+    return y===null||abs(y-p.y)>.12
+   }:blocked
+   const result=driveArc(p.x,p.z,yaw,dmcSize,distance/dt,turn/dt,dt,input.handbrake,slip,wall)
+   slip=result.slip
+   p.x=result.x;p.z=result.z;yaw=result.yaw
+   p.spin=(p.spin??0)-result.travel/radius
+   p.contact=onRoof?{y:roofSurface(p.x,p.z,yaw)??p.y,pitch:0,roll:0,twist:0}:contact(ground,p.x,p.z,yaw)
    p.y=p.contact.y
    attitude.nose=0
-   attitude.bank=-turn/dt*.24
+   attitude.bank=onRoof?0:-turn/dt*.24
    const reach=dist*p.lens*cos(pitch)
    camera.write({X:p.x-reach*sin(yaw),Z:p.z-reach*cos(yaw),dist,pitch,yaw})
-   return
+   return !result.stopped
   }
-
+  slip=0
+  if(p.roof&&lift>0){p.roof=false;p.contact=null}
   const {x,z}=p,agl=max(0,p.y-(p.contact?.y??ground(x,z)))
   const approach=!autopilot&&(!!p.contact||lift<0)
   // Reduce sink rate and horizontal speed near touchdown. Keep the shared

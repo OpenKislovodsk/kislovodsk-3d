@@ -1,6 +1,7 @@
 import * as T from './three.module.min.js'
 import {kit,traveller} from './travellers.js?v=2129'
-import {hikerModel} from './characters.js?v=2'
+import {character,hikerModel} from './characters.js?v=21323'
+import {jointAt} from './people.js?v=21323'
 
 const jackets=[0xed582f,0x238ac6,0xf5bd27,0x18a188,0x8245ac]
 const dark=0x172331,light=0xf6f5eb,metal=0x899da8
@@ -68,6 +69,24 @@ function snowSport(kind,index){
  }}
 }
 
+// A visitor from the shared cast who raises a camera from time to time.
+function guest(asset,index){
+ const {mesh,paint,pose,finish}=character(asset),body=new T.Group(),camera=new T.Group()
+ const material=new T.MeshLambertMaterial({color:0x202529})
+ camera.add(new T.Mesh(new T.BoxGeometry(.14,.095,.07),material),new T.Mesh(new T.CylinderGeometry(.036,.04,.1,12).rotateX(PI/2).translate(0,0,-.08),material))
+ mesh.rotation.y=PI
+ mesh.setColorAt(0,new T.Color([0xe06b3a,0x3b8fc4,0xe0b53a][index%3]))
+ body.add(mesh,camera)
+ const high=[jointAt(asset,'photo',0,9),jointAt(asset,'photo',0,13)],low=[jointAt(asset,'camera',0,9),jointAt(asset,'camera',0,13)]
+ const middle=p=>new T.Vector3(-(p[0][0]+p[1][0])/2,(p[0][1]+p[1][1])/2+.05,-(p[0][2]+p[1][2])/2-.07),a=middle(low),b=middle(high)
+ return {body,paint,animate(t){
+  const lift=T.MathUtils.smoothstep(sin(t*.76),-.46,.33)
+  pose(0,'camera',t*.12,'photo',t*.12,lift)
+  camera.position.copy(a).lerp(b,lift)
+  finish(1)
+ }}
+}
+
 function photographer(index){
  const {root,joint,rod,oval,box,finish}=kit()
  const coat=jackets[index%jackets.length]
@@ -99,10 +118,10 @@ function photographer(index){
 
 export function slopeActor(kind,index,hiker){
  if(kind==='hike'&&hiker){
-  const model=hikerModel(hiker)
+  const model=hikerModel(hiker[index%hiker.length])
   return {body:model.body,paint:model.paint,animate(t,turn,dt,travel){model.animate(dt,turn,0,0,travel,dt?3.6*travel/dt:0)}}
  }
- if(kind==='photo')return photographer(index)
+ if(kind==='photo')return hiker?guest(hiker[index%hiker.length],index):photographer(index)
  if(kind==='hike'||kind==='bike'){
   const model=traveller(kind==='bike'?'bike':'walk',undefined,index)
   let phase=0

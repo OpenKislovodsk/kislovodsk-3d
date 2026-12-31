@@ -1,4 +1,4 @@
-import {t} from './language.js?v=280'
+import {t} from './language.js?v=21323'
 import {paintForestRoad} from './forestRoad.js?v=1'
 import {paintPyatBump} from './pyatRoad.js?v=2'
 import {paintGaidarWest} from './gaidarWest.js?v=1'
@@ -17,7 +17,7 @@ import {paintKollektivWest} from './kollektivWest.js?v=1'
 import {paintOrdzhSurface} from './ordzhSurface.js?v=1'
 import {paintOrdzhEast} from './ordzhEast.js?v=3'
 import {paintMineral} from './mineralSurface.js?v=1'
-import {paintEngels} from './engels.js?v=2'
+import {paintEngels} from './engels.js?v=21320'
 import {paintVashMarkings} from './vashMarkings.js?v=3'
 import {paintVeselayaCourt} from './veselayaCourt.js?v=1'
 import {paintForestLot} from './forestLot.js?v=1'
@@ -68,23 +68,23 @@ import {paintLuch} from './luchStreet.js?v=3'
 import {paintLuchService} from './luchGrove.js?v=2'
 import {paintSafCourt} from './safCourt.js?v=2'
 import {paintSafNorth} from './safNorth.js?v=1'
-import {paintWood} from './woodStreet.js?v=2'
+import {paintWood} from './woodStreet.js?v=21320'
 import {paintWoodGate} from './woodGate.js?v=1'
 import {paintLake} from './lakeStreet.js?v=2'
 import {paintOst} from './ostStreet.js?v=1'
 import {paintKir} from './kirStreet.js?v=1'
 import {paintZan} from './zanStreet.js?v=1'
 import {paintMed} from './medStreet.js?v=1'
-import {paintOct} from './octStreet.js?v=1'
+import {paintOct} from './octStreet.js?v=21320'
 import {paintEr} from './erStreet.js?v=1'
-import {paintLom} from './lomStreet.js?v=1'
+import {paintLom} from './lomStreet.js?v=21320'
 import {paintPod} from './podStreet.js?v=1'
 import {paintVoy} from './voyStreet.js?v=1'
 import {paintPru} from './pruStreet.js?v=1'
 import {paintOl} from './olStreet.js?v=1'
 import {paintPik} from './pikStreet.js?v=2'
 import {paintProf} from './profStreet.js?v=1'
-import {paintZhuk} from './zhukStreet.js?v=1'
+import {paintZhuk} from './zhukStreet.js?v=21320'
 import {paintDob} from './dobStreet.js?v=1'
 import {paintDek} from './dekStreet.js?v=1'
 import {paintLin} from './linStreet.js?v=1'
@@ -93,17 +93,17 @@ import {paintKui} from './kuiStreet.js?v=1'
 import {paintOz} from './ozStreet.js?v=1'
 import {paintKut} from './kutStreet.js?v=1'
 import {paintTel} from './telStreet.js?v=1'
-import {paintUpperKut} from './kutuzovaUpper.js?v=2125'
-import {paintHospital} from './hospitalCampus.js?v=2125'
+import {paintUpperKut} from './kutuzovaUpper.js?v=21310'
+import {paintHospital} from './hospitalCampus.js?v=21310'
 import {paintKrup} from './krupStreet.js?v=1'
 import {paintRub} from './rubStreet.js?v=1'
 import {paintKub} from './kubStreet.js?v=1'
-import {paintShir} from './shirStreet.js?v=1'
+import {paintShir} from './shirStreet.js?v=21320'
 import {paintMos} from './mosStreet.js?v=1'
-import {paintVel} from './velStreet.js?v=1'
-import {paintZet} from './zetStreet.js?v=1'
-import {paintErm} from './ermStreet.js?v=1'
-import {paintKat} from './katStreet.js?v=1'
+import {paintVel} from './velStreet.js?v=21320'
+import {paintZet} from './zetStreet.js?v=21320'
+import {paintErm} from './ermStreet.js?v=21320'
+import {paintKat} from './katStreet.js?v=21320'
 import {paintKatOldLane} from './katEast.js?v=2'
 import {paintDepot} from './depotWalk.js?v=1'
 import {paintCourts} from './galleryCourt.js?v=3'
@@ -121,12 +121,12 @@ import {paintDz} from './dzNorth.js?v=1'
 import {zhPaint} from './zhStreet.js?v=2'
 import {lunaLane,addLuna} from './luna.js?v=1'
 import {addAviation} from './aviation.js?v=1'
-import {riseSurface} from './chkalovRise.js?v=1'
+import {riseSurface} from './chkalovRise.js?v=21320'
 import {fitnessLane,addFitness} from './dvushka.js?v=1'
 import {parkLane,addParkLane} from './parkLane.js?v=2'
 import {paintKirov} from './kirov.js?v=2'
 import {paintVol} from './volodarsky.js?v=2'
-import {paintCascade} from './cascadeWalk.js?v=2'
+import {paintCascade} from './cascadeWalk.js?v=21320'
 import {paintHill} from './hillStreets.js?v=2'
 import {paintVilla} from './uritsky.js?v=3'
 import {paintMuseum} from './museumWalk.js?v=1'
@@ -135,7 +135,7 @@ import {paintChkalov} from './chkalov.js?v=1'
 import {paintYan} from './yanovsky.js?v=2'
 import {paintBend} from './birchBend.js?v=1'
 import {paintHerzen} from './herzen.js?v=1'
-import {paintMira} from './mira.js?v=17'
+import {paintMira} from './mira.js?v=21320'
 import {paintBirch} from './birchWalk.js?v=3'
 import {paintEskovaSteps} from './eskovaSteps.js?v=1'
 import {paintFirst} from './firstAvenue.js?v=1'
@@ -143,21 +143,21 @@ import {paintSlope} from './vokzalSlope.js?v=2'
 import {paintStationDrive,addStationPaving,paintStationPaving} from './stationDrive.js?v=2'
 import {paintMarks} from './marksWalk.js?v=351'
 import {paintRebrova} from './rebrova.js?v=350'
-import {paintKurortBeds} from './kurortBeds.js?v=2125'
-import {paintLowerWalk} from './lowerWalk.js?v=8'
+import {paintKurortBeds} from './kurortBeds.js?v=21310'
+import {paintLowerWalk} from './lowerWalk.js?v=21323'
 import {paintExit} from './northExit.js?v=1'
 import {paintFuel1b} from './fuel1b.js?v=1'
-import {paintMemorial} from './medicMemorial.js?v=2125'
+import {paintMemorial} from './medicMemorial.js?v=21310'
 import {paintKurortNorth,paintShopSquare} from './kurortNorth.js?v=6'
 import {paintEntry} from './podkumok.js?v=2'
-import {paintGate161} from './gate161.js?v=1'
+import {paintGate161} from './gate161.js?v=21320'
 import {paintChapel163} from './chapel163.js?v=3'
 import {paintPalace140} from './palace140.js?v=2'
-import {paint151} from './pobedy151.js?v=1'
+import {paint151} from './pobedy151.js?v=21320'
 import {paintOver151} from './over151.js?v=1'
 import {paintFuel151} from './fuel151.js?v=1'
 import {paintEuro157} from './euro157.js?v=1'
-import {paint94} from './pobedy94.js?v=2'
+import {paint94} from './pobedy94.js?v=21320'
 import {paintGrill76} from './grill76.js?v=1'
 import {paintGrand94} from './grand94.js?v=2'
 import {paintDom98} from './dom98.js?v=1'
@@ -170,34 +170,34 @@ import {paintGate} from './fence43.js?v=1'
 import {paintFuel43} from './fuel43.js?v=1'
 import {paintLyceum} from './lyceum.js?v=1'
 import {paintStop} from './pobedy37.js?v=3'
-import {paintApproaches} from './pobedy-crossing.js?v=2'
-import {paintCircus} from './circus-square.js?v=2'
+import {paintApproaches} from './pobedy-crossing.js?v=21320'
+import {paintCircus} from './circus-square.js?v=21320'
 import {paintShop} from './pobedy29.js?v=1'
-import {paintDrive} from './administration.js?v=1'
-import {paintSquare} from './liebknecht.js?v=3'
-import {paintMall} from './city-centre.js?v=1'
+import {paintDrive} from './administration.js?v=21320'
+import {paintSquare} from './liebknecht.js?v=21320'
+import {paintMall} from './city-centre.js?v=21320'
 import {paintPobedy} from './pobedy.js?v=11'
-import {addParkPaths,parkPaint} from './park.js?v=21130'
+import {addParkPaths,parkPaint} from './park.js?v=21323'
 import {paintLowerPark} from './lower-park.js?v=523'
 import {paintOldLakePark} from './old-lake-plan.js?v=4'
 import {lakeRunName} from './old-lake-rim.js?v=1'
 import {paintLakeEntry} from './old-lake-east.js?v=1'
 import {mirrorPondOutline} from './glass-stream.js?v=6'
 import {riverPalette} from './riverbanks.js?v=2'
-import {paintPostOffice} from './bridges.js?v=27'
+import {paintPostOffice} from './bridges.js?v=21320'
 import {paintZmk} from './zmk.js?v=2'
 import {paintMiraQuarter} from './mira-quarter.js?v=3'
-import {paintZhelyabovsky} from './pumpRooms.js?v=2125'
-import {paintKurortEast} from './kurortEast.js?v=2125'
-import {paintKrugozor} from './krugozor.js?v=2125'
+import {paintZhelyabovsky} from './pumpRooms.js?v=21310'
+import {paintKurortEast} from './kurortEast.js?v=21310'
+import {paintKrugozor} from './krugozor.js?v=21310'
 import {paintJinalStreet} from './jinalStreet.js?v=1'
-import {paintElectronicsNarzan} from './electronicsNarzan.js?v=2125'
+import {paintElectronicsNarzan} from './electronicsNarzan.js?v=21310'
 import {isRingPath,addRingPaths,paintRingGround} from './ringMountain.js?v=2'
 import {addCastleGround} from './castleGorge.js?v=2'
 import {honeyGroundPaint} from './honeyTerrain.js?v=21200'
 import {newLakeOutline} from './lakeside.js?v=3'
 import {campusGround} from './zamkovaya-campus.js?v=2'
-import {roundRoad,gravelSurface} from './road-bends.js?v=2'
+import {roundRoad,kerbReturns,gravelSurface} from './road-bends.js?v=21320'
 const {sin,cos,hypot,PI,round,floor,abs,max,min}=Math,clamp=(n,a,b)=>max(a,min(b,n))
 const surfaces={
  '#82b277':'#254a27a8','#94bf7f':'#58763877','#53afc9':'#527e80','#54aac8':'#64898c',
@@ -206,6 +206,7 @@ const surfaces={
 }
 const path=a=>{let p=new Path2D();for(let i=0;i<a.length;i+=2)p.lineTo(a[i],a[i+1]);return p}
 export function roadPainter({city,d,honeyData,roadTags,zebraSites,survey},on,texture,streetsByPath=new Map()){
+let corners=[]
 function streetNetwork(){
  const motor=new Set(city.lines.map(([,p])=>p.join()))
  const nodes=new Map()
@@ -226,7 +227,17 @@ function streetNetwork(){
   }
   return r
  })
- for(const r of network)r.curve=roundRoad(r.a,r.w,nodes)
+ for(const r of network){
+  r.curve=roundRoad(r.a,r.w,nodes)
+  for(let i=0;i<r.a.length;i+=2)for(const j of [i-2,i+2]){
+   if(j<0||j>=r.a.length)continue
+   const x=r.a[i],z=r.a[i+1],dx=r.a[j]-x,dz=r.a[j+1]-z,length=hypot(dx,dz),node=nodes.get(x+','+z)
+   if(!length||node.degree<2||node.degree===2&&i&&i<r.a.length-2)continue
+   node.arms??=[]
+   node.arms.push({r,w:r.w,x,z,dx:dx/length,dz:dz/length,angle:Math.atan2(dz,dx),length})
+  }
+ }
+ corners=[...nodes.values()].filter(n=>n.arms?.length>1)
  return {network,junctions:[...nodes.values()].filter(n=>n.degree>2)}
 }
 // Offset on the bisector so both sides of each bend meet, including tight curves.
@@ -252,6 +263,10 @@ function markings(c,roads,junctions,x,z,b,real,fine){
  const gravel=real&&fine?gravelSurface(c):null
  const asphalt=real?'#606267':'#878b90'
  roads.sort((a,b)=>a.w-b.w)
+ const turns=span=>corners.filter(n=>abs(n.x-x)<b+span&&abs(n.z-z)<b+span)
+ const near=fine||b<=212?turns(12):[]
+ for(const n of near)for(const arm of n.arms)arm.plain=false
+ const plain=new Set()
  c.save()
  c.lineCap='round'
  if(abs(x-1231)<b+183&&abs(z+1586)<b+345)paintKislovodskayaSurface(c,d.r,junctions,real,fine)
@@ -316,6 +331,18 @@ function markings(c,roads,junctions,x,z,b,real,fine){
    }
    const marta=r.a===d.r[47][2]||r.a===d.r[1989][2]||r.a===d.r[183][2]
    stroke(r.pruDefault?.p??r.p,r.w+extra,!extra&&marta?(real?'#777577':'#9a9998'):color)
+   if(!marta&&!r.pruDefault)plain.add(r)
+  }
+  if(near.length){
+   const fill=new Path2D()
+   for(const n of near){
+    for(const arm of n.arms)arm.plain=plain.has(arm.r)
+    for(const [p,a,b] of kerbReturns(n.arms,extra)){
+     fill.moveTo(n.x,n.z);fill.lineTo(...a);fill.quadraticCurveTo(...p,...b);fill.closePath()
+    }
+   }
+   c.fillStyle=color
+   c.fill(fill)
   }
  }
  c.lineCap='butt'

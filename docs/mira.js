@@ -1,3 +1,4 @@
+import {roadSign} from './road-signs.js?v=1'
 // Mira, from the Colonnade to Parkovy. Approximate kerbs traced against
 // the existing road axes. Shoulders do not widen the traffic lanes.
 const {PI,cos,sin}=Math
@@ -73,16 +74,7 @@ function shelter(p){
  for(let j=0;j<6;j++)p.box(-1,1.93-.1*j,-.69,.53,.038,.02,j?steel:blue)
 }
 function crossing(p){
- p.box(0,2.48,0,1,1,.07,'#e6ee46')
- p.box(0,2.48,.04,.81,.81,.032,blue)
- for(let i=1;i<=16;i++)p.box(0,2.84-i*.042,.067,i*.046,.043,.017,white)
- p.part('orb',.05,2.58,.09,.083,.083,.04,ink)
- for(const s of [-1,1]){
-  p.rod(0,2.39,.085,s*.12,2.24,.085,.035,ink)
-  p.rod(.02,2.51,.085,s*.12,2.43,.085,.03,ink)
- }
- p.rod(.025,2.54,.09,0,2.38,.09,.06,ink)
- for(let j=-2;j<=2;j++)p.box(j*.107,2.2,.092,.075,.024,.017,ink)
+ roadSign(p,'crossingBright',2.48,.05,1)
 }
 export function mira(art,height,zebras){
  const at=(x,z,a)=>art.place(x,height(x,z),z,a)

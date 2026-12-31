@@ -1,4 +1,5 @@
 import * as T from './three.module.min.js'
+import {applyLeafMips} from './leaf-mips.js?v=1'
 
 // Two upright profiles and one plan view share an atlas in summer and winter.
 // Units are fractions of the tree's height and crown radius.
@@ -149,12 +150,16 @@ export function foliage(kind,seed){
  }
  const tex=new T.CanvasTexture(c)
  tex.colorSpace=T.SRGBColorSpace
+ applyLeafMips(tex,.36,[0,.25,1])
  const mat=new T.MeshLambertMaterial({map:tex,alphaTest:.36,side:T.DoubleSide})
  mat.userData.crown=true
  mat.onBeforeCompile=shader=>{
   shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_begin>',`
    #include <normal_fragment_begin>
    normal *= faceDirection;
+   // The same rounded lighting as the 3D crowns, across the card.
+   vec3 crownUp=mat3(viewMatrix)*vec3(0.,1.,0.);
+   normal=normalize(normal*.55+crownUp*.6);
    ${fir?'normal=normalize(normal+mat3(viewMatrix)*vec3(0.,.62,0.));':''}
   `)
  }

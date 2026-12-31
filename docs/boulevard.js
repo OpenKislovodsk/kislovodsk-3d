@@ -1,7 +1,7 @@
 // Terrain-following plazas and local animation for the lower park.
 import * as T from './three.module.min.js'
-import {studio} from './studio.js?v=21130'
-import {winterBoulevard} from './winter-boulevard.js?v=1'
+import {studio} from './studio.js?v=21320'
+import {treePlace,winterBoulevard} from './winter-boulevard.js?v=21323'
 const {PI,sin,cos,hypot,abs,max,min,floor}=Math
 const tau=2*PI,iron='#343c40',ivory='#fff3dc'
 let animate=[]
@@ -69,7 +69,7 @@ function musical(art,scene,height){
  const group=new T.Group()
  group.name='Цветомузыкальный фонтан'
  scene.add(group);group.position.set(-190,y+.55,-278)
- const christmas=winterBoulevard(scene,y)
+ const christmas=winterBoulevard(scene,height(treePlace.x,treePlace.z)+.05)
  assembly(group,'Вода и струи',water=>{
   water.cyl(0,-.08,0,20.41,.12,'#459ca8')
  for(let i=0;i<80;i++){
@@ -90,7 +90,7 @@ function musical(art,scene,height){
  const m=new T.Matrix4(),c=new T.Color()
  function play(t,h,night,x,z,d,winter=false){
   const near=d<1800&&hypot(x+190,z+278)<650+d
-  christmas(winter,night,near,t)
+  christmas(winter,night,d<1800&&hypot(x-treePlace.x,z-treePlace.z)<650+d,t)
   group.visible=!winter&&near
   if(!group.visible)return
   let count=0

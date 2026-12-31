@@ -1,4 +1,5 @@
 // Западная часть Островского. Размеры школьной ограды, построек и площадок приблизительные.
+import {roadSign} from './road-signs.js?v=1'
 export function ostWest(art,height,r,p,b){
  const {PI,atan2,sin,cos,hypot,ceil}=Math
  const cream='#ede5d1',iron='#363b3c',tin='#757874',yellow='#e2aa36'
@@ -35,21 +36,8 @@ export function ostWest(art,height,r,p,b){
  const sign=at(-1351,3.66,PI/2)
  sign.cyl(0,1.56,0,.085,3.8,tin)
  sign.box(0,2.48,.051,1.06,2.01,.073,'#dedf43')
- for(let i=0;i<20;i++){
-  sign.box(0,3.4-.043*i,.1,.055+.047*i,.045,.041,'#bf3829')
-  if(i>3&&i<18)sign.box(0,3.4-.043*i,.134,.047*(i-3),.046,.034,cream)
- }
- for(const x of [-.095,.095]){
-  sign.part('orb',x-.03,2.88,.16,.085,.085,.03,iron)
-  sign.rod(x-.03,2.84,.16,x+.012,2.72,.16,.054,iron)
-  for(const s of [-1,1]){
-   sign.rod(x+.012,2.72,.16,x+s*.08,2.64,.16,.038,iron)
-   sign.rod(x,2.79,.16,x+s*.087,2.76,.16,.033,iron)
-  }
- }
- sign.part('orb',0,2,.106,.83,.83,.07,'#be3628')
- sign.part('orb',0,2,.147,.68,.68,.051,cream)
- sign.sign(0,2,.18,.46,.41,'20',iron,cream)
+ roadSign(sign,'childrenBright',2.98,.095,.98)
+ roadSign(sign,'limit20',2,.095,.85)
  // Cladding and roof flashing on the high brown gable.
  const q=b[1271][5],w=hypot(q[4]-q[2],q[5]-q[3])
  const g=place((q[2]+q[4])/2,(q[3]+q[5])/2,atan2(q[3]-q[5],q[2]-q[4]))

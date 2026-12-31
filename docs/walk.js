@@ -1,3 +1,4 @@
+import {driveArc} from './drive-arc.js?v=1'
 import {inMap} from './jily.js?v=37'
 
 // Project the map focus onto a drivable lane. Allow enough distance along the road
@@ -90,7 +91,7 @@ export function guidedBus(guide,travel,length){
 }
 
 export function walk({camera,blocked,ride=()=>null,startCar,blockedOnFoot=blocked,terrain=()=>0,vehicleTop=()=>null,vehicleAt=(x,z)=>({top:vehicleTop(x,z)}),pilot},speed=1.65){
- let feet=0,vertical=0,grounded=true,rider=null,exit=null,guide=null,run=0
+ let feet=0,vertical=0,grounded=true,rider=null,exit=null,guide=null,run=0,slip=0
  function release(){
   if(rider)rider.pose.ridden=false
   rider=null
@@ -147,11 +148,12 @@ export function walk({camera,blocked,ride=()=>null,startCar,blockedOnFoot=blocke
  const limit=p=>Math.max(-1.35,Math.min(1.35,p))
  return {
   ground:true,follow,leave:release,
+  stop(){slip=0},
   get riding(){return rider?.pose},
   get road(){return guide?.mara?'mara':guide&&!guide.airport?'lane':null},
   enter(){
    const view=camera.read()
-   release();exit=guide=null;feet=vertical=run=0;grounded=true
+   release();exit=guide=null;feet=vertical=run=slip=0;grounded=true
    const start=startCar?.(view)
    if(start!==undefined){
     if(!start)return false
@@ -233,7 +235,7 @@ export function walk({camera,blocked,ride=()=>null,startCar,blockedOnFoot=blocke
    const {X,Z}=camera.read()
    return Math.max(0,feet-terrain(X,Z))
   },
-  move({forward,right,turn,tilt,sprint,dt,roadSpeed}){
+  move({forward,right,turn,tilt,sprint,dt,roadSpeed,handbrake}){
    const v=camera.read()
    const x0=v.X,z0=v.Z
    const vehicle=ride()
@@ -243,18 +245,25 @@ export function walk({camera,blocked,ride=()=>null,startCar,blockedOnFoot=blocke
      if(guide?.airport){guide.manual=true;guide.auto=false}
      guide=null
     }
+    vehicle.steer=steer
+    // Manual road travel uses signed speed and a swept body. A steering
+    // input above immediately releases automatic lane guidance.
+    if(roadSpeed!=null&&!guide){
+     const result=driveArc(v.X,v.Z,v.yaw,vehicle,roadSpeed*forward/dt,steer,dt,handbrake,slip,
+      blocked.turnBlocked??blocked,vehicle.mass?blocked.contact:null)
+     slip=result.slip
+     v.X=result.x;v.Z=result.z;v.yaw=result.yaw
+     camera.write(v)
+     return !result.stopped
+    }
     const speedFactor=1/(1+Math.max(0,pilot.kph-25)*.008)
-    // Steering is the physical front wheel angle. Only the yaw rate changes
-    // sign when travelling in reverse, for both keyboard and touch.
-    const rate=roadSpeed==null?1.55*speedFactor:Math.min(1.15,roadSpeed*.21)/(1+(roadSpeed/12)**2)
-    const angle=steer*rate*dt*Math.min(1,5/(vehicle.length||1))*(forward<0?-1:1)
+    const angle=steer*1.55*speedFactor*dt*Math.min(1,5/(vehicle.length||1))*(forward<0?-1:1)
     const steps=Math.ceil(Math.abs(angle)*(vehicle.length||1)/.32)
     for(let i=0;i<steps;i++){
      const heading=v.yaw+angle/steps
      if(blocked.turnBlocked?.(v.X,v.Z,heading))break
      v.yaw=heading
     }
-    vehicle.steer=steer
     right=0
     if(forward<0&&roadSpeed==null)forward/=3
    }else v.yaw+=turn*1.6

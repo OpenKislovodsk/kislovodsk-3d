@@ -1,3 +1,4 @@
+import {flowing} from './water-surface.js?v=21323'
 import * as T from './three.module.min.js'
 import {labLine,labStreams} from './labyrinth-data.js?v=1'
 import {slabs,labName,labWalk,labBlocked} from './labyrinth.js?v=1'
@@ -105,8 +106,8 @@ export function buildLabyrinth(road,terrain,roadMesh,city){
    stream.push([x,z,ground(x,z)+880])
   }
   const w=width*.5
-  const mesh=roadMesh(stream,[[-w-.7,-.3],[-w,.1],[0,.17],[w,.1],[w+.7,-.3]],
-   ['#8a8172','#759599','#608e8a','#759599','#8a8172'])
+  const offsets=[[-w-.7,-.3],[-w,.1],[0,.17],[w,.1],[w+.7,-.3]]
+  const mesh=flowing(roadMesh(stream,offsets,['#8a8172','#759599','#608e8a','#759599','#8a8172']),offsets)
   mesh.name=name||'Горный ручей'
   road.add(mesh)
  }

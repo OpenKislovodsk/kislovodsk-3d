@@ -1,7 +1,7 @@
 import * as T from './three.module.min.js'
-import {loadCharacter,hikerModel} from './characters.js?v=2'
+import {loadTourists,hikerModel} from './characters.js?v=21323'
 import {traveller} from './travellers.js?v=2129'
-import {gathering} from './seasonal-details.js?v=2129'
+import {gathering} from './seasonal-details.js?v=21323'
 import {offset} from './dombay-lifts.js?v=21200'
 import {roadAt} from './jily.js?v=37'
 import {resortLakes,resortHouses,resortTrees} from './resort-data.js?v=4'
@@ -338,9 +338,9 @@ export function resortLife(art,road,height,stations){
   let count=0,nearest=null,distance=90
   if(!requested&&typeof Image!=='undefined'&&paths.some(p=>hypot(p.x-cam.position.x,p.z-cam.position.z)<250)){
    requested=true
-   loadCharacter('hiker').then(asset=>{
-    if(!asset)return
-    tourist=asset
+   loadTourists().then(list=>{
+    if(!list.length)return
+    tourist=list
     for(const person of people)group.remove(person.body)
     people.length=0
    })
@@ -353,7 +353,7 @@ export function resortLife(art,road,height,stations){
    for(let i=0;i<5;i++){
     if(count>=12)break
     if(!people[count]){
-     const actor=tourist?hikerModel(tourist):traveller('walk',undefined,count)
+     const actor=tourist?hikerModel(tourist[count%tourist.length]):traveller('walk',undefined,count)
      actor.body.scale.setScalar(.92+count%3*.045)
      group.add(actor.body)
      people.push(actor)

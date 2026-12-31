@@ -1,7 +1,7 @@
-import {cars} from './garage.js?v=2129'
+import {cars} from './garage.js?v=21323'
 import {airportPoint,airportYaw,rentalPlaces,returnPlaces,returnWalk,returnYaw,airportGuide} from './airport.js?v=7'
 import {guidedBus} from './walk.js?v=21130'
-import {distance,t,language} from './language.js?v=2'
+import {distance,t,language} from './language.js?v=21323'
 
 const labels=new Map([
  ['Сесть за руль',['Drive','上车驾驶','Direksiyona geç']],

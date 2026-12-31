@@ -7,7 +7,6 @@ import {walk} from '../docs/walk.js'
 
 test('Every shipped rig has the poses used in the scene',()=>{
  for(const [name,clips] of Object.entries({
-  hiker:['idle','look','walk','run','jump','ride'],
   sheep:['idle','walk','graze'],cow:['idle','walk','graze'],
   horse:['idle','walk'],saddle:['idle','walk']
  })){

@@ -6,7 +6,7 @@ export function crossingLights(scene,walks,control,terrain){
  walks=walks.filter(a=>a.junction)
  if(!walks.length)return
  const geometry=new T.BoxGeometry(),m=new T.Matrix4(),color=new T.Color()
- const posts=new T.InstancedMesh(geometry,new T.MeshLambertMaterial(),walks.length*10)
+ const posts=new T.InstancedMesh(geometry,new T.MeshLambertMaterial(),walks.length*24)
  const lamps=new T.InstancedMesh(geometry,new T.MeshBasicMaterial(),walks.length*24)
  posts.name='Пешеходные светофоры';lamps.name='Сигналы перехода'
  for(const mesh of [posts,lamps]){
@@ -44,7 +44,10 @@ export function crossingLights(scene,walks,control,terrain){
      const p={x,z,y:terrain.ground(x,z),dx:-side*a.u,dz:-side*a.v,j:a.junction}
      active.push(p)
      put(posts,p,0,1.38,0,.105,3.15,.105,0x4a5358)
-     put(posts,p,0,2.46,.12,.48,.96,.21,0x20262d)
+     put(posts,p,0,2.96,0,.13,.05,.13,0x2f383d)
+    put(posts,p,0,.3,0,.19,.62,.19,0x343d42)
+    put(posts,p,0,2.46,.12,.44,.94,.2,0x20262d)
+    for(const y of [2.24,2.68])for(const k of [-1,1])put(posts,p,k*.21,y+.02,.3,.026,.38,.17,0x2b3339)
      put(posts,p,0,2.46,.23,.43,.89,.04,0x10161b)
      for(const y of [2.47,2.92])put(posts,p,0,y,.32,.48,.035,.23,0x333c42)
     }

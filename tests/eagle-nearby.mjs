@@ -24,6 +24,11 @@ test('Eagle brakes into a hover, backs up, strafes without yaw and resumes fligh
  fly(1,140)
  assert.ok(p.y>78)
  const high=p.y
+ bird.wheel(220)
+ assert.ok(bird.snapshot().zoomTarget>1)
+ const before=bird.snapshot()
+ bird.resetZoom()
+ assert.deepEqual(bird.snapshot(),{...before,zoomTarget:1})
  fly(0,20)
  assert.equal(p.y,high)
  const {x,z}=p

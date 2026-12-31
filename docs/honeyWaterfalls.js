@@ -1,3 +1,4 @@
+import {fallMaterial,fallMist} from './water-surface.js?v=21323'
 import * as T from './three.module.min.js'
 import {channelDistance} from './honeyTerrain.js?v=21200'
 
@@ -94,43 +95,13 @@ function waterfall(scene,art,height,f,index,clock){
  const g=new T.BufferGeometry()
  g.setAttribute('position',new T.Float32BufferAttribute(positions,3))
  g.setAttribute('uv',new T.Float32BufferAttribute(uvs,2));g.setIndex(indices)
- const material=new T.ShaderMaterial({
-  side:T.DoubleSide,transparent:true,depthWrite:false,
-  uniforms:{clock,seed:{value:index},shade:{value:1}},
-  vertexShader:`varying vec2 flow; void main(){flow=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-  fragmentShader:`
-  varying vec2 flow;
-  uniform float clock,seed,shade;
-  void main(){
-   float column=flow.x+.018*sin(flow.y*11.+seed)+.031*sin(flow.y*4.+seed*3.);
-   float streams=.54+.23*sin(column*54.)+.17*cos(column*117.+flow.y*3.);
-   float spray=sin(column*37.+flow.y*22.-clock*8.+seed)*.52+sin(column*83.-flow.y*79.+clock*19.)*.24;
-   float mist=.23*smoothstep(.79,1.,flow.y);
-   float edge=smoothstep(0.,.13,flow.x)*smoothstep(0.,.13,1.-flow.x);
-   vec3 water=mix(vec3(.44,.68,.69),vec3(.93,.97,.95),clamp(streams+spray*.3+mist,0.,1.));
-   gl_FragColor=vec4(water*shade,edge*clamp(.46+streams*.40+spray*.15+mist,.2,.96));
-   #include <colorspace_fragment>
-  }`
- })
+ const material=fallMaterial(f.w,f.h,index)
  const fall=new T.Mesh(g,material)
  fall.name=f.name;fall.renderOrder=2;scene.add(fall)
- const foam=new T.Group(),particles=[]
- const droplet=new T.IcosahedronGeometry(1,0)
- const white=new T.MeshBasicMaterial({color:'#e6f5ec',transparent:true,opacity:.42,depthWrite:false})
- for(let j=0;j<13;j++){
-  const p=new T.Mesh(droplet,white);foam.add(p);particles.push(p)
- }
+ const reach=f.h>12?1.9:2.65
+ const foam=fallMist([[x+nx*reach,base,z+nz*reach,f.w*.95,.5+f.h*.14]],f.h>12?46:26,1.1+f.h*.05)
  scene.add(foam)
- return {rock,update(t,night){
-  material.uniforms.shade.value=1-.65*night
-  white.opacity=.49-.29*night
-  for(let j=0;j<particles.length;j++){
-   const phase=(j*.377+t*(.62+j%3*.19))%1,a=j*2.399963
-   const r=phase*1.44*f.w
-   const s=(.13+.17*(j%4)/4)*(1-phase)
-   particles[j].position.set(x+nx*(f.h>12?1.9:2.65)+r*cos(a),base+sin(phase*PI)*(.37+.5*(j%3))+.08,z+nz*(f.h>12?1.9:2.65)+r*sin(a))
-   particles[j].scale.set(s*1.2,s*.53,s)
-  }
+ return {rock,update(){
  },visible(show){rock.visible=fall.visible=foam.visible=show}}
 }
 

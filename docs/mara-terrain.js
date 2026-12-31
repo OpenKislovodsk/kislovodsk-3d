@@ -1,6 +1,8 @@
-import {roundRibbon} from './road-bends.js?v=1'
+import {flowing} from './water-surface.js?v=21323'
+import {roundRibbon} from './road-bends.js?v=21320'
+import {guardrail} from './guardrail.js?v=1'
 import * as T from './three.module.min.js'
-import {mountainTerrain,roadMesh} from './jilyTerrain.js?v=2129'
+import {mountainTerrain,roadMesh} from './jilyTerrain.js?v=21323'
 import {maraLine,maraBridges,maraHouses,maraRivers,maraStreets} from './mara-data.js?v=3'
 import {maraName} from './mara.js?v=7'
 
@@ -11,8 +13,8 @@ export function maraTerrain(bytes){
 
 export function river(group,name,width,line){
  const w=width/2
- const mesh=roadMesh(line,[[-w-2,-.7],[-w,.08],[0,.15],[w,.08],[w+2,-.7]],
-  ['#8b8066','#547972','#668e91','#547972','#8b8066'])
+ const offsets=[[-w-2,-.7],[-w,.08],[0,.15],[w,.08],[w+2,-.7]]
+ const mesh=flowing(roadMesh(line,offsets,['#8b8066','#547972','#668e91','#547972','#8b8066']),offsets)
  mesh.name=name
  group.add(mesh)
 }
@@ -26,6 +28,12 @@ export function bridge(art,first,last,line=maraLine){
  for(const side of [-1,1]){
   f.box(0,.56,side*4.12,length,.96,.27,'#a6a6a0',0,slope)
   f.box(0,1.09,side*4.12,length,.11,.19,'#575e60',0,slope)
+ }
+ // The barrier stands in front of the parapet and follows the deck.
+ const dx=(u-x)/length,dz=(v-z)/length
+ for(const side of [-1,1]){
+  const edge=([a,b,c],along)=>[a-dz*side*3.72+dx*along,c-880+.1,b+dx*side*3.72+dz*along]
+  guardrail(art,[edge(line[first],.3),edge(line[last],-.3)],-side)
  }
  const spans=Math.ceil(length/25)
  for(let i=0;i<=spans;i++){

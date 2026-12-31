@@ -1,4 +1,5 @@
 // Roadside details visible on the 2025 panoramas of Shkolnaya.
+import {roadSign} from './road-signs.js?v=1'
 export function schoolSigns(art,height){
  const red='#bb3730',white='#f4f0e6',ink='#242627',steel='#737776'
  art.level('land',340)
@@ -6,20 +7,9 @@ export function schoolSigns(art,height){
   const sign=art.place(x,height(x,z),z,yaw)
   sign.cyl(0,1.31,0,.063,2.73,steel)
 
-  // The lower plate is a round 40 km/h sign.
-  sign.part('cyl',0,1.77,.051,.58,.038,.58,red,0,0,0,Math.PI/2)
-  sign.part('cyl',0,1.77,.079,.481,.035,.481,white,0,0,0,Math.PI/2)
-  sign.sign(0,1.77,.1,.33,.27,'40',ink,white,true)
+  roadSign(sign,'limit40',1.77,.05,.6)
 
-  // Build the triangular warning plate and the hump pictogram in shallow layers.
-  for(let row=0;row<20;row++){
-   const y=2.12+row*.028
-   sign.box(0,y,.048,.674-row*.033,.029,.044,red)
-   if(row>=3&&row<=14)sign.box(0,y,.077,.455-(row-3)*.034,.029,.023,white)
-  }
-  for(const [offset,width] of [[0,.26],[.018,.16],[.036,.12],[.054,.076]]){
-   sign.box(0,2.237+offset,.094,width,.019,.012,ink)
-  }
+  roadSign(sign,'hump',2.39,.05,.76)
  }
 
  // Low, open railing on the right verge before the eastern bend.
@@ -63,30 +53,11 @@ function westernSchoolApproaches(art,height){
  for(const [x,warning,detail] of [[515,'children','40'],[578,'children','↑ 100 м ↑'],[717,'hump','20']]){
   const [u,v,yaw]=schoolVerge(x,3.78),p=art.place(u,height(u,v),v,yaw+Math.PI/2)
   p.cyl(0,1.34,0,.064,2.73,steel)
-  p.box(0,2.37,.047,.75,.73,.038,fluorescent)
-  for(let row=0;row<20;row++){
-   const y=2.12+row*.027
-   p.box(0,y,.073,.65-row*.032,.028,.02,red)
-   if(row>=3&&row<=14)p.box(0,y,.086,.438-(row-3)*.033,.028,.01,white)
-  }
-  if(warning==='children'){
-   for(const [shift,y] of [[-.072,2.272],[.07,2.317]]){
-    p.part('orb',shift,y+.064,.102,.044,.043,.018,ink)
-    p.rod(shift,y+.04,.102,shift-.018,y-.031,.102,.022,ink)
-    p.rod(shift-.007,y+.016,.102,shift+.034,y+.02,.102,.018,ink)
-    p.rod(shift-.018,y-.029,.102,shift+.018,y-.073,.102,.017,ink)
-    p.rod(shift-.018,y-.029,.102,shift-.044,y-.076,.102,.017,ink)
-   }
-  }else{
-   for(const [lift,width] of [[0,.25],[.016,.17],[.033,.12],[.049,.077]])p.box(0,2.237+lift,.1,width,.017,.012,ink)
-  }
+  roadSign(p,warning==='children'?'childrenBright':'humpBright',2.4,.05,.76)
   if(detail==='↑ 100 м ↑'){
    p.sign(0,1.85,.071,.65,.225,detail,ink,white,true)
   }else{
-   p.box(0,1.78,.047,.68,.66,.036,fluorescent)
-   p.part('cyl',0,1.78,.07,.54,.025,.54,red,0,0,0,Math.PI/2)
-   p.part('cyl',0,1.78,.09,.45,.022,.45,white,0,0,0,Math.PI/2)
-   p.sign(0,1.78,.106,.31,.25,detail,ink,white,true)
+   roadSign(p,'limit'+detail,1.73,.05,.58)
   }
  }
 
@@ -94,15 +65,7 @@ function westernSchoolApproaches(art,height){
   const [x,z,angle]=schoolVerge(778,side*3.22)
   const p=art.place(x,height(x,z),z,angle+side*Math.PI/2)
   p.cyl(0,1.19,0,.057,2.38,steel)
-  p.box(0,2.18,.044,.66,.66,.038,fluorescent)
-  p.box(0,2.18,.073,.526,.526,.018,'#2865a2')
-  for(let row=0;row<15;row++)p.box(0,2.002+row*.024,.089,.416-row*.027,.025,.009,white)
-  p.part('orb',.028,2.241,.102,.059,.059,.019,ink)
-  p.rod(.014,2.203,.103,-.028,2.129,.103,.033,ink)
-  p.rod(-.01,2.178,.103,-.075,2.141,.103,.021,ink)
-  p.rod(-.01,2.178,.103,.068,2.156,.103,.021,ink)
-  p.rod(-.028,2.131,.103,-.075,2.063,.103,.025,ink)
-  p.rod(-.028,2.131,.103,.053,2.068,.103,.025,ink)
+  roadSign(p,'crossingBright',2.18,.05,.68)
  }
 
  // Keep open gaps at the gates, the crossing, and the junction with the lane.

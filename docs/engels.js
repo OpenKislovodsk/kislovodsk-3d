@@ -1,4 +1,5 @@
 // Engels Street from Oktyabrskaya to Kalinina, surveyed in the 2025 panoramas.
+import {roadSign} from './road-signs.js?v=1'
 const axis=[1021,-2374,1099,-2507,1125,-2545,1157,-2592,1227,-2694,1317,-2818,1321,-2824]
 const sidewalkRuns=[
  [1027,1050,-5.4],[1064,1093,-5.6],[1106,1120,-5.6],[1133,1150,-5.8],
@@ -172,27 +173,8 @@ export function engels(art,height,map){
  function sign(x,z,facing,kind){
   const p=place(x,z,facing)
   p.cyl(0,1.11,0,.068,2.22,'#888b85')
-  if(kind==='priority'){
-   p.box(0,2.11,0,.60,.60,.06,'#eeeade',0,Math.PI/4)
-   p.box(0,2.11,.038,.44,.44,.03,'#e3b32c',0,Math.PI/4)
-  }else if(kind==='yield'){
-   for(let j=0;j<16;j++){
-    const i=j+.5,y=1.82+i*.038
-    p.box(0,y,0,i*.046,.04,.058,'#9e322b')
-    if(j>4&&j<14)p.box(0,y,.036,(i-4)*.046,.041,.039,'#f4eee5')
-   }
-  }else{
-   if(kind==='cross')p.box(0,2.13,0,.73,.73,.06,'#cfdf40')
-   p.box(0,2.13,.041,.57,.57,.043,'#245180')
-   for(let i=0;i<13;i++)p.box(0,2.34-i*.032,.074,.036+i*.042,.033,.029,'#f1eee5')
-   if(kind==='cross'){
-    p.part('orb',.019,2.245,.10,.071,.079,.028,'#263138')
-    p.rod(.014,2.205,.105,-.032,2.10,.105,.032,'#263138')
-    p.rod(-.032,2.1,.105,-.098,1.99,.105,.032,'#263138')
-    p.rod(-.032,2.10,.105,.085,2.018,.105,.032,'#263138')
-    p.rod(.014,2.181,.105,.084,2.12,.105,.029,'#263138')
-   }else p.part('orb',0,2.01,.10,.29,.089,.031,'#263138')
-  }
+  const [name,size]={priority:['priority',.85],yield:['yield',.78],cross:['crossingBright',.74],hump:['humpInfo',.6]}[kind]
+  roadSign(p,name,2.12,.05,size)
  }
  for(const [x,z,a,type] of [
   [1159.3,-2585.5,.60,'priority'],[1154.1,-2599.6,-2.54,'priority'],

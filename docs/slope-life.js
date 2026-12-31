@@ -1,9 +1,9 @@
 import * as T from './three.module.min.js'
 import {inHighlands,inGum,roadAt} from './jily.js?v=37'
 import {inElbrus} from './elbrus-places.js?v=4'
-import {hillsideFir,hillsideFirMaterial,resortPlantBlocked} from './resort-life.js?v=2129'
+import {hillsideFir,hillsideFirMaterial,resortPlantBlocked} from './resort-life.js?v=21323'
 import {gardenCrown,gardenMaterial} from './garden-crowns.js?v=8'
-import {bladeGeometry,bladeMaterial,bladeFade,bladeWind} from './grass-blades.js?v=2'
+import {bladeGeometry,bladeMaterial,bladeFade,bladeWind} from './grass-blades.js?v=21320'
 
 // A single mask of bent, tapered blades serves all three crossing sprays.
 // Vary the direction and brightness within the clump, including its base.

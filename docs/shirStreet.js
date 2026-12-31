@@ -1,3 +1,4 @@
+import {roadSign} from './road-signs.js?v=1'
 const {PI,sin,cos,hypot,atan2}=Math
 // Chainage follows the eastbound centreline, positive offset to the south.
 function site(r,n,d){
@@ -88,32 +89,20 @@ export function shirStreet(art,height,r,p,b,lamps=[]){
  }
  for(const [n,d] of [[302,3.66],[665,3.72],[959,3.67]]){
   const f=sign(n,d)
-  f.box(0,3.26,0,.79,.79,.074,ivory,0,PI/4)
-  f.box(0,3.26,.051,.65,.65,.038,'#e6b139',0,PI/4)
+  roadSign(f,'priority',3.26,.05,1.05)
  }
  for(const n of [349,817,950]){
   const f=sign(n,-3.72)
-  f.box(0,2.51,0,.75,.75,.069,blue)
-  f.sign(0,2.51,.05,.51,.58,'P',ivory,blue)
+  roadSign(f,'parking',2.51,.05,.78)
  }
  const stop=sign(1004,-4.02)
- stop.box(0,2.49,0,.68,.92,.071,blue)
- stop.box(0,2.58,.05,.56,.59,.04,ivory)
- stop.box(0,2.55,.09,.46,.22,.05,dark)
- for(let k=-1;k<=1;k++)stop.box(k*.14,2.6,.12,.106,.075,.04,ivory)
- for(const u of [-.13,.13])stop.part('orb',u,2.43,.1,.08,.08,.056,dark)
+ roadSign(stop,'bus',2.49,.05,.95)
  const ban=sign(772,-9.04)
- for(const [d,c,z] of [[.75,'#b93429',0],[.62,blue,.04]])ban.part('cyl',0,2.58,z,d,.06,d,c,0,0,0,PI/2)
- for(const a of [-1,1])ban.box(0,2.58,.09,.69,.07,.04,'#bd3023',0,a*PI/4)
+ roadSign(ban,'noStopping',2.58,.05,.78)
  const warning=sign(1334,3.68)
- for(let j=0;j<19;j++){
-  warning.box(0,3.49-.04*j,0,.046+j*.047,.043,.05,'#bd3526')
-  if(j>=4&&j<17)warning.box(0,3.49-.04*j,.044,.052+(j-4)*.047,.043,.04,ivory)
- }
- warning.part('orb',0,2.91,.083,.42,.18,.08,dark)
+ roadSign(warning,'hump',3.12,.05,.94)
  warning.sign(0,2.56,.06,.76,.3,'500 м',dark,ivory)
- for(const [d,c,z] of [[.77,'#bd3526',0],[.62,ivory,.045]])warning.part('cyl',0,1.97,z,d,.062,d,c,0,0,0,PI/2)
- warning.sign(0,1.97,.094,.47,.31,'40',dark,ivory)
+ roadSign(warning,'limit40',1.97,.05,.79)
  // Low divider on the triangular island, outside both traffic lanes.
  for(let x=1287;x<1296;x+=2.16){
   const f=at(x,-744.47+.13*(x-1290),.12)

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {seasonalSky,hourKey,shiftMinute,clockText} from '../docs/sky-time.js'
+import {kislovodskNow,openingClock,seasonIndex,dayTag,skyForDate,seasonalSky,hourKey,shiftMinute,clockText} from '../docs/sky-time.js'
 
 test('Bracket keys change a single hour in either layout and leave typing alone',()=>{
  for(const [code,key,step] of [['BracketLeft','[',-1],['BracketRight',']',1],['BracketLeft','х',-1],['BracketRight','ъ',1]]){
@@ -19,6 +19,42 @@ test('Stepping time crosses midnight, preserves the minutes and uses the last ta
  for(let minute=0;minute<1440;minute++){
   assert.equal(shiftMinute(shiftMinute(minute,-1),1),minute)
   assert.equal(shiftMinute(shiftMinute(minute,1),1),(minute+120)%1440)
+ }
+})
+
+test('The city clock chooses the local minute and meteorological season, independently of the visitor',()=>{
+ const now=iso=>kislovodskNow(Date.parse(iso))
+ assert.deepEqual(now('2026-12-31T21:00:00Z'),{date:Date.UTC(2027,0,1),season:'winter',minute:0})
+ assert.deepEqual(now('2026-12-31T20:59:59Z'),{date:Date.UTC(2026,11,31),season:'winter',minute:1439})
+ assert.deepEqual(now('2028-02-29T04:02:30Z'),{date:Date.UTC(2028,1,29),season:'winter',minute:422})
+ for(const [month,before,after] of [[2,'winter','spring'],[5,'spring','summer'],[8,'summer','fall'],[11,'fall','winter']]){
+  const boundary=Date.UTC(2027,month,1,-3)
+  assert.equal(kislovodskNow(boundary-1).season,before)
+  assert.equal(kislovodskNow(boundary).season,after)
+ }
+})
+test('Starting now, manual steps and links use the same local date without losing a saved time',()=>{
+ const now=Date.parse('2026-12-31T18:35:12Z'),local=kislovodskNow(now)
+ for(const hash of ['','guide=gallery','tour=route','1,2,3,4,5']){
+  assert.deepEqual(openingClock(hash.split(','),now),local)
+ }
+ const minute=shiftMinute(local.minute,-1)
+ const view=['v3',1024,-50,120,-3.065,.32,minute,6,'1111110000000111111',100,seasonIndex(local.season)]
+ const later=Date.UTC(2027,6,3)
+ for(const tail of [[],['route'],['','plane',50,-32,145,250]]){
+  const read=openingClock([...view,...tail,dayTag(local.date)].map(String),later)
+  assert.deepEqual(read,{...local,minute})
+  assert.deepEqual(skyForDate(read.date).moon(minute/60),skyForDate(local.date).moon(minute/60))
+ }
+ // The high bits in the season field encode the weather and city event.
+ for(const climate of [5,9,13,17,45,77]){
+  const tagged=[...view.slice(0,10),climate,dayTag(local.date)].map(String)
+  assert.deepEqual(openingClock(tagged,later),{...local,minute})
+ }
+ const legacy={season:'winter',date:Date.UTC(2027,0,15),minute}
+ assert.deepEqual(openingClock(view.map(String),later),legacy)
+ for(const tag of ['day20260231','day20260501','day20261304','dayfoo']){
+  assert.deepEqual(openingClock([...view,tag].map(String),later),legacy)
  }
 })
 

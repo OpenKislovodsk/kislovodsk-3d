@@ -1,5 +1,6 @@
+import {flowing} from './water-surface.js?v=21323'
 import {khasautLine,khasautBridges,houses,streets,streams,grove} from './khasaut-data.js?v=2'
-import {roadMesh} from './jilyTerrain.js?v=2129'
+import {roadMesh} from './jilyTerrain.js?v=21323'
 
 const {sin,cos,hypot,atan2,ceil}=Math
 const stones=['#978b75','#776e60','#ab9f8a','#918977','#736f66']
@@ -93,8 +94,10 @@ export function buildKhasaut(road,art,terrain,city){
   }
   const dry=!name
   const w=dry&&axis[0]< -16200?8:width/2
-  const mesh=roadMesh(points,[[-w-1,-.3],[-w,.04],[0,.12],[w,.04],[w+1,-.3]],
+  const offsets=[[-w-1,-.3],[-w,.04],[0,.12],[w,.04],[w+1,-.3]]
+  const mesh=roadMesh(points,offsets,
    dry?['#a39674','#bfad91','#c9ba9c','#c5b18b','#a09279']:['#908c70','#5c8584','#7ca19d','#5b8182','#918771'])
+  if(!dry)flowing(mesh,offsets)
   mesh.name=name||'Каменистое русло'
   road.add(mesh)
  }

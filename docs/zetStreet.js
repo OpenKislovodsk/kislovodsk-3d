@@ -1,3 +1,4 @@
+import {roadSign} from './road-signs.js?v=1'
 const {PI,sin,cos,hypot,atan2}=Math
 // Use z up to the bend and x on the eastbound arm. Positive offset is on the right.
 function site(r,n,d){
@@ -78,19 +79,14 @@ export function zetStreet(art,height,r,p,b,lamps=[]){
  }
  for(const [n,d] of [[-1021,3.69],[422,3.71]]){
   const f=sign(n,d)
-  f.box(0,2.58,0,.79,.79,.074,ivory,0,PI/4)
-  f.box(0,2.58,.051,.65,.65,.038,'#e6b139',0,PI/4)
+  roadSign(f,'priority',2.58,.05,1.05)
  }
  for(const n of [-1346,598]){
   const f=sign(n,-3.54)
-  for(const [d,c,z] of [[.76,'#b33324',0],[.63,blue,.045]])f.part('cyl',0,2.54,z,d,.06,d,c,0,0,0,PI/2)
-  for(const a of [-1,1])f.box(0,2.54,.09,.68,.063,.042,'#c72c22',0,a*PI/4)
+  roadSign(f,'noStopping',2.54,.05,.79)
  }
  const yieldSign=sign(711,3.66)
- for(let j=0;j<20;j++){
-  yieldSign.box(0,2.15+j*.04,0,.06+j*.046,.043,.058,'#bc3021')
-  if(j>3&&j<18)yieldSign.box(0,2.15+j*.04,.046,.06+(j-4)*.046,.043,.041,ivory)
- }
+ roadSign(yieldSign,'yield',2.54,.05,.96)
  const bays=zetBays(r)
  function tree(n,d,poplar=false){
   const [x,z,t]=site(r,n,d)

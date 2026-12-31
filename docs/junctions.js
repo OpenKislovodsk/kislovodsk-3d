@@ -1,6 +1,7 @@
-import {roadLinks} from './links.js?v=2129'
-import {roadPose} from './vehicles.js?v=2129'
-import {meetsVehicle,vehicleOverlap,vehicleContact} from './walkTraffic.js?v=2129'
+import {roadLinks} from './links.js?v=21323'
+import {signalHead} from './street-lamps.js?v=1'
+import {roadPose} from './vehicles.js?v=21323'
+import {meetsVehicle,vehicleOverlap,vehicleContact} from './walkTraffic.js?v=21323'
 // Signals here represent a simulated traffic plan, not surveyed light positions.
 const {min,max,hypot,abs,round,sqrt,floor,atan2}=Math
 const red=0,amber=1,green=2
@@ -812,6 +813,7 @@ export function signalLights(sites,group,T,batch,put,upload,height,mobile){
  const limit=mobile?72:170
  const frame=batch(new T.BoxGeometry(),new T.MeshLambertMaterial(),limit*9,group)
  const pole=batch(new T.CylinderGeometry(.5,.5,1,10),new T.MeshLambertMaterial(),limit*3,group)
+ const heads=batch(signalHead(),new T.MeshLambertMaterial({vertexColors:true}),limit,group)
  const lenses=batch(new T.SphereGeometry(.5,12,8),new T.MeshBasicMaterial(),limit*3,group)
  const lit=[0xff2316,0xffb904,0x23ff76],off=[0x40191a,0x43351e,0x0b3025]
  let visible=[],px=Infinity,pz=Infinity,second=-1
@@ -819,7 +821,7 @@ export function signalLights(sites,group,T,batch,put,upload,height,mobile){
   px=x;pz=z
   const distance=a=>(a.x-x)**2+(a.z-z)**2
   visible=sites.filter(a=>distance(a)<(mobile?210:330)**2).sort((a,b)=>distance(a)-distance(b)).slice(0,limit)
-  pole.count=frame.count=0
+  pole.count=frame.count=heads.count=0
   for(const a of visible){
    const {dx,dz,x,z}=a
    a.y=height(x,z)
@@ -828,19 +830,14 @@ export function signalLights(sites,group,T,batch,put,upload,height,mobile){
    part(pole,0,1.85,0,.102,3.8,.102,0x59636a)
    part(pole,0,.25,0,.21,.54,.21,0x34383d)
    part(pole,0,.58,0,.14,.075,.14,0xf6e7c2)
-   part(frame,0,3.21,-.09,.58,1.43,.26,0xdadbd8)
-   part(frame,0,3.21,-.18,.53,1.38,.25,0x171e21)
-   for(let k=0;k<3;k++){
-    part(frame,0,3.78-k*.4,-.39,.39,.042,.27,0x262c2d)
-    part(frame,0,3.61-k*.4,-.301,.37,.37,.038,0x090f11)
-   }
+   part(heads,0,3.21,0,1,1,1,0xffffff)
    // Painted stop line covers only the approaching side.
    // At the circus and Pobedy 45 both lines are painted on the sloping road texture.
    if(a.stop.junction.x===-49&&a.stop.junction.z===-1639||hypot(a.stop.junction.x-83,a.stop.junction.z+2139)<.05)continue
    const w=a.width*.45
    part(frame,.75+w*.5,.104,0,w,.035,.33,0xe4e0c9)
   }
-  upload(frame,pole)
+  upload(frame,pole,heads)
  }
  return (t,x,z)=>{
   if(hypot(x-px,z-pz)>55){build(x,z);second=-1}
@@ -848,7 +845,7 @@ export function signalLights(sites,group,T,batch,put,upload,height,mobile){
   second=floor(t);lenses.count=0
   for(const a of visible){
    const active=phase(a.stop,t)
-   for(let k=0;k<3;k++)put(lenses,a.x-.334*a.dx,a.y+3.61-.4*k,a.z-.334*a.dz,.317,.317,.088,k===active?lit[k]:off[k],atan2(a.dx,a.dz))
+   for(let k=0;k<3;k++)put(lenses,a.x-.2*a.dx,a.y+3.61-.4*k,a.z-.2*a.dz,.3,.3,.09,k===active?lit[k]:off[k],atan2(a.dx,a.dz))
   }
   upload(lenses)
  }
