@@ -1,6 +1,6 @@
-import {t,language,distance} from './language.js?v=21400'
+import {t,language,distance} from './language.js?v=21401'
 import {kislovodskNow,openingClock,dayTag,seasonIndex,skyForDate,seasonalSky,hourKey,shiftMinute,clockText} from './sky-time.js?v=21400'
-import {customRoad,isDragon,isSpecial,loadSpecial,getRide,thumbnail,disposeRide,releaseOthers} from './special-rides.js?v=21130'
+import {customRoad,isDragon,isSpecial,loadSpecial,getRide,thumbnail,disposeRide,releaseOthers} from './special-rides.js?v=21401'
 import {dragonPilot} from './dragon-flight.js?v=21130'
 import {dragonSites} from './dragon-sites.js?v=21130'
 let dragon,perches
@@ -505,14 +505,15 @@ import {mapSession} from './map-session.js?v=21200'
 import {farLands,startPoints,farView} from './far-lands.js?v=1'
 import {driverLights} from './driver-lights.js?v=21323'
 let roadLights
-import {excursion} from './excursion.js?v=21323'
+import {excursion} from './excursion.js?v=21401'
+import {tripGaze} from './trip-gaze.js?v=1'
 import {pawGround} from './paw-ground.js?v=521'
 import {animals} from './wildlife.js?v=2112'
 import {traveller} from './travellers.js?v=2129'
-import {garageId,garageFront,timeCar} from './dmc-flight.js?v=21130'
+import {garageId,garageFront,timeCar} from './dmc-flight.js?v=21401'
 import {timeDrive,roadLimit,airLimit,contact as carContact} from './dmc-motion.js?v=21130'
 let dmc,tripView,carPicker
-import {goldenEagle} from './eagle.js?v=21310'
+import {goldenEagle} from './eagle.js?v=21401'
 import {walk,roadStart} from './walk.js?v=21130'
 import {groundWalls,buildingParts} from './ground-walls.js?v=572'
 import {handlebars} from './handlebars.js?v=202'
@@ -828,7 +829,7 @@ import {honeyElevation,westTerrain,accessTerrain,honeyDetail,honeyGroundPaint,ho
 import {honeyFalls,honeyComplex,honeyDecks,registerHoney} from './honeyWaterfalls.js?v=21323'
 let honeyData,westHeight,westernGround,honeyDetailGround,honeyWaters,northGround
 import {loadModels} from './model-library.js?v=21130'
-import {citySound} from './sound.js?v=21323'
+import {citySound} from './sound.js?v=21401'
 import {carRadio} from './car-radio.js?v=21323'
 import {driveNavigator} from './drive-navigator.js?v=21323'
 import {miniMap} from './minimap.js?v=21323'
@@ -3583,13 +3584,7 @@ function frame(t){
  if(carTrip&&!demo)carControls.step(delta)
  walkFrame=t
  if(running){frameId=requestAnimationFrame(frame);keyboard?.step(t);idleFrame(t);savePosition();checkDoors?.(X,Z,dist,!!(flying||flight||demo||carTrip));checkFar(t)}
- if((flying||groundMode)&&!drag&&(gaze.yaw||gaze.pitch)){
-  const decay=Math.exp(-clamp(t-gaze.last,0,100)/100)
-  gaze.last=t
-  gaze.yaw*=decay;gaze.pitch*=decay
-  if(hypot(gaze.yaw,gaze.pitch)<.0005)resetGaze()
-  refresh()
- }
+ if(gaze.step(t))refresh()
  if(flying&&isDragon(airMode)&&cruise){
   if(!restoredFlight)dragon.tick(cruise,Math.min(.15,elapsed),keyboard.moving||!!demo)
   yaw=cruise.yaw
@@ -5240,11 +5235,11 @@ function beam(enabled){
  lamp.setAttribute('aria-label','C · '+t(!dark?'Прожектор доступен на закате и ночью':searchLight.visible?'Выключить прожектор':'Включить прожектор'))
  refresh()
 }
-const gaze={yaw:0,pitch:0}
+const gaze=tripGaze()
 let cancelInput=()=>{}
 function resetGaze(){
  drag=null
- gaze.yaw=gaze.pitch=0
+ gaze.reset()
 }
 function highlightTrip(id){
  carPicker.mark(id==='niva')
@@ -5407,10 +5402,13 @@ const trips={...Object.fromEntries(Object.entries(customRoad).map(([id,v])=>[id,
 function changeDriverView(){
  if(!customRoad[groundMode]&&!(flying&&isDragon(airMode))&&groundMode!=='gunn'&&groundMode!=='atv'&&groundMode!=='moto'&&!carTrip&&!(flying&&(airMode==='drone'||airMode==='plane'||scenic(airMode))))return
  tripView.toggleDriver()
+ syncDriverView()
+ resetGaze();cv.focus({preventScroll:true});refresh()
+}
+function syncDriverView(){
  const button=$('#driverView')
  button.setAttribute('aria-pressed',String(tripView.driver))
- button.querySelector('span').textContent=t(tripView.driver?'Снаружи':airMode==='balloon'?'Из корзины':groundMode==='gunn'||groundMode==='atv'||customRoad[groundMode]||isDragon(airMode)||airMode==='paraglider'?'От первого лица':'Кабина')
- resetGaze();cv.focus({preventScroll:true});refresh()
+ button.querySelector('span').textContent=t(tripView.driver?'Снаружи':airMode==='balloon'?'Из корзины':groundMode==='gunn'||groundMode==='atv'||groundMode==='moto'||customRoad[groundMode]||isDragon(airMode)||airMode==='paraglider'?'От первого лица':'Кабина')
 }
 function groundPanel(id){
  tripView.stop(cam)
@@ -5848,6 +5846,15 @@ function interact(){
    if(globeDrag&&globeDrag.id===e.pointerId&&type!=='pointerdown')return
    e.stopImmediatePropagation()
    if(e.cancelable)e.preventDefault()
+   if(type==='dblclick'){
+    if(e.button!==0||drag||globeDrag||lifts?.ride||flight)return
+    if(staticLabels.matches)gaze.reset()
+    else gaze.center(performance.now())
+    if(eagleActive)eagle.resetZoom()
+    else{tripView.resetZoom();syncDriverView()}
+    refresh()
+    return
+   }
    if(type==='wheel'){
     if(lifts?.ride)return
     const controller=eagleActive?eagle:tripView
@@ -5866,13 +5873,12 @@ function interact(){
       if(walkPress&&hypot(e.clientX-walkPress[0],e.clientY-walkPress[1])>5)walkPress=null
       modes.look(dx,dy);drag=e;return
      }
-     gaze.yaw=clamp(gaze.yaw-dx*.006*pilot.x,-PI,PI)
-     gaze.pitch=clamp(gaze.pitch-dy*.005*pilot.y,-PI/2,PI/2)
+     gaze.move(dx*pilot.x,dy*pilot.y)
      refresh()
      drag=e
     }else{
      if(!lifts?.ride&&type==='pointerup'&&walkPress&&groundMode==='walk')pick(e.clientX,e.clientY)
-     walkPress=null;drag=null;gaze.last=performance.now();refresh()
+     walkPress=null;drag=null;refresh()
     }
    }
   },{capture:true,passive:false})
@@ -5905,7 +5911,7 @@ function interact(){
   if(globeDrag?.id===e.pointerId){if(!flight)globeDrag.move.release(e);globeDrag=null;return}
   if(gestures.up(e))pick(e.clientX,e.clientY)
  }
- function cancelGesture(){resetGaze();refresh();globeDrag=null;gestures.cancel();stopMotion()}
+ function cancelGesture(){walkPress=drag=globeDrag=null;gestures.cancel();stopMotion();refresh()}
  cancelInput=cancelGesture
  cv.onpointercancel=cancelGesture
  cv.onlostpointercapture=e=>{if(globeDrag?.id===e.pointerId||points.has(e.pointerId))cancelGesture()}

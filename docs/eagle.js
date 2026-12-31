@@ -408,6 +408,7 @@ export function goldenEagle(scene,[startX,perchY,startZ],kind='eagle'){
    if(age<0){zoomTarget=clamp(zoomTarget*exp(zoom*.75),.45,3.8);return}
    input.turn+=turn;input.right+=right;input.lift+=lift;input.forward+=forward;input.zoom+=zoom
   },
+  resetZoom(){zoomTarget=1},
   wheel(delta){
    zoomTarget=clamp(zoomTarget*exp(clamp(delta,-240,240)*.00165),.45,3.8)
   },

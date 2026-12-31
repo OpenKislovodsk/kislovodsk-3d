@@ -1309,10 +1309,14 @@ export const messages=new Map([
   "enable the gyroscope in the side panel. Allow motion access and tilt the tablet. Tap again to turn it off.",
   "可以在侧边栏启用陀螺仪。允许访问运动传感器后倾斜平板电脑。再次轻点即可关闭。",
   "yan panelden jiroskopu açın. Hareket sensörüne erişim izni verip tableti eğin. Kapatmak için tekrar dokunun."]],
- ["Нажмите кнопку с вертолётом и выберите «Квадрокоптер», «Вертолёт Ка-62» или «Самолёт». Для поворота нажмите ← или →. Чтобы осмотреться, ведите мышью с зажатой кнопкой или пальцем. Отпустите, и взгляд плавно вернётся вперёд. Колесо меняет масштаб. В Ка-62 и Су-27 нажмите V для перехода в кабину и обратно. Нажмите на высотомер, чтобы переключаться между высотой над уровнем моря и над землёй.",[
-  "Tap the helicopter icon and select Quadcopter, Ka-62 helicopter or Su-27 jet. Use ← or → to turn. Drag with a mouse or finger to look around. Release to look forward again. Use the wheel to zoom. Press V to switch between cockpit and external views in the Ka-62 and Su-27. Tap the altimeter to switch between height above ground and altitude above sea level.",
-  "轻点直升机图标，选择四旋翼无人机、卡-62 直升机或苏-27 战斗机。按 ← 或 → 转向。用鼠标或手指拖动查看四周，松开后视线将平滑回到前方。用滚轮缩放。驾驶卡-62 或苏-27 时按 V 切换驾驶舱与外部视角。轻点高度表切换海拔高度和离地高度。",
-  "Helikopter simgesine dokunup drone, Ka-62 helikopteri veya Su-27 uçağını seçin. Dönmek için ← veya → tuşuna basın. Etrafınıza bakmak için fareyle veya parmağınızla sürükleyin. Bırakınca bakışınız tekrar öne döner. Tekerlekle yakınlaştırın. Ka-62 ve Su-27'de V ile kabin ve dış görünüm arasında geçiş yapın. Deniz seviyesi ile yerden yükseklik arasında geçiş için altimetreye dokunun."]],
+ ["В поездке и полёте поворачивайте камеру мышью с зажатой кнопкой или пальцем. Выбранный ракурс сохраняется при движении. Дважды щёлкните по сцене, чтобы вернуть исходный ракурс и масштаб.",[
+  "While driving or flying, drag with the mouse or a finger to rotate the camera. The view stays at the angle you choose as you move. Double-click the scene to restore the default angle and zoom.",
+  "行驶或飞行时，按住鼠标按键或用手指拖动即可旋转镜头。移动时会保持所选视角。双击场景可恢复默认视角和缩放比例。",
+  "Sürüş ve uçuş sırasında kamerayı döndürmek için fareyle veya parmağınızla sürükleyin. Hareket ederken seçtiğiniz açı korunur. Başlangıçtaki açıya ve yakınlaştırmaya dönmek için sahneye çift tıklayın."]],
+ ["Нажмите кнопку с вертолётом и выберите «Квадрокоптер», «Вертолёт Ка-62» или «Самолёт». Для поворота нажмите ← или →. Колесо меняет масштаб. Приблизьте камеру колесом до упора, чтобы попасть в кабину. Нажмите на высотомер, чтобы переключаться между высотой над уровнем моря и над землёй.",[
+  "Tap the helicopter icon and select Quadcopter, Ka-62 helicopter or Su-27 jet. Use ← or → to turn. Use the wheel to zoom. Zoom all the way in to enter the cockpit. Tap the altimeter to switch between height above ground and altitude above sea level.",
+  "轻点直升机图标，选择四旋翼无人机、卡-62 直升机或苏-27 战斗机。按 ← 或 → 转向。用滚轮缩放。放大到最大即可进入驾驶舱。轻点高度表切换海拔高度和离地高度。",
+  "Helikopter simgesine dokunup drone, Ka-62 helikopteri veya Su-27 uçağını seçin. Dönmek için ← veya → tuşuna basın. Fare tekerleğiyle yakınlaştırın. Kokpite girmek için sonuna kadar yakınlaştırın. Deniz seviyesi ile yerden yükseklik arasında geçiş için altimetreye dokunun."]],
  ["Су-27 — W опускает нос, S поднимает. Удерживайте S для петли. Тяга регулируется ползунком или Z и X. Квадрокоптер и вертолёт — вперёд и назад.",[
   "Su-27: W pitches down, S pitches up. Hold S for a loop. Use the slider or Z and X for thrust. Quadcopter and helicopter: move forward or back.",
   "苏-27：W 低头，S 抬头。按住 S 做筋斗。用滑块或 Z 和 X 调节推力。四旋翼无人机和直升机前进或后退。",

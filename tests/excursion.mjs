@@ -106,6 +106,13 @@ test('Camera zoom preserves the pivot, clears previous models and restores map c
    }
    delete pilot.pathPitch
   }
+  if(id!=='walk'){
+   const {trip,reverse}=view.snapshot()
+   view.resetZoom()
+   assert.deepEqual(view.snapshot(),{driver:false,zoom:id==='quad'?0:1,fov:68,trip,reverse})
+   for(let i=1;i<=12;i++)frame(7500+i*150)
+   assert.ok(!view.inCabin)
+  }
   assert.equal(view.position.z,pilot.z)
   assert.ok(cam.position.toArray().every(Number.isFinite))
   view.stop(cam)

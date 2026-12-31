@@ -104,8 +104,8 @@ export function specialView(model,id,cam,p,yaw,gaze,ground,blocked,view){
   cam.quaternion.premultiply(body.quaternion)
   return
  }
- // Ease out to the side to keep the plume visible from behind.
- const show=id==='ember'?p.show:0
+ // Only move aside for the plume when the rider has left the camera centred.
+ const show=id==='ember'&&!gaze.yaw&&!gaze.pitch?p.show:0
  const az=yaw+gaze.yaw+show*.89
  const height=flying?2.45:spec.height*.78
  const r=(flying?24:spec.length*1.34+1.18)*max(.56,zoom)*max(1,1.04/cam.aspect)
